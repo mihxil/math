@@ -673,11 +673,11 @@ Also, a `PhysicalNumber` can be assigned `Units`. This can be used for proper di
 [source,java]
 ----
 import static org.meeuw.physics.Measurement.measurement;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SI.DecimalPrefix.none;
-import static org.meeuw.physics.SI.*;
-import static org.meeuw.physics.SIUnit.kg;
-import static org.meeuw.physics.SIUnit.m;
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SI.DecimalPrefix.none;
+import static org.meeuw.physics.si.SI.*;
+import static org.meeuw.physics.si.SIUnit.kg;
+import static org.meeuw.physics.si.SIUnit.m;
 ...
 PhysicalNumber twoLightYear = new Measurement(2, 0.1, ly);        //
 PhysicalNumber oneParsec = measurement(1, 0.1, pc); // using the static import as a shortcut
@@ -714,6 +714,59 @@ PhysicalNumber rateInHours = measurement.toUnits(Units.of(SI.hour).reciprocal())
 
  assertThat(measurement.toUnits(Units.of(SIUnit.s)).toString()).isEqualTo("600 ± 45 s");
 ----
+
+== Systems of measurements
+
+Units are grouped in a `SystemOfMeasurements`. SI is just one of them: a system chooses its own base units, and it is
+not required to have the seven SI ones. Internally every unit is mapped onto the seven physical dimensions
+(length, mass, time, current, temperature, amount, luminous intensity), with exact rational (`Fraction`) exponents, so
+any measurement can be converted from one system to another with `toUnits(system)`.
+
+[source,java]
+.converting between systems
+----
+PhysicalNumber speedOfLight = PhysicalConstant.c;
+PhysicalNumber inPlanck = speedOfLight.toUnits(Planck.INSTANCE);
+PhysicalNumber inSevenC = speedOfLight.toUnits(SevenCUnits.INSTANCE);
+PhysicalNumber backInSI = inSevenC.toUnits(SI.INSTANCE);
+----
+
+The following systems are available:
+
+[cols="1,3"]
+|===
+|System |Description
+
+|`SI`, `CGS`
+|The usual metric systems.
+|`UnitedStatesCustomaryUnits`, `ImperialUnits`
+|Customary units. The imperial system is a gravitational one (foot, pound-force, second).
+|`TechnicalUnits`
+|The technical metric system, with the kilogram-force as base unit.
+|`GaussianUnits`, `EmuUnits`
+|Electromagnetic CGS variants. They have no separate current dimension, since ε₀ (Gaussian) or μ₀ (EMU) is made dimensionless.
+|`NaturalUnits`
+|Particle physics: ħ = c = e = k~B~ = 1, everything is expressed in eV.
+|`AtomicUnits`, `StoneyUnits`, `GeometrizedUnits`, `Planck`, `PlanckSystem`
+|Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `PlanckSystem` is the full variant, `Planck` is the older, partial one.
+|`SevenCUnits`
+|The joke system with seven base units, all of them _c_ (see https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/). It shows that the setup does not depend on SI.
+|===
+
+Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
+express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such
+a reduced system onward to another non-SI system is not supported either.
+
+=== Adding a system
+
+A system implements `SystemOfMeasurements` and describes its base units with a `Dimension` enum, which gives for every
+base dimension its vector in terms of the seven physical ones. If the base units are linearly independent, conversions
+are derived automatically.
+
+All systems are collected in `SystemsOfMeasurements`, which finds them through the `SystemsOfMeasurementsProvider`
+service. A system outside this module is made available by implementing that provider and registering it (with
+`provides` in `module-info.java`, or in `META-INF/services`). Generic tests, like the round trip property tests in
+`SystemOfMeasurementsTest`, run against every registered system.
 
 :leveloffset!:
 
