@@ -19,6 +19,7 @@
 <script src="resources/js/calculator.js" type="module" ></script>
 <script src="resources/js/dynamicdate.js" type="module" ></script>
 <script src="resources/js/solver.js" type="module" ></script>
+<script src="resources/js/unitconverter.js" type="module" ></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V685KPE92S"></script>
 <script>
@@ -100,7 +101,15 @@
 </li>
 </ul>
 </li>
-<li><a href="#_physics">5. physics</a></li>
+<li><a href="#_physics">5. physics</a>
+<ul class="sectlevel2">
+<li><a href="#_systems_of_measurements">5.1. Systems of measurements</a>
+<ul class="sectlevel3">
+<li><a href="#_adding_a_system">5.1.1. Adding a system</a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li><a href="#_algebra">6. algebra</a>
 <ul class="sectlevel2">
 <li><a href="#_features">6.1. Features</a>
@@ -134,6 +143,7 @@
 <li><a href="#demo_calculator">10.1. Calculator</a></li>
 <li><a href="#demo_solver">10.2. Solver</a></li>
 <li><a href="#demo_dynamicdate">10.3. Dynamic date parsing</a></li>
+<li><a href="#demo_unitconverter">10.4. Physical value converter</a></li>
 </ul>
 </li>
 <li><a href="#_compatibility">11. Compatibility</a></li>
@@ -1387,11 +1397,11 @@ assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">D
 <div class="title">Example code for how measurements work</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.Measurement.measurement</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SI.DecimalPrefix.k</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SI.DecimalPrefix.none</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SI</span>.*;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SIUnit.kg</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SIUnit.m</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI.DecimalPrefix.k</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI.DecimalPrefix.none</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI</span>.*;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SIUnit.kg</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SIUnit.m</span>;
 ...
 PhysicalNumber twoLightYear = <span class="keyword">new</span> Measurement(<span class="integer">2</span>, <span class="float">0.1</span>, ly);        <span class="comment">//</span>
 PhysicalNumber oneParsec = measurement(<span class="integer">1</span>, <span class="float">0.1</span>, pc); <span class="comment">// using the static import as a shortcut</span>
@@ -1429,6 +1439,88 @@ PhysicalNumber rateInHours = measurement.toUnits(Units.of(SI.hour).reciprocal())
  PhysicalNumber measurement = <span class="keyword">new</span> Measurement(statisticalDouble, Units.of(SI.min));
 
  assertThat(measurement.toUnits(Units.of(SIUnit.s)).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">600 ± 45 s</span><span class="delimiter">&quot;</span></span>);</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_systems_of_measurements">5.1. Systems of measurements</h3>
+<div class="paragraph">
+<p>Units are grouped in a <code>SystemOfMeasurements</code>. SI is just one of them: a system chooses its own base units, and it is
+not required to have the seven SI ones. Internally every unit is mapped onto the seven physical dimensions
+(length, mass, time, current, temperature, amount, luminous intensity), with exact rational (<code>Fraction</code>) exponents, so
+any measurement can be converted from one system to another with <code>toUnits(system)</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">converting between systems</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber speedOfLight = PhysicalConstant.c;
+PhysicalNumber inPlanck = speedOfLight.toUnits(Planck.INSTANCE);
+PhysicalNumber inSevenC = speedOfLight.toUnits(SevenCUnits.INSTANCE);
+PhysicalNumber backInSI = inSevenC.toUnits(SI.INSTANCE);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The following systems are available:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">System</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SI</code>, <code>CGS</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The usual metric systems.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UnitedStatesCustomaryUnits</code>, <code>ImperialUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Customary units. The imperial system is a gravitational one (foot, pound-force, second).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TechnicalUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The technical metric system, with the kilogram-force as base unit.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GaussianUnits</code>, <code>EmuUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Electromagnetic CGS variants. They have no separate current dimension, since ε₀ (Gaussian) or μ₀ (EMU) is made dimensionless.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NaturalUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Particle physics: ħ = c = e = k<sub>B</sub> = 1, everything is expressed in eV.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AtomicUnits</code>, <code>StoneyUnits</code>, <code>GeometrizedUnits</code>, <code>Planck</code>, <code>PlanckSystem</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. <code>PlanckSystem</code> is the full variant, <code>Planck</code> is the older, partial one.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SevenCUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system with seven base units, all of them <em>c</em> (see <a href="https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/" class="bare">https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/</a>). It shows that the setup does not depend on SI.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
+express every quantity, and then a <code>DimensionRankException</code> is thrown. Converting a quantity that was expressed in such
+a reduced system onward to another non-SI system is not supported either.</p>
+</div>
+<div class="sect3">
+<h4 id="_adding_a_system">5.1.1. Adding a system</h4>
+<div class="paragraph">
+<p>A system implements <code>SystemOfMeasurements</code> and describes its base units with a <code>Dimension</code> enum, which gives for every
+base dimension its vector in terms of the seven physical ones. If the base units are linearly independent, conversions
+are derived automatically.</p>
+</div>
+<div class="paragraph">
+<p>All systems are collected in <code>SystemsOfMeasurements</code>, which finds them through the <code>SystemsOfMeasurementsProvider</code>
+service. A system outside this module is made available by implementing that provider and registering it (with
+<code>provides</code> in <code>module-info.java</code>, or in <code>META-INF/services</code>). Generic tests, like the round trip property tests in
+<code>SystemOfMeasurementsTest</code>, run against every registered system.</p>
+</div>
 </div>
 </div>
 </div>
@@ -3734,6 +3826,134 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         console.log(error);
         <span class="local-variable">this</span>.output.value = await (await error.getMessage()).toString();
     }
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+<div class="sect2">
+<h3 id="demo_unitconverter">10.4. Physical value converter</h3>
+<div class="paragraph">
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.</p>
+</div>
+<div class="paragraph">
+<p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
+</div>
+<form id="unitconverter" class="demo">
+  <label for="unitconverter_value">Value:</label>
+  <input type="text" id="unitconverter_value" list="unitconverter_value-examples" value="299792458 m/s"
+         placeholder="e.g. 3 ± 0.1 km/h" autocomplete="off" />
+  <datalist id="unitconverter_value-examples">
+   <!-- filled by unitconverter.js -->
+  </datalist>
+  <br />
+  <label for="unitconverter_system">System:</label>
+  <select id="unitconverter_system">
+   <option value="all">all systems</option>
+   <!-- more filled by unitconverter.js -->
+  </select>
+  <br />
+  <p id="unitconverter_description" class="help"></p>
+  <output id="unitconverter_output" for="unitconverter_value unitconverter_system"> </output>
+  <br />
+  <button name="submit" class="cheerpjprogress">convert</button>
+</form>
+<details>
+<summary class="title">java source code</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the source code for the above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">org.meeuw.math.demo</span>;
+
+<span class="keyword">import</span> <span class="include">java.util</span>.*;
+<span class="keyword">import</span> <span class="include">java.util.stream.Collectors</span>;
+
+<span class="keyword">import</span> <span class="include">org.meeuw.physics</span>.*;
+
+<span class="comment">/**
+ * Backend of the 'physical value converter' demo: shows a {@link PhysicalNumber} in the units of any
+ * {@link SystemOfMeasurements}.
+ * &lt;p&gt;
+ * Everything is exchanged as plain strings (one entry per line), which is easy to use from javascript.
+ */</span>
+<span class="directive">public</span> <span class="type">class</span> <span class="class">UnitConverter</span> {
+
+    <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> ALL = <span class="string"><span class="delimiter">&quot;</span><span class="content">all</span><span class="delimiter">&quot;</span></span>;
+
+    <span class="directive">private</span> UnitConverter() {
+    }
+
+    <span class="comment">/**
+     * Example input, one per line, as {@code value&lt;TAB&gt;description}: the known physical constants.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> examples() {
+        <span class="keyword">return</span> PhysicalConstant.all().stream()
+            .map(c -&gt; c.toString() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + c.getSymbol() + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + c.getName())
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
+     * The known systems of measurements, one per line, as {@code name&lt;TAB&gt;description}.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> systems() {
+        <span class="keyword">return</span> systemsByName().entrySet().stream()
+            .map(e -&gt; e.getKey() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + Objects.toString(e.getValue().getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>))
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
+     * Converts the given physical value (e.g. {@code 3 ± 0.1 km/h}) to the given system (or to {@link #ALL}), one
+     * line per system. Systems that cannot express the value are reported with the reason.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system) {
+        PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
+        <span class="keyword">if</span> (ALL.equals(system)) {
+            <span class="keyword">return</span> systems.keySet().stream()
+                .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + convert(number, systems.get(name)))
+                .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+        }
+        SystemOfMeasurements&lt;?&gt; target = systems.get(system);
+        <span class="keyword">if</span> (target == <span class="predefined-constant">null</span>) {
+            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown system </span><span class="delimiter">&quot;</span></span> + system);
+        }
+        <span class="keyword">return</span> convert(number, target);
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(PhysicalNumber number, SystemOfMeasurements&lt;?&gt; system) {
+        <span class="keyword">try</span> {
+            <span class="keyword">return</span> number.toUnits(system).toString();
+        } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
+            <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
+        }
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systemsByName() {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; result = <span class="keyword">new</span> <span class="predefined-type">LinkedHashMap</span>&lt;&gt;();
+        SystemsOfMeasurements.INSTANCE.stream()
+            .forEach(s -&gt; result.put(s.getName(), s));
+        <span class="keyword">return</span> result;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+<details>
+<summary class="title">javascript</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the source code for the above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value);
+    <span class="local-variable">this</span>.output.value = await result.toString();
 }</code></pre>
 </div>
 </div>

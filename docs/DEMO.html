@@ -19,6 +19,7 @@
 <script src="resources/js/calculator.js" type="module" ></script>
 <script src="resources/js/dynamicdate.js" type="module" ></script>
 <script src="resources/js/solver.js" type="module" ></script>
+<script src="resources/js/unitconverter.js" type="module" ></script>
 
 <link rel="stylesheet" href="resources/css/demo-standalone.css" media="(min-width: 768px)" />
 <link rel="stylesheet" href="resources/css/demo-standalone-mobile.css" media="(max-width: 768px)" />
@@ -44,6 +45,7 @@
 <li><a href="#demo_calculator">Calculator</a></li>
 <li><a href="#demo_solver">Solver</a></li>
 <li><a href="#demo_dynamicdate">Dynamic date parsing</a></li>
+<li><a href="#demo_unitconverter">Physical value converter</a></li>
 </ul>
 </div>
 </div>
@@ -1793,10 +1795,140 @@
 </details>
 </div>
 </div>
+<div class="sect1">
+<h2 id="demo_unitconverter">Physical value converter</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.</p>
+</div>
+<div class="paragraph">
+<p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
+</div>
+<form id="unitconverter" class="demo">
+  <label for="unitconverter_value">Value:</label>
+  <input type="text" id="unitconverter_value" list="unitconverter_value-examples" value="299792458 m/s"
+         placeholder="e.g. 3 ± 0.1 km/h" autocomplete="off" />
+  <datalist id="unitconverter_value-examples">
+   <!-- filled by unitconverter.js -->
+  </datalist>
+  <br />
+  <label for="unitconverter_system">System:</label>
+  <select id="unitconverter_system">
+   <option value="all">all systems</option>
+   <!-- more filled by unitconverter.js -->
+  </select>
+  <br />
+  <p id="unitconverter_description" class="help"></p>
+  <output id="unitconverter_output" for="unitconverter_value unitconverter_system"> </output>
+  <br />
+  <button name="submit" class="cheerpjprogress">convert</button>
+</form>
+<details>
+<summary class="title">java source code</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the source code for the above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">org.meeuw.math.demo</span>;
+
+<span class="keyword">import</span> <span class="include">java.util</span>.*;
+<span class="keyword">import</span> <span class="include">java.util.stream.Collectors</span>;
+
+<span class="keyword">import</span> <span class="include">org.meeuw.physics</span>.*;
+
+<span class="comment">/**
+ * Backend of the 'physical value converter' demo: shows a {@link PhysicalNumber} in the units of any
+ * {@link SystemOfMeasurements}.
+ * &lt;p&gt;
+ * Everything is exchanged as plain strings (one entry per line), which is easy to use from javascript.
+ */</span>
+<span class="directive">public</span> <span class="type">class</span> <span class="class">UnitConverter</span> {
+
+    <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> ALL = <span class="string"><span class="delimiter">&quot;</span><span class="content">all</span><span class="delimiter">&quot;</span></span>;
+
+    <span class="directive">private</span> UnitConverter() {
+    }
+
+    <span class="comment">/**
+     * Example input, one per line, as {@code value&lt;TAB&gt;description}: the known physical constants.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> examples() {
+        <span class="keyword">return</span> PhysicalConstant.all().stream()
+            .map(c -&gt; c.toString() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + c.getSymbol() + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + c.getName())
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
+     * The known systems of measurements, one per line, as {@code name&lt;TAB&gt;description}.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> systems() {
+        <span class="keyword">return</span> systemsByName().entrySet().stream()
+            .map(e -&gt; e.getKey() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + Objects.toString(e.getValue().getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>))
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
+     * Converts the given physical value (e.g. {@code 3 ± 0.1 km/h}) to the given system (or to {@link #ALL}), one
+     * line per system. Systems that cannot express the value are reported with the reason.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system) {
+        PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
+        <span class="keyword">if</span> (ALL.equals(system)) {
+            <span class="keyword">return</span> systems.keySet().stream()
+                .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + convert(number, systems.get(name)))
+                .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+        }
+        SystemOfMeasurements&lt;?&gt; target = systems.get(system);
+        <span class="keyword">if</span> (target == <span class="predefined-constant">null</span>) {
+            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown system </span><span class="delimiter">&quot;</span></span> + system);
+        }
+        <span class="keyword">return</span> convert(number, target);
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(PhysicalNumber number, SystemOfMeasurements&lt;?&gt; system) {
+        <span class="keyword">try</span> {
+            <span class="keyword">return</span> number.toUnits(system).toString();
+        } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
+            <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
+        }
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systemsByName() {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; result = <span class="keyword">new</span> <span class="predefined-type">LinkedHashMap</span>&lt;&gt;();
+        SystemsOfMeasurements.INSTANCE.stream()
+            .forEach(s -&gt; result.put(s.getName(), s));
+        <span class="keyword">return</span> result;
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+<details>
+<summary class="title">javascript</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the source code for the above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value);
+    <span class="local-variable">this</span>.output.value = await result.toString();
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-11-17 23:55:51 UTC
+Last updated 2026-12-13 22:46:07 UTC
 </div>
 </div>
 </body>
