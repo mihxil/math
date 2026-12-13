@@ -287,6 +287,15 @@ public class SI implements SystemOfMeasurements<SIDimension> {
 
 
 
+    /**
+     * Degree Celsius. An affine unit: {@code 0 °C} is {@code 273.15 K}.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit degC =
+        new DerivedUnit("°C", "degree Celsius", exactly(1d), exactly(273.15), K)
+            .withQuantity(Quantity.TEMPERATURE);
+
     public static final DerivedUnit min =
         new DerivedUnit(exactly(60), "min", "minute", of(s, 1))
             .withQuantity(TIME);

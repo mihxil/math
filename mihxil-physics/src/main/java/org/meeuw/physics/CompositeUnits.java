@@ -70,6 +70,14 @@ public class CompositeUnits implements Units  {
 
 
     @Override
+    public RealNumber getSIOffset() {
+        if (exponents.length == 1 && exponents[0].exponent.equals(Fraction.ONE)) {
+            return exponents[0].unit.getSIOffset();
+        }
+        return Units.super.getSIOffset();
+    }
+
+    @Override
     public @NonNull UnitsGroup getStructure() {
         return UnitsGroup.INSTANCE;
     }
@@ -207,6 +215,10 @@ public class CompositeUnits implements Units  {
 
     @Override
     public int hashCode() {
+        // a composite of just one unit is equal to that unit, e.g. the result of inverting an offset unit twice
+        if (exponents.length == 1 && exponents[0].exponent.equals(Fraction.ONE)) {
+            return exponents[0].unit.hashCode();
+        }
         return Arrays.hashCode(exponents);
     }
 

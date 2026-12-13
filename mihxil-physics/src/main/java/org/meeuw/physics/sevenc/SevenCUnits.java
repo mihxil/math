@@ -15,6 +15,8 @@
  */
 package org.meeuw.physics.sevenc;
 
+import lombok.Getter;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -40,6 +42,7 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
     private static final double SPEED_OF_LIGHT = 299_792_458d;
     private static final double MIDDLE_C = 262d;
     private static final double CALORIE = 4.184d;
+    private static final double ABSOLUTE_ZERO_IN_CELSIUS = 273.15d;
 
     public static final SevenCUnits INSTANCE = new SevenCUnits();
 
@@ -76,8 +79,8 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
             exactly(MIDDLE_C)),
         C(SevenCDimension.CHARGE, "C", "coulomb",
             exactly(1d)),
-        cΘ(SevenCDimension.TEMPERATURE, "cΘ", "Celsius degree",
-            exactly(1d)),
+        cΘ(SevenCDimension.TEMPERATURE, "cΘ", "degree Celsius",
+            exactly(1d), exactly(ABSOLUTE_ZERO_IN_CELSIUS)),
         cN(SevenCDimension.AMOUNT, "cN", "count of things",
             exactly(1d)),
         cJ(SevenCDimension.INTENSITY, "cJ", "candela",
@@ -88,12 +91,26 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
         private final String description;
         private final RealNumber siFactor;
 
+        @Getter
+        private final RealNumber SIOffset;
+
         SevenCUnit(
             SevenCDimension dimension,
             String symbol,
             String description,
             RealNumber siFactor
         ) {
+            this(dimension, symbol, description, siFactor, exactly(0d));
+        }
+
+        SevenCUnit(
+            SevenCDimension dimension,
+            String symbol,
+            String description,
+            RealNumber siFactor,
+            RealNumber siOffset
+        ) {
+            this.SIOffset = siOffset;
             this.dimension = dimension;
             this.symbol = symbol;
             this.description = description;

@@ -154,6 +154,7 @@ class SITest implements SystemOfMeasurementsTheory {
             "Pa	Pascal	DerivedUnit",
             "J	joule	DerivedUnit",
             "eV	electron-volt	DerivedUnit",
+            "°C	degree Celsius	DerivedUnit",
             "min	minute	DerivedUnit",
             "h	hour	DerivedUnit",
             "a	(julian) year	DerivedUnit",

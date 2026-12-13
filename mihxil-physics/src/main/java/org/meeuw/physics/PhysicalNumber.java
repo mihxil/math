@@ -159,8 +159,10 @@ public abstract class PhysicalNumber
     @Override
     @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="dimensions must match")
     public PhysicalNumber plus(PhysicalNumber summand) throws DimensionsMismatchException {
-        summand = summand.toUnits(this.getUnits());
-        return copy(get().plus(summand.get()), Units.forAddition(units, summand.getUnits()));
+        Units.forAddition(units, summand.getUnits());
+        // the summand is a difference, so offsets must not be applied
+        RealNumber converted = summand.get().times(summand.getUnits().conversionFactor(units));
+        return copy(get().plus(converted), units);
     }
 
     @Override
@@ -183,8 +185,7 @@ public abstract class PhysicalNumber
         if (getUnits().equals(target)) {
             return this;
         }
-        RealNumber factor = getUnits().conversionFactor(target);
-        return copy(get().times(factor), target);
+        return copy(getUnits().convert(get(), target, null), target);
     }
 
     public PhysicalNumber toUnits(Unit... units) throws DimensionsMismatchException {
@@ -199,7 +200,7 @@ public abstract class PhysicalNumber
         if (getUnits().equals(target)) {
             return this;
         }
-        return copy(get().times(getUnits().conversionFactor(target, ReducedDimension.conventionOf(systemOfMeasurements.getDimensionType()))), target);
+        return copy(getUnits().convert(get(), target, ReducedDimension.conventionOf(systemOfMeasurements.getDimensionType())), target);
     }
 
     /**

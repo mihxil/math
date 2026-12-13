@@ -59,12 +59,17 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
     /** The convention of the {@link ReducedDimension} system this unit was composed of, if any. */
     final ReducedDimension.Convention reduction;
 
+    @Getter
+    @With
+    @NonNull
+    final RealNumber SIOffset;
+
     public DerivedUnit(
         @NonNull RealNumber SIFactor,
         String name,
         String description,
         UnitExponent<?>... siExponents) {
-        this(SIFactor, null, name, description, Arrays.asList(siExponents), null, null);
+        this(SIFactor, null, name, description, Arrays.asList(siExponents), null, null, RealField.INSTANCE.zero());
     }
 
 
@@ -77,8 +82,9 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         String name,
         String description,
         List<Quantity> quantities,
-        ReducedDimension.Convention reduction) {
-        this(SIFactor, exponents, name, description, null, quantities, reduction);
+        ReducedDimension.Convention reduction,
+        RealNumber SIOffset) {
+        this(SIFactor, exponents, name, description, null, quantities, reduction, SIOffset);
     }
 
 
@@ -89,7 +95,8 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         final String description,
         final List<UnitExponent<?>> unitExponents,
         final @Nullable List<Quantity> quantities,
-        final ReducedDimension.Convention reduction
+        final ReducedDimension.Convention reduction,
+        final RealNumber siOffset
         ) {
         ReducedDimension.Convention reducedUnits = reduction;
         this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
@@ -113,6 +120,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.SIFactor = siFactor;
         this.quantities = quantities == null ? Collections.emptyList() : quantities;
         this.reduction = reducedUnits;
+        this.SIOffset = siOffset;
     }
 
     @Override
@@ -128,6 +136,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.SIFactor = units.getSIFactor();
         this.quantities = Collections.emptyList();
         this.reduction = units.getReduction();
+        this.SIOffset = units.getSIOffset();
     }
 
 
@@ -139,6 +148,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.SIFactor = derivedUnit.getSIFactor().times(siFactor);
         this.quantities = Collections.emptyList();
         this.reduction = derivedUnit.getReduction();
+        this.SIOffset = RealField.INSTANCE.zero();
     }
 
     public DerivedUnit(String name, String description, @NonNull RealNumber siFactor, SIUnit siUnit) {
@@ -149,6 +159,23 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.SIFactor = siFactor;
         this.quantities = Collections.emptyList();
         this.reduction = null;
+        this.SIOffset = RealField.INSTANCE.zero();
+    }
+
+    /**
+     * An affine unit, like degrees Celsius: {@code value * siFactor + siOffset} in terms of the given SI unit.
+     *
+     * @since 1.0
+     */
+    public DerivedUnit(String name, String description, @NonNull RealNumber siFactor, @NonNull RealNumber siOffset, SIUnit siUnit) {
+        this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
+        this.exponents[siUnit.ordinal()] = Fraction.ONE;
+        this.name = name;
+        this.description = description;
+        this.SIFactor = siFactor;
+        this.quantities = Collections.emptyList();
+        this.reduction = null;
+        this.SIOffset = siOffset;
     }
 
     public DerivedUnit(String name, String description, UnitExponent<?>... siExponents) {
@@ -184,10 +211,20 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         return name();
     }
 
+    private boolean hasOffset() {
+        return ! SIOffset.isZero();
+    }
+
     @Override
     public Units times(Units multiplier) {
         if (multiplier.isOne()){
             return this;
+        }
+        if (isOne() && ! multiplier.getSIOffset().isZero()) {
+            return multiplier;
+        }
+        if (hasOffset()) {
+            return new CompositeUnits(SIFactor, new UnitExponent<>(this, 1)).times(multiplier);
         }
         Fraction[] exponents = getDimensions().times(multiplier.getPhysicalDimensions()).getExponents();
 
@@ -223,6 +260,9 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
 
     @Override
     public Units reciprocal() {
+        if (hasOffset()) {
+            return new CompositeUnits(SIFactor, new UnitExponent<>(this, 1)).reciprocal();
+        }
         Fraction[] exponents = new Fraction[this.exponents.length];
         for (int i = 0; i < this.exponents.length; i++) {
             exponents[i] = this.exponents[i].negation();
@@ -266,6 +306,15 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         private List<UnitExponent<?>> unitExponents;
         private List<Quantity> quantities;
         private ReducedDimension.Convention reduction;
+        private RealNumber siOffset = RealField.INSTANCE.zero();
+
+        /**
+         * @since 1.0
+         */
+        public Builder siOffset(RealNumber siOffset) {
+            this.siOffset = siOffset;
+            return this;
+        }
 
         public Builder reduction(ReducedDimension.Convention reduction) {
             this.reduction = reduction;
@@ -311,7 +360,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         }
 
         public DerivedUnit build() {
-            return new DerivedUnit(siFactor, exponents, name, description, unitExponents, quantities, reduction);
+            return new DerivedUnit(siFactor, exponents, name, description, unitExponents, quantities, reduction, siOffset);
         }
     }
 

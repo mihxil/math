@@ -102,6 +102,33 @@ public interface Units extends
 
     RealNumber getSIFactor();
 
+    /**
+     * The offset of these units with respect to the SI units, for affine units like degrees Celsius or Fahrenheit.
+     * A value {@code v} in these units corresponds to {@code v * getSIFactor() + getSIOffset()} in SI.
+     * <p>
+     * Only a single unit (not a product or power) can have a non-zero offset.
+     *
+     * @since 1.0
+     */
+    default RealNumber getSIOffset() {
+        return RealField.INSTANCE.zero();
+    }
+
+    /**
+     * Converts a value expressed in these units to a value expressed in the given target units, taking
+     * {@link #getSIOffset() offsets} into account.
+     *
+     * @since 1.0
+     */
+    default RealNumber convert(RealNumber value, Units target, ReducedDimension.Convention reducedTarget) {
+        RealNumber result = value.times(conversionFactor(target, reducedTarget));
+        RealNumber offsetDifference = getSIOffset().minus(target.getSIOffset());
+        if (! offsetDifference.isZero()) {
+            result = result.plus(offsetDifference.dividedBy(target.getSIFactor()));
+        }
+        return result;
+    }
+
     default Units withQuantity(Quantity... quantity) {
         return new CompositeUnits(
             this.getSIFactor(),
@@ -162,7 +189,8 @@ public interface Units extends
 
     static boolean equals(Units u1, Units u2) {
         return dimensionEquals(u1, u2) &&
-            u1.getSIFactor().eq(u2.getSIFactor());
+            u1.getSIFactor().eq(u2.getSIFactor()) &&
+            u1.getSIOffset().eq(u2.getSIOffset());
     }
 
     static boolean equals(Units u1, Object o) {

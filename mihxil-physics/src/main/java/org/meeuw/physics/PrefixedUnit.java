@@ -62,6 +62,11 @@ public class PrefixedUnit<D extends Dimension> implements Unit<D> {
     }
 
     @Override
+    public RealNumber getSIOffset() {
+        return wrapped.getSIOffset();
+    }
+
+    @Override
     public List<Quantity> getQuantities() {
         return wrapped.getQuantities();
     }

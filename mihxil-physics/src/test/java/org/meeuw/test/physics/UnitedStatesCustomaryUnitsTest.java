@@ -22,6 +22,9 @@ import org.junit.jupiter.api.Test;
 import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import org.meeuw.physics.si.SIUnit;
+import org.meeuw.physics.si.SIDimension;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.of;
 
 import org.meeuw.physics.si.SI;
@@ -65,8 +68,19 @@ class UnitedStatesCustomaryUnitsTest implements SystemOfMeasurementsTheory {
     }
 
     @Test
-    void newton() {
+    void fahrenheit() {
+        PhysicalNumber boiling = new Measurement(of(212, 0.01), UnitedStatesCustomaryUnits.degF);
+        assertThat(boiling.toUnits(SI.degC).doubleValue()).isCloseTo(100d, within(1e-9));
+        assertThat(boiling.toUnits(SIUnit.K).doubleValue()).isCloseTo(373.15, within(1e-9));
+        assertThat(boiling.toUnits(UnitedStatesCustomaryUnits.degR).doubleValue()).isCloseTo(671.67, within(1e-9));
+        assertThat(boiling.toUnits(SI.degC).doubleUncertainty()).isCloseTo(0.01 * 5 / 9, within(1e-9));
+        assertThat(UnitedStatesCustomaryUnits.INSTANCE.forDimension(SIDimension.Θ)).isEqualTo(UnitedStatesCustomaryUnits.degF);
+    }
 
+    @Test
+    void temperatureDifferencesAreNotOffset() {
+        PhysicalNumber sum = new Measurement(of(20, 0.01), SI.degC).plus(new Measurement(of(9, 0.01), UnitedStatesCustomaryUnits.degR));
+        assertThat(sum.doubleValue()).isCloseTo(25d, within(1e-9));
     }
 
 

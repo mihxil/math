@@ -58,7 +58,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
             case M -> US.lb;
             case T -> SI.min;
             case I -> SIUnit.A;
-            case Θ -> SIUnit.K;
+            case Θ -> degF;
             case N -> SIUnit.mol;
             case J -> SIUnit.cd;
         };
@@ -116,6 +116,23 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
             return UnitedStatesCustomaryUnits.INSTANCE;
         }
     }
+
+    /**
+     * Degree Fahrenheit. An affine unit: {@code 0 °F} is {@code 255.372… K}.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit degF =
+        new DerivedUnit("°F", "degree Fahrenheit", exactly(5 / 9d), exactly(459.67 * 5 / 9), SIUnit.K)
+            .withQuantity(Quantity.TEMPERATURE);
+
+    /** Degree Rankine, the absolute temperature scale with Fahrenheit-sized degrees.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit degR =
+        new DerivedUnit("°R", "degree Rankine", exactly(5 / 9d), SIUnit.K)
+            .withQuantity(Quantity.TEMPERATURE);
 
     public static final DerivedUnit in =
         new DerivedUnit("in", "inch", exactly(1/36d), US.yd);
