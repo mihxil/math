@@ -17,6 +17,7 @@ package org.meeuw.physics;
 
 import java.util.*;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.TextUtils;
@@ -185,6 +186,12 @@ public final class UnitsParser {
     }
 
     private Units lookup(String symbol) {
+        Units preferred = ConfigurationService.getConfigurationAspect(UnitsConfiguration.class).getPreferredSystem()
+            .map(system -> symbolsOf(system).get(symbol))
+            .orElse(null);
+        if (preferred != null) {
+            return preferred;
+        }
         Units units = symbols().get(symbol);
         if (units != null && SI.INSTANCE.getUnits().contains(units)) {
             return units;
@@ -194,7 +201,7 @@ public final class UnitsParser {
             String prefixSymbol = prefix.toString();
             if (prefix != SI.DecimalPrefix.none && normalized.startsWith(prefixSymbol)) {
                 Units base = symbols().get(normalized.substring(prefixSymbol.length()));
-                if (base instanceof Unit && SI.INSTANCE.getUnits().contains(base)) {
+                if (base instanceof Unit && SI.INSTANCE.getUnits().contains(base) && isPrefixable(base)) {
                     return ((Unit<?>) base).withPrefix(prefix);
                 }
             }
@@ -206,6 +213,13 @@ public final class UnitsParser {
         throw error("Unknown unit '" + symbol + "'");
     }
 
+    /**
+     * Units of time that are not decimal multiples of the second are never prefixed ('yd' is a yard, not a yoctoday).
+     */
+    private static boolean isPrefixable(Units units) {
+        return units != SI.min && units != SI.hour && units != SI.day;
+    }
+
     private static Map<String, Units> symbols() {
         Map<String, Units> result = symbols;
         if (result == null) {
@@ -215,23 +229,29 @@ public final class UnitsParser {
             systems.add(SI.INSTANCE);
             SystemsOfMeasurements.INSTANCE.stream().forEach(systems::add);
             for (SystemOfMeasurements<?> system : systems) {
-                List<Units> units = new ArrayList<>(system.getUnits());
-                units.addAll(system.getBaseUnits());
-                // units defined as constants of enums nested in the system (e.g. kgf, statC)
-                for (Class<?> nested : system.getClass().getDeclaredClasses()) {
-                    if (nested.isEnum() && Units.class.isAssignableFrom(nested)) {
-                        for (Object constant : nested.getEnumConstants()) {
-                            units.add((Units) constant);
-                        }
-                    }
-                }
-                for (Units u : units) {
-                    if (u instanceof Unit<?> unit) {
-                        result.putIfAbsent(unit.getSymbol(), u);
-                    }
-                }
+                symbolsOf(system).forEach(result::putIfAbsent);
             }
             symbols = result;
+        }
+        return result;
+    }
+
+    private static Map<String, Units> symbolsOf(SystemOfMeasurements<?> system) {
+        Map<String, Units> result = new HashMap<>();
+        List<Units> units = new ArrayList<>(system.getUnits());
+        units.addAll(system.getBaseUnits());
+        // units defined as constants of enums nested in the system (e.g. kgf, statC)
+        for (Class<?> nested : system.getClass().getDeclaredClasses()) {
+            if (nested.isEnum() && Units.class.isAssignableFrom(nested)) {
+                for (Object constant : nested.getEnumConstants()) {
+                    units.add((Units) constant);
+                }
+            }
+        }
+        for (Units u : units) {
+            if (u instanceof Unit<?> unit) {
+                result.putIfAbsent(unit.getSymbol(), u);
+            }
         }
         return result;
     }

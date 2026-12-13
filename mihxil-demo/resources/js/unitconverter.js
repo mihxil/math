@@ -7,6 +7,7 @@ export class UnitConverter extends BaseClass {
         this.input = this.form.querySelector("#unitconverter_value");
         this.examples = this.form.querySelector("#unitconverter_value-examples");
         this.system = this.form.querySelector("#unitconverter_system");
+        this.context = this.form.querySelector("#unitconverter_context");
         this.descriptionElement = this.form.querySelector("#unitconverter_description");
         this.descriptions = {};
         this.filled = false;
@@ -26,8 +27,14 @@ export class UnitConverter extends BaseClass {
                 this.descriptions[name] = description;
                 this.system.add(new Option(name, name));
             }
+            for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
+                this.context.add(new Option(tag, tag));
+            }
             this.system.addEventListener('change', () => {
                 this.showDescription();
+                this.handleSubmit();
+            });
+            this.context.addEventListener('change', () => {
                 this.handleSubmit();
             });
             this.form.addEventListener('exampleFilled', () => this.handleSubmit());
@@ -40,7 +47,7 @@ export class UnitConverter extends BaseClass {
 
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
-        const result = await UnitConverter.convert(this.input.value, this.system.value);
+        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value);
         this.output.value = await result.toString();
     }
 //end::unitconverter[]

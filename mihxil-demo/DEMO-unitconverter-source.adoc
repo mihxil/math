@@ -5,6 +5,8 @@ Any physical value (a number, optionally with an uncertainty, and units, like `3
 
 Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.
 
+Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. The chosen system also decides how ambiguous symbols in the input are read (a gallon is not the same everywhere).
+
 ++++
 <form id="unitconverter" class="demo">
   <label for="unitconverter_value">Value:</label>
@@ -20,8 +22,14 @@ Some systems cannot express every constant (e.g. in Gaussian units there is no s
    <!-- more filled by unitconverter.js -->
   </select>
   <br />
+  <label for="unitconverter_context">Context:</label>
+  <select id="unitconverter_context">
+   <option value="">none</option>
+   <!-- more filled by unitconverter.js -->
+  </select>
+  <br />
   <p id="unitconverter_description" class="help"></p>
-  <output id="unitconverter_output" for="unitconverter_value unitconverter_system"> </output>
+  <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_context"> </output>
   <br />
   <button name="submit" class="cheerpjprogress">convert</button>
 </form>

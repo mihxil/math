@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import org.meeuw.physics.si.SIUnit;
 import org.meeuw.physics.si.SIDimension;
@@ -69,17 +70,54 @@ class UnitedStatesCustomaryUnitsTest implements SystemOfMeasurementsTheory {
 
     @Test
     void fahrenheit() {
-        PhysicalNumber boiling = new Measurement(of(212, 0.01), UnitedStatesCustomaryUnits.degF);
+        PhysicalNumber boiling = new Measurement(of(212, 0.01), SI.degF);
         assertThat(boiling.toUnits(SI.degC).doubleValue()).isCloseTo(100d, within(1e-9));
         assertThat(boiling.toUnits(SIUnit.K).doubleValue()).isCloseTo(373.15, within(1e-9));
-        assertThat(boiling.toUnits(UnitedStatesCustomaryUnits.degR).doubleValue()).isCloseTo(671.67, within(1e-9));
+        assertThat(boiling.toUnits(SI.degR).doubleValue()).isCloseTo(671.67, within(1e-9));
         assertThat(boiling.toUnits(SI.degC).doubleUncertainty()).isCloseTo(0.01 * 5 / 9, within(1e-9));
-        assertThat(UnitedStatesCustomaryUnits.INSTANCE.forDimension(SIDimension.Θ)).isEqualTo(UnitedStatesCustomaryUnits.degF);
+        assertThat(UnitedStatesCustomaryUnits.INSTANCE.forDimension(SIDimension.Θ)).isEqualTo(SI.degF);
+    }
+
+    @Test
+    void preferencesDependOnContext() {
+        UnitPreferences preferences = UnitPreferences.on(UnitedStatesCustomaryUnits.INSTANCE)
+            .prefer(Quantity.LENGTH, UnitedStatesCustomaryUnits.in, "shoes")
+            .prefer(Quantity.LENGTH, UnitedStatesCustomaryUnits.ft, "shoes", "tall")
+            .prefer(Quantity.ENERGY, SI.eV)
+            .build();
+        PhysicalNumber length = new Measurement(of(0.3, 0.01), m);
+
+        assertThat(length.toUnits(preferences, UnitContext.NONE).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.US.yd);
+        assertThat(length.toUnits(preferences, UnitContext.of("shoes")).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.in);
+        assertThat(length.toUnits(preferences, UnitContext.of("shoes", "tall")).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.ft);
+        assertThat(new Measurement(of(1, 0.01), SI.J).toUnits(preferences, UnitContext.NONE).getUnits()).isEqualTo(SI.eV);
+    }
+
+    @Test
+    void everydayPreferences() {
+        UnitPreferences p = UnitedStatesCustomaryUnits.EVERYDAY;
+        assertThat(new Measurement(of(2000, 1), SI.J.withPrefix(k)).toUnits(p, UnitContext.of("nutrition")).toString())
+            .startsWith("478");
+        assertThat(new Measurement(of(0.5, 0.01), SI.litre).toUnits(p, UnitContext.of("cooking")).getUnits())
+            .isEqualTo(UnitedStatesCustomaryUnits.cup);
+        assertThat(new Measurement(of(100, 1), SI.km.times(SI.hour.reciprocal())).toUnits(p, UnitContext.of("road")).getUnits())
+            .isEqualTo(UnitedStatesCustomaryUnits.mph);
+        assertThat(new Measurement(of(1, 0.01), SI.bar).toUnits(UnitedStatesCustomaryUnits.psi).doubleValue())
+            .isCloseTo(14.5038, within(1e-3));
+        assertThat(new Measurement(of(1, 0.01), UnitedStatesCustomaryUnits.gal).toUnits(SI.litre).doubleValue())
+            .isCloseTo(3.785411784, within(1e-9));
+        assertThat(new Measurement(of(1, 0.01), SI.nmi).toUnits(m).doubleValue()).isCloseTo(1852d, within(1e-9));
+    }
+
+    @Test
+    void preferenceMustMatchQuantity() {
+        assertThatThrownBy(() -> UnitPreferences.on(UnitedStatesCustomaryUnits.INSTANCE).prefer(Quantity.LENGTH, SI.J))
+            .isInstanceOf(DimensionsMismatchException.class);
     }
 
     @Test
     void temperatureDifferencesAreNotOffset() {
-        PhysicalNumber sum = new Measurement(of(20, 0.01), SI.degC).plus(new Measurement(of(9, 0.01), UnitedStatesCustomaryUnits.degR));
+        PhysicalNumber sum = new Measurement(of(20, 0.01), SI.degC).plus(new Measurement(of(9, 0.01), SI.degR));
         assertThat(sum.doubleValue()).isCloseTo(25d, within(1e-9));
     }
 

@@ -18,7 +18,9 @@ package org.meeuw.physics;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.meeuw.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.physics.atomic.AtomicUnits;
+import org.meeuw.physics.british.BritishImperialUnits;
 import org.meeuw.physics.cgs.CGS;
 import org.meeuw.physics.emu.EmuUnits;
 import org.meeuw.physics.gaussian.GaussianUnits;
@@ -54,7 +56,9 @@ public class BuiltInSystemsProvider implements SystemsOfMeasurementsProvider {
             GeometrizedUnits.INSTANCE,
             StoneyUnits.INSTANCE,
             ImperialUnits.INSTANCE,
-            UnitedStatesCustomaryUnits.INSTANCE
+            UnitedStatesCustomaryUnits.INSTANCE,
+            AmsterdamUnits.INSTANCE,
+            BritishImperialUnits.INSTANCE
     );
 
     @Override

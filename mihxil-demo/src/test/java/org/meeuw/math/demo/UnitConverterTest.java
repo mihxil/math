@@ -25,6 +25,14 @@ class UnitConverterTest {
     }
 
     @Test
+    void convertsInContext() {
+        assertThat(UnitConverter.contexts().lines()).contains("nutrition", "road", "cooking");
+        assertThat(UnitConverter.convert("100 km/h", "SI", "road")).endsWith("mph");
+        assertThat(UnitConverter.convert("36 km/h", "SI", "")).isEqualTo("10 m·s⁻¹");
+        assertThat(UnitConverter.convert("70 kg", "British imperial", "body")).endsWith("st");
+    }
+
+    @Test
     void convertsToAllSystems() {
         assertThat(UnitConverter.convert("1.05457181764615650·10⁻³⁴ J·s", UnitConverter.ALL).lines())
             .hasSize((int) UnitConverter.systems().lines().count());

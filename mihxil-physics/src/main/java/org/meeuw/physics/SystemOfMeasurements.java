@@ -51,6 +51,14 @@ public interface SystemOfMeasurements<D extends Dimension> {
         return null;
     }
 
+    /**
+     * The (context sensitive) unit preferences of this system, if it has any. See {@link PhysicalNumber#toPreferredUnits()}.
+     * @since 1.0
+     */
+    default Optional<UnitPreferences> getPreferences() {
+        return Optional.empty();
+    }
+
     @NonNull
     Unit<D> forDimension(D dimension);
 

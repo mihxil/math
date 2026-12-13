@@ -13,6 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+import org.meeuw.configuration.ConfigurationAspect;
 import org.meeuw.math.text.spi.AlgebraicElementFormatProvider;
 import org.meeuw.physics.text.spi.*;
 
@@ -43,14 +44,20 @@ module org.meeuw.physics {
     exports org.meeuw.physics.stoney;
     exports org.meeuw.physics.technical;
     exports org.meeuw.physics.uscustomary;
+    exports org.meeuw.physics.amsterdam;
+    exports org.meeuw.physics.british;
     exports org.meeuw.physics.planck;
 
 
     uses AlgebraicElementFormatProvider;
+    uses ConfigurationAspect;
     uses org.meeuw.physics.SystemsOfMeasurementsProvider;
 
     provides org.meeuw.physics.SystemsOfMeasurementsProvider with
         org.meeuw.physics.BuiltInSystemsProvider;
+
+    provides ConfigurationAspect with
+        org.meeuw.physics.UnitsConfiguration;
 
     provides AlgebraicElementFormatProvider with
         DimensionsFormatProvider,

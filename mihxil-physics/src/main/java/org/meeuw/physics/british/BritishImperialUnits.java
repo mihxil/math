@@ -1,0 +1,200 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.physics.british;
+
+import lombok.Getter;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import org.meeuw.physics.*;
+import org.meeuw.physics.si.*;
+
+/**
+ * The British imperial units, in use in Britain from the Weights and Measures Act of 1824 until metrication (which started in
+ * the 1960s). The yard and the (avoirdupois) pound are the base units for length and mass.
+ * <p>
+ * Not to be confused with {@link org.meeuw.physics.imperial.ImperialUnits}, the engineering 'British gravitational' system.
+ * <p>
+ * Unlike in the US customary system, the imperial gallon is based on the volume of ten pounds of water, and is therefore
+ * about 20% larger than the US gallon; the stone, hundredweight and (long) ton are in use too. Temperature is expressed in
+ * degrees Fahrenheit.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Imperial_units">Imperial units</a>
+ * @since 1.0
+ */
+public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
+
+    public static final BritishImperialUnits INSTANCE = new BritishImperialUnits();
+
+    private BritishImperialUnits() {
+    }
+
+    @Override
+    public String getName() {
+        return "British imperial";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The units used in Britain before metrication, like the yard, pound, stone and the imperial gallon.";
+    }
+
+    @Override
+    public Optional<UnitPreferences> getPreferences() {
+        return Optional.of(PREFERENCES);
+    }
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
+
+    @Override
+    public @NonNull Unit<SIDimension> forDimension(SIDimension dimension) {
+        return switch (dimension) {
+            case L -> Imperial.yd;
+            case M -> Imperial.lb;
+            case T -> SIUnit.s;
+            case I -> SIUnit.A;
+            case Θ -> SI.degF;
+            case N -> SIUnit.mol;
+            case J -> SIUnit.cd;
+        };
+    }
+
+    @Override
+    public List<Imperial> getBaseUnits() {
+        return Arrays.asList(Imperial.values());
+    }
+
+    public enum Imperial implements BaseUnit<SIDimension> {
+        yd(SIDimension.L, "yd", "yard", exactly(0.9144)),
+        lb(SIDimension.M, "lb", "pound", exactly(0.45359237));
+
+        Imperial(SIDimension dimension, String symbol, String description, RealNumber siFactor) {
+            this.dimension = dimension;
+            this.symbol = symbol;
+            this.description = description;
+            this.SIFactor = siFactor;
+        }
+
+        @Getter
+        private final SIDimension dimension;
+
+        @Getter
+        private final String symbol;
+
+        @Getter
+        private final String description;
+
+        @Getter
+        private final RealNumber SIFactor;
+
+        @Override
+        public Units reciprocal() {
+            return DerivedUnit.<SIDimension>builder()
+                .name("/" + this)
+                .exponents(getDimensions().reciprocal().getExponents())
+                .siFactor(SIFactor.reciprocal())
+                .build();
+        }
+
+        @Override
+        public Units times(Units multiplier) {
+            return DerivedUnit.<SIDimension>builder()
+                .name(this + multiplier.toString())
+                .exponents(getDimensions().times(multiplier.getPhysicalDimensions()).getExponents())
+                .siFactor(SIFactor.times(multiplier.getSIFactor()))
+                .build();
+        }
+
+        @Override
+        public SystemOfMeasurements<SIDimension> getSystem() {
+            return BritishImperialUnits.INSTANCE;
+        }
+    }
+
+    public static final DerivedUnit<SIDimension> in =
+        new DerivedUnit<SIDimension>("in", "inch", exactly(1 / 36d), Imperial.yd).withQuantity(Quantity.LENGTH);
+
+    public static final DerivedUnit<SIDimension> ft =
+        new DerivedUnit<SIDimension>("ft", "foot", exactly(1 / 3d), Imperial.yd).withQuantity(Quantity.LENGTH);
+
+    /** 22 yards. */
+    public static final DerivedUnit<SIDimension> chain =
+        new DerivedUnit<SIDimension>("ch", "chain", exactly(22d), Imperial.yd).withQuantity(Quantity.DISTANCE);
+
+    /** 220 yards. */
+    public static final DerivedUnit<SIDimension> furlong =
+        new DerivedUnit<SIDimension>("fur", "furlong", exactly(220d), Imperial.yd).withQuantity(Quantity.DISTANCE);
+
+    public static final DerivedUnit<SIDimension> mi =
+        new DerivedUnit<SIDimension>("mi", "mile", exactly(1760d), Imperial.yd).withQuantity(Quantity.DISTANCE);
+
+    public static final DerivedUnit<SIDimension> oz =
+        new DerivedUnit<SIDimension>("oz", "ounce", exactly(1 / 16d), Imperial.lb).withQuantity(Quantity.MASS);
+
+    /** 14 pounds, still commonly used for body weight in Britain. */
+    public static final DerivedUnit<SIDimension> st =
+        new DerivedUnit<SIDimension>("st", "stone", exactly(14d), Imperial.lb).withQuantity(Quantity.MASS);
+
+    /** 112 pounds. */
+    public static final DerivedUnit<SIDimension> cwt =
+        new DerivedUnit<SIDimension>("cwt", "hundredweight", exactly(112d), Imperial.lb).withQuantity(Quantity.MASS);
+
+    /** The long ton, 2240 pounds. */
+    public static final DerivedUnit<SIDimension> ton =
+        new DerivedUnit<SIDimension>("ton", "long ton", exactly(2240d), Imperial.lb).withQuantity(Quantity.MASS);
+
+    /** Defined in 1824 as the volume of ten pounds of water, and since 1985 exactly 4.54609 litres. */
+    public static final DerivedUnit<SIDimension> gal =
+        new DerivedUnit<SIDimension>("gal", "imperial gallon", exactly(4.54609), SI.litre).withQuantity(Quantity.VOLUME);
+
+    public static final DerivedUnit<SIDimension> qt =
+        new DerivedUnit<SIDimension>("qt", "imperial quart", exactly(1 / 4d), gal).withQuantity(Quantity.VOLUME);
+
+    public static final DerivedUnit<SIDimension> pt =
+        new DerivedUnit<SIDimension>("pt", "imperial pint", exactly(1 / 8d), gal).withQuantity(Quantity.VOLUME);
+
+    /** One twentieth of an imperial pint (unlike in the US, where it is a sixteenth). */
+    public static final DerivedUnit<SIDimension> floz =
+        new DerivedUnit<SIDimension>("fl oz", "imperial fluid ounce", exactly(1 / 160d), gal).withQuantity(Quantity.VOLUME);
+
+    /**
+     * Times are shown as seconds, minutes, hours or days, whichever fits. Lengths as inches, feet, yards or miles.
+     * Context tags: "body" (stones and pounds), "pub" (pints), "fuel" (gallons), "road" (miles), "sea" and "air"
+     * (nautical miles and knots), "shoes" (inches).
+     */
+    public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
+        .preferOneOf(Quantity.TIME, List.of(SIUnit.s, SI.min, SI.hour, SI.day))
+        .preferOneOf(Quantity.LENGTH, List.of(in, ft, Imperial.yd, mi))
+        .prefer(Quantity.MASS, st, "body")
+        .prefer(Quantity.VOLUME, pt, "pub")
+        .prefer(Quantity.VOLUME, gal, "fuel")
+        .prefer(Quantity.LENGTH, in, "shoes")
+        .prefer(Quantity.DISTANCE, mi, "road")
+        .prefer(Quantity.DISTANCE, SI.nmi, "sea")
+        .prefer(Quantity.DISTANCE, SI.nmi, "air")
+        .prefer(Quantity.SPEED, SI.kn, "sea")
+        .prefer(Quantity.SPEED, SI.kn, "air")
+        .build();
+}

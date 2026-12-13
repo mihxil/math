@@ -15,17 +15,17 @@
  */
 package org.meeuw.physics;
 
-import org.meeuw.math.abstractalgebra.fractions.Fraction;
-
-import lombok.*;
+import lombok.Getter;
+import lombok.With;
 
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.meeuw.math.text.TextUtils;
-import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.TextUtils;
 import org.meeuw.physics.si.*;
 
 /**
@@ -183,8 +183,9 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
     }
 
     @Override
-    public DimensionalAnalysis getDimensions() {
-        return new DimensionalAnalysis<>(this.exponents, SIDimension.class);
+    @SuppressWarnings("unchecked")
+    public DimensionalAnalysis<D> getDimensions() {
+        return (DimensionalAnalysis<D>) new DimensionalAnalysis<>(this.exponents, SIDimension.class);
     }
 
     @Override
@@ -226,7 +227,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         if (hasOffset()) {
             return new CompositeUnits(SIFactor, new UnitExponent<>(this, 1)).times(multiplier);
         }
-        Fraction[] exponents = getDimensions().times(multiplier.getPhysicalDimensions()).getExponents();
+        Fraction[] exponents = getPhysicalDimensions().times(multiplier.getPhysicalDimensions()).getExponents();
 
         RealNumber factor = SIFactor.times(multiplier.getSIFactor());
 
@@ -234,7 +235,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
             return DerivedUnit.DIMENSIONLESS;
         }
 
-        return DerivedUnit.builder()
+        return DerivedUnit.<D>builder()
             .siFactor(factor)
             .name(name + TextUtils.TIMES + multiplier)
             .exponents(exponents)
@@ -250,7 +251,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
 
         RealNumber factor = SIFactor.times(multiplier);
 
-        return DerivedUnit.builder()
+        return DerivedUnit.<D>builder()
             .siFactor(factor)
             .name(name + TextUtils.TIMES + multiplier)
             .exponents(exponents)
@@ -271,7 +272,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         if (Arrays.stream(exponents).allMatch(Fraction::isZero) && reciprocalFactor.isOne()) {
             return DerivedUnit.DIMENSIONLESS;
         }
-        return DerivedUnit.builder()
+        return DerivedUnit.<D>builder()
             .siFactor(reciprocalFactor)
             .name((name.matches("[a-zA-Z]+") ? name : "(" + name + ")") + TextUtils.superscript(-1))
             .exponents(exponents)
@@ -280,7 +281,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
     }
 
     @Override
-    public DerivedUnit withQuantity(Quantity... quantity) {
+    public DerivedUnit<D> withQuantity(Quantity... quantity) {
         List<Quantity> result = new ArrayList<>(quantities);
         result.addAll(Arrays.asList(quantity));
         return withQuantities(result);
@@ -298,7 +299,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         return 0;
     }
 
-    public static class Builder {
+    public static class Builder<D extends Dimension> {
         private RealNumber siFactor = RealField.INSTANCE.one();
         private Fraction[] exponents;
         private String name;
@@ -311,60 +312,60 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         /**
          * @since 1.0
          */
-        public Builder siOffset(RealNumber siOffset) {
+        public Builder<D> siOffset(RealNumber siOffset) {
             this.siOffset = siOffset;
             return this;
         }
 
-        public Builder reduction(ReducedDimension.Convention reduction) {
+        public Builder<D> reduction(ReducedDimension.Convention reduction) {
             this.reduction = reduction;
             return this;
         }
 
-        public Builder siFactor(RealNumber siFactor) {
+        public Builder<D> siFactor(RealNumber siFactor) {
             this.siFactor = siFactor;
             return this;
         }
 
-        public Builder exponents(Fraction[] exponents) {
+        public Builder<D> exponents(Fraction[] exponents) {
             this.exponents = exponents;
             return this;
         }
 
-        public Builder exponents(int[] exponents) {
+        public Builder<D> exponents(int[] exponents) {
             return exponents(Dimension.fractions(exponents));
         }
 
-        public Builder name(String name) {
+        public Builder<D> name(String name) {
             this.name = name;
             return this;
         }
 
-        public Builder description(String description) {
+        public Builder<D> description(String description) {
             this.description = description;
             return this;
         }
 
-        public Builder unitExponent(UnitExponent<?>... unitExponents) {
+        public Builder<D> unitExponent(UnitExponent<?>... unitExponents) {
             return unitExponents(Arrays.asList(unitExponents));
         }
 
-        public Builder unitExponents(List<UnitExponent<?>> unitExponents) {
+        public Builder<D> unitExponents(List<UnitExponent<?>> unitExponents) {
             this.unitExponents = unitExponents;
             return this;
         }
 
-        public Builder quantities(List<Quantity> quantities) {
+        public Builder<D> quantities(List<Quantity> quantities) {
             this.quantities = quantities;
             return this;
         }
 
-        public DerivedUnit build() {
-            return new DerivedUnit(siFactor, exponents, name, description, unitExponents, quantities, reduction, siOffset);
+        public DerivedUnit<D> build() {
+            return new DerivedUnit<>(siFactor, exponents, name, description, unitExponents, quantities, reduction, siOffset);
         }
     }
 
-    public static Builder builder() {
-        return new Builder();
+    public static <D extends Dimension> Builder<D> builder() {
+        return new Builder<>();
     }
 }

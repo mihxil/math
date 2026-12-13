@@ -63,7 +63,7 @@ public interface Units extends
         return new CompositeUnits(factor, units);
     }
 
-    DimensionalAnalysis getDimensions();
+    DimensionalAnalysis<?> getDimensions();
 
     default DimensionalAnalysis<SIDimension> getPhysicalDimensions() {
         return getDimensions().getPhysicalDimensions();
@@ -187,10 +187,19 @@ public interface Units extends
         return u1.getPhysicalDimensions().equals(u2.getPhysicalDimensions());
     }
 
+    /**
+     * Factors are the result of floating point calculations (e.g. inverting twice), so they are compared with a relative tolerance.
+     */
+    private static boolean approximatelyEqual(RealNumber a, RealNumber b) {
+        double d1 = a.doubleValue();
+        double d2 = b.doubleValue();
+        return Math.abs(d1 - d2) <= 1e-12 * Math.max(Math.abs(d1), Math.abs(d2));
+    }
+
     static boolean equals(Units u1, Units u2) {
         return dimensionEquals(u1, u2) &&
-            u1.getSIFactor().eq(u2.getSIFactor()) &&
-            u1.getSIOffset().eq(u2.getSIOffset());
+            approximatelyEqual(u1.getSIFactor(), u2.getSIFactor()) &&
+            approximatelyEqual(u1.getSIOffset(), u2.getSIOffset());
     }
 
     static boolean equals(Units u1, Object o) {

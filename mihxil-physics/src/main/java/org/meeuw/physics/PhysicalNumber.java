@@ -19,6 +19,8 @@ import lombok.Getter;
 import lombok.NonNull;
 
 import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -190,6 +192,45 @@ public abstract class PhysicalNumber
 
     public PhysicalNumber toUnits(Unit... units) throws DimensionsMismatchException {
         return toUnits(Units.of(units));
+    }
+
+    /**
+     * Converts this to the units preferred by the given {@link UnitPreferences} for the {@link Quantity quantities} of the current units.
+     *
+     * @since 1.0
+     */
+    public PhysicalNumber toUnits(UnitPreferences preferences, UnitContext context) {
+        double siValue = get().doubleValue() * units.getSIFactor().doubleValue() + units.getSIOffset().doubleValue();
+        return toUnits(preferences.unitFor(relevantQuantities(), context, siValue));
+    }
+
+    /**
+     * Converts to the {@link UnitsConfiguration#getPreferredSystem() configured preferred system}, or returns this if there is none.
+     * If that system has {@link SystemOfMeasurements#getPreferences() preferences}, these are applied for the configured
+     * {@link UnitsConfiguration#getContext() context}.
+     *
+     * @since 1.0
+     */
+    public PhysicalNumber toPreferredUnits() {
+        UnitsConfiguration configuration = ConfigurationService.getConfigurationAspect(UnitsConfiguration.class);
+        return configuration.getPreferredSystem()
+            .map(system -> system.getPreferences()
+                .map(preferences -> toUnits(preferences, configuration.getContext()))
+                .orElseGet(() -> toUnits(system)))
+            .orElse(this);
+    }
+
+    private Collection<Quantity> relevantQuantities() {
+        List<Quantity> quantities = units.getQuantities();
+        if (quantities.isEmpty()) {
+            quantities = Quantity.getQuantities().stream()
+                .filter(q -> q.getDimensionalAnalysis().getPhysicalDimensions().equals(units.getPhysicalDimensions()))
+                .toList();
+        }
+        if (quantities.isEmpty()) {
+            throw new IllegalArgumentException("No known quantity for " + units);
+        }
+        return quantities;
     }
 
     /**

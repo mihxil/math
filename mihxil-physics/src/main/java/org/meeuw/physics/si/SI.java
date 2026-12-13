@@ -285,6 +285,33 @@ public class SI implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit("eV", "electron-volt", exactly(1.602176634E-19), J)
             .withQuantity(ENERGY);
 
+    /**
+     * The (thermochemical) calorie, as used for the energy content of food (usually as kilocalories, {@code cal.withPrefix(k)}).
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> cal =
+        new DerivedUnit<SIDimension>("cal", "calorie", exactly(4.184), J)
+            .withQuantity(ENERGY);
+
+    /**
+     * Common for atmospheric pressure and tires.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> bar =
+        new DerivedUnit<SIDimension>("bar", "bar", exactly(1e5), Pa)
+            .withQuantity(PRESSURE);
+
+    /**
+     * Used in sea and air navigation.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> nmi =
+        new DerivedUnit<SIDimension>("nmi", "nautical mile", exactly(1852d), m)
+            .withQuantity(DISTANCE);
+
 
 
     /**
@@ -296,12 +323,46 @@ public class SI implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit("°C", "degree Celsius", exactly(1d), exactly(273.15), K)
             .withQuantity(Quantity.TEMPERATURE);
 
+    /**
+     * Degree Fahrenheit. An affine unit: {@code 0 °F} is {@code 255.372… K}.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> degF =
+        new DerivedUnit<SIDimension>("°F", "degree Fahrenheit", exactly(5 / 9d), exactly(459.67 * 5 / 9), K)
+            .withQuantity(TEMPERATURE);
+
+    /**
+     * Degree Rankine, the absolute temperature scale with Fahrenheit-sized degrees.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> degR =
+        new DerivedUnit<SIDimension>("°R", "degree Rankine", exactly(5 / 9d), K)
+            .withQuantity(TEMPERATURE);
+
     public static final DerivedUnit min =
         new DerivedUnit(exactly(60), "min", "minute", of(s, 1))
             .withQuantity(TIME);
     public static final DerivedUnit hour =
         new DerivedUnit(exactly(60 * 60), "h", "hour", of(s, 1))
             .withQuantity(TIME);
+    /**
+     * One nautical mile per hour.
+     *
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> kn =
+        new DerivedUnit<SIDimension>("kn", "knot", exactly(1), nmi.dividedBy(hour))
+            .withQuantity(SPEED);
+
+    /**
+     * @since 1.0
+     */
+    public static final DerivedUnit<SIDimension> day =
+        new DerivedUnit<SIDimension>("d", "day", exactly(24 * 60 * 60), s)
+            .withQuantity(TIME);
+
     public static final DerivedUnit a =
         new DerivedUnit(exactly(31_5576_000_000L), "a", "(julian) year",
             of(s, 1))
