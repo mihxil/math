@@ -45,7 +45,7 @@ public class UnitsFormat extends Format {
         }
         CompositeUnits units = (CompositeUnits) object;
         for (UnitExponent<?> e : units.getExponents()) {
-            if (e.getExponent() != 0) {
+            if (!e.getExponent().isZero()) {
                 if (!builder.isEmpty()) {
                     builder.append(TextUtils.TIMES);
                 }

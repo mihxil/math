@@ -3,6 +3,9 @@
 - Add a Javadoc `@since <version>` tag to every new public class or new public method, naming the
   version it will first ship in (the current `<version>` in the root `pom.xml`, with `-SNAPSHOT`
   dropped).
+- Start every new Java file with the Apache license header used in the other files, with the
+  *current* year in the copyright line (`Copyright <current year> Michiel Meeuwissen`), not the year
+  copied from an older file.
 
 ## Tests
 

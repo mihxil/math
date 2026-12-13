@@ -21,6 +21,7 @@ import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.physics.Dimension;
 import org.meeuw.physics.DimensionalAnalysis;
 import org.meeuw.physics.DimensionExponent;
 import org.meeuw.physics.si.SIDimension;
@@ -51,8 +52,8 @@ class DimensionalAnalysisTest implements MultiplicativeAbelianGroupTheory<Dimens
         DimensionalAnalysis<SevenCDimension> sevenCSpeed =
             DimensionalAnalysis.of(SevenCDimension.SPEED);
 
-        assertThat(siLength.getExponents()).containsExactly(1, 0, 0, 0, 0, 0, 0);
-        assertThat(sevenCSpeed.getExponents()).containsExactly(1, 0, 0, 0, 0, 0, 0);
+        assertThat(siLength.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
+        assertThat(sevenCSpeed.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
         assertThat(siLength).isNotEqualTo(sevenCSpeed);
     }
 

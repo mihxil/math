@@ -15,6 +15,8 @@
  */
 package org.meeuw.test.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import lombok.extern.java.Log;
 
 import net.jqwik.api.*;
@@ -46,7 +48,7 @@ class UnitExponentTest implements ComparableTheory<UnitExponent<SIDimension>> {
     @Test
     void times() {
         UnitExponent g = UnitExponent.of(SI.g, 1);
-        assertThat(g.times(g).getExponent()).isEqualTo(2);
+        assertThat(g.times(g).getExponent()).isEqualTo(Fraction.of(2));
 
         assertThatThrownBy(() -> g.times(UnitExponent.of(SI.pc, 2))).isInstanceOf(IllegalArgumentException.class);
 

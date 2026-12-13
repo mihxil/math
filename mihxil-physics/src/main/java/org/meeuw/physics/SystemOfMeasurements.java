@@ -15,6 +15,8 @@
  */
 package org.meeuw.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -58,7 +60,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
             return forPhysicalDimensions(dimensionalAnalysis.getPhysicalDimensions());
         }
         UnitExponent<?>[] unitExponents = dimensionalAnalysis.stream()
-            .filter(dimensionExponent -> dimensionExponent.getExponent() != 0)
+            .filter(dimensionExponent -> !dimensionExponent.getExponent().isZero())
             .map(dimensionExponent -> dimensionExponent.toUnitExponent(this))
             .toArray(UnitExponent<?>[]::new);
         final RealNumber siFactor = Arrays.stream(unitExponents)
@@ -77,23 +79,24 @@ public interface SystemOfMeasurements<D extends Dimension> {
         List<? extends BaseUnit<D>> baseUnits = getBaseUnits();
         if (baseUnits.size() != SIDimension.values().length) {
             if (getDimensionType() != SIDimension.class) {
-                throw new DimensionsMismatchException(
-                    "Cannot represent physical dimensions in " + getClass().getSimpleName());
+                throw new DimensionRankException(
+                    getClass().getSimpleName() + " has " + baseUnits.size() + " base units, which cannot span all " +
+                        SIDimension.values().length + " physical dimensions");
             }
             return forDimensions((DimensionalAnalysis<D>) dimensionalAnalysis);
         }
 
-        int[][] basis = new int[SIDimension.values().length][baseUnits.size()];
+        Fraction[][] basis = new Fraction[SIDimension.values().length][baseUnits.size()];
         for (int column = 0; column < baseUnits.size(); column++) {
-            int[] vector = baseUnits.get(column).getPhysicalDimensions().getExponents();
+            Fraction[] vector = baseUnits.get(column).getPhysicalDimensions().getExponents();
             for (int row = 0; row < basis.length; row++) {
                 basis[row][column] = vector[row];
             }
         }
-        int[] exponents = solveBasis(basis, dimensionalAnalysis.getPhysicalDimensions().getExponents());
+        Fraction[] exponents = solveBasis(basis, dimensionalAnalysis.getPhysicalDimensions().getExponents());
         List<UnitExponent<?>> nonZero = new ArrayList<>();
         for (int i = 0; i < baseUnits.size(); i++) {
-            if (exponents[i] != 0) {
+            if (!exponents[i].isZero()) {
                 nonZero.add(UnitExponent.of(baseUnits.get(i), exponents[i]));
             }
         }
@@ -104,14 +107,12 @@ public interface SystemOfMeasurements<D extends Dimension> {
         return new CompositeUnits(siFactor, unitExponents);
     }
 
-    private static int[] solveBasis(int[][] basis, int[] target) {
+    private static Fraction[] solveBasis(Fraction[][] basis, Fraction[] target) {
         int n = target.length;
         Fraction[][] matrix = new Fraction[n][n + 1];
         for (int row = 0; row < n; row++) {
-            for (int column = 0; column < n; column++) {
-                matrix[row][column] = new Fraction(basis[row][column], 1);
-            }
-            matrix[row][n] = new Fraction(target[row], 1);
+            System.arraycopy(basis[row], 0, matrix[row], 0, n);
+            matrix[row][n] = target[row];
         }
         for (int column = 0; column < n; column++) {
             int pivot = column;
@@ -138,63 +139,11 @@ public interface SystemOfMeasurements<D extends Dimension> {
                 }
             }
         }
-        int[] result = new int[n];
+        Fraction[] result = new Fraction[n];
         for (int i = 0; i < n; i++) {
-            result[i] = matrix[i][n].intValueExact();
+            result[i] = matrix[i][n];
         }
         return result;
-    }
-
-    final class Fraction {
-        private final long numerator;
-        private final long denominator;
-
-        Fraction(long numerator, long denominator) {
-            if (denominator == 0) {
-                throw new ArithmeticException("zero denominator");
-            }
-            long gcd = gcd(Math.abs(numerator), Math.abs(denominator));
-            if (denominator < 0) {
-                gcd = -gcd;
-            }
-            this.numerator = numerator / gcd;
-            this.denominator = denominator / gcd;
-        }
-
-        boolean isZero() {
-            return numerator == 0;
-        }
-
-        Fraction times(Fraction other) {
-            return new Fraction(numerator * other.numerator, denominator * other.denominator);
-        }
-
-        Fraction dividedBy(Fraction other) {
-            return new Fraction(numerator * other.denominator, denominator * other.numerator);
-        }
-
-        Fraction minus(Fraction other) {
-            return new Fraction(
-                numerator * other.denominator - other.numerator * denominator,
-                denominator * other.denominator
-            );
-        }
-
-        int intValueExact() {
-            if (denominator != 1 || numerator < Integer.MIN_VALUE || numerator > Integer.MAX_VALUE) {
-                throw new DimensionsMismatchException("Dimensions are not representable by integral base-unit exponents");
-            }
-            return (int) numerator;
-        }
-
-        private static long gcd(long a, long b) {
-            while (b != 0) {
-                long remainder = a % b;
-                a = b;
-                b = remainder;
-            }
-            return a == 0 ? 1 : a;
-        }
     }
 
     default Units forQuantity(Quantity quantity) {

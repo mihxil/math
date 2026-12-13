@@ -41,6 +41,11 @@ public class PhysicalConstant extends PhysicalNumber {
     public static final PhysicalConstant c  = new PhysicalConstant("c", 299792458d, Units.of(SIUnit.m).dividedBy(Units.of(SIUnit.s)), "speed of light");
 
 
+    /** Vacuum permittivity ε₀ (CODATA 2018). It is dimensionless in {@link ReducedDimension reduced} systems like Gaussian CGS. */
+    public static final PhysicalConstant epsilon0 = new PhysicalConstant("ε" + subscript("0"), 8.8541878128e-12,
+        Units.of(SIUnit.A, SIUnit.A, SIUnit.s, SIUnit.s, SIUnit.s, SIUnit.s)
+            .dividedBy(Units.of(SIUnit.kg, SIUnit.m, SIUnit.m, SIUnit.m)), "Vacuum permittivity");
+
     public static final PhysicalConstant h  = new PhysicalConstant("h", 6.62607015e-34, Units.of(SI.J).times(Units.of(SIUnit.s)), "Planck constant");
 
     public static final PhysicalConstant hbar  = new PhysicalConstant("ħ", 1.0545718176461563912624280033022807447228263300204131224219234705984359127347390624985306286124570001989184744174155120232087219301212030916619114529221059634766659521109532072460048990299368330557758e-34,  Units.of(SI.J).times(Units.of(SIUnit.s)), "Reduced Planck constant");

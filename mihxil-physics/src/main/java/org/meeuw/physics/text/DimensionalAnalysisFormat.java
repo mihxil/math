@@ -36,11 +36,11 @@ public class DimensionalAnalysisFormat extends Format {
             buf.append("1");
         } else {
             ((DimensionalAnalysis<?>) dimension).stream()
-                .filter(e -> e.getExponent() != 0)
+                .filter(e -> !e.getExponent().isZero())
                 .forEachOrdered(e -> {
                     buf.append(e.getDimension());
-                    if (e.getExponent() != 1) {
-                        buf.append(TextUtils.superscript(e.getExponent()));
+                    if (!e.getExponent().isOne()) {
+                        buf.append(e.getExponent().toSuperscript());
                     }
                 });
         }

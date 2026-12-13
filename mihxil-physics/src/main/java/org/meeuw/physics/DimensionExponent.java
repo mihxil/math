@@ -1,6 +1,6 @@
 package org.meeuw.physics;
 
-import org.meeuw.math.text.TextUtils;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
 /**
  * Bundles a dimension with an exponent.
@@ -9,10 +9,14 @@ public interface DimensionExponent<D extends Dimension> {
 
     D getDimension();
 
-    int getExponent();
+    Fraction getExponent();
 
     static <D extends Dimension> DimensionExponent<D> of(D dimension, int exponent) {
-        if (exponent == 1 && dimension instanceof DimensionExponent<?> result) {
+        return of(dimension, Fraction.of(exponent));
+    }
+
+    static <D extends Dimension> DimensionExponent<D> of(D dimension, Fraction exponent) {
+        if (exponent.isOne() && dimension instanceof DimensionExponent<?> result) {
             @SuppressWarnings("unchecked")
             DimensionExponent<D> same = (DimensionExponent<D>) result;
             return same;
@@ -24,8 +28,12 @@ public interface DimensionExponent<D extends Dimension> {
         return of(getDimension(), exponent);
     }
 
+    default DimensionExponent<D> with(Fraction exponent) {
+        return of(getDimension(), exponent);
+    }
+
     default DimensionExponent<D> reciprocal() {
-        return with(-getExponent());
+        return with(getExponent().negation());
     }
 
     default UnitExponent<D> toUnitExponent(SystemOfMeasurements<D> systemOfMeasurements) {
@@ -34,9 +42,9 @@ public interface DimensionExponent<D extends Dimension> {
 
     final class Impl<D extends Dimension> implements DimensionExponent<D> {
         private final D dimension;
-        private final int exponent;
+        private final Fraction exponent;
 
-        private Impl(D dimension, int exponent) {
+        private Impl(D dimension, Fraction exponent) {
             this.dimension = dimension;
             this.exponent = exponent;
         }
@@ -47,24 +55,24 @@ public interface DimensionExponent<D extends Dimension> {
         }
 
         @Override
-        public int getExponent() {
+        public Fraction getExponent() {
             return exponent;
         }
 
         @Override
         public boolean equals(Object o) {
             return o instanceof DimensionExponent<?> that &&
-                dimension.equals(that.getDimension()) && exponent == that.getExponent();
+                dimension.equals(that.getDimension()) && exponent.equals(that.getExponent());
         }
 
         @Override
         public int hashCode() {
-            return 31 * dimension.hashCode() + exponent;
+            return 31 * dimension.hashCode() + exponent.hashCode();
         }
 
         @Override
         public String toString() {
-            return dimension + (exponent == 1 ? "" : TextUtils.superscript(exponent));
+            return dimension + (exponent.isOne() ? "" : exponent.toSuperscript());
         }
     }
 }

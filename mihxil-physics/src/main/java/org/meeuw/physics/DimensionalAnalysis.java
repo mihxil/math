@@ -1,5 +1,7 @@
 package org.meeuw.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import lombok.Getter;
 
 import java.util.Arrays;
@@ -13,7 +15,7 @@ import org.meeuw.math.text.FormatService;
 import org.meeuw.physics.si.SIDimension;
 
 /**
- * A vector of integer exponents for one concrete dimension system.
+ * A vector of (rational) exponents for one concrete dimension system.
  *
  * @param <D> the dimension type used by this analysis
  */
@@ -22,7 +24,7 @@ public class DimensionalAnalysis<D extends Dimension>
     Streamable<DimensionExponent<D>> {
 
     @Getter
-    final int[] exponents;
+    final Fraction[] exponents;
     private final Class<D> dimensionType;
 
     public Class<D> getDimensionType() {
@@ -32,9 +34,10 @@ public class DimensionalAnalysis<D extends Dimension>
     @SafeVarargs
     public DimensionalAnalysis(DimensionExponent<D>... dimensions) {
         this.dimensionType = dimensions.length == 0 ? null : typeOf(dimensions[0].getDimension());
-        this.exponents = new int[dimensions.length == 0 ? 0 : dimensionType.getEnumConstants().length];
+        this.exponents = zeros(dimensions.length == 0 ? 0 : dimensionType.getEnumConstants().length);
         for (DimensionExponent<D> dimension : dimensions) {
-            exponents[dimension.getDimension().ordinal()] += dimension.getExponent();
+            int i = dimension.getDimension().ordinal();
+            exponents[i] = exponents[i].plus(dimension.getExponent());
         }
     }
 
@@ -42,12 +45,26 @@ public class DimensionalAnalysis<D extends Dimension>
         this(exponents, null);
     }
 
-    @SuppressWarnings("unchecked")
     public DimensionalAnalysis(int[] exponents, Class<D> dimensionType) {
+        this(Dimension.fractions(exponents), dimensionType);
+    }
+
+    public DimensionalAnalysis(Fraction[] exponents) {
+        this(exponents, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    public DimensionalAnalysis(Fraction[] exponents, Class<D> dimensionType) {
         // legacy: an untyped, full-length vector is interpreted as SI
         this.dimensionType = dimensionType != null || exponents.length != SIDimension.values().length ?
             dimensionType : (Class<D>) SIDimension.class;
         this.exponents = Arrays.copyOf(exponents, exponents.length);
+    }
+
+    public static Fraction[] zeros(int length) {
+        Fraction[] result = new Fraction[length];
+        Arrays.fill(result, Fraction.ZERO);
+        return result;
     }
 
     @SuppressWarnings("unchecked")
@@ -86,16 +103,20 @@ public class DimensionalAnalysis<D extends Dimension>
         }
         DimensionalAnalysis<D> copy = copy();
         for (int i = 0; i < exponents.length; i++) {
-            copy.exponents[i] += multiplier.exponents[i];
+            copy.exponents[i] = copy.exponents[i].plus(multiplier.exponents[i]);
         }
         return copy;
     }
 
     @Override
     public DimensionalAnalysis<D> pow(int exponent) {
+        return pow(Fraction.of(exponent));
+    }
+
+    public DimensionalAnalysis<D> pow(Fraction exponent) {
         DimensionalAnalysis<D> copy = copy();
         for (int i = 0; i < exponents.length; i++) {
-            copy.exponents[i] *= exponent;
+            copy.exponents[i] = copy.exponents[i].times(exponent);
         }
         return copy;
     }
@@ -119,7 +140,7 @@ public class DimensionalAnalysis<D extends Dimension>
     }
 
     private boolean isDimensionless() {
-        return Arrays.stream(exponents).allMatch(exponent -> exponent == 0);
+        return Arrays.stream(exponents).allMatch(Fraction::isZero);
     }
 
     @Override
@@ -152,13 +173,13 @@ public class DimensionalAnalysis<D extends Dimension>
      * Returns this analysis expressed in the canonical physical dimensions.
      */
     public DimensionalAnalysis<SIDimension> getPhysicalDimensions() {
-        int[] result = new int[SIDimension.values().length];
+        Fraction[] result = zeros(SIDimension.values().length);
         if (dimensionType != null) {
             D[] dimensions = dimensionType.getEnumConstants();
             for (int i = 0; i < exponents.length; i++) {
-                int[] physical = dimensions[i].getPhysicalExponents();
+                Fraction[] physical = dimensions[i].getPhysicalExponents();
                 for (int j = 0; j < result.length; j++) {
-                    result[j] += exponents[i] * physical[j];
+                    result[j] = result[j].plus(exponents[i].times(physical[j]));
                 }
             }
         }

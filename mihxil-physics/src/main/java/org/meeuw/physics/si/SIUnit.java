@@ -15,6 +15,8 @@
  */
 package org.meeuw.physics.si;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import lombok.Getter;
 
 import java.util.function.BiFunction;
@@ -92,6 +94,10 @@ public enum SIUnit implements BaseUnit<SIDimension> {
     }
 
     public static Units toUnits(int[] exponents) {
+        return toUnits(Dimension.fractions(exponents));
+    }
+
+    public static Units toUnits(Fraction[] exponents) {
         UnitExponent<SIDimension>[] unitExponents =  new UnitExponent[SIDimension.values().length];
         for (int i = 0; i < exponents.length; i++) {
             unitExponents[i] = UnitExponent.of(values()[i], exponents[i]);

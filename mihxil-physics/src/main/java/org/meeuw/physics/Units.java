@@ -15,6 +15,8 @@
  */
 package org.meeuw.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -119,11 +121,30 @@ public interface Units extends
         return new DerivedUnit(this, name, null);
     }
 
+    /**
+     * Whether these units are expressed in a {@link ReducedDimension} system (like Gaussian CGS).
+     */
+    default boolean isReduced() {
+        return ReducedDimension.class.isAssignableFrom(getDimensions().getDimensionType());
+    }
+
     default RealNumber conversionFactor(Units units) {
-        if (! Units.dimensionEquals(this, units)) {
+        return conversionFactor(units, false);
+    }
+
+    /**
+     * @param reducedTarget whether the target must be treated as {@link ReducedDimension reduced}, even if it cannot tell itself (e.g. because it is dimensionless)
+     */
+    default RealNumber conversionFactor(Units units, boolean reducedTarget) {
+        RealNumber ratio = getSIFactor().dividedBy(units.getSIFactor());
+        if (Units.dimensionEquals(this, units)) {
+            return ratio;
+        }
+        Fraction k = ReducedDimension.permittivityPower(this, units, reducedTarget);
+        if (k == null) {
             throw new DimensionsMismatchException(this + " cannot be converted to " + units);
         }
-        return getSIFactor().dividedBy(units.getSIFactor());
+        return ratio.times(ReducedDimension.permittivityFactor(k));
     }
 
     static boolean dimensionEquals(Units u1, Units u2) {

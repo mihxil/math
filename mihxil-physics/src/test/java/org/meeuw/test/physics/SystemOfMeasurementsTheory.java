@@ -1,3 +1,18 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
 package org.meeuw.test.physics;
 
 import java.lang.reflect.Field;
@@ -6,6 +21,8 @@ import java.util.Arrays;
 import java.util.stream.Stream;
 import java.util.logging.Logger;
 
+import org.junit.jupiter.api.Assumptions;
+import org.meeuw.physics.DimensionRankException;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -41,6 +58,18 @@ interface SystemOfMeasurementsTheory {
 
 
     /**
+     * Converts to this system. A system that cannot represent the dimensions (it throws a
+     * {@link DimensionRankException}) opts out of the test.
+     */
+    default PhysicalNumber inSystem(PhysicalNumber number) {
+        try {
+            return number.toUnits(system());
+        } catch (DimensionRankException e) {
+            return Assumptions.abort("Opted out: " + e.getMessage());
+        }
+    }
+
+    /**
      * For every base unit of the system: take '1 of that unit', express it in SI and then back in this system's
      * units. The result must have the original value and be expressed in the original base unit again.
      */
@@ -49,7 +78,7 @@ interface SystemOfMeasurementsTheory {
     default void baseUnitsRoundTrip(BaseUnit<?> baseUnit) {
         PhysicalNumber one = new Measurement(exactly(1), baseUnit);
         PhysicalNumber inSI = one.toUnits(SI.INSTANCE);
-        PhysicalNumber back = inSI.toUnits(system());
+        PhysicalNumber back = inSystem(inSI);
 
         LOG.info(() -> one + " = " + inSI + " (SI) = " + back);
 
@@ -66,7 +95,7 @@ interface SystemOfMeasurementsTheory {
     @EnumSource(SIUnit.class)
     default void siBaseUnitsRoundTrip(SIUnit siUnit) {
         PhysicalNumber one = new Measurement(exactly(1), siUnit);
-        PhysicalNumber inSystem = one.toUnits(system());
+        PhysicalNumber inSystem = inSystem(one);
 
         LOG.info(() -> one + " = " + inSystem + " (" + system().getClass().getSimpleName() + ")");
 
@@ -84,7 +113,7 @@ interface SystemOfMeasurementsTheory {
     @ParameterizedTest
     @MethodSource("org.meeuw.test.physics.SystemOfMeasurementsTheory#physicalConstants")
     default void physicalConstantsRoundTrip(PhysicalConstant constant) {
-        PhysicalNumber inSystem = constant.toUnits(system());
+        PhysicalNumber inSystem = inSystem(constant);
 
         LOG.info(() -> constant.getSymbol() + " (" + constant.get() + " " + constant.getUnitsAsString() + ") = " + inSystem);
         assertThat(inSystem.toUnits(constant.getUnits()).eq(constant)).isTrue();

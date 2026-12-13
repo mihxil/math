@@ -15,6 +15,10 @@
  */
 package org.meeuw.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
+import java.util.Arrays;
+
 import org.meeuw.physics.si.SIDimension;
 
 /**
@@ -31,9 +35,17 @@ public interface Dimension {
      * The vector of canonical physical dimensions represented by one unit of
      * this coordinate. The default is one canonical axis per coordinate.
      */
-    default int[] getPhysicalExponents() {
-        int[] result = new int[SIDimension.values().length];
-        result[ordinal()] = 1;
+    default Fraction[] getPhysicalExponents() {
+        Fraction[] result = new Fraction[SIDimension.values().length];
+        Arrays.fill(result, Fraction.ZERO);
+        result[ordinal()] = Fraction.ONE;
         return result;
+    }
+
+    /**
+     * Helper for implementations that define their vector with integers.
+     */
+    static Fraction[] fractions(int... exponents) {
+        return Arrays.stream(exponents).mapToObj(Fraction::of).toArray(Fraction[]::new);
     }
 }
