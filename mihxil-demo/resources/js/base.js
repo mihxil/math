@@ -47,6 +47,7 @@ export class BaseClass {
                 version: 17,
                 enableDebug: false,
                 javaProperties: properties,
+                wasmGC: false, // true gives  Uncaught (in promise) RuntimeError: illegal cast
                 preloadResources: {
                     "/lt/17/lib/tzdb.dat": [0, 131072],
                     "/lt/17/lib/modules": [0, 131072, 1179648, 3801088, 3932160, 5898240, 6029312, 6291456, 6422528, 6553600, 6684672, 7077888, 7864320, 8126464, 9568256, 9699328, 9830400, 10092544, 19005440, 19136512, 27787264, 27918336, 37486592, 37617664, 38010880, 38141952],
