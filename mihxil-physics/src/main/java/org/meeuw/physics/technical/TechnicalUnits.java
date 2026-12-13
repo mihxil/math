@@ -15,6 +15,9 @@
  */
 package org.meeuw.physics.technical;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -61,6 +64,7 @@ public final class TechnicalUnits implements SystemOfMeasurements<TechnicalDimen
         return Arrays.asList(TechnicalUnit.values());
     }
 
+    @RequiredArgsConstructor
     public enum TechnicalUnit implements BaseUnit<TechnicalDimension> {
         m(TechnicalDimension.LENGTH, "m", "metre", exactly(1d)),
         kgf(TechnicalDimension.FORCE, "kgf", "kilogram-force", exactly(STANDARD_GRAVITY)),
@@ -70,37 +74,14 @@ public final class TechnicalUnits implements SystemOfMeasurements<TechnicalDimen
         mol(TechnicalDimension.AMOUNT, "mol", "mole", exactly(1d)),
         cd(TechnicalDimension.INTENSITY, "cd", "candela", exactly(1d));
 
+        @Getter
         private final TechnicalDimension dimension;
+        @Getter
         private final String symbol;
+        @Getter
         private final String description;
-        private final RealNumber siFactor;
-
-        TechnicalUnit(TechnicalDimension dimension, String symbol, String description, RealNumber siFactor) {
-            this.dimension = dimension;
-            this.symbol = symbol;
-            this.description = description;
-            this.siFactor = siFactor;
-        }
-
-        @Override
-        public String getSymbol() {
-            return symbol;
-        }
-
-        @Override
-        public TechnicalDimension getDimension() {
-            return dimension;
-        }
-
-        @Override
-        public String getDescription() {
-            return description;
-        }
-
-        @Override
-        public RealNumber getSIFactor() {
-            return siFactor;
-        }
+        @Getter
+        private final RealNumber SIFactor;
 
         @Override
         public SystemOfMeasurements<TechnicalDimension> getSystem() {

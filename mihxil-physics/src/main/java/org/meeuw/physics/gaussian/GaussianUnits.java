@@ -17,6 +17,9 @@ package org.meeuw.physics.gaussian;
 
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -90,6 +93,7 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
         return result;
     }
 
+    @RequiredArgsConstructor
     public enum GaussianUnit implements BaseUnit<GaussianDimension> {
         cm(GaussianDimension.LENGTH, "centimetre", exactly(0.01)),
         g(GaussianDimension.MASS, "gram", exactly(0.001)),
@@ -98,30 +102,12 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
         mol(GaussianDimension.AMOUNT, "mole", exactly(1d)),
         cd(GaussianDimension.INTENSITY, "candela", exactly(1d));
 
+        @Getter
         private final GaussianDimension dimension;
+        @Getter
         private final String description;
-        private final RealNumber siFactor;
-
-        GaussianUnit(GaussianDimension dimension, String description, RealNumber siFactor) {
-            this.dimension = dimension;
-            this.description = description;
-            this.siFactor = siFactor;
-        }
-
-        @Override
-        public GaussianDimension getDimension() {
-            return dimension;
-        }
-
-        @Override
-        public String getDescription() {
-            return description;
-        }
-
-        @Override
-        public RealNumber getSIFactor() {
-            return siFactor;
-        }
+        @Getter
+        private final RealNumber SIFactor;
 
         @Override
         public SystemOfMeasurements<GaussianDimension> getSystem() {

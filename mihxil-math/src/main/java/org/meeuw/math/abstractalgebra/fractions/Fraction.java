@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.abstractalgebra.fractions;
 
+import lombok.Getter;
+
 import java.math.BigInteger;
 import java.util.Optional;
 
@@ -46,13 +48,15 @@ public final class Fraction extends Number
     SignedNumber<Fraction>,
     Ordered<Fraction> {
 
-    public static final Fraction ZERO = new Fraction(0, 1, true);
-    public static final Fraction ONE = new Fraction(1, 1, true);
+    public static final Fraction ZERO = new Fraction(0, 1);
+    public static final Fraction ONE = new Fraction(1, 1);
 
+    @Getter
     private final int numerator;
+    @Getter
     private final int denominator;
 
-    private Fraction(int numerator, int denominator, boolean normalized) {
+    private Fraction(int numerator, int denominator) {
         this.numerator = numerator;
         this.denominator = denominator;
     }
@@ -82,15 +86,7 @@ public final class Fraction extends Number
         if (numerator == 1 && denominator == 1) {
             return ONE;
         }
-        return new Fraction((int) numerator, (int) denominator, true);
-    }
-
-    public int getNumerator() {
-        return numerator;
-    }
-
-    public int getDenominator() {
-        return denominator;
+        return new Fraction((int) numerator, (int) denominator);
     }
 
     @Override

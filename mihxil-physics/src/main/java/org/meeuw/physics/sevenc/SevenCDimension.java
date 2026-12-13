@@ -17,6 +17,8 @@ package org.meeuw.physics.sevenc;
 
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
+import lombok.Getter;
+
 import org.meeuw.physics.Dimension;
 import org.meeuw.physics.DimensionExponent;
 
@@ -33,6 +35,7 @@ public enum SevenCDimension implements Dimension, DimensionExponent<SevenCDimens
     AMOUNT("amount"),
     INTENSITY("intensity");
 
+    @Getter
     private final String name;
     private final Fraction[] physicalExponents;
 
@@ -41,10 +44,6 @@ public enum SevenCDimension implements Dimension, DimensionExponent<SevenCDimens
         this.physicalExponents = physicalExponents.length == 0
             ? Dimension.super.getPhysicalExponents()
             : Dimension.fractions(physicalExponents);
-    }
-
-    public String getName() {
-        return name;
     }
 
     @Override

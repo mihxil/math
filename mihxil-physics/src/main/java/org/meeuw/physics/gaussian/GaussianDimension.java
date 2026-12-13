@@ -17,6 +17,8 @@ package org.meeuw.physics.gaussian;
 
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
+import lombok.Getter;
+
 import org.meeuw.physics.*;
 
 /**
@@ -34,16 +36,13 @@ public enum GaussianDimension implements ReducedDimension, DimensionExponent<Gau
     AMOUNT("amount", 0, 0, 0, 0, 0, 1, 0),
     INTENSITY("intensity", 0, 0, 0, 0, 0, 0, 1);
 
+    @Getter
     private final String name;
     private final Fraction[] physicalExponents;
 
     GaussianDimension(String name, int... physicalExponents) {
         this.name = name;
         this.physicalExponents = Dimension.fractions(physicalExponents);
-    }
-
-    public String getName() {
-        return name;
     }
 
     @Override

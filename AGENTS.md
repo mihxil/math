@@ -6,6 +6,8 @@
 - Start every new Java file with the Apache license header used in the other files, with the
   *current* year in the copyright line (`Copyright <current year> Michiel Meeuwissen`), not the year
   copied from an older file.
+- Use Lombok (`@Getter`, `@RequiredArgsConstructor`, `@With`, ...) to avoid boilerplate such as
+  plain getters and field-assigning constructors, as is already done in much of the code base.
 
 ## Tests
 

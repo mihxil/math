@@ -17,6 +17,8 @@ package org.meeuw.physics.technical;
 
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
+import lombok.Getter;
+
 import org.meeuw.physics.Dimension;
 import org.meeuw.physics.DimensionExponent;
 
@@ -36,16 +38,13 @@ public enum TechnicalDimension implements Dimension, DimensionExponent<Technical
     AMOUNT("amount", 0, 0, 0, 0, 0, 1, 0),
     INTENSITY("intensity", 0, 0, 0, 0, 0, 0, 1);
 
+    @Getter
     private final String name;
     private final Fraction[] physicalExponents;
 
     TechnicalDimension(String name, int... physicalExponents) {
         this.name = name;
         this.physicalExponents = Dimension.fractions(physicalExponents);
-    }
-
-    public String getName() {
-        return name;
     }
 
     @Override
