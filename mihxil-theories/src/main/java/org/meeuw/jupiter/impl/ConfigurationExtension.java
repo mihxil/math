@@ -5,22 +5,25 @@ import lombok.extern.java.Log;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 import net.jqwik.api.lifecycle.*;
 import org.junit.jupiter.api.extension.*;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.meeuw.configuration.ConfigurationService;
-import org.meeuw.jupiter.SetNumberConfiguration;
-import org.meeuw.jupiter.SetUncertaintyConfiguration;
-import org.meeuw.math.text.configuration.NumberConfiguration;
-import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.jupiter.WithNumberConfiguration;
+import org.meeuw.jupiter.WithUncertaintyConfiguration;
+import org.meeuw.math.text.configuration.*;
 
+
+/**
+ * Jupiter extension to set some configuration aspect for junit tests.
+ *
+ */
 @Log
-@SetNumberConfiguration // Serves as default
-@SetUncertaintyConfiguration
+@WithNumberConfiguration // Serves as default
+@WithUncertaintyConfiguration
 public class ConfigurationExtension implements
     AfterTestExecutionCallback,
     BeforeTestExecutionCallback,
@@ -37,13 +40,15 @@ public class ConfigurationExtension implements
     @Override
     public void beforeTestExecution(ExtensionContext context) {
         log.fine("beforeTestExecution called for: " + context.getDisplayName() + " element=" + context.getElement().map(Object::toString).orElse("<none>"));
-        Method m = context.getTestMethod().orElse(null);
-        Class<?> clazz = context.getTestClass().orElse(null);
+        AnnotatedElement[] annotatedArray = relevantAnnotatedElements(
+            context.getTestMethod().orElse(null),
+            context.getTestClass().orElse(null));
+
         context.getStore(ns).put(RESET_UNCERTAINTY_CONFIGURATION,
-            setUncertaintyConfiguration(m, clazz, ConfigurationExtension.class)
+            setUncertaintyConfiguration(annotatedArray)
         );
         context.getStore(ns).put(RESET_NUMBER_CONFIGURATION,
-            setNumberConfiguration(m, clazz, ConfigurationExtension.class)
+            setNumberConfiguration(annotatedArray)
         );
     }
 
@@ -54,26 +59,27 @@ public class ConfigurationExtension implements
         for (String key : new String[]{RESET_UNCERTAINTY_CONFIGURATION, RESET_NUMBER_CONFIGURATION}) {
             AutoCloseable reset = (AutoCloseable) context.getStore(ns).remove(key);
             if (reset != null) {
-                log.info(key + " -> " + reset);
+                log.fine(key + " -> " + reset);
                 reset.close();
             }
         }
     }
 
 
-
     // JQWIK
     @Override
     @NonNull
     public PropertyExecutionResult aroundProperty(@NonNull PropertyLifecycleContext context, PropertyExecutor property) throws Throwable {
+        AnnotatedElement[] annotatedArray = relevantAnnotatedElements(context.targetMethod(), context.containerClass());
         try (AutoCloseable resetUncertainty =
-                 setUncertaintyConfiguration(context.targetMethod(), context.containerClass());
+                 setUncertaintyConfiguration(annotatedArray);
              AutoCloseable resetNumber =
-                 setNumberConfiguration(context.targetMethod(), context.containerClass())
+                 setNumberConfiguration(annotatedArray)
         ) {
             return property.execute();
         }
     }
+
     @Override
     @NonNull
     public PropagationMode propagateTo() {
@@ -83,9 +89,32 @@ public class ConfigurationExtension implements
 
     // IMPLEMENTATION
 
+
+    /**
+     * method, class, enclosing class(es), package, ConfigurationExtension.class
+     * @param m
+     * @param containerClass
+     * @return
+     */
+
+    static AnnotatedElement[] relevantAnnotatedElements(Method m, Class<?> containerClass) {
+        List<AnnotatedElement> annotatedElements = new ArrayList<>();
+        annotatedElements.add(m);
+        Class<?> enclosing = containerClass;
+        while (enclosing != null) {
+            annotatedElements.add(enclosing);
+            enclosing = enclosing.getEnclosingClass();
+        }
+        if (containerClass != null) {
+            annotatedElements.add(containerClass.getPackage());
+        }
+        annotatedElements.add(ConfigurationExtension.class);
+        return annotatedElements.toArray(new AnnotatedElement[0]);
+    }
+
     private static ConfigurationService.Reset setUncertaintyConfiguration(AnnotatedElement... annotatedElements) {
         for (AnnotatedElement annotatedElement : annotatedElements) {
-            SetUncertaintyConfiguration setUncertaintyConfiguration = getAnnotation(annotatedElement, SetUncertaintyConfiguration.class);
+            WithUncertaintyConfiguration setUncertaintyConfiguration = getAnnotation(annotatedElement, WithUncertaintyConfiguration.class);
             log.fine(() -> "applying " + setUncertaintyConfiguration);
             if (setUncertaintyConfiguration != null) {
                 return setUncertaintyConfiguration(setUncertaintyConfiguration);
@@ -94,7 +123,7 @@ public class ConfigurationExtension implements
         return null;
     }
 
-    private static ConfigurationService.Reset setUncertaintyConfiguration(SetUncertaintyConfiguration setUncertaintyConfiguration) {
+    private static ConfigurationService.Reset setUncertaintyConfiguration(WithUncertaintyConfiguration setUncertaintyConfiguration) {
         return ConfigurationService.setConfiguration(builder ->
             builder.configure(UncertaintyConfiguration.class, config ->
                 config
@@ -105,8 +134,8 @@ public class ConfigurationExtension implements
 
     private static ConfigurationService.Reset setNumberConfiguration(AnnotatedElement... annotatedElements) {
         for (AnnotatedElement annotatedElement : annotatedElements) {
-            SetNumberConfiguration numberConfiguration = getAnnotation(annotatedElement,
-                SetNumberConfiguration.class);
+            WithNumberConfiguration numberConfiguration = getAnnotation(annotatedElement,
+                WithNumberConfiguration.class);
             if (numberConfiguration != null) {
                 return setNumberConfiguration(numberConfiguration);
             }
@@ -114,21 +143,26 @@ public class ConfigurationExtension implements
         return null;
     }
 
-    private static ConfigurationService.Reset setNumberConfiguration(SetNumberConfiguration numberConfiguration) {
+    private static ConfigurationService.Reset setNumberConfiguration(WithNumberConfiguration numberConfiguration) {
         return
             ConfigurationService.setConfiguration(builder ->
                 builder
                     .configure(NumberConfiguration.class,
-                        config ->
-                            config.withMaximalPrecision(numberConfiguration.maxPrecision()))
-                    .configure("org.meeuw.math.text.configuration.AngleConfiguration", "withUnit", numberConfiguration.angles())
+                        config -> config
+                            .withMaximalScale(numberConfiguration.maxScale())
+                            .withMaximalPrecision(numberConfiguration.maxPrecision()))
+                    .configure(AngleConfiguration.class,
+                        ac -> ac.withUnit(numberConfiguration.angles()))
                     .configure("org.meeuw.math.abstractalgebra.rationalnumbers.text.RationalNumberConfiguration", "withMode", numberConfiguration.rationals())
             );
     }
 
     private static <A extends Annotation> A getAnnotation(AnnotatedElement annotatedElement, Class<A> annotation) {
         // Delegate to recursive implementation with a visited set to avoid cycles in meta-annotations
-        A a = getAnnotation(annotatedElement, annotation, new HashSet<>());
+        A a = getAnnotation(
+            annotatedElement,
+            annotation,
+            new HashSet<>());
         if (a == null) {
             //a = getAnnotation(ConfigurationExtension.class, annotation);
             log.fine("applying default " + a);

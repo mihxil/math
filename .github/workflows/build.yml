@@ -27,7 +27,7 @@ on:
           - WARN
           - ERROR
         required: false
-        default: 'WARN' # the logging is quite verbose, and the default level makes the githyb action output unwieldy
+        default: 'WARN' # the logging is quite verbose, and the default level makes the GitHub Action output unwieldy
 
 
 
@@ -71,6 +71,10 @@ jobs:
           server-username-env-var: CENTRAL_USERNAME
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
+      - uses: stCarolas/setup-maven@v5
+        # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
+        with:
+          maven-version: 3.9.16
       - name: Suppress Java 25 Lombok Unsafe warning
         if: ${{ matrix.java == 25 }}
         run: echo "MAVEN_OPTS=--sun-misc-unsafe-memory-access=allow" >> "$GITHUB_ENV"
@@ -92,7 +96,7 @@ jobs:
           fi
           log_level="${{ github.event.inputs.log_level || 'WARN' }}"
           maven_args=(-B "$extra_arg" "-Dlog4j2.root.level=$log_level")
-          if [[ "${{ matrix.rank }}" == "main" && "${{ github.ref }}" == "refs/heads/main" ]]; then
+          if [[ "${{ matrix.rank }}" == "main" && ( "${{ github.ref }}" == "refs/heads/main" || "${{ github.ref }}" == *-SNAPSHOT ) ]]; then
             maven_args+=(-Pdeploy deploy)
           else
             maven_args+=(test)
@@ -110,6 +114,10 @@ jobs:
         if: ${{ matrix.rank == 'main' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.skip_tests == 'true') }}
         with:
           token: ${{ secrets.CODECOV_TOKEN }} # required
+          # Only the aggregated report; it is the only one that also credits
+          # coverage of a module's classes by tests in _other_ modules.
+          files: report-aggregation/target/site/jacoco-aggregate/jacoco.xml
+          disable_search: true
       - name: Commit generated graphviz file if it changed
         if: ${{ matrix.rank == 'main' }}
         uses: EndBug/add-and-commit@v11
@@ -117,7 +125,7 @@ jobs:
           message: Automated update of dot.m4
           add: docs/algebras.dot.m4
           pull: '--rebase --autostash'
-      - uses: MMProgrami/after-maven-action@main
+      - uses: MMProgrami/after-maven-action@v2.9
         id: after_maven
         with:
           coverage: true

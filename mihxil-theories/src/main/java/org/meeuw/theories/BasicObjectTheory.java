@@ -2,14 +2,15 @@ package org.meeuw.theories;
 
 
 import java.util.*;
-import java.util.logging.LogManager;
+import java.util.function.Supplier;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import net.jqwik.api.*;
 import net.jqwik.api.Tuple.Tuple2;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
@@ -188,15 +189,25 @@ public interface BasicObjectTheory<E> {
         return Arbitraries.randoms();
     }
 
+
+    private static String safeForLog(Object value) {
+        return String.valueOf(value).replaceAll("\\p{Cntrl}", "?");
+    }
+
     default Logger log() {
         return Logger.getLogger(this.getClass().getName());
     }
-    @Deprecated
-    default Logger getLogger() {
-        return log();
+    default void info(CharSequence s, Object... args) {
+        log().info(() -> safeForLog(s.toString().formatted(args)));
+    }
+    default void info(Supplier<Object> s) {
+        log().info(() -> safeForLog(s.get()));
+    }
+    default void log(Level level, String message, Object... args) {
+        log().log(level, () -> safeForLog(message.formatted(args)));
     }
 
-
-
-
+    default void log(Level level, Supplier<String> message, Object... args) {
+        log().log(level, () -> safeForLog(message.get().formatted(args)));
+    }
 }

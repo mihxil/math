@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.meeuw.math</groupId>
     <artifactId>mihxil-math-lib-parent</artifactId>
-    <version>0.21-SNAPSHOT</version>
+    <version>0.24-SNAPSHOT</version>
     <relativePath>../mihxil-math-lib-parent</relativePath>
   </parent>
   <artifactId>mihxil-math-parser</artifactId>
@@ -22,6 +22,11 @@
       <artifactId>mihxil-math</artifactId>
     </dependency>
     <dependency>
+      <groupId>org.checkerframework</groupId>
+      <artifactId>checker-qual</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <groupId>org.meeuw.math</groupId>
       <artifactId>mihxil-algebra</artifactId>
       <scope>test</scope>
@@ -29,12 +34,6 @@
   </dependencies>
   <build>
     <plugins>
-     <plugin>
-       <artifactId>maven-javadoc-plugin</artifactId>
-       <configuration>
-         <additionalJOption combine.self="override">-Xdoclint:all,-missing,-html</additionalJOption>
-       </configuration>
-     </plugin>
      <plugin>
        <groupId>org.javacc.plugin</groupId>
        <artifactId>javacc-maven-plugin</artifactId>

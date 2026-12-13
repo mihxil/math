@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.meeuw.math</groupId>
     <artifactId>mihxil-math-lib-parent</artifactId>
-    <version>0.21-SNAPSHOT</version>
+    <version>0.24-SNAPSHOT</version>
     <relativePath>../mihxil-math-lib-parent</relativePath>
   </parent>
   <artifactId>mihxil-algebra</artifactId>
@@ -37,18 +37,7 @@
       <artifactId>jakarta.validation-api</artifactId>
       <optional>true</optional>
     </dependency>
-    <dependency>
-      <groupId>org.reflections</groupId>
-      <artifactId>reflections</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <!-- used by Reflections? -->
-      <groupId>org.slf4j</groupId>
-      <artifactId>slf4j-api</artifactId>
-      <version>2.0.19</version>
-      <scope>test</scope>
-    </dependency>
+
     <dependency>
       <groupId>org.hibernate.validator</groupId>
       <artifactId>hibernate-validator</artifactId>

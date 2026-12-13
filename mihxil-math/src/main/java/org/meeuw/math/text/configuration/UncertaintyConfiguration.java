@@ -16,13 +16,13 @@
 package org.meeuw.math.text.configuration;
 
 import lombok.*;
-import lombok.extern.java.Log;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
 
 import org.meeuw.configuration.ConfigurationAspect;
+import org.meeuw.functional.Predicates;
 import org.meeuw.math.text.spi.UncertainDoubleFormatProvider;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
@@ -38,15 +38,16 @@ import org.meeuw.math.uncertainnumbers.UncertainNumber;
  * @since 0.4
  */
 @ToString
-@Log
+@EqualsAndHashCode
+//@Log Look out with logging in stuff that is likely to be used _in logging_.
 public class UncertaintyConfiguration implements ConfigurationAspect {
 
-    public static BiPredicate<Notation, Object> DEFAULT_STRIP_ZEROS = new BiPredicate<Notation, Object>() {
+    public static BiPredicate<Notation, Object> DEFAULT_STRIP_ZEROS =  new BiPredicate<Notation, Object>() {
         @Override
         public boolean test(Notation notation, Object object) {
             if (object instanceof UncertainNumber<?> number) {
                 boolean strip = notation == Notation.ROUND_VALUE && number.isExact();
-                log.fine(() -> number.getValue() + " -> " + strip);
+                //log.fine(() -> number.getValue() + " -> " + strip);
                 return strip;
             } else if (object instanceof Number number) { // no error indication, presumed exact
                 return true;
@@ -75,16 +76,13 @@ public class UncertaintyConfiguration implements ConfigurationAspect {
     @With
     private final BiPredicate<Notation, Object> stripZeros;
 
-
-
-
     @With
     @Getter
     private final float widthOfConfidenceInterval;
 
 
     public UncertaintyConfiguration withExplicitStripZeros(boolean stripZeros) {
-        return withStripZeros((n, o) -> stripZeros);
+        return withStripZeros(Predicates.biAlways(stripZeros));
     }
 
 
@@ -108,6 +106,10 @@ public class UncertaintyConfiguration implements ConfigurationAspect {
     @Override
     public List<Class<?>> associatedWith() {
         return Collections.singletonList(UncertainDoubleFormatProvider.class);
+    }
+
+    public <U> boolean isSkipZeros(U value) {
+        return this.stripZeros.test(this.notation, value);
     }
 
     public enum Notation {

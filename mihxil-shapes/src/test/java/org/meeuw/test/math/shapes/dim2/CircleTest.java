@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -18,10 +19,13 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.RealField.element;
 
 @Log
+@WithNumberConfiguration
 public class CircleTest {
 
     @Nested
     @Group
+    @WithNumberConfiguration
+
     public  class RationalCircleTest implements FigureTheory<RationalNumber, BigDecimalElement, Circle<RationalNumber, BigDecimalElement>> {
 
         @Override
@@ -39,19 +43,19 @@ public class CircleTest {
         public static Circle<RealNumber, RealNumber> circle = new Circle<>(exactly(1)).times(exactly(2));
 
         @Test
-        public void area() {
+        void area() {
             assertThatAlgebraically(circle.area())
                 .isEqTo(exactly(4 * Math.PI));
         }
 
         @Test
-        public void perimeter() {
+        void perimeter() {
             assertThatAlgebraically(circle.perimeter())
                 .isEqTo(exactly(4 * Math.PI));
         }
 
         @Test
-        public void diameter() {
+        void diameter() {
             assertThatAlgebraically(circle.diameter())
                 .isEqTo(circle.radius().times(2));
         }

@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.abstractalgebra.reals;
 
+import java.util.Optional;
+
 
 import java.util.Random;
 
@@ -45,7 +47,7 @@ import static org.meeuw.math.DoubleUtils.uncertaintyForDouble;
  * @since 0.4
  */
 @SuppressWarnings("NonAsciiCharacters")
-@Example(CompleteField.class)
+@Example(CompleteScalarField.class)
 @Singleton
 public class RealField
     extends AbstractAlgebraicStructure<RealNumber>
@@ -134,5 +136,12 @@ public class RealField
             value,
             uncertaintyForDouble(value) // TODO
         );
+    }
+
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "The field of real numbers, approximated by floating point numbers (doubles). The uncertainty of every value is tracked, so it is known how many digits of a result are significant.",
+            "https://en.wikipedia.org/wiki/Real_number"));
     }
 }

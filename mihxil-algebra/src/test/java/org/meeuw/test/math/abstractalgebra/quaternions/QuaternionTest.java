@@ -18,6 +18,7 @@ package org.meeuw.test.math.abstractalgebra.quaternions;
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.quaternions.Quaternion;
 import org.meeuw.math.abstractalgebra.quaternions.Quaternions;
@@ -36,6 +37,7 @@ import static org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber.of;
  * @author Michiel Meeuwissen
  * @since 0.4
  */
+@WithNumberConfiguration(rationals = "FRACTION")
 class QuaternionTest implements
     DivisionRingTheory<Quaternion<RationalNumber, BigDecimalElement>>,
     WithScalarTheory<Quaternion<RationalNumber, BigDecimalElement>, RationalNumber> {
@@ -51,12 +53,13 @@ class QuaternionTest implements
     }
 
     @Test
+    @WithNumberConfiguration
     void testToString() {
         assertThat(structure.zero().toString()).isEqualTo("0");
         assertThat(structure.one().times(of(2)).toString()).isEqualTo("2");
         assertThat(structure.i().times(of(2)).toString()).isEqualTo("2i");
         assertThat(structure.j().times(of(2)).toString()).isEqualTo("2j");
-        assertThat(new Quaternion<>(of(0), of(1), of(-2), of(3)).dividedBy(of(2)).toString()).isEqualTo("¹⁄₂i - j + ³⁄₂k");
+        assertThat(new Quaternion<>(of(0), of(1), of(-2), of(3)).dividedBy(of(2)).toString()).isEqualTo("¹⁄₂i - j + 1¹⁄₂k");
     }
 
     @Test

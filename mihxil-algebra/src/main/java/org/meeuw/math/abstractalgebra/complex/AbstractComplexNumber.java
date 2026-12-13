@@ -89,7 +89,7 @@ public abstract class AbstractComplexNumber<
     @Override
     public S reciprocal() {
         E denominator = this.real.sqr().plus(this.imaginary.sqr());
-        if (denominator.isZero()) {
+        if (denominator.isExactlyZero()) {
             throw new DivisionByZeroException("Denominator was 0", "reciprocal(" + this + ")");
         }
         return _of(
@@ -169,11 +169,15 @@ public abstract class AbstractComplexNumber<
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder();
-        boolean hasReal = ! real.isZero();
+        String realString = real.toString();
+        boolean hasReal = ! "0".equals(realString);
         if (hasReal) {
             result.append(real);
         }
-        if (!imaginary.isZero()) {
+        final E imAbs = imaginary.abs();
+        String imString = imAbs.toString();
+        boolean hasImaginary =  ! "0".equals(imString);
+        if (hasImaginary) {
             if (hasReal) {
                 result.append(' ');
             }
@@ -187,9 +191,9 @@ public abstract class AbstractComplexNumber<
             if (hasReal) {
                 result.append(' ');
             }
-            E abs = imaginary.abs();
-            if (! abs.isOne()) {
-                result.append(abs);
+
+            if (! imAbs.isOne()) {
+                result.append(imString);
             }
             result.append("i");
         }

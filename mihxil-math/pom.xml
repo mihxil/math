@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.meeuw.math</groupId>
     <artifactId>mihxil-math-lib-parent</artifactId>
-    <version>0.21-SNAPSHOT</version>
+    <version>0.24-SNAPSHOT</version>
     <relativePath>../mihxil-math-lib-parent</relativePath>
   </parent>
   <artifactId>mihxil-math</artifactId>
@@ -24,7 +24,7 @@
     <dependency>
       <groupId>org.meeuw.util</groupId>
       <artifactId>mihxil-functional</artifactId>
-      <version>1.21</version>
+      <version>2.0</version>
     </dependency>
 
     <dependency>
@@ -43,6 +43,13 @@
       <artifactId>fastdoubleparser</artifactId>
       <version>2.0.1</version>
     </dependency>
+
+    <dependency>
+      <groupId>org.checkerframework</groupId>
+      <artifactId>checker-qual</artifactId>
+      <scope>provided</scope>
+    </dependency>
+
 
     <dependency>
       <groupId>org.hibernate.validator</groupId>

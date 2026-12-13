@@ -8,1461 +8,1461 @@
  viewBox="0.00 0.00 1291.62 1679.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 1675)">
 <polygon fill="white" stroke="none" points="-4,4 -4,-1675 1287.62,-1675 1287.62,4 -4,4"/>
-<!-- Magma -->
-<g id="node1" class="node">
-<title>Magma</title>
-<g id="a_node1_0"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Magma.java" xlink:title="Magma">
-<polygon fill="none" stroke="black" points="558.62,-99.75 558.62,-121 628.88,-121 628.88,-99.75 558.62,-99.75"/>
-<text text-anchor="start" x="567.12" y="-105.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">Magma</text>
-</a>
-</g>
-<g id="a_node1_1"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Magma.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="628.88,-99.75 628.88,-121 652.38,-121 652.38,-99.75 628.88,-99.75"/>
-<text text-anchor="start" x="630.88" y="-104.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node1_2"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="558.62,-78.5 558.62,-99.75 578.38,-99.75 578.38,-78.5 558.62,-78.5"/>
-<text text-anchor="start" x="560.62" y="-84.45" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node1_3"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="578.38,-78.5 578.38,-99.75 628.88,-99.75 628.88,-78.5 578.38,-78.5"/>
-<text text-anchor="start" x="580.38" y="-84.45" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node1_4"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="628.88,-78.5 628.88,-99.75 652.38,-99.75 652.38,-78.5 628.88,-78.5"/>
-<text text-anchor="start" x="634.62" y="-84.45" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-</g>
-<!-- AlgebraicStructure -->
-<g id="node2" class="node">
-<title>AlgebraicStructure</title>
-<g id="a_node2_5"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AlgebraicStructure.java" xlink:title="AlgebraicStructure">
-<polygon fill="none" stroke="black" points="523.5,-21.25 523.5,-42.5 664,-42.5 664,-21.25 523.5,-21.25"/>
-<text text-anchor="start" x="525.5" y="-27.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">AlgebraicStructure</text>
-</a>
-</g>
-<g id="a_node2_6"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AlgebraicStructure.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="664,-21.25 664,-42.5 687.5,-42.5 687.5,-21.25 664,-21.25"/>
-<text text-anchor="start" x="666" y="-26.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node2_7"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="523.5,0 523.5,-21.25 664,-21.25 664,0 523.5,0"/>
-<text text-anchor="start" x="570.5" y="-5.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node2_8"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="664,0 664,-21.25 687.5,-21.25 687.5,0 664,0"/>
-<text text-anchor="start" x="669.75" y="-5.95" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-</g>
-<!-- Magma&#45;&gt;AlgebraicStructure -->
-<g id="edge1" class="edge">
-<title>Magma&#45;&gt;AlgebraicStructure</title>
-<path fill="none" stroke="black" d="M605.5,-78.65C605.5,-71.07 605.5,-62.25 605.5,-53.86"/>
-<polygon fill="none" stroke="black" points="609,-53.99 605.5,-43.99 602,-53.99 609,-53.99"/>
-</g>
-<!-- Group -->
-<g id="node3" class="node">
-<title>Group</title>
-<g id="a_node3_9"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Group.java" xlink:title="Group">
-<polygon fill="none" stroke="black" points="522.12,-363 522.12,-384.25 665.38,-384.25 665.38,-363 522.12,-363"/>
-<text text-anchor="start" x="571.62" y="-368.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">Group</text>
-</a>
-</g>
-<g id="a_node3_10"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Group.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="665.38,-363 665.38,-384.25 688.88,-384.25 688.88,-363 665.38,-363"/>
-<text text-anchor="start" x="667.38" y="-368.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node3_11"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="522.12,-341.75 522.12,-363 541.88,-363 541.88,-341.75 522.12,-341.75"/>
-<text text-anchor="start" x="524.12" y="-347.7" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node3_12"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="541.88,-341.75 541.88,-363 592.38,-363 592.38,-341.75 541.88,-341.75"/>
-<text text-anchor="start" x="543.88" y="-347.7" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node3_13"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="592.38,-341.75 592.38,-363 665.38,-363 665.38,-341.75 592.38,-341.75"/>
-<text text-anchor="start" x="594.38" y="-347.7" font-family="Times,serif" font-size="14.00">+ inverse</text>
-</a>
-</g>
-<g id="a_node3_14"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="665.38,-341.75 665.38,-363 688.88,-363 688.88,-341.75 665.38,-341.75"/>
-<text text-anchor="start" x="672.62" y="-347.7" font-family="Times,serif" font-size="14.00">u</text>
-</a>
-</g>
-<g id="a_node3_15"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/TrivialGroup.java" xlink:title="TrivialGroup">
-<polygon fill="none" stroke="black" points="522.12,-320.5 522.12,-341.75 665.38,-341.75 665.38,-320.5 522.12,-320.5"/>
-<text text-anchor="start" x="538.62" y="-326.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">TrivialGroup C₁</text>
-</a>
-</g>
-<g id="a_node3_16"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/trivial/TrivialGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="665.38,-320.5 665.38,-341.75 688.88,-341.75 688.88,-320.5 665.38,-320.5"/>
-<text text-anchor="start" x="667.38" y="-325.7" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node3_17"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/klein/KleinGroup.java" xlink:title="KleinGroup">
-<polygon fill="none" stroke="black" points="522.12,-299.25 522.12,-320.5 665.38,-320.5 665.38,-299.25 522.12,-299.25"/>
-<text text-anchor="start" x="546.12" y="-305.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">KleinGroup V</text>
-</a>
-</g>
-<g id="a_node3_18"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/klein/KleinGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="665.38,-299.25 665.38,-320.5 688.88,-320.5 688.88,-299.25 665.38,-299.25"/>
-<text text-anchor="start" x="667.38" y="-304.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node3_19"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Integers.java" xlink:title="Integers">
-<polygon fill="none" stroke="black" points="522.12,-278 522.12,-299.25 665.38,-299.25 665.38,-278 522.12,-278"/>
-<text text-anchor="start" x="588.5" y="-283.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ</text>
-</a>
-</g>
-<g id="a_node3_20"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/Integers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="665.38,-278 665.38,-299.25 688.88,-299.25 688.88,-278 665.38,-278"/>
-<text text-anchor="start" x="667.38" y="-283.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node3_21"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dihedral/DihedralGroup.java" xlink:title="dihedral symmetry group representing the symmetries of a regular 3&#45;gon">
-<polygon fill="none" stroke="black" points="522.12,-256.75 522.12,-278 665.38,-278 665.38,-256.75 522.12,-256.75"/>
-<text text-anchor="start" x="585.5" y="-262.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">D₃</text>
-</a>
-</g>
-<g id="a_node3_22"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/dihedral/DihedralGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="665.38,-256.75 665.38,-278 688.88,-278 688.88,-256.75 665.38,-256.75"/>
-<text text-anchor="start" x="667.38" y="-261.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node3_23"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/product/ProductGroup.java" xlink:title="ProductGroup">
-<polygon fill="none" stroke="black" points="522.12,-235.5 522.12,-256.75 665.38,-256.75 665.38,-235.5 522.12,-235.5"/>
-<text text-anchor="start" x="578" y="-241.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">V⨯V</text>
-</a>
-</g>
-<g id="a_node3_24"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/product/ProductGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="665.38,-235.5 665.38,-256.75 688.88,-256.75 688.88,-235.5 665.38,-235.5"/>
-<text text-anchor="start" x="667.38" y="-240.7" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- Group&#45;&gt;Magma -->
-<g id="edge2" class="edge">
-<title>Group&#45;&gt;Magma</title>
-<path fill="none" stroke="black" d="M605.5,-235.79C605.5,-200.28 605.5,-159.48 605.5,-132.11"/>
-<polygon fill="none" stroke="black" points="609,-132.41 605.5,-122.41 602,-132.41 609,-132.41"/>
-</g>
-<!-- AdditiveSemiGroup -->
-<g id="node4" class="node">
-<title>AdditiveSemiGroup</title>
-<g id="a_node4_25"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveSemiGroup.java" xlink:title="AdditiveSemiGroup">
-<polygon fill="none" stroke="black" points="706,-178.25 706,-199.5 849.5,-199.5 849.5,-178.25 706,-178.25"/>
-<text text-anchor="start" x="708" y="-184.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveSemiGroup</text>
-</a>
-</g>
-<g id="a_node4_26"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveSemiGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="849.5,-178.25 849.5,-199.5 873,-199.5 873,-178.25 849.5,-178.25"/>
-<text text-anchor="start" x="851.5" y="-183.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node4_27"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="706,-157 706,-178.25 744.83,-178.25 744.83,-157 706,-157"/>
-<text text-anchor="start" x="717.54" y="-162.95" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node4_28"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="744.83,-157 744.83,-178.25 779.92,-178.25 779.92,-157 744.83,-157"/>
-<text text-anchor="start" x="756.38" y="-162.95" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-<g id="a_node4_29"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="779.92,-157 779.92,-178.25 849.5,-178.25 849.5,-157 779.92,-157"/>
-<text text-anchor="start" x="791.46" y="-162.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node4_30"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="849.5,-157 849.5,-178.25 873,-178.25 873,-157 849.5,-157"/>
-<text text-anchor="start" x="855.25" y="-162.95" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-</g>
-<!-- AdditiveSemiGroup&#45;&gt;Magma -->
-<g id="edge3" class="edge">
-<title>AdditiveSemiGroup&#45;&gt;Magma</title>
-<path fill="none" stroke="black" d="M741.16,-157.15C717.12,-147.16 687.91,-135.01 662.75,-124.55"/>
-<polygon fill="none" stroke="black" points="664.23,-121.38 653.65,-120.77 661.54,-127.84 664.23,-121.38"/>
-</g>
-<!-- MultiplicativeSemiGroup -->
-<g id="node5" class="node">
-<title>MultiplicativeSemiGroup</title>
-<g id="a_node5_31"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeSemiGroup.java" xlink:title="MultiplicativeSemiGroup">
-<polygon fill="none" stroke="black" points="429,-567.12 429,-588.38 612.25,-588.38 612.25,-567.12 429,-567.12"/>
-<text text-anchor="start" x="431" y="-573.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeSemiGroup</text>
-</a>
-</g>
-<g id="a_node5_32"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeSemiGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="612.25,-567.12 612.25,-588.38 656,-588.38 656,-567.12 612.25,-567.12"/>
-<text text-anchor="start" x="624.38" y="-572.33" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node5_33"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="429,-545.88 429,-567.12 477.33,-567.12 477.33,-545.88 429,-545.88"/>
-<text text-anchor="start" x="445.29" y="-551.83" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node5_34"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="477.33,-545.88 477.33,-567.12 514.42,-567.12 514.42,-545.88 477.33,-545.88"/>
-<text text-anchor="start" x="493.62" y="-551.83" font-family="Times,serif" font-size="14.00">⋅</text>
-</a>
-</g>
-<g id="a_node5_35"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="514.42,-545.88 514.42,-567.12 612.25,-567.12 612.25,-545.88 514.42,-545.88"/>
-<text text-anchor="start" x="530.71" y="-551.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node5_36"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="612.25,-545.88 612.25,-567.12 656,-567.12 656,-545.88 612.25,-545.88"/>
-<text text-anchor="start" x="614.25" y="-551.83" font-family="Times,serif" font-size="14.00">+ sqr</text>
-</a>
-</g>
-</g>
-<!-- MultiplicativeSemiGroup&#45;&gt;Magma -->
-<g id="edge4" class="edge">
-<title>MultiplicativeSemiGroup&#45;&gt;Magma</title>
-<path fill="none" stroke="black" d="M535.61,-546.19C518.6,-493.89 478.48,-348.91 513.5,-235.5 526.21,-194.34 556.28,-154.53 578.61,-128.99"/>
-<polygon fill="none" stroke="black" points="581.07,-131.49 585.13,-121.7 575.85,-126.82 581.07,-131.49"/>
-</g>
-<!-- MultiplicativeGroup -->
-<g id="node6" class="node">
-<title>MultiplicativeGroup</title>
-<g id="a_node6_37"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeGroup.java" xlink:title="MultiplicativeGroup">
-<polygon fill="none" stroke="black" points="216,-843.62 216,-864.88 494.5,-864.88 494.5,-843.62 216,-843.62"/>
-<text text-anchor="start" x="283.62" y="-849.58" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeGroup</text>
-</a>
-</g>
-<g id="a_node6_38"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="494.5,-843.62 494.5,-864.88 521,-864.88 521,-843.62 494.5,-843.62"/>
-<text text-anchor="start" x="498" y="-848.83" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node6_39"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="216,-822.38 216,-843.62 235.75,-843.62 235.75,-822.38 216,-822.38"/>
-<text text-anchor="start" x="218" y="-828.33" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node6_40"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="235.75,-822.38 235.75,-843.62 248.75,-843.62 248.75,-822.38 235.75,-822.38"/>
-<text text-anchor="start" x="237.75" y="-828.33" font-family="Times,serif" font-size="14.00">⋅/</text>
-</a>
-</g>
-<g id="a_node6_41"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="248.75,-822.38 248.75,-843.62 318,-843.62 318,-822.38 248.75,-822.38"/>
-<text text-anchor="start" x="250.75" y="-828.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node6_42"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="318,-822.38 318,-843.62 494.5,-843.62 494.5,-822.38 318,-822.38"/>
-<text text-anchor="start" x="320" y="-828.33" font-family="Times,serif" font-size="14.00">+ reciprocal inverse sqr</text>
-</a>
-</g>
-<g id="a_node6_43"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="494.5,-822.38 494.5,-843.62 521,-843.62 521,-822.38 494.5,-822.38"/>
-<text text-anchor="start" x="496.5" y="-828.33" font-family="Times,serif" font-size="14.00">1 u</text>
-</a>
-</g>
-<g id="a_node6_44"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/permutations/PermutationGroup.java" xlink:title="PermutationGroup">
-<polygon fill="none" stroke="black" points="216,-801.12 216,-822.38 494.5,-822.38 494.5,-801.12 216,-801.12"/>
-<text text-anchor="start" x="288.88" y="-807.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">PermutationGroup</text>
-</a>
-</g>
-<g id="a_node6_45"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/permutations/PermutationGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="494.5,-801.12 494.5,-822.38 521,-822.38 521,-801.12 494.5,-801.12"/>
-<text text-anchor="start" x="498" y="-806.33" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node6_46"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/linear/GeneralLinearGroup.java" xlink:title="GeneralLinearGroup">
-<polygon fill="none" stroke="black" points="216,-779.88 216,-801.12 494.5,-801.12 494.5,-779.88 216,-779.88"/>
-<text text-anchor="start" x="331.25" y="-785.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">GL₂(ℚ)</text>
-</a>
-</g>
-<g id="a_node6_47"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/linear/GeneralLinearGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="494.5,-779.88 494.5,-801.12 521,-801.12 521,-779.88 494.5,-779.88"/>
-<text text-anchor="start" x="498" y="-785.08" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- MultiplicativeGroup&#45;&gt;Group -->
-<g id="edge5" class="edge">
-<title>MultiplicativeGroup&#45;&gt;Group</title>
-<path fill="none" stroke="black" d="M369.45,-779.91C372.16,-722.78 382.3,-617.78 419.5,-537.25 444.09,-484.01 484.26,-432.8 520.99,-392.6"/>
-<polygon fill="none" stroke="black" points="523.52,-395.02 527.74,-385.31 518.38,-390.27 523.52,-395.02"/>
-</g>
-<!-- MultiplicativeMonoid -->
-<g id="node7" class="node">
-<title>MultiplicativeMonoid</title>
-<g id="a_node7_48"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeMonoid.java" xlink:title="MultiplicativeMonoid">
-<polygon fill="none" stroke="black" points="447.62,-705.38 447.62,-726.62 603.88,-726.62 603.88,-705.38 447.62,-705.38"/>
-<text text-anchor="start" x="449.62" y="-711.33" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeMonoid</text>
-</a>
-</g>
-<g id="a_node7_49"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeMonoid.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="603.88,-705.38 603.88,-726.62 627.38,-726.62 627.38,-705.38 603.88,-705.38"/>
-<text text-anchor="start" x="605.88" y="-710.58" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node7_50"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="447.62,-684.12 447.62,-705.38 471.12,-705.38 471.12,-684.12 447.62,-684.12"/>
-<text text-anchor="start" x="451.5" y="-690.08" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node7_51"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="471.12,-684.12 471.12,-705.38 483.38,-705.38 483.38,-684.12 471.12,-684.12"/>
-<text text-anchor="start" x="475" y="-690.08" font-family="Times,serif" font-size="14.00">⋅</text>
-</a>
-</g>
-<g id="a_node7_52"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="483.38,-684.12 483.38,-705.38 556.38,-705.38 556.38,-684.12 483.38,-684.12"/>
-<text text-anchor="start" x="487.25" y="-690.08" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node7_53"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="556.38,-684.12 556.38,-705.38 603.88,-705.38 603.88,-684.12 556.38,-684.12"/>
-<text text-anchor="start" x="560.25" y="-690.08" font-family="Times,serif" font-size="14.00">+ sqr</text>
-</a>
-</g>
-<g id="a_node7_54"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="603.88,-684.12 603.88,-705.38 627.38,-705.38 627.38,-684.12 603.88,-684.12"/>
-<text text-anchor="start" x="611.12" y="-690.08" font-family="Times,serif" font-size="14.00">1</text>
-</a>
-</g>
-<g id="a_node7_55"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/OddIntegers.java" xlink:title="OddIntegers">
-<polygon fill="none" stroke="black" points="447.62,-662.88 447.62,-684.12 603.88,-684.12 603.88,-662.88 447.62,-662.88"/>
-<text text-anchor="start" x="468.38" y="-668.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">OddIntegers ℕo</text>
-</a>
-</g>
-<g id="a_node7_56"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/OddIntegers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="603.88,-662.88 603.88,-684.12 627.38,-684.12 627.38,-662.88 603.88,-662.88"/>
-<text text-anchor="start" x="605.88" y="-668.08" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node7_57"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Squares.java" xlink:title="Squares">
-<polygon fill="none" stroke="black" points="447.62,-641.62 447.62,-662.88 603.88,-662.88 603.88,-641.62 447.62,-641.62"/>
-<text text-anchor="start" x="486.38" y="-647.58" font-family="Times,serif" font-size="14.00" fill="#0000a0">Squares ℤ²</text>
-</a>
-</g>
-<g id="a_node7_58"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/Squares.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="603.88,-641.62 603.88,-662.88 627.38,-662.88 627.38,-641.62 603.88,-641.62"/>
-<text text-anchor="start" x="605.88" y="-646.83" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- MultiplicativeGroup&#45;&gt;MultiplicativeMonoid -->
-<g id="edge6" class="edge">
-<title>MultiplicativeGroup&#45;&gt;MultiplicativeMonoid</title>
-<path fill="none" stroke="black" d="M419.66,-780.13C437.86,-765.45 458.52,-748.8 477.4,-733.58"/>
-<polygon fill="none" stroke="black" points="479.45,-736.42 485.04,-727.42 475.06,-730.97 479.45,-736.42"/>
-</g>
-<!-- MultiplicativeMonoid&#45;&gt;MultiplicativeSemiGroup -->
-<g id="edge11" class="edge">
-<title>MultiplicativeMonoid&#45;&gt;MultiplicativeSemiGroup</title>
-<path fill="none" stroke="black" d="M539.29,-641.93C539.9,-627.92 540.57,-612.5 541.14,-599.39"/>
-<polygon fill="none" stroke="black" points="544.63,-599.76 541.57,-589.62 537.63,-599.46 544.63,-599.76"/>
-</g>
-<!-- AdditiveGroup -->
-<g id="node8" class="node">
-<title>AdditiveGroup</title>
-<g id="a_node8_59"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveGroup.java" xlink:title="AdditiveGroup">
-<polygon fill="none" stroke="black" points="630.38,-460.75 630.38,-482 746.12,-482 746.12,-460.75 630.38,-460.75"/>
-<text text-anchor="start" x="636.5" y="-466.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveGroup</text>
-</a>
-</g>
-<g id="a_node8_60"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="746.12,-460.75 746.12,-482 772.62,-482 772.62,-460.75 746.12,-460.75"/>
-<text text-anchor="start" x="749.62" y="-465.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node8_61"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="630.38,-439.5 630.38,-460.75 650.12,-460.75 650.12,-439.5 630.38,-439.5"/>
-<text text-anchor="start" x="632.38" y="-445.45" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node8_62"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="650.12,-439.5 650.12,-460.75 670.62,-460.75 670.62,-439.5 650.12,-439.5"/>
-<text text-anchor="start" x="652.12" y="-445.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
-</a>
-</g>
-<g id="a_node8_63"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="670.62,-439.5 670.62,-460.75 721.12,-460.75 721.12,-439.5 670.62,-439.5"/>
-<text text-anchor="start" x="672.62" y="-445.45" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node8_64"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="721.12,-439.5 721.12,-460.75 746.12,-460.75 746.12,-439.5 721.12,-439.5"/>
-<text text-anchor="start" x="723.12" y="-445.45" font-family="Times,serif" font-size="14.00">+ &#45;</text>
-</a>
-</g>
-<g id="a_node8_65"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="746.12,-439.5 746.12,-460.75 772.62,-460.75 772.62,-439.5 746.12,-439.5"/>
-<text text-anchor="start" x="748.12" y="-445.45" font-family="Times,serif" font-size="14.00">0 u</text>
-</a>
-</g>
-</g>
-<!-- AdditiveGroup&#45;&gt;Group -->
-<g id="edge7" class="edge">
-<title>AdditiveGroup&#45;&gt;Group</title>
-<path fill="none" stroke="black" d="M688.55,-439.67C680.65,-427.42 669.96,-410.84 658.88,-393.66"/>
-<polygon fill="none" stroke="black" points="661.89,-391.86 653.53,-385.35 656,-395.65 661.89,-391.86"/>
-</g>
-<!-- AdditiveMonoid -->
-<g id="node9" class="node">
-<title>AdditiveMonoid</title>
-<g id="a_node9_66"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveMonoid.java" xlink:title="AdditiveMonoid">
-<polygon fill="none" stroke="black" points="706.75,-331.12 706.75,-352.38 848.75,-352.38 848.75,-331.12 706.75,-331.12"/>
-<text text-anchor="start" x="721.5" y="-337.07" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveMonoid</text>
-</a>
-</g>
-<g id="a_node9_67"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveMonoid.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="848.75,-331.12 848.75,-352.38 872.25,-352.38 872.25,-331.12 848.75,-331.12"/>
-<text text-anchor="start" x="850.75" y="-336.32" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node9_68"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="706.75,-309.88 706.75,-331.12 736.44,-331.12 736.44,-309.88 706.75,-309.88"/>
-<text text-anchor="start" x="713.72" y="-315.82" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node9_69"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="736.44,-309.88 736.44,-331.12 762.38,-331.12 762.38,-309.88 736.44,-309.88"/>
-<text text-anchor="start" x="743.41" y="-315.82" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-<g id="a_node9_70"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="762.38,-309.88 762.38,-331.12 822.81,-331.12 822.81,-309.88 762.38,-309.88"/>
-<text text-anchor="start" x="769.34" y="-315.82" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node9_71"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="822.81,-309.88 822.81,-331.12 848.75,-331.12 848.75,-309.88 822.81,-309.88"/>
-<text text-anchor="start" x="829.78" y="-315.82" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-<g id="a_node9_72"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="848.75,-309.88 848.75,-331.12 872.25,-331.12 872.25,-309.88 848.75,-309.88"/>
-<text text-anchor="start" x="856" y="-315.82" font-family="Times,serif" font-size="14.00">0</text>
-</a>
-</g>
-<g id="a_node9_73"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/strings/StringMonoid.java" xlink:title="StringMonoid">
-<polygon fill="none" stroke="black" points="706.75,-288.62 706.75,-309.88 848.75,-309.88 848.75,-288.62 706.75,-288.62"/>
-<text text-anchor="start" x="728.62" y="-294.57" font-family="Times,serif" font-size="14.00" fill="#0000a0">StringMonoid</text>
-</a>
-</g>
-<g id="a_node9_74"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/strings/StringMonoid.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="848.75,-288.62 848.75,-309.88 872.25,-309.88 872.25,-288.62 848.75,-288.62"/>
-<text text-anchor="start" x="850.75" y="-293.82" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node9_75"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NaturalNumbers.java" xlink:title="NaturalNumbers">
-<polygon fill="none" stroke="black" points="706.75,-267.38 706.75,-288.62 848.75,-288.62 848.75,-267.38 706.75,-267.38"/>
-<text text-anchor="start" x="708.75" y="-273.32" font-family="Times,serif" font-size="14.00" fill="#0000a0">NaturalNumbers ℕ</text>
-</a>
-</g>
-<g id="a_node9_76"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/NaturalNumbers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="848.75,-267.38 848.75,-288.62 872.25,-288.62 872.25,-267.38 848.75,-267.38"/>
-<text text-anchor="start" x="850.75" y="-272.57" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- AdditiveGroup&#45;&gt;AdditiveMonoid -->
-<g id="edge8" class="edge">
-<title>AdditiveGroup&#45;&gt;AdditiveMonoid</title>
-<path fill="none" stroke="black" d="M713.37,-439.67C725.11,-419.81 743.56,-388.59 759.36,-361.86"/>
-<polygon fill="none" stroke="black" points="762.2,-363.94 764.27,-353.55 756.17,-360.38 762.2,-363.94"/>
-</g>
-<!-- AdditiveMonoid&#45;&gt;AdditiveSemiGroup -->
-<g id="edge10" class="edge">
-<title>AdditiveMonoid&#45;&gt;AdditiveSemiGroup</title>
-<path fill="none" stroke="black" d="M789.5,-267.5C789.5,-248.96 789.5,-227.46 789.5,-210.33"/>
-<polygon fill="none" stroke="black" points="793,-210.76 789.5,-200.76 786,-210.76 793,-210.76"/>
-</g>
-<!-- AdditiveAbelianSemiGroup -->
-<g id="node10" class="node">
-<title>AdditiveAbelianSemiGroup</title>
-<g id="a_node10_77"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveAbelianSemiGroup.java" xlink:title="AdditiveAbelianSemiGroup">
-<polygon fill="none" stroke="black" points="790.38,-480 790.38,-501.25 987.12,-501.25 987.12,-480 790.38,-480"/>
-<text text-anchor="start" x="792.38" y="-485.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveAbelianSemiGroup</text>
-</a>
-</g>
-<g id="a_node10_78"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveAbelianSemiGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="987.12,-480 987.12,-501.25 1010.62,-501.25 1010.62,-480 987.12,-480"/>
-<text text-anchor="start" x="989.12" y="-485.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node10_79"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="790.38,-441.5 790.38,-480 846.96,-480 846.96,-441.5 790.38,-441.5"/>
-<text text-anchor="start" x="810.79" y="-456.07" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node10_80"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="846.96,-441.5 846.96,-480 899.79,-480 899.79,-441.5 846.96,-441.5"/>
-<text text-anchor="start" x="867.38" y="-464.7" font-family="Times,serif" font-size="14.00">+</text>
-<text text-anchor="start" x="867.38" y="-447.45" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node10_81"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="899.79,-441.5 899.79,-480 987.12,-480 987.12,-441.5 899.79,-441.5"/>
-<text text-anchor="start" x="920.21" y="-456.07" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node10_82"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="987.12,-441.5 987.12,-480 1010.62,-480 1010.62,-441.5 987.12,-441.5"/>
-<text text-anchor="start" x="992.88" y="-456.07" font-family="Times,serif" font-size="14.00">+</text>
-</a>
-</g>
-<g id="a_node10_83"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NegativeIntegers.java" xlink:title="NegativeIntegers">
-<polygon fill="none" stroke="black" points="790.38,-420.25 790.38,-441.5 987.12,-441.5 987.12,-420.25 790.38,-420.25"/>
-<text text-anchor="start" x="814.12" y="-426.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">NegativeIntegers ℕ⁻</text>
-</a>
-</g>
-<g id="a_node10_84"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/NegativeIntegers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="987.12,-420.25 987.12,-441.5 1010.62,-441.5 1010.62,-420.25 987.12,-420.25"/>
-<text text-anchor="start" x="989.12" y="-425.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- AdditiveAbelianSemiGroup&#45;&gt;AdditiveSemiGroup -->
-<g id="edge9" class="edge">
-<title>AdditiveAbelianSemiGroup&#45;&gt;AdditiveSemiGroup</title>
-<path fill="none" stroke="black" d="M907.27,-420.38C913.31,-372.83 916.51,-292.18 881.5,-235.5 873.82,-223.06 862.26,-212.98 849.91,-204.97"/>
-<polygon fill="none" stroke="black" points="852.03,-202.16 841.66,-200.02 848.43,-208.17 852.03,-202.16"/>
-</g>
-<!-- Rng -->
-<g id="node11" class="node">
-<title>Rng</title>
-<g id="a_node11_85"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Rng.java" xlink:title="Rng">
-<polygon fill="none" stroke="black" points="645.38,-714 645.38,-735.25 873.12,-735.25 873.12,-714 645.38,-714"/>
-<text text-anchor="start" x="745" y="-719.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">Rng</text>
-</a>
-</g>
-<g id="a_node11_86"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Rng.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="873.12,-714 873.12,-735.25 899.62,-735.25 899.62,-714 873.12,-714"/>
-<text text-anchor="start" x="876.62" y="-719.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node11_87"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="645.38,-675.5 645.38,-714 665.12,-714 665.12,-675.5 645.38,-675.5"/>
-<text text-anchor="start" x="647.38" y="-690.08" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node11_88"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="665.12,-675.5 665.12,-714 685.62,-714 685.62,-675.5 665.12,-675.5"/>
-<text text-anchor="start" x="667.12" y="-698.7" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="669.38" y="-681.45" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node11_89"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="685.62,-675.5 685.62,-714 694.12,-714 694.12,-675.5 685.62,-675.5"/>
-<text text-anchor="start" x="687.62" y="-690.08" font-family="Times,serif" font-size="14.00">⋅</text>
-</a>
-</g>
-<g id="a_node11_90"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="694.12,-675.5 694.12,-714 763.38,-714 763.38,-675.5 694.12,-675.5"/>
-<text text-anchor="start" x="696.12" y="-690.08" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node11_91"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="763.38,-675.5 763.38,-714 873.12,-714 873.12,-675.5 763.38,-675.5"/>
-<text text-anchor="start" x="765.38" y="-690.08" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
-</a>
-</g>
-<g id="a_node11_92"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="873.12,-675.5 873.12,-714 899.62,-714 899.62,-675.5 873.12,-675.5"/>
-<text text-anchor="start" x="875.12" y="-690.08" font-family="Times,serif" font-size="14.00">0 u</text>
-</a>
-</g>
-<g id="a_node11_93"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/EvenIntegers.java" xlink:title="EvenIntegers">
-<polygon fill="none" stroke="black" points="645.38,-654.25 645.38,-675.5 873.12,-675.5 873.12,-654.25 645.38,-654.25"/>
-<text text-anchor="start" x="699.25" y="-660.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">EvenIntegers 2ℤ</text>
-</a>
-</g>
-<g id="a_node11_94"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/EvenIntegers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="873.12,-654.25 873.12,-675.5 899.62,-675.5 899.62,-654.25 873.12,-654.25"/>
-<text text-anchor="start" x="876.62" y="-659.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node11_95"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NDivisibleIntegers.java" xlink:title="NDivisibleIntegers">
-<polygon fill="none" stroke="black" points="645.38,-633 645.38,-654.25 873.12,-654.25 873.12,-633 645.38,-633"/>
-<text text-anchor="start" x="749.5" y="-638.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">3ℤ</text>
-</a>
-</g>
-<g id="a_node11_96"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/NDivisibleIntegers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="873.12,-633 873.12,-654.25 899.62,-654.25 899.62,-633 873.12,-633"/>
-<text text-anchor="start" x="876.62" y="-638.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- Rng&#45;&gt;MultiplicativeSemiGroup -->
-<g id="edge12" class="edge">
-<title>Rng&#45;&gt;MultiplicativeSemiGroup</title>
-<path fill="none" stroke="black" d="M672.29,-633.02C644.87,-619.31 616.31,-605.03 592.99,-593.37"/>
-<polygon fill="none" stroke="black" points="594.86,-590.39 584.35,-589.05 591.73,-596.65 594.86,-590.39"/>
-</g>
-<!-- AdditiveAbelianGroup -->
-<g id="node12" class="node">
-<title>AdditiveAbelianGroup</title>
-<g id="a_node12_97"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveAbelianGroup.java" xlink:title="AdditiveAbelianGroup">
-<polygon fill="none" stroke="black" points="678.88,-575.75 678.88,-597 839.62,-597 839.62,-575.75 678.88,-575.75"/>
-<text text-anchor="start" x="680.88" y="-581.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveAbelianGroup</text>
-</a>
-</g>
-<g id="a_node12_98"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveAbelianGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="839.62,-575.75 839.62,-597 866.12,-597 866.12,-575.75 839.62,-575.75"/>
-<text text-anchor="start" x="843.12" y="-580.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node12_99"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="678.88,-537.25 678.88,-575.75 709.88,-575.75 709.88,-537.25 678.88,-537.25"/>
-<text text-anchor="start" x="686.5" y="-551.83" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node12_100"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="709.88,-537.25 709.88,-575.75 741.62,-575.75 741.62,-537.25 709.88,-537.25"/>
-<text text-anchor="start" x="717.5" y="-560.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="719.75" y="-543.2" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node12_101"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="741.62,-537.25 741.62,-575.75 803.38,-575.75 803.38,-537.25 741.62,-537.25"/>
-<text text-anchor="start" x="749.25" y="-551.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
-</a>
-</g>
-<g id="a_node12_102"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="803.38,-537.25 803.38,-575.75 839.62,-575.75 839.62,-537.25 803.38,-537.25"/>
-<text text-anchor="start" x="811" y="-551.83" font-family="Times,serif" font-size="14.00">+ &#45;</text>
-</a>
-</g>
-<g id="a_node12_103"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="839.62,-537.25 839.62,-575.75 866.12,-575.75 866.12,-537.25 839.62,-537.25"/>
-<text text-anchor="start" x="841.62" y="-551.83" font-family="Times,serif" font-size="14.00">0 u</text>
-</a>
-</g>
-</g>
-<!-- Rng&#45;&gt;AdditiveAbelianGroup -->
-<g id="edge13" class="edge">
-<title>Rng&#45;&gt;AdditiveAbelianGroup</title>
-<path fill="none" stroke="black" d="M772.5,-633.02C772.5,-624.72 772.5,-616.22 772.5,-608.21"/>
-<polygon fill="none" stroke="black" points="776,-608.43 772.5,-598.43 769,-608.43 776,-608.43"/>
-</g>
-<!-- AdditiveAbelianGroup&#45;&gt;AdditiveGroup -->
-<g id="edge20" class="edge">
-<title>AdditiveAbelianGroup&#45;&gt;AdditiveGroup</title>
-<path fill="none" stroke="black" d="M752.91,-537.33C743.17,-523.01 731.42,-505.74 721.61,-491.32"/>
-<polygon fill="none" stroke="black" points="724.55,-489.41 716.03,-483.11 718.76,-493.35 724.55,-489.41"/>
-</g>
-<!-- AdditiveAbelianGroup&#45;&gt;AdditiveAbelianSemiGroup -->
-<g id="edge21" class="edge">
-<title>AdditiveAbelianGroup&#45;&gt;AdditiveAbelianSemiGroup</title>
-<path fill="none" stroke="black" d="M807.82,-537.33C818.89,-528.3 831.41,-518.09 843.59,-508.16"/>
-<polygon fill="none" stroke="black" points="845.65,-510.99 851.19,-501.96 841.23,-505.57 845.65,-510.99"/>
-</g>
-<!-- MultiplicativeAbelianSemiGroup -->
-<g id="node13" class="node">
-<title>MultiplicativeAbelianSemiGroup</title>
-<g id="a_node13_104"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeAbelianSemiGroup.java" xlink:title="MultiplicativeAbelianSemiGroup">
-<polygon fill="none" stroke="black" points="863.38,-841.62 863.38,-862.88 1099.88,-862.88 1099.88,-841.62 863.38,-841.62"/>
-<text text-anchor="start" x="865.38" y="-847.58" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeAbelianSemiGroup</text>
-</a>
-</g>
-<g id="a_node13_105"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeAbelianSemiGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1099.88,-841.62 1099.88,-862.88 1143.62,-862.88 1143.62,-841.62 1099.88,-841.62"/>
-<text text-anchor="start" x="1112" y="-846.83" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node13_106"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="863.38,-803.12 863.38,-841.62 926.96,-841.62 926.96,-803.12 863.38,-803.12"/>
-<text text-anchor="start" x="887.29" y="-817.7" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node13_107"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="926.96,-803.12 926.96,-841.62 986.79,-841.62 986.79,-803.12 926.96,-803.12"/>
-<text text-anchor="start" x="954.62" y="-826.33" font-family="Times,serif" font-size="14.00">⋅</text>
-<text text-anchor="start" x="950.88" y="-809.08" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node13_108"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="986.79,-803.12 986.79,-841.62 1099.88,-841.62 1099.88,-803.12 986.79,-803.12"/>
-<text text-anchor="start" x="1010.71" y="-817.7" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node13_109"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="1099.88,-803.12 1099.88,-841.62 1143.62,-841.62 1143.62,-803.12 1099.88,-803.12"/>
-<text text-anchor="start" x="1101.88" y="-817.7" font-family="Times,serif" font-size="14.00">+ sqr</text>
-</a>
-</g>
-<g id="a_node13_110"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/OddIntegers.java" xlink:title="OddIntegers">
-<polygon fill="none" stroke="black" points="863.38,-781.88 863.38,-803.12 1099.88,-803.12 1099.88,-781.88 863.38,-781.88"/>
-<text text-anchor="start" x="924.25" y="-787.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">OddIntegers ℕo</text>
-</a>
-</g>
-<g id="a_node13_111"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/OddIntegers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1099.88,-781.88 1099.88,-803.12 1143.62,-803.12 1143.62,-781.88 1099.88,-781.88"/>
-<text text-anchor="start" x="1112" y="-787.08" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- MultiplicativeAbelianSemiGroup&#45;&gt;MultiplicativeSemiGroup -->
-<g id="edge14" class="edge">
-<title>MultiplicativeAbelianSemiGroup&#45;&gt;MultiplicativeSemiGroup</title>
-<path fill="none" stroke="black" d="M995,-781.91C983.38,-738.1 958.05,-668.87 908.5,-633 821.49,-570.01 775.06,-616.92 669.5,-597 659.46,-595.11 649.02,-592.98 638.62,-590.77"/>
-<polygon fill="none" stroke="black" points="639.36,-587.35 628.85,-588.66 637.88,-594.19 639.36,-587.35"/>
-</g>
-<!-- MultiplicativeAbelianGroup -->
-<g id="node14" class="node">
-<title>MultiplicativeAbelianGroup</title>
-<g id="a_node14_112"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeAbelianGroup.java" xlink:title="MultiplicativeAbelianGroup">
-<polygon fill="none" stroke="black" points="560.5,-1001.12 560.5,-1022.38 842,-1022.38 842,-1001.12 560.5,-1001.12"/>
-<text text-anchor="start" x="603" y="-1007.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeAbelianGroup</text>
-</a>
-</g>
-<g id="a_node14_113"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeAbelianGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="842,-1001.12 842,-1022.38 868.5,-1022.38 868.5,-1001.12 842,-1001.12"/>
-<text text-anchor="start" x="845.5" y="-1006.33" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node14_114"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="560.5,-962.62 560.5,-1001.12 580.25,-1001.12 580.25,-962.62 560.5,-962.62"/>
-<text text-anchor="start" x="562.5" y="-977.2" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node14_115"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="580.25,-962.62 580.25,-1001.12 596.25,-1001.12 596.25,-962.62 580.25,-962.62"/>
-<text text-anchor="start" x="583.75" y="-985.83" font-family="Times,serif" font-size="14.00">⋅/</text>
-<text text-anchor="start" x="582.25" y="-968.58" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node14_116"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="596.25,-962.62 596.25,-1001.12 665.5,-1001.12 665.5,-962.62 596.25,-962.62"/>
-<text text-anchor="start" x="598.25" y="-977.2" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node14_117"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="665.5,-962.62 665.5,-1001.12 842,-1001.12 842,-962.62 665.5,-962.62"/>
-<text text-anchor="start" x="667.5" y="-977.2" font-family="Times,serif" font-size="14.00">+ reciprocal inverse sqr</text>
-</a>
-</g>
-<g id="a_node14_118"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="842,-962.62 842,-1001.12 868.5,-1001.12 868.5,-962.62 842,-962.62"/>
-<text text-anchor="start" x="844" y="-977.2" font-family="Times,serif" font-size="14.00">1 u</text>
-</a>
-</g>
-</g>
-<!-- MultiplicativeAbelianGroup&#45;&gt;MultiplicativeGroup -->
-<g id="edge15" class="edge">
-<title>MultiplicativeAbelianGroup&#45;&gt;MultiplicativeGroup</title>
-<path fill="none" stroke="black" d="M658.1,-962.67C626.8,-946.79 587.1,-926.83 551.5,-909.5 524.48,-896.35 495.08,-882.37 467.91,-869.58"/>
-<polygon fill="none" stroke="black" points="469.52,-866.47 458.98,-865.39 466.55,-872.81 469.52,-866.47"/>
-</g>
-<!-- MultiplicativeAbelianGroup&#45;&gt;MultiplicativeAbelianSemiGroup -->
-<g id="edge16" class="edge">
-<title>MultiplicativeAbelianGroup&#45;&gt;MultiplicativeAbelianSemiGroup</title>
-<path fill="none" stroke="black" d="M763.85,-962.79C808.3,-936.93 874.38,-898.49 925.9,-868.52"/>
-<polygon fill="none" stroke="black" points="927.48,-871.65 934.36,-863.6 923.96,-865.6 927.48,-871.65"/>
-</g>
-<!-- DivisionRing -->
-<g id="node15" class="node">
-<title>DivisionRing</title>
-<g id="a_node15_119"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisionRing.java" xlink:title="DivisionRing">
-<polygon fill="none" stroke="black" points="194.5,-1011.75 194.5,-1033 502.5,-1033 502.5,-1011.75 194.5,-1011.75"/>
-<text text-anchor="start" x="303.12" y="-1017.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">DivisionRing</text>
-</a>
-</g>
-<g id="a_node15_120"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/DivisionRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="502.5,-1011.75 502.5,-1033 542.5,-1033 542.5,-1011.75 502.5,-1011.75"/>
-<text text-anchor="start" x="512.75" y="-1016.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node15_121"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="194.5,-973.25 194.5,-1011.75 214.25,-1011.75 214.25,-973.25 194.5,-973.25"/>
-<text text-anchor="start" x="196.5" y="-987.83" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node15_122"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="214.25,-973.25 214.25,-1011.75 234.75,-1011.75 234.75,-973.25 214.25,-973.25"/>
-<text text-anchor="start" x="216.25" y="-996.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="218.5" y="-979.2" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node15_123"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="234.75,-973.25 234.75,-1011.75 247.75,-1011.75 247.75,-973.25 234.75,-973.25"/>
-<text text-anchor="start" x="236.75" y="-987.83" font-family="Times,serif" font-size="14.00">⋅/</text>
-</a>
-</g>
-<g id="a_node15_124"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="247.75,-973.25 247.75,-1011.75 317,-1011.75 317,-973.25 247.75,-973.25"/>
-<text text-anchor="start" x="249.75" y="-987.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node15_125"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="317,-973.25 317,-1011.75 502.5,-1011.75 502.5,-973.25 317,-973.25"/>
-<text text-anchor="start" x="319" y="-987.83" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr</text>
-</a>
-</g>
-<g id="a_node15_126"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="502.5,-973.25 502.5,-1011.75 542.5,-1011.75 542.5,-973.25 502.5,-973.25"/>
-<text text-anchor="start" x="504.5" y="-987.83" font-family="Times,serif" font-size="14.00">0 u 1</text>
-</a>
-</g>
-<g id="a_node15_127"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/quaternions/Quaternions.java" xlink:title="Quaternions">
-<polygon fill="none" stroke="black" points="194.5,-952 194.5,-973.25 502.5,-973.25 502.5,-952 194.5,-952"/>
-<text text-anchor="start" x="330.5" y="-957.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℍ(ℚ)</text>
-</a>
-</g>
-<g id="a_node15_128"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/quaternions/Quaternions.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="502.5,-952 502.5,-973.25 542.5,-973.25 542.5,-952 502.5,-952"/>
-<text text-anchor="start" x="512.75" y="-957.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- DivisionRing&#45;&gt;MultiplicativeGroup -->
-<g id="edge17" class="edge">
-<title>DivisionRing&#45;&gt;MultiplicativeGroup</title>
-<path fill="none" stroke="black" d="M368.5,-952.08C368.5,-929.38 368.5,-900.55 368.5,-875.93"/>
-<polygon fill="none" stroke="black" points="372,-876.11 368.5,-866.11 365,-876.11 372,-876.11"/>
-</g>
-<!-- DivisionRing&#45;&gt;MultiplicativeMonoid -->
-<g id="edge18" class="edge">
-<title>DivisionRing&#45;&gt;MultiplicativeMonoid</title>
-<path fill="none" stroke="black" d="M449.62,-952.16C480.17,-932.92 511.79,-906.67 529.5,-873.5 551.74,-831.84 551.45,-777.32 546.97,-737.65"/>
-<polygon fill="none" stroke="black" points="550.46,-737.35 545.73,-727.87 543.51,-738.23 550.46,-737.35"/>
-</g>
-<!-- Ring -->
-<g id="node16" class="node">
-<title>Ring</title>
-<g id="a_node16_129"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Ring.java" xlink:title="Ring">
-<polygon fill="none" stroke="black" points="577.62,-852.25 577.62,-873.5 805.38,-873.5 805.38,-852.25 577.62,-852.25"/>
-<text text-anchor="start" x="675" y="-858.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">Ring</text>
-</a>
-</g>
-<g id="a_node16_130"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Ring.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="805.38,-852.25 805.38,-873.5 845.38,-873.5 845.38,-852.25 805.38,-852.25"/>
-<text text-anchor="start" x="815.62" y="-857.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node16_131"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="577.62,-813.75 577.62,-852.25 597.38,-852.25 597.38,-813.75 577.62,-813.75"/>
-<text text-anchor="start" x="579.62" y="-828.33" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node16_132"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="597.38,-813.75 597.38,-852.25 617.88,-852.25 617.88,-813.75 597.38,-813.75"/>
-<text text-anchor="start" x="599.38" y="-836.95" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="601.62" y="-819.7" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node16_133"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="617.88,-813.75 617.88,-852.25 626.38,-852.25 626.38,-813.75 617.88,-813.75"/>
-<text text-anchor="start" x="619.88" y="-828.33" font-family="Times,serif" font-size="14.00">⋅</text>
-</a>
-</g>
-<g id="a_node16_134"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="626.38,-813.75 626.38,-852.25 695.62,-852.25 695.62,-813.75 626.38,-813.75"/>
-<text text-anchor="start" x="628.38" y="-828.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node16_135"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="695.62,-813.75 695.62,-852.25 805.38,-852.25 805.38,-813.75 695.62,-813.75"/>
-<text text-anchor="start" x="697.62" y="-828.33" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
-</a>
-</g>
-<g id="a_node16_136"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="805.38,-813.75 805.38,-852.25 845.38,-852.25 845.38,-813.75 805.38,-813.75"/>
-<text text-anchor="start" x="807.38" y="-828.33" font-family="Times,serif" font-size="14.00">1 0 u</text>
-</a>
-</g>
-<g id="a_node16_137"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/TrivialRing.java" xlink:title="TrivialRing">
-<polygon fill="none" stroke="black" points="577.62,-792.5 577.62,-813.75 805.38,-813.75 805.38,-792.5 577.62,-792.5"/>
-<text text-anchor="start" x="636.38" y="-798.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">TrivialRing {0}</text>
-</a>
-</g>
-<g id="a_node16_138"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/trivial/TrivialRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="805.38,-792.5 805.38,-813.75 845.38,-813.75 845.38,-792.5 805.38,-792.5"/>
-<text text-anchor="start" x="815.62" y="-797.7" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node16_139"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Integers.java" xlink:title="Integers">
-<polygon fill="none" stroke="black" points="577.62,-771.25 577.62,-792.5 805.38,-792.5 805.38,-771.25 577.62,-771.25"/>
-<text text-anchor="start" x="686.25" y="-777.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ</text>
-</a>
-</g>
-<g id="a_node16_140"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/Integers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="805.38,-771.25 805.38,-792.5 845.38,-792.5 845.38,-771.25 805.38,-771.25"/>
-<text text-anchor="start" x="815.62" y="-776.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- DivisionRing&#45;&gt;Ring -->
-<g id="edge19" class="edge">
-<title>DivisionRing&#45;&gt;Ring</title>
-<path fill="none" stroke="black" d="M448.92,-952.08C493.75,-930.11 550.27,-902.4 599.39,-878.33"/>
-<polygon fill="none" stroke="black" points="600.63,-881.62 608.07,-874.07 597.55,-875.33 600.63,-881.62"/>
-</g>
-<!-- Ring&#45;&gt;MultiplicativeMonoid -->
-<g id="edge22" class="edge">
-<title>Ring&#45;&gt;MultiplicativeMonoid</title>
-<path fill="none" stroke="black" d="M647.7,-771.41C631.97,-759.1 615.15,-745.93 599.5,-733.68"/>
-<polygon fill="none" stroke="black" points="601.67,-730.93 591.64,-727.52 597.35,-736.44 601.67,-730.93"/>
-</g>
-<!-- Ring&#45;&gt;Rng -->
-<g id="edge23" class="edge">
-<title>Ring&#45;&gt;Rng</title>
-<path fill="none" stroke="black" d="M733.87,-771.41C737.64,-762.99 741.59,-754.17 745.46,-745.51"/>
-<polygon fill="none" stroke="black" points="748.62,-747.02 749.52,-736.46 742.24,-744.16 748.62,-747.02"/>
-</g>
-<!-- AbelianRing -->
-<g id="node17" class="node">
-<title>AbelianRing</title>
-<g id="a_node17_141"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AbelianRing.java" xlink:title="AbelianRing">
-<polygon fill="none" stroke="black" points="886.88,-1054.25 886.88,-1075.5 1122.12,-1075.5 1122.12,-1054.25 886.88,-1054.25"/>
-<text text-anchor="start" x="961.38" y="-1060.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">AbelianRing</text>
-</a>
-</g>
-<g id="a_node17_142"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AbelianRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1122.12,-1054.25 1122.12,-1075.5 1162.12,-1075.5 1162.12,-1054.25 1122.12,-1054.25"/>
-<text text-anchor="start" x="1132.38" y="-1059.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node17_143"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="886.88,-1015.75 886.88,-1054.25 906.62,-1054.25 906.62,-1015.75 886.88,-1015.75"/>
-<text text-anchor="start" x="888.88" y="-1030.33" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node17_144"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="906.62,-1015.75 906.62,-1054.25 927.12,-1054.25 927.12,-1015.75 906.62,-1015.75"/>
-<text text-anchor="start" x="908.62" y="-1038.95" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="910.88" y="-1021.7" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node17_145"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="927.12,-1015.75 927.12,-1054.25 943.12,-1054.25 943.12,-1015.75 927.12,-1015.75"/>
-<text text-anchor="start" x="932.88" y="-1038.95" font-family="Times,serif" font-size="14.00">⋅</text>
-<text text-anchor="start" x="929.12" y="-1021.7" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node17_146"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="943.12,-1015.75 943.12,-1054.25 1012.38,-1054.25 1012.38,-1015.75 943.12,-1015.75"/>
-<text text-anchor="start" x="945.12" y="-1030.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node17_147"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="1012.38,-1015.75 1012.38,-1054.25 1122.12,-1054.25 1122.12,-1015.75 1012.38,-1015.75"/>
-<text text-anchor="start" x="1014.38" y="-1030.33" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
-</a>
-</g>
-<g id="a_node17_148"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="1122.12,-1015.75 1122.12,-1054.25 1162.12,-1054.25 1162.12,-1015.75 1122.12,-1015.75"/>
-<text text-anchor="start" x="1124.12" y="-1030.33" font-family="Times,serif" font-size="14.00">0 u 1</text>
-</a>
-</g>
-<g id="a_node17_149"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/OddEvenRing.java" xlink:title="OddEvenRing">
-<polygon fill="none" stroke="black" points="886.88,-994.5 886.88,-1015.75 1122.12,-1015.75 1122.12,-994.5 886.88,-994.5"/>
-<text text-anchor="start" x="955.38" y="-1000.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">OddEvenRing</text>
-</a>
-</g>
-<g id="a_node17_150"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/trivial/OddEvenRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1122.12,-994.5 1122.12,-1015.75 1162.12,-1015.75 1162.12,-994.5 1122.12,-994.5"/>
-<text text-anchor="start" x="1132.38" y="-999.7" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node17_151"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bool/BooleanRing.java" xlink:title="BooleanRing">
-<polygon fill="none" stroke="black" points="886.88,-973.25 886.88,-994.5 1122.12,-994.5 1122.12,-973.25 886.88,-973.25"/>
-<text text-anchor="start" x="952" y="-979.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">BooleanRing R</text>
-</a>
-</g>
-<g id="a_node17_152"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/bool/BooleanRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1122.12,-973.25 1122.12,-994.5 1162.12,-994.5 1162.12,-973.25 1122.12,-973.25"/>
-<text text-anchor="start" x="1132.38" y="-978.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node17_153"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.java" xlink:title="The polynomial ring in x over ℚ">
-<polygon fill="none" stroke="black" points="886.88,-952 886.88,-973.25 1122.12,-973.25 1122.12,-952 886.88,-952"/>
-<text text-anchor="start" x="989.12" y="-957.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℚ[x]</text>
-</a>
-</g>
-<g id="a_node17_154"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1122.12,-952 1122.12,-973.25 1162.12,-973.25 1162.12,-952 1122.12,-952"/>
-<text text-anchor="start" x="1132.38" y="-957.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node17_155"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.java" xlink:title="The polynomial ring in x over ℤ">
-<polygon fill="none" stroke="black" points="886.88,-930.75 886.88,-952 1122.12,-952 1122.12,-930.75 886.88,-930.75"/>
-<text text-anchor="start" x="989.88" y="-936.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ[x]</text>
-</a>
-</g>
-<g id="a_node17_156"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1122.12,-930.75 1122.12,-952 1162.12,-952 1162.12,-930.75 1122.12,-930.75"/>
-<text text-anchor="start" x="1132.38" y="-935.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node17_157"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloRing.java" xlink:title="ModuloRing">
-<polygon fill="none" stroke="black" points="886.88,-909.5 886.88,-930.75 1122.12,-930.75 1122.12,-909.5 886.88,-909.5"/>
-<text text-anchor="start" x="987.25" y="-915.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ/8ℤ</text>
-</a>
-</g>
-<g id="a_node17_158"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/ModuloRing.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1122.12,-909.5 1122.12,-930.75 1162.12,-930.75 1162.12,-909.5 1122.12,-909.5"/>
-<text text-anchor="start" x="1132.38" y="-914.7" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- AbelianRing&#45;&gt;MultiplicativeAbelianSemiGroup -->
-<g id="edge24" class="edge">
-<title>AbelianRing&#45;&gt;MultiplicativeAbelianSemiGroup</title>
-<path fill="none" stroke="black" d="M1014.31,-909.9C1012.79,-897.73 1011.26,-885.49 1009.85,-874.2"/>
-<polygon fill="none" stroke="black" points="1013.33,-873.82 1008.62,-864.33 1006.38,-874.69 1013.33,-873.82"/>
-</g>
-<!-- AbelianRing&#45;&gt;Ring -->
-<g id="edge25" class="edge">
-<title>AbelianRing&#45;&gt;Ring</title>
-<path fill="none" stroke="black" d="M887.25,-914.77C883.97,-912.99 880.72,-911.23 877.5,-909.5 858.75,-899.41 838.72,-888.84 819.29,-878.7"/>
-<polygon fill="none" stroke="black" points="821.02,-875.65 810.53,-874.13 817.78,-881.86 821.02,-875.65"/>
-</g>
-<!-- DivisibleGroup -->
-<g id="node18" class="node">
-<title>DivisibleGroup</title>
-<g id="a_node18_159"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisibleGroup.java" xlink:title="DivisibleGroup">
-<polygon fill="none" stroke="black" points="541.5,-1181.88 541.5,-1203.12 823,-1203.12 823,-1181.88 541.5,-1181.88"/>
-<text text-anchor="start" x="629" y="-1187.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">DivisibleGroup</text>
-</a>
-</g>
-<g id="a_node18_160"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/DivisibleGroup.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="823,-1181.88 823,-1203.12 849.5,-1203.12 849.5,-1181.88 823,-1181.88"/>
-<text text-anchor="start" x="826.5" y="-1187.08" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node18_161"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="541.5,-1143.38 541.5,-1181.88 561.25,-1181.88 561.25,-1143.38 541.5,-1143.38"/>
-<text text-anchor="start" x="543.5" y="-1157.95" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node18_162"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="561.25,-1143.38 561.25,-1181.88 577.25,-1181.88 577.25,-1143.38 561.25,-1143.38"/>
-<text text-anchor="start" x="564.75" y="-1166.58" font-family="Times,serif" font-size="14.00">⋅/</text>
-<text text-anchor="start" x="563.25" y="-1149.33" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node18_163"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="577.25,-1143.38 577.25,-1181.88 646.5,-1181.88 646.5,-1143.38 577.25,-1143.38"/>
-<text text-anchor="start" x="579.25" y="-1157.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node18_164"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="646.5,-1143.38 646.5,-1181.88 823,-1181.88 823,-1143.38 646.5,-1143.38"/>
-<text text-anchor="start" x="648.5" y="-1157.95" font-family="Times,serif" font-size="14.00">+ reciprocal inverse sqr</text>
-</a>
-</g>
-<g id="a_node18_165"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="823,-1143.38 823,-1181.88 849.5,-1181.88 849.5,-1143.38 823,-1143.38"/>
-<text text-anchor="start" x="825" y="-1157.95" font-family="Times,serif" font-size="14.00">1 u</text>
-</a>
-</g>
-</g>
-<!-- DivisibleGroup&#45;&gt;MultiplicativeAbelianGroup -->
-<g id="edge26" class="edge">
-<title>DivisibleGroup&#45;&gt;MultiplicativeAbelianGroup</title>
-<path fill="none" stroke="black" d="M698.55,-1143.53C701.72,-1113.69 706.71,-1066.78 710.26,-1033.36"/>
-<polygon fill="none" stroke="black" points="713.72,-1033.97 711.29,-1023.65 706.76,-1033.23 713.72,-1033.97"/>
-</g>
 <!-- Field -->
-<g id="node19" class="node">
+<g id="node1" class="node">
 <title>Field</title>
-<g id="a_node19_166"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Field.java" xlink:title="Field">
+<g id="a_node1_0"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Field.java" xlink:title="Field">
 <polygon fill="none" stroke="black" points="520,-1373.25 520,-1394.5 831,-1394.5 831,-1373.25 520,-1373.25"/>
 <text text-anchor="start" x="657.5" y="-1379.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">Field</text>
 </a>
 </g>
-<g id="a_node19_167"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Field.html" xlink:title="javadoc">
+<g id="a_node1_1"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Field.html" xlink:title="javadoc">
 <polygon fill="none" stroke="black" points="831,-1373.25 831,-1394.5 871,-1394.5 871,-1373.25 831,-1373.25"/>
 <text text-anchor="start" x="841.25" y="-1378.45" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
-<g id="a_node19_168"><a xlink:title="group binary operator">
+<g id="a_node1_2"><a xlink:title="group binary operator">
 <polygon fill="none" stroke="black" points="520,-1334.75 520,-1373.25 539.75,-1373.25 539.75,-1334.75 520,-1334.75"/>
 <text text-anchor="start" x="522" y="-1349.33" font-family="Times,serif" font-size="14.00"> * </text>
 </a>
 </g>
-<g id="a_node19_169"><a xlink:title="binary operators of addition">
+<g id="a_node1_3"><a xlink:title="binary operators of addition">
 <polygon fill="none" stroke="black" points="539.75,-1334.75 539.75,-1373.25 560.25,-1373.25 560.25,-1334.75 539.75,-1334.75"/>
 <text text-anchor="start" x="541.75" y="-1357.95" font-family="Times,serif" font-size="14.00">+&#45;</text>
 <text text-anchor="start" x="544" y="-1340.7" font-family="Times,serif" font-size="14.00">⇆</text>
 </a>
 </g>
-<g id="a_node19_170"><a xlink:title="binary operators of multiplication">
+<g id="a_node1_4"><a xlink:title="binary operators of multiplication">
 <polygon fill="none" stroke="black" points="560.25,-1334.75 560.25,-1373.25 576.25,-1373.25 576.25,-1334.75 560.25,-1334.75"/>
 <text text-anchor="start" x="563.75" y="-1357.95" font-family="Times,serif" font-size="14.00">⋅/</text>
 <text text-anchor="start" x="562.25" y="-1340.7" font-family="Times,serif" font-size="14.00">⇆</text>
 </a>
 </g>
-<g id="a_node19_171"><a xlink:title="other binary operators">
+<g id="a_node1_5"><a xlink:title="other binary operators">
 <polygon fill="none" stroke="black" points="576.25,-1334.75 576.25,-1373.25 645.5,-1373.25 645.5,-1334.75 576.25,-1334.75"/>
 <text text-anchor="start" x="578.25" y="-1349.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
 </a>
 </g>
-<g id="a_node19_172"><a xlink:title="Unary operators">
+<g id="a_node1_6"><a xlink:title="Unary operators">
 <polygon fill="none" stroke="black" points="645.5,-1334.75 645.5,-1373.25 831,-1373.25 831,-1334.75 645.5,-1334.75"/>
 <text text-anchor="start" x="647.5" y="-1349.33" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr</text>
 </a>
 </g>
-<g id="a_node19_173"><a xlink:title="special elements">
+<g id="a_node1_7"><a xlink:title="special elements">
 <polygon fill="none" stroke="black" points="831,-1334.75 831,-1373.25 871,-1373.25 871,-1334.75 831,-1334.75"/>
 <text text-anchor="start" x="833" y="-1349.33" font-family="Times,serif" font-size="14.00">0 u 1</text>
 </a>
 </g>
-<g id="a_node19_174"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloField.java" xlink:title="ModuloField">
+<g id="a_node1_8"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloField.java" xlink:title="ModuloField">
 <polygon fill="none" stroke="black" points="520,-1313.5 520,-1334.75 831,-1334.75 831,-1313.5 520,-1313.5"/>
 <text text-anchor="start" x="658.25" y="-1319.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ/pℤ</text>
 </a>
 </g>
-<g id="a_node19_175"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/ModuloField.html" xlink:title="javadoc">
+<g id="a_node1_9"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/ModuloField.html" xlink:title="javadoc">
 <polygon fill="none" stroke="black" points="831,-1313.5 831,-1334.75 871,-1334.75 871,-1313.5 831,-1313.5"/>
 <text text-anchor="start" x="841.25" y="-1318.7" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
-<g id="a_node19_176"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/GaussianRationals.java" xlink:title="GaussianRationals">
+<g id="a_node1_10"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/GaussianRationals.java" xlink:title="GaussianRationals">
 <polygon fill="none" stroke="black" points="520,-1292.25 520,-1313.5 831,-1313.5 831,-1292.25 520,-1292.25"/>
 <text text-anchor="start" x="593.75" y="-1298.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">GaussianRationals 𝐐(i)</text>
 </a>
 </g>
-<g id="a_node19_177"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/complex/GaussianRationals.html" xlink:title="javadoc">
+<g id="a_node1_11"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/complex/GaussianRationals.html" xlink:title="javadoc">
 <polygon fill="none" stroke="black" points="831,-1292.25 831,-1313.5 871,-1313.5 871,-1292.25 831,-1292.25"/>
 <text text-anchor="start" x="841.25" y="-1297.45" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
-<g id="a_node19_178"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloField.java" xlink:title="ModuloField">
+<g id="a_node1_12"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloField.java" xlink:title="The integers modulo 3: the remainders 0 to 2 after division by 3. Addition and multiplication wrap around, e.g. 2 + 1 = 0. Since 3 is prime, every element but 0 has a reciprocal, so this is a field.">
 <polygon fill="none" stroke="black" points="520,-1271 520,-1292.25 831,-1292.25 831,-1271 520,-1271"/>
 <text text-anchor="start" x="658.25" y="-1276.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ/3ℤ</text>
 </a>
 </g>
-<g id="a_node19_179"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/ModuloField.html" xlink:title="javadoc">
+<g id="a_node1_13"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/ModuloField.html" xlink:title="javadoc">
 <polygon fill="none" stroke="black" points="831,-1271 831,-1292.25 871,-1292.25 871,-1271 831,-1271"/>
 <text text-anchor="start" x="841.25" y="-1276.2" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
 </g>
+<!-- DivisionRing -->
+<g id="node2" class="node">
+<title>DivisionRing</title>
+<g id="a_node2_14"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisionRing.java" xlink:title="DivisionRing">
+<polygon fill="none" stroke="black" points="216.5,-1011.75 216.5,-1033 524.5,-1033 524.5,-1011.75 216.5,-1011.75"/>
+<text text-anchor="start" x="325.12" y="-1017.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">DivisionRing</text>
+</a>
+</g>
+<g id="a_node2_15"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/DivisionRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="524.5,-1011.75 524.5,-1033 564.5,-1033 564.5,-1011.75 524.5,-1011.75"/>
+<text text-anchor="start" x="534.75" y="-1016.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node2_16"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="216.5,-973.25 216.5,-1011.75 236.25,-1011.75 236.25,-973.25 216.5,-973.25"/>
+<text text-anchor="start" x="218.5" y="-987.83" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node2_17"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="236.25,-973.25 236.25,-1011.75 256.75,-1011.75 256.75,-973.25 236.25,-973.25"/>
+<text text-anchor="start" x="238.25" y="-996.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="240.5" y="-979.2" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node2_18"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="256.75,-973.25 256.75,-1011.75 269.75,-1011.75 269.75,-973.25 256.75,-973.25"/>
+<text text-anchor="start" x="258.75" y="-987.83" font-family="Times,serif" font-size="14.00">⋅/</text>
+</a>
+</g>
+<g id="a_node2_19"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="269.75,-973.25 269.75,-1011.75 339,-1011.75 339,-973.25 269.75,-973.25"/>
+<text text-anchor="start" x="271.75" y="-987.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node2_20"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="339,-973.25 339,-1011.75 524.5,-1011.75 524.5,-973.25 339,-973.25"/>
+<text text-anchor="start" x="341" y="-987.83" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr</text>
+</a>
+</g>
+<g id="a_node2_21"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="524.5,-973.25 524.5,-1011.75 564.5,-1011.75 564.5,-973.25 524.5,-973.25"/>
+<text text-anchor="start" x="526.5" y="-987.83" font-family="Times,serif" font-size="14.00">0 u 1</text>
+</a>
+</g>
+<g id="a_node2_22"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/quaternions/Quaternions.java" xlink:title="The quaternions over ℚ: numbers a + bi + cj + dk, where i² = j² = k² = ijk = &#45;1. Multiplication is not commutative (ij = k, but ji = &#45;k), so this is a division ring, not a field.">
+<polygon fill="none" stroke="black" points="216.5,-952 216.5,-973.25 524.5,-973.25 524.5,-952 216.5,-952"/>
+<text text-anchor="start" x="352.5" y="-957.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℍ(ℚ)</text>
+</a>
+</g>
+<g id="a_node2_23"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/quaternions/Quaternions.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="524.5,-952 524.5,-973.25 564.5,-973.25 564.5,-952 524.5,-952"/>
+<text text-anchor="start" x="534.75" y="-957.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
 <!-- Field&#45;&gt;DivisionRing -->
-<g id="edge27" class="edge">
+<g id="edge1" class="edge">
 <title>Field&#45;&gt;DivisionRing</title>
-<path fill="none" stroke="black" d="M578.76,-1271.12C562.37,-1260.2 546.4,-1248.08 532.5,-1235 472.12,-1178.18 421.93,-1095.36 393.58,-1042.97"/>
-<polygon fill="none" stroke="black" points="396.71,-1041.42 388.91,-1034.25 390.54,-1044.72 396.71,-1041.42"/>
+<path fill="none" stroke="black" d="M576.72,-1271.06C560.89,-1260.25 545.62,-1248.17 532.5,-1235 476.31,-1178.58 433.91,-1095.55 410.65,-1043.02"/>
+<polygon fill="none" stroke="black" points="413.92,-1041.77 406.72,-1034.01 407.5,-1044.57 413.92,-1041.77"/>
+</g>
+<!-- AbelianRing -->
+<g id="node3" class="node">
+<title>AbelianRing</title>
+<g id="a_node3_24"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AbelianRing.java" xlink:title="AbelianRing">
+<polygon fill="none" stroke="black" points="908.88,-1054.25 908.88,-1075.5 1144.12,-1075.5 1144.12,-1054.25 908.88,-1054.25"/>
+<text text-anchor="start" x="983.38" y="-1060.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">AbelianRing</text>
+</a>
+</g>
+<g id="a_node3_25"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AbelianRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1144.12,-1054.25 1144.12,-1075.5 1184.12,-1075.5 1184.12,-1054.25 1144.12,-1054.25"/>
+<text text-anchor="start" x="1154.38" y="-1059.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node3_26"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="908.88,-1015.75 908.88,-1054.25 928.62,-1054.25 928.62,-1015.75 908.88,-1015.75"/>
+<text text-anchor="start" x="910.88" y="-1030.33" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node3_27"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="928.62,-1015.75 928.62,-1054.25 949.12,-1054.25 949.12,-1015.75 928.62,-1015.75"/>
+<text text-anchor="start" x="930.62" y="-1038.95" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="932.88" y="-1021.7" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node3_28"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="949.12,-1015.75 949.12,-1054.25 965.12,-1054.25 965.12,-1015.75 949.12,-1015.75"/>
+<text text-anchor="start" x="954.88" y="-1038.95" font-family="Times,serif" font-size="14.00">⋅</text>
+<text text-anchor="start" x="951.12" y="-1021.7" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node3_29"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="965.12,-1015.75 965.12,-1054.25 1034.38,-1054.25 1034.38,-1015.75 965.12,-1015.75"/>
+<text text-anchor="start" x="967.12" y="-1030.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node3_30"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="1034.38,-1015.75 1034.38,-1054.25 1144.12,-1054.25 1144.12,-1015.75 1034.38,-1015.75"/>
+<text text-anchor="start" x="1036.38" y="-1030.33" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
+</a>
+</g>
+<g id="a_node3_31"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="1144.12,-1015.75 1144.12,-1054.25 1184.12,-1054.25 1184.12,-1015.75 1144.12,-1015.75"/>
+<text text-anchor="start" x="1146.12" y="-1030.33" font-family="Times,serif" font-size="14.00">0 u 1</text>
+</a>
+</g>
+<g id="a_node3_32"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/OddEvenRing.java" xlink:title="OddEvenRing">
+<polygon fill="none" stroke="black" points="908.88,-994.5 908.88,-1015.75 1144.12,-1015.75 1144.12,-994.5 908.88,-994.5"/>
+<text text-anchor="start" x="977.38" y="-1000.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">OddEvenRing</text>
+</a>
+</g>
+<g id="a_node3_33"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/trivial/OddEvenRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1144.12,-994.5 1144.12,-1015.75 1184.12,-1015.75 1184.12,-994.5 1144.12,-994.5"/>
+<text text-anchor="start" x="1154.38" y="-999.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node3_34"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bool/BooleanRing.java" xlink:title="BooleanRing">
+<polygon fill="none" stroke="black" points="908.88,-973.25 908.88,-994.5 1144.12,-994.5 1144.12,-973.25 908.88,-973.25"/>
+<text text-anchor="start" x="974" y="-979.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">BooleanRing R</text>
+</a>
+</g>
+<g id="a_node3_35"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/bool/BooleanRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1144.12,-973.25 1144.12,-994.5 1184.12,-994.5 1184.12,-973.25 1144.12,-973.25"/>
+<text text-anchor="start" x="1154.38" y="-978.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node3_36"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.java" xlink:title="The polynomial ring in x over ℚ">
+<polygon fill="none" stroke="black" points="908.88,-952 908.88,-973.25 1144.12,-973.25 1144.12,-952 908.88,-952"/>
+<text text-anchor="start" x="1011.12" y="-957.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℚ[x]</text>
+</a>
+</g>
+<g id="a_node3_37"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1144.12,-952 1144.12,-973.25 1184.12,-973.25 1184.12,-952 1144.12,-952"/>
+<text text-anchor="start" x="1154.38" y="-957.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node3_38"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.java" xlink:title="The polynomial ring in x over ℤ">
+<polygon fill="none" stroke="black" points="908.88,-930.75 908.88,-952 1144.12,-952 1144.12,-930.75 908.88,-930.75"/>
+<text text-anchor="start" x="1011.88" y="-936.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ[x]</text>
+</a>
+</g>
+<g id="a_node3_39"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1144.12,-930.75 1144.12,-952 1184.12,-952 1184.12,-930.75 1144.12,-930.75"/>
+<text text-anchor="start" x="1154.38" y="-935.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node3_40"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloRing.java" xlink:title="The integers modulo 8: the remainders 0 to 7 after division by 8. Addition and multiplication wrap around, e.g. 7 + 1 = 0.">
+<polygon fill="none" stroke="black" points="908.88,-909.5 908.88,-930.75 1144.12,-930.75 1144.12,-909.5 908.88,-909.5"/>
+<text text-anchor="start" x="1009.25" y="-915.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ/8ℤ</text>
+</a>
+</g>
+<g id="a_node3_41"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/ModuloRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1144.12,-909.5 1144.12,-930.75 1184.12,-930.75 1184.12,-909.5 1144.12,-909.5"/>
+<text text-anchor="start" x="1154.38" y="-914.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
 </g>
 <!-- Field&#45;&gt;AbelianRing -->
-<g id="edge28" class="edge">
+<g id="edge2" class="edge">
 <title>Field&#45;&gt;AbelianRing</title>
-<path fill="none" stroke="black" d="M820.49,-1271.27C834.66,-1260.65 847.81,-1248.58 858.5,-1235 894.02,-1189.87 865.88,-1160.09 896.5,-1111.5 902.54,-1101.91 909.57,-1092.59 917.15,-1083.68"/>
-<polygon fill="none" stroke="black" points="919.58,-1086.21 923.57,-1076.4 914.33,-1081.58 919.58,-1086.21"/>
+<path fill="none" stroke="black" d="M870.86,-1317.22C984.14,-1303.77 1116.85,-1278.99 1152.5,-1235 1187.06,-1192.36 1172.14,-1162.75 1152.5,-1111.5 1148.99,-1102.35 1144.41,-1093.45 1139.12,-1084.93"/>
+<polygon fill="none" stroke="black" points="1142.13,-1083.15 1133.7,-1076.73 1136.29,-1087.01 1142.13,-1083.15"/>
+</g>
+<!-- DivisibleGroup -->
+<g id="node4" class="node">
+<title>DivisibleGroup</title>
+<g id="a_node4_42"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisibleGroup.java" xlink:title="DivisibleGroup">
+<polygon fill="none" stroke="black" points="541.5,-1181.88 541.5,-1203.12 823,-1203.12 823,-1181.88 541.5,-1181.88"/>
+<text text-anchor="start" x="629" y="-1187.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">DivisibleGroup</text>
+</a>
+</g>
+<g id="a_node4_43"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/DivisibleGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="823,-1181.88 823,-1203.12 849.5,-1203.12 849.5,-1181.88 823,-1181.88"/>
+<text text-anchor="start" x="826.5" y="-1187.08" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node4_44"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="541.5,-1143.38 541.5,-1181.88 561.25,-1181.88 561.25,-1143.38 541.5,-1143.38"/>
+<text text-anchor="start" x="543.5" y="-1157.95" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node4_45"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="561.25,-1143.38 561.25,-1181.88 577.25,-1181.88 577.25,-1143.38 561.25,-1143.38"/>
+<text text-anchor="start" x="564.75" y="-1166.58" font-family="Times,serif" font-size="14.00">⋅/</text>
+<text text-anchor="start" x="563.25" y="-1149.33" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node4_46"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="577.25,-1143.38 577.25,-1181.88 646.5,-1181.88 646.5,-1143.38 577.25,-1143.38"/>
+<text text-anchor="start" x="579.25" y="-1157.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node4_47"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="646.5,-1143.38 646.5,-1181.88 823,-1181.88 823,-1143.38 646.5,-1143.38"/>
+<text text-anchor="start" x="648.5" y="-1157.95" font-family="Times,serif" font-size="14.00">+ reciprocal inverse sqr</text>
+</a>
+</g>
+<g id="a_node4_48"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="823,-1143.38 823,-1181.88 849.5,-1181.88 849.5,-1143.38 823,-1143.38"/>
+<text text-anchor="start" x="825" y="-1157.95" font-family="Times,serif" font-size="14.00">1 u</text>
+</a>
+</g>
 </g>
 <!-- Field&#45;&gt;DivisibleGroup -->
-<g id="edge29" class="edge">
+<g id="edge3" class="edge">
 <title>Field&#45;&gt;DivisibleGroup</title>
 <path fill="none" stroke="black" d="M695.5,-1271.31C695.5,-1252.28 695.5,-1231.74 695.5,-1214.47"/>
 <polygon fill="none" stroke="black" points="699,-1214.62 695.5,-1204.62 692,-1214.62 699,-1214.62"/>
 </g>
-<!-- VectorSpace -->
+<!-- Ring -->
+<g id="node7" class="node">
+<title>Ring</title>
+<g id="a_node7_49"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Ring.java" xlink:title="Ring">
+<polygon fill="none" stroke="black" points="620.62,-852.25 620.62,-873.5 848.38,-873.5 848.38,-852.25 620.62,-852.25"/>
+<text text-anchor="start" x="718" y="-858.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">Ring</text>
+</a>
+</g>
+<g id="a_node7_50"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Ring.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="848.38,-852.25 848.38,-873.5 888.38,-873.5 888.38,-852.25 848.38,-852.25"/>
+<text text-anchor="start" x="858.62" y="-857.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node7_51"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="620.62,-813.75 620.62,-852.25 640.38,-852.25 640.38,-813.75 620.62,-813.75"/>
+<text text-anchor="start" x="622.62" y="-828.33" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node7_52"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="640.38,-813.75 640.38,-852.25 660.88,-852.25 660.88,-813.75 640.38,-813.75"/>
+<text text-anchor="start" x="642.38" y="-836.95" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="644.62" y="-819.7" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node7_53"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="660.88,-813.75 660.88,-852.25 669.38,-852.25 669.38,-813.75 660.88,-813.75"/>
+<text text-anchor="start" x="662.88" y="-828.33" font-family="Times,serif" font-size="14.00">⋅</text>
+</a>
+</g>
+<g id="a_node7_54"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="669.38,-813.75 669.38,-852.25 738.62,-852.25 738.62,-813.75 669.38,-813.75"/>
+<text text-anchor="start" x="671.38" y="-828.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node7_55"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="738.62,-813.75 738.62,-852.25 848.38,-852.25 848.38,-813.75 738.62,-813.75"/>
+<text text-anchor="start" x="740.62" y="-828.33" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
+</a>
+</g>
+<g id="a_node7_56"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="848.38,-813.75 848.38,-852.25 888.38,-852.25 888.38,-813.75 848.38,-813.75"/>
+<text text-anchor="start" x="850.38" y="-828.33" font-family="Times,serif" font-size="14.00">0 u 1</text>
+</a>
+</g>
+<g id="a_node7_57"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/TrivialRing.java" xlink:title="TrivialRing">
+<polygon fill="none" stroke="black" points="620.62,-792.5 620.62,-813.75 848.38,-813.75 848.38,-792.5 620.62,-792.5"/>
+<text text-anchor="start" x="679.38" y="-798.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">TrivialRing {0}</text>
+</a>
+</g>
+<g id="a_node7_58"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/trivial/TrivialRing.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="848.38,-792.5 848.38,-813.75 888.38,-813.75 888.38,-792.5 848.38,-792.5"/>
+<text text-anchor="start" x="858.62" y="-797.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node7_59"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Integers.java" xlink:title="The ring of integers (…, &#45;2, &#45;1, 0, 1, 2, …), of arbitrary size. Division is not possible in general.">
+<polygon fill="none" stroke="black" points="620.62,-771.25 620.62,-792.5 848.38,-792.5 848.38,-771.25 620.62,-771.25"/>
+<text text-anchor="start" x="729.25" y="-777.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ</text>
+</a>
+</g>
+<g id="a_node7_60"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/Integers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="848.38,-771.25 848.38,-792.5 888.38,-792.5 888.38,-771.25 848.38,-771.25"/>
+<text text-anchor="start" x="858.62" y="-776.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- DivisionRing&#45;&gt;Ring -->
+<g id="edge24" class="edge">
+<title>DivisionRing&#45;&gt;Ring</title>
+<path fill="none" stroke="black" d="M475.84,-952.08C523.52,-930.06 583.65,-902.29 635.85,-878.18"/>
+<polygon fill="none" stroke="black" points="637.19,-881.41 644.8,-874.04 634.26,-875.06 637.19,-881.41"/>
+</g>
+<!-- MultiplicativeMonoid -->
+<g id="node9" class="node">
+<title>MultiplicativeMonoid</title>
+<g id="a_node9_61"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeMonoid.java" xlink:title="MultiplicativeMonoid">
+<polygon fill="none" stroke="black" points="453.62,-705.38 453.62,-726.62 609.88,-726.62 609.88,-705.38 453.62,-705.38"/>
+<text text-anchor="start" x="455.62" y="-711.33" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeMonoid</text>
+</a>
+</g>
+<g id="a_node9_62"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeMonoid.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="609.88,-705.38 609.88,-726.62 633.38,-726.62 633.38,-705.38 609.88,-705.38"/>
+<text text-anchor="start" x="611.88" y="-710.58" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node9_63"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="453.62,-684.12 453.62,-705.38 477.12,-705.38 477.12,-684.12 453.62,-684.12"/>
+<text text-anchor="start" x="457.5" y="-690.08" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node9_64"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="477.12,-684.12 477.12,-705.38 489.38,-705.38 489.38,-684.12 477.12,-684.12"/>
+<text text-anchor="start" x="481" y="-690.08" font-family="Times,serif" font-size="14.00">⋅</text>
+</a>
+</g>
+<g id="a_node9_65"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="489.38,-684.12 489.38,-705.38 562.38,-705.38 562.38,-684.12 489.38,-684.12"/>
+<text text-anchor="start" x="493.25" y="-690.08" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node9_66"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="562.38,-684.12 562.38,-705.38 609.88,-705.38 609.88,-684.12 562.38,-684.12"/>
+<text text-anchor="start" x="566.25" y="-690.08" font-family="Times,serif" font-size="14.00">+ sqr</text>
+</a>
+</g>
+<g id="a_node9_67"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="609.88,-684.12 609.88,-705.38 633.38,-705.38 633.38,-684.12 609.88,-684.12"/>
+<text text-anchor="start" x="617.12" y="-690.08" font-family="Times,serif" font-size="14.00">1</text>
+</a>
+</g>
+<g id="a_node9_68"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Squares.java" xlink:title="Squares">
+<polygon fill="none" stroke="black" points="453.62,-662.88 453.62,-684.12 609.88,-684.12 609.88,-662.88 453.62,-662.88"/>
+<text text-anchor="start" x="492.38" y="-668.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">Squares ℤ²</text>
+</a>
+</g>
+<g id="a_node9_69"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/Squares.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="609.88,-662.88 609.88,-684.12 633.38,-684.12 633.38,-662.88 609.88,-662.88"/>
+<text text-anchor="start" x="611.88" y="-668.08" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node9_70"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/OddIntegers.java" xlink:title="OddIntegers">
+<polygon fill="none" stroke="black" points="453.62,-641.62 453.62,-662.88 609.88,-662.88 609.88,-641.62 453.62,-641.62"/>
+<text text-anchor="start" x="474.38" y="-647.58" font-family="Times,serif" font-size="14.00" fill="#0000a0">OddIntegers ℕo</text>
+</a>
+</g>
+<g id="a_node9_71"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/OddIntegers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="609.88,-641.62 609.88,-662.88 633.38,-662.88 633.38,-641.62 609.88,-641.62"/>
+<text text-anchor="start" x="611.88" y="-646.83" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- DivisionRing&#45;&gt;MultiplicativeMonoid -->
+<g id="edge25" class="edge">
+<title>DivisionRing&#45;&gt;MultiplicativeMonoid</title>
+<path fill="none" stroke="black" d="M343.79,-952.23C322.57,-931.32 299.74,-903.7 288.5,-873.5 272.64,-830.91 262,-808.17 288.5,-771.25 323.49,-722.51 387.53,-700.99 442.68,-691.66"/>
+<polygon fill="none" stroke="black" points="443.1,-695.13 452.44,-690.13 442.02,-688.22 443.1,-695.13"/>
+</g>
+<!-- MultiplicativeGroup -->
+<g id="node18" class="node">
+<title>MultiplicativeGroup</title>
+<g id="a_node18_72"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeGroup.java" xlink:title="MultiplicativeGroup">
+<polygon fill="none" stroke="black" points="298,-843.62 298,-864.88 576.5,-864.88 576.5,-843.62 298,-843.62"/>
+<text text-anchor="start" x="365.62" y="-849.58" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeGroup</text>
+</a>
+</g>
+<g id="a_node18_73"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="576.5,-843.62 576.5,-864.88 603,-864.88 603,-843.62 576.5,-843.62"/>
+<text text-anchor="start" x="580" y="-848.83" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node18_74"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="298,-822.38 298,-843.62 317.75,-843.62 317.75,-822.38 298,-822.38"/>
+<text text-anchor="start" x="300" y="-828.33" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node18_75"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="317.75,-822.38 317.75,-843.62 330.75,-843.62 330.75,-822.38 317.75,-822.38"/>
+<text text-anchor="start" x="319.75" y="-828.33" font-family="Times,serif" font-size="14.00">⋅/</text>
+</a>
+</g>
+<g id="a_node18_76"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="330.75,-822.38 330.75,-843.62 400,-843.62 400,-822.38 330.75,-822.38"/>
+<text text-anchor="start" x="332.75" y="-828.33" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node18_77"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="400,-822.38 400,-843.62 576.5,-843.62 576.5,-822.38 400,-822.38"/>
+<text text-anchor="start" x="402" y="-828.33" font-family="Times,serif" font-size="14.00">+ reciprocal inverse sqr</text>
+</a>
+</g>
+<g id="a_node18_78"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="576.5,-822.38 576.5,-843.62 603,-843.62 603,-822.38 576.5,-822.38"/>
+<text text-anchor="start" x="578.5" y="-828.33" font-family="Times,serif" font-size="14.00">1 u</text>
+</a>
+</g>
+<g id="a_node18_79"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/permutations/PermutationGroup.java" xlink:title="PermutationGroup">
+<polygon fill="none" stroke="black" points="298,-801.12 298,-822.38 576.5,-822.38 576.5,-801.12 298,-801.12"/>
+<text text-anchor="start" x="370.88" y="-807.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">PermutationGroup</text>
+</a>
+</g>
+<g id="a_node18_80"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/permutations/PermutationGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="576.5,-801.12 576.5,-822.38 603,-822.38 603,-801.12 576.5,-801.12"/>
+<text text-anchor="start" x="580" y="-806.33" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node18_81"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/linear/GeneralLinearGroup.java" xlink:title="GeneralLinearGroup">
+<polygon fill="none" stroke="black" points="298,-779.88 298,-801.12 576.5,-801.12 576.5,-779.88 298,-779.88"/>
+<text text-anchor="start" x="413.25" y="-785.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">GL₂(ℚ)</text>
+</a>
+</g>
+<g id="a_node18_82"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/linear/GeneralLinearGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="576.5,-779.88 576.5,-801.12 603,-801.12 603,-779.88 576.5,-779.88"/>
+<text text-anchor="start" x="580" y="-785.08" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- DivisionRing&#45;&gt;MultiplicativeGroup -->
+<g id="edge26" class="edge">
+<title>DivisionRing&#45;&gt;MultiplicativeGroup</title>
+<path fill="none" stroke="black" d="M404.57,-952.08C412.74,-929.17 423.15,-900.03 431.98,-875.27"/>
+<polygon fill="none" stroke="black" points="435.22,-876.62 435.28,-866.02 428.62,-874.26 435.22,-876.62"/>
+</g>
+<!-- AbelianRing&#45;&gt;Ring -->
+<g id="edge14" class="edge">
+<title>AbelianRing&#45;&gt;Ring</title>
+<path fill="none" stroke="black" d="M909.05,-912.36C889.49,-901.1 869.72,-889.72 851.16,-879.03"/>
+<polygon fill="none" stroke="black" points="853.01,-876.05 842.59,-874.1 849.51,-882.12 853.01,-876.05"/>
+</g>
+<!-- MultiplicativeAbelianSemiGroup -->
+<g id="node19" class="node">
+<title>MultiplicativeAbelianSemiGroup</title>
+<g id="a_node19_83"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeAbelianSemiGroup.java" xlink:title="MultiplicativeAbelianSemiGroup">
+<polygon fill="none" stroke="black" points="906.38,-841.62 906.38,-862.88 1142.88,-862.88 1142.88,-841.62 906.38,-841.62"/>
+<text text-anchor="start" x="908.38" y="-847.58" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeAbelianSemiGroup</text>
+</a>
+</g>
+<g id="a_node19_84"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeAbelianSemiGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1142.88,-841.62 1142.88,-862.88 1186.62,-862.88 1186.62,-841.62 1142.88,-841.62"/>
+<text text-anchor="start" x="1155" y="-846.83" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node19_85"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="906.38,-803.12 906.38,-841.62 969.96,-841.62 969.96,-803.12 906.38,-803.12"/>
+<text text-anchor="start" x="930.29" y="-817.7" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node19_86"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="969.96,-803.12 969.96,-841.62 1029.79,-841.62 1029.79,-803.12 969.96,-803.12"/>
+<text text-anchor="start" x="997.62" y="-826.33" font-family="Times,serif" font-size="14.00">⋅</text>
+<text text-anchor="start" x="993.88" y="-809.08" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node19_87"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="1029.79,-803.12 1029.79,-841.62 1142.88,-841.62 1142.88,-803.12 1029.79,-803.12"/>
+<text text-anchor="start" x="1053.71" y="-817.7" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node19_88"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="1142.88,-803.12 1142.88,-841.62 1186.62,-841.62 1186.62,-803.12 1142.88,-803.12"/>
+<text text-anchor="start" x="1144.88" y="-817.7" font-family="Times,serif" font-size="14.00">+ sqr</text>
+</a>
+</g>
+<g id="a_node19_89"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/OddIntegers.java" xlink:title="OddIntegers">
+<polygon fill="none" stroke="black" points="906.38,-781.88 906.38,-803.12 1142.88,-803.12 1142.88,-781.88 906.38,-781.88"/>
+<text text-anchor="start" x="967.25" y="-787.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">OddIntegers ℕo</text>
+</a>
+</g>
+<g id="a_node19_90"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/OddIntegers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1142.88,-781.88 1142.88,-803.12 1186.62,-803.12 1186.62,-781.88 1142.88,-781.88"/>
+<text text-anchor="start" x="1155" y="-787.08" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- AbelianRing&#45;&gt;MultiplicativeAbelianSemiGroup -->
+<g id="edge15" class="edge">
+<title>AbelianRing&#45;&gt;MultiplicativeAbelianSemiGroup</title>
+<path fill="none" stroke="black" d="M1046.5,-909.9C1046.5,-897.73 1046.5,-885.49 1046.5,-874.2"/>
+<polygon fill="none" stroke="black" points="1050,-874.34 1046.5,-864.34 1043,-874.34 1050,-874.34"/>
+</g>
+<!-- MultiplicativeAbelianGroup -->
+<g id="node17" class="node">
+<title>MultiplicativeAbelianGroup</title>
+<g id="a_node17_91"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeAbelianGroup.java" xlink:title="MultiplicativeAbelianGroup">
+<polygon fill="none" stroke="black" points="582.5,-1001.12 582.5,-1022.38 864,-1022.38 864,-1001.12 582.5,-1001.12"/>
+<text text-anchor="start" x="625" y="-1007.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeAbelianGroup</text>
+</a>
+</g>
+<g id="a_node17_92"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeAbelianGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="864,-1001.12 864,-1022.38 890.5,-1022.38 890.5,-1001.12 864,-1001.12"/>
+<text text-anchor="start" x="867.5" y="-1006.33" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node17_93"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="582.5,-962.62 582.5,-1001.12 602.25,-1001.12 602.25,-962.62 582.5,-962.62"/>
+<text text-anchor="start" x="584.5" y="-977.2" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node17_94"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="602.25,-962.62 602.25,-1001.12 618.25,-1001.12 618.25,-962.62 602.25,-962.62"/>
+<text text-anchor="start" x="605.75" y="-985.83" font-family="Times,serif" font-size="14.00">⋅/</text>
+<text text-anchor="start" x="604.25" y="-968.58" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node17_95"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="618.25,-962.62 618.25,-1001.12 687.5,-1001.12 687.5,-962.62 618.25,-962.62"/>
+<text text-anchor="start" x="620.25" y="-977.2" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node17_96"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="687.5,-962.62 687.5,-1001.12 864,-1001.12 864,-962.62 687.5,-962.62"/>
+<text text-anchor="start" x="689.5" y="-977.2" font-family="Times,serif" font-size="14.00">+ reciprocal inverse sqr</text>
+</a>
+</g>
+<g id="a_node17_97"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="864,-962.62 864,-1001.12 890.5,-1001.12 890.5,-962.62 864,-962.62"/>
+<text text-anchor="start" x="866" y="-977.2" font-family="Times,serif" font-size="14.00">1 u</text>
+</a>
+</g>
+</g>
+<!-- DivisibleGroup&#45;&gt;MultiplicativeAbelianGroup -->
+<g id="edge11" class="edge">
+<title>DivisibleGroup&#45;&gt;MultiplicativeAbelianGroup</title>
+<path fill="none" stroke="black" d="M702.09,-1143.53C708.93,-1113.69 719.69,-1066.78 727.36,-1033.36"/>
+<polygon fill="none" stroke="black" points="730.77,-1034.15 729.59,-1023.62 723.94,-1032.59 730.77,-1034.15"/>
+</g>
+<!-- AdditiveAbelianSemiGroup -->
+<g id="node5" class="node">
+<title>AdditiveAbelianSemiGroup</title>
+<g id="a_node5_98"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveAbelianSemiGroup.java" xlink:title="AdditiveAbelianSemiGroup">
+<polygon fill="none" stroke="black" points="613.38,-480 613.38,-501.25 810.12,-501.25 810.12,-480 613.38,-480"/>
+<text text-anchor="start" x="615.38" y="-485.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveAbelianSemiGroup</text>
+</a>
+</g>
+<g id="a_node5_99"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveAbelianSemiGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="810.12,-480 810.12,-501.25 833.62,-501.25 833.62,-480 810.12,-480"/>
+<text text-anchor="start" x="812.12" y="-485.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node5_100"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="613.38,-441.5 613.38,-480 669.96,-480 669.96,-441.5 613.38,-441.5"/>
+<text text-anchor="start" x="633.79" y="-456.07" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node5_101"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="669.96,-441.5 669.96,-480 722.79,-480 722.79,-441.5 669.96,-441.5"/>
+<text text-anchor="start" x="690.38" y="-464.7" font-family="Times,serif" font-size="14.00">+</text>
+<text text-anchor="start" x="690.38" y="-447.45" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node5_102"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="722.79,-441.5 722.79,-480 810.12,-480 810.12,-441.5 722.79,-441.5"/>
+<text text-anchor="start" x="743.21" y="-456.07" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node5_103"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="810.12,-441.5 810.12,-480 833.62,-480 833.62,-441.5 810.12,-441.5"/>
+<text text-anchor="start" x="815.88" y="-456.07" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
+<g id="a_node5_104"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NegativeIntegers.java" xlink:title="NegativeIntegers">
+<polygon fill="none" stroke="black" points="613.38,-420.25 613.38,-441.5 810.12,-441.5 810.12,-420.25 613.38,-420.25"/>
+<text text-anchor="start" x="637.12" y="-426.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">NegativeIntegers ℕ⁻</text>
+</a>
+</g>
+<g id="a_node5_105"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/NegativeIntegers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="810.12,-420.25 810.12,-441.5 833.62,-441.5 833.62,-420.25 810.12,-420.25"/>
+<text text-anchor="start" x="812.12" y="-425.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- AdditiveSemiGroup -->
+<g id="node6" class="node">
+<title>AdditiveSemiGroup</title>
+<g id="a_node6_106"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveSemiGroup.java" xlink:title="AdditiveSemiGroup">
+<polygon fill="none" stroke="black" points="584,-178.25 584,-199.5 727.5,-199.5 727.5,-178.25 584,-178.25"/>
+<text text-anchor="start" x="586" y="-184.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveSemiGroup</text>
+</a>
+</g>
+<g id="a_node6_107"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveSemiGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="727.5,-178.25 727.5,-199.5 751,-199.5 751,-178.25 727.5,-178.25"/>
+<text text-anchor="start" x="729.5" y="-183.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node6_108"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="584,-157 584,-178.25 622.83,-178.25 622.83,-157 584,-157"/>
+<text text-anchor="start" x="595.54" y="-162.95" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node6_109"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="622.83,-157 622.83,-178.25 657.92,-178.25 657.92,-157 622.83,-157"/>
+<text text-anchor="start" x="634.38" y="-162.95" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
+<g id="a_node6_110"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="657.92,-157 657.92,-178.25 727.5,-178.25 727.5,-157 657.92,-157"/>
+<text text-anchor="start" x="669.46" y="-162.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node6_111"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="727.5,-157 727.5,-178.25 751,-178.25 751,-157 727.5,-157"/>
+<text text-anchor="start" x="733.25" y="-162.95" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
+</g>
+<!-- AdditiveAbelianSemiGroup&#45;&gt;AdditiveSemiGroup -->
+<g id="edge4" class="edge">
+<title>AdditiveAbelianSemiGroup&#45;&gt;AdditiveSemiGroup</title>
+<path fill="none" stroke="black" d="M725.92,-420.46C727.44,-374.72 725.97,-297.53 704.5,-235.5 701.26,-226.13 696.1,-216.8 690.66,-208.5"/>
+<polygon fill="none" stroke="black" points="693.69,-206.74 685.1,-200.54 687.96,-210.74 693.69,-206.74"/>
+</g>
+<!-- Magma -->
+<g id="node16" class="node">
+<title>Magma</title>
+<g id="a_node16_112"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Magma.java" xlink:title="Magma">
+<polygon fill="none" stroke="black" points="620.62,-99.75 620.62,-121 690.88,-121 690.88,-99.75 620.62,-99.75"/>
+<text text-anchor="start" x="629.12" y="-105.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">Magma</text>
+</a>
+</g>
+<g id="a_node16_113"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Magma.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="690.88,-99.75 690.88,-121 714.38,-121 714.38,-99.75 690.88,-99.75"/>
+<text text-anchor="start" x="692.88" y="-104.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node16_114"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="620.62,-78.5 620.62,-99.75 640.38,-99.75 640.38,-78.5 620.62,-78.5"/>
+<text text-anchor="start" x="622.62" y="-84.45" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node16_115"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="640.38,-78.5 640.38,-99.75 690.88,-99.75 690.88,-78.5 640.38,-78.5"/>
+<text text-anchor="start" x="642.38" y="-84.45" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node16_116"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="690.88,-78.5 690.88,-99.75 714.38,-99.75 714.38,-78.5 690.88,-78.5"/>
+<text text-anchor="start" x="696.62" y="-84.45" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
+</g>
+<!-- AdditiveSemiGroup&#45;&gt;Magma -->
+<g id="edge19" class="edge">
+<title>AdditiveSemiGroup&#45;&gt;Magma</title>
+<path fill="none" stroke="black" d="M667.5,-157.15C667.5,-149.57 667.5,-140.75 667.5,-132.36"/>
+<polygon fill="none" stroke="black" points="671,-132.49 667.5,-122.49 664,-132.49 671,-132.49"/>
+</g>
+<!-- Rng -->
+<g id="node8" class="node">
+<title>Rng</title>
+<g id="a_node8_117"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Rng.java" xlink:title="Rng">
+<polygon fill="none" stroke="black" points="651.38,-714 651.38,-735.25 879.12,-735.25 879.12,-714 651.38,-714"/>
+<text text-anchor="start" x="751" y="-719.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">Rng</text>
+</a>
+</g>
+<g id="a_node8_118"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Rng.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="879.12,-714 879.12,-735.25 905.62,-735.25 905.62,-714 879.12,-714"/>
+<text text-anchor="start" x="882.62" y="-719.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node8_119"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="651.38,-675.5 651.38,-714 671.12,-714 671.12,-675.5 651.38,-675.5"/>
+<text text-anchor="start" x="653.38" y="-690.08" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node8_120"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="671.12,-675.5 671.12,-714 691.62,-714 691.62,-675.5 671.12,-675.5"/>
+<text text-anchor="start" x="673.12" y="-698.7" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="675.38" y="-681.45" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node8_121"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="691.62,-675.5 691.62,-714 700.12,-714 700.12,-675.5 691.62,-675.5"/>
+<text text-anchor="start" x="693.62" y="-690.08" font-family="Times,serif" font-size="14.00">⋅</text>
+</a>
+</g>
+<g id="a_node8_122"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="700.12,-675.5 700.12,-714 769.38,-714 769.38,-675.5 700.12,-675.5"/>
+<text text-anchor="start" x="702.12" y="-690.08" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node8_123"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="769.38,-675.5 769.38,-714 879.12,-714 879.12,-675.5 769.38,-675.5"/>
+<text text-anchor="start" x="771.38" y="-690.08" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
+</a>
+</g>
+<g id="a_node8_124"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="879.12,-675.5 879.12,-714 905.62,-714 905.62,-675.5 879.12,-675.5"/>
+<text text-anchor="start" x="881.12" y="-690.08" font-family="Times,serif" font-size="14.00">0 u</text>
+</a>
+</g>
+<g id="a_node8_125"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/EvenIntegers.java" xlink:title="EvenIntegers">
+<polygon fill="none" stroke="black" points="651.38,-654.25 651.38,-675.5 879.12,-675.5 879.12,-654.25 651.38,-654.25"/>
+<text text-anchor="start" x="705.25" y="-660.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">EvenIntegers 2ℤ</text>
+</a>
+</g>
+<g id="a_node8_126"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/EvenIntegers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="879.12,-654.25 879.12,-675.5 905.62,-675.5 905.62,-654.25 879.12,-654.25"/>
+<text text-anchor="start" x="882.62" y="-659.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node8_127"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NDivisibleIntegers.java" xlink:title="NDivisibleIntegers">
+<polygon fill="none" stroke="black" points="651.38,-633 651.38,-654.25 879.12,-654.25 879.12,-633 651.38,-633"/>
+<text text-anchor="start" x="755.5" y="-638.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">3ℤ</text>
+</a>
+</g>
+<g id="a_node8_128"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/NDivisibleIntegers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="879.12,-633 879.12,-654.25 905.62,-654.25 905.62,-633 879.12,-633"/>
+<text text-anchor="start" x="882.62" y="-638.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- Ring&#45;&gt;Rng -->
+<g id="edge5" class="edge">
+<title>Ring&#45;&gt;Rng</title>
+<path fill="none" stroke="black" d="M763.3,-771.41C764.74,-763.27 766.24,-754.75 767.71,-746.37"/>
+<polygon fill="none" stroke="black" points="771.15,-747.03 769.44,-736.57 764.26,-745.81 771.15,-747.03"/>
+</g>
+<!-- Ring&#45;&gt;MultiplicativeMonoid -->
+<g id="edge6" class="edge">
+<title>Ring&#45;&gt;MultiplicativeMonoid</title>
+<path fill="none" stroke="black" d="M677.13,-771.41C657.61,-758.81 636.7,-745.31 617.36,-732.82"/>
+<polygon fill="none" stroke="black" points="619.28,-729.89 608.98,-727.41 615.48,-735.77 619.28,-729.89"/>
+</g>
+<!-- MultiplicativeSemiGroup -->
 <g id="node20" class="node">
-<title>VectorSpace</title>
-<g id="a_node20_180"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/VectorSpace.java" xlink:title="VectorSpace">
-<polygon fill="none" stroke="black" points="905.88,-1213.75 905.88,-1235 1141.12,-1235 1141.12,-1213.75 905.88,-1213.75"/>
-<text text-anchor="start" x="979.25" y="-1219.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">VectorSpace</text>
+<title>MultiplicativeSemiGroup</title>
+<g id="a_node20_129"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MultiplicativeSemiGroup.java" xlink:title="MultiplicativeSemiGroup">
+<polygon fill="none" stroke="black" points="748,-567.12 748,-588.38 931.25,-588.38 931.25,-567.12 748,-567.12"/>
+<text text-anchor="start" x="750" y="-573.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">MultiplicativeSemiGroup</text>
 </a>
 </g>
-<g id="a_node20_181"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/VectorSpace.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1141.12,-1213.75 1141.12,-1235 1181.12,-1235 1181.12,-1213.75 1141.12,-1213.75"/>
-<text text-anchor="start" x="1151.38" y="-1218.95" font-family="Times,serif" font-size="14.00">📖</text>
+<g id="a_node20_130"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/MultiplicativeSemiGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="931.25,-567.12 931.25,-588.38 975,-588.38 975,-567.12 931.25,-567.12"/>
+<text text-anchor="start" x="943.38" y="-572.33" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
-<g id="a_node20_182"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="905.88,-1175.25 905.88,-1213.75 925.62,-1213.75 925.62,-1175.25 905.88,-1175.25"/>
-<text text-anchor="start" x="907.88" y="-1189.83" font-family="Times,serif" font-size="14.00"> * </text>
+<g id="a_node20_131"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="748,-545.88 748,-567.12 796.33,-567.12 796.33,-545.88 748,-545.88"/>
+<text text-anchor="start" x="764.29" y="-551.83" font-family="Times,serif" font-size="14.00"> * </text>
 </a>
 </g>
-<g id="a_node20_183"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="925.62,-1175.25 925.62,-1213.75 946.12,-1213.75 946.12,-1175.25 925.62,-1175.25"/>
-<text text-anchor="start" x="927.62" y="-1198.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="929.88" y="-1181.2" font-family="Times,serif" font-size="14.00">⇆</text>
+<g id="a_node20_132"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="796.33,-545.88 796.33,-567.12 833.42,-567.12 833.42,-545.88 796.33,-545.88"/>
+<text text-anchor="start" x="812.62" y="-551.83" font-family="Times,serif" font-size="14.00">⋅</text>
 </a>
 </g>
-<g id="a_node20_184"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="946.12,-1175.25 946.12,-1213.75 962.12,-1213.75 962.12,-1175.25 946.12,-1175.25"/>
-<text text-anchor="start" x="951.88" y="-1198.45" font-family="Times,serif" font-size="14.00">⋅</text>
-<text text-anchor="start" x="948.12" y="-1181.2" font-family="Times,serif" font-size="14.00">⇆</text>
+<g id="a_node20_133"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="833.42,-545.88 833.42,-567.12 931.25,-567.12 931.25,-545.88 833.42,-545.88"/>
+<text text-anchor="start" x="849.71" y="-551.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
 </a>
 </g>
-<g id="a_node20_185"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="962.12,-1175.25 962.12,-1213.75 1031.38,-1213.75 1031.38,-1175.25 962.12,-1175.25"/>
-<text text-anchor="start" x="964.12" y="-1189.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
-</a>
-</g>
-<g id="a_node20_186"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="1031.38,-1175.25 1031.38,-1213.75 1141.12,-1213.75 1141.12,-1175.25 1031.38,-1175.25"/>
-<text text-anchor="start" x="1033.38" y="-1189.83" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
-</a>
-</g>
-<g id="a_node20_187"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="1141.12,-1175.25 1141.12,-1213.75 1181.12,-1213.75 1181.12,-1175.25 1141.12,-1175.25"/>
-<text text-anchor="start" x="1143.12" y="-1189.83" font-family="Times,serif" font-size="14.00">u 1 0</text>
-</a>
-</g>
-<g id="a_node20_188"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim3/Vector3Space.java" xlink:title="Vector3Space">
-<polygon fill="none" stroke="black" points="905.88,-1154 905.88,-1175.25 1141.12,-1175.25 1141.12,-1154 905.88,-1154"/>
-<text text-anchor="start" x="961.25" y="-1159.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">Vector3Space ℝᵤ³</text>
-</a>
-</g>
-<g id="a_node20_189"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/dim3/Vector3Space.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1141.12,-1154 1141.12,-1175.25 1181.12,-1175.25 1181.12,-1154 1141.12,-1154"/>
-<text text-anchor="start" x="1151.38" y="-1159.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node20_190"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim2/Vector2Space.java" xlink:title="Vector2Space">
-<polygon fill="none" stroke="black" points="905.88,-1132.75 905.88,-1154 1141.12,-1154 1141.12,-1132.75 905.88,-1132.75"/>
-<text text-anchor="start" x="961.25" y="-1138.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">Vector2Space ℝᵤ³</text>
-</a>
-</g>
-<g id="a_node20_191"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/dim2/Vector2Space.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1141.12,-1132.75 1141.12,-1154 1181.12,-1154 1181.12,-1132.75 1141.12,-1132.75"/>
-<text text-anchor="start" x="1151.38" y="-1137.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node20_192"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/vectorspace/NVectorSpace.java" xlink:title="NVectorSpace">
-<polygon fill="none" stroke="black" points="905.88,-1111.5 905.88,-1132.75 1141.12,-1132.75 1141.12,-1111.5 905.88,-1111.5"/>
-<text text-anchor="start" x="1014.88" y="-1117.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℚ³</text>
-</a>
-</g>
-<g id="a_node20_193"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/vectorspace/NVectorSpace.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1141.12,-1111.5 1141.12,-1132.75 1181.12,-1132.75 1181.12,-1111.5 1141.12,-1111.5"/>
-<text text-anchor="start" x="1151.38" y="-1116.7" font-family="Times,serif" font-size="14.00">📖</text>
+<g id="a_node20_134"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="931.25,-545.88 931.25,-567.12 975,-567.12 975,-545.88 931.25,-545.88"/>
+<text text-anchor="start" x="933.25" y="-551.83" font-family="Times,serif" font-size="14.00">+ sqr</text>
 </a>
 </g>
 </g>
-<!-- VectorSpace&#45;&gt;AbelianRing -->
-<g id="edge30" class="edge">
-<title>VectorSpace&#45;&gt;AbelianRing</title>
-<path fill="none" stroke="black" d="M1037.07,-1111.73C1036.2,-1103.56 1035.29,-1095.03 1034.38,-1086.46"/>
-<polygon fill="none" stroke="black" points="1037.88,-1086.27 1033.34,-1076.7 1030.92,-1087.01 1037.88,-1086.27"/>
+<!-- Rng&#45;&gt;MultiplicativeSemiGroup -->
+<g id="edge27" class="edge">
+<title>Rng&#45;&gt;MultiplicativeSemiGroup</title>
+<path fill="none" stroke="black" d="M814.66,-633.02C823.45,-620.85 832.56,-608.23 840.38,-597.39"/>
+<polygon fill="none" stroke="black" points="842.98,-599.76 846,-589.6 837.31,-595.66 842.98,-599.76"/>
 </g>
-<!-- CompleteField -->
-<g id="node21" class="node">
-<title>CompleteField</title>
-<g id="a_node21_194"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/CompleteField.java" xlink:title="CompleteField">
-<polygon fill="none" stroke="black" points="0,-1554 0,-1575.25 589.25,-1575.25 589.25,-1554 0,-1554"/>
-<text text-anchor="start" x="242.5" y="-1559.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">CompleteField</text>
-</a>
-</g>
-<g id="a_node21_195"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/CompleteField.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="589.25,-1554 589.25,-1575.25 741,-1575.25 741,-1554 589.25,-1554"/>
-<text text-anchor="start" x="655.38" y="-1559.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node21_196"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="0,-1515.5 0,-1554 19.75,-1554 19.75,-1515.5 0,-1515.5"/>
-<text text-anchor="start" x="2" y="-1530.08" font-family="Times,serif" font-size="14.00"> * </text>
-</a>
-</g>
-<g id="a_node21_197"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="19.75,-1515.5 19.75,-1554 40.25,-1554 40.25,-1515.5 19.75,-1515.5"/>
-<text text-anchor="start" x="21.75" y="-1538.7" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="24" y="-1521.45" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node21_198"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="40.25,-1515.5 40.25,-1554 56.25,-1554 56.25,-1515.5 40.25,-1515.5"/>
-<text text-anchor="start" x="43.75" y="-1538.7" font-family="Times,serif" font-size="14.00">⋅/</text>
-<text text-anchor="start" x="42.25" y="-1521.45" font-family="Times,serif" font-size="14.00">⇆</text>
-</a>
-</g>
-<g id="a_node21_199"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="56.25,-1515.5 56.25,-1554 197.5,-1554 197.5,-1515.5 56.25,-1515.5"/>
-<text text-anchor="start" x="58.25" y="-1530.08" font-family="Times,serif" font-size="14.00"> ^ &#160;&#160;≈ &#160;&#160;≉ &#160;xⁿ ⁿ√x ⁿx</text>
-</a>
-</g>
-<g id="a_node21_200"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="197.5,-1515.5 197.5,-1554 589.25,-1554 589.25,-1515.5 197.5,-1515.5"/>
-<text text-anchor="start" x="199.5" y="-1530.08" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr sqrt sin cos exp ln sinh cosh</text>
-</a>
-</g>
-<g id="a_node21_201"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="589.25,-1515.5 589.25,-1554 741,-1554 741,-1515.5 589.25,-1515.5"/>
-<text text-anchor="start" x="591.25" y="-1530.08" font-family="Times,serif" font-size="14.00">0 u 1 γ gamma 𝜑 𝜋 ℯ</text>
-</a>
-</g>
-<g id="a_node21_202"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.java" xlink:title="BigDecimalField">
-<polygon fill="none" stroke="black" points="0,-1494.25 0,-1515.5 589.25,-1515.5 589.25,-1494.25 0,-1494.25"/>
-<text text-anchor="start" x="227.5" y="-1500.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">BigDecimalField ℝ</text>
-</a>
-</g>
-<g id="a_node21_203"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="589.25,-1494.25 589.25,-1515.5 741,-1515.5 741,-1494.25 589.25,-1494.25"/>
-<text text-anchor="start" x="655.38" y="-1499.45" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node21_204"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/RealField.java" xlink:title="RealField">
-<polygon fill="none" stroke="black" points="0,-1473 0,-1494.25 589.25,-1494.25 589.25,-1473 0,-1473"/>
-<text text-anchor="start" x="250" y="-1478.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">RealField ℝᵤ</text>
-</a>
-</g>
-<g id="a_node21_205"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/reals/RealField.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="589.25,-1473 589.25,-1494.25 741,-1494.25 741,-1473 589.25,-1473"/>
-<text text-anchor="start" x="655.38" y="-1478.2" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node21_206"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/BigComplexNumbers.java" xlink:title="BigComplexNumbers">
-<polygon fill="none" stroke="black" points="0,-1451.75 0,-1473 589.25,-1473 589.25,-1451.75 0,-1451.75"/>
-<text text-anchor="start" x="210.62" y="-1457.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">BigComplexNumbers ℂ</text>
-</a>
-</g>
-<g id="a_node21_207"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/complex/BigComplexNumbers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="589.25,-1451.75 589.25,-1473 741,-1473 741,-1451.75 589.25,-1451.75"/>
-<text text-anchor="start" x="655.38" y="-1456.95" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-<g id="a_node21_208"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/ComplexNumbers.java" xlink:title="ComplexNumbers">
-<polygon fill="none" stroke="black" points="0,-1430.5 0,-1451.75 589.25,-1451.75 589.25,-1430.5 0,-1430.5"/>
-<text text-anchor="start" x="220" y="-1436.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ComplexNumbers ℂₚ</text>
-</a>
-</g>
-<g id="a_node21_209"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/complex/ComplexNumbers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="589.25,-1430.5 589.25,-1451.75 741,-1451.75 741,-1430.5 589.25,-1430.5"/>
-<text text-anchor="start" x="655.38" y="-1435.7" font-family="Times,serif" font-size="14.00">📖</text>
-</a>
-</g>
-</g>
-<!-- CompleteField&#45;&gt;Field -->
-<g id="edge31" class="edge">
-<title>CompleteField&#45;&gt;Field</title>
-<path fill="none" stroke="black" d="M508.33,-1430.57C528.14,-1420.32 548.46,-1409.81 568.06,-1399.67"/>
-<polygon fill="none" stroke="black" points="569.62,-1402.81 576.9,-1395.1 566.41,-1396.59 569.62,-1402.81"/>
-</g>
-<!-- ScalarField -->
+<!-- AdditiveAbelianGroup -->
 <g id="node22" class="node">
-<title>ScalarField</title>
-<g id="a_node22_210"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarField.java" xlink:title="ScalarField">
-<polygon fill="none" stroke="black" points="759.38,-1522.12 759.38,-1543.38 1230.12,-1543.38 1230.12,-1522.12 759.38,-1522.12"/>
-<text text-anchor="start" x="954.25" y="-1528.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">ScalarField</text>
+<title>AdditiveAbelianGroup</title>
+<g id="a_node22_135"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveAbelianGroup.java" xlink:title="AdditiveAbelianGroup">
+<polygon fill="none" stroke="black" points="542.88,-575.75 542.88,-597 703.62,-597 703.62,-575.75 542.88,-575.75"/>
+<text text-anchor="start" x="544.88" y="-581.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveAbelianGroup</text>
 </a>
 </g>
-<g id="a_node22_211"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/ScalarField.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1230.12,-1522.12 1230.12,-1543.38 1283.62,-1543.38 1283.62,-1522.12 1230.12,-1522.12"/>
-<text text-anchor="start" x="1247.12" y="-1527.33" font-family="Times,serif" font-size="14.00">📖</text>
+<g id="a_node22_136"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveAbelianGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="703.62,-575.75 703.62,-597 730.12,-597 730.12,-575.75 703.62,-575.75"/>
+<text text-anchor="start" x="707.12" y="-580.95" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
-<g id="a_node22_212"><a xlink:title="group binary operator">
-<polygon fill="none" stroke="black" points="759.38,-1483.62 759.38,-1522.12 779.12,-1522.12 779.12,-1483.62 759.38,-1483.62"/>
-<text text-anchor="start" x="761.38" y="-1498.2" font-family="Times,serif" font-size="14.00"> * </text>
+<g id="a_node22_137"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="542.88,-537.25 542.88,-575.75 573.88,-575.75 573.88,-537.25 542.88,-537.25"/>
+<text text-anchor="start" x="550.5" y="-551.83" font-family="Times,serif" font-size="14.00"> * </text>
 </a>
 </g>
-<g id="a_node22_213"><a xlink:title="binary operators of addition">
-<polygon fill="none" stroke="black" points="779.12,-1483.62 779.12,-1522.12 799.62,-1522.12 799.62,-1483.62 779.12,-1483.62"/>
-<text text-anchor="start" x="781.12" y="-1506.83" font-family="Times,serif" font-size="14.00">+&#45;</text>
-<text text-anchor="start" x="783.38" y="-1489.58" font-family="Times,serif" font-size="14.00">⇆</text>
+<g id="a_node22_138"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="573.88,-537.25 573.88,-575.75 605.62,-575.75 605.62,-537.25 573.88,-537.25"/>
+<text text-anchor="start" x="581.5" y="-560.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="583.75" y="-543.2" font-family="Times,serif" font-size="14.00">⇆</text>
 </a>
 </g>
-<g id="a_node22_214"><a xlink:title="binary operators of multiplication">
-<polygon fill="none" stroke="black" points="799.62,-1483.62 799.62,-1522.12 815.62,-1522.12 815.62,-1483.62 799.62,-1483.62"/>
-<text text-anchor="start" x="803.12" y="-1506.83" font-family="Times,serif" font-size="14.00">⋅/</text>
-<text text-anchor="start" x="801.62" y="-1489.58" font-family="Times,serif" font-size="14.00">⇆</text>
+<g id="a_node22_139"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="605.62,-537.25 605.62,-575.75 667.38,-575.75 667.38,-537.25 605.62,-537.25"/>
+<text text-anchor="start" x="613.25" y="-551.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
 </a>
 </g>
-<g id="a_node22_215"><a xlink:title="other binary operators">
-<polygon fill="none" stroke="black" points="815.62,-1483.62 815.62,-1522.12 979.38,-1522.12 979.38,-1483.62 815.62,-1483.62"/>
-<text text-anchor="start" x="817.62" y="-1498.2" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;&#160;&lt; &#160;&#160;≲ &#160;&#160;&gt; &#160;&#160;≳ &#160;xⁿ</text>
+<g id="a_node22_140"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="667.38,-537.25 667.38,-575.75 703.62,-575.75 703.62,-537.25 667.38,-537.25"/>
+<text text-anchor="start" x="675" y="-551.83" font-family="Times,serif" font-size="14.00">+ &#45;</text>
 </a>
 </g>
-<g id="a_node22_216"><a xlink:title="Unary operators">
-<polygon fill="none" stroke="black" points="979.38,-1483.62 979.38,-1522.12 1230.12,-1522.12 1230.12,-1483.62 979.38,-1483.62"/>
-<text text-anchor="start" x="981.38" y="-1498.2" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr |x| x₌ ⌊x⌉</text>
-</a>
-</g>
-<g id="a_node22_217"><a xlink:title="special elements">
-<polygon fill="none" stroke="black" points="1230.12,-1483.62 1230.12,-1522.12 1283.62,-1522.12 1283.62,-1483.62 1230.12,-1483.62"/>
-<text text-anchor="start" x="1232.12" y="-1498.2" font-family="Times,serif" font-size="14.00">0 u 1 𝜋</text>
-</a>
-</g>
-<g id="a_node22_218"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumbers.java" xlink:title="RationalNumbers">
-<polygon fill="none" stroke="black" points="759.38,-1462.38 759.38,-1483.62 1230.12,-1483.62 1230.12,-1462.38 759.38,-1462.38"/>
-<text text-anchor="start" x="923.88" y="-1468.33" font-family="Times,serif" font-size="14.00" fill="#0000a0">RationalNumbers ℚ</text>
-</a>
-</g>
-<g id="a_node22_219"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumbers.html" xlink:title="javadoc">
-<polygon fill="none" stroke="black" points="1230.12,-1462.38 1230.12,-1483.62 1283.62,-1483.62 1283.62,-1462.38 1230.12,-1462.38"/>
-<text text-anchor="start" x="1247.12" y="-1467.58" font-family="Times,serif" font-size="14.00">📖</text>
+<g id="a_node22_141"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="703.62,-537.25 703.62,-575.75 730.12,-575.75 730.12,-537.25 703.62,-537.25"/>
+<text text-anchor="start" x="705.62" y="-551.83" font-family="Times,serif" font-size="14.00">0 u</text>
 </a>
 </g>
 </g>
-<!-- ScalarField&#45;&gt;Field -->
-<g id="edge32" class="edge">
-<title>ScalarField&#45;&gt;Field</title>
-<path fill="none" stroke="black" d="M945.07,-1462.46C908.82,-1443.76 864.52,-1420.92 823.36,-1399.69"/>
-<polygon fill="none" stroke="black" points="825.09,-1396.64 814.6,-1395.17 821.88,-1402.87 825.09,-1396.64"/>
+<!-- Rng&#45;&gt;AdditiveAbelianGroup -->
+<g id="edge28" class="edge">
+<title>Rng&#45;&gt;AdditiveAbelianGroup</title>
+<path fill="none" stroke="black" d="M716.63,-633.02C704.6,-623.28 692.21,-613.24 680.88,-604.07"/>
+<polygon fill="none" stroke="black" points="683.2,-601.44 673.23,-597.87 678.8,-606.88 683.2,-601.44"/>
+</g>
+<!-- MultiplicativeMonoid&#45;&gt;MultiplicativeSemiGroup -->
+<g id="edge34" class="edge">
+<title>MultiplicativeMonoid&#45;&gt;MultiplicativeSemiGroup</title>
+<path fill="none" stroke="black" d="M622.08,-641.74C628.92,-638.63 635.79,-635.67 642.5,-633 683.34,-616.77 729.87,-602.43 769.5,-591.39"/>
+<polygon fill="none" stroke="black" points="770.31,-594.8 779.02,-588.77 768.45,-588.05 770.31,-594.8"/>
+</g>
+<!-- AlgebraicStructure -->
+<g id="node10" class="node">
+<title>AlgebraicStructure</title>
+<g id="a_node10_142"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AlgebraicStructure.java" xlink:title="AlgebraicStructure">
+<polygon fill="none" stroke="black" points="585.5,-21.25 585.5,-42.5 726,-42.5 726,-21.25 585.5,-21.25"/>
+<text text-anchor="start" x="587.5" y="-27.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">AlgebraicStructure</text>
+</a>
+</g>
+<g id="a_node10_143"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AlgebraicStructure.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="726,-21.25 726,-42.5 749.5,-42.5 749.5,-21.25 726,-21.25"/>
+<text text-anchor="start" x="728" y="-26.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node10_144"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="585.5,0 585.5,-21.25 726,-21.25 726,0 585.5,0"/>
+<text text-anchor="start" x="632.5" y="-5.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node10_145"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="726,0 726,-21.25 749.5,-21.25 749.5,0 726,0"/>
+<text text-anchor="start" x="731.75" y="-5.95" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
 </g>
 <!-- CompleteScalarField -->
-<g id="node23" class="node">
+<g id="node11" class="node">
 <title>CompleteScalarField</title>
-<g id="a_node23_220"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/CompleteScalarField.java" xlink:title="CompleteScalarField">
+<g id="a_node11_146"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/CompleteScalarField.java" xlink:title="CompleteScalarField">
 <polygon fill="none" stroke="black" points="245.12,-1649.75 245.12,-1671 994.12,-1671 994.12,-1649.75 245.12,-1649.75"/>
 <text text-anchor="start" x="545" y="-1655.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">CompleteScalarField</text>
 </a>
 </g>
-<g id="a_node23_221"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/CompleteScalarField.html" xlink:title="javadoc">
+<g id="a_node11_147"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/CompleteScalarField.html" xlink:title="javadoc">
 <polygon fill="none" stroke="black" points="994.12,-1649.75 994.12,-1671 1145.88,-1671 1145.88,-1649.75 994.12,-1649.75"/>
 <text text-anchor="start" x="1060.25" y="-1654.95" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
-<g id="a_node23_222"><a xlink:title="group binary operator">
+<g id="a_node11_148"><a xlink:title="group binary operator">
 <polygon fill="none" stroke="black" points="245.12,-1611.25 245.12,-1649.75 264.88,-1649.75 264.88,-1611.25 245.12,-1611.25"/>
 <text text-anchor="start" x="247.12" y="-1625.83" font-family="Times,serif" font-size="14.00"> * </text>
 </a>
 </g>
-<g id="a_node23_223"><a xlink:title="binary operators of addition">
+<g id="a_node11_149"><a xlink:title="binary operators of addition">
 <polygon fill="none" stroke="black" points="264.88,-1611.25 264.88,-1649.75 285.38,-1649.75 285.38,-1611.25 264.88,-1611.25"/>
 <text text-anchor="start" x="266.88" y="-1634.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
 <text text-anchor="start" x="269.12" y="-1617.2" font-family="Times,serif" font-size="14.00">⇆</text>
 </a>
 </g>
-<g id="a_node23_224"><a xlink:title="binary operators of multiplication">
+<g id="a_node11_150"><a xlink:title="binary operators of multiplication">
 <polygon fill="none" stroke="black" points="285.38,-1611.25 285.38,-1649.75 301.38,-1649.75 301.38,-1611.25 285.38,-1611.25"/>
 <text text-anchor="start" x="288.88" y="-1634.45" font-family="Times,serif" font-size="14.00">⋅/</text>
 <text text-anchor="start" x="287.38" y="-1617.2" font-family="Times,serif" font-size="14.00">⇆</text>
 </a>
 </g>
-<g id="a_node23_225"><a xlink:title="other binary operators">
+<g id="a_node11_151"><a xlink:title="other binary operators">
 <polygon fill="none" stroke="black" points="301.38,-1611.25 301.38,-1649.75 537.12,-1649.75 537.12,-1611.25 301.38,-1611.25"/>
 <text text-anchor="start" x="303.38" y="-1625.83" font-family="Times,serif" font-size="14.00"> ^ &#160;&#160;≈ &#160;&#160;≉ &#160;&#160;&lt; &#160;&#160;≲ &#160;&#160;&gt; &#160;&#160;≳ &#160;xⁿ ⁿ√x ⁿx</text>
 </a>
 </g>
-<g id="a_node23_226"><a xlink:title="Unary operators">
+<g id="a_node11_152"><a xlink:title="Unary operators">
 <polygon fill="none" stroke="black" points="537.12,-1611.25 537.12,-1649.75 994.12,-1649.75 994.12,-1611.25 537.12,-1611.25"/>
 <text text-anchor="start" x="539.12" y="-1625.83" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr sqrt sin cos exp ln sinh cosh |x| x₌ ⌊x⌉</text>
 </a>
 </g>
-<g id="a_node23_227"><a xlink:title="special elements">
+<g id="a_node11_153"><a xlink:title="special elements">
 <polygon fill="none" stroke="black" points="994.12,-1611.25 994.12,-1649.75 1145.88,-1649.75 1145.88,-1611.25 994.12,-1611.25"/>
-<text text-anchor="start" x="996.12" y="-1625.83" font-family="Times,serif" font-size="14.00">0 u 1 γ gamma 𝜑 ℯ 𝜋</text>
+<text text-anchor="start" x="996.12" y="-1625.83" font-family="Times,serif" font-size="14.00">0 u 1 𝜑 γ gamma ℯ 𝜋</text>
+</a>
+</g>
+<g id="a_node11_154"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/RealField.java" xlink:title="RealField">
+<polygon fill="none" stroke="black" points="245.12,-1590 245.12,-1611.25 994.12,-1611.25 994.12,-1590 245.12,-1590"/>
+<text text-anchor="start" x="575" y="-1595.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">RealField ℝᵤ</text>
+</a>
+</g>
+<g id="a_node11_155"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/reals/RealField.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="994.12,-1590 994.12,-1611.25 1145.88,-1611.25 1145.88,-1590 994.12,-1590"/>
+<text text-anchor="start" x="1060.25" y="-1595.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node11_156"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.java" xlink:title="BigDecimalField">
+<polygon fill="none" stroke="black" points="245.12,-1568.75 245.12,-1590 994.12,-1590 994.12,-1568.75 245.12,-1568.75"/>
+<text text-anchor="start" x="552.5" y="-1574.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">BigDecimalField ℝ</text>
+</a>
+</g>
+<g id="a_node11_157"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="994.12,-1568.75 994.12,-1590 1145.88,-1590 1145.88,-1568.75 994.12,-1568.75"/>
+<text text-anchor="start" x="1060.25" y="-1573.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- CompleteField -->
+<g id="node12" class="node">
+<title>CompleteField</title>
+<g id="a_node12_158"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/CompleteField.java" xlink:title="CompleteField">
+<polygon fill="none" stroke="black" points="0,-1511.5 0,-1532.75 589.25,-1532.75 589.25,-1511.5 0,-1511.5"/>
+<text text-anchor="start" x="242.5" y="-1517.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">CompleteField</text>
+</a>
+</g>
+<g id="a_node12_159"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/CompleteField.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="589.25,-1511.5 589.25,-1532.75 741,-1532.75 741,-1511.5 589.25,-1511.5"/>
+<text text-anchor="start" x="655.38" y="-1516.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node12_160"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="0,-1473 0,-1511.5 19.75,-1511.5 19.75,-1473 0,-1473"/>
+<text text-anchor="start" x="2" y="-1487.58" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node12_161"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="19.75,-1473 19.75,-1511.5 40.25,-1511.5 40.25,-1473 19.75,-1473"/>
+<text text-anchor="start" x="21.75" y="-1496.2" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="24" y="-1478.95" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node12_162"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="40.25,-1473 40.25,-1511.5 56.25,-1511.5 56.25,-1473 40.25,-1473"/>
+<text text-anchor="start" x="43.75" y="-1496.2" font-family="Times,serif" font-size="14.00">⋅/</text>
+<text text-anchor="start" x="42.25" y="-1478.95" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node12_163"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="56.25,-1473 56.25,-1511.5 197.5,-1511.5 197.5,-1473 56.25,-1473"/>
+<text text-anchor="start" x="58.25" y="-1487.58" font-family="Times,serif" font-size="14.00"> ^ &#160;&#160;≈ &#160;&#160;≉ &#160;xⁿ ⁿ√x ⁿx</text>
+</a>
+</g>
+<g id="a_node12_164"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="197.5,-1473 197.5,-1511.5 589.25,-1511.5 589.25,-1473 197.5,-1473"/>
+<text text-anchor="start" x="199.5" y="-1487.58" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr sqrt sin cos exp ln sinh cosh</text>
+</a>
+</g>
+<g id="a_node12_165"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="589.25,-1473 589.25,-1511.5 741,-1511.5 741,-1473 589.25,-1473"/>
+<text text-anchor="start" x="591.25" y="-1487.58" font-family="Times,serif" font-size="14.00">0 u 1 𝜑 γ 𝜋 gamma ℯ</text>
+</a>
+</g>
+<g id="a_node12_166"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/BigComplexNumbers.java" xlink:title="BigComplexNumbers">
+<polygon fill="none" stroke="black" points="0,-1451.75 0,-1473 589.25,-1473 589.25,-1451.75 0,-1451.75"/>
+<text text-anchor="start" x="210.62" y="-1457.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">BigComplexNumbers ℂ</text>
+</a>
+</g>
+<g id="a_node12_167"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/complex/BigComplexNumbers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="589.25,-1451.75 589.25,-1473 741,-1473 741,-1451.75 589.25,-1451.75"/>
+<text text-anchor="start" x="655.38" y="-1456.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node12_168"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/ComplexNumbers.java" xlink:title="ComplexNumbers">
+<polygon fill="none" stroke="black" points="0,-1430.5 0,-1451.75 589.25,-1451.75 589.25,-1430.5 0,-1430.5"/>
+<text text-anchor="start" x="220" y="-1436.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ComplexNumbers ℂₚ</text>
+</a>
+</g>
+<g id="a_node12_169"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/complex/ComplexNumbers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="589.25,-1430.5 589.25,-1451.75 741,-1451.75 741,-1430.5 589.25,-1430.5"/>
+<text text-anchor="start" x="655.38" y="-1435.7" font-family="Times,serif" font-size="14.00">📖</text>
 </a>
 </g>
 </g>
 <!-- CompleteScalarField&#45;&gt;CompleteField -->
-<g id="edge33" class="edge">
+<g id="edge7" class="edge">
 <title>CompleteScalarField&#45;&gt;CompleteField</title>
-<path fill="none" stroke="black" d="M626.97,-1611.4C604.35,-1601.91 578.02,-1590.88 551.02,-1579.56"/>
-<polygon fill="none" stroke="black" points="552.62,-1576.43 542.05,-1575.79 549.92,-1582.89 552.62,-1576.43"/>
+<path fill="none" stroke="black" d="M576.33,-1568.91C551.57,-1558.53 525.36,-1547.55 500.24,-1537.02"/>
+<polygon fill="none" stroke="black" points="501.9,-1533.92 491.33,-1533.28 499.19,-1540.37 501.9,-1533.92"/>
+</g>
+<!-- ScalarField -->
+<g id="node13" class="node">
+<title>ScalarField</title>
+<g id="a_node13_170"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarField.java" xlink:title="ScalarField">
+<polygon fill="none" stroke="black" points="759.38,-1500.88 759.38,-1522.12 1230.12,-1522.12 1230.12,-1500.88 759.38,-1500.88"/>
+<text text-anchor="start" x="954.25" y="-1506.83" font-family="Times,serif" font-size="14.00" fill="#0000a0">ScalarField</text>
+</a>
+</g>
+<g id="a_node13_171"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/ScalarField.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1230.12,-1500.88 1230.12,-1522.12 1283.62,-1522.12 1283.62,-1500.88 1230.12,-1500.88"/>
+<text text-anchor="start" x="1247.12" y="-1506.08" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node13_172"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="759.38,-1462.38 759.38,-1500.88 779.12,-1500.88 779.12,-1462.38 759.38,-1462.38"/>
+<text text-anchor="start" x="761.38" y="-1476.95" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node13_173"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="779.12,-1462.38 779.12,-1500.88 799.62,-1500.88 799.62,-1462.38 779.12,-1462.38"/>
+<text text-anchor="start" x="781.12" y="-1485.58" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="783.38" y="-1468.33" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node13_174"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="799.62,-1462.38 799.62,-1500.88 815.62,-1500.88 815.62,-1462.38 799.62,-1462.38"/>
+<text text-anchor="start" x="803.12" y="-1485.58" font-family="Times,serif" font-size="14.00">⋅/</text>
+<text text-anchor="start" x="801.62" y="-1468.33" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node13_175"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="815.62,-1462.38 815.62,-1500.88 979.38,-1500.88 979.38,-1462.38 815.62,-1462.38"/>
+<text text-anchor="start" x="817.62" y="-1476.95" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;&#160;&lt; &#160;&#160;≲ &#160;&#160;&gt; &#160;&#160;≳ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node13_176"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="979.38,-1462.38 979.38,-1500.88 1230.12,-1500.88 1230.12,-1462.38 979.38,-1462.38"/>
+<text text-anchor="start" x="981.38" y="-1476.95" font-family="Times,serif" font-size="14.00">+ &#45; reciprocal inverse sqr |x| x₌ ⌊x⌉</text>
+</a>
+</g>
+<g id="a_node13_177"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="1230.12,-1462.38 1230.12,-1500.88 1283.62,-1500.88 1283.62,-1462.38 1230.12,-1462.38"/>
+<text text-anchor="start" x="1232.12" y="-1476.95" font-family="Times,serif" font-size="14.00">0 u 1 𝜋</text>
+</a>
+</g>
+<g id="a_node13_178"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumbers.java" xlink:title="RationalNumbers">
+<polygon fill="none" stroke="black" points="759.38,-1441.12 759.38,-1462.38 1230.12,-1462.38 1230.12,-1441.12 759.38,-1441.12"/>
+<text text-anchor="start" x="923.88" y="-1447.08" font-family="Times,serif" font-size="14.00" fill="#0000a0">RationalNumbers ℚ</text>
+</a>
+</g>
+<g id="a_node13_179"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumbers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1230.12,-1441.12 1230.12,-1462.38 1283.62,-1462.38 1283.62,-1441.12 1230.12,-1441.12"/>
+<text text-anchor="start" x="1247.12" y="-1446.33" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
 </g>
 <!-- CompleteScalarField&#45;&gt;ScalarField -->
-<g id="edge34" class="edge">
+<g id="edge8" class="edge">
 <title>CompleteScalarField&#45;&gt;ScalarField</title>
-<path fill="none" stroke="black" d="M764.24,-1611.4C808.45,-1592.92 866.76,-1568.55 916.68,-1547.68"/>
-<polygon fill="none" stroke="black" points="917.92,-1550.96 925.8,-1543.87 915.23,-1544.5 917.92,-1550.96"/>
+<path fill="none" stroke="black" d="M815.04,-1568.91C848.41,-1554.97 884.4,-1539.93 916.84,-1526.37"/>
+<polygon fill="none" stroke="black" points="917.96,-1529.69 925.84,-1522.61 915.26,-1523.23 917.96,-1529.69"/>
+</g>
+<!-- CompleteField&#45;&gt;Field -->
+<g id="edge16" class="edge">
+<title>CompleteField&#45;&gt;Field</title>
+<path fill="none" stroke="black" d="M480.98,-1430.69C503.43,-1420.55 527.35,-1409.74 550.77,-1399.16"/>
+<polygon fill="none" stroke="black" points="552.08,-1402.41 559.75,-1395.1 549.2,-1396.03 552.08,-1402.41"/>
+</g>
+<!-- ScalarField&#45;&gt;Field -->
+<g id="edge29" class="edge">
+<title>ScalarField&#45;&gt;Field</title>
+<path fill="none" stroke="black" d="M934.14,-1441.27C905.29,-1428.27 872.38,-1413.44 840.42,-1399.04"/>
+<polygon fill="none" stroke="black" points="842.01,-1395.92 831.46,-1395 839.14,-1402.3 842.01,-1395.92"/>
+</g>
+<!-- VectorSpace -->
+<g id="node14" class="node">
+<title>VectorSpace</title>
+<g id="a_node14_180"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/VectorSpace.java" xlink:title="VectorSpace">
+<polygon fill="none" stroke="black" points="867.88,-1213.75 867.88,-1235 1103.12,-1235 1103.12,-1213.75 867.88,-1213.75"/>
+<text text-anchor="start" x="941.25" y="-1219.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">VectorSpace</text>
+</a>
+</g>
+<g id="a_node14_181"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/VectorSpace.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1103.12,-1213.75 1103.12,-1235 1143.12,-1235 1143.12,-1213.75 1103.12,-1213.75"/>
+<text text-anchor="start" x="1113.38" y="-1218.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node14_182"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="867.88,-1175.25 867.88,-1213.75 887.62,-1213.75 887.62,-1175.25 867.88,-1175.25"/>
+<text text-anchor="start" x="869.88" y="-1189.83" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node14_183"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="887.62,-1175.25 887.62,-1213.75 908.12,-1213.75 908.12,-1175.25 887.62,-1175.25"/>
+<text text-anchor="start" x="889.62" y="-1198.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
+<text text-anchor="start" x="891.88" y="-1181.2" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node14_184"><a xlink:title="binary operators of multiplication">
+<polygon fill="none" stroke="black" points="908.12,-1175.25 908.12,-1213.75 924.12,-1213.75 924.12,-1175.25 908.12,-1175.25"/>
+<text text-anchor="start" x="913.88" y="-1198.45" font-family="Times,serif" font-size="14.00">⋅</text>
+<text text-anchor="start" x="910.12" y="-1181.2" font-family="Times,serif" font-size="14.00">⇆</text>
+</a>
+</g>
+<g id="a_node14_185"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="924.12,-1175.25 924.12,-1213.75 993.38,-1213.75 993.38,-1175.25 924.12,-1175.25"/>
+<text text-anchor="start" x="926.12" y="-1189.83" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ &#160;xⁿ</text>
+</a>
+</g>
+<g id="a_node14_186"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="993.38,-1175.25 993.38,-1213.75 1103.12,-1213.75 1103.12,-1175.25 993.38,-1175.25"/>
+<text text-anchor="start" x="995.38" y="-1189.83" font-family="Times,serif" font-size="14.00">+ &#45; inverse sqr</text>
+</a>
+</g>
+<g id="a_node14_187"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="1103.12,-1175.25 1103.12,-1213.75 1143.12,-1213.75 1143.12,-1175.25 1103.12,-1175.25"/>
+<text text-anchor="start" x="1105.12" y="-1189.83" font-family="Times,serif" font-size="14.00">u 1 0</text>
+</a>
+</g>
+<g id="a_node14_188"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim3/Vector3Space.java" xlink:title="Vector3Space">
+<polygon fill="none" stroke="black" points="867.88,-1154 867.88,-1175.25 1103.12,-1175.25 1103.12,-1154 867.88,-1154"/>
+<text text-anchor="start" x="923.25" y="-1159.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">Vector3Space ℝᵤ³</text>
+</a>
+</g>
+<g id="a_node14_189"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/dim3/Vector3Space.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1103.12,-1154 1103.12,-1175.25 1143.12,-1175.25 1143.12,-1154 1103.12,-1154"/>
+<text text-anchor="start" x="1113.38" y="-1159.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node14_190"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim2/Vector2Space.java" xlink:title="Vector2Space">
+<polygon fill="none" stroke="black" points="867.88,-1132.75 867.88,-1154 1103.12,-1154 1103.12,-1132.75 867.88,-1132.75"/>
+<text text-anchor="start" x="923.25" y="-1138.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">Vector2Space ℝᵤ³</text>
+</a>
+</g>
+<g id="a_node14_191"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/dim2/Vector2Space.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1103.12,-1132.75 1103.12,-1154 1143.12,-1154 1143.12,-1132.75 1103.12,-1132.75"/>
+<text text-anchor="start" x="1113.38" y="-1137.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node14_192"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/vectorspace/NVectorSpace.java" xlink:title="NVectorSpace">
+<polygon fill="none" stroke="black" points="867.88,-1111.5 867.88,-1132.75 1103.12,-1132.75 1103.12,-1111.5 867.88,-1111.5"/>
+<text text-anchor="start" x="976.88" y="-1117.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℚ³</text>
+</a>
+</g>
+<g id="a_node14_193"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/vectorspace/NVectorSpace.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="1103.12,-1111.5 1103.12,-1132.75 1143.12,-1132.75 1143.12,-1111.5 1103.12,-1111.5"/>
+<text text-anchor="start" x="1113.38" y="-1116.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- VectorSpace&#45;&gt;AbelianRing -->
+<g id="edge9" class="edge">
+<title>VectorSpace&#45;&gt;AbelianRing</title>
+<path fill="none" stroke="black" d="M1019.38,-1111.73C1021.28,-1103.47 1023.25,-1094.84 1025.24,-1086.17"/>
+<polygon fill="none" stroke="black" points="1028.6,-1087.2 1027.42,-1076.67 1021.78,-1085.63 1028.6,-1087.2"/>
+</g>
+<!-- Group -->
+<g id="node15" class="node">
+<title>Group</title>
+<g id="a_node15_194"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Group.java" xlink:title="Group">
+<polygon fill="none" stroke="black" points="345.12,-363 345.12,-384.25 488.38,-384.25 488.38,-363 345.12,-363"/>
+<text text-anchor="start" x="394.62" y="-368.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">Group</text>
+</a>
+</g>
+<g id="a_node15_195"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/Group.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="488.38,-363 488.38,-384.25 511.88,-384.25 511.88,-363 488.38,-363"/>
+<text text-anchor="start" x="490.38" y="-368.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node15_196"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="345.12,-341.75 345.12,-363 364.88,-363 364.88,-341.75 345.12,-341.75"/>
+<text text-anchor="start" x="347.12" y="-347.7" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node15_197"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="364.88,-341.75 364.88,-363 415.38,-363 415.38,-341.75 364.88,-341.75"/>
+<text text-anchor="start" x="366.88" y="-347.7" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node15_198"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="415.38,-341.75 415.38,-363 488.38,-363 488.38,-341.75 415.38,-341.75"/>
+<text text-anchor="start" x="417.38" y="-347.7" font-family="Times,serif" font-size="14.00">+ inverse</text>
+</a>
+</g>
+<g id="a_node15_199"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="488.38,-341.75 488.38,-363 511.88,-363 511.88,-341.75 488.38,-341.75"/>
+<text text-anchor="start" x="495.62" y="-347.7" font-family="Times,serif" font-size="14.00">u</text>
+</a>
+</g>
+<g id="a_node15_200"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/TrivialGroup.java" xlink:title="TrivialGroup">
+<polygon fill="none" stroke="black" points="345.12,-320.5 345.12,-341.75 488.38,-341.75 488.38,-320.5 345.12,-320.5"/>
+<text text-anchor="start" x="361.62" y="-326.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">TrivialGroup C₁</text>
+</a>
+</g>
+<g id="a_node15_201"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/trivial/TrivialGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="488.38,-320.5 488.38,-341.75 511.88,-341.75 511.88,-320.5 488.38,-320.5"/>
+<text text-anchor="start" x="490.38" y="-325.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node15_202"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/klein/KleinGroup.java" xlink:title="KleinGroup">
+<polygon fill="none" stroke="black" points="345.12,-299.25 345.12,-320.5 488.38,-320.5 488.38,-299.25 345.12,-299.25"/>
+<text text-anchor="start" x="369.12" y="-305.2" font-family="Times,serif" font-size="14.00" fill="#0000a0">KleinGroup V</text>
+</a>
+</g>
+<g id="a_node15_203"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/klein/KleinGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="488.38,-299.25 488.38,-320.5 511.88,-320.5 511.88,-299.25 488.38,-299.25"/>
+<text text-anchor="start" x="490.38" y="-304.45" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node15_204"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dihedral/DihedralGroup.java" xlink:title="dihedral symmetry group representing the symmetries of a regular 3&#45;gon">
+<polygon fill="none" stroke="black" points="345.12,-278 345.12,-299.25 488.38,-299.25 488.38,-278 345.12,-278"/>
+<text text-anchor="start" x="408.5" y="-283.95" font-family="Times,serif" font-size="14.00" fill="#0000a0">D₃</text>
+</a>
+</g>
+<g id="a_node15_205"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/dihedral/DihedralGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="488.38,-278 488.38,-299.25 511.88,-299.25 511.88,-278 488.38,-278"/>
+<text text-anchor="start" x="490.38" y="-283.2" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node15_206"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/product/ProductGroup.java" xlink:title="ProductGroup">
+<polygon fill="none" stroke="black" points="345.12,-256.75 345.12,-278 488.38,-278 488.38,-256.75 345.12,-256.75"/>
+<text text-anchor="start" x="401" y="-262.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">V⨯V</text>
+</a>
+</g>
+<g id="a_node15_207"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/product/ProductGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="488.38,-256.75 488.38,-278 511.88,-278 511.88,-256.75 488.38,-256.75"/>
+<text text-anchor="start" x="490.38" y="-261.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node15_208"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Integers.java" xlink:title="The ring of integers (…, &#45;2, &#45;1, 0, 1, 2, …), of arbitrary size. Division is not possible in general.">
+<polygon fill="none" stroke="black" points="345.12,-235.5 345.12,-256.75 488.38,-256.75 488.38,-235.5 345.12,-235.5"/>
+<text text-anchor="start" x="411.5" y="-241.45" font-family="Times,serif" font-size="14.00" fill="#0000a0">ℤ</text>
+</a>
+</g>
+<g id="a_node15_209"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/Integers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="488.38,-235.5 488.38,-256.75 511.88,-256.75 511.88,-235.5 488.38,-235.5"/>
+<text text-anchor="start" x="490.38" y="-240.7" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- Group&#45;&gt;Magma -->
+<g id="edge10" class="edge">
+<title>Group&#45;&gt;Magma</title>
+<path fill="none" stroke="black" d="M491.45,-235.8C515.98,-209.43 545.22,-180.41 574.5,-157 588.4,-145.88 604.69,-135.32 619.71,-126.41"/>
+<polygon fill="none" stroke="black" points="621.16,-129.62 628.05,-121.57 617.65,-123.56 621.16,-129.62"/>
+</g>
+<!-- Magma&#45;&gt;AlgebraicStructure -->
+<g id="edge18" class="edge">
+<title>Magma&#45;&gt;AlgebraicStructure</title>
+<path fill="none" stroke="black" d="M667.5,-78.65C667.5,-71.07 667.5,-62.25 667.5,-53.86"/>
+<polygon fill="none" stroke="black" points="671,-53.99 667.5,-43.99 664,-53.99 671,-53.99"/>
+</g>
+<!-- MultiplicativeAbelianGroup&#45;&gt;MultiplicativeGroup -->
+<g id="edge12" class="edge">
+<title>MultiplicativeAbelianGroup&#45;&gt;MultiplicativeGroup</title>
+<path fill="none" stroke="black" d="M687.66,-962.79C644.66,-937.51 581.21,-900.21 530.76,-870.55"/>
+<polygon fill="none" stroke="black" points="532.55,-867.55 522.15,-865.5 529,-873.58 532.55,-867.55"/>
+</g>
+<!-- MultiplicativeAbelianGroup&#45;&gt;MultiplicativeAbelianSemiGroup -->
+<g id="edge13" class="edge">
+<title>MultiplicativeAbelianGroup&#45;&gt;MultiplicativeAbelianSemiGroup</title>
+<path fill="none" stroke="black" d="M789.44,-962.79C837.32,-936.82 908.59,-898.17 963.95,-868.15"/>
+<polygon fill="none" stroke="black" points="965.29,-871.4 972.41,-863.56 961.95,-865.25 965.29,-871.4"/>
+</g>
+<!-- MultiplicativeGroup&#45;&gt;MultiplicativeMonoid -->
+<g id="edge22" class="edge">
+<title>MultiplicativeGroup&#45;&gt;MultiplicativeMonoid</title>
+<path fill="none" stroke="black" d="M478.66,-780.13C488.22,-766.12 499.01,-750.31 509.01,-735.66"/>
+<polygon fill="none" stroke="black" points="511.84,-737.72 514.59,-727.48 506.06,-733.77 511.84,-737.72"/>
+</g>
+<!-- MultiplicativeGroup&#45;&gt;Group -->
+<g id="edge23" class="edge">
+<title>MultiplicativeGroup&#45;&gt;Group</title>
+<path fill="none" stroke="black" d="M447.36,-780.21C446.35,-765.98 445.29,-749.92 444.5,-735.25 438.18,-617.53 433.51,-481.3 430.9,-395.62"/>
+<polygon fill="none" stroke="black" points="434.4,-395.53 430.6,-385.64 427.4,-395.74 434.4,-395.53"/>
+</g>
+<!-- MultiplicativeAbelianSemiGroup&#45;&gt;MultiplicativeSemiGroup -->
+<g id="edge20" class="edge">
+<title>MultiplicativeAbelianSemiGroup&#45;&gt;MultiplicativeSemiGroup</title>
+<path fill="none" stroke="black" d="M1020.27,-782.17C994.21,-743.65 952.71,-683.46 914.5,-633 905.45,-621.04 895.09,-608.19 885.94,-597.11"/>
+<polygon fill="none" stroke="black" points="888.65,-594.89 879.57,-589.43 883.27,-599.36 888.65,-594.89"/>
+</g>
+<!-- MultiplicativeSemiGroup&#45;&gt;Magma -->
+<g id="edge17" class="edge">
+<title>MultiplicativeSemiGroup&#45;&gt;Magma</title>
+<path fill="none" stroke="black" d="M862.04,-546.21C862.73,-482.39 856.81,-279.97 760.5,-157 750.76,-144.57 737.45,-134.25 723.95,-126"/>
+<polygon fill="none" stroke="black" points="725.85,-123.06 715.44,-121.11 722.36,-129.13 725.85,-123.06"/>
+</g>
+<!-- AdditiveMonoid -->
+<g id="node21" class="node">
+<title>AdditiveMonoid</title>
+<g id="a_node21_210"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveMonoid.java" xlink:title="AdditiveMonoid">
+<polygon fill="none" stroke="black" points="529.75,-331.12 529.75,-352.38 671.75,-352.38 671.75,-331.12 529.75,-331.12"/>
+<text text-anchor="start" x="544.5" y="-337.07" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveMonoid</text>
+</a>
+</g>
+<g id="a_node21_211"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveMonoid.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="671.75,-331.12 671.75,-352.38 695.25,-352.38 695.25,-331.12 671.75,-331.12"/>
+<text text-anchor="start" x="673.75" y="-336.32" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node21_212"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="529.75,-309.88 529.75,-331.12 559.44,-331.12 559.44,-309.88 529.75,-309.88"/>
+<text text-anchor="start" x="536.72" y="-315.82" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node21_213"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="559.44,-309.88 559.44,-331.12 585.38,-331.12 585.38,-309.88 559.44,-309.88"/>
+<text text-anchor="start" x="566.41" y="-315.82" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
+<g id="a_node21_214"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="585.38,-309.88 585.38,-331.12 645.81,-331.12 645.81,-309.88 585.38,-309.88"/>
+<text text-anchor="start" x="592.34" y="-315.82" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node21_215"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="645.81,-309.88 645.81,-331.12 671.75,-331.12 671.75,-309.88 645.81,-309.88"/>
+<text text-anchor="start" x="652.78" y="-315.82" font-family="Times,serif" font-size="14.00">+</text>
+</a>
+</g>
+<g id="a_node21_216"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="671.75,-309.88 671.75,-331.12 695.25,-331.12 695.25,-309.88 671.75,-309.88"/>
+<text text-anchor="start" x="679" y="-315.82" font-family="Times,serif" font-size="14.00">0</text>
+</a>
+</g>
+<g id="a_node21_217"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/strings/StringMonoid.java" xlink:title="StringMonoid">
+<polygon fill="none" stroke="black" points="529.75,-288.62 529.75,-309.88 671.75,-309.88 671.75,-288.62 529.75,-288.62"/>
+<text text-anchor="start" x="551.62" y="-294.57" font-family="Times,serif" font-size="14.00" fill="#0000a0">StringMonoid</text>
+</a>
+</g>
+<g id="a_node21_218"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/strings/StringMonoid.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="671.75,-288.62 671.75,-309.88 695.25,-309.88 695.25,-288.62 671.75,-288.62"/>
+<text text-anchor="start" x="673.75" y="-293.82" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node21_219"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NaturalNumbers.java" xlink:title="NaturalNumbers">
+<polygon fill="none" stroke="black" points="529.75,-267.38 529.75,-288.62 671.75,-288.62 671.75,-267.38 529.75,-267.38"/>
+<text text-anchor="start" x="531.75" y="-273.32" font-family="Times,serif" font-size="14.00" fill="#0000a0">NaturalNumbers ℕ</text>
+</a>
+</g>
+<g id="a_node21_220"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra/latest/org.meeuw.math.algebras/org/meeuw/math/abstractalgebra/integers/NaturalNumbers.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="671.75,-267.38 671.75,-288.62 695.25,-288.62 695.25,-267.38 671.75,-267.38"/>
+<text text-anchor="start" x="673.75" y="-272.57" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+</g>
+<!-- AdditiveMonoid&#45;&gt;AdditiveSemiGroup -->
+<g id="edge21" class="edge">
+<title>AdditiveMonoid&#45;&gt;AdditiveSemiGroup</title>
+<path fill="none" stroke="black" d="M630.05,-267.5C638,-248.78 647.22,-227.05 654.52,-209.83"/>
+<polygon fill="none" stroke="black" points="657.74,-211.21 658.42,-200.64 651.3,-208.48 657.74,-211.21"/>
+</g>
+<!-- AdditiveAbelianGroup&#45;&gt;AdditiveAbelianSemiGroup -->
+<g id="edge30" class="edge">
+<title>AdditiveAbelianGroup&#45;&gt;AdditiveAbelianSemiGroup</title>
+<path fill="none" stroke="black" d="M660.5,-537.33C667.67,-528.73 675.72,-519.08 683.61,-509.61"/>
+<polygon fill="none" stroke="black" points="686.1,-512.09 689.81,-502.16 680.72,-507.6 686.1,-512.09"/>
+</g>
+<!-- AdditiveGroup -->
+<g id="node23" class="node">
+<title>AdditiveGroup</title>
+<g id="a_node23_221"><a xlink:href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AdditiveGroup.java" xlink:title="AdditiveGroup">
+<polygon fill="none" stroke="black" points="453.38,-460.75 453.38,-482 569.12,-482 569.12,-460.75 453.38,-460.75"/>
+<text text-anchor="start" x="459.5" y="-466.7" font-family="Times,serif" font-size="14.00" fill="#0000a0">AdditiveGroup</text>
+</a>
+</g>
+<g id="a_node23_222"><a xlink:href="https://javadoc.io/doc/org.meeuw.math/mihxil-math/latest/org.meeuw.math/org/meeuw/math/abstractalgebra/AdditiveGroup.html" xlink:title="javadoc">
+<polygon fill="none" stroke="black" points="569.12,-460.75 569.12,-482 595.62,-482 595.62,-460.75 569.12,-460.75"/>
+<text text-anchor="start" x="572.62" y="-465.95" font-family="Times,serif" font-size="14.00">📖</text>
+</a>
+</g>
+<g id="a_node23_223"><a xlink:title="group binary operator">
+<polygon fill="none" stroke="black" points="453.38,-439.5 453.38,-460.75 473.12,-460.75 473.12,-439.5 453.38,-439.5"/>
+<text text-anchor="start" x="455.38" y="-445.45" font-family="Times,serif" font-size="14.00"> * </text>
+</a>
+</g>
+<g id="a_node23_224"><a xlink:title="binary operators of addition">
+<polygon fill="none" stroke="black" points="473.12,-439.5 473.12,-460.75 493.62,-460.75 493.62,-439.5 473.12,-439.5"/>
+<text text-anchor="start" x="475.12" y="-445.45" font-family="Times,serif" font-size="14.00">+&#45;</text>
+</a>
+</g>
+<g id="a_node23_225"><a xlink:title="other binary operators">
+<polygon fill="none" stroke="black" points="493.62,-439.5 493.62,-460.75 544.12,-460.75 544.12,-439.5 493.62,-439.5"/>
+<text text-anchor="start" x="495.62" y="-445.45" font-family="Times,serif" font-size="14.00"> ≈ &#160;&#160;≉ </text>
+</a>
+</g>
+<g id="a_node23_226"><a xlink:title="Unary operators">
+<polygon fill="none" stroke="black" points="544.12,-439.5 544.12,-460.75 569.12,-460.75 569.12,-439.5 544.12,-439.5"/>
+<text text-anchor="start" x="546.12" y="-445.45" font-family="Times,serif" font-size="14.00">+ &#45;</text>
+</a>
+</g>
+<g id="a_node23_227"><a xlink:title="special elements">
+<polygon fill="none" stroke="black" points="569.12,-439.5 569.12,-460.75 595.62,-460.75 595.62,-439.5 569.12,-439.5"/>
+<text text-anchor="start" x="571.12" y="-445.45" font-family="Times,serif" font-size="14.00">0 u</text>
+</a>
+</g>
+</g>
+<!-- AdditiveAbelianGroup&#45;&gt;AdditiveGroup -->
+<g id="edge31" class="edge">
+<title>AdditiveAbelianGroup&#45;&gt;AdditiveGroup</title>
+<path fill="none" stroke="black" d="M605.6,-537.33C589.65,-522.46 570.27,-504.4 554.45,-489.67"/>
+<polygon fill="none" stroke="black" points="556.89,-487.15 547.19,-482.89 552.12,-492.27 556.89,-487.15"/>
+</g>
+<!-- AdditiveGroup&#45;&gt;Group -->
+<g id="edge32" class="edge">
+<title>AdditiveGroup&#45;&gt;Group</title>
+<path fill="none" stroke="black" d="M511.55,-439.67C503.65,-427.42 492.96,-410.84 481.88,-393.66"/>
+<polygon fill="none" stroke="black" points="484.89,-391.86 476.53,-385.35 479,-395.65 484.89,-391.86"/>
+</g>
+<!-- AdditiveGroup&#45;&gt;AdditiveMonoid -->
+<g id="edge33" class="edge">
+<title>AdditiveGroup&#45;&gt;AdditiveMonoid</title>
+<path fill="none" stroke="black" d="M536.37,-439.67C548.11,-419.81 566.56,-388.59 582.36,-361.86"/>
+<polygon fill="none" stroke="black" points="585.2,-363.94 587.27,-353.55 579.17,-360.38 585.2,-363.94"/>
 </g>
 </g>
 </svg>

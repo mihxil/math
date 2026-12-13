@@ -1,76 +1,442 @@
 import { BaseClass } from './base.js';
 
+/**
+ * In templates for unary operators, the place where the operand goes (Calculator.SLOT)
+ */
+const SLOT = '□';
+
+/**
+ * Things that can be used as an operand without brackets
+ */
+const SIMPLE_OPERAND = /^(-?\d+(\.\d+)?|[\p{L}][\p{L}\p{N}]*|"[^"]*")$/u;
+
+/**
+ * Key in local storage for the settings of the calculator
+ */
+const SETTINGS_KEY = 'mihxil.calculator.settings';
+
+/**
+ * The query parameter in the URL with the selected field, so that it can be bookmarked (the hash is used to navigate between the demos)
+ */
+const FIELD_PARAMETER = 'field';
+
+/**
+ * The combining character to mark repeating digits
+ */
+const OVERLINE = '\u0305';
+
+/**
+ * Runs of characters each followed by an OVERLINE
+ */
+const OVERLINED_RUN = /((?:[^\u0305]\u0305)+)/u;
+
+/**
+ * Shows the text in the element. Overlined characters (with a combining OVERLINE) are shown with a CSS overline (in a span.overline), since the combining
+ * characters look bad in many fonts (the line is interrupted, or shifted).
+ */
+function showWithOverlines(element, text) {
+    element.textContent = '';
+    for (const part of text.split(OVERLINED_RUN)) {
+        if (part === '') {
+            continue;
+        }
+        if (part.includes(OVERLINE)) {
+            const span = document.createElement('span');
+            span.classList.add('overline');
+            span.textContent = part.replaceAll(OVERLINE, '');
+            element.appendChild(span);
+        } else {
+            element.appendChild(document.createTextNode(part));
+        }
+    }
+}
+
+/**
+ * When copying text shown by showWithOverlines, the overlines are put back as combining characters (otherwise they would be lost)
+ */
+function copyWithOverlines(event) {
+    const selection = document.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+        return;
+    }
+    const fragment = selection.getRangeAt(0).cloneContents();
+    const spans = fragment.querySelectorAll('span.overline');
+    if (spans.length === 0) {
+        return;
+    }
+    spans.forEach(span => span.replaceWith(Array.from(span.textContent).map(c => c + OVERLINE).join('')));
+    event.clipboardData.setData('text/plain', fragment.textContent);
+    event.preventDefault();
+}
+
+/**
+ * The value of a number input, or undefined if it is empty or invalid
+ */
+function numberValue(input, valid) {
+    const value = input.value.trim() === '' ? NaN : Number(input.value);
+    return valid(value) ? value : undefined;
+}
+
+/**
+ * The value of a select, or undefined if it is the first option (the default)
+ */
+function selectValue(select) {
+    return select.selectedIndex > 0 ? select.value : undefined;
+}
+
+/**
+ * The settings of the calculator. Each has an input (or select) in the form (with that name), a function to get the value from it (undefined for the
+ * default, may return a promise, and gets the Calculator class), and how to apply it to a Calculator
+ */
+const SETTINGS = {
+    maximalPrecision: {
+        value: input => numberValue(input, value => Number.isInteger(value) && value >= 0 && value <= Number(input.max)),
+        apply: (calculator, value) => value === undefined ? calculator.withDefaultMaximalPrecision() : calculator.withMaximalPrecision(value)
+    },
+    maximalDuration: {
+        // like '10s', '0.5s', '1m'. Parsed (and checked) in java
+        value: async (input, Calculator) => {
+            const value = input.value.trim();
+            return value !== '' && await Calculator.isValidMaximalDuration(value) ? value : undefined;
+        },
+        apply: (calculator, value) => value === undefined ? calculator.withDefaultMaximalDuration() : calculator.withMaximalDurationText(value)
+    },
+    rationalNotation: {
+        value: selectValue,
+        apply: (calculator, value) => value === undefined ? calculator.withDefaultRationalNotation() : calculator.withRationalNotation(value)
+    },
+    padicNotation: {
+        value: selectValue,
+        apply: (calculator, value) => value === undefined ? calculator.withDefaultPAdicNotation() : calculator.withPAdicNotation(value)
+    }
+};
+
 export class CalculatorClass extends BaseClass {
 
 // tag::calculator[]
     constructor() {
         super('#calculator', 'org.meeuw.math.demo.Calculator');
-        this.input = this.form.querySelector('input');
-        this.field = this.form.querySelector('select');
+        // the keypad buttons are in the form too, so be explicit about which one submits
+        this.button = this.form.querySelector('button[name=submit]');
+        this.input = this.form.querySelector('#calculator_toparse');
+        this.settingsElement = this.form.querySelector('details.settings');
+        this.settings = CalculatorClass.loadSettings();
+        this.field = this.form.querySelector('#calculator_field');
         this.inputDataList= this.form.querySelector('datalist');
+        this.tape = this.form.querySelector('ol.tape');
+        this.help = this.form.querySelector('span.help');
+        this.keypad = document.querySelector('#calculator_keypad');
         this.information = null;
+        this.calculators = {};
+        this.listenersSetUp = false;
+        // true when the input contains the result of the previous calculation (completely selected)
+        this.fresh = false;
+        this.previewTimer = null;
+        this.previewSequence = 0;
     }
 
-    insert(string) {
+    get fieldInformation() {
+        return this.information[this.field.value];
+    }
+
+    /**
+     * One Calculator instance per field (with the current settings applied)
+     */
+    async calculator() {
+        const name = this.field.value;
+        if (!this.calculators[name]) {
+            const Calculator = this.Class;
+            let calculator = await new Calculator(this.fieldInformation.value);
+            for (const [setting, {apply}] of Object.entries(SETTINGS)) {
+                if (this.settings[setting] !== undefined) {
+                    calculator = await apply(calculator, this.settings[setting]);
+                }
+            }
+            this.calculators[name] = calculator;
+        }
+        return this.calculators[name];
+    }
+
+    /**
+     * Settings are remembered in local storage. That may not be available (e.g. in private mode), in which case the defaults are used.
+     */
+    static loadSettings() {
+        try {
+            const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+            if (settings && typeof settings === 'object') {
+                if (typeof settings.maximalDuration === 'number') {
+                    // used to be a number of seconds
+                    settings.maximalDuration = settings.maximalDuration + 's';
+                }
+                return settings;
+            }
+        } catch (e) {
+            console.log("Could not load calculator settings", e);
+        }
+        return {};
+    }
+
+    saveSettings() {
+        try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(this.settings));
+        } catch (e) {
+            console.log("Could not save calculator settings", e);
+        }
+    }
+
+    /**
+     * Called when the input of a setting changes. An empty (or invalid) value means the default.
+     */
+    async updateSetting(setting, input) {
+        const value = await SETTINGS[setting].value(input, this.Class);
+        if (value !== undefined) {
+            this.settings[setting] = value;
+        } else {
+            delete this.settings[setting];
+            if (input.tagName !== 'SELECT') {
+                input.value = '';
+            }
+        }
+        this.saveSettings();
+        // apply to the existing calculators, which remember the previous results (so they can be used with full precision)
+        for (const [name, calculator] of Object.entries(this.calculators)) {
+            this.calculators[name] = Promise.resolve(calculator).then(c => SETTINGS[setting].apply(c, this.settings[setting]));
+        }
+        if (this.input.value.trim() !== '') {
+            this.fresh = false;
+            this.schedulePreview();
+        }
+    }
+
+    /**
+     * Overlines the selected characters (marking repeating digits). If they are all overlined already, the overline is removed again.
+     */
+    toggleOverline() {
+        const input = this.input;
+        const value = input.value;
+        const start = input.selectionStart;
+        let end = input.selectionEnd;
+        if (start === end) {
+            // nothing selected (the button should not even be visible then)
+            return;
+        }
+        if (value[end] === OVERLINE) {
+            // don't split a character from its overline
+            end++;
+        }
+        const characters = Array.from(value.slice(start, end).replaceAll(OVERLINE, '')).filter(c => c.trim() !== '');
+        const selected = value.slice(start, end);
+        const allOverlined = characters.length > 0 && selected.replaceAll(/\s/g, '') === characters.map(c => c + OVERLINE).join('');
+        const replacement = allOverlined ?
+            selected.replaceAll(OVERLINE, '') :
+            Array.from(selected.replaceAll(OVERLINE, '')).map(c => c.trim() === '' ? c : c + OVERLINE).join('');
+        input.value = value.slice(0, start) + replacement + value.slice(end);
+        input.setSelectionRange(start, start + replacement.length);
+        this.fresh = false;
+        input.focus();
+        this.schedulePreview();
+    }
+
+    /**
+     * A digit typed next to repeating (overlined) digits, on the side where they can continue, is overlined too: after them for rational numbers
+     * (0.16̅ → 0.16̅7̅), before them for p-adic numbers (1̅3̅2 → 4̅1̅3̅2). Anything else would be invalid anyway.
+     * @return the character, possibly with an OVERLINE
+     */
+    withOverlineIfRepeating(character) {
+        const where = this.fieldInformation?.repeatingDigits;
+        if (!where || character.length !== 1) {
+            return character;
+        }
+        // p-adic numbers can have digits above 9 (letters)
+        const digit = where === 'leading' ? /^[0-9a-z]$/i : /^[0-9]$/;
+        if (!digit.test(character)) {
+            return character;
+        }
+        const value = this.input.value;
+        const continues = where === 'trailing' ?
+            value[this.input.selectionStart - 1] === OVERLINE :
+            value[this.input.selectionEnd + 1] === OVERLINE;
+        return continues ? character + OVERLINE : character;
+    }
+
+    /**
+     * The overline key (if the current field has one) only makes sense if something is selected, so it is only shown then
+     */
+    updateOverlineKey() {
+        const key = this.keypad?.querySelector('button.overline');
+        if (key) {
+            key.hidden = this.input.selectionStart === this.input.selectionEnd;
+        }
+    }
+
+    /**
+     * Inserts the string at the cursor, replacing the selection (if any)
+     */
+    insert(string, cursorOffset = string.length) {
         const input = this.input;
         const start = input.selectionStart;
         const end = input.selectionEnd;
         const value = input.value;
         input.value = value.slice(0, start) + string + value.slice(end);
-        input.setSelectionRange(
-            start + string.length,
-            start + string.length
-        );
+        input.setSelectionRange(start + cursorOffset, start + cursorOffset);
+        this.fresh = false;
         input.focus();
+        this.schedulePreview();
     }
 
-    insertOperator(string) {
-        const needsBrackets = string.length > 1;
-        if (! needsBrackets) {
-            return this.insert(string);
-        }
+    /**
+     * Inserts a binary operator. If the input contains a previous result, then the calculation continues with that.
+     */
+    insertBinaryOperator(operator) {
         const input = this.input;
-        const start = input.selectionStart;
-        const end = input.selectionEnd;
-        const value = input.value;
-        if (start === end) {
-            input.value = string + "(" + value + ")";
-            input.setSelectionRange(
-                start + string.length + 1,
-                start + string.length + 1
-            );
-        } else {
-            input.value = value.slice(0, start) + string + "(" + value.slice(start, end) + ")" + value.slice(end);
-            input.setSelectionRange(
-                start,
-                end  + string.length + 2
-            );
+        if (this.fresh) {
+            input.setSelectionRange(input.value.length, input.value.length);
         }
+        const before = input.value.slice(0, input.selectionStart);
+        const padded = (before === '' || before.endsWith(' ') ? '' : ' ') + operator + ' ';
+        this.insert(padded);
+    }
 
+    /**
+     * Applies a unary operator, given as a template like 'sqr(□)', '□!' or '-(□)'. If something is selected (e.g. the previous
+     * result), that becomes the operand. Otherwise the template is inserted with the cursor where the operand should go.
+     */
+    insertUnaryOperator(template) {
+        const input = this.input;
+        const [before, after] = template.split(SLOT);
+        const selected = input.value.slice(input.selectionStart, input.selectionEnd).trim();
+        if (selected !== '') {
+            const bracketed = template.includes('(' + SLOT + ')');
+            const operand = bracketed || SIMPLE_OPERAND.test(selected) ? selected : '(' + selected + ')';
+            this.insert(before + operand + after);
+        } else {
+            // postfix operators (like □!) go after the cursor, others leave the cursor at the operand's place
+            this.insert(before + after, before === '' ? after.length : before.length);
+        }
+    }
+
+    backspace() {
+        const input = this.input;
+        let start = input.selectionStart;
+        const end = input.selectionEnd;
+        if (start === end && start > 0) {
+            start--;
+        }
+        input.value = input.value.slice(0, start) + input.value.slice(end);
+        input.setSelectionRange(start, start);
+        this.fresh = false;
         input.focus();
+        this.schedulePreview();
+    }
+
+    /**
+     * Replaces the complete input (e.g. with an expression from the tape)
+     */
+    setInput(value) {
+        this.input.value = value;
+        this.input.setSelectionRange(value.length, value.length);
+        this.fresh = false;
+        this.input.focus();
+        this.schedulePreview();
+    }
+
+    clear() {
+        this.input.value = '';
+        this.clearOutput();
+        this.fresh = false;
+        this.input.focus();
+    }
+
+    clearOutput() {
+        this.output.value = '';
+        this.output.classList.remove('error', 'preview');
+    }
+
+    /**
+     * Whether typing '*' should produce '⋅'. Only if this field has no '*' operator of its own (in groups '*' is the group operation)
+     */
+    remapStar() {
+        const operators = this.fieldInformation.binaryOperators;
+        return operators.includes('⋅') && !operators.includes('*');
     }
 
     async setupForm() {
         await super.setupForm();
-        this.form.addEventListener('beforeinput', async (e) => {
-            this.form.querySelector("span.help").innerHTML = '';
-            if (e.data === '=') {
-                console.log(this.input.value);
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                await this.handleSubmit();
+        if (this.listenersSetUp) {
+            // setupForm is called every time the form comes into view
+            return;
+        }
+        this.listenersSetUp = true;
+        for (const setting of Object.keys(SETTINGS)) {
+            const input = this.form.querySelector(`[name=${setting}]`);
+            if (!input) {
+                continue;
             }
-             if (e.data === '*') {
-                 this.form.querySelector("span.help").innerHTML = "to type * use ;";
-                 e.preventDefault();
-                 e.stopImmediatePropagation();
-                 this.insert('⋅')
-             }
-            if (e.data === ';') {
-                 e.preventDefault();
-                 e.stopImmediatePropagation();
-                 this.insert('*')
-             }
+            if (this.settings[setting] !== undefined) {
+                input.value = this.settings[setting];
+            }
+            input.addEventListener('change', () => this.updateSetting(setting, input));
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    // don't submit the form, just apply the setting
+                    e.preventDefault();
+                    this.updateSetting(setting, input);
+                }
+            });
+        }
+        this.input.addEventListener('beforeinput', async (e) => {
+            this.help.textContent = '';
+            if (!e.inputType.startsWith('insert') || !e.data || e.data.length !== 1) {
+                // deletions, pastes, etc.
+                this.fresh = false;
+                return;
+            }
+            let data = e.data;
+            if (data === '=') {
+                e.preventDefault();
+                await this.handleSubmit();
+                return;
+            }
+            if (data === ';') {
+                // shortcut for '*', which can be typed without shift
+                data = this.fieldInformation.binaryOperators.includes('*') ? '*' : '⋅';
+            } else if (data === '*' && this.remapStar()) {
+                data = '⋅';
+                this.help.textContent = "(* is ⋅ here)";
+            }
+            if (this.fresh && this.fieldInformation.binaryOperators.includes(data)) {
+                // continue with the previous result
+                e.preventDefault();
+                this.insertBinaryOperator(data);
+                return;
+            }
+            data = this.withOverlineIfRepeating(data);
+            if (data !== e.data) {
+                e.preventDefault();
+                this.insert(data);
+            } else {
+                // just typing, which replaces the previous result if that was there
+                this.fresh = false;
+            }
+        });
+        this.input.addEventListener('input', () => {
+            this.schedulePreview();
+        });
+        this.input.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                this.clear();
+            }
+        });
+        this.form.addEventListener('copy', copyWithOverlines);
+        // show the overline key only if something is selected
+        for (const type of ['select', 'selectionchange', 'input', 'keyup', 'mouseup', 'focus']) {
+            this.input.addEventListener(type, () => this.updateOverlineKey());
+        }
+        document.addEventListener('selectionchange', () => this.updateOverlineKey());
+        this.field.addEventListener('change', async () => {
+            this.fieldToUrl();
+            await this.updateField();
         });
     }
 
@@ -78,23 +444,41 @@ export class CalculatorClass extends BaseClass {
         await super.onInView(Calculator);
         if (this.information === null) {
             await this.loadInformation();
-            await this.updateFieldList();
-            await this.updateExamples();
-            await this.updateHelp();
-            await this.updateOperators();
-            await this.updateDigits();
+            this.updateFieldList();
+            await this.updateField();
         }
+    }
 
-        this.field.addEventListener('change', () => {
-            this.updateExamples();
-            this.updateHelp();
-            this.updateOperators();
-            this.updateDigits();
+    /**
+     * Called when the field changes. Everything that depends on the field is updated, and previous results are cleared, since
+     * they mean nothing in another field
+     */
+    async updateField() {
+        this.updateExamples();
+        this.updateHelp();
+        this.updateSettings();
+        this.tape.innerHTML = '';
+        this.input.value = '';
+        this.clearOutput();
+        this.fresh = false;
+        await this.updateKeypad();
+    }
 
-        });
-
-
-
+    /**
+     * Shows only the settings that are relevant for the current field, and no settings at all if there are none
+     */
+    updateSettings() {
+        if (!this.settingsElement) {
+            return;
+        }
+        const relevant = this.fieldInformation.settings || [];
+        let anyShown = false;
+        for (const setting of this.settingsElement.querySelectorAll('[data-setting]')) {
+            const show = relevant.includes(setting.dataset.setting);
+            setting.hidden = !show;
+            anyShown ||= show;
+        }
+        this.settingsElement.hidden = !anyShown;
     }
 
     updateFieldList() {
@@ -104,10 +488,23 @@ export class CalculatorClass extends BaseClass {
             option.text = value.description;
             this.field.appendChild(option);
         }
+        const fromUrl = new URLSearchParams(location.search).get(FIELD_PARAMETER);
+        if (fromUrl !== null && Object.hasOwn(this.information, fromUrl)) {
+            this.field.value = fromUrl;
+        }
     }
 
     /**
-     * Load all information about the supported fields
+     * Puts the selected field in the URL (replacing the current history entry), so it can be bookmarked
+     */
+    fieldToUrl() {
+        const url = new URL(location.href);
+        url.searchParams.set(FIELD_PARAMETER, this.field.value);
+        history.replaceState(history.state, '', url);
+    }
+
+    /**
+     * Load all information about the supported fields. The keys of the keypad are loaded when needed (see loadKeys)
      */
     async loadInformation() {
         this.information = {};
@@ -116,66 +513,82 @@ export class CalculatorClass extends BaseClass {
 
         for (let i = 0; i < values.length; i++) {
             const value = await values[i];
-            const elements = await BaseClass.awaitedArray(value.getElements());
-            let elementSpans = null;
+            const elements = await BaseClass.awaitedArray(value.elements());
+            let elementsSpans = null;
             if (elements) {
-                elementSpans = [];
+                elementsSpans = [];
                 for (let j = 0; j < elements.length; j++) {
                     const span = document.createElement('span');
                     span.classList.add('element');
                     span.textContent = elements[j];
-                    span.onclick = async e => {
-                        this.insert(e.target.textContent);
-                    };
-                    elementSpans[j] = span;
+                    elementsSpans[j] = span;
                 }
             }
             this.information[await values[i].name()] = {
-                examples: await BaseClass.awaitedArray(value.getExamples()),
+                examples: await BaseClass.awaitedArray(value.examples()),
                 elements: elements,
-                elementsSpans: elementSpans,
-                binaryOperators: await BaseClass.awaitedArray(value.getBinaryOperators()),
-                unaryOperators: await BaseClass.awaitedArray(value.getUnaryOperators()),
-                finite: await value.isFinite(),
-                description: await value.getDescription(),
-                help: await value.getHelp()
+                elementsSpans: elementsSpans,
+                binaryOperators: await BaseClass.awaitedArray(value.binaryOperators()),
+                finite: await value.finite(),
+                description: await value.description(),
+                help: await value.help(),
+                helpUrl: await value.helpUrl(),
+                settings: await BaseClass.awaitedArray(value.settings()),
+                repeatingDigits: await value.repeatingDigits(),
+                keys: null,
+                value: value,
             };
         }
-        console.log("information", JSON.stringify(this.information,  (key, value) => {
-            if (key === 'elementsSpans') {
-                return undefined;
-            }
-            return value;
-        } , 1));
     }
 
-    /**
-     *
-     */
-    async updateExamples() {
-        const selectedField = this.field.value;
-        const information = this.information[selectedField];
-        if (information) {
-            this.inputDataList.innerHTML = '';
-            for (const example of information.examples) {
-                const option = document.createElement('option');
-                option.value = example;
-                this.inputDataList.appendChild(option);
+    async loadKeys(information) {
+        if (information.keys === null) {
+            const keys = await BaseClass.awaitedArray(information.value.keys());
+            information.keys = [];
+            for (const key of keys) {
+                information.keys.push({
+                    label: await key.label(),
+                    insert: await key.insert(),
+                    type: await key.type(),
+                    title: await key.title(),
+                });
             }
-            console.log("Updated example li for", selectedField, information.examples);
+        }
+        return information.keys;
+    }
+
+    updateExamples() {
+        this.inputDataList.innerHTML = '';
+        for (const example of this.fieldInformation.examples) {
+            const option = document.createElement('option');
+            option.value = example;
+            this.inputDataList.appendChild(option);
         }
     }
 
-    async updateHelp() {
-        const fieldInformation =  this.information[this.field.value];
+    updateHelp() {
+        const fieldInformation =  this.fieldInformation;
         const div = this.field.parentNode.querySelector("div.help");
         div.innerHTML = '';
         let help = fieldInformation.help;
         if (help) {
             div.appendChild(document.createTextNode(help));
         }
-        const elements = this.information[this.field.value].elementSpans;
-        if (elements) {
+        if (fieldInformation.helpUrl) {
+            const link = document.createElement('a');
+            link.href = fieldInformation.helpUrl;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = 'more…';
+            link.title = fieldInformation.helpUrl;
+            if (help) {
+                div.appendChild(document.createTextNode(' '));
+            }
+            div.appendChild(link);
+        }
+        // for infinite structures just a sample, the keypad is for entering them
+        const elements = fieldInformation.finite ? fieldInformation.elementsSpans : fieldInformation.elementsSpans?.slice(0, 20);
+        if (elements && elements.length > 0) {
             div.appendChild(document.createElement("br"));
             div.appendChild(document.createTextNode("elements: "));
             elements.forEach(element => {
@@ -187,75 +600,149 @@ export class CalculatorClass extends BaseClass {
         }
     }
 
-    operatorDts(dl, operators) {
-        this.dts(dl, operators, async e => {
-            this.insertOperator(e.target.textContent);
-        });
+    keyButton(label, title, onclick, ...classes) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        if (title) {
+            button.title = title;
+        }
+        button.classList.add(...classes);
+        // don't take the focus from the input, so its selection stays
+        button.addEventListener('mousedown', e => e.preventDefault());
+        button.addEventListener('click', onclick);
+        return button;
     }
 
-
-    dts(dl, items, onclick, limit=10000) {
-        const list = dl.querySelectorAll("dt");
-
-        const currentlyInList = Array.from(list).map(e => e.textContent.trim());
-        const unmatchedItems = items.slice(0, limit).filter(op => !currentlyInList.includes(op));
-
-        // add the ones not yet in it.
-        unmatchedItems.forEach(op => {
-            const dt = document.createElement("dt");
-            //dt.classList.add('hdlist1');
-            dt.textContent = op;
-            dl.appendChild(dt);
-            const dd = document.createElement("dd");
-            dl.appendChild(dd);
-        });
-        let count = 0;
-        for (const e of dl.querySelectorAll("dt")) {
-            const symbol = e.textContent.trim();
-            const title = e.nextElementSibling.textContent;
-            if (!e.hasAttribute("original-display")) {
-                e.setAttribute("original-display", window.getComputedStyle(e).display);
-                e.onclick =onclick;
-            }
-            if (!items.includes(symbol)) {
-                e.style.display = 'none';
-                e.nextElementSibling.hidden = true;
-            } else {
-                e.title = title;
-                e.style.display = e.getAttribute("original-display");
-                e.nextElementSibling.hidden = false;
-                count++;
-                if (count >= limit) {
+    /**
+     * (Re)builds the on-screen keypad for the current field
+     */
+    async updateKeypad() {
+        if (!this.keypad) {
+            return;
+        }
+        const name = this.field.value;
+        const keys = await this.loadKeys(this.fieldInformation);
+        if (name !== this.field.value) {
+            // field changed again in the meantime
+            return;
+        }
+        const groups = {
+            element: this.keypad.querySelector('.elements'),
+            binary: this.keypad.querySelector('.binary'),
+            unary: this.keypad.querySelector('.unary'),
+        };
+        Object.values(groups).forEach(g => g.innerHTML = '');
+        for (const key of keys) {
+            let onclick;
+            switch (key.type) {
+                case 'binary':
+                    onclick = () => this.insertBinaryOperator(key.insert);
                     break;
-                }
+                case 'unary':
+                    onclick = () => this.insertUnaryOperator(key.insert);
+                    break;
+                case 'overline':
+                    onclick = () => this.toggleOverline();
+                    break;
+                default:
+                    onclick = () => this.insert(this.withOverlineIfRepeating(key.insert));
             }
+            (groups[key.type] ?? groups.element).appendChild(this.keyButton(key.label, key.title, onclick, 'key', key.type));
+        }
+        const special = this.keypad.querySelector('.special');
+        if (special.childElementCount === 0) {
+            special.append(
+                this.keyButton('(', 'opening bracket', () => this.insert('(')),
+                this.keyButton(')', 'closing bracket', () => this.insert(')')),
+                this.keyButton('" "', 'quotes, for an element in its own notation, like "1 + 2i"', () => this.insert('""', 1)),
+                this.keyButton('⌫', 'backspace', () => this.backspace()),
+                this.keyButton('C', 'clear (Esc)', () => this.clear()),
+            );
+            special.querySelectorAll('button').forEach(b => b.classList.add('key', 'special'));
+        }
+        this.updateOverlineKey();
+    }
+
+    /**
+     * Evaluates while typing (a bit delayed), and shows the result as a preview
+     */
+    schedulePreview() {
+        clearTimeout(this.previewTimer);
+        this.previewTimer = setTimeout(() => this.preview(), 400);
+    }
+
+    async preview() {
+        const expression = this.input.value.trim();
+        const sequence = ++this.previewSequence;
+        if (this.running || this.fresh || !this.Class || this.Class === "locked") {
+            return;
+        }
+        if (expression === '') {
+            this.clearOutput();
+            return;
+        }
+        const result = await (await this.calculator()).calculate(expression);
+        if (sequence !== this.previewSequence || this.running || this.input.value.trim() !== expression) {
+            // outdated
+            return;
+        }
+        const error = await result.error();
+        this.output.classList.remove('error');
+        if (error) {
+            // probably just not finished typing
+            this.output.classList.remove('preview');
+            this.output.value = '';
+        } else {
+            this.output.classList.add('preview');
+            showWithOverlines(this.output, '= ' + await result.result());
         }
     }
 
-    async updateOperators() {
-        const fieldInformation =  this.information[this.field.value];
-        const operators = fieldInformation.binaryOperators;
-        this.operatorDts(document.querySelector("#calculator_operators dl"), operators);
-        const unaryOperators = fieldInformation.unaryOperators;
-        this.operatorDts(document.querySelector("#calculator_unary_operator dl"), unaryOperators);
+    addToTape(expression, result, operand) {
+        const li = document.createElement('li');
+        const expressionSpan = document.createElement('span');
+        expressionSpan.classList.add('expression');
+        showWithOverlines(expressionSpan, expression);
+        expressionSpan.title = 'use this expression again';
+        expressionSpan.onclick = () => this.setInput(expression);
+        const resultSpan = document.createElement('span');
+        resultSpan.classList.add('result');
+        showWithOverlines(resultSpan, result);
+        resultSpan.title = 'use this result';
+        resultSpan.onclick = () => this.setInput(operand);
+        li.append(expressionSpan, ' = ', resultSpan);
+        this.tape.appendChild(li);
+        this.tape.scrollTop = this.tape.scrollHeight;
     }
 
-
-    async updateDigits() {
-        const fieldInformation =  this.information[this.field.value];
-        const elements = fieldInformation.elements;
-        this.dts(document.querySelector("#calculator_digits dl"), elements, async e => {
-            this.insert(e.target.textContent);
-        }, 10);
-    }
-
-    async onSubmit(Calculator) {
-        this.output.value = '';
-        this.textContent = "executing..";
-        //console.log("evaluating", this.input.value, "for", this.field.value);
-        this.output.value = await Calculator.eval(
-            this.input.value, this.field.value
-        );
+    async onSubmit() {
+        clearTimeout(this.previewTimer);
+        this.previewSequence++;
+        const expression = this.input.value.trim();
+        this.clearOutput();
+        if (expression === '') {
+            return;
+        }
+        const result = await (await this.calculator()).calculate(expression);
+        const error = await result.error();
+        if (error) {
+            // leave the input, so it can be corrected
+            this.output.classList.add('error');
+            this.output.value = error;
+            this.input.focus();
+            return;
+        }
+        const value = await result.result();
+        const operand = await result.operand();
+        showWithOverlines(this.output, value);
+        this.addToTape(expression, value, operand);
+        // the result becomes the start of the next calculation. It is selected, so typing something new replaces it,
+        // and typing an operator continues with it
+        this.input.value = operand;
+        this.input.focus();
+        this.input.select();
+        this.fresh = true;
     }
 }
 

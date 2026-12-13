@@ -22,9 +22,10 @@ import java.math.BigDecimal;
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.jupiter.SetUncertaintyConfiguration;
+import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.theories.abstractalgebra.FieldTheory;
 import org.meeuw.theories.abstractalgebra.SignedNumberTheory;
@@ -40,8 +41,8 @@ import static org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers.INS
  * @author Michiel Meeuwissen
  */
 @Log
-@SetUncertaintyConfiguration
-//@SetNumberConfiguration
+
+@WithNumberConfiguration(rationals = "FRACTION")
 class RationalFieldTest implements FieldTheory<RationalNumber>,
     ScalarTheory<RationalNumber>,
     SignedNumberTheory<RationalNumber> {
@@ -52,6 +53,16 @@ class RationalFieldTest implements FieldTheory<RationalNumber>,
         assertThat(of(1).toString()).isEqualTo("1");
         RationalNumber half  = of(1).dividedBy(of(2));
         assertThat(half.toString()).isEqualTo("¹⁄₂");
+    }
+
+    @Test
+    void fromStringIntegerAndFraction() {
+        assertThat(INSTANCE.fromString("2¹⁄₂").toString()).isEqualTo("⁵⁄₂");
+        assertThat(INSTANCE.fromString("-2¹⁄₂").toString()).isEqualTo("-⁵⁄₂");
+        assertThat(INSTANCE.fromString("-¹⁄₂").toString()).isEqualTo("-¹⁄₂");
+        assertThat(INSTANCE.fromString("2 1/2").toString()).isEqualTo("⁵⁄₂");
+        assertThat(INSTANCE.fromString("21/2").toString()).isEqualTo("²¹⁄₂");
+        assertThat(INSTANCE.fromString(" 7 ").toString()).isEqualTo("7");
     }
 
     @Test
@@ -70,7 +81,19 @@ class RationalFieldTest implements FieldTheory<RationalNumber>,
     @Test
     void floor() {
         assertThat(RationalNumber.of(5, 4).floor()).isEqualTo(RationalNumber.of(1));
-        assertThat(RationalNumber.of(-5, 4).floor()).isEqualTo(RationalNumber.of(0));
+        assertThat(RationalNumber.of(-5, 4).floor()).isEqualTo(RationalNumber.of(-2));
+    }
+
+    @Test
+    void mod() {
+        assertThat(of(5, 4).mod(ONE)).isEqualTo(of(1, 4));
+        assertThat(of(-1, 4).mod(ONE)).isEqualTo(of(3, 4));
+        assertThat(of(-5, 4).mod(of(1, 2))).isEqualTo(of(1, 4));
+        assertThat(of(-1).mod(ONE)).isEqualTo(ZERO);
+        assertThatThrownBy(() -> of(1, 4).mod(ZERO))
+            .isInstanceOf(DivisionByZeroException.class)
+            .hasMessage("Modulus must be non-zero");
+        assertThat(of(1, 4).mod(of(-1))).isEqualTo(of(1, 4));
     }
 
 
@@ -133,7 +156,6 @@ class RationalFieldTest implements FieldTheory<RationalNumber>,
 
         assertThatThrownBy(() -> of(10, 0)).isInstanceOf(InvalidElementCreationException.class);
     }
-
 
 
     @Test

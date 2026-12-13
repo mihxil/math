@@ -33,17 +33,17 @@ import static org.meeuw.math.text.FormatService.getProviders;
 class FormatServiceTest {
 
     @BeforeEach
-    public void restoreDefaults() {
+    void restoreDefaults() {
         ConfigurationService.resetToDefaultDefaults();
         ConfigurationService.resetToDefaults();
     }
 
     @Test
-    public void getFormat() throws InterruptedException {
+    void getFormat() throws InterruptedException {
         assertThat(getProviders()
             .map(AlgebraicElementFormatProvider::toString))
             .contains(
-                "UncertainDoubleFormatProvider [NumberConfiguration(minimalExponent=4, numberFormat=###0.###), UncertaintyConfiguration(notation=PLUS_MINUS, considerRoundingErrorFactor=1000.0, stripZeros=if ROUND_VALUE and exact, widthOfConfidenceInterval=2.0)]"
+                "UncertainDoubleFormatProvider [NumberConfiguration(minimalExponent=4, numberFormat=DecimalFormat(maximumFractionDigits=1000)), UncertaintyConfiguration(notation=PLUS_MINUS, considerRoundingErrorFactor=1000.0, stripZeros=if ROUND_VALUE and exact, widthOfConfidenceInterval=2.0)]"
             );
     }
 }

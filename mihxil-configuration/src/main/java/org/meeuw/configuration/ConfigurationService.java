@@ -126,7 +126,7 @@ public class ConfigurationService {
     public static boolean resetToDefaults() {
         Configuration newDefaultConfiguration = DEFAULT.build();
         if (! CONFIGURATION.get().equals(newDefaultConfiguration)) {
-            log.log(INFO, "Removing " + CONFIGURATION.get());
+            log.log(DEBUG, () -> "Removing " + CONFIGURATION.get().diff(newDefaultConfiguration));
             CONFIGURATION.set(newDefaultConfiguration);
             return true;
         } else {
@@ -281,7 +281,7 @@ public class ConfigurationService {
                 log.log(DEBUG,() -> "Found " + configurationAspect.getClass().getCanonicalName());
                 m.put(configurationAspect.getClass(), configurationAspect);
             } catch (ServiceConfigurationError se) {
-                log.log(WARNING, se.getMessage(), se);
+                log.log(WARNING, se.getMessage() + ":" + se.getCause().getClass().getName() + ":" + se.getCause().getMessage());
             } catch (Throwable e) {
                 log.log(ERROR, e.getMessage(), e);
             }
@@ -318,6 +318,11 @@ public class ConfigurationService {
             } else {
                 ConfigurationService.resetToDefaults();
             }
+        }
+
+        @Override
+        public String toString() {
+            return "reset to " +  configuration;
         }
     }
 }

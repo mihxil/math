@@ -123,20 +123,21 @@ import org.meeuw.theories.ComparableTheory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Log
-public class QuickStartTheoryTest implements ComparableTheory<MyComparable>{
-
+class QuickStartTheoryTest implements ComparableTheory<MyComparable>{
 
     @Override
     @Provide
     public Arbitrary<MyComparable> datapoints() {
-        return Arbitraries.integers().between(-10, 10).map(MyComparable::new);
+        return Arbitraries.integers()
+            .between(-10, 10)
+            .map(MyComparable::new);
     }
 
     /**
      * Other (junit) tests can just be added in the same class too.
      */
     @Test
-    public void otherTest() {
+    void otherTest() {
         assertEquals("MyComparable{value=1}", new MyComparable(1).toString());
     }
 }
@@ -671,14 +672,12 @@ Also, a `PhysicalNumber` can be assigned `Units`. This can be used for proper di
 .Example code for how measurements work
 [source,java]
 ----
-
 import static org.meeuw.physics.Measurement.measurement;
 import static org.meeuw.physics.SI.DecimalPrefix.k;
 import static org.meeuw.physics.SI.DecimalPrefix.none;
 import static org.meeuw.physics.SI.*;
 import static org.meeuw.physics.SIUnit.kg;
 import static org.meeuw.physics.SIUnit.m;
-
 ...
 PhysicalNumber twoLightYear = new Measurement(2, 0.1, ly);        //
 PhysicalNumber oneParsec = measurement(1, 0.1, pc); // using the static import as a shortcut
@@ -865,9 +864,10 @@ The `shapes` modules contains implementations for several 2 and 3-dimensional sh
 [source,java]
 ----
 import org.meeuw.configuration.ConfigurationService;
-import org.meeuw.jupiter.SetNumberConfiguration;
+import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.text.configuration.NumberConfiguration;
@@ -882,7 +882,7 @@ import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 
 @ParameterizedTest
 @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20})
-public void regularPolygons(int n ) throws Exception {
+void regularPolygons(int n ) throws Exception {
 
     RegularPolygon<RationalNumber, BigDecimalElement> polygon =
         RegularPolygon.withCircumScribedRadiusFloor(n, RationalNumber.of(100));
@@ -904,7 +904,7 @@ public void regularPolygons(int n ) throws Exception {
 }
 
 @Test
-public void rotatedPolygon() throws Exception {
+void rotatedPolygon() throws Exception {
     try (FileOutputStream fos = new FileOutputStream(new File(dest,   "rotated-3-gon.svg"))) {
         SVG.marshal(default2DDocument()
             .withSize(size)
@@ -912,7 +912,7 @@ public void rotatedPolygon() throws Exception {
             .addInfo()
             .addRegularPolygon(
                 new RegularPolygon<>(3, element(size.width().doubleValue() / 2))
-                    .rotate(element(Math.toRadians(10.0))),
+                    .rotate(Angle.degrees(10)),
                 s -> s
                     .circumscribedCircle(true)
                     .circumscribedRectangle(true)
@@ -935,11 +935,11 @@ image:{docs}/shapes/10-gon.svg[width={iwidth},title="decagon", link="{docs}/shap
 [source,java]
 ----
 @Test
-public void rectangle() throws Exception {
-    RotatedRectangle<RationalNumber, BigDecimalElement> rectangle = new RotatedRectangle<>(
+void rectangle() throws Exception {
+    Rectangle<RationalNumber, BigDecimalElement> rectangle = new RotatedRectangle<>(
         RationalNumber.of(100),
         RationalNumber.of(170))
-        .rotate(element(Math.toRadians(10.0)));
+        .rotate(Angle.degrees(10));
 
     var svg = default2DDocument()
         .withSize(size)
@@ -956,7 +956,7 @@ public void rectangle() throws Exception {
 }
 
 @Test
-public void circle() throws Exception {
+void circle() throws Exception {
     try (FileOutputStream fos = new FileOutputStream(new File(dest,  "circle.svg"))) {
         SVG.marshal(default2DDocument()
             .withSize(size)
@@ -976,10 +976,11 @@ public void circle() throws Exception {
 }
 
 @Test
-public void ellipse() throws Exception {
+void ellipse() throws Exception {
     Ellipse<RationalNumber, BigDecimalElement> ellipse = new Ellipse<>(
-        RationalNumber.of(100),RationalNumber.of (80),
-        element(Math.toRadians(45.0)));
+        RationalNumber.of(100),
+        RationalNumber.of (80),
+        Angle.degrees(45));
 
     var document = default2DDocument()
         .withSize(size)
@@ -1168,9 +1169,38 @@ I'm maintaining this mainly as a hobby project.
 | ?
 | Refactor physical units, to be agnostic about axes.
 
+| 0.23
+| november, 2026
+|
+ `mihxil-statistics` has a rate limiter based on `WindowedEventRate`: `WindowedRateLimiter` (at most n events per sliding window, with exact `retryAfter`, and optionally at most m per bucket to avoid bursts), and `KeyedWindowedRateLimiter` (one limiter per key, e.g. per user, which can be managed via JMX with its `KeyedWindowedRateLimiterMXBean`). An alternative for guava's (still `@Beta`) token bucket `RateLimiter`, more suited for quota.
+
+ `mihxil-time` has `Sleeper`, an abstraction of `Thread.sleep`, which `TestClock` implements, so code that waits can be tested without actually waiting.
+
+ Calculator improvements (parsing its own results, integer and fraction notation). Modules migrated to jspecify null annotations, fewer dependencies.
+
+| 0.22
+| october, 2026
+|
+ Some time related utilities ported from `vpro-shared-util` to `mihxil-time`. Fixed: `P1M` was parsed as one minute in stead of one month.
+
+
+| 0.21
+| september, 2026
+|
+ Introduces `Angle` (backed by the `CircleGroup`, a 'fraction of a turn'), to represent how much a figure is turned.
+
+ The test configuration annotations were renamed from `@Set...` to `@With...`, and are supported on package level too. Build simplified.
+
+| 0.20
+| september, 2026
+|
+ For scalar fields the notion of 'completion' was introduced, so that e.g. trigonometry can be done on rational numbers. `ElementaryElement` for elements supporting elementary functions. Booleans as a proper ring.
+
+ `Shape` is now the generalization of `Figure` (2d) and `Solid` (3d). Configurable formatting of rational numbers and of angles (radians/degrees).
+
 
 | 0.19
-| july, 2025
+| april, 2026
 |
  Introduces also the 'arithmetic' package, which contains an AST implementation to represent combination of operators and elements.
 

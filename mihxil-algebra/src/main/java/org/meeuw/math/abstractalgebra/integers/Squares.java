@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.abstractalgebra.integers;
 
+import java.util.Optional;
+
 import java.math.BigInteger;
 import java.util.NavigableSet;
 import java.util.Random;
@@ -31,7 +33,7 @@ import static org.meeuw.math.CollectionUtils.navigableSet;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.SQR;
 
 /**
- * The <em>quare</em> integers are an example of a {@link MultiplicativeAbelianSemiGroup}.
+ * The <em>square</em> integers are an example of a {@link MultiplicativeAbelianSemiGroup}.
  *
  * @author Michiel Meeuwissen
  * @since 0.4
@@ -69,16 +71,13 @@ public class Squares extends AbstractIntegers<Square, Square, Squares>
     }
 
     @Override
-    public Square of(BigInteger value) {
-        return new Square(value);
+    public Square of(@org.meeuw.math.validation.Square BigInteger value) {
+        return Square.of(value);
     }
 
     @Override
-    public Square newElement(BigInteger value) throws InvalidElementCreationException {
-        if (!IntegerUtils.isSquare(value)) {
-            throw new InvalidElementCreationException("The argument must be a square (" + value + " isn't)");
-        }
-        return of(value);
+    public Square newElement(@org.meeuw.math.validation.Square BigInteger value) throws InvalidElementCreationException {
+        return Square.of(value);
     }
 
     @Synonym("0")
@@ -92,25 +91,29 @@ public class Squares extends AbstractIntegers<Square, Square, Squares>
         return Square.ONE;
     }
 
-
-
     @Override
     public Stream<Square> stream() {
-
         return  Stream.iterate(BigInteger.ZERO, (i) -> i.add(ONE))
             .map(i -> of(i.multiply(i)));
-
     }
 
     @Override
     public Square nextRandom(Random random) {
-        return of(valueOf(RandomConfiguration.nextLong(random) * 2));
+        long l = RandomConfiguration.nextNonNegativeLong(random);
+        return of(
+            valueOf(l * l)
+        );
     }
-
-
 
     @Override
     public String toString() {
         return SQR.stringify("ℤ");
+    }
+
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "The square integers (0, 1, 4, 9, 16, …). The product of two squares is a square again, but their sum in general is not, so only multiplication is supported.",
+            "https://en.wikipedia.org/wiki/Square_number"));
     }
 }

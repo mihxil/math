@@ -25,6 +25,11 @@ public class InfixParser<E extends AlgebraicElement<E>> {
 
     private BiFunction<String, String, Optional<E>> getConstant;
 
+    /**
+     * Optionally resolves literals (numbers and quoted strings) before {@link AlgebraicStructure#fromString(String)} is used
+     */
+    private Function<String, Optional<E>> literals = null;
+
 
     public InfixParser(Provider provider, AlgebraicStructure<E> s, BiFunction<String, String, Optional<E>> getConstant) {
         this(provider);
@@ -36,6 +41,26 @@ public class InfixParser<E extends AlgebraicElement<E>> {
         this(string);
         this.structure = s;
         this.getConstant = getConstant;
+    }
+
+    /**
+     * @param literals A function that may resolve a literal (a number, or the contents of a quoted string) to a value. If it
+     * returns empty, the literal is parsed with {@link AlgebraicStructure#fromString(String)}
+     * @return this
+     */
+    public InfixParser<E> withLiterals(Function<String, Optional<E>> literals) {
+        this.literals = literals;
+        return this;
+    }
+
+    E literal(String string) {
+        if (literals != null) {
+            Optional<E> resolved = literals.apply(string);
+            if (resolved.isPresent()) {
+                return resolved.get();
+            }
+        }
+        return structure.fromString(string);
     }
 
     AlgebraicBinaryOperator getOperationBySymbol(Token string) {
@@ -66,6 +91,32 @@ public class InfixParser<E extends AlgebraicElement<E>> {
             });
         }
 
+    /**
+     * Postfix operators, like x! (factorial), x!! (double factorial) and x' (derivative). Their symbol may or may not include the placeholder 'x'.
+     */
+    AlgebraicUnaryOperator getPostfixOperationBySymbol(Token token) {
+        java.util.Optional<AlgebraicUnaryOperator> op = structure.getUnaryOperationBySymbol("x" + token.image);
+        if (op.isEmpty()) {
+            op = structure.getUnaryOperationBySymbol(token.image);
+        }
+        return op.orElseThrow(noSuchUnaryOperator(token.image));
+    }
+
+    /**
+     * Prefix operators, like !x (subfactorial).
+     */
+    AlgebraicUnaryOperator getPrefixOperationBySymbol(Token token) {
+        return structure.getUnaryOperationBySymbol(token.image + "x").orElseThrow(noSuchUnaryOperator(token.image + "x"));
+    }
+
+    private Supplier<IllegalArgumentException> noSuchUnaryOperator(String symbol) {
+        return new Supplier<>() {
+          public IllegalArgumentException get() {
+             return new IllegalArgumentException("No such unary operator '" + symbol + "' in " + structure + " (" + structure.getSupportedUnaryOperators() + ")");
+          }
+        };
+    }
+
     private Supplier<IllegalArgumentException> illegalArgument(String type, Token illegalValue) {
         return new Supplier<>() {
           public IllegalArgumentException get() {
@@ -91,8 +142,8 @@ TOKEN : {
 |   < LPAREN: "(" >
 |   < RPAREN: ")" >
 |   < FUNCTION: (["a"-"z"]) (["a"-"z", "0"-"9"])* >
-|   < UNARY_POSTFIX: ( "!" ) >
-|   < SYMBOLS: "𝜋" |  "𝜑"  >
+|   < UNARY_POSTFIX: ( "!!" | "!" | "'" ) >
+|   < SYMBOLS: "𝜋" |  "𝜑" | ["\u03b1"-"\u03c9"] >
 
 }
 
@@ -133,7 +184,8 @@ Expression<E> product() :
 {
     left = power()
      (
-        op = <MULT>
+        // a word may be an infix operator too, e.g. 'a eml b'
+        ( op = <MULT> | op = <FUNCTION> )
         right = power()
         {left = new BinaryOperation<>(getOperationBySymbol(op), left, right);}
      )*
@@ -159,15 +211,23 @@ Expression<E> power() :
 Expression<E> factor() :
 {
     Expression<E> base = null;
+    Token prefix = null;
     Token postfix;
 }
 {
+    // e.g. !x for subfactorial
+    ( prefix = <UNARY_POSTFIX> )?
     base = term()
     (
         postfix = <UNARY_POSTFIX>
-        { base = new UnaryOperation<>(getUnaryOperationBySymbol("x", postfix), base); }
+        { base = new UnaryOperation<>(getPostfixOperationBySymbol(postfix), base); }
     )*
-    { return base; }
+    {
+      if (prefix != null) {
+         base = new UnaryOperation<>(getPrefixOperationBySymbol(prefix), base);
+      }
+      return base;
+    }
 }
 
 Value<E> number() : {
@@ -175,18 +235,20 @@ Value<E> number() : {
     Token t;
 }
 {
-   ((
     (sign = <SIGN>)?
-    t = <NUMBER>
-    ) |
     (
+      t = <NUMBER>
+    |
       t = <QUOTED_STRING>
     )
-    )
     {
-       String numberString = (sign == null ? "" : sign.image) +
-       (t.kind == QUOTED_STRING ? t.image.substring(1, t.image.length() - 1) : t.image);
-       return new Value<>(structure.fromString(numberString));
+       if (t.kind == QUOTED_STRING) {
+          // a quoted literal is parsed as a whole, a sign before it applies to the entire value
+          E value = literal(t.image.substring(1, t.image.length() - 1));
+          return new Value<>(AST.withSign(sign == null ? null : sign.image, value, structure));
+       }
+       String numberString = (sign == null ? "" : sign.image) + t.image;
+       return new Value<>(literal(numberString));
     }
 }
 
@@ -197,10 +259,26 @@ Expression<E> term() :
     expr = number()
 
  |  <LPAREN> expr = sum() <RPAREN>
+ |  expr = signedBrackets()
 |   expr = function()
 | expr = constant()
 )
    {return expr;}
+}
+
+/**
+ * -(a + b)
+ */
+UnaryOperation<E> signedBrackets() :
+{
+      Token sign;
+      Expression<E> expr;
+}
+{
+    sign = <SIGN> <LPAREN> expr = sum() <RPAREN>
+    {
+      return new UnaryOperation<>(getUnaryOperationBySymbol(sign), expr);
+    }
 }
 
 UnaryOperation<E> function() :

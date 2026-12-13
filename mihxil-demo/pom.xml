@@ -3,7 +3,7 @@
   <parent>
     <groupId>org.meeuw.math</groupId>
     <artifactId>mihxil-math-parent</artifactId>
-    <version>0.21-SNAPSHOT</version>
+    <version>0.24-SNAPSHOT</version>
   </parent>
   <description>A simple application that is using things of this project.</description>
   <artifactId>mihxil-demo</artifactId>
@@ -39,6 +39,11 @@
     <dependency>
       <groupId>ch.obermuhlner</groupId>
       <artifactId>big-math</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+      <version>1.0.1</version>
     </dependency>
   </dependencies>
 

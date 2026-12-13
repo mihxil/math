@@ -3,6 +3,8 @@ package org.meeuw.math.arithmetic.ast;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -10,6 +12,7 @@ import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.arithmetic.ast.infix.InfixParser;
 import org.meeuw.math.arithmetic.ast.infix.ParseException;
+import org.meeuw.math.arithmetic.ast.infix.TokenMgrException;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.text.TextUtils;
 
@@ -90,37 +93,142 @@ public class AST {
 
     public static <E extends AlgebraicElement<E>>  Expression<E> parse(String parse, AlgebraicStructure<E> field)  {
         return parse(parse, field, (sign, name) ->
-            field.getConstant(name).map(c -> {
-                if (c instanceof AdditiveGroupElement<?> groupElement) {
-                    if ("-".equals(sign)) {
-                        return (E) groupElement.negation();
-
-                    } else {
-                        return c;
-                    }
-                } else if (c instanceof GroupElement<?> groupElement) {
-                    if ("-".equals(sign)) {
-                        return (E) groupElement.inverse();
-                    } else {
-                        return c;
-                    }
-                } else {
-                    if (sign != null) {
-                        // it may be parseable?
-                        return field.fromString(sign + c);
-                    }
-                    return c;
-                }
-            })
+            field.getConstant(name).map(c -> withSign(sign, c, field))
         );
     }
 
+    /**
+     * Applies a (unary) sign to an element. For additive groups, a {@code -} means negation, for (multiplicative) groups it means the inverse.
+     * @param sign {@code null}, {@code "+"} or {@code "-"}
+     */
+    @SuppressWarnings("unchecked")
+    public static <E extends AlgebraicElement<E>> E withSign(String sign, E c, AlgebraicStructure<E> field) {
+        if (c instanceof AdditiveGroupElement<?> groupElement) {
+            if ("-".equals(sign)) {
+                return (E) groupElement.negation();
+            } else {
+                return c;
+            }
+        } else if (c instanceof GroupElement<?> groupElement) {
+            if ("-".equals(sign)) {
+                return (E) groupElement.inverse();
+            } else {
+                return c;
+            }
+        } else {
+            if (sign != null) {
+                // it may be parseable?
+                return field.fromString(sign + c);
+            }
+            return c;
+        }
+    }
+
+    /**
+     * A 'mixed number' like {@code 1³⁄₅} (as e.g. produced by rational numbers in 'INTEGER_AND_FRACTION' mode). If {@link TextUtils#undo(CharSequence)} would be applied to this directly, it would become {@code 13/5}, which is something else entirely.
+     */
+    static final Pattern MIXED_NUMBER = Pattern.compile("(\\d+)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\u2044([₀₁₂₃₄₅₆₇₈₉]+)");
+
+    /**
+     * A number in scientific notation, like {@code 1.5·10⁻¹⁶} (optionally followed by an imaginary unit), as e.g. produced by real and complex numbers.
+     */
+    static final Pattern SCIENTIFIC_NOTATION = Pattern.compile("\\d+(?:\\.\\d+)?\u00B710[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+[ijk]?");
+
+    /**
+     * Prepares a string for the {@link InfixParser}. Mixed numbers, scientific notation and numbers with overlined digits are made quoted literals, and {@link TextUtils#undo(CharSequence)} is applied. All this not to (already) quoted literals, which are passed as is to {@link AlgebraicStructure#fromString(String)}.
+     * @since 0.23
+     */
+    static String prepare(String parse) {
+        StringBuilder result = new StringBuilder();
+        String[] parts = parse.split("\"", -1);
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                result.append('"');
+            }
+            if (i % 2 == 0) {
+                // mixed numbers are handed as one literal to the structure, so that they are not confused with a division
+                String part = MIXED_NUMBER.matcher(parts[i]).replaceAll("\"$1 $2\u2044$3\"");
+                // so is scientific notation, which would otherwise be confused with a multiplication and a subtraction
+                part = SCIENTIFIC_NOTATION.matcher(part).replaceAll("\"$0\"");
+                // and numbers with overlined (repeating) digits, which the parser would not recognize as one number otherwise
+                part = OVERLINED_NUMBER.matcher(part).replaceAll("\"$0\"");
+                result.append(undoOutsideQuotes(part));
+            } else {
+                result.append(parts[i]);
+            }
+        }
+        return result.toString();
+    }
+
+    /**
+     * Applies {@link TextUtils#undo(CharSequence)}, but not to quoted literals.
+     */
+    static String undoOutsideQuotes(String parse) {
+        StringBuilder result = new StringBuilder();
+        String[] parts = parse.split("\"", -1);
+        for (int i = 0; i < parts.length; i++) {
+            if (i > 0) {
+                result.append('"');
+            }
+            result.append(i % 2 == 0 ? TextUtils.undo(parts[i]) : parts[i]);
+        }
+        return result.toString();
+    }
+
+    /**
+     * A number with repeating digits indicated by an overline (see {@link TextUtils#overLine(CharSequence)}), like {@code 0.16̅} (rational numbers) or
+     * {@code 1̅3̅2₅} (p-adic numbers, digits above 9 are letters). The {@link TextUtils#undo(CharSequence) subscript of the base} must stay too.
+     */
+    static final Pattern OVERLINED_NUMBER = Pattern.compile("(?<![\\p{L}\\d.])(?:[0-9a-z.]|[0-9a-z]\u0305)*[0-9a-z]\u0305(?:[0-9a-z.]|[0-9a-z]\u0305)*[₀₁₂₃₄₅₆₇₈₉]*");
+
+    static final Pattern SIMPLE_OPERAND = Pattern.compile("-?\\d+(?:\\.\\d+)?|[\\p{L}𝜋𝜑][\\p{L}\\p{N}]*");
+
+    /**
+     * Makes the string representation of an element (e.g. the result of an evaluation) usable as an operand in a new expression. E.g. the complex number {@code -3 + i} must become {@code "-3 + i"}, otherwise {@code -3 + i ⋅ i} would mean something else than intended.
+     * <p>
+     * Simple numbers and names are left alone, everything else is quoted, so it will be parsed as a whole by {@link AlgebraicStructure#fromString(String)}.
+     * @since 0.23
+     */
+    public static String asOperand(String element) {
+        String stripped = element.strip();
+        if (SIMPLE_OPERAND.matcher(stripped).matches() || stripped.contains("\"")) {
+            return stripped;
+        }
+        return "\"" + stripped + "\"";
+    }
+
     public static <E extends AlgebraicElement<E>>  Expression<E> parse(String parse, AlgebraicStructure<E> field, BiFunction<String, String, Optional<E>> getConstant)  {
+        return parse(parse, field, getConstant, s -> Optional.empty());
+    }
+
+    /**
+     * As {@link #parse(String, AlgebraicStructure)}, but literals (numbers, and the contents of quoted strings) are first offered to {@code literals}.
+     * This can e.g. be used to recognize a (rounded) representation of a previous result, and use the actual (more precise) value of it.
+     * @since 0.24
+     */
+    public static <E extends AlgebraicElement<E>>  Expression<E> parse(String parse, AlgebraicStructure<E> field, Function<String, Optional<E>> literals)  {
+        return parse(parse, field, (sign, name) ->
+            field.getConstant(name).map(c -> withSign(sign, c, field)),
+            literals
+        );
+    }
+
+    public static <E extends AlgebraicElement<E>>  Expression<E> parse(String parse, AlgebraicStructure<E> field, BiFunction<String, String, Optional<E>> getConstant, Function<String, Optional<E>> literals)  {
         try {
-            InfixParser<E> parser = new InfixParser<>(TextUtils.undo(parse), field, getConstant);
+            InfixParser<E> parser = new InfixParser<>(prepare(parse), field, getConstant).withLiterals(literals);
             return parser.parse();
-        } catch (ParseException e) {
-            throw new IllegalArgumentException(e.getMessage());
+        } catch (ParseException | TokenMgrException e) {
+            // Perhaps the complete string is just one element, in the structure's own notation (e.g. a polynomial like 7\u00b7x + x\u00b2)
+            return asLiteral(parse, field, literals).orElseThrow(() -> new IllegalArgumentException(e.getMessage(), e));
+        }
+    }
+
+    private static <E extends AlgebraicElement<E>> Optional<Expression<E>> asLiteral(String parse, AlgebraicStructure<E> field, Function<String, Optional<E>> literals) {
+        try {
+            String stripped = parse.strip();
+            return Optional.of(new Value<>(literals.apply(stripped).orElseGet(() -> field.fromString(stripped))));
+        } catch (RuntimeException notParsable) {
+            return Optional.empty();
         }
     }
 

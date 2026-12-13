@@ -31,7 +31,7 @@ import org.meeuw.math.uncertainnumbers.UncertainNumber;
  * @author Michiel Meeuwissen
  * @since 0.4
  */
-@Example(CompleteField.class)
+@Example(CompleteScalarField.class)
 @Singleton
 public class BigDecimalField
     extends AbstractAlgebraicStructure<BigDecimalElement>
@@ -120,5 +120,12 @@ public class BigDecimalField
     @Override
     public BigDecimalElement approx(BigDecimalElement bigDecimalElement) {
         return null;
+    }
+
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "The field of real numbers, approximated by decimal numbers of arbitrary precision (big decimals). The precision of calculations is determined by the configured math context.",
+            "https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic"));
     }
 }

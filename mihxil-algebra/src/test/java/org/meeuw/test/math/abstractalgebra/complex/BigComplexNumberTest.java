@@ -20,7 +20,8 @@ import lombok.extern.java.Log;
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.jupiter.SetNumberConfiguration;
+import org.meeuw.jupiter.WithNumberConfiguration;
+import org.meeuw.jupiter.WithUncertaintyConfiguration;
 import org.meeuw.math.Utils;
 import org.meeuw.math.abstractalgebra.MultiplicativeSemiGroupElement;
 import org.meeuw.math.abstractalgebra.complex.BigComplexNumber;
@@ -39,7 +40,8 @@ import static org.meeuw.math.uncertainnumbers.CompareConfiguration.withLooseEqua
  * @since 0.8
  */
 @Log
-@SetNumberConfiguration
+@WithNumberConfiguration(maxPrecision = 5, maxScale = 5)
+@WithUncertaintyConfiguration(stripZeros = true)
 class BigComplexNumberTest implements
     CompleteFieldTheory<BigComplexNumber>,
     MetricSpaceTheory<BigComplexNumber, BigDecimalElement>,
@@ -52,6 +54,7 @@ class BigComplexNumberTest implements
         BigComplexNumber cn = BigComplexNumber.of(of(1), of(1));
         assertThat(cn).isInstanceOf(MultiplicativeSemiGroupElement.class);
     }
+
     @Test
     void testOf() {
         assertThat(BigComplexNumber.of(BigDecimalElement.ONE)).isEqualTo(BigComplexNumber.of(BigDecimalElement.ONE, BigDecimalElement.ZERO));
@@ -102,7 +105,7 @@ class BigComplexNumberTest implements
             assertThat(i.asin()).isEqualTo(
                 BigComplexNumber.of("0.881373587019543025232609324979792309028160328261635410753295608653377184222026087833706891910256043i")
             );
-            // assertThat(i.asin().sin()).isEqualTo(i); TODO
+            assertThat(i.asin().sin()).isEqualTo(i);
         });
     }
 
@@ -127,7 +130,6 @@ class BigComplexNumberTest implements
         });
     }
 
-
     @Override
     public Arbitrary<BigComplexNumber> elements() {
         Arbitrary<Double> real = Arbitraries.doubles().between(-100, 100);
@@ -151,7 +153,9 @@ class BigComplexNumberTest implements
     public Arbitrary<BigDecimalElement> scalars() {
         return Arbitraries.of(
             of(0),
-            of(1), of(2), of(-1)
+            of(1),
+            of(2),
+            of(-1)
         );
     }
 

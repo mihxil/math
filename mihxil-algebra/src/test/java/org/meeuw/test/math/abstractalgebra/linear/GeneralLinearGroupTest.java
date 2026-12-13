@@ -20,7 +20,8 @@ import lombok.extern.java.Log;
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.jupiter.Rounding;
+import org.meeuw.jupiter.WithNumberConfiguration;
+import org.meeuw.jupiter.WithRounding;
 import org.meeuw.math.abstractalgebra.linear.GeneralLinearGroup;
 import org.meeuw.math.abstractalgebra.linear.InvertibleMatrix;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -55,7 +56,7 @@ class GeneralLinearGroupTest {
     }
 
     @Test
-    @Rounding
+    @WithRounding
     void invalid() {
 
         assertThatThrownBy(() -> {
@@ -116,7 +117,7 @@ class GeneralLinearGroupTest {
     }
 
     @Test
-    public void stream() {
+    void stream() {
         GeneralLinearGroup<RationalNumber> e = GeneralLinearGroup.of(3, RationalNumbers.INSTANCE);
         e.stream().limit(100).forEach(m ->
             assertThat(m.determinant()).isNotEqualTo(RationalNumber.ZERO)
@@ -124,7 +125,8 @@ class GeneralLinearGroupTest {
     }
 
 
-    public static class RationalNumberMatrixTest implements
+    @WithNumberConfiguration(rationals = "FRACTION")
+    static class RationalNumberMatrixTest implements
         MultiplicativeGroupTheory<InvertibleMatrix<RationalNumber>>,
         WithScalarTheory<InvertibleMatrix<RationalNumber>, RationalNumber> {
 

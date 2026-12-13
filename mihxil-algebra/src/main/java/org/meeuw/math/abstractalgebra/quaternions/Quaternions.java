@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.abstractalgebra.quaternions;
 
+import java.util.Optional;
+
 import lombok.Getter;
 
 import java.util.Map;
@@ -44,7 +46,7 @@ import static java.lang.System.Logger.Level.DEBUG;
  */
 public class Quaternions<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>>
     extends AbstractAlgebraicStructure<Quaternion<E, C>>
-    implements DivisionRing<Quaternion<E, C>>, Streamable<Quaternion<E, C>> {
+    implements DivisionRing<Quaternion<E, C>>, Streamable<Quaternion<E, C>>, CompoundStructure<ScalarField<E, C>> {
 
     private static final System.Logger log = System.getLogger(Quaternions.class.getName());
     private static final Map<ScalarField<?, ?>, Quaternions<?, ?>> INSTANCES = new ConcurrentHashMap<>();
@@ -198,5 +200,10 @@ public class Quaternions<E extends ScalarFieldElement<E, C>, C extends CompleteS
         }
     }
 
-
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "The quaternions over %s: numbers a + bi + cj + dk, where i² = j² = k² = ijk = -1. Multiplication is not commutative (ij = k, but ji = -k), so this is a division ring, not a field.".formatted(elementStructure),
+            "https://en.wikipedia.org/wiki/Quaternion"));
+    }
 }

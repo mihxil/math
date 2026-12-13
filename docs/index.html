@@ -267,20 +267,21 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 <span class="keyword">import</span> <span class="include">static</span> <span class="include">org.junit.jupiter.api.Assertions.assertEquals</span>;
 
 <span class="annotation">@Log</span>
-<span class="directive">public</span> <span class="type">class</span> <span class="class">QuickStartTheoryTest</span> <span class="directive">implements</span> ComparableTheory&lt;MyComparable&gt;{
-
+<span class="type">class</span> <span class="class">QuickStartTheoryTest</span> <span class="directive">implements</span> ComparableTheory&lt;MyComparable&gt;{
 
     <span class="annotation">@Override</span>
     <span class="annotation">@Provide</span>
     <span class="directive">public</span> Arbitrary&lt;MyComparable&gt; datapoints() {
-        <span class="keyword">return</span> Arbitraries.integers().between(-<span class="integer">10</span>, <span class="integer">10</span>).map(MyComparable::<span class="keyword">new</span>);
+        <span class="keyword">return</span> Arbitraries.integers()
+            .between(-<span class="integer">10</span>, <span class="integer">10</span>)
+            .map(MyComparable::<span class="keyword">new</span>);
     }
 
     <span class="comment">/**
      * Other (junit) tests can just be added in the same class too.
      */</span>
     <span class="annotation">@Test</span>
-    <span class="directive">public</span> <span class="type">void</span> otherTest() {
+    <span class="type">void</span> otherTest() {
         assertEquals(<span class="string"><span class="delimiter">&quot;</span><span class="content">MyComparable{value=1}</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> MyComparable(<span class="integer">1</span>).toString());
     }
 }</code></pre>
@@ -1391,7 +1392,6 @@ assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">D
 <span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SI</span>.*;
 <span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SIUnit.kg</span>;
 <span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.SIUnit.m</span>;
-
 ...
 PhysicalNumber twoLightYear = <span class="keyword">new</span> Measurement(<span class="integer">2</span>, <span class="float">0.1</span>, ly);        <span class="comment">//</span>
 PhysicalNumber oneParsec = measurement(<span class="integer">1</span>, <span class="float">0.1</span>, pc); <span class="comment">// using the static import as a shortcut</span>
@@ -1691,9 +1691,10 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.jupiter.SetNumberConfiguration</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.jupiter.WithNumberConfiguration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.shapes.Angle</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.shapes.dim2</span>.*;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.svg.SVG</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.NumberConfiguration</span>;
@@ -1708,7 +1709,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 
 <span class="annotation">@ParameterizedTest</span>
 <span class="annotation">@ValueSource</span>(ints = {<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">3</span>, <span class="integer">4</span>, <span class="integer">5</span>, <span class="integer">6</span>, <span class="integer">7</span>, <span class="integer">8</span>, <span class="integer">9</span>, <span class="integer">10</span>, <span class="integer">11</span>, <span class="integer">12</span>, <span class="integer">13</span>, <span class="integer">14</span>, <span class="integer">15</span>, <span class="integer">16</span>, <span class="integer">17</span>, <span class="integer">18</span>, <span class="integer">19</span>, <span class="integer">20</span>})
-<span class="directive">public</span> <span class="type">void</span> regularPolygons(<span class="type">int</span> n ) <span class="directive">throws</span> <span class="exception">Exception</span> {
+<span class="type">void</span> regularPolygons(<span class="type">int</span> n ) <span class="directive">throws</span> <span class="exception">Exception</span> {
 
     RegularPolygon&lt;RationalNumber, BigDecimalElement&gt; polygon =
         RegularPolygon.withCircumScribedRadiusFloor(n, RationalNumber.of(<span class="integer">100</span>));
@@ -1730,7 +1731,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 }
 
 <span class="annotation">@Test</span>
-<span class="directive">public</span> <span class="type">void</span> rotatedPolygon() <span class="directive">throws</span> <span class="exception">Exception</span> {
+<span class="type">void</span> rotatedPolygon() <span class="directive">throws</span> <span class="exception">Exception</span> {
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest,   <span class="string"><span class="delimiter">&quot;</span><span class="content">rotated-3-gon.svg</span><span class="delimiter">&quot;</span></span>))) {
         SVG.marshal(default2DDocument()
             .withSize(size)
@@ -1738,7 +1739,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
             .addInfo()
             .addRegularPolygon(
                 <span class="keyword">new</span> RegularPolygon&lt;&gt;(<span class="integer">3</span>, element(size.width().doubleValue() / <span class="integer">2</span>))
-                    .rotate(element(<span class="predefined-type">Math</span>.toRadians(<span class="float">10.0</span>))),
+                    .rotate(Angle.degrees(<span class="integer">10</span>)),
                 s -&gt; s
                     .circumscribedCircle(<span class="predefined-constant">true</span>)
                     .circumscribedRectangle(<span class="predefined-constant">true</span>)
@@ -1762,11 +1763,11 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Test</span>
-<span class="directive">public</span> <span class="type">void</span> rectangle() <span class="directive">throws</span> <span class="exception">Exception</span> {
-    RotatedRectangle&lt;RationalNumber, BigDecimalElement&gt; rectangle = <span class="keyword">new</span> RotatedRectangle&lt;&gt;(
+<span class="type">void</span> rectangle() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    <span class="predefined-type">Rectangle</span>&lt;RationalNumber, BigDecimalElement&gt; rectangle = <span class="keyword">new</span> RotatedRectangle&lt;&gt;(
         RationalNumber.of(<span class="integer">100</span>),
         RationalNumber.of(<span class="integer">170</span>))
-        .rotate(element(<span class="predefined-type">Math</span>.toRadians(<span class="float">10.0</span>)));
+        .rotate(Angle.degrees(<span class="integer">10</span>));
 
     <span class="type">var</span> svg = default2DDocument()
         .withSize(size)
@@ -1783,7 +1784,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 }
 
 <span class="annotation">@Test</span>
-<span class="directive">public</span> <span class="type">void</span> circle() <span class="directive">throws</span> <span class="exception">Exception</span> {
+<span class="type">void</span> circle() <span class="directive">throws</span> <span class="exception">Exception</span> {
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest,  <span class="string"><span class="delimiter">&quot;</span><span class="content">circle.svg</span><span class="delimiter">&quot;</span></span>))) {
         SVG.marshal(default2DDocument()
             .withSize(size)
@@ -1803,10 +1804,11 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 }
 
 <span class="annotation">@Test</span>
-<span class="directive">public</span> <span class="type">void</span> ellipse() <span class="directive">throws</span> <span class="exception">Exception</span> {
+<span class="type">void</span> ellipse() <span class="directive">throws</span> <span class="exception">Exception</span> {
     Ellipse&lt;RationalNumber, BigDecimalElement&gt; ellipse = <span class="keyword">new</span> Ellipse&lt;&gt;(
-        RationalNumber.of(<span class="integer">100</span>),RationalNumber.of (<span class="integer">80</span>),
-        element(<span class="predefined-type">Math</span>.toRadians(<span class="float">45.0</span>)));
+        RationalNumber.of(<span class="integer">100</span>),
+        RationalNumber.of (<span class="integer">80</span>),
+        Angle.degrees(<span class="integer">45</span>));
 
     <span class="type">var</span> document = default2DDocument()
         .withSize(size)
@@ -2028,6 +2030,34 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
    <!-- filled by calculator.js -->
   </select>
   <div class="help"></div>
+  <!-- only the settings relevant for the current field are shown (see FieldInformation#settings), and nothing if there are none -->
+  <details class="settings" hidden>
+    <summary>settings</summary>
+    <div data-setting="maximalPrecision">
+      <label for="calculator_maximalPrecision">Maximal number of decimals:</label>
+      <input type="number" id="calculator_maximalPrecision" name="maximalPrecision" min="0" max="1000" step="1" placeholder="1000" title="Empty for the default (1000). Only affects how results are shown." />
+    </div>
+    <div data-setting="maximalDuration">
+      <label for="calculator_maximalDuration">Maximal duration of a calculation:</label>
+      <input type="text" id="calculator_maximalDuration" name="maximalDuration" placeholder="10s" title="Calculations taking longer are stopped. E.g. 10s, 0.5s, 1m. Empty for the default (10s)." />
+    </div>
+    <!-- for selects, the first option is the default -->
+    <div data-setting="rationalNotation">
+      <label for="calculator_rationalNotation">Rational numbers:</label>
+      <select id="calculator_rationalNotation" name="rationalNotation" title="How rational numbers are shown">
+        <option value="FRACTION">fraction (²²⁄₇)</option>
+        <option value="INTEGER_AND_FRACTION">integer and fraction (3¹⁄₇)</option>
+        <option value="DECIMAL_WITH_REPEAT">repeating decimal (3.1̅4̅2̅8̅5̅7̅)</option>
+      </select>
+    </div>
+    <div data-setting="padicNotation">
+      <label for="calculator_padicNotation">Repeating digits:</label>
+      <select id="calculator_padicNotation" name="padicNotation" title="How the repeating digits of p-adic numbers are shown">
+        <option value="ELLIPSIS">ellipsis (...13 2₅)</option>
+        <option value="OVERLINE">overline (1̅3̅2₅)</option>
+      </select>
+    </div>
+  </details>
 <div class="admonitionblock tip">
 <table>
 <tr>
@@ -2035,82 +2065,25 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="title">Tip</div>
 </td>
 <td class="content">
-<div id="calculator_digits" class="dlist">
-<dl>
-<dt class="hdlist1">0</dt>
-<dt class="hdlist1">1</dt>
-<dt class="hdlist1">2</dt>
-<dt class="hdlist1">3</dt>
-<dt class="hdlist1">4</dt>
-<dt class="hdlist1">5</dt>
-<dt class="hdlist1">6</dt>
-<dt class="hdlist1">7</dt>
-<dt class="hdlist1">8</dt>
-<dt class="hdlist1">9</dt>
-</dl>
+<div id="calculator_keypad" class="keypad">
+  <!-- buttons filled by calculator.js, depending on the selected field -->
+  <div class="elements"></div>
+  <div class="binary"></div>
+  <div class="unary"></div>
+  <div class="special"></div>
 </div>
-<div id="calculator_operators" class="dlist">
-<dl>
-<dt class="hdlist1">+</dt>
-<dd>
-<p>for addition</p>
-</dd>
-<dt class="hdlist1">-</dt>
-<dd>
-<p>for subtraction</p>
-</dd>
-<dt class="hdlist1">⋅</dt>
-<dd>
-<p>for multiplication</p>
-</dd>
-<dt class="hdlist1">/</dt>
-<dd>
-<p>for division</p>
-</dd>
-<dt class="hdlist1">\</dt>
-<dd>
-<p>for euclidean division</p>
-</dd>
-<dt class="hdlist1">%</dt>
-<dd>
-<p>for modulo division</p>
-</dd>
-<dt class="hdlist1">*</dt>
-<dd>
-<p>for the default 'group operation'</p>
-</dd>
-<dt class="hdlist1">^</dt>
-<dd>
-<p>for exponentiation</p>
-</dd>
-</dl>
-</div>
-<div id="calculator_unary_operator" class="dlist">
-<dl>
-<dt class="hdlist1">-</dt>
-<dd>
-<p>negation</p>
-</dd>
-</dl>
-</div>
-<div id="calculator_special" class="dlist">
-<dl>
-<dt class="hdlist1">( )</dt>
-<dd>
-<p>brackets</p>
-</dd>
-<dt class="hdlist1">""</dt>
-<dd>
-<p>quotes</p>
-</dd>
-</dl>
+<div class="paragraph">
+<p>Operators applied to a selection (e.g. the previous result) take that as operand. Hover over a key for its meaning.</p>
 </div>
 </td>
 </tr>
 </table>
 </div>
 <div class="form">
-  <label for="calculator_toparse">Expression to evaluate: <span class="help"></span></label> <input type="text" id="calculator_toparse"  list="calculator_toparse-examples" value="" />
+  <ol class="tape" aria-live="polite">
+   <!-- previous calculations, filled by calculator.js -->
+  </ol>
+  <label for="calculator_toparse">Expression to evaluate: <span class="help"></span></label> <input type="text" id="calculator_toparse"  list="calculator_toparse-examples" value="" autocomplete="off" title="Enter or = evaluates. The result can be used for the next calculation. ; types *. Esc clears." />
    <datalist id="calculator_toparse-examples">
    <!-- filled by calculator.js -->
    </datalist>
@@ -2217,6 +2190,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="string"><span class="delimiter">&quot;</span><span class="content">r1 * r2</span><span class="delimiter">&quot;</span></span>,
         <span class="string"><span class="delimiter">&quot;</span><span class="content">s0 * r1 * s0 * s3</span><span class="delimiter">&quot;</span></span>
     ),
+    padic5(PAdicNumbers.of(<span class="integer">5</span>),
+        <span class="string"><span class="delimiter">&quot;</span><span class="content">1 / 3</span><span class="delimiter">&quot;</span></span>,
+        <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="content">...4 </span><span class="char">\&quot;</span><span class="content"> + 1</span><span class="delimiter">&quot;</span></span>,
+        <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="content">...0 12</span><span class="char">\&quot;</span><span class="content"> ⋅ 5</span><span class="delimiter">&quot;</span></span>,
+        <span class="string"><span class="delimiter">&quot;</span><span class="content">1 / 50</span><span class="delimiter">&quot;</span></span>
+    ),
+    padic13(PAdicNumbers.of(<span class="integer">13</span>),
+        <span class="string"><span class="delimiter">&quot;</span><span class="content">1 / 3</span><span class="delimiter">&quot;</span></span>,
+        <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="content">...c </span><span class="char">\&quot;</span><span class="content"> + 1</span><span class="delimiter">&quot;</span></span>,
+        <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="content">...0 1a</span><span class="char">\&quot;</span><span class="content"> ⋅ 13</span><span class="delimiter">&quot;</span></span>,
+        <span class="string"><span class="delimiter">&quot;</span><span class="content">1 / 26</span><span class="delimiter">&quot;</span></span>
+    ),
     polynomials(PolynomialRing.of(GaussianRationals.INSTANCE),
         <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="content">7·x + 15·x² + 2·x³ + 7·x⁵ + x⁶</span><span class="char">\&quot;</span><span class="content"> ⋅ </span><span class="char">\&quot;</span><span class="content">15·x² + 2·x³</span><span class="char">\&quot;</span><span class="delimiter">&quot;</span></span>,
         <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="content">x + 2x^2 + x^5</span><span class="char">\&quot;</span><span class="content"> + </span><span class="char">\&quot;</span><span class="content">5 + 3/4x^2 - x^5</span><span class="char">\&quot;</span><span class="delimiter">&quot;</span></span>
@@ -2224,7 +2209,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
     <span class="directive">private</span> <span class="directive">final</span> Magma&lt;?&gt; field;
     <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">String</span><span class="type">[]</span> examples;
-    <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">String</span><span class="type">[]</span> elements;
+
     <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">String</span><span class="type">[]</span> binaryOperators;
     <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">String</span><span class="type">[]</span> unaryOperators;
 
@@ -2234,7 +2219,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="local-variable">this</span>.field = field;
         <span class="local-variable">this</span>.finite = field.isFinite();
         <span class="local-variable">this</span>.examples = examples;
-        <span class="local-variable">this</span>.elements = elements(field);
+
         <span class="local-variable">this</span>.binaryOperators = field.getSupportedOperators()
             .stream()
             .map(AlgebraicBinaryOperator::getSymbol)
@@ -2245,10 +2230,14 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             .map(AlgebraicUnaryOperator::getSymbol)
             .toArray(<span class="predefined-type">String</span><span class="type">[]</span>::<span class="keyword">new</span>);
 
-        log.fine(<span class="string"><span class="delimiter">&quot;</span><span class="content">Created %s, operators: %s, unary: %s examples: %s, elements: %s</span><span class="delimiter">&quot;</span></span>.formatted(field,
+        log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Created %s, operators: %s, unary: %s examples: %s, elements: %s</span><span class="delimiter">&quot;</span></span>.formatted(field,
             <span class="predefined-type">List</span>.of(binaryOperators),
             <span class="predefined-type">List</span>.of(unaryOperators),
-            <span class="predefined-type">List</span>.of(examples), <span class="predefined-type">List</span>.of(elements)));
+            <span class="predefined-type">List</span>.of(examples), <span class="predefined-type">List</span>.of(elements())));
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span><span class="type">[]</span> elements() {
+        <span class="keyword">return</span> elements(<span class="local-variable">this</span>.field);
     }
 
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span><span class="type">[]</span> elements(Magma&lt;?&gt; field) {
@@ -2262,43 +2251,341 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="keyword">return</span> elements.toArray(<span class="keyword">new</span> <span class="predefined-type">String</span>[<span class="integer">0</span>]);
     }
 
-    <span class="directive">public</span> <span class="predefined-type">String</span> getDescription() {
+    <span class="comment">/**
+     * The keys of an on-screen keypad for this structure.
+     * &lt;ul&gt;
+     *   &lt;li&gt;{@code element}: for finite structures all elements, otherwise digits, constants, imaginary units, the variable of polynomials,
+     *   as far as the structure accepts them&lt;/li&gt;
+     *   &lt;li&gt;{@code overline}: if the structure accepts numbers with repeating digits, to overline the selected digits&lt;/li&gt;
+     *   &lt;li&gt;{@code binary}: the binary operators&lt;/li&gt;
+     *   &lt;li&gt;{@code unary}: the unary operators. {@link Key#insert()} is then a template, where {@link #SLOT} is to be replaced with the operand&lt;/li&gt;
+     * &lt;/ul&gt;
+     */</span>
+    <span class="directive">public</span> <span class="predefined-type">Key</span><span class="type">[]</span> keys() {
+        <span class="keyword">if</span> (keys == <span class="predefined-constant">null</span>) {
+            <span class="predefined-type">List</span>&lt;<span class="predefined-type">Key</span>&gt; result = <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;();
+            elementKeys(result);
+            <span class="type">boolean</span> hasMultiplication = field.getSupportedOperators().stream().anyMatch(op -&gt; op.getSymbol().equals(<span class="string"><span class="delimiter">&quot;</span><span class="content">⋅</span><span class="delimiter">&quot;</span></span>));
+            <span class="keyword">for</span> (AlgebraicBinaryOperator op : field.getSupportedOperators()) {
+                <span class="keyword">if</span> (hasMultiplication &amp;&amp; op.getSymbol().equals(<span class="string"><span class="delimiter">&quot;</span><span class="content">*</span><span class="delimiter">&quot;</span></span>)) {
+                    <span class="comment">// '*' is the generic group operation, which here is the same as '⋅'</span>
+                    <span class="keyword">continue</span>;
+                }
+                result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(op.getSymbol(), op.getSymbol(), <span class="string"><span class="delimiter">&quot;</span><span class="content">binary</span><span class="delimiter">&quot;</span></span>, title(op.name())));
+            }
+            <span class="keyword">for</span> (AlgebraicUnaryOperator op : field.getSupportedUnaryOperators()) {
+                <span class="predefined-type">String</span> template = inputTemplate(op);
+                <span class="keyword">if</span> (template != <span class="predefined-constant">null</span>) {
+                    result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(op.stringify(SLOT), template, <span class="string"><span class="delimiter">&quot;</span><span class="content">unary</span><span class="delimiter">&quot;</span></span>, title(op.name())));
+                }
+            }
+            keys = result.toArray(<span class="keyword">new</span> <span class="predefined-type">Key</span>[<span class="integer">0</span>]);
+        }
+        <span class="keyword">return</span> keys;
+    }
+    <span class="directive">private</span> <span class="predefined-type">Key</span><span class="type">[]</span> keys;
+
+    <span class="directive">private</span> <span class="type">void</span> elementKeys(<span class="predefined-type">List</span>&lt;<span class="predefined-type">Key</span>&gt; result) {
+        <span class="keyword">if</span> (finite &amp;&amp; field <span class="keyword">instanceof</span> Streamable&lt;?&gt; streamable) {
+            streamable.stream().limit(<span class="integer">100</span>).map(<span class="predefined-type">Object</span>::toString).forEach(e -&gt;
+                result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(e, AST.asOperand(e), <span class="string"><span class="delimiter">&quot;</span><span class="content">element</span><span class="delimiter">&quot;</span></span>, <span class="predefined-constant">null</span>))
+            );
+            <span class="keyword">return</span>;
+        }
+        <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt;= <span class="integer">9</span>; i++) {
+            result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(<span class="predefined-type">String</span>.valueOf(i), <span class="predefined-type">String</span>.valueOf(i), <span class="string"><span class="delimiter">&quot;</span><span class="content">element</span><span class="delimiter">&quot;</span></span>, <span class="predefined-constant">null</span>));
+        }
+        <span class="keyword">if</span> (accepts(<span class="string"><span class="delimiter">&quot;</span><span class="content">1.5</span><span class="delimiter">&quot;</span></span>)) {
+            result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">.</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">.</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">element</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">decimal point</span><span class="delimiter">&quot;</span></span>));
+        }
+        <span class="keyword">if</span> (accepts(<span class="string"><span class="delimiter">&quot;</span><span class="content">0.3</span><span class="char">\u0305</span><span class="delimiter">&quot;</span></span>) || accepts(<span class="string"><span class="delimiter">&quot;</span><span class="content">3</span><span class="char">\u0305</span><span class="delimiter">&quot;</span></span>)) {
+            <span class="comment">// repeating digits, like 0.3̅ (rational numbers) or 1̅3̅2 (p-adic numbers)</span>
+            result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(TextUtils.overLine(<span class="string"><span class="delimiter">&quot;</span><span class="content">x</span><span class="delimiter">&quot;</span></span>), <span class="string"><span class="delimiter">&quot;</span><span class="char">\u0305</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">overline</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">overline: marks the selected digits as repeating (again to remove it)</span><span class="delimiter">&quot;</span></span>));
+        }
+        <span class="predefined-type">Set</span>&lt;<span class="predefined-type">String</span>&gt; candidates = <span class="keyword">new</span> <span class="predefined-type">LinkedHashSet</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="predefined-type">String</span> constant : field.getConstants().keySet()) {
+            <span class="comment">// names like 'unity', 'zero', 'pi' are aliases, and not useful as keys</span>
+            <span class="keyword">if</span> (!constant.matches(<span class="string"><span class="delimiter">&quot;</span><span class="content">[a-z]{2,}</span><span class="delimiter">&quot;</span></span>)) {
+                candidates.add(constant);
+            }
+        }
+        candidates.addAll(<span class="predefined-type">List</span>.of(<span class="string"><span class="delimiter">&quot;</span><span class="content">i</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">j</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">k</span><span class="delimiter">&quot;</span></span>));
+        <span class="keyword">for</span> (<span class="predefined-type">String</span> candidate : candidates) {
+            <span class="keyword">if</span> (accepts(candidate)) {
+                result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(candidate, candidate, <span class="string"><span class="delimiter">&quot;</span><span class="content">element</span><span class="delimiter">&quot;</span></span>, <span class="predefined-constant">null</span>));
+            }
+        }
+        <span class="keyword">if</span> (field <span class="keyword">instanceof</span> PolynomialRing&lt;?&gt; polynomialRing) {
+            result.add(<span class="keyword">new</span> <span class="predefined-type">Key</span>(polynomialRing.getVariable(), <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="delimiter">&quot;</span></span> + polynomialRing.getVariable() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\&quot;</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">element</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">the variable</span><span class="delimiter">&quot;</span></span>));
+        }
+    }
+
+    <span class="comment">/**
+     * Whether the given input is a valid expression for this structure (without logging, failure is normal here)
+     */</span>
+    <span class="annotation">@SuppressWarnings</span>({<span class="string"><span class="delimiter">&quot;</span><span class="content">unchecked</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">rawtypes</span><span class="delimiter">&quot;</span></span>})
+    <span class="directive">private</span> <span class="type">boolean</span> accepts(<span class="predefined-type">String</span> input) {
+        <span class="keyword">try</span> {
+            AST.parse(input, (AlgebraicStructure) field).eval();
+            <span class="keyword">return</span> <span class="predefined-constant">true</span>;
+        } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
+            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+        }
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> title(<span class="predefined-type">String</span> name) {
+        <span class="keyword">return</span> name.toLowerCase().replace(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>);
+    }
+
+    <span class="comment">/**
+     * The names of the settings that are relevant for this field (see calculator.js), e.g. {@code maximalPrecision}
+     * only makes sense if the elements contain decimal numbers.
+     */</span>
+    <span class="directive">public</span> <span class="predefined-type">String</span><span class="type">[]</span> settings() {
+        <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; settings = <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;();
+        <span class="keyword">if</span> (mayBeExpensive(field)) {
+            settings.add(<span class="string"><span class="delimiter">&quot;</span><span class="content">maximalDuration</span><span class="delimiter">&quot;</span></span>);
+        }
+        <span class="keyword">if</span> (hasDecimals(field)) {
+            settings.add(<span class="string"><span class="delimiter">&quot;</span><span class="content">maximalPrecision</span><span class="delimiter">&quot;</span></span>);
+        }
+        <span class="keyword">if</span> (field <span class="keyword">instanceof</span> PAdicNumbers) {
+            settings.add(<span class="string"><span class="delimiter">&quot;</span><span class="content">padicNotation</span><span class="delimiter">&quot;</span></span>);
+        }
+        <span class="keyword">if</span> (hasRationals(field)) {
+            settings.add(<span class="string"><span class="delimiter">&quot;</span><span class="content">rationalNotation</span><span class="delimiter">&quot;</span></span>);
+        }
+        <span class="keyword">return</span> settings.toArray(<span class="keyword">new</span> <span class="predefined-type">String</span>[<span class="integer">0</span>]);
+    }
+
+    <span class="comment">/**
+     * Whether calculations in the given structure may take long. That is the case if its elements can become arbitrarily big (e.g. integers, rational numbers,
+     * polynomials), but not if the structure is finite, or its elements are (built from) doubles.
+     */</span>
+    <span class="directive">static</span> <span class="type">boolean</span> mayBeExpensive(AlgebraicStructure&lt;?&gt; structure) {
+        <span class="keyword">if</span> (structure.isFinite() || structure <span class="keyword">instanceof</span> RealField) {
+            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+        }
+        <span class="keyword">if</span> (structure <span class="keyword">instanceof</span> CompoundStructure&lt;?&gt; compound &amp;&amp; compound.isFiniteDimensional()) {
+            <span class="keyword">return</span> mayBeExpensive(compound.getElementStructure());
+        }
+        <span class="keyword">return</span> <span class="predefined-constant">true</span>;
+    }
+
+    <span class="comment">/**
+     * Where the repeating (overlined) digits are in numbers of this structure, so where they can be extended while typing:
+     * &lt;ul&gt;
+     *     &lt;li&gt;{@code trailing}: at the end, like in {@code 0.16̅} (rational numbers, and structures built from them)&lt;/li&gt;
+     *     &lt;li&gt;{@code leading}: at the start, like in {@code 1̅3̅2₅} (p-adic numbers)&lt;/li&gt;
+     * &lt;/ul&gt;
+     * @return {@code trailing}, {@code leading} or {@code null} if there are no repeating digits
+     */</span>
+    <span class="directive">public</span> <span class="predefined-type">String</span> repeatingDigits() {
+        <span class="keyword">if</span> (field <span class="keyword">instanceof</span> PAdicNumbers) {
+            <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">leading</span><span class="delimiter">&quot;</span></span>;
+        }
+        <span class="keyword">if</span> (hasRationals((AlgebraicStructure&lt;?&gt;) field)) {
+            <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">trailing</span><span class="delimiter">&quot;</span></span>;
+        }
+        <span class="keyword">return</span> <span class="predefined-constant">null</span>;
+    }
+
+    <span class="comment">/**
+     * Whether elements of the given structure are (or are built from) rational numbers
+     */</span>
+    <span class="directive">static</span> <span class="type">boolean</span> hasRationals(AlgebraicStructure&lt;?&gt; structure) {
+        <span class="keyword">if</span> (structure <span class="keyword">instanceof</span> RationalNumbers) {
+            <span class="keyword">return</span> <span class="predefined-constant">true</span>;
+        }
+        <span class="keyword">if</span> (structure <span class="keyword">instanceof</span> CompoundStructure&lt;?&gt; compound) {
+            <span class="keyword">return</span> hasRationals(compound.getElementStructure());
+        }
+        <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+    }
+
+    <span class="comment">/**
+     * Whether elements of the given structure are (or are built from) decimal numbers (which may be shown rounded)
+     */</span>
+    <span class="directive">static</span> <span class="type">boolean</span> hasDecimals(AlgebraicStructure&lt;?&gt; structure) {
+        <span class="keyword">if</span> (structure <span class="keyword">instanceof</span> CompleteScalarField&lt;?&gt;) {
+            <span class="keyword">return</span> <span class="predefined-constant">true</span>;
+        }
+        <span class="keyword">if</span> (structure <span class="keyword">instanceof</span> CompoundStructure&lt;?&gt; compound) {
+            <span class="keyword">return</span> hasDecimals(compound.getElementStructure());
+        }
+        <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+    }
+
+    <span class="directive">public</span> <span class="predefined-type">String</span> description() {
         <span class="keyword">return</span> field.getClass().getSimpleName() + <span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span> + field;
     }
 
-    <span class="directive">public</span> <span class="predefined-type">String</span> getHelp() {
-        <span class="keyword">return</span> field.getDescription().orElse(<span class="predefined-constant">null</span>);
+    <span class="comment">/**
+     * @return the text of the {@link AlgebraicStructure#getDescription() description} of the structure, or {@code null}
+     */</span>
+    <span class="directive">public</span> <span class="predefined-type">String</span> help() {
+        <span class="keyword">return</span> field.getDescription().map(Description::text).orElse(<span class="predefined-constant">null</span>);
+    }
+
+    <span class="comment">/**
+     * @return a link to more information about the structure (e.g. a wikipedia page), or {@code null}
+     */</span>
+    <span class="directive">public</span> <span class="predefined-type">String</span> helpUrl() {
+        <span class="keyword">return</span> field.getDescription().flatMap(Description::getUrl).map(<span class="predefined-type">Object</span>::toString).orElse(<span class="predefined-constant">null</span>);
     }
 }
 
+<span class="comment">/**
+ * In templates for unary operators, the place where the operand goes.
+ */</span>
+<span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> SLOT = <span class="string"><span class="delimiter">&quot;</span><span class="content">□</span><span class="delimiter">&quot;</span></span>;
+
+<span class="comment">/**
+ * A key on the on-screen keypad.
+ * @param label  what is shown on the key
+ * @param insert what is inserted in the expression (for unary operators a template containing {@link #SLOT})
+ * @param type   'element', 'binary' or 'unary'
+ * @param title  a description, or {@code null}
+ */</span>
+<span class="directive">public</span> record <span class="predefined-type">Key</span>(<span class="predefined-type">String</span> label, <span class="predefined-type">String</span> insert, <span class="predefined-type">String</span> type, <span class="predefined-type">String</span> title) {
+}
+
+<span class="comment">/**
+ * How a unary operator can be entered in the infix notation, with {@link #SLOT} for the operand. Or {@code null} if it can't (or there is no point, like for the identity '+').
+ */</span>
+<span class="directive">static</span> <span class="predefined-type">String</span> inputTemplate(AlgebraicUnaryOperator op) {
+    <span class="predefined-type">String</span> symbol = op.getSymbol();
+    <span class="predefined-type">String</span> x = TextUtils.PLACEHOLDER;
+    <span class="keyword">if</span> (symbol.matches(<span class="string"><span class="delimiter">&quot;</span><span class="content">[a-z][a-z0-9]*</span><span class="delimiter">&quot;</span></span>)) {
+        <span class="comment">// function notation, like sqr(x), sin(x), inverse(x)</span>
+        <span class="keyword">return</span> symbol + <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + SLOT + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
+    }
+    <span class="keyword">if</span> (symbol.equals(<span class="string"><span class="delimiter">&quot;</span><span class="content">-</span><span class="delimiter">&quot;</span></span>)) {
+        <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">-(</span><span class="delimiter">&quot;</span></span> + SLOT + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
+    }
+    <span class="keyword">if</span> (symbol.equals(<span class="string"><span class="delimiter">&quot;</span><span class="content">'</span><span class="delimiter">&quot;</span></span>)) {
+        <span class="keyword">return</span> SLOT + <span class="string"><span class="delimiter">&quot;</span><span class="content">'</span><span class="delimiter">&quot;</span></span>;
+    }
+    <span class="keyword">if</span> (symbol.length() &gt; <span class="integer">1</span> &amp;&amp; symbol.startsWith(x)) {
+        <span class="comment">// postfix, like x!</span>
+        <span class="keyword">return</span> SLOT + symbol.substring(x.length());
+    }
+    <span class="keyword">if</span> (symbol.length() &gt; <span class="integer">1</span> &amp;&amp; symbol.endsWith(x)) {
+        <span class="comment">// prefix, like !x</span>
+        <span class="keyword">return</span> symbol.substring(<span class="integer">0</span>, symbol.length() - x.length()) + SLOT;
+    }
+    <span class="keyword">return</span> <span class="predefined-constant">null</span>;
+}
+
+<span class="annotation">@With</span>
+<span class="directive">private</span> <span class="directive">final</span> F field;
+
+<span class="annotation">@With</span>
+<span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">Configuration</span> configuration;
+
+<span class="directive">private</span> <span class="directive">final</span> <span class="annotation">@Nullable</span> <span class="predefined-type">Duration</span> maximalDuration;
+
+<span class="comment">/**
+ * @return the maximal duration of a calculation, or {@code null} if there is no limit
+ */</span>
+<span class="directive">public</span> <span class="annotation">@Nullable</span> <span class="predefined-type">Duration</span> getMaximalDuration() {
+    <span class="keyword">return</span> maximalDuration;
+}
+
+<span class="comment">/**
+ * The maximal number of previous results that are remembered (see {@link #results})
+ */</span>
+<span class="directive">static</span> <span class="directive">final</span> <span class="type">int</span> REMEMBERED_RESULTS = <span class="integer">100</span>;
+
+<span class="comment">/**
+ * Results are shown rounded (see {@link #withMaximalPrecision(int)}). When such a shown result is used in a next
+ * calculation, the actual value is used. This maps the shown strings of the most recent results to their values.
+ */</span>
+<span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, E&gt; results = <span class="predefined-type">Collections</span>.synchronizedMap(<span class="keyword">new</span> <span class="predefined-type">LinkedHashMap</span>&lt;&gt;(<span class="integer">16</span>, <span class="float">0.75f</span>, <span class="predefined-constant">true</span>) {
+    <span class="annotation">@Override</span>
+    <span class="directive">protected</span> <span class="type">boolean</span> removeEldestEntry(<span class="predefined-type">Map</span>.Entry&lt;<span class="predefined-type">String</span>, E&gt; eldest) {
+        <span class="keyword">return</span> size() &gt; REMEMBERED_RESULTS;
+    }
+});
 
 
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> eval(<span class="predefined-type">String</span> input, <span class="directive">final</span> <span class="predefined-type">String</span> field) {
+<span class="directive">public</span> E eval(<span class="predefined-type">String</span> input) {
+    <span class="keyword">return</span> withTimeout(() -&gt; doEval(input));
+}
+
+<span class="directive">private</span> E doEval(<span class="predefined-type">String</span> input) {
     <span class="directive">final</span> <span class="predefined-type">String</span> expression = input.strip();
-    <span class="keyword">try</span> (<span class="type">var</span> r = ConfigurationService.setConfiguration(cb -&gt; cb
-        .configure(UncertaintyConfiguration.class,
-            (ub) -&gt; ub.withNotation(ROUND_VALUE))
-        .configure(MathContextConfiguration.class,
-            (mc) -&gt; mc.withContext(<span class="keyword">new</span> <span class="predefined-type">MathContext</span>(Utils.PI.length())))
-    )) {
-        <span class="type">var</span> f = FieldInformation.valueOf(field).getField();
-
-        log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Evaluating expression in %s: %s. Binary: %s, Unary: %s</span><span class="delimiter">&quot;</span></span>.formatted(f, expression, f.getSupportedOperators(), f.getSupportedUnaryOperators()));
-        <span class="keyword">if</span> (f.getSupportedOperators().isEmpty()) {
-            log.log(<span class="predefined-type">Level</span>.SEVERE,  <span class="string"><span class="delimiter">&quot;</span><span class="content">Supported operators is empty for </span><span class="delimiter">&quot;</span></span> + f);
+    <span class="keyword">return</span> ConfigurationService.withConfiguration(evalConfiguration(), () -&gt; {
+        <span class="keyword">try</span> {
+            log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Evaluating expression in %s: %s. Binary: %s, Unary: %s</span><span class="delimiter">&quot;</span></span>.formatted(field, expression, field.getSupportedOperators(), field.getSupportedUnaryOperators()));
+            <span class="keyword">if</span> (field.getSupportedOperators().isEmpty()) {
+                log.log(<span class="predefined-type">Level</span>.SEVERE, <span class="string"><span class="delimiter">&quot;</span><span class="content">Supported operators is empty for </span><span class="delimiter">&quot;</span></span> + field);
+            }
+            <span class="comment">// a literal that is exactly a previous result (as it was shown) is that result, with its full precision</span>
+            <span class="type">var</span> parsedExpression = AST.parse(expression, field, (literal) -&gt; Optional.ofNullable(results.get(literal.strip())));
+            log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Parsed expression: %s</span><span class="delimiter">&quot;</span></span>.formatted(parsedExpression));
+            <span class="keyword">return</span> parsedExpression.eval();
+        } <span class="keyword">catch</span> (<span class="predefined-type">Throwable</span> ex) {
+            log.log(<span class="predefined-type">Level</span>.SEVERE, ex.getClass() + <span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span> + ex.getMessage(), ex);
+            <span class="keyword">throw</span> ex;
+        } <span class="keyword">finally</span> {
+            log.finer(<span class="string"><span class="delimiter">&quot;</span><span class="content">Ready evaluation</span><span class="delimiter">&quot;</span></span>);
         }
-        <span class="type">var</span> parsedExpression = AST.parse(expression, f);
-        <span class="comment">// This breaks cheerpj, it seems very unlikely</span>
-        <span class="comment">//log.fine(&quot;Parsed expression: &quot; +  parsedExpression);</span>
-        <span class="type">var</span> result = parsedExpression.eval();
-        <span class="type">var</span> resultAsString = result.toString();
-        log.info(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Result: %s = %s</span><span class="delimiter">&quot;</span></span>.formatted(expression, resultAsString));
-        <span class="keyword">return</span> resultAsString;
-    } <span class="keyword">catch</span> (<span class="predefined-type">Throwable</span> ex) {
-        log.log(<span class="predefined-type">Level</span>.SEVERE, ex.getClass() + <span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span> + ex.getMessage(), ex);
-        <span class="keyword">throw</span> ex;
-    } <span class="keyword">finally</span> {
-        log.finer(<span class="string"><span class="delimiter">&quot;</span><span class="content">Ready evaluation</span><span class="delimiter">&quot;</span></span>);
+    });
+}
+
+<span class="directive">public</span> <span class="predefined-type">String</span> evalToString(<span class="predefined-type">String</span> input) {
+    <span class="comment">// presenting the result is limited in time too, since that may be expensive as well (e.g. a huge integer)</span>
+    <span class="type">var</span> evaluated = withTimeout(() -&gt; {
+        E result = doEval(input);
+        <span class="keyword">return</span> <span class="predefined-type">Map</span>.entry(ConfigurationService.withConfiguration(formatConfiguration(), result::toString), result);
+    });
+    <span class="directive">final</span> <span class="predefined-type">String</span> resultAsString = evaluated.getKey();
+    results.put(resultAsString, evaluated.getValue());
+    log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Result: %s = %s</span><span class="delimiter">&quot;</span></span>.formatted(input.strip(), resultAsString));
+    <span class="keyword">return</span> resultAsString;
+}
+
+<span class="comment">/**
+ * Runs the calculation, and stops it if it takes longer than {@link #maximalDuration} (see {@link Utils#withMaximalDuration(Duration, java.util.function.Supplier)}).
+ * The calculation is performed in the current thread, since in cheerpj threads are not preemptive.
+ *
+ * @throws CancellationException if it took too long
+ */</span>
+&lt;T&gt; T withTimeout(java.util.function.Supplier&lt;T&gt; calculation) {
+    <span class="keyword">if</span> (maximalDuration == <span class="predefined-constant">null</span>) {
+        <span class="keyword">return</span> calculation.get();
+    }
+    <span class="keyword">try</span> {
+        <span class="keyword">return</span> Utils.withMaximalDuration(maximalDuration, calculation);
+    } <span class="keyword">catch</span> (<span class="exception">CancellationException</span> e) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">CancellationException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Calculation took longer than </span><span class="delimiter">&quot;</span></span> + format(maximalDuration));
+    }
+}
+
+<span class="comment">/**
+ * Formats a duration in seconds, in the same way as it can be given (see {@link #parseMaximalDuration(String)}), e.g. {@code 10s} or {@code 0.5s}
+ */</span>
+<span class="directive">static</span> <span class="predefined-type">String</span> format(<span class="predefined-type">Duration</span> duration) {
+    <span class="keyword">return</span> java.math.BigDecimal.valueOf(duration.toMillis(), <span class="integer">3</span>).stripTrailingZeros().toPlainString() + <span class="string"><span class="delimiter">&quot;</span><span class="content">s</span><span class="delimiter">&quot;</span></span>;
+}
+
+<span class="comment">/**
+ * Evaluates, but never throws. Meant for the web app.
+ * @param result  the result as a string, or {@code null} if evaluation failed
+ * @param operand the result in a form that can be used as an operand in a next expression (see {@link AST#asOperand(String)}), or {@code null}
+ * @param error   a message describing why evaluation failed, or {@code null}
+ */</span>
+<span class="directive">public</span> record <span class="predefined-type">Result</span>(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> result, <span class="predefined-type">String</span> operand, <span class="predefined-type">String</span> error) {
+}
+
+<span class="directive">public</span> <span class="predefined-type">Result</span> calculate(<span class="predefined-type">String</span> input) {
+    <span class="keyword">try</span> {
+        <span class="predefined-type">String</span> result = evalToString(input);
+        <span class="keyword">return</span> <span class="keyword">new</span> <span class="predefined-type">Result</span>(input, result, AST.asOperand(result), <span class="predefined-constant">null</span>);
+    } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
+        <span class="predefined-type">String</span> message = e.getMessage() == <span class="predefined-constant">null</span> || e.getMessage().isBlank() ? e.getClass().getSimpleName() : e.getMessage().strip();
+        <span class="keyword">return</span> <span class="keyword">new</span> <span class="predefined-type">Result</span>(input, <span class="predefined-constant">null</span>, <span class="predefined-constant">null</span>, message);
     }
 }</code></pre>
 </div>
@@ -2315,72 +2602,327 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript">    constructor() {
         <span class="reserved">super</span>(<span class="string"><span class="delimiter">'</span><span class="content">#calculator</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">org.meeuw.math.demo.Calculator</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.input = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">select</span><span class="delimiter">'</span></span>);
+        <span class="comment">// the keypad buttons are in the form too, so be explicit about which one submits</span>
+        <span class="local-variable">this</span>.button = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">button[name=submit]</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.input = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#calculator_toparse</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.settingsElement = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">details.settings</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.settings = CalculatorClass.loadSettings();
+        <span class="local-variable">this</span>.field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#calculator_field</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.inputDataList= <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">datalist</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.tape = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">ol.tape</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.help = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">span.help</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.keypad = document.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#calculator_keypad</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.information = <span class="predefined-constant">null</span>;
+        <span class="local-variable">this</span>.calculators = {};
+        <span class="local-variable">this</span>.listenersSetUp = <span class="predefined-constant">false</span>;
+        <span class="comment">// true when the input contains the result of the previous calculation (completely selected)</span>
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+        <span class="local-variable">this</span>.previewTimer = <span class="predefined-constant">null</span>;
+        <span class="local-variable">this</span>.previewSequence = <span class="integer">0</span>;
     }
 
-    insert(string) {
+    get fieldInformation() {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.information[<span class="local-variable">this</span>.field.value];
+    }
+
+    <span class="comment">/**
+     * One Calculator instance per field (with the current settings applied)
+     */</span>
+    async calculator() {
+        const name = <span class="local-variable">this</span>.field.value;
+        <span class="keyword">if</span> (!<span class="local-variable">this</span>.calculators[name]) {
+            const Calculator = <span class="local-variable">this</span>.Class;
+            let calculator = await <span class="keyword">new</span> Calculator(<span class="local-variable">this</span>.fieldInformation.value);
+            <span class="keyword">for</span> (const [setting, {apply}] of Object.entries(SETTINGS)) {
+                <span class="keyword">if</span> (<span class="local-variable">this</span>.settings[setting] !== <span class="predefined-constant">undefined</span>) {
+                    calculator = await apply(calculator, <span class="local-variable">this</span>.settings[setting]);
+                }
+            }
+            <span class="local-variable">this</span>.calculators[name] = calculator;
+        }
+        <span class="keyword">return</span> <span class="local-variable">this</span>.calculators[name];
+    }
+
+    <span class="comment">/**
+     * Settings are remembered in local storage. That may not be available (e.g. in private mode), in which case the defaults are used.
+     */</span>
+    <span class="reserved">static</span> loadSettings() {
+        <span class="keyword">try</span> {
+            const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+            <span class="keyword">if</span> (settings &amp;&amp; <span class="keyword">typeof</span> settings === <span class="string"><span class="delimiter">'</span><span class="content">object</span><span class="delimiter">'</span></span>) {
+                <span class="keyword">if</span> (<span class="keyword">typeof</span> settings.maximalDuration === <span class="string"><span class="delimiter">'</span><span class="content">number</span><span class="delimiter">'</span></span>) {
+                    <span class="comment">// used to be a number of seconds</span>
+                    settings.maximalDuration = settings.maximalDuration + <span class="string"><span class="delimiter">'</span><span class="content">s</span><span class="delimiter">'</span></span>;
+                }
+                <span class="keyword">return</span> settings;
+            }
+        } <span class="keyword">catch</span> (e) {
+            console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not load calculator settings</span><span class="delimiter">&quot;</span></span>, e);
+        }
+        <span class="keyword">return</span> {};
+    }
+
+    saveSettings() {
+        <span class="keyword">try</span> {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(<span class="local-variable">this</span>.settings));
+        } <span class="keyword">catch</span> (e) {
+            console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not save calculator settings</span><span class="delimiter">&quot;</span></span>, e);
+        }
+    }
+
+    <span class="comment">/**
+     * Called when the input of a setting changes. An empty (or invalid) value means the default.
+     */</span>
+    async updateSetting(setting, input) {
+        const value = await SETTINGS[setting].value(input, <span class="local-variable">this</span>.Class);
+        <span class="keyword">if</span> (value !== <span class="predefined-constant">undefined</span>) {
+            <span class="local-variable">this</span>.settings[setting] = value;
+        } <span class="keyword">else</span> {
+            <span class="keyword">delete</span> <span class="local-variable">this</span>.settings[setting];
+            <span class="keyword">if</span> (input.tagName !== <span class="string"><span class="delimiter">'</span><span class="content">SELECT</span><span class="delimiter">'</span></span>) {
+                input.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+            }
+        }
+        <span class="local-variable">this</span>.saveSettings();
+        <span class="comment">// apply to the existing calculators, which remember the previous results (so they can be used with full precision)</span>
+        <span class="keyword">for</span> (const [name, calculator] of Object.entries(<span class="local-variable">this</span>.calculators)) {
+            <span class="local-variable">this</span>.calculators[name] = Promise.resolve(calculator).then(c =&gt; SETTINGS[setting].apply(c, <span class="local-variable">this</span>.settings[setting]));
+        }
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.input.value.trim() !== <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) {
+            <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+            <span class="local-variable">this</span>.schedulePreview();
+        }
+    }
+
+    <span class="comment">/**
+     * Overlines the selected characters (marking repeating digits). If they are all overlined already, the overline is removed again.
+     */</span>
+    toggleOverline() {
+        const input = <span class="local-variable">this</span>.input;
+        const value = input.value;
+        const start = input.selectionStart;
+        let end = input.selectionEnd;
+        <span class="keyword">if</span> (start === end) {
+            <span class="comment">// nothing selected (the button should not even be visible then)</span>
+            <span class="keyword">return</span>;
+        }
+        <span class="keyword">if</span> (value[end] === OVERLINE) {
+            <span class="comment">// don't split a character from its overline</span>
+            end++;
+        }
+        const characters = Array.from(value.slice(start, end).replaceAll(OVERLINE, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>)).filter(c =&gt; c.trim() !== <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+        const selected = value.slice(start, end);
+        const allOverlined = characters.length &gt; <span class="integer">0</span> &amp;&amp; selected.replaceAll(<span class="regexp"><span class="delimiter">/</span><span class="char">\s</span><span class="delimiter">/</span><span class="modifier">g</span></span>, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) === characters.map(c =&gt; c + OVERLINE).join(<span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+        const replacement = allOverlined ?
+            selected.replaceAll(OVERLINE, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) :
+            Array.from(selected.replaceAll(OVERLINE, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>)).map(c =&gt; c.trim() === <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span> ? c : c + OVERLINE).join(<span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+        input.value = value.slice(<span class="integer">0</span>, start) + replacement + value.slice(end);
+        input.setSelectionRange(start, start + replacement.length);
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+        input.focus();
+        <span class="local-variable">this</span>.schedulePreview();
+    }
+
+    <span class="comment">/**
+     * A digit typed next to repeating (overlined) digits, on the side where they can continue, is overlined too: after them for rational numbers
+     * (0.16̅ → 0.16̅7̅), before them for p-adic numbers (1̅3̅2 → 4̅1̅3̅2). Anything else would be invalid anyway.
+     * @return the character, possibly with an OVERLINE
+     */</span>
+    withOverlineIfRepeating(character) {
+        const where = <span class="local-variable">this</span>.fieldInformation?.repeatingDigits;
+        <span class="keyword">if</span> (!where || character.length !== <span class="integer">1</span>) {
+            <span class="keyword">return</span> character;
+        }
+        <span class="comment">// p-adic numbers can have digits above 9 (letters)</span>
+        const digit = where === <span class="string"><span class="delimiter">'</span><span class="content">leading</span><span class="delimiter">'</span></span> ? <span class="regexp"><span class="delimiter">/</span><span class="content">^[0-9a-z]$</span><span class="delimiter">/</span><span class="modifier">i</span></span> : <span class="regexp"><span class="delimiter">/</span><span class="content">^[0-9]$</span><span class="delimiter">/</span></span>;
+        <span class="keyword">if</span> (!digit.test(character)) {
+            <span class="keyword">return</span> character;
+        }
+        const value = <span class="local-variable">this</span>.input.value;
+        const continues = where === <span class="string"><span class="delimiter">'</span><span class="content">trailing</span><span class="delimiter">'</span></span> ?
+            value[<span class="local-variable">this</span>.input.selectionStart - <span class="integer">1</span>] === OVERLINE :
+            value[<span class="local-variable">this</span>.input.selectionEnd + <span class="integer">1</span>] === OVERLINE;
+        <span class="keyword">return</span> continues ? character + OVERLINE : character;
+    }
+
+    <span class="comment">/**
+     * The overline key (if the current field has one) only makes sense if something is selected, so it is only shown then
+     */</span>
+    updateOverlineKey() {
+        const key = <span class="local-variable">this</span>.keypad?.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">button.overline</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (key) {
+            key.hidden = <span class="local-variable">this</span>.input.selectionStart === <span class="local-variable">this</span>.input.selectionEnd;
+        }
+    }
+
+    <span class="comment">/**
+     * Inserts the string at the cursor, replacing the selection (if any)
+     */</span>
+    insert(string, cursorOffset = string.length) {
         const input = <span class="local-variable">this</span>.input;
         const start = input.selectionStart;
         const end = input.selectionEnd;
         const value = input.value;
         input.value = value.slice(<span class="integer">0</span>, start) + string + value.slice(end);
-        input.setSelectionRange(
-            start + string.length,
-            start + string.length
-        );
+        input.setSelectionRange(start + cursorOffset, start + cursorOffset);
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
         input.focus();
+        <span class="local-variable">this</span>.schedulePreview();
     }
 
-    insertOperator(string) {
-        const needsBrackets = string.length &gt; <span class="integer">1</span>;
-        <span class="keyword">if</span> (! needsBrackets) {
-            <span class="keyword">return</span> <span class="local-variable">this</span>.insert(string);
-        }
+    <span class="comment">/**
+     * Inserts a binary operator. If the input contains a previous result, then the calculation continues with that.
+     */</span>
+    insertBinaryOperator(operator) {
         const input = <span class="local-variable">this</span>.input;
-        const start = input.selectionStart;
-        const end = input.selectionEnd;
-        const value = input.value;
-        <span class="keyword">if</span> (start === end) {
-            input.value = string + <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + value + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
-            input.setSelectionRange(
-                start + string.length + <span class="integer">1</span>,
-                start + string.length + <span class="integer">1</span>
-            );
-        } <span class="keyword">else</span> {
-            input.value = value.slice(<span class="integer">0</span>, start) + string + <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + value.slice(start, end) + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span> + value.slice(end);
-            input.setSelectionRange(
-                start,
-                end  + string.length + <span class="integer">2</span>
-            );
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.fresh) {
+            input.setSelectionRange(input.value.length, input.value.length);
         }
+        const before = input.value.slice(<span class="integer">0</span>, input.selectionStart);
+        const padded = (before === <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span> || before.endsWith(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>) ? <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>) + operator + <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.insert(padded);
+    }
 
+    <span class="comment">/**
+     * Applies a unary operator, given as a template like 'sqr(□)', '□!' or '-(□)'. If something is selected (e.g. the previous
+     * result), that becomes the operand. Otherwise the template is inserted with the cursor where the operand should go.
+     */</span>
+    insertUnaryOperator(template) {
+        const input = <span class="local-variable">this</span>.input;
+        const [before, after] = template.split(SLOT);
+        const selected = input.value.slice(input.selectionStart, input.selectionEnd).trim();
+        <span class="keyword">if</span> (selected !== <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) {
+            const bracketed = template.includes(<span class="string"><span class="delimiter">'</span><span class="content">(</span><span class="delimiter">'</span></span> + SLOT + <span class="string"><span class="delimiter">'</span><span class="content">)</span><span class="delimiter">'</span></span>);
+            const operand = bracketed || SIMPLE_OPERAND.test(selected) ? selected : <span class="string"><span class="delimiter">'</span><span class="content">(</span><span class="delimiter">'</span></span> + selected + <span class="string"><span class="delimiter">'</span><span class="content">)</span><span class="delimiter">'</span></span>;
+            <span class="local-variable">this</span>.insert(before + operand + after);
+        } <span class="keyword">else</span> {
+            <span class="comment">// postfix operators (like □!) go after the cursor, others leave the cursor at the operand's place</span>
+            <span class="local-variable">this</span>.insert(before + after, before === <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span> ? after.length : before.length);
+        }
+    }
+
+    backspace() {
+        const input = <span class="local-variable">this</span>.input;
+        let start = input.selectionStart;
+        const end = input.selectionEnd;
+        <span class="keyword">if</span> (start === end &amp;&amp; start &gt; <span class="integer">0</span>) {
+            start--;
+        }
+        input.value = input.value.slice(<span class="integer">0</span>, start) + input.value.slice(end);
+        input.setSelectionRange(start, start);
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
         input.focus();
+        <span class="local-variable">this</span>.schedulePreview();
+    }
+
+    <span class="comment">/**
+     * Replaces the complete input (e.g. with an expression from the tape)
+     */</span>
+    setInput(value) {
+        <span class="local-variable">this</span>.input.value = value;
+        <span class="local-variable">this</span>.input.setSelectionRange(value.length, value.length);
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+        <span class="local-variable">this</span>.input.focus();
+        <span class="local-variable">this</span>.schedulePreview();
+    }
+
+    clear() {
+        <span class="local-variable">this</span>.input.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.clearOutput();
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+        <span class="local-variable">this</span>.input.focus();
+    }
+
+    clearOutput() {
+        <span class="local-variable">this</span>.output.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.output.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">error</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">preview</span><span class="delimiter">'</span></span>);
+    }
+
+    <span class="comment">/**
+     * Whether typing '*' should produce '⋅'. Only if this field has no '*' operator of its own (in groups '*' is the group operation)
+     */</span>
+    remapStar() {
+        const operators = <span class="local-variable">this</span>.fieldInformation.binaryOperators;
+        <span class="keyword">return</span> operators.includes(<span class="string"><span class="delimiter">'</span><span class="content">⋅</span><span class="delimiter">'</span></span>) &amp;&amp; !operators.includes(<span class="string"><span class="delimiter">'</span><span class="content">*</span><span class="delimiter">'</span></span>);
     }
 
     async setupForm() {
         await <span class="reserved">super</span>.setupForm();
-        <span class="local-variable">this</span>.form.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">beforeinput</span><span class="delimiter">'</span></span>, async (e) =&gt; {
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">span.help</span><span class="delimiter">&quot;</span></span>).innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-            <span class="keyword">if</span> (e.data === <span class="string"><span class="delimiter">'</span><span class="content">=</span><span class="delimiter">'</span></span>) {
-                console.log(<span class="local-variable">this</span>.input.value);
-                e.preventDefault();
-                e.stopImmediatePropagation();
-                await <span class="local-variable">this</span>.handleSubmit();
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.listenersSetUp) {
+            <span class="comment">// setupForm is called every time the form comes into view</span>
+            <span class="keyword">return</span>;
+        }
+        <span class="local-variable">this</span>.listenersSetUp = <span class="predefined-constant">true</span>;
+        <span class="keyword">for</span> (const setting of Object.keys(SETTINGS)) {
+            const input = <span class="local-variable">this</span>.form.querySelector(<span class="error">`</span>[name=<span class="predefined">$</span>{setting}]<span class="error">`</span>);
+            <span class="keyword">if</span> (!input) {
+                <span class="keyword">continue</span>;
             }
-             <span class="keyword">if</span> (e.data === <span class="string"><span class="delimiter">'</span><span class="content">*</span><span class="delimiter">'</span></span>) {
-                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">span.help</span><span class="delimiter">&quot;</span></span>).innerHTML = <span class="string"><span class="delimiter">&quot;</span><span class="content">to type * use ;</span><span class="delimiter">&quot;</span></span>;
-                 e.preventDefault();
-                 e.stopImmediatePropagation();
-                 <span class="local-variable">this</span>.insert(<span class="string"><span class="delimiter">'</span><span class="content">⋅</span><span class="delimiter">'</span></span>)
-             }
-            <span class="keyword">if</span> (e.data === <span class="string"><span class="delimiter">'</span><span class="content">;</span><span class="delimiter">'</span></span>) {
-                 e.preventDefault();
-                 e.stopImmediatePropagation();
-                 <span class="local-variable">this</span>.insert(<span class="string"><span class="delimiter">'</span><span class="content">*</span><span class="delimiter">'</span></span>)
-             }
+            <span class="keyword">if</span> (<span class="local-variable">this</span>.settings[setting] !== <span class="predefined-constant">undefined</span>) {
+                input.value = <span class="local-variable">this</span>.settings[setting];
+            }
+            input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.updateSetting(setting, input));
+            input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, (e) =&gt; {
+                <span class="keyword">if</span> (e.key === <span class="string"><span class="delimiter">'</span><span class="content">Enter</span><span class="delimiter">'</span></span>) {
+                    <span class="comment">// don't submit the form, just apply the setting</span>
+                    e.preventDefault();
+                    <span class="local-variable">this</span>.updateSetting(setting, input);
+                }
+            });
+        }
+        <span class="local-variable">this</span>.input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">beforeinput</span><span class="delimiter">'</span></span>, async (e) =&gt; {
+            <span class="local-variable">this</span>.help.textContent = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+            <span class="keyword">if</span> (!e.inputType.startsWith(<span class="string"><span class="delimiter">'</span><span class="content">insert</span><span class="delimiter">'</span></span>) || !e.data || e.data.length !== <span class="integer">1</span>) {
+                <span class="comment">// deletions, pastes, etc.</span>
+                <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+                <span class="keyword">return</span>;
+            }
+            let data = e.data;
+            <span class="keyword">if</span> (data === <span class="string"><span class="delimiter">'</span><span class="content">=</span><span class="delimiter">'</span></span>) {
+                e.preventDefault();
+                await <span class="local-variable">this</span>.handleSubmit();
+                <span class="keyword">return</span>;
+            }
+            <span class="keyword">if</span> (data === <span class="string"><span class="delimiter">'</span><span class="content">;</span><span class="delimiter">'</span></span>) {
+                <span class="comment">// shortcut for '*', which can be typed without shift</span>
+                data = <span class="local-variable">this</span>.fieldInformation.binaryOperators.includes(<span class="string"><span class="delimiter">'</span><span class="content">*</span><span class="delimiter">'</span></span>) ? <span class="string"><span class="delimiter">'</span><span class="content">*</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">⋅</span><span class="delimiter">'</span></span>;
+            } <span class="keyword">else</span> <span class="keyword">if</span> (data === <span class="string"><span class="delimiter">'</span><span class="content">*</span><span class="delimiter">'</span></span> &amp;&amp; <span class="local-variable">this</span>.remapStar()) {
+                data = <span class="string"><span class="delimiter">'</span><span class="content">⋅</span><span class="delimiter">'</span></span>;
+                <span class="local-variable">this</span>.help.textContent = <span class="string"><span class="delimiter">&quot;</span><span class="content">(* is ⋅ here)</span><span class="delimiter">&quot;</span></span>;
+            }
+            <span class="keyword">if</span> (<span class="local-variable">this</span>.fresh &amp;&amp; <span class="local-variable">this</span>.fieldInformation.binaryOperators.includes(data)) {
+                <span class="comment">// continue with the previous result</span>
+                e.preventDefault();
+                <span class="local-variable">this</span>.insertBinaryOperator(data);
+                <span class="keyword">return</span>;
+            }
+            data = <span class="local-variable">this</span>.withOverlineIfRepeating(data);
+            <span class="keyword">if</span> (data !== e.data) {
+                e.preventDefault();
+                <span class="local-variable">this</span>.insert(data);
+            } <span class="keyword">else</span> {
+                <span class="comment">// just typing, which replaces the previous result if that was there</span>
+                <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+            }
+        });
+        <span class="local-variable">this</span>.input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; {
+            <span class="local-variable">this</span>.schedulePreview();
+        });
+        <span class="local-variable">this</span>.input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, (e) =&gt; {
+            <span class="keyword">if</span> (e.key === <span class="string"><span class="delimiter">'</span><span class="content">Escape</span><span class="delimiter">'</span></span>) {
+                e.preventDefault();
+                <span class="local-variable">this</span>.clear();
+            }
+        });
+        <span class="local-variable">this</span>.form.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">copy</span><span class="delimiter">'</span></span>, copyWithOverlines);
+        <span class="comment">// show the overline key only if something is selected</span>
+        <span class="keyword">for</span> (const type of [<span class="string"><span class="delimiter">'</span><span class="content">select</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">selectionchange</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">keyup</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">mouseup</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">focus</span><span class="delimiter">'</span></span>]) {
+            <span class="local-variable">this</span>.input.addEventListener(type, () =&gt; <span class="local-variable">this</span>.updateOverlineKey());
+        }
+        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">selectionchange</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.updateOverlineKey());
+        <span class="local-variable">this</span>.field.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, async () =&gt; {
+            <span class="local-variable">this</span>.fieldToUrl();
+            await <span class="local-variable">this</span>.updateField();
         });
     }
 
@@ -2388,23 +2930,41 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         await <span class="reserved">super</span>.onInView(Calculator);
         <span class="keyword">if</span> (<span class="local-variable">this</span>.information === <span class="predefined-constant">null</span>) {
             await <span class="local-variable">this</span>.loadInformation();
-            await <span class="local-variable">this</span>.updateFieldList();
-            await <span class="local-variable">this</span>.updateExamples();
-            await <span class="local-variable">this</span>.updateHelp();
-            await <span class="local-variable">this</span>.updateOperators();
-            await <span class="local-variable">this</span>.updateDigits();
+            <span class="local-variable">this</span>.updateFieldList();
+            await <span class="local-variable">this</span>.updateField();
         }
+    }
 
-        <span class="local-variable">this</span>.field.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; {
-            <span class="local-variable">this</span>.updateExamples();
-            <span class="local-variable">this</span>.updateHelp();
-            <span class="local-variable">this</span>.updateOperators();
-            <span class="local-variable">this</span>.updateDigits();
+    <span class="comment">/**
+     * Called when the field changes. Everything that depends on the field is updated, and previous results are cleared, since
+     * they mean nothing in another field
+     */</span>
+    async updateField() {
+        <span class="local-variable">this</span>.updateExamples();
+        <span class="local-variable">this</span>.updateHelp();
+        <span class="local-variable">this</span>.updateSettings();
+        <span class="local-variable">this</span>.tape.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.input.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.clearOutput();
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
+        await <span class="local-variable">this</span>.updateKeypad();
+    }
 
-        });
-
-
-
+    <span class="comment">/**
+     * Shows only the settings that are relevant for the current field, and no settings at all if there are none
+     */</span>
+    updateSettings() {
+        <span class="keyword">if</span> (!<span class="local-variable">this</span>.settingsElement) {
+            <span class="keyword">return</span>;
+        }
+        const relevant = <span class="local-variable">this</span>.fieldInformation.settings || [];
+        let anyShown = <span class="predefined-constant">false</span>;
+        <span class="keyword">for</span> (const setting of <span class="local-variable">this</span>.settingsElement.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[data-setting]</span><span class="delimiter">'</span></span>)) {
+            const show = relevant.includes(setting.dataset.setting);
+            setting.hidden = !show;
+            anyShown ||= show;
+        }
+        <span class="local-variable">this</span>.settingsElement.hidden = !anyShown;
     }
 
     updateFieldList() {
@@ -2414,10 +2974,23 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             option.text = value.description;
             <span class="local-variable">this</span>.field.appendChild(option);
         }
+        const fromUrl = <span class="keyword">new</span> URLSearchParams(location.search).get(FIELD_PARAMETER);
+        <span class="keyword">if</span> (fromUrl !== <span class="predefined-constant">null</span> &amp;&amp; Object.hasOwn(<span class="local-variable">this</span>.information, fromUrl)) {
+            <span class="local-variable">this</span>.field.value = fromUrl;
+        }
     }
 
     <span class="comment">/**
-     * Load all information about the supported fields
+     * Puts the selected field in the URL (replacing the current history entry), so it can be bookmarked
+     */</span>
+    fieldToUrl() {
+        const url = <span class="keyword">new</span> URL(location.href);
+        url.searchParams.set(FIELD_PARAMETER, <span class="local-variable">this</span>.field.value);
+        history.replaceState(history.state, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, url);
+    }
+
+    <span class="comment">/**
+     * Load all information about the supported fields. The keys of the keypad are loaded when needed (see loadKeys)
      */</span>
     async loadInformation() {
         <span class="local-variable">this</span>.information = {};
@@ -2426,66 +2999,82 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
         <span class="keyword">for</span> (let i = <span class="integer">0</span>; i &lt; values.length; i++) {
             const value = await values[i];
-            const elements = await BaseClass.awaitedArray(value.getElements());
-            let elementSpans = <span class="predefined-constant">null</span>;
+            const elements = await BaseClass.awaitedArray(value.elements());
+            let elementsSpans = <span class="predefined-constant">null</span>;
             <span class="keyword">if</span> (elements) {
-                elementSpans = [];
+                elementsSpans = [];
                 <span class="keyword">for</span> (let j = <span class="integer">0</span>; j &lt; elements.length; j++) {
                     const span = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">span</span><span class="delimiter">'</span></span>);
                     span.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">element</span><span class="delimiter">'</span></span>);
                     span.textContent = elements[j];
-                    span.onclick = async e =&gt; {
-                        <span class="local-variable">this</span>.insert(e.target.textContent);
-                    };
-                    elementSpans[j] = span;
+                    elementsSpans[j] = span;
                 }
             }
             <span class="local-variable">this</span>.information[await values[i].name()] = {
-                <span class="key">examples</span>: await BaseClass.awaitedArray(value.getExamples()),
+                <span class="key">examples</span>: await BaseClass.awaitedArray(value.examples()),
                 <span class="key">elements</span>: elements,
-                <span class="key">elementsSpans</span>: elementSpans,
-                <span class="key">binaryOperators</span>: await BaseClass.awaitedArray(value.getBinaryOperators()),
-                <span class="key">unaryOperators</span>: await BaseClass.awaitedArray(value.getUnaryOperators()),
-                <span class="key">finite</span>: await value.isFinite(),
-                <span class="key">description</span>: await value.getDescription(),
-                <span class="key">help</span>: await value.getHelp()
+                <span class="key">elementsSpans</span>: elementsSpans,
+                <span class="key">binaryOperators</span>: await BaseClass.awaitedArray(value.binaryOperators()),
+                <span class="key">finite</span>: await value.finite(),
+                <span class="key">description</span>: await value.description(),
+                <span class="key">help</span>: await value.help(),
+                <span class="key">helpUrl</span>: await value.helpUrl(),
+                <span class="key">settings</span>: await BaseClass.awaitedArray(value.settings()),
+                <span class="key">repeatingDigits</span>: await value.repeatingDigits(),
+                <span class="key">keys</span>: <span class="predefined-constant">null</span>,
+                <span class="key">value</span>: value,
             };
         }
-        console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">information</span><span class="delimiter">&quot;</span></span>, JSON.stringify(<span class="local-variable">this</span>.information,  (key, value) =&gt; {
-            <span class="keyword">if</span> (key === <span class="string"><span class="delimiter">'</span><span class="content">elementsSpans</span><span class="delimiter">'</span></span>) {
-                <span class="keyword">return</span> <span class="predefined-constant">undefined</span>;
-            }
-            <span class="keyword">return</span> value;
-        } , <span class="integer">1</span>));
     }
 
-    <span class="comment">/**
-     *
-     */</span>
-    async updateExamples() {
-        const selectedField = <span class="local-variable">this</span>.field.value;
-        const information = <span class="local-variable">this</span>.information[selectedField];
-        <span class="keyword">if</span> (information) {
-            <span class="local-variable">this</span>.inputDataList.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-            <span class="keyword">for</span> (const example of information.examples) {
-                const option = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">option</span><span class="delimiter">'</span></span>);
-                option.value = example;
-                <span class="local-variable">this</span>.inputDataList.appendChild(option);
+    async loadKeys(information) {
+        <span class="keyword">if</span> (information.keys === <span class="predefined-constant">null</span>) {
+            const keys = await BaseClass.awaitedArray(information.value.keys());
+            information.keys = [];
+            <span class="keyword">for</span> (const key of keys) {
+                information.keys.push({
+                    <span class="key">label</span>: await key.label(),
+                    <span class="key">insert</span>: await key.insert(),
+                    <span class="key">type</span>: await key.type(),
+                    <span class="key">title</span>: await key.title(),
+                });
             }
-            console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Updated example li for</span><span class="delimiter">&quot;</span></span>, selectedField, information.examples);
+        }
+        <span class="keyword">return</span> information.keys;
+    }
+
+    updateExamples() {
+        <span class="local-variable">this</span>.inputDataList.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="keyword">for</span> (const example of <span class="local-variable">this</span>.fieldInformation.examples) {
+            const option = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">option</span><span class="delimiter">'</span></span>);
+            option.value = example;
+            <span class="local-variable">this</span>.inputDataList.appendChild(option);
         }
     }
 
-    async updateHelp() {
-        const fieldInformation =  <span class="local-variable">this</span>.information[<span class="local-variable">this</span>.field.value];
+    updateHelp() {
+        const fieldInformation =  <span class="local-variable">this</span>.fieldInformation;
         const div = <span class="local-variable">this</span>.field.parentNode.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">div.help</span><span class="delimiter">&quot;</span></span>);
         div.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
         let help = fieldInformation.help;
         <span class="keyword">if</span> (help) {
             div.appendChild(document.createTextNode(help));
         }
-        const elements = <span class="local-variable">this</span>.information[<span class="local-variable">this</span>.field.value].elementSpans;
-        <span class="keyword">if</span> (elements) {
+        <span class="keyword">if</span> (fieldInformation.helpUrl) {
+            const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
+            link.href = fieldInformation.helpUrl;
+            link.target = <span class="string"><span class="delimiter">'</span><span class="content">_blank</span><span class="delimiter">'</span></span>;
+            link.rel = <span class="string"><span class="delimiter">'</span><span class="content">noopener</span><span class="delimiter">'</span></span>;
+            link.textContent = <span class="string"><span class="delimiter">'</span><span class="content">more…</span><span class="delimiter">'</span></span>;
+            link.title = fieldInformation.helpUrl;
+            <span class="keyword">if</span> (help) {
+                div.appendChild(document.createTextNode(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>));
+            }
+            div.appendChild(link);
+        }
+        <span class="comment">// for infinite structures just a sample, the keypad is for entering them</span>
+        const elements = fieldInformation.finite ? fieldInformation.elementsSpans : fieldInformation.elementsSpans?.slice(<span class="integer">0</span>, <span class="integer">20</span>);
+        <span class="keyword">if</span> (elements &amp;&amp; elements.length &gt; <span class="integer">0</span>) {
             div.appendChild(document.createElement(<span class="string"><span class="delimiter">&quot;</span><span class="content">br</span><span class="delimiter">&quot;</span></span>));
             div.appendChild(document.createTextNode(<span class="string"><span class="delimiter">&quot;</span><span class="content">elements: </span><span class="delimiter">&quot;</span></span>));
             elements.forEach(element =&gt; {
@@ -2497,75 +3086,149 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         }
     }
 
-    operatorDts(dl, operators) {
-        <span class="local-variable">this</span>.dts(dl, operators, async e =&gt; {
-            <span class="local-variable">this</span>.insertOperator(e.target.textContent);
-        });
+    keyButton(label, title, onclick, ...classes) {
+        const button = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">button</span><span class="delimiter">'</span></span>);
+        button.type = <span class="string"><span class="delimiter">'</span><span class="content">button</span><span class="delimiter">'</span></span>;
+        button.textContent = label;
+        <span class="keyword">if</span> (title) {
+            button.title = title;
+        }
+        button.classList.add(...classes);
+        <span class="comment">// don't take the focus from the input, so its selection stays</span>
+        button.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">mousedown</span><span class="delimiter">'</span></span>, e =&gt; e.preventDefault());
+        button.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, onclick);
+        <span class="keyword">return</span> button;
     }
 
-
-    dts(dl, items, onclick, limit=<span class="integer">10000</span>) {
-        const list = dl.querySelectorAll(<span class="string"><span class="delimiter">&quot;</span><span class="content">dt</span><span class="delimiter">&quot;</span></span>);
-
-        const currentlyInList = Array.from(list).map(e =&gt; e.textContent.trim());
-        const unmatchedItems = items.slice(<span class="integer">0</span>, limit).filter(op =&gt; !currentlyInList.includes(op));
-
-        <span class="comment">// add the ones not yet in it.</span>
-        unmatchedItems.forEach(op =&gt; {
-            const dt = document.createElement(<span class="string"><span class="delimiter">&quot;</span><span class="content">dt</span><span class="delimiter">&quot;</span></span>);
-            <span class="comment">//dt.classList.add('hdlist1');</span>
-            dt.textContent = op;
-            dl.appendChild(dt);
-            const dd = document.createElement(<span class="string"><span class="delimiter">&quot;</span><span class="content">dd</span><span class="delimiter">&quot;</span></span>);
-            dl.appendChild(dd);
-        });
-        let count = <span class="integer">0</span>;
-        <span class="keyword">for</span> (const e of dl.querySelectorAll(<span class="string"><span class="delimiter">&quot;</span><span class="content">dt</span><span class="delimiter">&quot;</span></span>)) {
-            const symbol = e.textContent.trim();
-            const title = e.nextElementSibling.textContent;
-            <span class="keyword">if</span> (!e.hasAttribute(<span class="string"><span class="delimiter">&quot;</span><span class="content">original-display</span><span class="delimiter">&quot;</span></span>)) {
-                e.setAttribute(<span class="string"><span class="delimiter">&quot;</span><span class="content">original-display</span><span class="delimiter">&quot;</span></span>, window.getComputedStyle(e).display);
-                e.onclick =onclick;
-            }
-            <span class="keyword">if</span> (!items.includes(symbol)) {
-                e.style.display = <span class="string"><span class="delimiter">'</span><span class="content">none</span><span class="delimiter">'</span></span>;
-                e.nextElementSibling.hidden = <span class="predefined-constant">true</span>;
-            } <span class="keyword">else</span> {
-                e.title = title;
-                e.style.display = e.getAttribute(<span class="string"><span class="delimiter">&quot;</span><span class="content">original-display</span><span class="delimiter">&quot;</span></span>);
-                e.nextElementSibling.hidden = <span class="predefined-constant">false</span>;
-                count++;
-                <span class="keyword">if</span> (count &gt;= limit) {
+    <span class="comment">/**
+     * (Re)builds the on-screen keypad for the current field
+     */</span>
+    async updateKeypad() {
+        <span class="keyword">if</span> (!<span class="local-variable">this</span>.keypad) {
+            <span class="keyword">return</span>;
+        }
+        const name = <span class="local-variable">this</span>.field.value;
+        const keys = await <span class="local-variable">this</span>.loadKeys(<span class="local-variable">this</span>.fieldInformation);
+        <span class="keyword">if</span> (name !== <span class="local-variable">this</span>.field.value) {
+            <span class="comment">// field changed again in the meantime</span>
+            <span class="keyword">return</span>;
+        }
+        const groups = {
+            <span class="key">element</span>: <span class="local-variable">this</span>.keypad.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.elements</span><span class="delimiter">'</span></span>),
+            <span class="key">binary</span>: <span class="local-variable">this</span>.keypad.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.binary</span><span class="delimiter">'</span></span>),
+            <span class="key">unary</span>: <span class="local-variable">this</span>.keypad.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.unary</span><span class="delimiter">'</span></span>),
+        };
+        Object.values(groups).forEach(g =&gt; g.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+        <span class="keyword">for</span> (const key of keys) {
+            let onclick;
+            <span class="keyword">switch</span> (key.type) {
+                <span class="keyword">case</span> <span class="string"><span class="delimiter">'</span><span class="content">binary</span><span class="delimiter">'</span></span>:
+                    onclick = () =&gt; <span class="local-variable">this</span>.insertBinaryOperator(key.insert);
                     <span class="keyword">break</span>;
-                }
+                <span class="keyword">case</span> <span class="string"><span class="delimiter">'</span><span class="content">unary</span><span class="delimiter">'</span></span>:
+                    onclick = () =&gt; <span class="local-variable">this</span>.insertUnaryOperator(key.insert);
+                    <span class="keyword">break</span>;
+                <span class="keyword">case</span> <span class="string"><span class="delimiter">'</span><span class="content">overline</span><span class="delimiter">'</span></span>:
+                    onclick = () =&gt; <span class="local-variable">this</span>.toggleOverline();
+                    <span class="keyword">break</span>;
+                <span class="keyword">default</span>:
+                    onclick = () =&gt; <span class="local-variable">this</span>.insert(<span class="local-variable">this</span>.withOverlineIfRepeating(key.insert));
             }
+            (groups[key.type] ?? groups.element).appendChild(<span class="local-variable">this</span>.keyButton(key.label, key.title, onclick, <span class="string"><span class="delimiter">'</span><span class="content">key</span><span class="delimiter">'</span></span>, key.type));
+        }
+        const special = <span class="local-variable">this</span>.keypad.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.special</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (special.childElementCount === <span class="integer">0</span>) {
+            special.append(
+                <span class="local-variable">this</span>.keyButton(<span class="string"><span class="delimiter">'</span><span class="content">(</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">opening bracket</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.insert(<span class="string"><span class="delimiter">'</span><span class="content">(</span><span class="delimiter">'</span></span>)),
+                <span class="local-variable">this</span>.keyButton(<span class="string"><span class="delimiter">'</span><span class="content">)</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">closing bracket</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.insert(<span class="string"><span class="delimiter">'</span><span class="content">)</span><span class="delimiter">'</span></span>)),
+                <span class="local-variable">this</span>.keyButton(<span class="string"><span class="delimiter">'</span><span class="content">&quot; &quot;</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">quotes, for an element in its own notation, like &quot;1 + 2i&quot;</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.insert(<span class="string"><span class="delimiter">'</span><span class="content">&quot;&quot;</span><span class="delimiter">'</span></span>, <span class="integer">1</span>)),
+                <span class="local-variable">this</span>.keyButton(<span class="string"><span class="delimiter">'</span><span class="content">⌫</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">backspace</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.backspace()),
+                <span class="local-variable">this</span>.keyButton(<span class="string"><span class="delimiter">'</span><span class="content">C</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">clear (Esc)</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.clear()),
+            );
+            special.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">button</span><span class="delimiter">'</span></span>).forEach(b =&gt; b.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">key</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">special</span><span class="delimiter">'</span></span>));
+        }
+        <span class="local-variable">this</span>.updateOverlineKey();
+    }
+
+    <span class="comment">/**
+     * Evaluates while typing (a bit delayed), and shows the result as a preview
+     */</span>
+    schedulePreview() {
+        clearTimeout(<span class="local-variable">this</span>.previewTimer);
+        <span class="local-variable">this</span>.previewTimer = setTimeout(() =&gt; <span class="local-variable">this</span>.preview(), <span class="integer">400</span>);
+    }
+
+    async preview() {
+        const expression = <span class="local-variable">this</span>.input.value.trim();
+        const sequence = ++<span class="local-variable">this</span>.previewSequence;
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.running || <span class="local-variable">this</span>.fresh || !<span class="local-variable">this</span>.Class || <span class="local-variable">this</span>.Class === <span class="string"><span class="delimiter">&quot;</span><span class="content">locked</span><span class="delimiter">&quot;</span></span>) {
+            <span class="keyword">return</span>;
+        }
+        <span class="keyword">if</span> (expression === <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) {
+            <span class="local-variable">this</span>.clearOutput();
+            <span class="keyword">return</span>;
+        }
+        const result = await (await <span class="local-variable">this</span>.calculator()).calculate(expression);
+        <span class="keyword">if</span> (sequence !== <span class="local-variable">this</span>.previewSequence || <span class="local-variable">this</span>.running || <span class="local-variable">this</span>.input.value.trim() !== expression) {
+            <span class="comment">// outdated</span>
+            <span class="keyword">return</span>;
+        }
+        const error = await result.error();
+        <span class="local-variable">this</span>.output.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">error</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (error) {
+            <span class="comment">// probably just not finished typing</span>
+            <span class="local-variable">this</span>.output.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">preview</span><span class="delimiter">'</span></span>);
+            <span class="local-variable">this</span>.output.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        } <span class="keyword">else</span> {
+            <span class="local-variable">this</span>.output.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">preview</span><span class="delimiter">'</span></span>);
+            showWithOverlines(<span class="local-variable">this</span>.output, <span class="string"><span class="delimiter">'</span><span class="content">= </span><span class="delimiter">'</span></span> + await result.result());
         }
     }
 
-    async updateOperators() {
-        const fieldInformation =  <span class="local-variable">this</span>.information[<span class="local-variable">this</span>.field.value];
-        const operators = fieldInformation.binaryOperators;
-        <span class="local-variable">this</span>.operatorDts(document.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#calculator_operators dl</span><span class="delimiter">&quot;</span></span>), operators);
-        const unaryOperators = fieldInformation.unaryOperators;
-        <span class="local-variable">this</span>.operatorDts(document.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#calculator_unary_operator dl</span><span class="delimiter">&quot;</span></span>), unaryOperators);
+    addToTape(expression, result, operand) {
+        const li = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">li</span><span class="delimiter">'</span></span>);
+        const expressionSpan = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">span</span><span class="delimiter">'</span></span>);
+        expressionSpan.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">expression</span><span class="delimiter">'</span></span>);
+        showWithOverlines(expressionSpan, expression);
+        expressionSpan.title = <span class="string"><span class="delimiter">'</span><span class="content">use this expression again</span><span class="delimiter">'</span></span>;
+        expressionSpan.onclick = () =&gt; <span class="local-variable">this</span>.setInput(expression);
+        const resultSpan = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">span</span><span class="delimiter">'</span></span>);
+        resultSpan.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">result</span><span class="delimiter">'</span></span>);
+        showWithOverlines(resultSpan, result);
+        resultSpan.title = <span class="string"><span class="delimiter">'</span><span class="content">use this result</span><span class="delimiter">'</span></span>;
+        resultSpan.onclick = () =&gt; <span class="local-variable">this</span>.setInput(operand);
+        li.append(expressionSpan, <span class="string"><span class="delimiter">'</span><span class="content"> = </span><span class="delimiter">'</span></span>, resultSpan);
+        <span class="local-variable">this</span>.tape.appendChild(li);
+        <span class="local-variable">this</span>.tape.scrollTop = <span class="local-variable">this</span>.tape.scrollHeight;
     }
 
-
-    async updateDigits() {
-        const fieldInformation =  <span class="local-variable">this</span>.information[<span class="local-variable">this</span>.field.value];
-        const elements = fieldInformation.elements;
-        <span class="local-variable">this</span>.dts(document.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#calculator_digits dl</span><span class="delimiter">&quot;</span></span>), elements, async e =&gt; {
-            <span class="local-variable">this</span>.insert(e.target.textContent);
-        }, <span class="integer">10</span>);
-    }
-
-    async onSubmit(Calculator) {
-        <span class="local-variable">this</span>.output.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        <span class="local-variable">this</span>.textContent = <span class="string"><span class="delimiter">&quot;</span><span class="content">executing..</span><span class="delimiter">&quot;</span></span>;
-        <span class="comment">//console.log(&quot;evaluating&quot;, this.input.value, &quot;for&quot;, this.field.value);</span>
-        <span class="local-variable">this</span>.output.value = await Calculator.eval(
-            <span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.field.value
-        );
+    async onSubmit() {
+        clearTimeout(<span class="local-variable">this</span>.previewTimer);
+        <span class="local-variable">this</span>.previewSequence++;
+        const expression = <span class="local-variable">this</span>.input.value.trim();
+        <span class="local-variable">this</span>.clearOutput();
+        <span class="keyword">if</span> (expression === <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) {
+            <span class="keyword">return</span>;
+        }
+        const result = await (await <span class="local-variable">this</span>.calculator()).calculate(expression);
+        const error = await result.error();
+        <span class="keyword">if</span> (error) {
+            <span class="comment">// leave the input, so it can be corrected</span>
+            <span class="local-variable">this</span>.output.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">error</span><span class="delimiter">'</span></span>);
+            <span class="local-variable">this</span>.output.value = error;
+            <span class="local-variable">this</span>.input.focus();
+            <span class="keyword">return</span>;
+        }
+        const value = await result.result();
+        const operand = await result.operand();
+        showWithOverlines(<span class="local-variable">this</span>.output, value);
+        <span class="local-variable">this</span>.addToTape(expression, value, operand);
+        <span class="comment">// the result becomes the start of the next calculation. It is selected, so typing something new replaces it,</span>
+        <span class="comment">// and typing an operator continues with it</span>
+        <span class="local-variable">this</span>.input.value = operand;
+        <span class="local-variable">this</span>.input.focus();
+        <span class="local-variable">this</span>.input.select();
+        <span class="local-variable">this</span>.fresh = <span class="predefined-constant">true</span>;
     }
 }</code></pre>
 </div>
@@ -2715,7 +3378,6 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
     <span class="directive">public</span> Solver(Ring&lt;E&gt; structure) {
         <span class="local-variable">this</span>.structure = structure;
-
     }
 
     <span class="directive">native</span> <span class="type">void</span> callBack(<span class="type">long</span> considered, <span class="type">long</span> tried, <span class="type">long</span> total, <span class="predefined-type">Expression</span>&lt;E&gt; expression);
@@ -3114,8 +3776,32 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <td class="tableblock halign-left valign-top"><p class="tableblock">Refactor physical units, to be agnostic about axes.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.23</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">november, 2026</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mihxil-statistics</code> has a rate limiter based on <code>WindowedEventRate</code>: <code>WindowedRateLimiter</code> (at most n events per sliding window, with exact <code>retryAfter</code>, and optionally at most m per bucket to avoid bursts), and <code>KeyedWindowedRateLimiter</code> (one limiter per key, e.g. per user, which can be managed via JMX with its <code>KeyedWindowedRateLimiterMXBean</code>). An alternative for guava&#8217;s (still <code>@Beta</code>) token bucket <code>RateLimiter</code>, more suited for quota.</p>
+<p class="tableblock"> <code>mihxil-time</code> has <code>Sleeper</code>, an abstraction of <code>Thread.sleep</code>, which <code>TestClock</code> implements, so code that waits can be tested without actually waiting.</p>
+<p class="tableblock"> Calculator improvements (parsing its own results, integer and fraction notation). Modules migrated to jspecify null annotations, fewer dependencies.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.22</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">october, 2026</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Some time related utilities ported from <code>vpro-shared-util</code> to <code>mihxil-time</code>. Fixed: <code>P1M</code> was parsed as one minute in stead of one month.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.21</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">september, 2026</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Introduces <code>Angle</code> (backed by the <code>CircleGroup</code>, a 'fraction of a turn'), to represent how much a figure is turned.</p>
+<p class="tableblock"> The test configuration annotations were renamed from <code>@Set&#8230;&#8203;</code> to <code>@With&#8230;&#8203;</code>, and are supported on package level too. Build simplified.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">september, 2026</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For scalar fields the notion of 'completion' was introduced, so that e.g. trigonometry can be done on rational numbers. <code>ElementaryElement</code> for elements supporting elementary functions. Booleans as a proper ring.</p>
+<p class="tableblock"> <code>Shape</code> is now the generalization of <code>Figure</code> (2d) and <code>Solid</code> (3d). Configurable formatting of rational numbers and of angles (radians/degrees).</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0.19</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">july, 2025</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">april, 2026</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Introduces also the 'arithmetic' package, which contains an AST implementation to represent combination of operators and elements.</p>
 <p class="tableblock"> <code>mihxil-time</code> now also has support for dynamic date parsing</p>
 <p class="tableblock">Set up running demo&#8217;s with <code>cheerpj</code></p></td>

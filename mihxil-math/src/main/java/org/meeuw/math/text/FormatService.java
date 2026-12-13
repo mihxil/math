@@ -21,6 +21,7 @@ import java.text.Format;
 import java.text.ParsePosition;
 import java.util.*;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -32,7 +33,6 @@ import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.spi.AlgebraicElementFormatProvider;
 
-import static java.lang.System.Logger.Level.DEBUG;
 import static org.meeuw.configuration.ConfigurationService.getConfiguration;
 
 /**
@@ -42,10 +42,27 @@ import static org.meeuw.configuration.ConfigurationService.getConfiguration;
  */
 public final class FormatService {
 
-    private static final System.Logger log = System.getLogger(FormatService.class.getName());
+    // Note that it is better to have no logging in this class.
+    // FormatService is used to implement all kind of toString implementations and is likely
+    // used in all kind of log messages, and you don't want logging to be recursively called
+    //private static final System.Logger log = System.getLogger(FormatService.class.getName());
 
 
     private static final ThreadLocal<AlgebraicStructure<?>> CURRENT_STRUCTURE = ThreadLocal.withInitial(() -> null);
+
+    /**
+     * Per element class the applicable providers, in the order they should be tried. Resolving this
+     * involves a {@link ServiceLoader} lookup plus a sort, which is far too expensive to redo on every
+     * {@link #toString(AlgebraicElement)}.
+     */
+    private static final Map<Class<? extends AlgebraicElement<?>>, List<AlgebraicElementFormatProvider<?>>> PROVIDERS_BY_ELEMENT =
+        new ConcurrentHashMap<>();
+
+    /**
+     * All providers found by the {@link ServiceLoader}, cached. The providers themselves are stateless;
+     * they produce a new {@link Format} on every {@link AlgebraicElementFormatProvider#getInstance(Configuration)}.
+     */
+    private static volatile List<AlgebraicElementFormatProvider<?>> providers;
 
     private FormatService() {
     }
@@ -61,13 +78,38 @@ public final class FormatService {
         return getFormat((Class<? extends AlgebraicElement<?>>) object.getClass(), configuration);
     }
 
+
     public static Stream<Format> getFormat(Class<? extends AlgebraicElement<?>> elementClass, Configuration configuration) {
-        final List<AlgebraicElementFormatProvider<?>> list = new ArrayList<>();
-        getProviders().forEach(list::add);
-        list.removeIf(e -> e.weight(elementClass) < 0);
-        list.sort(Comparator.comparingInt(e -> -1 * e.weight(elementClass)));
-        return list.stream()
+        return providersFor(elementClass).stream()
             .map(p -> p.getInstance(configuration));
+    }
+
+    /**
+     * All {@link AlgebraicElementFormatProvider}s that are applicable for the given element class, the
+     * heaviest (see {@link AlgebraicElementFormatProvider#weight(Class)}) first. The result is cached.
+     * <p>
+     * This only caches <em>which</em> providers apply. The actual {@link Format} instances are still
+     * created per call, so they keep honouring the current {@link Configuration}.
+     */
+    private static List<AlgebraicElementFormatProvider<?>> providersFor(Class<? extends AlgebraicElement<?>> elementClass) {
+        return PROVIDERS_BY_ELEMENT.computeIfAbsent(elementClass, c -> {
+            final List<AlgebraicElementFormatProvider<?>> list = new ArrayList<>();
+            getProviders().forEach(list::add);
+            list.removeIf(e -> e.weight(c) < 0);
+            list.sort(Comparator.comparingInt(e -> -1 * e.weight(c)));
+            return List.copyOf(list);
+        });
+    }
+
+    /**
+     * Drops the cache filled by {@link #getFormat(Class, Configuration)}. Only needed if the available
+     * {@link AlgebraicElementFormatProvider}s changed after they were first used.
+     *
+     * @since 0.21
+     */
+    public static void clearCache() {
+        PROVIDERS_BY_ELEMENT.clear();
+        providers = null;
     }
 
     @SuppressWarnings("unchecked")
@@ -75,13 +117,22 @@ public final class FormatService {
         return (F) getProviders().filter(clazz::isInstance).findFirst().map(p -> p.getInstance(ConfigurationService.getConfiguration())).orElse(null);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static Stream<AlgebraicElementFormatProvider<?>> getProviders() {
-        final ServiceLoader<AlgebraicElementFormatProvider<?>> loader = (ServiceLoader)
-            ServiceLoader.load(AlgebraicElementFormatProvider.class);
+        return getProviderList().stream();
+    }
 
-        return StreamSupport.stream(
-            Spliterators.spliteratorUnknownSize(loader.iterator(), Spliterator.ORDERED), false);
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static List<AlgebraicElementFormatProvider<?>> getProviderList() {
+        List<AlgebraicElementFormatProvider<?>> result = providers;
+        if (result == null) {
+            final ServiceLoader<AlgebraicElementFormatProvider<?>> loader = (ServiceLoader)
+                ServiceLoader.load(AlgebraicElementFormatProvider.class);
+            result = StreamSupport.stream(
+                Spliterators.spliteratorUnknownSize(loader.iterator(), Spliterator.ORDERED), false)
+                .toList();
+            providers = result;
+        }
+        return result;
     }
 
     /**
@@ -95,11 +146,11 @@ public final class FormatService {
     public static String toString(@NonNull AlgebraicElement<?> object, Configuration configuration) {
         return getFormat(object, configuration)
             .map(f -> {
-                log.log(DEBUG, () -> "" + f);
+                //log.log(DEBUG, () -> "" + f);
                 try {
-                    return f.format(object);
+                     return f.format(object);
                 } catch (IllegalArgumentException iea) {
-                    log.log(DEBUG,iea.getMessage());
+                    //log.log(DEBUG,iea.getMessage());
                     return null;
                 }
             })
@@ -126,7 +177,7 @@ public final class FormatService {
                 ParsePosition pos = new ParsePosition(0);
                 E parsed =  (E) f.parseObject(source, pos);
                 if (pos.getErrorIndex() > 0 || pos.getIndex() != source.length()) {
-                    log.log(DEBUG,() -> "Could not parse '" + source + "' with " + f);
+                    //log.log(DEBUG,() -> "Could not parse '" + source + "' with " + f);
                     return null;
                 }
                 return parsed;

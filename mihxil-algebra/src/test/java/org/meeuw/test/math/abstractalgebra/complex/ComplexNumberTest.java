@@ -23,6 +23,7 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.MultiplicativeSemiGroupElement;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
@@ -43,6 +44,7 @@ import static org.meeuw.math.abstractalgebra.reals.RealNumber.real;
  * @since 0.4
  */
 @Log
+@WithNumberConfiguration(maxPrecision = 100)
 class ComplexNumberTest implements
     CompleteFieldTheory<ComplexNumber>,
     MetricSpaceTheory<ComplexNumber, RealNumber>,
@@ -51,11 +53,15 @@ class ComplexNumberTest implements
     static final ComplexNumbers structure = ComplexNumbers.INSTANCE;
 
     @Test
-    public void isMultiplicativeSemiGroupElement() {
+    void isMultiplicativeSemiGroupElement() {
         ComplexNumber cn = ComplexNumber.of(real(1), real(1));
         assertThat(cn).isInstanceOf(MultiplicativeSemiGroupElement.class);
     }
 
+    @Test
+    void parseReal() {
+        assertThat(structure.fromString("1")).hasToString("1");
+    }
 
     @Override
     public Arbitrary<ComplexNumber> elements() {
@@ -81,7 +87,7 @@ class ComplexNumberTest implements
     }
 
     @Test
-    public void sqrt() {
+    void sqrt() {
         assertThat(ComplexNumber.real(real(-1)).sqrt()).isEqTo(imaginary(real(1)));
 
         assertThat(ComplexNumber.of(real(0), real(-1)).sqrt()
@@ -89,7 +95,7 @@ class ComplexNumberTest implements
     }
 
     @Test
-    public void veryLarge() {
+    void veryLarge() {
         ComplexNumber base1 = ComplexNumber.of(-705.6, -13);
         ComplexNumber exponent1 = ComplexNumber.of(198.8,-100);
 
@@ -106,7 +112,7 @@ class ComplexNumberTest implements
     }
 
     @Test
-    public void euler() {
+    void euler() {
         assertThat(
             ComplexNumber.real(RealField.INSTANCE.e())
                 .pow(
@@ -115,7 +121,7 @@ class ComplexNumberTest implements
     }
 
     @Test
-    public void i8() {
+    void i8() {
         var i8 = ComplexNumber.of(0, 8);
         var minusi8 = i8.negation();
         log.info("" +  i8.sqrt().plus(minusi8.sqrt()));
@@ -151,7 +157,7 @@ class ComplexNumberTest implements
     }
 
     @Property
-    public void eml(@ForAll(ELEMENTS) ComplexNumber x) {
+    void eml(@ForAll(ELEMENTS) ComplexNumber x) {
         ComplexNumbers s = x.getStructure();
         try (ConfigurationService.Reset res = setConfiguration(builder ->
             builder.configure(MathContextConfiguration.class,
@@ -167,6 +173,12 @@ class ComplexNumberTest implements
             ConfigurationService.resetToDefaults();
 
         }
+    }
+
+    @Test
+    void mult() {
+        var a = ComplexNumbers.INSTANCE.fromString("2 + 3i");
+        assertThat(a.times(ComplexNumbers.INSTANCE.i()).toString()).isEqualTo("-3 + 2i");
     }
 
 }

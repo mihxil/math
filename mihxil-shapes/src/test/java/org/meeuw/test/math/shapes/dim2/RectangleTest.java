@@ -7,8 +7,8 @@ import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.jupiter.Rounding;
-import org.meeuw.jupiter.SetNumberConfiguration;
+import org.meeuw.jupiter.WithNumberConfiguration;
+import org.meeuw.jupiter.WithRounding;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.integers.ModuloField;
@@ -17,13 +17,13 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.shapes.dim2.RotatedRectangle;
 
-import static java.lang.Math.PI;
 import static org.meeuw.assertj.Assertions.assertThat;
 import static org.meeuw.assertj.Assertions.assertThatAlgebraically;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.RealField.element;
+import static org.meeuw.math.shapes.Angle.degrees;
 
-@SetNumberConfiguration
+@WithNumberConfiguration(rationals = "FRACTION")
 public class RectangleTest implements FigureTheory<RealNumber, RealNumber, RotatedRectangle<RealNumber, RealNumber>> {
 
     Rectangle<RealNumber, RealNumber> rectangle = new Rectangle<>(
@@ -34,17 +34,17 @@ public class RectangleTest implements FigureTheory<RealNumber, RealNumber, Rotat
     Rectangle<RationalNumber, BigDecimalElement> rationalRectangle = Rectangle.of(1024, 576);
 
     @Test
-    public void aspectRatio() {
+    void aspectRatio() {
         assertThat(rectangle.aspectRatio()).isEqualTo("16:9");
     }
 
     @Test
-    public void aspectRational() {
+    void aspectRational() {
         assertThat(rectangle.aspectRational().toString()).isEqualTo("¹⁶⁄₉");
     }
 
     @Test
-    public void times() {
+    void times() {
         assertThat(rectangle.times(2).toString()).isEqualTo("Rectangle{2048x1152}");
         assertThat(rectangle.times(exactly(2)).toString()).isEqualTo("Rectangle{2048x1152}");
         assertThat(rectangle.times(2.5).toString()).isEqualTo("Rectangle{2560x1440}");
@@ -53,71 +53,83 @@ public class RectangleTest implements FigureTheory<RealNumber, RealNumber, Rotat
     }
 
     @Test
-    public void circumscribedRectangle() {
+    void circumscribedRectangle() {
         // 90 degrees
-        assertThat(rectangle.rotate(exactly(PI / 2d)).circumscribedRectangle(
+        assertThat(rectangle.rotate(degrees(90)).circumscribedRectangle(
         ).shape().aspectRatio()).isEqualTo("9:16");
 
-        assertThat( rectangle.rotate(exactly(PI / 2d)).circumscribedRectangle().shape()).hasToString("Rectangle{576.000000000000x1024.000000000000}");
-
+        assertThat( rectangle.rotate(degrees(90)).circumscribedRectangle().shape()).hasToString("Rectangle{576x1024}");
     }
 
     @Test
-    public void circumscribedRectangleDegrees() {
-        assertThat(rectangle.rotate( exactly(Math.toRadians(90))).circumscribedRectangle().shape().aspectRatio()).isEqualTo("9:16");
+    void circumscribedRectangleDegrees() {
+        assertThat(rectangle.rotate( degrees(90)).circumscribedRectangle().shape().aspectRatio()).isEqualTo("9:16");
     }
 
 
     @Test
-    public void area() {
+    void area() {
         assertThatAlgebraically(rectangle.area()).isEqTo(element(589824d));
     }
 
     @Test
-    public void intarea() {
+    void intarea() {
         assertThatAlgebraically(rationalRectangle.exactArea()).isEqTo(RationalNumber.of(589824));
     }
 
     @Test
-    public void isSquare() {
+    void isSquare() {
         assertThat(rectangle.isSquare()).isFalse();
     }
 
     @Test
-    public void perimeter() {
+    void perimeter() {
         assertThat(rectangle.perimeter().eq(element(3200))).isTrue();
     }
 
     @Test
-    public void diagonal() {
+    void diagonal() {
         assertThatAlgebraically(rectangle.diagonal()).isEqTo(element(1174.8838240438924));
         assertThatAlgebraically(rationalRectangle.diagonal()).isEqTo(BigDecimalElement.of("1174.883824043892435103470049197259043278656528446924789769363975841904927049450497573774326053702080"));
     }
 
     @Test
-    public void vertical() {
+    void vertical() {
         assertThat(rectangle.vertical()).isFalse();
     }
 
     @Test
-    public void string() {
+    void string() {
         assertThat(rectangle.toString()).isEqualTo("Rectangle{1024x576}");
     }
 
     @Test
-    public void notEquals() {
+    void notEquals() {
         assertThat(rectangle.equals(rationalRectangle)).isFalse();
     }
 
     @Test
-    @Rounding
-    public void vertices() {
+    @WithRounding
+    void vertices() {
         assertThat(rectangle.vertices()
                 .map(FieldVector2::toString)
                 .collect(Collectors.joining(" "))
         ).isEqualTo("(-512,-288) (512,-288) (512,288) (-512,288)");
         assertThat(rationalRectangle.numberOfEdges()).isEqualTo(4);
     }
+
+    @Test
+    void rotated90() {
+        assertThat(rectangle.rotate(degrees(90)).toString()).isEqualTo("Rectangle{576x1024}");
+    }
+
+    @Test
+    @WithNumberConfiguration(maxPrecision = 0)
+    void rotated45() {
+        assertThat(rectangle.rotate(degrees(45)).toString()).isEqualTo("RotatedRectangle{1024x576 45°}");
+        assertThat(rectangle.rotate(degrees(50)).circumscribedRectangle().shape().toString()).isEqualTo("Rectangle{1099x1155}");
+    }
+
 
     @Override
     public Arbitrary<@NonNull RotatedRectangle<RealNumber, RealNumber>> datapoints() {

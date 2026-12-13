@@ -10,47 +10,59 @@
    <!-- filled by calculator.js -->
   </select>
   <div class="help"></div>
+  <!-- only the settings relevant for the current field are shown (see FieldInformation#settings), and nothing if there are none -->
+  <details class="settings" hidden>
+    <summary>settings</summary>
+    <div data-setting="maximalPrecision">
+      <label for="calculator_maximalPrecision">Maximal number of decimals:</label>
+      <input type="number" id="calculator_maximalPrecision" name="maximalPrecision" min="0" max="1000" step="1" placeholder="1000" title="Empty for the default (1000). Only affects how results are shown." />
+    </div>
+    <div data-setting="maximalDuration">
+      <label for="calculator_maximalDuration">Maximal duration of a calculation:</label>
+      <input type="text" id="calculator_maximalDuration" name="maximalDuration" placeholder="10s" title="Calculations taking longer are stopped. E.g. 10s, 0.5s, 1m. Empty for the default (10s)." />
+    </div>
+    <!-- for selects, the first option is the default -->
+    <div data-setting="rationalNotation">
+      <label for="calculator_rationalNotation">Rational numbers:</label>
+      <select id="calculator_rationalNotation" name="rationalNotation" title="How rational numbers are shown">
+        <option value="FRACTION">fraction (²²⁄₇)</option>
+        <option value="INTEGER_AND_FRACTION">integer and fraction (3¹⁄₇)</option>
+        <option value="DECIMAL_WITH_REPEAT">repeating decimal (3.1̅4̅2̅8̅5̅7̅)</option>
+      </select>
+    </div>
+    <div data-setting="padicNotation">
+      <label for="calculator_padicNotation">Repeating digits:</label>
+      <select id="calculator_padicNotation" name="padicNotation" title="How the repeating digits of p-adic numbers are shown">
+        <option value="ELLIPSIS">ellipsis (...13 2₅)</option>
+        <option value="OVERLINE">overline (1̅3̅2₅)</option>
+      </select>
+    </div>
+  </details>
 
 ++++
 
 
 [TIP]
 ====
-[#calculator_digits]
-0::
-1::
-2::
-3::
-4::
-5::
-6::
-7::
-8::
-9::
-
-[#calculator_operators]
-+:: for addition
--:: for subtraction
-⋅:: for multiplication
-/:: for division
-\:: for euclidean division
-%:: for modulo division
-*:: for the default 'group operation'
-^:: for exponentiation
-
-[#calculator_unary_operator]
--:: negation
-
-[#calculator_special]
-( ):: brackets
-"":: quotes
-
+++++
+<div id="calculator_keypad" class="keypad">
+  <!-- buttons filled by calculator.js, depending on the selected field -->
+  <div class="elements"></div>
+  <div class="binary"></div>
+  <div class="unary"></div>
+  <div class="special"></div>
+</div>
+++++
+Operators applied to a selection (e.g. the previous result) take that as operand. Hover over a key for its meaning.
 ====
 
 
 ++++
 <div class="form">
-  <label for="calculator_toparse">Expression to evaluate: <span class="help"></span></label> <input type="text" id="calculator_toparse"  list="calculator_toparse-examples" value="" />
+  <ol class="tape" aria-live="polite">
+   <!-- previous calculations, filled by calculator.js -->
+  </ol>
+  <label for="calculator_toparse">Expression to evaluate: <span class="help"></span></label> <input type="text" id="calculator_toparse"  list="calculator_toparse-examples" value="" autocomplete="off" title="Enter or = evaluates. The result can be used for the next calculation. ; types *. Esc clears." />
    <datalist id="calculator_toparse-examples">
    <!-- filled by calculator.js -->
    </datalist>
