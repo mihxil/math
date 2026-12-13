@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.*;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.streams.BigIntegerSpliterator;
@@ -114,6 +115,7 @@ class StreamUtilsTest {
     }
 
     @Test
+    @Timeout(60) // fails instead of hanging when the parallel stream does not split as hoped
     void trySplit() throws InterruptedException {
         // https://michaelbespalov.medium.com/parallel-stream-pitfalls-and-how-to-avoid-them-91f11808a16c
         final Set<BigInteger> needed = Stream.concat(Stream.of(ZERO), Stream.iterate(ONE, i -> i.add(ONE)).flatMap(i -> Stream.of(i, i.negate()))).limit(100).collect(Collectors.toCollection(CopyOnWriteArraySet::new));
@@ -130,13 +132,16 @@ class StreamUtilsTest {
                 }
             });
         });
-        synchronized (this) {
-            while (! needed.isEmpty()) {
-                this.wait();
-                log.info("" + needed);
+        try {
+            synchronized (this) {
+                while (! needed.isEmpty()) {
+                    this.wait();
+                    log.info("" + needed);
+                }
             }
+        } finally {
+            customThreadPool.shutdownNow();
         }
-        customThreadPool.shutdownNow();
     }
 
     @Test
