@@ -34,23 +34,165 @@ public interface SystemOfMeasurements<D extends Dimension> {
     @NonNull
     Unit<D> forDimension(D dimension);
 
+    Class<D> getDimensionType();
+
     /**
      * Returns in this system of measurements the preferred units for the given dimensional analysis. This may not
      * always be unique.
      */
     @NonNull
     default Units forDimensions(DimensionalAnalysis<D> dimensionalAnalysis) {
-        UnitExponent[] unitExponents = dimensionalAnalysis.stream()
-            .map(dimensionExponent -> dimensionExponent.<D>toUnitExponent(this))
-            .toArray(UnitExponent[]::new);
+        if (dimensionalAnalysis.getDimensionType() != null &&
+            !getDimensionType().equals(dimensionalAnalysis.getDimensionType())) {
+            throw new DimensionsMismatchException(
+                "Cannot convert " + dimensionalAnalysis.getDimensionType().getSimpleName() +
+                    " dimensions to " + getDimensionType().getSimpleName() + " units");
+        }
+        List<? extends BaseUnit<D>> baseUnits = getBaseUnits();
+        if (baseUnits.size() == SIDimension.values().length &&
+            !baseUnits.isEmpty() &&
+            !(baseUnits.get(0).getDimension() instanceof SIDimension)) {
+            return forPhysicalDimensions(dimensionalAnalysis.getPhysicalDimensions());
+        }
+        UnitExponent<?>[] unitExponents = dimensionalAnalysis.stream()
+            .filter(dimensionExponent -> dimensionExponent.getExponent() != 0)
+            .map(dimensionExponent -> dimensionExponent.toUnitExponent(this))
+            .toArray(UnitExponent<?>[]::new);
         final RealNumber siFactor = Arrays.stream(unitExponents)
             .map(UnitExponent::getSIFactor)
             .reduce(RealField.INSTANCE.one(), RealNumber::times);
-        return new CompositeUnits<>(siFactor, unitExponents);
+        return new CompositeUnits(siFactor, unitExponents);
     }
 
-    default Units<D> forQuantity(Quantity quantity) {
-        for (Units<D> unit : getUnits()) {
+    /**
+     * Converts canonical physical dimensions to this system's units. A system
+     * with seven base units may choose any invertible basis of the physical
+     * dimension space.
+     */
+    @SuppressWarnings("unchecked")
+    default Units forPhysicalDimensions(DimensionalAnalysis<SIDimension> dimensionalAnalysis) {
+        List<? extends BaseUnit<D>> baseUnits = getBaseUnits();
+        if (baseUnits.size() != SIDimension.values().length) {
+            if (getDimensionType() != SIDimension.class) {
+                throw new DimensionsMismatchException(
+                    "Cannot represent physical dimensions in " + getClass().getSimpleName());
+            }
+            return forDimensions((DimensionalAnalysis<D>) dimensionalAnalysis);
+        }
+
+        int[][] basis = new int[SIDimension.values().length][baseUnits.size()];
+        for (int column = 0; column < baseUnits.size(); column++) {
+            int[] vector = baseUnits.get(column).getPhysicalDimensions().getExponents();
+            for (int row = 0; row < basis.length; row++) {
+                basis[row][column] = vector[row];
+            }
+        }
+        int[] exponents = solveBasis(basis, dimensionalAnalysis.getExponents());
+        UnitExponent<?>[] unitExponents = new UnitExponent<?>[baseUnits.size()];
+        for (int i = 0; i < baseUnits.size(); i++) {
+            unitExponents[i] = UnitExponent.of(baseUnits.get(i), exponents[i]);
+        }
+        RealNumber siFactor = Arrays.stream(unitExponents)
+            .map(UnitExponent::getSIFactor)
+            .reduce(RealField.INSTANCE.one(), RealNumber::times);
+        return new CompositeUnits(siFactor, unitExponents);
+    }
+
+    private static int[] solveBasis(int[][] basis, int[] target) {
+        int n = target.length;
+        Fraction[][] matrix = new Fraction[n][n + 1];
+        for (int row = 0; row < n; row++) {
+            for (int column = 0; column < n; column++) {
+                matrix[row][column] = new Fraction(basis[row][column], 1);
+            }
+            matrix[row][n] = new Fraction(target[row], 1);
+        }
+        for (int column = 0; column < n; column++) {
+            int pivot = column;
+            while (pivot < n && matrix[pivot][column].isZero()) {
+                pivot++;
+            }
+            if (pivot == n) {
+                throw new DimensionsMismatchException("Measurement-system basis is not independent");
+            }
+            Fraction[] row = matrix[column];
+            matrix[column] = matrix[pivot];
+            matrix[pivot] = row;
+            Fraction divisor = matrix[column][column];
+            for (int j = column; j <= n; j++) {
+                matrix[column][j] = matrix[column][j].dividedBy(divisor);
+            }
+            for (int i = 0; i < n; i++) {
+                if (i == column) {
+                    continue;
+                }
+                Fraction factor = matrix[i][column];
+                for (int j = column; j <= n; j++) {
+                    matrix[i][j] = matrix[i][j].minus(factor.times(matrix[column][j]));
+                }
+            }
+        }
+        int[] result = new int[n];
+        for (int i = 0; i < n; i++) {
+            result[i] = matrix[i][n].intValueExact();
+        }
+        return result;
+    }
+
+    final class Fraction {
+        private final long numerator;
+        private final long denominator;
+
+        Fraction(long numerator, long denominator) {
+            if (denominator == 0) {
+                throw new ArithmeticException("zero denominator");
+            }
+            long gcd = gcd(Math.abs(numerator), Math.abs(denominator));
+            if (denominator < 0) {
+                gcd = -gcd;
+            }
+            this.numerator = numerator / gcd;
+            this.denominator = denominator / gcd;
+        }
+
+        boolean isZero() {
+            return numerator == 0;
+        }
+
+        Fraction times(Fraction other) {
+            return new Fraction(numerator * other.numerator, denominator * other.denominator);
+        }
+
+        Fraction dividedBy(Fraction other) {
+            return new Fraction(numerator * other.denominator, denominator * other.numerator);
+        }
+
+        Fraction minus(Fraction other) {
+            return new Fraction(
+                numerator * other.denominator - other.numerator * denominator,
+                denominator * other.denominator
+            );
+        }
+
+        int intValueExact() {
+            if (denominator != 1 || numerator < Integer.MIN_VALUE || numerator > Integer.MAX_VALUE) {
+                throw new DimensionsMismatchException("Dimensions are not representable by integral base-unit exponents");
+            }
+            return (int) numerator;
+        }
+
+        private static long gcd(long a, long b) {
+            while (b != 0) {
+                long remainder = a % b;
+                a = b;
+                b = remainder;
+            }
+            return a == 0 ? 1 : a;
+        }
+    }
+
+    default Units forQuantity(Quantity quantity) {
+        for (Units unit : getUnits()) {
             if (unit.getQuantities().contains(quantity)) {
                 return unit;
             }
@@ -65,18 +207,18 @@ public interface SystemOfMeasurements<D extends Dimension> {
         return Collections.unmodifiableList(result);
     }
 
-    default List<Units<D>> getUnits()  {
-        final List<Units<D>> result = new ArrayList<>(getBaseUnits());
+    default List<Units> getUnits()  {
+        final List<Units> result = new ArrayList<>(getBaseUnits());
         ReflectionUtils.forConstants(this.getClass(), Units.class, result::add);
         return Collections.unmodifiableList(result);
     }
 
-    default Units<D> forDimensions(DimensionExponent<D>... dimensions) {
+    default Units forDimensions(DimensionExponent<D>... dimensions) {
         return forDimensions(DimensionalAnalysis.of(dimensions));
     }
 
-    default Units<D> unitsOf(String s) {
-        for (Units<D> u : getUnits()) {
+    default Units unitsOf(String s) {
+        for (Units u : getUnits()) {
             if (s.equals(u.toString())) {
                 return u;
             }

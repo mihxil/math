@@ -28,17 +28,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Log
-class UnitExponentTest implements ComparableTheory<UnitExponent> {
+class UnitExponentTest implements ComparableTheory<UnitExponent<SIDimension>> {
 
     @Override
-    public Arbitrary<UnitExponent> datapoints() {
+    public Arbitrary<UnitExponent<SIDimension>> datapoints() {
         IntegerArbitrary unit = Arbitraries.integers()
             .between(0, SIUnit.values().length - 1);
         IntegerArbitrary exponent = Arbitraries.integers()
             .between(-5, 5);
         return Combinators.combine(
             unit, exponent
-            ).as((u, e) -> new UnitExponent(SIUnit.values()[u], e))
+            ).as((u, e) -> new UnitExponent<SIDimension>(SIUnit.values()[u], e))
             .injectDuplicates(0.2);
     }
 

@@ -1,22 +1,6 @@
-/*
- *  Copyright 2022 Michiel Meeuwissen
- *
- *    Licensed under the Apache License, Version 2.0 (the "License");
- *    you may not use this file except in compliance with the License.
- *    You may obtain a copy of the License at
- *
- *        https://www.apache.org/licenses/LICENSE-2.0
- *
- *    Unless required by applicable law or agreed to in writing, software
- *    distributed under the License is distributed on an "AS IS" BASIS,
- *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *    See the License for the specific language governing permissions and
- *    limitations under the License.
- */
 package org.meeuw.physics;
 
 import lombok.Getter;
-import lombok.extern.java.Log;
 
 import java.util.Arrays;
 import java.util.stream.IntStream;
@@ -28,42 +12,54 @@ import org.meeuw.math.abstractalgebra.Streamable;
 import org.meeuw.math.text.FormatService;
 
 /**
- * This represents a physical dimensional analysis.
- * <p>
- * It is basically a wrapper for an array of exponents, one for each possible {@link SIDimension}
- * <p>
- * Numbers with different dimensional analysis cannot be added or subtracted, since that would make no physical sense.
+ * A vector of integer exponents for one concrete dimension system.
  *
- * @author Michiel Meeuwissen
- * @param <D> The type of {@link Dimension} this analysis is for.
+ * @param <D> the dimension type used by this analysis
  */
-@Log
 public class DimensionalAnalysis<D extends Dimension>
-    implements
-    MultiplicativeGroupElement<DimensionalAnalysis<D>>,
+    implements MultiplicativeGroupElement<DimensionalAnalysis<D>>,
     Streamable<DimensionExponent<D>> {
 
     @Getter
-    final int[] exponents = new int[SIDimension.values().length];
+    final int[] exponents;
+    private final Class<D> dimensionType;
+
+    public Class<D> getDimensionType() {
+        return dimensionType;
+    }
 
     @SafeVarargs
     public DimensionalAnalysis(DimensionExponent<D>... dimensions) {
-        for (DimensionExponent<D> v : dimensions) {
-            exponents[v.getDimension().ordinal()] += v.getExponent();
+        this.dimensionType = dimensions.length == 0 ? null : typeOf(dimensions[0].getDimension());
+        this.exponents = new int[dimensions.length == 0 ? 0 : dimensionType.getEnumConstants().length];
+        for (DimensionExponent<D> dimension : dimensions) {
+            exponents[dimension.getDimension().ordinal()] += dimension.getExponent();
         }
     }
 
     public DimensionalAnalysis(int[] exponents) {
-        System.arraycopy(exponents, 0, this.exponents, 0, this.exponents.length);
+        this(exponents, null);
     }
 
+    public DimensionalAnalysis(int[] exponents, Class<D> dimensionType) {
+        this.dimensionType = dimensionType;
+        this.exponents = Arrays.copyOf(exponents, exponents.length);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <D extends Dimension> Class<D> typeOf(D dimension) {
+        return (Class<D>) dimension.getClass();
+    }
+
+    @SafeVarargs
     public static <D extends Dimension> DimensionalAnalysis<D> of(DimensionExponent<D>... dimensions) {
-        return new DimensionalAnalysis<D>(dimensions);
+        return new DimensionalAnalysis<>(dimensions);
     }
 
     @Override
-    public @NonNull DimensionsGroup getStructure() {
-        return DimensionsGroup.INSTANCE;
+    @NonNull
+    public DimensionsGroup<D> getStructure() {
+        return DimensionsGroup.of(dimensionType);
     }
 
     @Override
@@ -73,6 +69,16 @@ public class DimensionalAnalysis<D extends Dimension>
 
     @Override
     public DimensionalAnalysis<D> times(DimensionalAnalysis<D> multiplier) {
+        if (exponents.length == 0) {
+            return multiplier.copy();
+        }
+        if (multiplier.exponents.length == 0) {
+            return copy();
+        }
+        if (dimensionType != multiplier.dimensionType ||
+            exponents.length != multiplier.exponents.length) {
+            throw new IllegalArgumentException("Cannot combine different dimension systems");
+        }
         DimensionalAnalysis<D> copy = copy();
         for (int i = 0; i < exponents.length; i++) {
             copy.exponents[i] += multiplier.exponents[i];
@@ -90,22 +96,25 @@ public class DimensionalAnalysis<D extends Dimension>
     }
 
     public DimensionalAnalysis<D> copy() {
-        return new DimensionalAnalysis<>(exponents);
+        return new DimensionalAnalysis<>(exponents, dimensionType);
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-
-        DimensionalAnalysis units = (DimensionalAnalysis) o;
-
-        return Arrays.equals(exponents, units.exponents);
+        if (!(o instanceof DimensionalAnalysis<?> that)) return false;
+        return (isDimensionless() && that.isDimensionless()) ||
+            (dimensionType == that.dimensionType && Arrays.equals(exponents, that.exponents));
     }
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(exponents);
+        return isDimensionless() ? 0 :
+            31 * (dimensionType == null ? 0 : dimensionType.hashCode()) + Arrays.hashCode(exponents);
+    }
+
+    private boolean isDimensionless() {
+        return Arrays.stream(exponents).allMatch(exponent -> exponent == 0);
     }
 
     @Override
@@ -116,13 +125,38 @@ public class DimensionalAnalysis<D extends Dimension>
     @Override
     @NonNull
     public Stream<DimensionExponent<D>> stream() {
-        return IntStream
-            .range(0, SIDimension.values().length)
-            .mapToObj(i -> DimensionExponent.of(SIDimension.values()[i], exponents[i]));
+        if (dimensionType == null) {
+            return Stream.empty();
+        }
+        D[] dimensions = dimensionType.getEnumConstants();
+        return IntStream.range(0, dimensions.length)
+            .mapToObj(i -> DimensionExponent.of(dimensions[i], exponents[i]));
     }
 
-
     public DimensionalAnalysis<D> dividedBy(Quantity quantity) {
-        return this.dividedBy(quantity.getDimensionalAnalysis());
+        @SuppressWarnings("unchecked")
+        DimensionalAnalysis<D> other = (DimensionalAnalysis<D>) quantity.getDimensionalAnalysis();
+        return dividedBy(other);
+    }
+
+    public DimensionalAnalysis<D> dividedBy(DimensionalAnalysis<D> divisor) {
+        return times(divisor.reciprocal());
+    }
+
+    /**
+     * Returns this analysis expressed in the canonical physical dimensions.
+     */
+    public DimensionalAnalysis<SIDimension> getPhysicalDimensions() {
+        int[] result = new int[SIDimension.values().length];
+        if (dimensionType != null) {
+            D[] dimensions = dimensionType.getEnumConstants();
+            for (int i = 0; i < exponents.length; i++) {
+                int[] physical = dimensions[i].getPhysicalExponents();
+                for (int j = 0; j < result.length; j++) {
+                    result[j] += exponents[i] * physical[j];
+                }
+            }
+        }
+        return new DimensionalAnalysis<>(result, SIDimension.class);
     }
 }

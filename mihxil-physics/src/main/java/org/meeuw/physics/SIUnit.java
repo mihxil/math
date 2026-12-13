@@ -20,16 +20,16 @@ import lombok.Getter;
 import java.util.function.BiFunction;
 
 import org.checkerframework.checker.units.qual.*;
-import org.meeuw.math.uncertainnumbers.field.UncertainReal;
-import org.meeuw.math.uncertainnumbers.field.UncertainRealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.abstractalgebra.reals.RealField;
 
-import static org.meeuw.physics.Dimension.*;
+import static org.meeuw.physics.SIDimension.*;
 
 /**
  * @author Michiel Meeuwissen
  * @since 0.3
  */
-public enum SIUnit implements BaseUnit {
+public enum SIUnit implements BaseUnit<SIDimension> {
 
     @m m(L, "meter"),
     @kg kg(M, "kilogram", (prefix, siunit) -> {
@@ -50,55 +50,48 @@ public enum SIUnit implements BaseUnit {
     static final int NUMBER = values().length;
 
     static {
-        assert NUMBER == Dimension.NUMBER;
+        assert NUMBER == SIDimension.NUMBER;
         for (SIUnit v : values()){
             assert v.ordinal() == v.dimension.ordinal();
         }
     }
 
     @Getter
-    private final Dimension dimension;
+    private final SIDimension dimension;
 
     @Getter
     private final String description;
 
     private final BiFunction<Prefix, SIUnit, Unit> withPrefixImpl;
 
-    SIUnit(Dimension dimension, String description) {
+    SIUnit(SIDimension dimension, String description) {
         this(dimension, description, null);
     }
 
-    SIUnit(Dimension dimension, String description, BiFunction<Prefix, SIUnit, Unit> withPrefixImpl) {
+    SIUnit(SIDimension dimension, String description, BiFunction<Prefix, SIUnit, Unit> withPrefixImpl) {
         this.dimension = dimension;
         this.description = description;
         this.withPrefixImpl = withPrefixImpl;
     }
 
     @Override
-    public Unit withPrefix(Prefix prefix) {
+    public Unit<SIDimension> withPrefix(Prefix prefix) {
         return withPrefixImpl == null ? BaseUnit.super.withPrefix(prefix) :
             withPrefixImpl.apply(prefix, this);
     }
 
     @Override
-    public DimensionalAnalysis getDimensions() {
-        return getDimensions(ordinal());
+    public DimensionalAnalysis<SIDimension> getDimensions() {
+        return DimensionalAnalysis.of(DimensionExponent.of(dimension, 1));
     }
 
     @Override
-    public SystemOfMeasurements getSystem() {
+    public SystemOfMeasurements<SIDimension> getSystem() {
         return SI.INSTANCE;
     }
 
-
-    private static DimensionalAnalysis getDimensions(int ord) {
-        int[] exponents = new int[7];
-        exponents[ord] = 1;
-        return new DimensionalAnalysis(exponents);
-    }
-
     public static Units toUnits(int[] exponents) {
-        UnitExponent[] unitExponents =  new UnitExponent[Dimension.values().length];
+        UnitExponent<SIDimension>[] unitExponents =  new UnitExponent[SIDimension.values().length];
         for (int i = 0; i < exponents.length; i++) {
             unitExponents[i] = UnitExponent.of(values()[i], exponents[i]);
         }
@@ -110,7 +103,7 @@ public enum SIUnit implements BaseUnit {
         return RealField.INSTANCE.one();
     }
 
-    public static SIUnit valueOf(Dimension dimension) {
+    public static SIUnit valueOf(SIDimension dimension) {
         for (SIUnit si :  SIUnit.values()) {
             if (si.dimension == dimension) {
                 return si;

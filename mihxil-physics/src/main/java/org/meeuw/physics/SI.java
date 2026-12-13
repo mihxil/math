@@ -38,6 +38,11 @@ import static org.meeuw.physics.UnitExponent.of;
  */
 public class SI implements SystemOfMeasurements<SIDimension> {
 
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
+
     public static final SI INSTANCE = new SI();
 
     private SI() {
@@ -240,9 +245,9 @@ public class SI implements SystemOfMeasurements<SIDimension> {
         }
     }
 
-    public static final Units<SIDimension> mPerS = m.per(s).withQuantity(VELOCITY);
+    public static final Units mPerS = m.per(s).withQuantity(VELOCITY);
 
-    public static final Units<SIDimension> km = m.withPrefix(DecimalPrefix.k).withQuantity(DISTANCE);
+    public static final Units km = m.withPrefix(DecimalPrefix.k).withQuantity(DISTANCE);
 
 
     public static final DerivedUnit litre = new DerivedUnit(

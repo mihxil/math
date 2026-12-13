@@ -17,20 +17,28 @@ package org.meeuw.physics;
 
 import lombok.Getter;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.uncertainnumbers.field.UncertainReal;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.text.TextUtils.subscript;
-import static org.meeuw.math.uncertainnumbers.field.UncertainDoubleElement.exactly;
-import static org.meeuw.math.uncertainnumbers.field.UncertainDoubleElement.uncertain;
-import static org.meeuw.physics.Dimension.*;
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
+import static org.meeuw.physics.SIDimension.*;
 import static org.meeuw.physics.Planck.PlanckUnit.*;
 
 /**
  * @author Michiel Meeuwissen
  * @since 0.6
  */
-public class Planck implements SystemOfMeasurements<SIDimension> {
+public class Planck  implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final Planck INSTANCE = new Planck();
 
@@ -57,7 +65,12 @@ public class Planck implements SystemOfMeasurements<SIDimension> {
 
     public static final String sub = subscript("P");
 
-    enum PlanckUnit implements BaseUnit {
+    @Override
+    public List<PlanckUnit> getBaseUnits() {
+        return Arrays.asList(PlanckUnit.values());
+    }
+
+    enum PlanckUnit implements BaseUnit<SIDimension> {
 
         PlanckLength(
             L, "ℓ" + sub,
@@ -80,15 +93,15 @@ public class Planck implements SystemOfMeasurements<SIDimension> {
         );
 
         @Getter
-        private final Dimension dimension;
+        private final SIDimension dimension;
 
         @Getter
-        private final UncertainReal SIFactor;
+        private final RealNumber SIFactor;
 
         @Getter
         private final String symbol;
 
-        PlanckUnit(Dimension dimension, String symbol, UncertainReal siFactor) {
+        PlanckUnit(SIDimension dimension, String symbol, RealNumber siFactor) {
             this.dimension = dimension;
             this.symbol = symbol;
             this.SIFactor = siFactor;
@@ -100,7 +113,7 @@ public class Planck implements SystemOfMeasurements<SIDimension> {
         }
 
         @Override
-        public SystemOfMeasurements getSystem() {
+        public SystemOfMeasurements<SIDimension> getSystem() {
             return Planck.INSTANCE;
         }
     }

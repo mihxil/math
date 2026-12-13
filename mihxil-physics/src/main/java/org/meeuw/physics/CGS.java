@@ -17,10 +17,13 @@ package org.meeuw.physics;
 
 import lombok.Getter;
 
-import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.uncertainnumbers.field.UncertainReal;
+import java.util.Arrays;
+import java.util.List;
 
-import static org.meeuw.math.uncertainnumbers.field.UncertainDoubleElement.exactly;
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.physics.CGS.CGSUnit.*;
 import static org.meeuw.physics.Quantity.*;
 import static org.meeuw.physics.UnitExponent.of;
@@ -29,24 +32,18 @@ import static org.meeuw.physics.UnitExponent.of;
  * @author Michiel Meeuwissen
  * @since 0.6
  */
-public class CGS implements SystemOfMeasurements {
+public class CGS implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final CGS INSTANCE = new CGS();
 
     @Override
     @NonNull
-    public Unit forDimension(SIDimension dimension) {
-        switch(dimension) {
-            case L: return cm;
-            case M: return g;
-            case T: return s;
-            case I: return SIUnit.A;
-            case Θ: return SIUnit.K;
-            case N: return SIUnit.mol;
-            default:
-                assert dimension == SIDimension.J;
-                return SIUnit.cd;
-    public Unit forDimension(Dimension dimension) {
+    public Unit<SIDimension> forDimension(SIDimension dimension) {
         return switch (dimension) {
             case L -> cm;
             case M -> g;
@@ -55,13 +52,18 @@ public class CGS implements SystemOfMeasurements {
             case Θ -> SIUnit.K;
             case N -> SIUnit.mol;
             default -> {
-                assert dimension == Dimension.J;
+                assert dimension == SIDimension.J;
                 yield SIUnit.cd;
             }
         };
     }
 
-    enum CGSUnit implements BaseUnit {
+    @Override
+    public List<CGSUnit> getBaseUnits() {
+        return Arrays.asList(CGSUnit.values());
+    }
+
+    public enum CGSUnit implements BaseUnit<SIDimension> {
         cm(SIDimension.L, exactly(0.01)),
         g(SIDimension.M, exactly(0.001)),
         s(SIDimension.T, exactly(1)),
@@ -73,7 +75,7 @@ public class CGS implements SystemOfMeasurements {
         @Getter
         private final RealNumber SIFactor;
 
-        CGSUnit(SIDimension dimension, UncertainReal siFactor) {
+        CGSUnit(SIDimension dimension, RealNumber siFactor) {
             this.dimension = dimension;
             SIFactor = siFactor;
         }
@@ -84,7 +86,7 @@ public class CGS implements SystemOfMeasurements {
         }
 
         @Override
-        public SystemOfMeasurements getSystem() {
+        public SystemOfMeasurements<SIDimension> getSystem() {
             return CGS.INSTANCE;
         }
     }

@@ -50,7 +50,7 @@ public interface Unit<D extends Dimension> extends Units {
     }
 
     default Unit<D> withPrefix(Prefix prefix) {
-        return new PrefixedUnit<>(this, prefix);
+        return new PrefixedUnit(this, prefix);
     }
 
     @Override
@@ -58,25 +58,25 @@ public interface Unit<D extends Dimension> extends Units {
 
 
     @Override
-    default UnitExponent[] getCanonicalExponents() {
-        return new UnitExponent[] {new UnitExponent(this, 1)};
+    default UnitExponent<?>[] getCanonicalExponents() {
+        return new UnitExponent<?>[] {new UnitExponent<>(this, 1)};
     }
 
     @Override
     @NonNull
-    default Iterator<UnitExponent<D>> iterator() {
+    default Iterator<UnitExponent<?>> iterator() {
         return Arrays.stream(getCanonicalExponents()).iterator();
     }
 
-    static UnitExponent[] toArray(Unit... units) {
-        Map<Unit, AtomicInteger> map = new LinkedHashMap<>();
-        for (Unit unit : units) {
+    static UnitExponent<?>[] toArray(Unit<?>... units) {
+        Map<Unit<?>, AtomicInteger> map = new LinkedHashMap<>();
+        for (Unit<?> unit : units) {
             map.computeIfAbsent(unit, (u) -> new AtomicInteger(0)).incrementAndGet();
         }
         return map.entrySet()
             .stream()
-            .map(e -> new UnitExponent(e.getKey(), e.getValue().intValue()))
-            .toArray(UnitExponent[]::new);
+            .map(e -> new UnitExponent<>(e.getKey(), e.getValue().intValue()))
+            .toArray(UnitExponent<?>[]::new);
     }
 
 }

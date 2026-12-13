@@ -29,8 +29,8 @@ import org.meeuw.physics.SI.DecimalPrefix;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import static org.meeuw.physics.Dimension.L;
-import static org.meeuw.physics.Dimension.T;
+import static org.meeuw.physics.SIDimension.L;
+import static org.meeuw.physics.SIDimension.T;
 import static org.meeuw.physics.Quantity.ENERGY;
 import static org.meeuw.physics.Quantity.LUMINOUS_INTENSITY;
 import static org.meeuw.physics.SI.BinaryPrefix.Ki;
@@ -46,7 +46,12 @@ import static org.meeuw.physics.SIUnit.m;
  */
 @Log
 @WithUncertaintyConfiguration(notation = UncertaintyConfiguration.Notation.PLUS_MINUS, stripZeros = true)
-class SITest {
+class SITest implements SystemOfMeasurementsTheory {
+
+    @Override
+    public SystemOfMeasurements<?> system() {
+        return INSTANCE;
+    }
 
     @Test
     void ly() {

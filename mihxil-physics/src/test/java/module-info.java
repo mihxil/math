@@ -1,10 +1,6 @@
 import org.meeuw.configuration.ConfigurationAspect;
 import org.meeuw.math.text.spi.AlgebraicElementFormatProvider;
 
-/**
- * @author Michiel Meeuwissen
-
- */
 open module org.meeuw.test.physics {
 
     requires transitive org.junit.jupiter.api;
@@ -21,15 +17,11 @@ open module org.meeuw.test.physics {
     requires org.meeuw.configuration;
     requires jakarta.validation;
     requires org.hibernate.validator;
+    requires org.apache.logging.log4j;
     requires org.meeuw.physics;
     requires org.meeuw.functional;
 
     uses ConfigurationAspect;
     uses AlgebraicElementFormatProvider;
-
     uses jakarta.validation.spi.ValidationProvider;
-
-
-
 }
-

@@ -68,19 +68,19 @@ public class PrefixedUnit<D extends Dimension> implements Unit<D> {
 
     @Override
     public Unit<D> withQuantity(Quantity... quantity) {
-        return new PrefixedUnit<D>(wrapped.withQuantity(quantity), prefix);
+        return new PrefixedUnit<>(wrapped.withQuantity(quantity), prefix);
     }
 
     @Override
-    public Units<D> reciprocal() {
-        return new CompositeUnits<D>(getSIFactor().reciprocal(), new UnitExponent(this, -1));
+    public Units reciprocal() {
+        return new CompositeUnits(getSIFactor().reciprocal(), new UnitExponent<>(this, -1));
     }
 
     @Override
     public Units times(Units multiplier) {
-        UnitExponent[] canonicalExponents = multiplier.getCanonicalExponents();
-        UnitExponent[] exponents = new UnitExponent[canonicalExponents.length + 1];
-        exponents[0] = new UnitExponent(this, 1);
+        UnitExponent<?>[] canonicalExponents = multiplier.getCanonicalExponents();
+        UnitExponent<?>[] exponents = new UnitExponent<?>[canonicalExponents.length + 1];
+        exponents[0] = new UnitExponent<>(this, 1);
         System.arraycopy(canonicalExponents, 0, exponents, 1, canonicalExponents.length);
         return new CompositeUnits(
             getSIFactor().times(multiplier.getSIFactor()),
@@ -92,7 +92,7 @@ public class PrefixedUnit<D extends Dimension> implements Unit<D> {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        PrefixedUnit that = (PrefixedUnit) o;
+        PrefixedUnit<?> that = (PrefixedUnit<?>) o;
         return Objects.equals(wrapped, that.wrapped) && Objects.equals(prefix, that.prefix);
     }
 

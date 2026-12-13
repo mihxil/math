@@ -25,7 +25,12 @@ import static org.meeuw.physics.Quantity.ACCELERATION;
 import static org.meeuw.physics.SIUnit.m;
 import static org.meeuw.physics.SIUnit.s;
 
-class CGSTest {
+class CGSTest implements SystemOfMeasurementsTheory {
+
+    @Override
+    public SystemOfMeasurements<?> system() {
+        return CGS.INSTANCE;
+    }
 
     @Test
     void cm() {

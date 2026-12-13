@@ -22,29 +22,29 @@ import java.util.stream.Collectors;
  * Marker interface for a 'base' unit of the associated {@link SystemOfMeasurements}.
  * <p>
  * It is a singular {@link Unit} and can be implemented as enums, because a {@link SystemOfMeasurements} normally has
- * a fixed number of {@link BaseUnit}s, one for each possible {@link SIDimension}.
+ * a fixed number of {@link BaseUnit}s, one for each possible {@link Dimension}.
  */
 public interface BaseUnit<D extends Dimension> extends Unit<D> {
 
     SystemOfMeasurements<D> getSystem();
 
-    SIDimension getDimension();
+    D getDimension();
 
     @Override
     default List<Quantity> getQuantities() {
         DimensionalAnalysis<D> analysis = new DimensionalAnalysis<>(DimensionExponent.of(getDimension(), 1));
         return Quantity.getQuantities().stream()
-            .filter(q -> q.getDimensionalAnalysis().equals(analysis))
+            .filter(q -> q.getDimensionalAnalysis().equals(analysis.getPhysicalDimensions()))
             .collect(Collectors.toList());
     }
 
     @Override
     default DimensionalAnalysis<D> getDimensions() {
-        return DimensionalAnalysis.of(getDimension());
+        return DimensionalAnalysis.of(DimensionExponent.of(getDimension(), 1));
     }
 
     @Override
-    default Units<D> times(Units<D> multiplier) {
+    default Units times(Units multiplier) {
         return Units.of(this).times(multiplier);
     }
 
@@ -54,8 +54,8 @@ public interface BaseUnit<D extends Dimension> extends Unit<D> {
     }
 
     @Override
-    default Unit withQuantity(Quantity... quantity) {
+    default Unit<D> withQuantity(Quantity... quantity) {
         return
-            new DerivedUnit(this, this.getSymbol(), this.getDescription()).withQuantity(quantity);
+            new DerivedUnit<D>(this, this.getSymbol(), this.getDescription()).withQuantity(quantity);
     }
 }

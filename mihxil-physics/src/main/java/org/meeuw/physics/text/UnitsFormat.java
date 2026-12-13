@@ -40,7 +40,7 @@ public class UnitsFormat extends Format {
         @NonNull FieldPosition pos) {
         StringBuffer builder = new StringBuffer();
         CompositeUnits units = (CompositeUnits) object;
-        for (UnitExponent e : units.getExponents()) {
+        for (UnitExponent<?> e : units.getExponents()) {
             if (e.getExponent() != 0) {
                 if (!builder.isEmpty()) {
                     builder.append(TextUtils.TIMES);

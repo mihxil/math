@@ -30,6 +30,7 @@ module org.meeuw.physics {
     requires java.logging;
 
     exports org.meeuw.physics;
+    opens org.meeuw.physics to org.meeuw.test.physics;
 
     uses AlgebraicElementFormatProvider;
 

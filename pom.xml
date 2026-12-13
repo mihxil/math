@@ -4,7 +4,7 @@
   <artifactId>mihxil-math-parent</artifactId>
   <name>Math - parent</name>
   <packaging>pom</packaging>
-  <version>0.24-SNAPSHOT</version>
+  <version>1.0-SNAPSHOT</version>
 
   <description>Math related utilities. Algebraic interfaces, implementations thereof, physics, statistics, shapes</description>
   <url>https://github.com/mihxil/math/tree/main</url>
@@ -41,7 +41,7 @@
 
     <!-- optional dependencies -->
     <big-math.version>2.3.2</big-math.version>
-    <checkerframework.version>4.4.0</checkerframework.version>
+    <checkerframework.version>4.5.0</checkerframework.version>
     <jakarta-validation.version>3.1.1</jakarta-validation.version>
 
     <!-- test dependencies -->
@@ -49,7 +49,7 @@
     <jacoco.version>0.8.15</jacoco.version>
     <assertj.version>3.27.7</assertj.version>
     <jqwik.version>1.10.2</jqwik.version>
-    <hibernate-validator.version>9.1.6.Final</hibernate-validator.version>
+    <hibernate-validator.version>9.2.0.Final</hibernate-validator.version>
     <javacc.version>8.1.0</javacc.version>
 
     <delombok.output>target/delombok</delombok.output>

@@ -32,8 +32,9 @@ import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.text.TextUtils;
+import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.uncertainnumbers.*;
-import org.meeuw.math.uncertainnumbers.field.UncertainReal;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 /**
  * <p>
@@ -62,18 +63,18 @@ public abstract class PhysicalNumber
     Comparable<PhysicalNumber>,
     SignedNumber<PhysicalNumber>,
     WithUnits,
-    Supplier<UncertainReal> {
+    Supplier<RealNumber> {
 
-    protected final Supplier<UncertainReal> wrapped;
+    protected final Supplier<RealNumber> wrapped;
 
     @Getter
     protected final Units units;
 
-    PhysicalNumber(@NonNull UncertainReal wrapped, @NonNull Units units) {
+    PhysicalNumber(@NonNull RealNumber wrapped, @NonNull Units units) {
         this(() -> wrapped, units);
     }
 
-    PhysicalNumber(@NonNull Supplier<UncertainReal> wrapped, @NonNull Units units) {
+    PhysicalNumber(@NonNull Supplier<RealNumber> wrapped, @NonNull Units units) {
         this.units = units;
         this.wrapped = wrapped;
     }
@@ -121,6 +122,8 @@ public abstract class PhysicalNumber
         return copy(get().times(multiplier), units);
     }
 
+
+
     @Override
     public PhysicalNumber times(PhysicalNumber multiplier) {
         return copy(
@@ -129,12 +132,12 @@ public abstract class PhysicalNumber
         );
     }
 
-    public PhysicalNumber times(UncertainReal multiplier) {
+    public PhysicalNumber times(RealNumber multiplier) {
         return copy(get().times(multiplier), units);
     }
 
     @Override
-    @NonAlgebraic(reason = NonAlgebraic.Reason.SOME)
+    @NonAlgebraic(reason = NonAlgebraic.Reason.NON_ALL_ELEMENTS)
     public PhysicalNumber dividedBy(PhysicalNumber  divisor) throws ReciprocalException {
         return times(divisor.reciprocal());
     }
@@ -154,7 +157,7 @@ public abstract class PhysicalNumber
      * @return  a new physical number which is the sum of this one and another one.
      */
     @Override
-    @NonAlgebraic(reason = NonAlgebraic.Reason.ELEMENTS, value="dimensions must match")
+    @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="dimensions must match")
     public PhysicalNumber plus(PhysicalNumber summand) throws DimensionsMismatchException {
         summand = summand.toUnits(this.getUnits());
         return copy(get().plus(summand.get()), Units.forAddition(units, summand.getUnits()));
@@ -180,7 +183,7 @@ public abstract class PhysicalNumber
         if (getUnits().equals(target)) {
             return this;
         }
-        UncertainReal factor = getUnits().conversionFactor(target);
+        RealNumber factor = getUnits().conversionFactor(target);
         return copy(get().times(factor), target);
     }
 
@@ -192,7 +195,7 @@ public abstract class PhysicalNumber
      * Converts the current physical number to a different {@link SystemOfMeasurements}.
      */
     public PhysicalNumber toUnits(SystemOfMeasurements systemOfMeasurements) {
-        return toUnits(systemOfMeasurements.forDimensions(units.getDimensions()));
+        return toUnits(systemOfMeasurements.forPhysicalDimensions(units.getPhysicalDimensions()));
     }
 
     /**
@@ -201,7 +204,7 @@ public abstract class PhysicalNumber
      * @param subtrahend to physical number to subtract from this one
      * @return the current number minus the subtrahend
      */
-    @NonAlgebraic(reason = NonAlgebraic.Reason.ELEMENTS, value="dimensions must match")
+    @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="dimensions must match")
     public PhysicalNumber minus(PhysicalNumber subtrahend) throws DimensionsMismatchException {
         return plus(subtrahend.negation());
     }
@@ -211,10 +214,10 @@ public abstract class PhysicalNumber
         return copy(get().plus(summand), units);
     }
 
-    protected abstract PhysicalNumber copy(UncertainReal wrapped, Units units);
+    protected abstract PhysicalNumber copy(RealNumber wrapped, Units units);
 
     @Override
-    public PhysicalNumbers getStructure() {
+    public @org.checkerframework.checker.nullness.qual.NonNull PhysicalNumbers getStructure() {
         return PhysicalNumbers.INSTANCE;
     }
 
@@ -250,7 +253,7 @@ public abstract class PhysicalNumber
             return  false;
         }
         PhysicalNumber sameUnits = of.toUnits(units);
-        return get().eq(sameUnits.get(), ConfigurationService.getConfigurationAspect(ConfidenceIntervalConfiguration.class).getSds());
+        return get().eq(sameUnits.get(), ConfigurationService.getConfigurationAspect(UncertaintyConfiguration.class).getWidthOfConfidenceInterval());
     }
 
     @Override
@@ -274,7 +277,7 @@ public abstract class PhysicalNumber
     }
 
     @Override
-    public UncertainReal get() {
+    public RealNumber get() {
         return wrapped.get();
     }
 
@@ -304,6 +307,11 @@ public abstract class PhysicalNumber
     @Override
     public String getUnitsAsString() {
         return FormatService.toString(units);
+    }
+
+    @Override
+    public String toDebugString() {
+        return toString();
     }
 
 }

@@ -31,9 +31,11 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  * @since 0.4
  */
 public interface Units extends
+    Iterable<UnitExponent<?>>,
     MultiplicativeGroupElement<Units> {
 
     Units DIMENSIONLESS = of(exactly(1));
+
 
     default String name() {
         return null;
@@ -47,21 +49,24 @@ public interface Units extends
         return UnitsGroup.INSTANCE;
     }
 
-    @SafeVarargs
-    static <D extends Dimension> CompositeUnits<D> of(RealNumber siFactor, Unit<D>... units) {
-        return new CompositeUnits<D>(siFactor, units);
+    static CompositeUnits of(RealNumber siFactor, Unit<?>... units) {
+        return new CompositeUnits(siFactor, units);
     }
 
-    @SafeVarargs
-    static <D extends Dimension> CompositeUnits<D> of(Unit<D>... units) {
+    static CompositeUnits of(Unit<?>... units) {
         RealNumber factor = RealField.INSTANCE.one();
-        for (Unit<D> u : units) {
+        for (Unit<?> u : units) {
             factor = factor.times(u.getSIFactor());
         }
-        return new CompositeUnits<>(factor, units);
+        return new CompositeUnits(factor, units);
     }
 
-    DimensionalAnalysis<?> getDimensions();
+    DimensionalAnalysis getDimensions();
+
+    default DimensionalAnalysis<SIDimension> getPhysicalDimensions() {
+        return getDimensions().getPhysicalDimensions();
+    }
+
 
     /**
      * A description for this {@link Units}
@@ -82,15 +87,26 @@ public interface Units extends
         return dividedBy(units);
     }
 
+    @Override
+    Units times(Units multiplier);
+
+    @Override
+    default Units dividedBy(Units divisor) {
+        return times(divisor.reciprocal());
+    }
+
+    @Override
+    Units reciprocal();
+
     RealNumber getSIFactor();
 
     default Units withQuantity(Quantity... quantity) {
-        return new CompositeUnits<>(
+        return new CompositeUnits(
             this.getSIFactor(),
             this.getCanonicalExponents()).withQuantity(quantity);
     }
 
-    UnitExponent[] getCanonicalExponents();
+    UnitExponent<?>[] getCanonicalExponents();
 
     /**
      * Returns a list of known {@link Quantity quantities} associated with these {@code Units}.
@@ -98,7 +114,7 @@ public interface Units extends
     List<Quantity> getQuantities();
 
     default Units withName(String name) {
-        return new DerivedUnit<>(this, name, null);
+        return new DerivedUnit(this, name, null);
     }
 
     default RealNumber conversionFactor(Units units) {
@@ -112,7 +128,7 @@ public interface Units extends
         if (u1 == null || u2 == null) {
             return u2 == null && u1 == null;
         }
-        return u1.getDimensions().equals(u2.getDimensions());
+        return u1.getPhysicalDimensions().equals(u2.getPhysicalDimensions());
     }
 
     static boolean equals(Units u1, Units u2) {

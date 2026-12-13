@@ -17,32 +17,48 @@ package org.meeuw.physics;
 
 import lombok.Getter;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
 /**
- * In US
+ * The customary system of units used in the United States, with the yard and pound as its
+ * base units for length and mass. For background, see
+ * <a href="https://en.wikipedia.org/wiki/United_States_customary_units">Wikipedia</a>.
  */
-public class UnitedStatesCustomaryUnits implements SystemOfMeasurements {
+public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final UnitedStatesCustomaryUnits INSTANCE = new UnitedStatesCustomaryUnits();
 
     @Override
-    public @NonNull Unit forDimension(SIDimension dimension) {
+    public @NonNull Unit<SIDimension> forDimension(SIDimension dimension) {
         return switch (dimension) {
             case L -> US.yd;
             case M -> US.lb;
             case T -> SI.min;
+            case I -> SIUnit.A;
+            case Θ -> SIUnit.K;
             case N -> SIUnit.mol;
             case J -> SIUnit.cd;
-            default -> throw new IllegalArgumentException();
         };
     }
 
 
-    public enum US implements BaseUnit {
+    @Override
+    public List<US> getBaseUnits() {
+        return Arrays.asList(US.values());
+    }
+
+    public enum US implements BaseUnit<SIDimension> {
         yd(SIDimension.L, "yard", exactly(0.9144)),
         lb(SIDimension.M, "pound", exactly(0.45359237))
         ;
@@ -84,7 +100,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements {
         }
 
         @Override
-        public SystemOfMeasurements getSystem() {
+        public SystemOfMeasurements<SIDimension> getSystem() {
             return UnitedStatesCustomaryUnits.INSTANCE;
         }
     }

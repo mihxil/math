@@ -24,7 +24,12 @@ import org.meeuw.physics.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @WithUncertaintyConfiguration(notation = UncertaintyConfiguration.Notation.PLUS_MINUS, stripZeros = true)
-class PlanckTest {
+class PlanckTest implements SystemOfMeasurementsTheory {
+
+    @Override
+    public SystemOfMeasurements<?> system() {
+        return Planck.INSTANCE;
+    }
 
     @Test
     void c() {
