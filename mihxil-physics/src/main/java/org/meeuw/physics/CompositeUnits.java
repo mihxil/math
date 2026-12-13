@@ -129,7 +129,9 @@ public class CompositeUnits implements Units  {
                 result = combine(result, u.getDimensions());
             }
         }
-        return result;
+        return result.getExponents().length == 0
+            ? new DimensionalAnalysis<>(new int[SIDimension.values().length], SIDimension.class)
+            : result;
     }
 
     @Override
