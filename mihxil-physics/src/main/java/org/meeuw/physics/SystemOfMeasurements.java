@@ -90,7 +90,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
                 basis[row][column] = vector[row];
             }
         }
-        int[] exponents = solveBasis(basis, dimensionalAnalysis.getExponents());
+        int[] exponents = solveBasis(basis, dimensionalAnalysis.getPhysicalDimensions().getExponents());
         List<UnitExponent<?>> nonZero = new ArrayList<>();
         for (int i = 0; i < baseUnits.size(); i++) {
             if (exponents[i] != 0) {
@@ -203,7 +203,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
                 return unit;
             }
         }
-        return forDimensions(quantity.getDimensionalAnalysis());
+        return forPhysicalDimensions(quantity.getDimensionalAnalysis());
     }
 
 

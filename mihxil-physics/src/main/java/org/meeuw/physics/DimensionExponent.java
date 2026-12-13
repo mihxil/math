@@ -52,6 +52,17 @@ public interface DimensionExponent<D extends Dimension> {
         }
 
         @Override
+        public boolean equals(Object o) {
+            return o instanceof DimensionExponent<?> that &&
+                dimension.equals(that.getDimension()) && exponent == that.getExponent();
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * dimension.hashCode() + exponent;
+        }
+
+        @Override
         public String toString() {
             return dimension + (exponent == 1 ? "" : TextUtils.superscript(exponent));
         }

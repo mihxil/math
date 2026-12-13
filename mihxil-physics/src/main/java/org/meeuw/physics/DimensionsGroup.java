@@ -14,11 +14,13 @@ public class DimensionsGroup<D extends Dimension>
     implements MultiplicativeAbelianGroup<DimensionalAnalysis<D>>, Streamable<DimensionalAnalysis<D>> {
 
     private final DimensionalAnalysis<D> one;
+    private final Class<D> dimensionType;
     private static final ConcurrentMap<Class<?>, DimensionsGroup<?>> GROUPS = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
     private DimensionsGroup(Class<D> dimensionType) {
         super((Class) DimensionalAnalysis.class);
+        this.dimensionType = dimensionType;
         one = new DimensionalAnalysis<>(
             new int[dimensionType == null ? 0 : dimensionType.getEnumConstants().length],
             dimensionType
@@ -46,6 +48,6 @@ public class DimensionsGroup<D extends Dimension>
     @Override
     public Stream<DimensionalAnalysis<D>> stream() {
         return StreamUtils.allIntArrayStream(one.getExponents().length)
-            .map(exponents -> new DimensionalAnalysis<>(exponents, null));
+            .map(exponents -> new DimensionalAnalysis<>(exponents, dimensionType));
     }
 }

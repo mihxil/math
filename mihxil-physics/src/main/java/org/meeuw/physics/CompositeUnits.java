@@ -123,10 +123,15 @@ public class CompositeUnits implements Units  {
     public DimensionalAnalysis<?> getDimensions() {
         DimensionalAnalysis<?> result = new DimensionalAnalysis<>(new int[0]);
         for (UnitExponent<?> u : exponents) {
+            DimensionalAnalysis<?> dimensions = u.getDimensions();
             if (result.getExponents().length == 0) {
-                result = u.getDimensions();
-            } else if (u.getDimensions().getExponents().length != 0) {
-                result = combine(result, u.getDimensions());
+                result = dimensions;
+            } else if (dimensions.getExponents().length != 0) {
+                if (result.getDimensionType() != dimensions.getDimensionType()) {
+                    // different dimension systems can only be combined in physical dimensions
+                    return getPhysicalDimensions();
+                }
+                result = combine(result, dimensions);
             }
         }
         return result;

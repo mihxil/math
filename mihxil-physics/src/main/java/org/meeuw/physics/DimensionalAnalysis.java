@@ -42,14 +42,18 @@ public class DimensionalAnalysis<D extends Dimension>
         this(exponents, null);
     }
 
+    @SuppressWarnings("unchecked")
     public DimensionalAnalysis(int[] exponents, Class<D> dimensionType) {
-        this.dimensionType = dimensionType;
+        // legacy: an untyped, full-length vector is interpreted as SI
+        this.dimensionType = dimensionType != null || exponents.length != SIDimension.values().length ?
+            dimensionType : (Class<D>) SIDimension.class;
         this.exponents = Arrays.copyOf(exponents, exponents.length);
     }
 
     @SuppressWarnings("unchecked")
     private static <D extends Dimension> Class<D> typeOf(D dimension) {
-        return (Class<D>) dimension.getClass();
+        return dimension instanceof Enum<?> e ?
+            (Class<D>) e.getDeclaringClass() : (Class<D>) dimension.getClass();
     }
 
     @SafeVarargs

@@ -6,7 +6,8 @@ import org.meeuw.physics.si.SI;
 import org.meeuw.physics.sevenc.SevenCUnits;
 import org.meeuw.physics.sevenc.SevenCDimension;
 import org.meeuw.physics.SystemOfMeasurements;
-import org.meeuw.physics.Measurement;
+import org.meeuw.physics.*;
+import org.meeuw.physics.si.SIDimension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
@@ -54,5 +55,20 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
                 .per(SIUnit.s.pow(2)));
         assertThat(new Measurement(exactly(1), SevenCUnits.SevenCUnit.C4)
             .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.s.reciprocal());
+    }
+
+    /** Regression tests for mixing dimension systems and for edge cases of the physical-dimension mapping. */
+    @Test
+    void mixesDimensionSystems() {
+        Units mixed = SIUnit.m.times(SevenCUnits.SevenCUnit.c);
+        assertThat(mixed.getDimensions()).isEqualTo(mixed.getPhysicalDimensions());
+        assertThat(Units.DIMENSIONLESS.withName("one")).isNotNull();
+        assertThat(new Measurement(exactly(1), SevenCUnits.SevenCUnit.c.withName("speed"))
+            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.m.per(SIUnit.s));
+        assertThat(SI.INSTANCE.forPhysicalDimensions(DimensionalAnalysis.of())).isEqualTo(Units.DIMENSIONLESS);
+        assertThat(SevenCUnits.INSTANCE.forQuantity(Quantity.SPEED).toString()).isEqualTo("c");
+        assertThat(DimensionExponent.of(SIDimension.L, 2)).isEqualTo(DimensionExponent.of(SIDimension.L, 2));
+        assertThat(SI.INSTANCE.forDimensions(new DimensionalAnalysis<SIDimension>(new int[]{1, 0, 0, 0, 0, 0, 0})))
+            .isEqualTo(SIUnit.m);
     }
 }

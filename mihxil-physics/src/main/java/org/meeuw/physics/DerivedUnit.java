@@ -91,7 +91,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         if (unitExponents != null) {
             for (UnitExponent<?> f : unitExponents) {
                 siFactor = siFactor.times(f.getSIFactor());
-                int[] dimensions = f.getDimensions().getExponents();
+                int[] dimensions = f.getDimensions().getPhysicalDimensions().getExponents();
                 for (int d = 0; d < dimensions.length; d++) {
                     this.exponents[d] += dimensions[d];
                 }
@@ -105,7 +105,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
 
     public DerivedUnit(Units units, String name, String description) {
         this.exponents = new int[SIUnit.values().length];
-        System.arraycopy(units.getDimensions().getExponents(), 0, this.exponents, 0, this.exponents.length);
+        System.arraycopy(units.getPhysicalDimensions().getExponents(), 0, this.exponents, 0, this.exponents.length);
         this.name = name;
         this.description = description;
         this.SIFactor = units.getSIFactor();
@@ -115,7 +115,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
 
     public DerivedUnit(String name, String description, RealNumber siFactor, Units derivedUnit) {
         this.exponents = new int[SIUnit.values().length];
-        System.arraycopy(derivedUnit.getDimensions().exponents, 0, this.exponents, 0, this.exponents.length);
+        System.arraycopy(derivedUnit.getPhysicalDimensions().getExponents(), 0, this.exponents, 0, this.exponents.length);
         this.name = name;
         this.description = description;
         this.SIFactor = derivedUnit.getSIFactor().times(siFactor);
@@ -169,7 +169,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         if (multiplier.isOne()){
             return this;
         }
-        int[] exponents = getDimensions().times(multiplier.getDimensions()).getExponents();
+        int[] exponents = getDimensions().times(multiplier.getPhysicalDimensions()).getExponents();
 
         RealNumber factor = SIFactor.times(multiplier.getSIFactor());
 
