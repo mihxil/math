@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.cgs;
 
 import lombok.Getter;
 
@@ -24,9 +24,14 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import static org.meeuw.physics.CGS.CGSUnit.*;
+import org.meeuw.physics.*;
+import static org.meeuw.physics.cgs.CGS.CGSUnit.*;
+import static org.meeuw.physics.si.SIUnit.s;
 import static org.meeuw.physics.Quantity.*;
 import static org.meeuw.physics.UnitExponent.of;
+
+import org.meeuw.physics.si.SIDimension;
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * @author Michiel Meeuwissen
@@ -47,7 +52,7 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
         return switch (dimension) {
             case L -> cm;
             case M -> g;
-            case T -> s;
+            case T -> SIUnit.s;
             case I -> SIUnit.A;
             case Θ -> SIUnit.K;
             case N -> SIUnit.mol;
@@ -59,35 +64,63 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public List<CGSUnit> getBaseUnits() {
-        return Arrays.asList(CGSUnit.values());
+    public List<BaseUnit<SIDimension>> getBaseUnits() {
+        return Arrays.asList(cm, g, SIUnit.s);
     }
 
-    public enum CGSUnit implements BaseUnit<SIDimension> {
-        cm(SIDimension.L, exactly(0.01)),
-        g(SIDimension.M, exactly(0.001)),
-        s(SIDimension.T, exactly(1)),
+    /**
+     * Not an enum: equality is value based (like all other {@link Units}), so e.g. {@link CGSUnit#g} equals {@link org.meeuw.physics.si.SI#g}.
+     */
+    public static final class CGSUnit implements BaseUnit<SIDimension> {
+        public static final CGSUnit cm = new CGSUnit("cm", SIDimension.L, exactly(0.01));
+        public static final CGSUnit g = new CGSUnit("g", SIDimension.M, exactly(0.001));
 
-        ;
+        private final String name;
+
         @Getter
         private final SIDimension dimension;
 
         @Getter
         private final RealNumber SIFactor;
 
-        CGSUnit(SIDimension dimension, RealNumber siFactor) {
+        private CGSUnit(String name, SIDimension dimension, RealNumber siFactor) {
+            this.name = name;
             this.dimension = dimension;
             SIFactor = siFactor;
         }
 
+        public String name() {
+            return name;
+        }
+
+        @Override
+        public String getSymbol() {
+            return name;
+        }
+
         @Override
         public String getDescription() {
-            return name();
+            return name;
         }
 
         @Override
         public SystemOfMeasurements<SIDimension> getSystem() {
             return CGS.INSTANCE;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return Units.equals(this, o);
+        }
+
+        @Override
+        public int hashCode() {
+            return 0;
+        }
+
+        @Override
+        public String toString() {
+            return name;
         }
     }
 

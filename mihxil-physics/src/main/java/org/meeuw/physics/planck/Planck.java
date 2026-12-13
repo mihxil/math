@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.planck;
 
 import lombok.Getter;
 
@@ -26,8 +26,13 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import static org.meeuw.math.text.TextUtils.subscript;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
-import static org.meeuw.physics.SIDimension.*;
-import static org.meeuw.physics.Planck.PlanckUnit.*;
+import org.meeuw.physics.*;
+import org.meeuw.physics.si.SIDimension;
+
+import static org.meeuw.physics.si.SIDimension.*;
+import static org.meeuw.physics.planck.Planck.PlanckUnit.*;
+
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * @author Michiel Meeuwissen
@@ -52,8 +57,7 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
             case L: return PlanckLength;
             case M: return PlanckMass;
             case T: return PlanckTime;
-            case I: return new DerivedUnit(PlanckCharge.dividedBy(PlanckTime),
-                "Plank Current", "Planck Current");
+            case I: return PlanckCharge;
             case Θ: return PlanckTemperature;
             case N: return SIUnit.mol;
             case J: return SIUnit.cd;

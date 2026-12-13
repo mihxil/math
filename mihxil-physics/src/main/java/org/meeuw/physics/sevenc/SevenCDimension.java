@@ -1,4 +1,7 @@
-package org.meeuw.physics;
+package org.meeuw.physics.sevenc;
+
+import org.meeuw.physics.Dimension;
+import org.meeuw.physics.DimensionExponent;
 
 /**
  * Coordinates of the independent 7C dimension system.

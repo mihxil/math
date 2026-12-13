@@ -23,12 +23,12 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.physics.DimensionalAnalysis;
 import org.meeuw.physics.DimensionExponent;
-import org.meeuw.physics.SIDimension;
-import org.meeuw.physics.SevenCDimension;
+import org.meeuw.physics.si.SIDimension;
+import org.meeuw.physics.sevenc.SevenCDimension;
 import org.meeuw.theories.abstractalgebra.MultiplicativeAbelianGroupTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.meeuw.physics.SIDimension.*;
+import static org.meeuw.physics.si.SIDimension.*;
 
 /**
  * @author Michiel Meeuwissen

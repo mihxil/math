@@ -21,6 +21,9 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIDimension;
 
 /**
  * There are different 'systems of measurements' in use. E.g. {@link SI}  and {@link Planck}.
@@ -88,10 +91,13 @@ public interface SystemOfMeasurements<D extends Dimension> {
             }
         }
         int[] exponents = solveBasis(basis, dimensionalAnalysis.getExponents());
-        UnitExponent<?>[] unitExponents = new UnitExponent<?>[baseUnits.size()];
+        List<UnitExponent<?>> nonZero = new ArrayList<>();
         for (int i = 0; i < baseUnits.size(); i++) {
-            unitExponents[i] = UnitExponent.of(baseUnits.get(i), exponents[i]);
+            if (exponents[i] != 0) {
+                nonZero.add(UnitExponent.of(baseUnits.get(i), exponents[i]));
+            }
         }
+        UnitExponent<?>[] unitExponents = nonZero.toArray(new UnitExponent<?>[0]);
         RealNumber siFactor = Arrays.stream(unitExponents)
             .map(UnitExponent::getSIFactor)
             .reduce(RealField.INSTANCE.one(), RealNumber::times);

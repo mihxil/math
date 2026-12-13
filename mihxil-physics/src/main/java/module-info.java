@@ -29,8 +29,14 @@ module org.meeuw.physics {
     requires org.meeuw.configuration;
     requires java.logging;
 
+
     exports org.meeuw.physics;
-    opens org.meeuw.physics to org.meeuw.test.physics;
+    exports org.meeuw.physics.si;
+    exports org.meeuw.physics.cgs;
+    exports org.meeuw.physics.sevenc;
+    exports org.meeuw.physics.uscustomary;
+    exports org.meeuw.physics.planck;
+
 
     uses AlgebraicElementFormatProvider;
 

@@ -23,6 +23,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.abstractalgebra.reals.AbstractUncertainDouble;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIDimension;
 
 /**
  * Represents the units of a {@link AbstractUncertainDouble}.

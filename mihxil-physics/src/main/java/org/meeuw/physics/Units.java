@@ -25,6 +25,8 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
+import org.meeuw.physics.si.SIDimension;
+
 /**
  * The representation of the physical units of a value.
  * @author Michiel Meeuwissen

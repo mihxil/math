@@ -20,10 +20,14 @@ import org.junit.jupiter.api.Test;
 import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.meeuw.physics.CGS.INSTANCE;
+import org.meeuw.physics.cgs.CGS;
+import static org.meeuw.physics.cgs.CGS.INSTANCE;
 import static org.meeuw.physics.Quantity.ACCELERATION;
-import static org.meeuw.physics.SIUnit.m;
-import static org.meeuw.physics.SIUnit.s;
+
+import org.meeuw.physics.si.SI;
+
+import static org.meeuw.physics.si.SIUnit.m;
+import static org.meeuw.physics.si.SIUnit.s;
 
 class CGSTest implements SystemOfMeasurementsTheory {
 

@@ -1,4 +1,4 @@
-package org.meeuw.physics;
+package org.meeuw.physics.sevenc;
 
 import java.util.Arrays;
 import java.util.List;
@@ -7,6 +7,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import org.meeuw.physics.BaseUnit;
+import org.meeuw.physics.SystemOfMeasurements;
 
 /**
  * The deliberately playful 7C system. Its seven base units form an alternative

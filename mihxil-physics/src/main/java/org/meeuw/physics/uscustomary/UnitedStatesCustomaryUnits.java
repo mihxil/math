@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.uscustomary;
 
 import lombok.Getter;
 
@@ -24,6 +24,8 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import org.meeuw.physics.*;
+import org.meeuw.physics.si.*;
 
 /**
  * The customary system of units used in the United States, with the yard and pound as its

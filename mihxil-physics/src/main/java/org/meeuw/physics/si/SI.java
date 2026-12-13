@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.si;
 
 import lombok.Getter;
 
@@ -27,8 +27,9 @@ import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 
 import static org.meeuw.math.BigDecimalUtils.pow10;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import org.meeuw.physics.*;
 import static org.meeuw.physics.Quantity.*;
-import static org.meeuw.physics.SIUnit.*;
+import static org.meeuw.physics.si.SIUnit.*;
 import static org.meeuw.physics.UnitExponent.of;
 
 /**

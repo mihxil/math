@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.meeuw.jupiter.WithUncertaintyConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.physics.*;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.si.SI;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

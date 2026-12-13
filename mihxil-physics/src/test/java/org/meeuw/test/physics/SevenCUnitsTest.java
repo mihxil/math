@@ -2,14 +2,16 @@ package org.meeuw.test.physics;
 
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.physics.SI;
-import org.meeuw.physics.SevenCUnits;
-import org.meeuw.physics.SevenCDimension;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.sevenc.SevenCUnits;
+import org.meeuw.physics.sevenc.SevenCDimension;
 import org.meeuw.physics.SystemOfMeasurements;
 import org.meeuw.physics.Measurement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * Tests for the {@link SevenCUnits} 'system of units', which uses seven base units (c, cal, middle C, ...) whose
@@ -45,12 +47,12 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
     @Test
     void convertsWithSIUnits() {
         assertThat(new Measurement(exactly(1), SevenCUnits.SevenCUnit.c)
-            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(org.meeuw.physics.SIUnit.m.per(org.meeuw.physics.SIUnit.s));
+            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.m.per(SIUnit.s));
         assertThat(new Measurement(exactly(1), SevenCUnits.SevenCUnit.cal)
-            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(org.meeuw.physics.SIUnit.kg
-                .times(org.meeuw.physics.SIUnit.m.pow(2))
-                .per(org.meeuw.physics.SIUnit.s.pow(2)));
+            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.kg
+                .times(SIUnit.m.pow(2))
+                .per(SIUnit.s.pow(2)));
         assertThat(new Measurement(exactly(1), SevenCUnits.SevenCUnit.C4)
-            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(org.meeuw.physics.SIUnit.s.reciprocal());
+            .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.s.reciprocal());
     }
 }

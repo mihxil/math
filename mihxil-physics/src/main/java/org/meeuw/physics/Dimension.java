@@ -15,6 +15,8 @@
  */
 package org.meeuw.physics;
 
+import org.meeuw.physics.si.SIDimension;
+
 /**
  * A coordinate in a dimension system.
  *

@@ -25,20 +25,21 @@ import org.meeuw.jupiter.WithUncertaintyConfiguration;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.physics.*;
-import org.meeuw.physics.SI.DecimalPrefix;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SI.DecimalPrefix;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import static org.meeuw.physics.SIDimension.L;
-import static org.meeuw.physics.SIDimension.T;
+import static org.meeuw.physics.si.SIDimension.L;
+import static org.meeuw.physics.si.SIDimension.T;
 import static org.meeuw.physics.Quantity.ENERGY;
 import static org.meeuw.physics.Quantity.LUMINOUS_INTENSITY;
-import static org.meeuw.physics.SI.BinaryPrefix.Ki;
-import static org.meeuw.physics.SI.DecimalPrefix.*;
-import static org.meeuw.physics.SI.INSTANCE;
-import static org.meeuw.physics.SI.J;
-import static org.meeuw.physics.SIUnit.*;
-import static org.meeuw.physics.SIUnit.m;
+import static org.meeuw.physics.si.SI.BinaryPrefix.Ki;
+import static org.meeuw.physics.si.SI.DecimalPrefix.*;
+import static org.meeuw.physics.si.SI.INSTANCE;
+import static org.meeuw.physics.si.SI.J;
+import static org.meeuw.physics.si.SIUnit.*;
+import static org.meeuw.physics.si.SIUnit.m;
 
 /**
  * @author Michiel Meeuwissen

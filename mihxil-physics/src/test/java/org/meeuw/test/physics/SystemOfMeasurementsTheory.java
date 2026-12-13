@@ -7,10 +7,13 @@ import java.util.stream.Stream;
 import java.util.logging.Logger;
 
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.ParameterizedTest;
 
 import org.meeuw.physics.*;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
@@ -38,20 +41,36 @@ interface SystemOfMeasurementsTheory {
 
 
     /**
-     * For every base unit of the system: take '1 of that unit', express it in the system's units
-     * ({@link PhysicalNumber#toUnits(SystemOfMeasurements)}) and convert it back to the base unit. The result must
-     * equal the original.
+     * For every base unit of the system: take '1 of that unit', express it in SI and then back in this system's
+     * units. The result must have the original value and be expressed in the original base unit again.
      */
     @ParameterizedTest
     @MethodSource("canonicalBaseUnits")
     default void baseUnitsRoundTrip(BaseUnit<?> baseUnit) {
         PhysicalNumber one = new Measurement(exactly(1), baseUnit);
+        PhysicalNumber inSI = one.toUnits(SI.INSTANCE);
+        PhysicalNumber back = inSI.toUnits(system());
+
+        LOG.info(() -> one + " = " + inSI + " (SI) = " + back);
+
+        assertThat(back.eq(one)).isTrue();
+        assertThat(back.toUnits(baseUnit).eq(one)).isTrue();
+    }
+
+    /**
+     * The other direction: for every SI base unit, express '1 of it' in this system's units and convert it back to
+     * SI. This is where a system with a different basis (like the 7C system, which uses speed, energy and frequency
+     * instead of length, mass and time) has to solve for the right combination of its own base units.
+     */
+    @ParameterizedTest
+    @EnumSource(SIUnit.class)
+    default void siBaseUnitsRoundTrip(SIUnit siUnit) {
+        PhysicalNumber one = new Measurement(exactly(1), siUnit);
         PhysicalNumber inSystem = one.toUnits(system());
 
-        LOG.info(() -> one + ": -> " + system().getClass().getSimpleName() + ": " + inSystem);
+        LOG.info(() -> one + " = " + inSystem + " (" + system().getClass().getSimpleName() + ")");
 
-        assertThat(inSystem.toUnits(baseUnit).eq(one)).isTrue();
-
+        assertThat(inSystem.toUnits(siUnit).eq(one)).isTrue();
     }
 
     /**
@@ -67,7 +86,7 @@ interface SystemOfMeasurementsTheory {
     default void physicalConstantsRoundTrip(PhysicalConstant constant) {
         PhysicalNumber inSystem = constant.toUnits(system());
 
-        LOG.info(() -> system().getClass().getSimpleName() + ": " + constant.getSymbol() + " = " + inSystem);
+        LOG.info(() -> constant.getSymbol() + " (" + constant.get() + " " + constant.getUnitsAsString() + ") = " + inSystem);
         assertThat(inSystem.toUnits(constant.getUnits()).eq(constant)).isTrue();
     }
 

@@ -23,9 +23,14 @@ import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.of;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SIUnit.m;
-import static org.meeuw.physics.SIDimension.L;
+
+import org.meeuw.physics.si.SI;
+
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SIUnit.m;
+import static org.meeuw.physics.si.SIDimension.L;
+
+import org.meeuw.physics.uscustomary.UnitedStatesCustomaryUnits;
 
 @Log
 class UnitedStatesCustomaryUnitsTest implements SystemOfMeasurementsTheory {

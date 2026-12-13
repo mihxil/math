@@ -27,15 +27,19 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.text.FormatService;
 import org.meeuw.physics.*;
+import org.meeuw.physics.cgs.CGS;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIUnit;
 import org.meeuw.theories.abstractalgebra.MultiplicativeAbelianGroupTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SI.INSTANCE;
-import static org.meeuw.physics.SI.km;
-import static org.meeuw.physics.SIUnit.m;
-import static org.meeuw.physics.SIUnit.s;
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SI.INSTANCE;
+import static org.meeuw.physics.si.SI.km;
+import static org.meeuw.physics.si.SIUnit.m;
+import static org.meeuw.physics.si.SIUnit.s;
 
 /**
  * @author Michiel Meeuwissen
@@ -91,12 +95,8 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
     public Arbitrary<Units> elements() {
         Collection<Units> units = new ArrayList<>();
         units.addAll(INSTANCE.getUnits());
-        // Base units of CGS and Planck are left out: their equals/hashCode are not (yet) consistent.
-        for (SystemOfMeasurements<?> system : List.of(CGS.INSTANCE, Planck.INSTANCE)) {
-            List<Units> derived = new ArrayList<>(system.getUnits());
-            derived.removeAll(system.getBaseUnits());
-            units.addAll(derived);
-        }
+        units.addAll(CGS.INSTANCE.getUnits());
+        units.addAll(Planck.INSTANCE.getUnits());
         return Arbitraries.of(units);
     }
 

@@ -1,6 +1,8 @@
-package org.meeuw.physics;
+package org.meeuw.physics.si;
 
 import lombok.Getter;
+import org.meeuw.physics.Dimension;
+import org.meeuw.physics.DimensionExponent;
 
 /**
  * The seven SI dimensions.

@@ -249,7 +249,7 @@ public abstract class PhysicalNumber
 
     @Override
     public boolean eq(PhysicalNumber of) {
-        if (! units.getDimensions().eq(of.units.getDimensions())) {
+        if (! units.getPhysicalDimensions().equals(of.units.getPhysicalDimensions())) {
             return  false;
         }
         PhysicalNumber sameUnits = of.toUnits(units);
@@ -261,7 +261,7 @@ public abstract class PhysicalNumber
         if (this == o) return true;
         if (!(o instanceof PhysicalNumber)) return false;
         PhysicalNumber of = (PhysicalNumber) o;
-        if (! units.getDimensions().equals(of.units.getDimensions())) {
+        if (! units.getPhysicalDimensions().equals(of.units.getPhysicalDimensions())) {
             return  false;
         }
         return Objects.equals(getValue(), of.getValue());

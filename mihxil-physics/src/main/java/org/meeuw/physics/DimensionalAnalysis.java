@@ -10,6 +10,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.MultiplicativeGroupElement;
 import org.meeuw.math.abstractalgebra.Streamable;
 import org.meeuw.math.text.FormatService;
+import org.meeuw.physics.si.SIDimension;
 
 /**
  * A vector of integer exponents for one concrete dimension system.

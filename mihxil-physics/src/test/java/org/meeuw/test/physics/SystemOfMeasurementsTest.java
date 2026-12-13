@@ -9,6 +9,11 @@ import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.meeuw.physics.cgs.CGS;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.sevenc.SevenCUnits;
+import org.meeuw.physics.si.SI;
+
 /**
  * Property tests (jqwik) that combine systems and constants at random, complementing the per-system tests that
  * implement {@link SystemOfMeasurementsTheory}.

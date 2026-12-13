@@ -10,10 +10,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.assertj.Assertions.assertThatAlgebraically;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.physics.Measurement.measurement;
-import static org.meeuw.physics.SI.BinaryPrefix.Ki;
-import static org.meeuw.physics.SI.hour;
-import static org.meeuw.physics.SI.octet;
-import static org.meeuw.physics.SIUnit.s;
+import org.meeuw.physics.si.SI;
+import static org.meeuw.physics.si.SI.BinaryPrefix.Ki;
+import static org.meeuw.physics.si.SI.hour;
+import static org.meeuw.physics.si.SI.octet;
+import static org.meeuw.physics.si.SIUnit.s;
 
 @WithUncertaintyConfiguration(notation = UncertaintyConfiguration.Notation.PLUS_MINUS, stripZeros = true)
 public class DigitalInformationTest {

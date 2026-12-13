@@ -22,6 +22,9 @@ import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.physics.*;
+import org.meeuw.physics.cgs.CGS;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.si.SI;
 import org.meeuw.theories.abstractalgebra.*;
 import org.meeuw.theories.numbers.NumberTheory;
 import org.meeuw.theories.numbers.ScalarTheory;
@@ -30,11 +33,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 // tag::imports[]
 import static org.meeuw.physics.Measurement.measurement;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SI.DecimalPrefix.none;
-import static org.meeuw.physics.SI.*;
-import static org.meeuw.physics.SIUnit.kg;
-import static org.meeuw.physics.SIUnit.m;
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SI.DecimalPrefix.none;
+import static org.meeuw.physics.si.SI.*;
+import static org.meeuw.physics.si.SIUnit.kg;
+import static org.meeuw.physics.si.SIUnit.m;
 // end::imports[]
 
 /**

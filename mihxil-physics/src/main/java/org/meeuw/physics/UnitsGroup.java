@@ -24,6 +24,8 @@ import org.meeuw.math.streams.StreamUtils;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
+import org.meeuw.physics.si.SIUnit;
+
 /**
  * The {@link MultiplicativeAbelianGroup} of {@link Units}.
  * <p>

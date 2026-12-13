@@ -22,6 +22,7 @@ import net.jqwik.api.arbitraries.IntegerArbitrary;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.physics.*;
+import org.meeuw.physics.si.*;
 import org.meeuw.theories.ComparableTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;

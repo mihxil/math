@@ -24,8 +24,9 @@ import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SIUnit.m;
+import org.meeuw.physics.si.SI;
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SIUnit.m;
 
 class PrefixedUnitTest {
 

@@ -22,6 +22,8 @@ import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 
 
 import static org.meeuw.math.text.TextUtils.subscript;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * <p>A physical constant is a {@link PhysicalNumber} but to it are associated a {@code name} and a {@code symbol}

@@ -20,6 +20,7 @@ import java.text.*;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.physics.*;
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * @author Michiel Meeuwissen
@@ -39,6 +40,9 @@ public class UnitsFormat extends Format {
         @NonNull StringBuffer toAppendTo,
         @NonNull FieldPosition pos) {
         StringBuffer builder = new StringBuffer();
+        if (!(object instanceof CompositeUnits)) {
+            return builder.append(object);
+        }
         CompositeUnits units = (CompositeUnits) object;
         for (UnitExponent<?> e : units.getExponents()) {
             if (e.getExponent() != 0) {

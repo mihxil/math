@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.si;
 
 import lombok.Getter;
 
@@ -22,8 +22,9 @@ import java.util.function.BiFunction;
 import org.checkerframework.checker.units.qual.*;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
-
-import static org.meeuw.physics.SIDimension.*;
+import org.meeuw.physics.*;
+import org.meeuw.physics.Prefix;
+import static org.meeuw.physics.si.SIDimension.*;
 
 /**
  * @author Michiel Meeuwissen
@@ -62,13 +63,13 @@ public enum SIUnit implements BaseUnit<SIDimension> {
     @Getter
     private final String description;
 
-    private final BiFunction<Prefix, SIUnit, Unit> withPrefixImpl;
+    private final BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit> withPrefixImpl;
 
     SIUnit(SIDimension dimension, String description) {
         this(dimension, description, null);
     }
 
-    SIUnit(SIDimension dimension, String description, BiFunction<Prefix, SIUnit, Unit> withPrefixImpl) {
+    SIUnit(SIDimension dimension, String description, BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit> withPrefixImpl) {
         this.dimension = dimension;
         this.description = description;
         this.withPrefixImpl = withPrefixImpl;
