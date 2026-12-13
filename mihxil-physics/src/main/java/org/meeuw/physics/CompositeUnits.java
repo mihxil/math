@@ -141,8 +141,12 @@ public class CompositeUnits implements Units  {
     }
 
     @Override
-    public boolean isReduced() {
-        return Arrays.stream(exponents).anyMatch(e -> e.unit.isReduced());
+    public ReducedDimension.Convention getReduction() {
+        return Arrays.stream(exponents)
+            .map(e -> e.unit.getReduction())
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElse(null);
     }
 
     @Override

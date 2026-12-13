@@ -193,7 +193,8 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
                 PhysicalNumber converted;
                 try {
                     converted = constant.toUnits(system);
-                } catch (RuntimeException e) {
+                } catch (DimensionsMismatchException | org.meeuw.math.exceptions.IllegalPowerException e) {
+                    // not expressible in this system
                     continue;
                 }
                 try {

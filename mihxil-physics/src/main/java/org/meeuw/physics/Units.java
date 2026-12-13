@@ -123,17 +123,25 @@ public interface Units extends
      * Whether these units are expressed in a {@link ReducedDimension} system (like Gaussian CGS).
      */
     default boolean isReduced() {
-        return ReducedDimension.class.isAssignableFrom(getDimensions().getDimensionType());
-    }
-
-    default RealNumber conversionFactor(Units units) {
-        return conversionFactor(units, false);
+        return getReduction() != null;
     }
 
     /**
-     * @param reducedTarget whether the target must be treated as {@link ReducedDimension reduced}, even if it cannot tell itself (e.g. because it is dimensionless)
+     * The convention of the {@link ReducedDimension reduced} system these units are expressed in, or {@code null}
+     * if they are not.
      */
-    default RealNumber conversionFactor(Units units, boolean reducedTarget) {
+    default ReducedDimension.Convention getReduction() {
+        return ReducedDimension.conventionOf(getDimensions().getDimensionType());
+    }
+
+    default RealNumber conversionFactor(Units units) {
+        return conversionFactor(units, null);
+    }
+
+    /**
+     * @param reducedTarget the convention to use if the target is a {@link ReducedDimension reduced} system, even if it cannot tell itself (e.g. because it is dimensionless). May be {@code null}
+     */
+    default RealNumber conversionFactor(Units units, ReducedDimension.Convention reducedTarget) {
         RealNumber ratio = getSIFactor().dividedBy(units.getSIFactor());
         if (Units.dimensionEquals(this, units)) {
             return ratio;

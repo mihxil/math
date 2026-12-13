@@ -56,15 +56,15 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
     @With
     final List<Quantity> quantities;
 
-    /** Whether this unit was composed of units of a {@link ReducedDimension} system. */
-    final boolean reduced;
+    /** The convention of the {@link ReducedDimension} system this unit was composed of, if any. */
+    final ReducedDimension.Convention reduction;
 
     public DerivedUnit(
         @NonNull RealNumber SIFactor,
         String name,
         String description,
         UnitExponent<?>... siExponents) {
-        this(SIFactor, null, name, description, Arrays.asList(siExponents), null, false);
+        this(SIFactor, null, name, description, Arrays.asList(siExponents), null, null);
     }
 
 
@@ -77,8 +77,8 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         String name,
         String description,
         List<Quantity> quantities,
-        boolean reduced) {
-        this(SIFactor, exponents, name, description, null, quantities, reduced);
+        ReducedDimension.Convention reduction) {
+        this(SIFactor, exponents, name, description, null, quantities, reduction);
     }
 
 
@@ -89,9 +89,9 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         final String description,
         final List<UnitExponent<?>> unitExponents,
         final @Nullable List<Quantity> quantities,
-        final boolean reduced
+        final ReducedDimension.Convention reduction
         ) {
-        boolean reducedUnits = reduced;
+        ReducedDimension.Convention reducedUnits = reduction;
         this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
         if (exponents != null) {
             System.arraycopy(exponents, 0, this.exponents, 0, this.exponents.length);
@@ -99,7 +99,9 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         if (unitExponents != null) {
             for (UnitExponent<?> f : unitExponents) {
                 siFactor = siFactor.times(f.getSIFactor());
-                reducedUnits |= f.unit.isReduced();
+                if (reducedUnits == null) {
+                    reducedUnits = f.unit.getReduction();
+                }
                 Fraction[] dimensions = f.getDimensions().getPhysicalDimensions().getExponents();
                 for (int d = 0; d < dimensions.length; d++) {
                     this.exponents[d] = this.exponents[d].plus(dimensions[d]);
@@ -110,12 +112,12 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.description = description;
         this.SIFactor = siFactor;
         this.quantities = quantities == null ? Collections.emptyList() : quantities;
-        this.reduced = reducedUnits;
+        this.reduction = reducedUnits;
     }
 
     @Override
-    public boolean isReduced() {
-        return reduced;
+    public ReducedDimension.Convention getReduction() {
+        return reduction;
     }
 
     public DerivedUnit(Units units, String name, String description) {
@@ -125,7 +127,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.description = description;
         this.SIFactor = units.getSIFactor();
         this.quantities = Collections.emptyList();
-        this.reduced = units.isReduced();
+        this.reduction = units.getReduction();
     }
 
 
@@ -136,7 +138,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.description = description;
         this.SIFactor = derivedUnit.getSIFactor().times(siFactor);
         this.quantities = Collections.emptyList();
-        this.reduced = derivedUnit.isReduced();
+        this.reduction = derivedUnit.getReduction();
     }
 
     public DerivedUnit(String name, String description, @NonNull RealNumber siFactor, SIUnit siUnit) {
@@ -146,7 +148,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         this.description = description;
         this.SIFactor = siFactor;
         this.quantities = Collections.emptyList();
-        this.reduced = false;
+        this.reduction = null;
     }
 
     public DerivedUnit(String name, String description, UnitExponent<?>... siExponents) {
@@ -199,7 +201,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
             .siFactor(factor)
             .name(name + TextUtils.TIMES + multiplier)
             .exponents(exponents)
-            .reduced(reduced || multiplier.isReduced())
+            .reduction(reduction != null ? reduction : multiplier.getReduction())
             .build();
     }
 
@@ -215,7 +217,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
             .siFactor(factor)
             .name(name + TextUtils.TIMES + multiplier)
             .exponents(exponents)
-            .reduced(reduced)
+            .reduction(reduction)
             .build();
     }
 
@@ -233,7 +235,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
             .siFactor(reciprocalFactor)
             .name((name.matches("[a-zA-Z]+") ? name : "(" + name + ")") + TextUtils.superscript(-1))
             .exponents(exponents)
-            .reduced(reduced)
+            .reduction(reduction)
             .build();
     }
 
@@ -263,10 +265,10 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         private String description;
         private List<UnitExponent<?>> unitExponents;
         private List<Quantity> quantities;
-        private boolean reduced;
+        private ReducedDimension.Convention reduction;
 
-        public Builder reduced(boolean reduced) {
-            this.reduced = reduced;
+        public Builder reduction(ReducedDimension.Convention reduction) {
+            this.reduction = reduction;
             return this;
         }
 
@@ -309,7 +311,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         }
 
         public DerivedUnit build() {
-            return new DerivedUnit(siFactor, exponents, name, description, unitExponents, quantities, reduced);
+            return new DerivedUnit(siFactor, exponents, name, description, unitExponents, quantities, reduction);
         }
     }
 

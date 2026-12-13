@@ -186,7 +186,7 @@ public final class UnitsParser {
 
     private Units lookup(String symbol) {
         Units units = symbols().get(symbol);
-        if (units != null) {
+        if (units != null && SI.INSTANCE.getUnits().contains(units)) {
             return units;
         }
         String normalized = symbol.replace('µ', 'μ');
@@ -198,6 +198,10 @@ public final class UnitsParser {
                     return ((Unit<?>) base).withPrefix(prefix);
                 }
             }
+        }
+        if (units != null) {
+            // only another system's symbol; SI (prefixed) units take precedence, so 'cN' is a centinewton
+            return units;
         }
         throw error("Unknown unit '" + symbol + "'");
     }

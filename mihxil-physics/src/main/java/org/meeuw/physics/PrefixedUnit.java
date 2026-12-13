@@ -90,15 +90,12 @@ public class PrefixedUnit<D extends Dimension> implements Unit<D> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        PrefixedUnit<?> that = (PrefixedUnit<?>) o;
-        return Objects.equals(wrapped, that.wrapped) && Objects.equals(prefix, that.prefix);
+        return Units.equals(this, o);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(wrapped, prefix);
+        return 0;
     }
 
     @Override

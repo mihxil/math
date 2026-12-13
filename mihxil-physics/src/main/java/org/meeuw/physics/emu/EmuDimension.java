@@ -58,6 +58,11 @@ public enum EmuDimension implements ReducedDimension, DimensionExponent<EmuDimen
     }
 
     @Override
+    public Convention getConvention() {
+        return Convention.PERMEABILITY;
+    }
+
+    @Override
     public Fraction[] getPhysicalExponents() {
         return physicalExponents.clone();
     }

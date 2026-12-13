@@ -199,8 +199,7 @@ public abstract class PhysicalNumber
         if (getUnits().equals(target)) {
             return this;
         }
-        boolean reduced = ReducedDimension.class.isAssignableFrom(systemOfMeasurements.getDimensionType());
-        return copy(get().times(getUnits().conversionFactor(target, reduced)), target);
+        return copy(get().times(getUnits().conversionFactor(target, ReducedDimension.conventionOf(systemOfMeasurements.getDimensionType()))), target);
     }
 
     /**

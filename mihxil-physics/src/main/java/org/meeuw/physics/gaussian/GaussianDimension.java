@@ -56,6 +56,11 @@ public enum GaussianDimension implements ReducedDimension, DimensionExponent<Gau
     }
 
     @Override
+    public Convention getConvention() {
+        return Convention.PERMITTIVITY;
+    }
+
+    @Override
     public Fraction[] getPhysicalExponents() {
         return physicalExponents.clone();
     }

@@ -67,7 +67,7 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
             case L: return PlanckLength;
             case M: return PlanckMass;
             case T: return PlanckTime;
-            case I: return PlanckCharge;
+            case I: return PlanckCurrent;
             case Θ: return PlanckTemperature;
             case N: return SIUnit.mol;
             case J: return SIUnit.cd;
@@ -102,8 +102,9 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
             Θ, "T" + sub,
             uncertain(1.416_784e32, 0.000_016e32)
         ),
-        PlanckCharge(I, "q" + sub,
-            uncertain(1.875_545_956e-18, 0.000_000_041e-18)
+        // qP / tP
+        PlanckCurrent(I, "I" + sub,
+            uncertain(1.875_545_956e-18, 0.000_000_041e-18).dividedBy(uncertain(5.391_247e-44, 0.000_060e-44))
         );
 
         @Getter
@@ -141,7 +142,7 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
     public static final PhysicalConstant e = new PhysicalConstant(
         "e",
         exactly(1),
-        PlanckCharge,
+        PlanckCurrent.times(PlanckTime),
         "e"
     );
 

@@ -41,7 +41,7 @@ public class UnitsFormat extends Format {
         @NonNull FieldPosition pos) {
         StringBuffer builder = new StringBuffer();
         if (!(object instanceof CompositeUnits)) {
-            return builder.append(object);
+            return builder.append(object instanceof Unit ? ((Unit<?>) object).getSymbol() : object);
         }
         CompositeUnits units = (CompositeUnits) object;
         for (UnitExponent<?> e : units.getExponents()) {

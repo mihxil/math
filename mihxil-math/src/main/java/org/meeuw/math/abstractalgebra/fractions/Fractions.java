@@ -76,7 +76,7 @@ public class Fractions extends AbstractAlgebraicStructure<Fraction>
             long a = (long) Math.floor(x);
             long n2 = a * n1 + n0;
             long d2 = a * d1 + d0;
-            if (Math.abs(n2) > Integer.MAX_VALUE || d2 > Integer.MAX_VALUE) {
+            if (n2 > Integer.MAX_VALUE || n2 < Integer.MIN_VALUE || d2 > Integer.MAX_VALUE) {
                 break;
             }
             n0 = n1; d0 = d1; n1 = n2; d1 = d2;

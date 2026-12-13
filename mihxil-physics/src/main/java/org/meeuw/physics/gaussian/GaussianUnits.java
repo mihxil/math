@@ -97,7 +97,7 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
                 .siFactor(result.getSIFactor())
                 .name("")
                 .exponents(DimensionalAnalysis.zeros(SIDimension.values().length))
-                .reduced(true)
+                .reduction(ReducedDimension.Convention.PERMITTIVITY)
                 .build();
         }
         return result;

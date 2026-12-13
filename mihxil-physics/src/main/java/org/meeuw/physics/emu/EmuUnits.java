@@ -99,7 +99,7 @@ public final class EmuUnits implements SystemOfMeasurements<EmuDimension> {
                 .siFactor(result.getSIFactor())
                 .name("")
                 .exponents(DimensionalAnalysis.zeros(SIDimension.values().length))
-                .reduced(true)
+                .reduction(ReducedDimension.Convention.PERMEABILITY)
                 .build();
         }
         return result;

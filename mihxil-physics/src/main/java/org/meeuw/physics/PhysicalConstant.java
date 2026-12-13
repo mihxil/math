@@ -44,19 +44,19 @@ public class PhysicalConstant extends PhysicalNumber {
 
 
     /** Vacuum permittivity ε₀ (CODATA 2018). It is dimensionless in {@link ReducedDimension reduced} systems like Gaussian CGS. */
-    public static final PhysicalConstant epsilon0 = new PhysicalConstant("ε" + subscript("0"), 8.8541878128e-12,
+    public static final PhysicalConstant epsilon0 = new PhysicalConstant("ε" + subscript("0"), new DoubleElement(8.8541878128e-12, 0.0000000013e-12),
         Units.of(SIUnit.A, SIUnit.A, SIUnit.s, SIUnit.s, SIUnit.s, SIUnit.s)
             .dividedBy(Units.of(SIUnit.kg, SIUnit.m, SIUnit.m, SIUnit.m)), "Vacuum permittivity");
 
     /** Vacuum permeability μ₀ (CODATA 2018). It is dimensionless in electromagnetic CGS. */
-    public static final PhysicalConstant mu0 = new PhysicalConstant("μ" + subscript("0"), 1.25663706212e-6,
+    public static final PhysicalConstant mu0 = new PhysicalConstant("μ" + subscript("0"), new DoubleElement(1.25663706212e-6, 0.00000000019e-6),
         Units.of(SIUnit.kg, SIUnit.m).dividedBy(Units.of(SIUnit.s, SIUnit.s, SIUnit.A, SIUnit.A)), "Vacuum permeability");
 
     /** Elementary charge, exact since the 2019 redefinition of the SI. */
     public static final PhysicalConstant e  = new PhysicalConstant("e", 1.602176634e-19, Units.of(SIUnit.A, SIUnit.s), "Elementary charge");
 
     /** Electron mass (CODATA 2018). */
-    public static final PhysicalConstant me = new PhysicalConstant("m" + subscript("e"), 9.1093837015e-31, Units.of(SIUnit.kg), "Electron mass");
+    public static final PhysicalConstant me = new PhysicalConstant("m" + subscript("e"), new DoubleElement(9.1093837015e-31, 0.0000000028e-31), Units.of(SIUnit.kg), "Electron mass");
 
     public static final PhysicalConstant h  = new PhysicalConstant("h", 6.62607015e-34, Units.of(SI.J).times(Units.of(SIUnit.s)), "Planck constant");
 
