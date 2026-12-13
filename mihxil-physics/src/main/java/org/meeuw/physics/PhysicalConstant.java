@@ -46,6 +46,10 @@ public class PhysicalConstant extends PhysicalNumber {
         Units.of(SIUnit.A, SIUnit.A, SIUnit.s, SIUnit.s, SIUnit.s, SIUnit.s)
             .dividedBy(Units.of(SIUnit.kg, SIUnit.m, SIUnit.m, SIUnit.m)), "Vacuum permittivity");
 
+    /** Vacuum permeability μ₀ (CODATA 2018). It is dimensionless in electromagnetic CGS. */
+    public static final PhysicalConstant mu0 = new PhysicalConstant("μ" + subscript("0"), 1.25663706212e-6,
+        Units.of(SIUnit.kg, SIUnit.m).dividedBy(Units.of(SIUnit.s, SIUnit.s, SIUnit.A, SIUnit.A)), "Vacuum permeability");
+
     /** Elementary charge, exact since the 2019 redefinition of the SI. */
     public static final PhysicalConstant e  = new PhysicalConstant("e", 1.602176634e-19, Units.of(SIUnit.A, SIUnit.s), "Elementary charge");
 

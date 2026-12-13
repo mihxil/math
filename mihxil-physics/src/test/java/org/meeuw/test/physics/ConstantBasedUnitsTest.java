@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Nested;
 import org.meeuw.physics.*;
 import org.meeuw.physics.atomic.AtomicUnits;
 import org.meeuw.physics.geometrized.GeometrizedUnits;
+import org.meeuw.physics.planck.PlanckSystem;
 import org.meeuw.physics.si.SIUnit;
 import org.meeuw.physics.stoney.StoneyUnits;
 
@@ -90,6 +91,21 @@ class ConstantBasedUnitsTest {
         void stoneyLength() {
             PhysicalNumber metre = one(SIUnit.m, StoneyUnits.INSTANCE);
             assertThat(1 / metre.get().doubleValue()).isCloseTo(1.3807e-36, withPercentage(0.1));
+        }
+    }
+
+    @Nested
+    class Planck implements SystemOfMeasurementsTheory {
+        @Override
+        public SystemOfMeasurements<?> system() {
+            return PlanckSystem.INSTANCE;
+        }
+
+        /** The Planck length is 1.616255·10⁻³⁵ m. */
+        @Test
+        void planckLength() {
+            PhysicalNumber metre = one(SIUnit.m, PlanckSystem.INSTANCE);
+            assertThat(1 / metre.get().doubleValue()).isCloseTo(1.616255e-35, withPercentage(1e-3));
         }
     }
 }

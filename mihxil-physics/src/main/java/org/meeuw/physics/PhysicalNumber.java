@@ -254,7 +254,7 @@ public abstract class PhysicalNumber
 
     @Override
     public boolean eq(PhysicalNumber of) {
-        if (! Units.dimensionEquals(units, of.units) && ReducedDimension.permittivityPower(of.units, units) == null) {
+        if (! Units.dimensionEquals(units, of.units) && ReducedDimension.reductionFactor(of.units, units) == null) {
             return  false;
         }
         PhysicalNumber sameUnits = of.toUnits(units);

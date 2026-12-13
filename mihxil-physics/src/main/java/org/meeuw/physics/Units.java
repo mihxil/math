@@ -15,8 +15,6 @@
  */
 package org.meeuw.physics;
 
-import org.meeuw.math.abstractalgebra.fractions.Fraction;
-
 import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -140,11 +138,11 @@ public interface Units extends
         if (Units.dimensionEquals(this, units)) {
             return ratio;
         }
-        Fraction k = ReducedDimension.permittivityPower(this, units, reducedTarget);
-        if (k == null) {
+        RealNumber factor = ReducedDimension.reductionFactor(this, units, reducedTarget);
+        if (factor == null) {
             throw new DimensionsMismatchException(this + " cannot be converted to " + units);
         }
-        return ratio.times(ReducedDimension.permittivityFactor(k));
+        return ratio.times(factor);
     }
 
     static boolean dimensionEquals(Units u1, Units u2) {

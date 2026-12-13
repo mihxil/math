@@ -34,7 +34,9 @@ module org.meeuw.physics {
     exports org.meeuw.physics.si;
     exports org.meeuw.physics.cgs;
     exports org.meeuw.physics.sevenc;
+    exports org.meeuw.physics.emu;
     exports org.meeuw.physics.gaussian;
+    exports org.meeuw.physics.imperial;
     exports org.meeuw.physics.atomic;
     exports org.meeuw.physics.geometrized;
     exports org.meeuw.physics.natural;
@@ -45,6 +47,10 @@ module org.meeuw.physics {
 
 
     uses AlgebraicElementFormatProvider;
+    uses org.meeuw.physics.SystemsOfMeasurementsProvider;
+
+    provides org.meeuw.physics.SystemsOfMeasurementsProvider with
+        org.meeuw.physics.BuiltInSystemsProvider;
 
     provides AlgebraicElementFormatProvider with
         DimensionsFormatProvider,

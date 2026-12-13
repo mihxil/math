@@ -17,16 +17,17 @@ package org.meeuw.physics;
 
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
-import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 /**
- * Marks a {@link Dimension} type of a system in which the vacuum permittivity ε₀ is dimensionless (like Gaussian
- * CGS). Such a system has no independent dimension for electric current: charge is expressed in mechanical
- * dimensions, e.g. statC = g<sup>½</sup>·cm<sup>3/2</sup>·s<sup>-1</sup>.
+ * Marks a {@link Dimension} type of a system in which the vacuum permittivity ε₀ (like Gaussian CGS) or the
+ * vacuum permeability μ₀ (like electromagnetic CGS) is dimensionless. Such a system has no independent dimension
+ * for electric current: charge is expressed in mechanical dimensions, e.g.
+ * statC = g<sup>½</sup>·cm<sup>3/2</sup>·s<sup>-1</sup>.
  * <p>
- * Physical dimension vectors that differ by a multiple of the dimension of ε₀ are then equivalent, and
- * conversion between them is done with a factor of (4πε₀)<sup>k</sup>.
+ * Physical dimension vectors that differ by a multiple of the dimension of that constant are then equivalent, and
+ * conversion between them is done with a factor of (4πε₀)<sup>k</sup> or (μ₀/4π)<sup>k</sup>.
  *
  * @since 1.0
  */
@@ -41,37 +42,48 @@ public interface ReducedDimension extends Dimension {
     int CURRENT = 3;
 
     /**
-     * If {@code from} and {@code to} differ by a multiple <em>k</em> of the dimension of ε₀, and one of them is
-     * expressed in a {@link ReducedDimension} system, returns <em>k</em>. Otherwise {@code null}.
+     * The dimension of μ₀ (kg·m·s⁻²·A⁻²), which is dimensionless in electromagnetic CGS.
      */
-    static Fraction permittivityPower(Units from, Units to) {
-        return permittivityPower(from, to, false);
+    Fraction[] PERMEABILITY = Dimension.fractions(1, 1, -2, -2, 0, 0, 0);
+
+    /**
+     * If {@code from} and {@code to} differ by a multiple <em>k</em> of the dimension of ε₀ (or of μ₀), and one
+     * of them is expressed in a {@link ReducedDimension} system, returns the factor to multiply a value with when
+     * re-expressing it: (4πε₀)<sup>k</sup> or (μ₀/4π)<sup>k</sup>. Otherwise {@code null}.
+     */
+    static RealNumber reductionFactor(Units from, Units to) {
+        return reductionFactor(from, to, false);
     }
 
     /**
      * @param reducedTarget treat {@code to} as reduced, regardless of its own type
      */
-    static Fraction permittivityPower(Units from, Units to, boolean reducedTarget) {
+    static RealNumber reductionFactor(Units from, Units to, boolean reducedTarget) {
         if (!reducedTarget && !from.isReduced() && !to.isReduced()) {
             return null;
         }
         Fraction[] source = from.getPhysicalDimensions().getExponents();
         Fraction[] target = to.getPhysicalDimensions().getExponents();
-        Fraction k = target[CURRENT].minus(source[CURRENT]).dividedBy(Fraction.of(2));
+        Fraction k = power(source, target, PERMITTIVITY);
+        if (k != null) {
+            RealNumber fourPiEpsilon0 = PhysicalConstant.epsilon0.get().times(DoubleElement.exactly(4 * Math.PI));
+            return k.powerOf(fourPiEpsilon0);
+        }
+        k = power(source, target, PERMEABILITY);
+        if (k != null) {
+            RealNumber mu0Over4Pi = PhysicalConstant.mu0.get().dividedBy(DoubleElement.exactly(4 * Math.PI));
+            return k.powerOf(mu0Over4Pi);
+        }
+        return null;
+    }
+
+    private static Fraction power(Fraction[] source, Fraction[] target, Fraction[] constant) {
+        Fraction k = target[CURRENT].minus(source[CURRENT]).dividedBy(constant[CURRENT]);
         for (int i = 0; i < source.length; i++) {
-            if (!target[i].minus(source[i]).equals(PERMITTIVITY[i].times(k))) {
+            if (!target[i].minus(source[i]).equals(constant[i].times(k))) {
                 return null;
             }
         }
         return k;
-    }
-
-    /**
-     * The factor (4πε₀)<sup>k</sup> to multiply a value with when it is re-expressed in dimensions that
-     * differ <em>k</em> times the dimension of ε₀.
-     */
-    static RealNumber permittivityFactor(Fraction k) {
-        RealNumber fourPiEpsilon0 = PhysicalConstant.epsilon0.get().times(DoubleElement.exactly(4 * Math.PI));
-        return k.powerOf(fourPiEpsilon0);
     }
 }
