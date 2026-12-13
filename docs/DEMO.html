@@ -1804,6 +1804,9 @@
 <div class="paragraph">
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
 </div>
+<div class="paragraph">
+<p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. The chosen system also decides how ambiguous symbols in the input are read (a gallon is not the same everywhere).</p>
+</div>
 <form id="unitconverter" class="demo">
   <label for="unitconverter_value">Value:</label>
   <input type="text" id="unitconverter_value" list="unitconverter_value-examples" value="299792458 m/s"
@@ -1818,8 +1821,14 @@
    <!-- more filled by unitconverter.js -->
   </select>
   <br />
+  <label for="unitconverter_context">Context:</label>
+  <select id="unitconverter_context">
+   <option value="">none</option>
+   <!-- more filled by unitconverter.js -->
+  </select>
+  <br />
   <p id="unitconverter_description" class="help"></p>
-  <output id="unitconverter_output" for="unitconverter_value unitconverter_system"> </output>
+  <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_context"> </output>
   <br />
   <button name="submit" class="cheerpjprogress">convert</button>
 </form>
@@ -1836,6 +1845,7 @@
 <span class="keyword">import</span> <span class="include">java.util</span>.*;
 <span class="keyword">import</span> <span class="include">java.util.stream.Collectors</span>;
 
+<span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.physics</span>.*;
 
 <span class="comment">/**
@@ -1870,30 +1880,65 @@
     }
 
     <span class="comment">/**
+     * The known context tags of all systems that have {@link SystemOfMeasurements#getPreferences() preferences}, one per line.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> contexts() {
+        <span class="keyword">return</span> <span class="predefined-type">String</span>.join(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>, systemsByName().values().stream()
+            .flatMap(s -&gt; s.getPreferences().stream())
+            .flatMap(p -&gt; p.getTags().stream())
+            .collect(Collectors.toCollection(<span class="predefined-type">TreeSet</span>::<span class="keyword">new</span>)));
+    }
+
+    <span class="comment">/**
+     * Converts the given physical value to the units preferred in the given context (one of {@link #contexts()}).
+     * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context) {
+        <span class="keyword">if</span> (context == <span class="predefined-constant">null</span> || context.isBlank()) {
+            <span class="keyword">return</span> convert(input, system);
+        }
+        SystemOfMeasurements&lt;?&gt; chosen = systemsByName().get(system);
+        SystemOfMeasurements&lt;?&gt; target = chosen != <span class="predefined-constant">null</span> &amp;&amp; knows(chosen, context) ? chosen :
+            systemsByName().values().stream().filter(s -&gt; knows(s, context)).findFirst()
+                .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown context </span><span class="delimiter">&quot;</span></span> + context));
+        <span class="keyword">return</span> inSystem(target, UnitContext.of(context), input);
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="type">boolean</span> knows(SystemOfMeasurements&lt;?&gt; system, <span class="predefined-type">String</span> context) {
+        <span class="keyword">return</span> system.getPreferences().map(p -&gt; p.getTags().contains(context)).orElse(<span class="predefined-constant">false</span>);
+    }
+
+    <span class="comment">/**
+     * Parses the input with the symbols of the given system taking precedence, and shows it in the preferred units of that system.
+     */</span>
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> inSystem(SystemOfMeasurements&lt;?&gt; system, UnitContext context, <span class="predefined-type">String</span> input) {
+        <span class="keyword">return</span> ConfigurationService.withAspect(UnitsConfiguration.class,
+            c -&gt; c.withPreferredSystem(system).withContext(context),
+            () -&gt; {
+                <span class="keyword">try</span> {
+                    <span class="keyword">return</span> PhysicalNumbers.INSTANCE.fromString(input).toPreferredUnits().toString();
+                } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
+                    <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
+                }
+            });
+    }
+
+    <span class="comment">/**
      * Converts the given physical value (e.g. {@code 3 ± 0.1 km/h}) to the given system (or to {@link #ALL}), one
      * line per system. Systems that cannot express the value are reported with the reason.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system) {
-        PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
         <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
         <span class="keyword">if</span> (ALL.equals(system)) {
             <span class="keyword">return</span> systems.keySet().stream()
-                .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + convert(number, systems.get(name)))
+                .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + inSystem(systems.get(name), UnitContext.NONE, input))
                 .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
         }
         SystemOfMeasurements&lt;?&gt; target = systems.get(system);
         <span class="keyword">if</span> (target == <span class="predefined-constant">null</span>) {
             <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown system </span><span class="delimiter">&quot;</span></span> + system);
         }
-        <span class="keyword">return</span> convert(number, target);
-    }
-
-    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(PhysicalNumber number, SystemOfMeasurements&lt;?&gt; system) {
-        <span class="keyword">try</span> {
-            <span class="keyword">return</span> number.toUnits(system).toString();
-        } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
-            <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
-        }
+        <span class="keyword">return</span> inSystem(target, UnitContext.NONE, input);
     }
 
     <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systemsByName() {
@@ -1916,7 +1961,7 @@
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
-    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value);
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value);
     <span class="local-variable">this</span>.output.value = await result.toString();
 }</code></pre>
 </div>
@@ -1928,7 +1973,7 @@
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-13 23:10:35 UTC
+Last updated 2026-12-13 23:48:21 UTC
 </div>
 </div>
 </body>
