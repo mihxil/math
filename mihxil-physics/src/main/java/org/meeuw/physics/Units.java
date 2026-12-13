@@ -25,13 +25,15 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
+import org.meeuw.physics.si.SIDimension;
+
 /**
  * The representation of the physical units of a value.
  * @author Michiel Meeuwissen
  * @since 0.4
  */
 public interface Units extends
-    Iterable<UnitExponent>,
+    Iterable<UnitExponent<?>>,
     MultiplicativeGroupElement<Units> {
 
     Units DIMENSIONLESS = of(exactly(1));
@@ -49,19 +51,23 @@ public interface Units extends
         return UnitsGroup.INSTANCE;
     }
 
-    static CompositeUnits of(RealNumber siFactor, Unit... units) {
+    static CompositeUnits of(RealNumber siFactor, Unit<?>... units) {
         return new CompositeUnits(siFactor, units);
     }
 
-    static CompositeUnits of(Unit... units) {
+    static CompositeUnits of(Unit<?>... units) {
         RealNumber factor = RealField.INSTANCE.one();
-        for (Unit u : units) {
+        for (Unit<?> u : units) {
             factor = factor.times(u.getSIFactor());
         }
         return new CompositeUnits(factor, units);
     }
 
     DimensionalAnalysis getDimensions();
+
+    default DimensionalAnalysis<SIDimension> getPhysicalDimensions() {
+        return getDimensions().getPhysicalDimensions();
+    }
 
 
     /**
@@ -83,6 +89,17 @@ public interface Units extends
         return dividedBy(units);
     }
 
+    @Override
+    Units times(Units multiplier);
+
+    @Override
+    default Units dividedBy(Units divisor) {
+        return times(divisor.reciprocal());
+    }
+
+    @Override
+    Units reciprocal();
+
     RealNumber getSIFactor();
 
     default Units withQuantity(Quantity... quantity) {
@@ -91,7 +108,7 @@ public interface Units extends
             this.getCanonicalExponents()).withQuantity(quantity);
     }
 
-    UnitExponent[] getCanonicalExponents();
+    UnitExponent<?>[] getCanonicalExponents();
 
     /**
      * Returns a list of known {@link Quantity quantities} associated with these {@code Units}.
@@ -102,18 +119,45 @@ public interface Units extends
         return new DerivedUnit(this, name, null);
     }
 
+    /**
+     * Whether these units are expressed in a {@link ReducedDimension} system (like Gaussian CGS).
+     */
+    default boolean isReduced() {
+        return getReduction() != null;
+    }
+
+    /**
+     * The convention of the {@link ReducedDimension reduced} system these units are expressed in, or {@code null}
+     * if they are not.
+     */
+    default ReducedDimension.Convention getReduction() {
+        return ReducedDimension.conventionOf(getDimensions().getDimensionType());
+    }
+
     default RealNumber conversionFactor(Units units) {
-        if (! Units.dimensionEquals(this, units)) {
+        return conversionFactor(units, null);
+    }
+
+    /**
+     * @param reducedTarget the convention to use if the target is a {@link ReducedDimension reduced} system, even if it cannot tell itself (e.g. because it is dimensionless). May be {@code null}
+     */
+    default RealNumber conversionFactor(Units units, ReducedDimension.Convention reducedTarget) {
+        RealNumber ratio = getSIFactor().dividedBy(units.getSIFactor());
+        if (Units.dimensionEquals(this, units)) {
+            return ratio;
+        }
+        RealNumber factor = ReducedDimension.reductionFactor(this, units, reducedTarget);
+        if (factor == null) {
             throw new DimensionsMismatchException(this + " cannot be converted to " + units);
         }
-        return getSIFactor().dividedBy(units.getSIFactor());
+        return ratio.times(factor);
     }
 
     static boolean dimensionEquals(Units u1, Units u2) {
         if (u1 == null || u2 == null) {
             return u2 == null && u1 == null;
         }
-        return u1.getDimensions().equals(u2.getDimensions());
+        return u1.getPhysicalDimensions().equals(u2.getPhysicalDimensions());
     }
 
     static boolean equals(Units u1, Units u2) {

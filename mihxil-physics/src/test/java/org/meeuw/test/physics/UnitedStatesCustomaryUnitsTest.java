@@ -23,11 +23,22 @@ import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.of;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SIUnit.m;
+
+import org.meeuw.physics.si.SI;
+
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SIUnit.m;
+import static org.meeuw.physics.si.SIDimension.L;
+
+import org.meeuw.physics.uscustomary.UnitedStatesCustomaryUnits;
 
 @Log
-class UnitedStatesCustomaryUnitsTest {
+class UnitedStatesCustomaryUnitsTest implements SystemOfMeasurementsTheory {
+
+    @Override
+    public SystemOfMeasurements<?> system() {
+        return UnitedStatesCustomaryUnits.INSTANCE;
+    }
 
 
     @Test
@@ -38,7 +49,7 @@ class UnitedStatesCustomaryUnitsTest {
 
         assertThat(oneInch.eq(inCm)).isTrue();
 
-        PhysicalNumber inYd = inCm.toUnits(UnitedStatesCustomaryUnits.INSTANCE.forDimension(Dimension.L));
+        PhysicalNumber inYd = inCm.toUnits(UnitedStatesCustomaryUnits.INSTANCE.forDimension(L));
 
         assertThat(inYd.eq(inCm)).isTrue();
         assertThat(inYd.toString()).isEqualTo("0.0278 ± 0.0003 yd");

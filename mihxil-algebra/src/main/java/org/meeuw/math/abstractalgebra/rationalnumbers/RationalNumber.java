@@ -29,6 +29,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
 import org.meeuw.math.abstractalgebra.complex.GaussianRational;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.numbers.*;
@@ -74,6 +75,14 @@ public class RationalNumber extends Number
         return of(longValue, 1);
     }
 
+
+    /**
+     * The (exact) rational number equal to the given {@link Fraction}.
+     * @since 1.0
+     */
+    public static RationalNumber of(@NotNull Fraction fraction) {
+        return of(fraction.getNumerator(), fraction.getDenominator());
+    }
 
     public static RationalNumber of(BigDecimal bigDecimal) {
         bigDecimal = bigDecimal.stripTrailingZeros();
@@ -256,6 +265,18 @@ public class RationalNumber extends Number
         return BigDecimalElement.of(bigDecimalValue());
     }
 
+    /**
+     * The {@link Fraction} equal to this number.
+     * @throws OverflowException if numerator or denominator do not fit in an {@code int}
+     * @since 1.0
+     */
+    public Fraction toFraction() throws OverflowException {
+        if (numerator.bitLength() > 31 || denominator.bitLength() > 31) {
+            throw new OverflowException(this + " does not fit in a Fraction", toString());
+        }
+        return Fraction.of(numerator.intValue(), denominator.intValue());
+    }
+
     @Override
     public int compareTo(@NonNull RationalNumber compare) {
         return numerator.multiply(compare.denominator)
@@ -344,6 +365,13 @@ public class RationalNumber extends Number
         }
         if (clazz.isAssignableFrom(GaussianRational.class)) {
             return Optional.of((F) GaussianRational.of(this));
+        }
+        if (clazz.isAssignableFrom(Fraction.class)) {
+            try {
+                return Optional.of((F) toFraction());
+            } catch (OverflowException oe) {
+                return Optional.empty();
+            }
         }
         return Optional.empty();
     }

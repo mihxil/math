@@ -1,0 +1,45 @@
+[#demo_unitconverter]
+= Physical value converter
+
+Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:../mihxil-physics/README.adoc#_systems_of_measurements[systems of measurements]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.
+
+Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.
+
+++++
+<form id="unitconverter" class="demo">
+  <label for="unitconverter_value">Value:</label>
+  <input type="text" id="unitconverter_value" list="unitconverter_value-examples" value="299792458 m/s"
+         placeholder="e.g. 3 ± 0.1 km/h" autocomplete="off" />
+  <datalist id="unitconverter_value-examples">
+   <!-- filled by unitconverter.js -->
+  </datalist>
+  <br />
+  <label for="unitconverter_system">System:</label>
+  <select id="unitconverter_system">
+   <option value="all">all systems</option>
+   <!-- more filled by unitconverter.js -->
+  </select>
+  <br />
+  <p id="unitconverter_description" class="help"></p>
+  <output id="unitconverter_output" for="unitconverter_value unitconverter_system"> </output>
+  <br />
+  <button name="submit" class="cheerpjprogress">convert</button>
+</form>
+++++
+
+[%collapsible, title=java source code]
+====
+This is the source code for the above.
+[source,java]
+----
+include::src/main/java/org/meeuw/math/demo/UnitConverter.java[indent=-]
+----
+====
+[%collapsible, title=javascript]
+====
+This is the source code for the above.
+[source,javascript]
+----
+include::resources/js/unitconverter.js[indent=-,tag=unitconverter]
+----
+====

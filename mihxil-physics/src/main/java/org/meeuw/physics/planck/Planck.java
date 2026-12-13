@@ -13,9 +13,12 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.planck;
 
 import lombok.Getter;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -23,29 +26,48 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import static org.meeuw.math.text.TextUtils.subscript;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
-import static org.meeuw.physics.Dimension.*;
-import static org.meeuw.physics.Planck.PlanckUnit.*;
+import org.meeuw.physics.*;
+import org.meeuw.physics.si.SIDimension;
+
+import static org.meeuw.physics.si.SIDimension.*;
+import static org.meeuw.physics.planck.Planck.PlanckUnit.*;
+
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * @author Michiel Meeuwissen
  * @since 0.6
  */
-public class Planck  implements SystemOfMeasurements {
+public class Planck  implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final Planck INSTANCE = new Planck();
+
+    @Override
+    public String getName() {
+        return "Planck (partial)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Planck units for length, mass, time, charge and temperature, next to the other SI base units.";
+    }
 
     private Planck() {
     }
 
     @Override
     @NonNull
-    public Unit forDimension(Dimension dimension) {
+    public Unit<SIDimension> forDimension(SIDimension dimension) {
         switch(dimension) {
             case L: return PlanckLength;
             case M: return PlanckMass;
             case T: return PlanckTime;
-            case I: return new DerivedUnit(PlanckCharge.dividedBy(PlanckTime),
-                "Plank Current", "Planck Current");
+            case I: return PlanckCurrent;
             case Θ: return PlanckTemperature;
             case N: return SIUnit.mol;
             case J: return SIUnit.cd;
@@ -57,7 +79,12 @@ public class Planck  implements SystemOfMeasurements {
 
     public static final String sub = subscript("P");
 
-    enum PlanckUnit implements BaseUnit {
+    @Override
+    public List<PlanckUnit> getBaseUnits() {
+        return Arrays.asList(PlanckUnit.values());
+    }
+
+    enum PlanckUnit implements BaseUnit<SIDimension> {
 
         PlanckLength(
             L, "ℓ" + sub,
@@ -75,12 +102,13 @@ public class Planck  implements SystemOfMeasurements {
             Θ, "T" + sub,
             uncertain(1.416_784e32, 0.000_016e32)
         ),
-        PlanckCharge(I, "q" + sub,
-            uncertain(1.875_545_956e-18, 0.000_000_041e-18)
+        // qP / tP
+        PlanckCurrent(I, "I" + sub,
+            uncertain(1.875_545_956e-18, 0.000_000_041e-18).dividedBy(uncertain(5.391_247e-44, 0.000_060e-44))
         );
 
         @Getter
-        private final Dimension dimension;
+        private final SIDimension dimension;
 
         @Getter
         private final RealNumber SIFactor;
@@ -88,7 +116,7 @@ public class Planck  implements SystemOfMeasurements {
         @Getter
         private final String symbol;
 
-        PlanckUnit(Dimension dimension, String symbol, RealNumber siFactor) {
+        PlanckUnit(SIDimension dimension, String symbol, RealNumber siFactor) {
             this.dimension = dimension;
             this.symbol = symbol;
             this.SIFactor = siFactor;
@@ -100,7 +128,7 @@ public class Planck  implements SystemOfMeasurements {
         }
 
         @Override
-        public SystemOfMeasurements getSystem() {
+        public SystemOfMeasurements<SIDimension> getSystem() {
             return Planck.INSTANCE;
         }
     }
@@ -114,7 +142,7 @@ public class Planck  implements SystemOfMeasurements {
     public static final PhysicalConstant e = new PhysicalConstant(
         "e",
         exactly(1),
-        PlanckCharge,
+        PlanckCurrent.times(PlanckTime),
         "e"
     );
 

@@ -15,69 +15,37 @@
  */
 package org.meeuw.physics;
 
-import lombok.Getter;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
+import java.util.Arrays;
+
+import org.meeuw.physics.si.SIDimension;
 
 /**
- * Representation of a basic physical dimension. This follows the SI recommendation.
- * <p>
+ * A coordinate in a dimension system.
  *
- *
- * @see DimensionalAnalysis
- * @author Michiel Meeuwissen
- * @since 0.3
+ * <p>Concrete systems define their own enum implementing this interface. The
+ * ordinal is used as the coordinate in a dimensional-analysis vector.</p>
  */
-public enum Dimension implements DimensionExponent {
+public interface Dimension {
 
-    L("length"),
-    M("mass"),
-    T("time"),
-    I("electric current"),
-    Θ('\u0398', "thermodynamic temperature"),
-    N("amount of substance"),
-    J("luminous intensity");
+    int ordinal();
 
     /**
-     * Just an alias for if you can't type greek
-     * @see Dimension#Θ
+     * The vector of canonical physical dimensions represented by one unit of
+     * this coordinate. The default is one canonical axis per coordinate.
      */
-    public static final Dimension TH = Θ;
+    default Fraction[] getPhysicalExponents() {
+        Fraction[] result = new Fraction[SIDimension.values().length];
+        Arrays.fill(result, Fraction.ZERO);
+        result[ordinal()] = Fraction.ONE;
+        return result;
+    }
 
     /**
-     * The number of dimensions
+     * Helper for implementations that define their vector with integers.
      */
-    public static final int NUMBER = values().length;
-
-    private final String toString;
-
-    @Getter
-    private final String name;
-
-    Dimension(char i, String name) {
-        toString = String.valueOf(i);
-        this.name = name;
-    }
-
-    Dimension(String name) {
-        this.name = name;
-        toString = name();
-    }
-
-    @Override
-    public String toString() {
-        return toString;
-    }
-
-    @Override
-    public Dimension getDimension() {
-        return this;
-    }
-
-    @Override
-    public int getExponent() {
-        return 1;
-    }
-
-    public SIUnit getSIUnit() {
-        return SIUnit.valueOf(this);
+    static Fraction[] fractions(int... exponents) {
+        return Arrays.stream(exponents).mapToObj(Fraction::of).toArray(Fraction[]::new);
     }
 }

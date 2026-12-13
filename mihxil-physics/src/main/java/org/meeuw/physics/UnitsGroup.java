@@ -24,6 +24,8 @@ import org.meeuw.math.streams.StreamUtils;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
+import org.meeuw.physics.si.SIUnit;
+
 /**
  * The {@link MultiplicativeAbelianGroup} of {@link Units}.
  * <p>
@@ -63,9 +65,9 @@ public class UnitsGroup extends AbstractAlgebraicStructure<Units> implements
     public Stream<Units> stream() {
         return StreamUtils.allIntArrayStream(SIUnit.values().length).map(
             array -> {
-                UnitExponent[] units = new UnitExponent[array.length];
+                UnitExponent<?>[] units = new UnitExponent<?>[array.length];
                 for (int i = 0; i < array.length; i++) {
-                    units[i] = new UnitExponent(SIUnit.values()[i], array[i]);
+                    units[i] = new UnitExponent<>(SIUnit.values()[i], array[i]);
                 }
                 return new CompositeUnits(exactly(1), units);
             }
@@ -74,10 +76,10 @@ public class UnitsGroup extends AbstractAlgebraicStructure<Units> implements
 
     @Override
     public Units nextRandom(Random random) {
-        UnitExponent[] units = new UnitExponent[SIUnit.values().length];
+        UnitExponent<?>[] units = new UnitExponent<?>[SIUnit.values().length];
 
         for (int i = 0; i < units.length; i++) {
-            units[i] = new UnitExponent(SIUnit.values()[i],  (int) (random.nextGaussian() * 3));
+            units[i] = new UnitExponent<>(SIUnit.values()[i],  (int) (random.nextGaussian() * 3));
         }
         return new CompositeUnits(exactly(1), units);
 

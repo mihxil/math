@@ -19,8 +19,12 @@ import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
-import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIDimension;
 
 /**
  * There are different 'systems of measurements' in use. E.g. {@link SI}  and {@link Planck}.
@@ -29,24 +33,132 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
  * @author Michiel Meeuwissen
  * @since 0.6
  */
-public interface SystemOfMeasurements {
+public interface SystemOfMeasurements<D extends Dimension> {
+
+    /**
+     * A short, human readable name of this system. Defaults to the simple name of the class.
+     * @since 1.0
+     */
+    default String getName() {
+        return getClass().getSimpleName();
+    }
+
+    /**
+     * A one or two sentence description of this system, or {@code null} if there is none.
+     * @since 1.0
+     */
+    default String getDescription() {
+        return null;
+    }
 
     @NonNull
-    Unit forDimension(Dimension dimension);
+    Unit<D> forDimension(D dimension);
+
+    Class<D> getDimensionType();
 
     /**
      * Returns in this system of measurements the preferred units for the given dimensional analysis. This may not
      * always be unique.
      */
     @NonNull
-    default Units forDimensions(DimensionalAnalysis dimensionalAnalysis) {
-        UnitExponent[] unitExponents = dimensionalAnalysis.stream()
+    default Units forDimensions(DimensionalAnalysis<D> dimensionalAnalysis) {
+        if (dimensionalAnalysis.getDimensionType() != null &&
+            !getDimensionType().equals(dimensionalAnalysis.getDimensionType())) {
+            throw new DimensionsMismatchException(
+                "Cannot convert " + dimensionalAnalysis.getDimensionType().getSimpleName() +
+                    " dimensions to " + getDimensionType().getSimpleName() + " units");
+        }
+        List<? extends BaseUnit<D>> baseUnits = getBaseUnits();
+        if (baseUnits.size() == SIDimension.values().length &&
+            !baseUnits.isEmpty() &&
+            !(baseUnits.get(0).getDimension() instanceof SIDimension)) {
+            return forPhysicalDimensions(dimensionalAnalysis.getPhysicalDimensions());
+        }
+        UnitExponent<?>[] unitExponents = dimensionalAnalysis.stream()
+            .filter(dimensionExponent -> !dimensionExponent.getExponent().isZero())
             .map(dimensionExponent -> dimensionExponent.toUnitExponent(this))
-            .toArray(UnitExponent[]::new);
+            .toArray(UnitExponent<?>[]::new);
         final RealNumber siFactor = Arrays.stream(unitExponents)
             .map(UnitExponent::getSIFactor)
             .reduce(RealField.INSTANCE.one(), RealNumber::times);
         return new CompositeUnits(siFactor, unitExponents);
+    }
+
+    /**
+     * Converts canonical physical dimensions to this system's units. A system
+     * with seven base units may choose any invertible basis of the physical
+     * dimension space.
+     */
+    @SuppressWarnings("unchecked")
+    default Units forPhysicalDimensions(DimensionalAnalysis<SIDimension> dimensionalAnalysis) {
+        List<? extends BaseUnit<D>> baseUnits = getBaseUnits();
+        if (baseUnits.size() != SIDimension.values().length) {
+            if (getDimensionType() != SIDimension.class) {
+                throw new DimensionRankException(
+                    getClass().getSimpleName() + " has " + baseUnits.size() + " base units, which cannot span all " +
+                        SIDimension.values().length + " physical dimensions");
+            }
+            return forDimensions((DimensionalAnalysis<D>) dimensionalAnalysis);
+        }
+
+        Fraction[][] basis = new Fraction[SIDimension.values().length][baseUnits.size()];
+        for (int column = 0; column < baseUnits.size(); column++) {
+            Fraction[] vector = baseUnits.get(column).getPhysicalDimensions().getExponents();
+            for (int row = 0; row < basis.length; row++) {
+                basis[row][column] = vector[row];
+            }
+        }
+        Fraction[] exponents = solveBasis(basis, dimensionalAnalysis.getPhysicalDimensions().getExponents());
+        List<UnitExponent<?>> nonZero = new ArrayList<>();
+        for (int i = 0; i < baseUnits.size(); i++) {
+            if (!exponents[i].isZero()) {
+                nonZero.add(UnitExponent.of(baseUnits.get(i), exponents[i]));
+            }
+        }
+        UnitExponent<?>[] unitExponents = nonZero.toArray(new UnitExponent<?>[0]);
+        RealNumber siFactor = Arrays.stream(unitExponents)
+            .map(UnitExponent::getSIFactor)
+            .reduce(RealField.INSTANCE.one(), RealNumber::times);
+        return new CompositeUnits(siFactor, unitExponents);
+    }
+
+    private static Fraction[] solveBasis(Fraction[][] basis, Fraction[] target) {
+        int n = target.length;
+        Fraction[][] matrix = new Fraction[n][n + 1];
+        for (int row = 0; row < n; row++) {
+            System.arraycopy(basis[row], 0, matrix[row], 0, n);
+            matrix[row][n] = target[row];
+        }
+        for (int column = 0; column < n; column++) {
+            int pivot = column;
+            while (pivot < n && matrix[pivot][column].isZero()) {
+                pivot++;
+            }
+            if (pivot == n) {
+                throw new DimensionsMismatchException("Measurement-system basis is not independent");
+            }
+            Fraction[] row = matrix[column];
+            matrix[column] = matrix[pivot];
+            matrix[pivot] = row;
+            Fraction divisor = matrix[column][column];
+            for (int j = column; j <= n; j++) {
+                matrix[column][j] = matrix[column][j].dividedBy(divisor);
+            }
+            for (int i = 0; i < n; i++) {
+                if (i == column) {
+                    continue;
+                }
+                Fraction factor = matrix[i][column];
+                for (int j = column; j <= n; j++) {
+                    matrix[i][j] = matrix[i][j].minus(factor.times(matrix[column][j]));
+                }
+            }
+        }
+        Fraction[] result = new Fraction[n];
+        for (int i = 0; i < n; i++) {
+            result[i] = matrix[i][n];
+        }
+        return result;
     }
 
     default Units forQuantity(Quantity quantity) {
@@ -55,12 +167,12 @@ public interface SystemOfMeasurements {
                 return unit;
             }
         }
-        return forDimensions(quantity.getDimensionalAnalysis());
+        return forPhysicalDimensions(quantity.getDimensionalAnalysis());
     }
 
 
-    default List<BaseUnit> getBaseUnits() {
-        List<BaseUnit> result = new ArrayList<>();
+    default List<? extends BaseUnit<D>> getBaseUnits() {
+        List<BaseUnit<D>> result = new ArrayList<>();
         ReflectionUtils.forConstants(this.getClass(), BaseUnit.class, result::add);
         return Collections.unmodifiableList(result);
     }
@@ -71,7 +183,8 @@ public interface SystemOfMeasurements {
         return Collections.unmodifiableList(result);
     }
 
-    default Units forDimensions(DimensionExponent... dimensions) {
+    @SuppressWarnings("unchecked")
+    default Units forDimensions(DimensionExponent<D>... dimensions) {
         return forDimensions(DimensionalAnalysis.of(dimensions));
     }
 

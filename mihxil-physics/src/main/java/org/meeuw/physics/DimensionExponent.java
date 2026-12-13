@@ -1,62 +1,78 @@
-/*
- *  Copyright 2022 Michiel Meeuwissen
- *
- *    Licensed under the Apache License, Version 2.0 (the "License");
- *    you may not use this file except in compliance with the License.
- *    You may obtain a copy of the License at
- *
- *        https://www.apache.org/licenses/LICENSE-2.0
- *
- *    Unless required by applicable law or agreed to in writing, software
- *    distributed under the License is distributed on an "AS IS" BASIS,
- *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *    See the License for the specific language governing permissions and
- *    limitations under the License.
- */
 package org.meeuw.physics;
 
-import lombok.Data;
-
-import org.meeuw.math.text.TextUtils;
-
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 
 /**
- * Bundles a {@link Dimension} with an exponent.
+ * Bundles a dimension with an exponent.
  */
-public interface DimensionExponent {
+public interface DimensionExponent<D extends Dimension> {
 
-    Dimension getDimension();
+    D getDimension();
 
-    int getExponent();
+    Fraction getExponent();
 
-    static DimensionExponent of(Dimension e, int exponent) {
-        if (exponent == 1) {
-            return e;
-        } else {
-            return new Impl(e, exponent);
+    static <D extends Dimension> DimensionExponent<D> of(D dimension, int exponent) {
+        return of(dimension, Fraction.of(exponent));
+    }
+
+    static <D extends Dimension> DimensionExponent<D> of(D dimension, Fraction exponent) {
+        if (exponent.isOne() && dimension instanceof DimensionExponent<?> result) {
+            @SuppressWarnings("unchecked")
+            DimensionExponent<D> same = (DimensionExponent<D>) result;
+            return same;
         }
+        return new Impl<>(dimension, exponent);
     }
 
-    default DimensionExponent with(int i) {
-        return of(getDimension(), i);
+    default DimensionExponent<D> with(int exponent) {
+        return of(getDimension(), exponent);
     }
 
-    default DimensionExponent reciprocal() {
-        return of(getDimension(), getExponent() * - 1);
+    default DimensionExponent<D> with(Fraction exponent) {
+        return of(getDimension(), exponent);
     }
 
-    default UnitExponent toUnitExponent(SystemOfMeasurements systemOfMeasurements) {
+    default DimensionExponent<D> reciprocal() {
+        return with(getExponent().negation());
+    }
+
+    default UnitExponent<D> toUnitExponent(SystemOfMeasurements<D> systemOfMeasurements) {
         return UnitExponent.of(systemOfMeasurements.forDimension(getDimension()), getExponent());
     }
 
-    @Data
-    class Impl implements DimensionExponent {
-        final Dimension dimension;
-        final int exponent;
+    final class Impl<D extends Dimension> implements DimensionExponent<D> {
+        private final D dimension;
+        private final Fraction exponent;
+
+        private Impl(D dimension, Fraction exponent) {
+            this.dimension = dimension;
+            this.exponent = exponent;
+        }
+
+        @Override
+        public D getDimension() {
+            return dimension;
+        }
+
+        @Override
+        public Fraction getExponent() {
+            return exponent;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof DimensionExponent<?> that &&
+                dimension.equals(that.getDimension()) && exponent.equals(that.getExponent());
+        }
+
+        @Override
+        public int hashCode() {
+            return 31 * dimension.hashCode() + exponent.hashCode();
+        }
 
         @Override
         public String toString() {
-            return TextUtils.toString(new Dimension[] {dimension}, new int[] {exponent});
+            return dimension + (exponent.isOne() ? "" : exponent.toSuperscript());
         }
     }
 }

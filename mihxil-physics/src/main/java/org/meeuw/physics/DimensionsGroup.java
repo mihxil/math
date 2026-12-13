@@ -1,48 +1,43 @@
-/*
- *  Copyright 2022 Michiel Meeuwissen
- *
- *    Licensed under the Apache License, Version 2.0 (the "License");
- *    you may not use this file except in compliance with the License.
- *    You may obtain a copy of the License at
- *
- *        https://www.apache.org/licenses/LICENSE-2.0
- *
- *    Unless required by applicable law or agreed to in writing, software
- *    distributed under the License is distributed on an "AS IS" BASIS,
- *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *    See the License for the specific language governing permissions and
- *    limitations under the License.
- */
 package org.meeuw.physics;
 
 import java.util.stream.Stream;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 import org.meeuw.math.Example;
-import org.meeuw.math.Singleton;
-import org.meeuw.math.streams.StreamUtils;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.streams.StreamUtils;
 
-/**
- * @author Michiel Meeuwissen
- */
 @Example(MultiplicativeAbelianGroup.class)
-@Singleton
-public class DimensionsGroup extends AbstractAlgebraicStructure<DimensionalAnalysis>
-    implements
-    MultiplicativeAbelianGroup<DimensionalAnalysis>,
-    Streamable<DimensionalAnalysis> {
+public class DimensionsGroup<D extends Dimension>
+    extends AbstractAlgebraicStructure<DimensionalAnalysis<D>>
+    implements MultiplicativeAbelianGroup<DimensionalAnalysis<D>>, Streamable<DimensionalAnalysis<D>> {
 
-    private static final DimensionalAnalysis ONE = new DimensionalAnalysis();
+    private final DimensionalAnalysis<D> one;
+    private final Class<D> dimensionType;
+    private static final ConcurrentMap<Class<?>, DimensionsGroup<?>> GROUPS = new ConcurrentHashMap<>();
 
-    public static final DimensionsGroup INSTANCE = new DimensionsGroup();
+    @SuppressWarnings("unchecked")
+    private DimensionsGroup(Class<D> dimensionType) {
+        super((Class) DimensionalAnalysis.class);
+        this.dimensionType = dimensionType;
+        one = new DimensionalAnalysis<>(
+            new int[dimensionType == null ? 0 : dimensionType.getEnumConstants().length],
+            dimensionType
+        );
+    }
 
-    private DimensionsGroup() {
-        super(DimensionalAnalysis.class);
+    @SuppressWarnings("unchecked")
+    static <D extends Dimension> DimensionsGroup<D> of(Class<D> dimensionType) {
+        return (DimensionsGroup<D>) GROUPS.computeIfAbsent(
+            dimensionType == null ? DimensionsGroup.class : dimensionType,
+            ignored -> new DimensionsGroup<>(dimensionType)
+        );
     }
 
     @Override
-    public DimensionalAnalysis one() {
-        return ONE;
+    public DimensionalAnalysis<D> one() {
+        return one;
     }
 
     @Override
@@ -51,10 +46,8 @@ public class DimensionsGroup extends AbstractAlgebraicStructure<DimensionalAnaly
     }
 
     @Override
-    public Stream<DimensionalAnalysis> stream() {
-        return StreamUtils.allIntArrayStream(Dimension.values().length)
-            .map(
-                DimensionalAnalysis::new
-            );
+    public Stream<DimensionalAnalysis<D>> stream() {
+        return StreamUtils.allIntArrayStream(one.getExponents().length)
+            .map(exponents -> new DimensionalAnalysis<>(exponents, dimensionType));
     }
 }

@@ -20,9 +20,12 @@ import lombok.Getter;
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.text.FormatService;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.AbstractUncertainDouble;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.FormatService;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIDimension;
 
 /**
  * Represents the units of a {@link AbstractUncertainDouble}.
@@ -37,19 +40,19 @@ public class CompositeUnits implements Units  {
     private final RealNumber SIFactor;
 
     @Getter
-    private final UnitExponent[] exponents;
+    private final UnitExponent<?>[] exponents;
 
     private final List<Quantity> quantities;
 
-    public CompositeUnits(RealNumber siFactor, Unit... units) {
+    public CompositeUnits(RealNumber siFactor, Unit<?>... units) {
         this(siFactor, Unit.toArray(units));
     }
 
-    public CompositeUnits(RealNumber siFactor, UnitExponent... units) {
+    public CompositeUnits(RealNumber siFactor, UnitExponent<?>... units) {
         this(siFactor, units, null);
     }
 
-    private CompositeUnits(RealNumber siFactor, UnitExponent[] units, List<Quantity> quantities) {
+    private CompositeUnits(RealNumber siFactor, UnitExponent<?>[] units, List<Quantity> quantities) {
         this.exponents = units;
         this.SIFactor = siFactor;
         this.quantities = quantities == null ? Collections.emptyList() : quantities;
@@ -58,9 +61,9 @@ public class CompositeUnits implements Units  {
     /**
      * SI Units for given analysis
      */
-    public static CompositeUnits si(RealNumber siFactor, DimensionalAnalysis units) {
+    public static CompositeUnits si(RealNumber siFactor, DimensionalAnalysis<SIDimension> units) {
         return new CompositeUnits(siFactor, units.stream()
-            .filter(e -> e.getExponent() != 0)
+            .filter(e -> !e.getExponent().isZero())
             .map(de -> de.toUnitExponent(SI.INSTANCE))
             .toArray(UnitExponent[]::new));
     }
@@ -78,55 +81,94 @@ public class CompositeUnits implements Units  {
 
     @Override
     public Units times(Units multiplier) {
-        final List<UnitExponent> base = new ArrayList<>(Arrays.asList(exponents));
+        final List<UnitExponent<?>> base = new ArrayList<>(Arrays.asList(exponents));
         OUTER:
-        for (UnitExponent u : multiplier) {
+        for (UnitExponent<?> u : multiplier) {
             for (int i = 0 ; i < base.size(); i++) {
-                UnitExponent n = base.get(i);
+                UnitExponent<?> n = base.get(i);
                 if (n.unit.equals(u.unit)) {
                     base.set(i, n.times(u));
-                    if (base.get(i).exponent == 0) {
+                    if (base.get(i).exponent.isZero()) {
                         base.remove(i);
                     }
                     continue OUTER;
                 }
             }
-            if (u.exponent != 0) {
+            if (!u.exponent.isZero()) {
                 base.add(u);
             }
         }
         if (base.size() == 0) {
             return Units.DIMENSIONLESS;
         }
-        return new CompositeUnits(SIFactor.times(multiplier.getSIFactor()), base.toArray(new UnitExponent[0]));
+        return new CompositeUnits(SIFactor.times(multiplier.getSIFactor()), base.toArray(new UnitExponent<?>[0]));
     }
 
     @Override
     public Units pow(int exponent) {
-        List<UnitExponent> base = new ArrayList<>(Arrays.asList(exponents));
+        List<UnitExponent<?>> base = new ArrayList<>(Arrays.asList(exponents));
         for (int i = 0 ; i < base.size(); i++) {
-            UnitExponent n = base.get(i);
+            UnitExponent<?> n = base.get(i);
             base.set(i, n.pow(exponent));
-            if (base.get(i).exponent == 0) {
+            if (base.get(i).exponent.isZero()) {
                 base.remove(i--);
             }
         }
         return new CompositeUnits(
             SIFactor.pow(exponent),
-            base.toArray(new UnitExponent[0])
+            base.toArray(new UnitExponent<?>[0])
         );
     }
 
     @Override
-    public DimensionalAnalysis getDimensions() {
-        final int[] dimexponents =  new int[Dimension.NUMBER];
-        for (UnitExponent u : exponents) {
-            int[] uexponents = u.getDimensions().getExponents();
-            for (int i = 0; i < Dimension.NUMBER; i++) {
-                dimexponents[i] += uexponents[i];
+    public DimensionalAnalysis<?> getDimensions() {
+        DimensionalAnalysis<?> result = new DimensionalAnalysis<>(new int[0]);
+        for (UnitExponent<?> u : exponents) {
+            DimensionalAnalysis<?> dimensions = u.getDimensions();
+            if (result.getExponents().length == 0) {
+                result = dimensions;
+            } else if (dimensions.getExponents().length != 0) {
+                if (result.getDimensionType() != dimensions.getDimensionType()) {
+                    // different dimension systems can only be combined in physical dimensions
+                    return getPhysicalDimensions();
+                }
+                result = combine(result, dimensions);
             }
         }
-        return new DimensionalAnalysis(dimexponents);
+        return result.getExponents().length == 0
+            ? new DimensionalAnalysis<>(new int[SIDimension.values().length], SIDimension.class)
+            : result;
+    }
+
+    @Override
+    public ReducedDimension.Convention getReduction() {
+        return Arrays.stream(exponents)
+            .map(e -> e.unit.getReduction())
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElse(null);
+    }
+
+    @Override
+    public DimensionalAnalysis<SIDimension> getPhysicalDimensions() {
+        Fraction[] result = DimensionalAnalysis.zeros(SIDimension.values().length);
+        for (UnitExponent<?> exponent : exponents) {
+            Fraction[] dimensions = exponent.unit.getPhysicalDimensions().getExponents();
+            for (int i = 0; i < result.length; i++) {
+                result[i] = result[i].plus(exponent.exponent.times(dimensions[i]));
+            }
+        }
+        return new DimensionalAnalysis<>(result, SIDimension.class);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <D extends Dimension> DimensionalAnalysis<?> combine(
+        DimensionalAnalysis<?> first,
+        DimensionalAnalysis<?> second) {
+        if (first.getDimensionType() != second.getDimensionType()) {
+            return first.getPhysicalDimensions().times(second.getPhysicalDimensions());
+        }
+        return ((DimensionalAnalysis<D>) first).times((DimensionalAnalysis<D>) second);
     }
 
     @Override
@@ -146,13 +188,13 @@ public class CompositeUnits implements Units  {
     }
 
     @Override
-    public Iterator<UnitExponent> iterator() {
+    public Iterator<UnitExponent<?>> iterator() {
         return Arrays.stream(exponents).iterator();
     }
 
     @Override
-    public UnitExponent[] getCanonicalExponents() {
-        UnitExponent[] copy = Arrays.copyOf(exponents, exponents.length);
+    public UnitExponent<?>[] getCanonicalExponents() {
+        UnitExponent<?>[] copy = Arrays.copyOf(exponents, exponents.length);
         Arrays.sort(copy);
         return copy;
     }

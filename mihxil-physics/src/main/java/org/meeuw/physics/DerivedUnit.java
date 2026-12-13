@@ -15,6 +15,8 @@
  */
 package org.meeuw.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import lombok.*;
 
 import java.util.*;
@@ -24,6 +26,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.physics.si.*;
 
 /**
  * A 'derived' unit is a singular {@link Unit} which is not a {@link BaseUnit}. It has one symbol, and
@@ -34,13 +37,13 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
  * @author Michiel Meeuwissen
  * @since 0.4
  */
-public class DerivedUnit implements Unit {
+public class DerivedUnit<D extends Dimension> implements Unit<D> {
 
     @Getter
     @NonNull
     final RealNumber SIFactor;
 
-    final int[] exponents;
+    final Fraction[] exponents;
 
     @Getter
     @With
@@ -53,12 +56,15 @@ public class DerivedUnit implements Unit {
     @With
     final List<Quantity> quantities;
 
+    /** The convention of the {@link ReducedDimension} system this unit was composed of, if any. */
+    final ReducedDimension.Convention reduction;
+
     public DerivedUnit(
         @NonNull RealNumber SIFactor,
         String name,
         String description,
-        UnitExponent... siExponents) {
-        this(SIFactor, null, name, description, Arrays.asList(siExponents), null);
+        UnitExponent<?>... siExponents) {
+        this(SIFactor, null, name, description, Arrays.asList(siExponents), null, null);
     }
 
 
@@ -67,33 +73,38 @@ public class DerivedUnit implements Unit {
      */
     private DerivedUnit(
         RealNumber SIFactor,
-        int[] exponents,
+        Fraction[] exponents,
         String name,
         String description,
-        List<Quantity> quantities) {
-        this(SIFactor, exponents, name, description, null, quantities);
+        List<Quantity> quantities,
+        ReducedDimension.Convention reduction) {
+        this(SIFactor, exponents, name, description, null, quantities, reduction);
     }
 
 
-    @lombok.Builder
     private DerivedUnit(
         @NonNull RealNumber siFactor,
-        final int[] exponents,
+        final Fraction[] exponents,
         final String name,
         final String description,
-        final List<UnitExponent> unitExponents,
-        final @Singular @Nullable List<Quantity> quantities
+        final List<UnitExponent<?>> unitExponents,
+        final @Nullable List<Quantity> quantities,
+        final ReducedDimension.Convention reduction
         ) {
-        this.exponents =  new int[SIUnit.values().length];
+        ReducedDimension.Convention reducedUnits = reduction;
+        this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
         if (exponents != null) {
             System.arraycopy(exponents, 0, this.exponents, 0, this.exponents.length);
         }
         if (unitExponents != null) {
-            for (UnitExponent f : unitExponents) {
+            for (UnitExponent<?> f : unitExponents) {
                 siFactor = siFactor.times(f.getSIFactor());
-                int[] dimensions = f.getDimensions().getExponents();
+                if (reducedUnits == null) {
+                    reducedUnits = f.unit.getReduction();
+                }
+                Fraction[] dimensions = f.getDimensions().getPhysicalDimensions().getExponents();
                 for (int d = 0; d < dimensions.length; d++) {
-                    this.exponents[d] += dimensions[d];
+                    this.exponents[d] = this.exponents[d].plus(dimensions[d]);
                 }
             }
         }
@@ -101,43 +112,52 @@ public class DerivedUnit implements Unit {
         this.description = description;
         this.SIFactor = siFactor;
         this.quantities = quantities == null ? Collections.emptyList() : quantities;
+        this.reduction = reducedUnits;
+    }
+
+    @Override
+    public ReducedDimension.Convention getReduction() {
+        return reduction;
     }
 
     public DerivedUnit(Units units, String name, String description) {
-        this.exponents = new int[SIUnit.values().length];
-        System.arraycopy(units.getDimensions().getExponents(), 0, this.exponents, 0, this.exponents.length);
+        this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
+        System.arraycopy(units.getPhysicalDimensions().getExponents(), 0, this.exponents, 0, this.exponents.length);
         this.name = name;
         this.description = description;
         this.SIFactor = units.getSIFactor();
         this.quantities = Collections.emptyList();
+        this.reduction = units.getReduction();
     }
 
 
     public DerivedUnit(String name, String description, RealNumber siFactor, Units derivedUnit) {
-        this.exponents = new int[SIUnit.values().length];
-        System.arraycopy(derivedUnit.getDimensions().exponents, 0, this.exponents, 0, this.exponents.length);
+        this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
+        System.arraycopy(derivedUnit.getPhysicalDimensions().getExponents(), 0, this.exponents, 0, this.exponents.length);
         this.name = name;
         this.description = description;
         this.SIFactor = derivedUnit.getSIFactor().times(siFactor);
         this.quantities = Collections.emptyList();
+        this.reduction = derivedUnit.getReduction();
     }
 
     public DerivedUnit(String name, String description, @NonNull RealNumber siFactor, SIUnit siUnit) {
-        this.exponents = new int[SIUnit.values().length];
-        this.exponents[siUnit.ordinal()] = 1;
+        this.exponents = DimensionalAnalysis.zeros(SIUnit.values().length);
+        this.exponents[siUnit.ordinal()] = Fraction.ONE;
         this.name = name;
         this.description = description;
         this.SIFactor = siFactor;
         this.quantities = Collections.emptyList();
+        this.reduction = null;
     }
 
-    public DerivedUnit(String name, String description, UnitExponent... siExponents) {
+    public DerivedUnit(String name, String description, UnitExponent<?>... siExponents) {
         this(RealField.INSTANCE.one(), name, description,  siExponents);
     }
 
     @Override
     public DimensionalAnalysis getDimensions() {
-        return new DimensionalAnalysis(this.exponents);
+        return new DimensionalAnalysis<>(this.exponents, SIDimension.class);
     }
 
     @Override
@@ -169,11 +189,11 @@ public class DerivedUnit implements Unit {
         if (multiplier.isOne()){
             return this;
         }
-        int[] exponents = getDimensions().times(multiplier.getDimensions()).getExponents();
+        Fraction[] exponents = getDimensions().times(multiplier.getPhysicalDimensions()).getExponents();
 
         RealNumber factor = SIFactor.times(multiplier.getSIFactor());
 
-        if (Arrays.stream(exponents).allMatch(i -> i == 0) && factor.isOne()) {
+        if (Arrays.stream(exponents).allMatch(Fraction::isZero) && factor.isOne()) {
             return DerivedUnit.DIMENSIONLESS;
         }
 
@@ -181,6 +201,7 @@ public class DerivedUnit implements Unit {
             .siFactor(factor)
             .name(name + TextUtils.TIMES + multiplier)
             .exponents(exponents)
+            .reduction(reduction != null ? reduction : multiplier.getReduction())
             .build();
     }
 
@@ -188,7 +209,7 @@ public class DerivedUnit implements Unit {
         if (multiplier == 1){
             return this;
         }
-        int[] exponents = getDimensions().getExponents();
+        Fraction[] exponents = getDimensions().getExponents();
 
         RealNumber factor = SIFactor.times(multiplier);
 
@@ -196,23 +217,25 @@ public class DerivedUnit implements Unit {
             .siFactor(factor)
             .name(name + TextUtils.TIMES + multiplier)
             .exponents(exponents)
+            .reduction(reduction)
             .build();
     }
 
     @Override
     public Units reciprocal() {
-        int[] exponents = new int[this.exponents.length];
+        Fraction[] exponents = new Fraction[this.exponents.length];
         for (int i = 0; i < this.exponents.length; i++) {
-            exponents[i] = -1 * this.exponents[i];
+            exponents[i] = this.exponents[i].negation();
         }
         RealNumber reciprocalFactor = SIFactor.reciprocal();
-        if (Arrays.stream(exponents).allMatch(i -> i == 0) && reciprocalFactor.isOne()) {
+        if (Arrays.stream(exponents).allMatch(Fraction::isZero) && reciprocalFactor.isOne()) {
             return DerivedUnit.DIMENSIONLESS;
         }
         return DerivedUnit.builder()
             .siFactor(reciprocalFactor)
             .name((name.matches("[a-zA-Z]+") ? name : "(" + name + ")") + TextUtils.superscript(-1))
             .exponents(exponents)
+            .reduction(reduction)
             .build();
     }
 
@@ -236,10 +259,63 @@ public class DerivedUnit implements Unit {
     }
 
     public static class Builder {
-        public Builder unitExponent(UnitExponent... siExponents) {
-            return unitExponents(Arrays.asList(siExponents));
+        private RealNumber siFactor = RealField.INSTANCE.one();
+        private Fraction[] exponents;
+        private String name;
+        private String description;
+        private List<UnitExponent<?>> unitExponents;
+        private List<Quantity> quantities;
+        private ReducedDimension.Convention reduction;
+
+        public Builder reduction(ReducedDimension.Convention reduction) {
+            this.reduction = reduction;
+            return this;
         }
 
+        public Builder siFactor(RealNumber siFactor) {
+            this.siFactor = siFactor;
+            return this;
+        }
 
+        public Builder exponents(Fraction[] exponents) {
+            this.exponents = exponents;
+            return this;
+        }
+
+        public Builder exponents(int[] exponents) {
+            return exponents(Dimension.fractions(exponents));
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder description(String description) {
+            this.description = description;
+            return this;
+        }
+
+        public Builder unitExponent(UnitExponent<?>... unitExponents) {
+            return unitExponents(Arrays.asList(unitExponents));
+        }
+
+        public Builder unitExponents(List<UnitExponent<?>> unitExponents) {
+            this.unitExponents = unitExponents;
+            return this;
+        }
+
+        public Builder quantities(List<Quantity> quantities) {
+            this.quantities = quantities;
+            return this;
+        }
+
+        public DerivedUnit build() {
+            return new DerivedUnit(siFactor, exponents, name, description, unitExponents, quantities, reduction);
+        }
+    }
+
+    public static Builder builder() {
+        return new Builder();
     }
 }

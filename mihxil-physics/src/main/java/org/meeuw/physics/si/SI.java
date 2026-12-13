@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.si;
 
 import lombok.Getter;
 
@@ -27,8 +27,9 @@ import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 
 import static org.meeuw.math.BigDecimalUtils.pow10;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import org.meeuw.physics.*;
 import static org.meeuw.physics.Quantity.*;
-import static org.meeuw.physics.SIUnit.*;
+import static org.meeuw.physics.si.SIUnit.*;
 import static org.meeuw.physics.UnitExponent.of;
 
 /**
@@ -36,9 +37,24 @@ import static org.meeuw.physics.UnitExponent.of;
  * @author Michiel Meeuwissen
  * @since 0.4
  */
-public class SI implements SystemOfMeasurements {
+public class SI implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final SI INSTANCE = new SI();
+
+    @Override
+    public String getName() {
+        return "SI";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The International System of Units, based on the meter, kilogram, second, ampere, kelvin, mole and candela.";
+    }
 
     private SI() {
 
@@ -46,12 +62,12 @@ public class SI implements SystemOfMeasurements {
 
     @Override
     @NonNull
-    public SIUnit forDimension(Dimension dimension) {
+    public SIUnit forDimension(SIDimension dimension) {
         return SIUnit.valueOf(dimension);
     }
 
     @Override
-    public  List<BaseUnit> getBaseUnits() {
+    public  List<SIUnit> getBaseUnits() {
         return Arrays.asList(SIUnit.values());
     }
 

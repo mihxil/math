@@ -24,6 +24,8 @@ import org.meeuw.physics.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PARENTHESES;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * @author Michiel Meeuwissen

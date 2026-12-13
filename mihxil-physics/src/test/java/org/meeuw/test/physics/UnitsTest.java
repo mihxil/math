@@ -18,6 +18,7 @@ package org.meeuw.test.physics;
 import lombok.extern.java.Log;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Collection;
 
 import net.jqwik.api.Arbitraries;
@@ -25,16 +26,24 @@ import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.text.FormatService;
+import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.physics.*;
+import org.meeuw.physics.cgs.CGS;
+import org.meeuw.physics.natural.NaturalUnits;
+import org.meeuw.physics.planck.Planck;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIUnit;
 import org.meeuw.theories.abstractalgebra.MultiplicativeAbelianGroupTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+import static org.assertj.core.api.Assertions.withinPercentage;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.meeuw.physics.SI.DecimalPrefix.k;
-import static org.meeuw.physics.SI.INSTANCE;
-import static org.meeuw.physics.SI.km;
-import static org.meeuw.physics.SIUnit.m;
-import static org.meeuw.physics.SIUnit.s;
+import static org.meeuw.physics.si.SI.DecimalPrefix.k;
+import static org.meeuw.physics.si.SI.INSTANCE;
+import static org.meeuw.physics.si.SI.km;
+import static org.meeuw.physics.si.SIUnit.m;
+import static org.meeuw.physics.si.SIUnit.s;
 
 /**
  * @author Michiel Meeuwissen
@@ -150,5 +159,58 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
     void parse() {
         assertThat(FormatService.fromString("/s", Units.class)).isEqualTo(Units.of(SIUnit.s).reciprocal());
         assertThat(FormatService.fromString("", Units.class)).isEqualTo(Units.DIMENSIONLESS);
+    }
+
+    @Test
+    void parseExpressions() {
+        assertThat(UnitsParser.parse("m/s")).isEqualTo(SIUnit.m.per(SIUnit.s));
+        assertThat(UnitsParser.parse("kg·m^2/s²").getDimensions())
+            .isEqualTo(SI.J.getDimensions());
+        assertThat(UnitsParser.parse("J/(kg K)").getDimensions())
+            .isEqualTo(SI.J.dividedBy(SIUnit.kg.times(SIUnit.K)).getDimensions());
+        assertThat(UnitsParser.parse("km/h").getSIFactor().doubleValue()).isCloseTo(1000d / 3600d, within(1e-12));
+        assertThat(UnitsParser.parse("µm").getSIFactor().doubleValue()).isCloseTo(1e-6, within(1e-18));
+        assertThatThrownBy(() -> UnitsParser.parse("foo")).isInstanceOf(NotParsable.class);
+        assertThatThrownBy(() -> UnitsParser.parse("m/(s")).isInstanceOf(NotParsable.class);
+    }
+
+    @Test
+    void parsePhysicalNumbers() {
+        assertThat(PhysicalNumbers.INSTANCE.fromString("3 ± 0.1 m/s").toString()).isEqualTo("3.00 ± 0.10 m·s⁻¹");
+        assertThat(PhysicalNumbers.INSTANCE.fromString("1.5·10⁻³ s").doubleValue()).isEqualTo(1.5e-3);
+        for (PhysicalConstant constant : PhysicalConstant.all()) {
+            PhysicalNumber parsed = PhysicalNumbers.INSTANCE.fromString(constant.toString());
+            assertThat(parsed.getUnits().getDimensions()).isEqualTo(constant.getUnits().getDimensions());
+            assertThat(parsed.doubleValue()).isCloseTo(constant.doubleValue(), withinPercentage(1e-6));
+        }
+    }
+
+    @Test
+    void parseOutputOfAllSystems() {
+        List<String> failures = new ArrayList<>();
+        SystemsOfMeasurements.INSTANCE.stream().forEach(system -> {
+            for (PhysicalConstant constant : PhysicalConstant.all()) {
+                PhysicalNumber converted;
+                try {
+                    converted = constant.toUnits(system);
+                } catch (DimensionsMismatchException | org.meeuw.math.exceptions.IllegalPowerException e) {
+                    // not expressible in this system
+                    continue;
+                }
+                try {
+                    PhysicalNumber parsed = PhysicalNumbers.INSTANCE.fromString(converted.toString());
+                    // reduced systems lost information (e.g. the current), so the value cannot be recovered
+                    boolean lossless = !ReducedDimension.class.isAssignableFrom(system.getDimensionType())
+                        && !(system instanceof NaturalUnits);
+                    if (lossless) {
+                        assertThat(parsed.toUnits(SI.INSTANCE).doubleValue())
+                            .isCloseTo(constant.doubleValue(), withinPercentage(1e-2));
+                    }
+                } catch (RuntimeException | AssertionError e) {
+                    failures.add(system.getClass().getSimpleName() + " " + constant.getSymbol() + ": '" + converted + "' " + e.getMessage());
+                }
+            }
+        });
+        assertThat(failures).isEmpty();
     }
 }

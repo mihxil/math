@@ -195,7 +195,11 @@ public abstract class PhysicalNumber
      * Converts the current physical number to a different {@link SystemOfMeasurements}.
      */
     public PhysicalNumber toUnits(SystemOfMeasurements systemOfMeasurements) {
-        return toUnits(systemOfMeasurements.forDimensions(units.getDimensions()));
+        Units target = systemOfMeasurements.forPhysicalDimensions(units.getPhysicalDimensions());
+        if (getUnits().equals(target)) {
+            return this;
+        }
+        return copy(get().times(getUnits().conversionFactor(target, ReducedDimension.conventionOf(systemOfMeasurements.getDimensionType()))), target);
     }
 
     /**
@@ -249,7 +253,7 @@ public abstract class PhysicalNumber
 
     @Override
     public boolean eq(PhysicalNumber of) {
-        if (! units.getDimensions().eq(of.units.getDimensions())) {
+        if (! Units.dimensionEquals(units, of.units) && ReducedDimension.reductionFactor(of.units, units) == null) {
             return  false;
         }
         PhysicalNumber sameUnits = of.toUnits(units);
@@ -261,7 +265,7 @@ public abstract class PhysicalNumber
         if (this == o) return true;
         if (!(o instanceof PhysicalNumber)) return false;
         PhysicalNumber of = (PhysicalNumber) o;
-        if (! units.getDimensions().equals(of.units.getDimensions())) {
+        if (! units.getPhysicalDimensions().equals(of.units.getPhysicalDimensions())) {
             return  false;
         }
         return Objects.equals(getValue(), of.getValue());

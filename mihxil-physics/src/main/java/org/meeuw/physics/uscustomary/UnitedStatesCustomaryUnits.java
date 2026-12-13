@@ -13,40 +13,68 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.uscustomary;
 
 import lombok.Getter;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
+import org.meeuw.physics.*;
+import org.meeuw.physics.si.*;
 
 /**
- * In US
+ * The customary system of units used in the United States, with the yard and pound as its
+ * base units for length and mass. For background, see
+ * <a href="https://en.wikipedia.org/wiki/United_States_customary_units">Wikipedia</a>.
  */
-public class UnitedStatesCustomaryUnits implements SystemOfMeasurements {
+public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final UnitedStatesCustomaryUnits INSTANCE = new UnitedStatesCustomaryUnits();
 
     @Override
-    public @NonNull Unit forDimension(Dimension dimension) {
+    public String getName() {
+        return "US customary";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The customary units of the United States, like the yard, pound and minute.";
+    }
+
+    @Override
+    public @NonNull Unit<SIDimension> forDimension(SIDimension dimension) {
         return switch (dimension) {
             case L -> US.yd;
             case M -> US.lb;
             case T -> SI.min;
+            case I -> SIUnit.A;
+            case Θ -> SIUnit.K;
             case N -> SIUnit.mol;
             case J -> SIUnit.cd;
-            default -> throw new IllegalArgumentException();
         };
     }
 
 
-    public enum US implements BaseUnit {
-        yd(Dimension.L, "yard", exactly(0.9144)),
-        lb(Dimension.M, "pound", exactly(0.45359237))
+    @Override
+    public List<US> getBaseUnits() {
+        return Arrays.asList(US.values());
+    }
+
+    public enum US implements BaseUnit<SIDimension> {
+        yd(SIDimension.L, "yard", exactly(0.9144)),
+        lb(SIDimension.M, "pound", exactly(0.45359237))
         ;
-        US(Dimension dimension, String description, RealNumber siFactor) {
+        US(SIDimension dimension, String description, RealNumber siFactor) {
             this.dimension = dimension;
             this.description = description;
             this.SIFactor = siFactor;
@@ -57,7 +85,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements {
         }
 
         @Getter
-        private final Dimension dimension;
+        private final SIDimension dimension;
 
         @Getter
         private final RealNumber SIFactor;
@@ -84,7 +112,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements {
         }
 
         @Override
-        public SystemOfMeasurements getSystem() {
+        public SystemOfMeasurements<SIDimension> getSystem() {
             return UnitedStatesCustomaryUnits.INSTANCE;
         }
     }

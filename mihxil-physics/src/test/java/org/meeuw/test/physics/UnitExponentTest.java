@@ -15,6 +15,8 @@
  */
 package org.meeuw.test.physics;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
+
 import lombok.extern.java.Log;
 
 import net.jqwik.api.*;
@@ -22,30 +24,31 @@ import net.jqwik.api.arbitraries.IntegerArbitrary;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.physics.*;
+import org.meeuw.physics.si.*;
 import org.meeuw.theories.ComparableTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Log
-class UnitExponentTest implements ComparableTheory<UnitExponent> {
+class UnitExponentTest implements ComparableTheory<UnitExponent<SIDimension>> {
 
     @Override
-    public Arbitrary<UnitExponent> datapoints() {
+    public Arbitrary<UnitExponent<SIDimension>> datapoints() {
         IntegerArbitrary unit = Arbitraries.integers()
             .between(0, SIUnit.values().length - 1);
         IntegerArbitrary exponent = Arbitraries.integers()
             .between(-5, 5);
         return Combinators.combine(
             unit, exponent
-            ).as((u, e) -> new UnitExponent(SIUnit.values()[u], e))
+            ).as((u, e) -> new UnitExponent<SIDimension>(SIUnit.values()[u], e))
             .injectDuplicates(0.2);
     }
 
     @Test
     void times() {
         UnitExponent g = UnitExponent.of(SI.g, 1);
-        assertThat(g.times(g).getExponent()).isEqualTo(2);
+        assertThat(g.times(g).getExponent()).isEqualTo(Fraction.of(2));
 
         assertThatThrownBy(() -> g.times(UnitExponent.of(SI.pc, 2))).isInstanceOf(IllegalArgumentException.class);
 

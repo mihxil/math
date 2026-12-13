@@ -29,9 +29,28 @@ module org.meeuw.physics {
     requires org.meeuw.configuration;
     requires java.logging;
 
+
     exports org.meeuw.physics;
+    exports org.meeuw.physics.si;
+    exports org.meeuw.physics.cgs;
+    exports org.meeuw.physics.sevenc;
+    exports org.meeuw.physics.emu;
+    exports org.meeuw.physics.gaussian;
+    exports org.meeuw.physics.imperial;
+    exports org.meeuw.physics.atomic;
+    exports org.meeuw.physics.geometrized;
+    exports org.meeuw.physics.natural;
+    exports org.meeuw.physics.stoney;
+    exports org.meeuw.physics.technical;
+    exports org.meeuw.physics.uscustomary;
+    exports org.meeuw.physics.planck;
+
 
     uses AlgebraicElementFormatProvider;
+    uses org.meeuw.physics.SystemsOfMeasurementsProvider;
+
+    provides org.meeuw.physics.SystemsOfMeasurementsProvider with
+        org.meeuw.physics.BuiltInSystemsProvider;
 
     provides AlgebraicElementFormatProvider with
         DimensionsFormatProvider,

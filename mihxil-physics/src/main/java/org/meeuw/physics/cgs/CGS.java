@@ -13,68 +13,124 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.physics.cgs;
 
 import lombok.Getter;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import static org.meeuw.physics.CGS.CGSUnit.*;
+import org.meeuw.physics.*;
+import static org.meeuw.physics.cgs.CGS.CGSUnit.*;
+import static org.meeuw.physics.si.SIUnit.s;
 import static org.meeuw.physics.Quantity.*;
 import static org.meeuw.physics.UnitExponent.of;
+
+import org.meeuw.physics.si.SIDimension;
+import org.meeuw.physics.si.SIUnit;
 
 /**
  * @author Michiel Meeuwissen
  * @since 0.6
  */
-public class CGS implements SystemOfMeasurements {
+public class CGS implements SystemOfMeasurements<SIDimension> {
+
+    @Override
+    public Class<SIDimension> getDimensionType() {
+        return SIDimension.class;
+    }
 
     public static final CGS INSTANCE = new CGS();
 
     @Override
+    public String getName() {
+        return "CGS";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The centimeter-gram-second system, the metric system before SI. Mechanics only differs from SI by scale.";
+    }
+
+    @Override
     @NonNull
-    public Unit forDimension(Dimension dimension) {
+    public Unit<SIDimension> forDimension(SIDimension dimension) {
         return switch (dimension) {
             case L -> cm;
             case M -> g;
-            case T -> s;
+            case T -> SIUnit.s;
             case I -> SIUnit.A;
             case Θ -> SIUnit.K;
             case N -> SIUnit.mol;
             default -> {
-                assert dimension == Dimension.J;
+                assert dimension == SIDimension.J;
                 yield SIUnit.cd;
             }
         };
     }
 
-    public enum CGSUnit implements BaseUnit {
-        cm(Dimension.L, exactly(0.01)),
-        g(Dimension.M, exactly(0.001)),
-        s(Dimension.T, exactly(1)),
+    @Override
+    public List<BaseUnit<SIDimension>> getBaseUnits() {
+        return Arrays.asList(cm, g, SIUnit.s);
+    }
 
-        ;
+    /**
+     * Not an enum: equality is value based (like all other {@link Units}), so e.g. {@link CGSUnit#g} equals {@link org.meeuw.physics.si.SI#g}.
+     */
+    public static final class CGSUnit implements BaseUnit<SIDimension> {
+        public static final CGSUnit cm = new CGSUnit("cm", SIDimension.L, exactly(0.01));
+        public static final CGSUnit g = new CGSUnit("g", SIDimension.M, exactly(0.001));
+
+        private final String name;
+
         @Getter
-        private final Dimension dimension;
+        private final SIDimension dimension;
 
         @Getter
         private final RealNumber SIFactor;
 
-        CGSUnit(Dimension dimension, RealNumber siFactor) {
+        private CGSUnit(String name, SIDimension dimension, RealNumber siFactor) {
+            this.name = name;
             this.dimension = dimension;
             SIFactor = siFactor;
         }
 
-        @Override
-        public String getDescription() {
-            return name();
+        public String name() {
+            return name;
         }
 
         @Override
-        public SystemOfMeasurements getSystem() {
+        public String getSymbol() {
+            return name;
+        }
+
+        @Override
+        public String getDescription() {
+            return name;
+        }
+
+        @Override
+        public SystemOfMeasurements<SIDimension> getSystem() {
             return CGS.INSTANCE;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return Units.equals(this, o);
+        }
+
+        @Override
+        public int hashCode() {
+            return 0;
+        }
+
+        @Override
+        public String toString() {
+            return name;
         }
     }
 

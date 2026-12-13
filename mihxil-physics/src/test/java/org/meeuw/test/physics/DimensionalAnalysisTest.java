@@ -21,28 +21,44 @@ import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.physics.Dimension;
 import org.meeuw.physics.DimensionalAnalysis;
+import org.meeuw.physics.DimensionExponent;
+import org.meeuw.physics.si.SIDimension;
+import org.meeuw.physics.sevenc.SevenCDimension;
 import org.meeuw.theories.abstractalgebra.MultiplicativeAbelianGroupTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.meeuw.physics.Dimension.*;
+import static org.meeuw.physics.si.SIDimension.*;
 
 /**
  * @author Michiel Meeuwissen
  * @since 0.4
  */
 @Log
-class DimensionalAnalysisTest implements MultiplicativeAbelianGroupTheory<DimensionalAnalysis> {
+class DimensionalAnalysisTest implements MultiplicativeAbelianGroupTheory<DimensionalAnalysis<SIDimension>> {
 
     @Test
     void string() {
-        DimensionalAnalysis of = DimensionalAnalysis.of(I, I);
+        DimensionalAnalysis<SIDimension> of = DimensionalAnalysis.of(I, I);
         assertThat(of.toString()).isEqualTo("I²");
         assertThat(of.dividedBy(of).toString()).isEqualTo("1");
     }
 
+    @Test
+    void dimensionSystemsAreDistinct() {
+        DimensionalAnalysis<SIDimension> siLength =
+            DimensionalAnalysis.of(DimensionExponent.of(L, 1));
+        DimensionalAnalysis<SevenCDimension> sevenCSpeed =
+            DimensionalAnalysis.of(SevenCDimension.SPEED);
+
+        assertThat(siLength.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
+        assertThat(sevenCSpeed.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
+        assertThat(siLength).isNotEqualTo(sevenCSpeed);
+    }
+
     @Override
-    public Arbitrary<DimensionalAnalysis> elements() {
+    public Arbitrary<DimensionalAnalysis<SIDimension>> elements() {
         return Arbitraries.of(
             DimensionalAnalysis.of(I, L),
             DimensionalAnalysis.of(I, I,T, Θ)

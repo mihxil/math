@@ -19,7 +19,6 @@ import java.text.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.text.TextUtils;
-import org.meeuw.physics.Dimension;
 import org.meeuw.physics.DimensionalAnalysis;
 
 /**
@@ -36,7 +35,14 @@ public class DimensionalAnalysisFormat extends Format {
         if (dimension.isOne()) {
             buf.append("1");
         } else {
-            buf.append(TextUtils.toString(Dimension.values(), dimension.getExponents()));
+            ((DimensionalAnalysis<?>) dimension).stream()
+                .filter(e -> !e.getExponent().isZero())
+                .forEachOrdered(e -> {
+                    buf.append(e.getDimension());
+                    if (!e.getExponent().isOne()) {
+                        buf.append(e.getExponent().toSuperscript());
+                    }
+                });
         }
         return buf;
     }
