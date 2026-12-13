@@ -15,14 +15,13 @@
  */
 package org.meeuw.physics;
 
-import org.meeuw.math.abstractalgebra.fractions.Fraction;
-
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
-import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIDimension;
@@ -35,6 +34,22 @@ import org.meeuw.physics.si.SIDimension;
  * @since 0.6
  */
 public interface SystemOfMeasurements<D extends Dimension> {
+
+    /**
+     * A short, human readable name of this system. Defaults to the simple name of the class.
+     * @since 1.0
+     */
+    default String getName() {
+        return getClass().getSimpleName();
+    }
+
+    /**
+     * A one or two sentence description of this system, or {@code null} if there is none.
+     * @since 1.0
+     */
+    default String getDescription() {
+        return null;
+    }
 
     @NonNull
     Unit<D> forDimension(D dimension);
@@ -168,6 +183,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
         return Collections.unmodifiableList(result);
     }
 
+    @SuppressWarnings("unchecked")
     default Units forDimensions(DimensionExponent<D>... dimensions) {
         return forDimensions(DimensionalAnalysis.of(dimensions));
     }

@@ -42,6 +42,16 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
     public static final UnitedStatesCustomaryUnits INSTANCE = new UnitedStatesCustomaryUnits();
 
     @Override
+    public String getName() {
+        return "US customary";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The customary units of the United States, like the yard, pound and minute.";
+    }
+
+    @Override
     public @NonNull Unit<SIDimension> forDimension(SIDimension dimension) {
         return switch (dimension) {
             case L -> US.yd;

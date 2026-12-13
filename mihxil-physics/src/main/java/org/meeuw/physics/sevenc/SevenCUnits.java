@@ -43,6 +43,16 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
 
     public static final SevenCUnits INSTANCE = new SevenCUnits();
 
+    @Override
+    public String getName() {
+        return "7C";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The joke system in which all seven base units are (some form of) c. It shows that the framework does not depend on SI.";
+    }
+
     private SevenCUnits() {
     }
 

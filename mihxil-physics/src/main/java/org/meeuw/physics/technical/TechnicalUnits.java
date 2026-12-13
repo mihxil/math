@@ -45,6 +45,16 @@ public final class TechnicalUnits implements SystemOfMeasurements<TechnicalDimen
 
     public static final TechnicalUnits INSTANCE = new TechnicalUnits();
 
+    @Override
+    public String getName() {
+        return "Technical";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The technical metric system: meter, kilogram-force, second. Force is a base unit, and mass is derived from it.";
+    }
+
     private TechnicalUnits() {
     }
 

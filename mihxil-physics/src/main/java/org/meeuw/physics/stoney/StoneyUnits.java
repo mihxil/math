@@ -42,6 +42,16 @@ public final class StoneyUnits implements SystemOfMeasurements<StoneyDimension> 
 
     public static final StoneyUnits INSTANCE = new StoneyUnits();
 
+    @Override
+    public String getName() {
+        return "Stoney";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Stoney units: c, G, e and 4πε₀ are 1. Historically the first 'natural' units, from before Planck.";
+    }
+
     private static final double C = PhysicalConstant.c.get().doubleValue();
     private static final double G = PhysicalConstant.G.get().doubleValue();
     private static final double E = PhysicalConstant.e.get().doubleValue();

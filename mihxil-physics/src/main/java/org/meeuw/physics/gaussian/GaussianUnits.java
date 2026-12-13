@@ -44,6 +44,16 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
 
     public static final GaussianUnits INSTANCE = new GaussianUnits();
 
+    @Override
+    public String getName() {
+        return "Gaussian";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The Gaussian CGS system for electromagnetism, in which ε₀ is dimensionless. It has no independent current dimension.";
+    }
+
     private GaussianUnits() {
     }
 

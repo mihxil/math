@@ -48,6 +48,16 @@ public final class NaturalUnits implements SystemOfMeasurements<NaturalDimension
 
     public static final NaturalUnits INSTANCE = new NaturalUnits();
 
+    @Override
+    public String getName() {
+        return "Natural";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Particle physics natural units: ħ = c = e = k_B = 1, so everything is expressed in powers of the electron-volt.";
+    }
+
     private static final double C = PhysicalConstant.c.get().doubleValue();
     private static final double E = PhysicalConstant.e.get().doubleValue();
     private static final double HBAR = PhysicalConstant.hbar.get().doubleValue();

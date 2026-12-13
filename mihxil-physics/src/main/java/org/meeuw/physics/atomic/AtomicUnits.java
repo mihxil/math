@@ -41,6 +41,16 @@ public final class AtomicUnits implements SystemOfMeasurements<AtomicDimension> 
 
     public static final AtomicUnits INSTANCE = new AtomicUnits();
 
+    @Override
+    public String getName() {
+        return "Hartree atomic";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Hartree atomic units: the electron mass, elementary charge, ħ and 4πε₀ are all 1.";
+    }
+
     private static final double ME = PhysicalConstant.me.get().doubleValue();
     private static final double E = PhysicalConstant.e.get().doubleValue();
     private static final double HBAR = PhysicalConstant.hbar.get().doubleValue();

@@ -47,6 +47,16 @@ public final class ImperialUnits implements SystemOfMeasurements<ImperialDimensi
 
     public static final ImperialUnits INSTANCE = new ImperialUnits();
 
+    @Override
+    public String getName() {
+        return "Imperial gravitational";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The British gravitational system: foot, pound-force, second. Force is a base unit and mass is the slug.";
+    }
+
     private ImperialUnits() {
     }
 

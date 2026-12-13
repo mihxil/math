@@ -41,6 +41,16 @@ public final class GeometrizedUnits implements SystemOfMeasurements<GeometrizedD
 
     public static final GeometrizedUnits INSTANCE = new GeometrizedUnits();
 
+    @Override
+    public String getName() {
+        return "Geometrized";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The units of general relativity: c = G = 1, so mass, time and length are all lengths.";
+    }
+
     private static final double C = PhysicalConstant.c.get().doubleValue();
     private static final double G = PhysicalConstant.G.get().doubleValue();
 

@@ -47,6 +47,16 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
     public static final CGS INSTANCE = new CGS();
 
     @Override
+    public String getName() {
+        return "CGS";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The centimeter-gram-second system, the metric system before SI. Mechanics only differs from SI by scale.";
+    }
+
+    @Override
     @NonNull
     public Unit<SIDimension> forDimension(SIDimension dimension) {
         return switch (dimension) {

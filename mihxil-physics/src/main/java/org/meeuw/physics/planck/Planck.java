@@ -47,6 +47,16 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
 
     public static final Planck INSTANCE = new Planck();
 
+    @Override
+    public String getName() {
+        return "Planck (partial)";
+    }
+
+    @Override
+    public String getDescription() {
+        return "Planck units for length, mass, time, charge and temperature, next to the other SI base units.";
+    }
+
     private Planck() {
     }
 

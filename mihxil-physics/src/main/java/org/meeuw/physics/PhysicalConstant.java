@@ -17,6 +17,8 @@ package org.meeuw.physics;
 
 import lombok.Getter;
 
+import java.util.List;
+
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 
@@ -68,6 +70,17 @@ public class PhysicalConstant extends PhysicalNumber {
     public static final PhysicalConstant kB = new PhysicalConstant("kB",
         new DoubleElement(1.380_649e-23d, org.meeuw.math.uncertainnumbers.UncertainDouble.EXACT),
         SI.J.dividedBy(Units.of(SIUnit.K)), "Boltzmann constant");
+
+    private static final List<PhysicalConstant> ALL =
+        List.of(NA, c, epsilon0, mu0, e, me, h, hbar, G, kB);
+
+    /**
+     * All known physical constants.
+     * @since 1.0
+     */
+    public static List<PhysicalConstant> all() {
+        return ALL;
+    }
 
     @Getter
     private final String name;

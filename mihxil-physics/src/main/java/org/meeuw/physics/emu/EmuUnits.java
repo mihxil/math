@@ -46,6 +46,16 @@ public final class EmuUnits implements SystemOfMeasurements<EmuDimension> {
 
     public static final EmuUnits INSTANCE = new EmuUnits();
 
+    @Override
+    public String getName() {
+        return "EMU";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The electromagnetic CGS system (abampere), in which μ₀ is dimensionless. It has no independent current dimension.";
+    }
+
     private EmuUnits() {
     }
 

@@ -46,6 +46,16 @@ public class SI implements SystemOfMeasurements<SIDimension> {
 
     public static final SI INSTANCE = new SI();
 
+    @Override
+    public String getName() {
+        return "SI";
+    }
+
+    @Override
+    public String getDescription() {
+        return "The International System of Units, based on the meter, kilogram, second, ampere, kelvin, mole and candela.";
+    }
+
     private SI() {
 
     }
