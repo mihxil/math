@@ -35,6 +35,10 @@ module org.meeuw.physics {
     exports org.meeuw.physics.cgs;
     exports org.meeuw.physics.sevenc;
     exports org.meeuw.physics.gaussian;
+    exports org.meeuw.physics.atomic;
+    exports org.meeuw.physics.geometrized;
+    exports org.meeuw.physics.natural;
+    exports org.meeuw.physics.stoney;
     exports org.meeuw.physics.technical;
     exports org.meeuw.physics.uscustomary;
     exports org.meeuw.physics.planck;

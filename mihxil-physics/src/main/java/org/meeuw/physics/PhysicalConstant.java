@@ -46,6 +46,12 @@ public class PhysicalConstant extends PhysicalNumber {
         Units.of(SIUnit.A, SIUnit.A, SIUnit.s, SIUnit.s, SIUnit.s, SIUnit.s)
             .dividedBy(Units.of(SIUnit.kg, SIUnit.m, SIUnit.m, SIUnit.m)), "Vacuum permittivity");
 
+    /** Elementary charge, exact since the 2019 redefinition of the SI. */
+    public static final PhysicalConstant e  = new PhysicalConstant("e", 1.602176634e-19, Units.of(SIUnit.A, SIUnit.s), "Elementary charge");
+
+    /** Electron mass (CODATA 2018). */
+    public static final PhysicalConstant me = new PhysicalConstant("m" + subscript("e"), 9.1093837015e-31, Units.of(SIUnit.kg), "Electron mass");
+
     public static final PhysicalConstant h  = new PhysicalConstant("h", 6.62607015e-34, Units.of(SI.J).times(Units.of(SIUnit.s)), "Planck constant");
 
     public static final PhysicalConstant hbar  = new PhysicalConstant("ħ", 1.0545718176461563912624280033022807447228263300204131224219234705984359127347390624985306286124570001989184744174155120232087219301212030916619114529221059634766659521109532072460048990299368330557758e-34,  Units.of(SI.J).times(Units.of(SIUnit.s)), "Reduced Planck constant");
@@ -56,7 +62,7 @@ public class PhysicalConstant extends PhysicalNumber {
             .dividedBy(Units.of(SIUnit.kg, SIUnit.s, SIUnit.s)), "Gravitational Constant");
 
     public static final PhysicalConstant kB = new PhysicalConstant("kB",
-        new DoubleElement(1.380_648_52e-23d, 0.000_000_79e-23d),
+        new DoubleElement(1.380_649e-23d, org.meeuw.math.uncertainnumbers.UncertainDouble.EXACT),
         SI.J.dividedBy(Units.of(SIUnit.K)), "Boltzmann constant");
 
     @Getter

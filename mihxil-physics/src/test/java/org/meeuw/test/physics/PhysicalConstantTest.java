@@ -63,7 +63,7 @@ class PhysicalConstantTest {
 
     @Test
     void kB() {
-        assertThat(kB.toString()).isEqualTo("(1.3806485 ± 0.0000008)·10⁻²³ J·K⁻¹");
+        assertThat(kB.toString()).isEqualTo("1.38064900000000000·10⁻²³ J·K⁻¹");
     }
 
 }

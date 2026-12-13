@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.fractions.Fractions;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.exceptions.OverflowException;
@@ -105,5 +106,19 @@ class FractionsTest implements
     void divisionByZero() {
         assertThatThrownBy(() -> of(1).dividedBy(Fraction.ZERO)).isInstanceOf(DivisionByZeroException.class);
         assertThatThrownBy(Fraction.ZERO::reciprocal).isInstanceOf(DivisionByZeroException.class);
+    }
+
+    @Test
+    void rationalNumberConversion() {
+        assertThat(RationalNumber.of(of(-3, 2))).isEqualTo(RationalNumber.of(-3, 2));
+        assertThat(RationalNumber.of(-3, 2).toFraction()).isEqualTo(of(-3, 2));
+        assertThat(RationalNumber.of(-3, 2).castDirectly(Fraction.class)).contains(of(-3, 2));
+    }
+
+    @Test
+    void rationalNumberDoesNotFit() {
+        RationalNumber big = RationalNumber.of(1L << 40, 3);
+        assertThatThrownBy(big::toFraction).isInstanceOf(OverflowException.class);
+        assertThat(big.castDirectly(Fraction.class)).isEmpty();
     }
 }
