@@ -148,6 +148,9 @@ public class CompositeUnits implements Units  {
     private static <D extends Dimension> DimensionalAnalysis<?> combine(
         DimensionalAnalysis<?> first,
         DimensionalAnalysis<?> second) {
+        if (first.getDimensionType() != second.getDimensionType()) {
+            return first.getPhysicalDimensions().times(second.getPhysicalDimensions());
+        }
         return ((DimensionalAnalysis<D>) first).times((DimensionalAnalysis<D>) second);
     }
 
