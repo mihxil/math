@@ -1711,7 +1711,7 @@ Any physical value (a number, optionally with an uncertainty, and units, like `3
 
 Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.
 
-Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. The chosen system also decides how ambiguous symbols in the input are read (a gallon is not the same everywhere).
+Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the _settings_ you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).
 
 ++++
 <form id="unitconverter" class="demo">
@@ -1728,14 +1728,25 @@ Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts
    <!-- more filled by unitconverter.js -->
   </select>
   <br />
-  <label for="unitconverter_context">Context:</label>
-  <select id="unitconverter_context">
-   <option value="">none</option>
-   <!-- more filled by unitconverter.js -->
-  </select>
-  <br />
+  <details class="settings">
+    <summary>settings</summary>
+    <div>
+      <label for="unitconverter_preferred">Preferred system:</label>
+      <select id="unitconverter_preferred" title="Decides how ambiguous symbols in the value are read, like gal">
+       <option value="">none</option>
+       <!-- more filled by unitconverter.js -->
+      </select>
+    </div>
+    <div>
+      <label for="unitconverter_context">Context:</label>
+      <select id="unitconverter_context" title="Converts to the units customary for this purpose">
+       <option value="">none</option>
+       <!-- more filled by unitconverter.js -->
+      </select>
+    </div>
+  </details>
   <p id="unitconverter_description" class="help"></p>
-  <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_context"> </output>
+  <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_preferred unitconverter_context"> </output>
   <br />
   <button name="submit" class="cheerpjprogress">convert</button>
 </form>
@@ -1749,6 +1760,7 @@ This is the source code for the above.
 package org.meeuw.math.demo;
 
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.meeuw.configuration.ConfigurationService;
@@ -1800,33 +1812,37 @@ public class UnitConverter {
      * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
      */
     public static String convert(String input, String system, String context) {
-        if (context == null || context.isBlank()) {
-            return convert(input, system);
-        }
-        SystemOfMeasurements<?> chosen = systemsByName().get(system);
-        SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
-            systemsByName().values().stream().filter(s -> knows(s, context)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
-        return inSystem(target, UnitContext.of(context), input);
-    }
-
-    private static boolean knows(SystemOfMeasurements<?> system, String context) {
-        return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
+        return convert(input, system, context, "");
     }
 
     /**
-     * Parses the input with the symbols of the given system taking precedence, and shows it in the preferred units of that system.
+     * Like {@link #convert(String, String, String)}, but the symbols in the input that are ambiguous between systems
+     * (like {@code gal}) are read as in the given {@code preferredSystem} (one of {@link #systems()}, empty for none).
+     * This is the {@link UnitsConfiguration} setting.
      */
-    private static String inSystem(SystemOfMeasurements<?> system, UnitContext context, String input) {
-        return ConfigurationService.withAspect(UnitsConfiguration.class,
-            c -> c.withPreferredSystem(system).withContext(context),
-            () -> {
-                try {
-                    return PhysicalNumbers.INSTANCE.fromString(input).toPreferredUnits().toString();
-                } catch (RuntimeException e) {
-                    return "(" + e.getMessage() + ")";
-                }
-            });
+    public static String convert(String input, String system, String context, String preferredSystem) {
+        Map<String, SystemOfMeasurements<?>> systems = systemsByName();
+        UnitsConfiguration configuration = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
+        return ConfigurationService.withAspect(configuration, () -> {
+            PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
+            if (context != null && !context.isBlank()) {
+                SystemOfMeasurements<?> chosen = systems.get(system);
+                SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
+                    systems.values().stream().filter(s -> knows(s, context)).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
+                return show(() -> number.toUnits(target, UnitContext.of(context)));
+            }
+            if (ALL.equals(system)) {
+                return systems.keySet().stream()
+                    .map(name -> name + ": " + show(() -> number.toUnits(systems.get(name), UnitContext.NONE)))
+                    .collect(Collectors.joining("\n"));
+            }
+            SystemOfMeasurements<?> target = systems.get(system);
+            if (target == null) {
+                throw new IllegalArgumentException("Unknown system " + system);
+            }
+            return show(() -> number.toUnits(target, UnitContext.NONE));
+        });
     }
 
     /**
@@ -1834,17 +1850,19 @@ public class UnitConverter {
      * line per system. Systems that cannot express the value are reported with the reason.
      */
     public static String convert(String input, String system) {
-        Map<String, SystemOfMeasurements<?>> systems = systemsByName();
-        if (ALL.equals(system)) {
-            return systems.keySet().stream()
-                .map(name -> name + ": " + inSystem(systems.get(name), UnitContext.NONE, input))
-                .collect(Collectors.joining("\n"));
+        return convert(input, system, "", "");
+    }
+
+    private static boolean knows(SystemOfMeasurements<?> system, String context) {
+        return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
+    }
+
+    private static String show(Supplier<PhysicalNumber> number) {
+        try {
+            return number.get().toString();
+        } catch (RuntimeException e) {
+            return "(" + e.getMessage() + ")";
         }
-        SystemOfMeasurements<?> target = systems.get(system);
-        if (target == null) {
-            throw new IllegalArgumentException("Unknown system " + system);
-        }
-        return inSystem(target, UnitContext.NONE, input);
     }
 
     private static Map<String, SystemOfMeasurements<?>> systemsByName() {
@@ -1862,7 +1880,7 @@ This is the source code for the above.
 [source,javascript]
 ----
 async onSubmit(UnitConverter) {
-    const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value);
+    const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value);
     this.output.value = await result.toString();
 }
 ----
