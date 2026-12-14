@@ -13,6 +13,7 @@ open module org.meeuw.test {
     requires transitive net.jqwik.api;
     requires transitive org.assertj.core;
     requires transitive java.logging;
+    requires org.apache.logging.log4j;
 
     requires org.meeuw.math;
     requires lombok;
