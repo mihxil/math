@@ -1,6 +1,7 @@
 package org.meeuw.math.demo;
 
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.meeuw.configuration.ConfigurationService;
@@ -52,33 +53,37 @@ public class UnitConverter {
      * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
      */
     public static String convert(String input, String system, String context) {
-        if (context == null || context.isBlank()) {
-            return convert(input, system);
-        }
-        SystemOfMeasurements<?> chosen = systemsByName().get(system);
-        SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
-            systemsByName().values().stream().filter(s -> knows(s, context)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
-        return inSystem(target, UnitContext.of(context), input);
-    }
-
-    private static boolean knows(SystemOfMeasurements<?> system, String context) {
-        return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
+        return convert(input, system, context, "");
     }
 
     /**
-     * Parses the input with the symbols of the given system taking precedence, and shows it in the preferred units of that system.
+     * Like {@link #convert(String, String, String)}, but the symbols in the input that are ambiguous between systems
+     * (like {@code gal}) are read as in the given {@code preferredSystem} (one of {@link #systems()}, empty for none).
+     * This is the {@link UnitsConfiguration} setting.
      */
-    private static String inSystem(SystemOfMeasurements<?> system, UnitContext context, String input) {
-        return ConfigurationService.withAspect(UnitsConfiguration.class,
-            c -> c.withPreferredSystem(system).withContext(context),
-            () -> {
-                try {
-                    return PhysicalNumbers.INSTANCE.fromString(input).toPreferredUnits().toString();
-                } catch (RuntimeException e) {
-                    return "(" + e.getMessage() + ")";
-                }
-            });
+    public static String convert(String input, String system, String context, String preferredSystem) {
+        Map<String, SystemOfMeasurements<?>> systems = systemsByName();
+        UnitsConfiguration configuration = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
+        return ConfigurationService.withAspect(configuration, () -> {
+            PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
+            if (context != null && !context.isBlank()) {
+                SystemOfMeasurements<?> chosen = systems.get(system);
+                SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
+                    systems.values().stream().filter(s -> knows(s, context)).findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
+                return show(() -> number.toUnits(target, UnitContext.of(context)));
+            }
+            if (ALL.equals(system)) {
+                return systems.keySet().stream()
+                    .map(name -> name + ": " + show(() -> number.toUnits(systems.get(name), UnitContext.NONE)))
+                    .collect(Collectors.joining("\n"));
+            }
+            SystemOfMeasurements<?> target = systems.get(system);
+            if (target == null) {
+                throw new IllegalArgumentException("Unknown system " + system);
+            }
+            return show(() -> number.toUnits(target, UnitContext.NONE));
+        });
     }
 
     /**
@@ -86,17 +91,19 @@ public class UnitConverter {
      * line per system. Systems that cannot express the value are reported with the reason.
      */
     public static String convert(String input, String system) {
-        Map<String, SystemOfMeasurements<?>> systems = systemsByName();
-        if (ALL.equals(system)) {
-            return systems.keySet().stream()
-                .map(name -> name + ": " + inSystem(systems.get(name), UnitContext.NONE, input))
-                .collect(Collectors.joining("\n"));
+        return convert(input, system, "", "");
+    }
+
+    private static boolean knows(SystemOfMeasurements<?> system, String context) {
+        return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
+    }
+
+    private static String show(Supplier<PhysicalNumber> number) {
+        try {
+            return number.get().toString();
+        } catch (RuntimeException e) {
+            return "(" + e.getMessage() + ")";
         }
-        SystemOfMeasurements<?> target = systems.get(system);
-        if (target == null) {
-            throw new IllegalArgumentException("Unknown system " + system);
-        }
-        return inSystem(target, UnitContext.NONE, input);
     }
 
     private static Map<String, SystemOfMeasurements<?>> systemsByName() {

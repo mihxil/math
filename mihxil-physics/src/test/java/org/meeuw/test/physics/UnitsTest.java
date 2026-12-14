@@ -25,6 +25,7 @@ import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.physics.*;
@@ -198,7 +199,9 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
                     continue;
                 }
                 try {
-                    PhysicalNumber parsed = PhysicalNumbers.INSTANCE.fromString(converted.toString());
+                    // symbols that are ambiguous between systems are read as in the system of the output
+                    PhysicalNumber parsed = ConfigurationService.withAspect(UnitsConfiguration.class,
+                        c -> c.withPreferredSystem(system), () -> PhysicalNumbers.INSTANCE.fromString(converted.toString()));
                     // reduced systems lost information (e.g. the current), so the value cannot be recovered
                     boolean lossless = !ReducedDimension.class.isAssignableFrom(system.getDimensionType())
                         && !(system instanceof NaturalUnits);

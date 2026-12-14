@@ -22,6 +22,7 @@ import org.meeuw.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.physics.atomic.AtomicUnits;
 import org.meeuw.physics.british.BritishImperialUnits;
 import org.meeuw.physics.cgs.CGS;
+import org.meeuw.physics.dutchmetric.DutchMetricUnits;
 import org.meeuw.physics.emu.EmuUnits;
 import org.meeuw.physics.gaussian.GaussianUnits;
 import org.meeuw.physics.geometrized.GeometrizedUnits;
@@ -58,6 +59,7 @@ public class BuiltInSystemsProvider implements SystemsOfMeasurementsProvider {
             ImperialUnits.INSTANCE,
             UnitedStatesCustomaryUnits.INSTANCE,
             AmsterdamUnits.INSTANCE,
+            DutchMetricUnits.INSTANCE,
             BritishImperialUnits.INSTANCE
     );
 

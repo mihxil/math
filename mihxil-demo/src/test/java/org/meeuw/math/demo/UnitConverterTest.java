@@ -33,6 +33,12 @@ class UnitConverterTest {
     }
 
     @Test
+    void preferredSystemDecidesAmbiguousSymbols() {
+        assertThat(UnitConverter.convert("1 gal", "SI", "", "British imperial")).startsWith("0.00454609");
+        assertThat(UnitConverter.convert("1 gal", "SI", "", "US customary")).startsWith("0.003785");
+    }
+
+    @Test
     void convertsToAllSystems() {
         assertThat(UnitConverter.convert("1.05457181764615650·10⁻³⁴ J·s", UnitConverter.ALL).lines())
             .hasSize((int) UnitConverter.systems().lines().count());

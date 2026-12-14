@@ -137,4 +137,19 @@ button.cheerpjprogress.loading::before {
   transition: background 0.1s, box-shadow 0.1s;
 }
 
+form#unitconverter details.settings {
+  width: fit-content;
+  font-size: 0.8em;
+}
+form#unitconverter details.settings summary {
+  cursor: pointer;
+  opacity: 0.7;
+}
+form#unitconverter details.settings[open] {
+  padding: 0.3em 0.7em 0.5em 0.7em;
+  background-color: rgba(128, 128, 128, 0.12);
+  border: 1px dashed rgba(128, 128, 128, 0.6);
+  border-radius: 0.4em;
+}
+
 /*# sourceMappingURL=demo.css.map */

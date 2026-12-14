@@ -75,4 +75,29 @@ class AmsterdamUnitsTest implements SystemOfMeasurementsTheory {
     private static Units massUnits(double kilograms) {
         return new Measurement(of(kilograms, 0.0001), kg).toUnits(AmsterdamUnits.PREFERENCES, UnitContext.of("trade")).getUnits();
     }
+
+    @Test
+    void volumesAreNotShownAsCubicFeet() {
+        PhysicalNumber litre = new Measurement(of(3, 0.001), SI.litre);
+        assertThat(litre.toUnits(AmsterdamUnits.INSTANCE, UnitContext.NONE).getUnits()).isEqualTo(AmsterdamUnits.stoop);
+        assertThat(new Measurement(of(1, 0.001), m.pow(3)).toUnits(AmsterdamUnits.INSTANCE, UnitContext.NONE).getUnits())
+            .isEqualTo(AmsterdamUnits.okshoofd);
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.aam).toUnits(AmsterdamUnits.anker).doubleValue()).isCloseTo(4d, within(1e-9));
+    }
+
+    @Test
+    void ellMileAndLast() {
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.mijl).toUnits(m).doubleValue()).isCloseTo(5662.66, within(1e-6));
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.last).toUnits(kg).doubleValue()).isCloseTo(1976.36, within(0.01));
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.el).toUnits(m).doubleValue()).isCloseTo(0.6878, within(1e-9));
+    }
+
+    @Test
+    void morgenAndApothecaries() {
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.morgen).toUnits(AmsterdamUnits.hont).doubleValue()).isCloseTo(6d, within(1e-9));
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.apothekerspond).toUnits(kg).doubleValue()).isCloseTo(0.37324172, within(1e-8));
+        assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.apothekersons).toUnits(AmsterdamUnits.grein).doubleValue()).isCloseTo(480d, within(1e-9));
+        assertThat(new Measurement(of(0.002, 0.00001), kg).toUnits(AmsterdamUnits.INSTANCE, UnitContext.of("pharmacy")).getUnits())
+            .isEqualTo(AmsterdamUnits.scrupel);
+    }
 }

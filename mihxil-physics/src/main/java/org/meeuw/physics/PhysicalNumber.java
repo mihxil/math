@@ -214,10 +214,27 @@ public abstract class PhysicalNumber
     public PhysicalNumber toPreferredUnits() {
         UnitsConfiguration configuration = ConfigurationService.getConfigurationAspect(UnitsConfiguration.class);
         return configuration.getPreferredSystem()
-            .map(system -> system.getPreferences()
-                .map(preferences -> toUnits(preferences, configuration.getContext()))
-                .orElseGet(() -> toUnits(system)))
+            .map(system -> toUnits(system, configuration.getContext()))
             .orElse(this);
+    }
+
+    /**
+     * Converts to the units of the given system that fit this value best in the given context, according to its
+     * {@link SystemOfMeasurements#getPreferences() preferences}. For dimensions without preference (or without known quantity) the
+     * units of the system are used, see {@link #toUnits(SystemOfMeasurements)}.
+     *
+     * @since 1.0
+     */
+    public PhysicalNumber toUnits(SystemOfMeasurements<?> system, UnitContext context) {
+        return system.getPreferences()
+            .map(preferences -> {
+                try {
+                    return toUnits(preferences, context);
+                } catch (IllegalArgumentException e) {
+                    return toUnits(system);
+                }
+            })
+            .orElseGet(() -> toUnits(system));
     }
 
     private Collection<Quantity> relevantQuantities() {

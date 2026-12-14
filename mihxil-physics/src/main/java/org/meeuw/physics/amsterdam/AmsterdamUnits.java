@@ -17,16 +17,14 @@ package org.meeuw.physics.amsterdam;
 
 import lombok.Getter;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-
-import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
+
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
 /**
  * The units that were in use in Amsterdam in the early 1800s, before the metric system was introduced in the
@@ -141,6 +139,64 @@ public class AmsterdamUnits implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("roede", "Amsterdam rod", exactly(13d), Amsterdam.voet)
             .withQuantity(Quantity.LENGTH);
 
+    /**
+     * The morgen, the amount of land that could be ploughed in a morning. The size varied; this is the Rijnland morgen of 8516 m², which was the most common
+     * one in Holland.
+     */
+    public static final DerivedUnit<SIDimension> morgen =
+        new DerivedUnit<SIDimension>("morgen", "morgen", exactly(8516d), SIUnit.m.pow(2))
+            .withQuantity(Quantity.AREA);
+
+    /** A sixth of a {@link #morgen}. */
+    public static final DerivedUnit<SIDimension> hont =
+        new DerivedUnit<SIDimension>("hont", "hont", exactly(1 / 6d), morgen)
+            .withQuantity(Quantity.AREA);
+
+    /** The grain of the apothecaries' system, 0.06479891 gram. */
+    public static final DerivedUnit<SIDimension> grein =
+        new DerivedUnit<SIDimension>("grein", "grain", exactly(0.00006479891), SIUnit.kg)
+            .withQuantity(Quantity.MASS);
+
+    /** 20 {@link #grein}. */
+    public static final DerivedUnit<SIDimension> scrupel =
+        new DerivedUnit<SIDimension>("scrupel", "scruple", exactly(20d), grein)
+            .withQuantity(Quantity.MASS);
+
+    /** 3 {@link #scrupel}. */
+    public static final DerivedUnit<SIDimension> drachme =
+        new DerivedUnit<SIDimension>("drachme", "drachm", exactly(3d), scrupel)
+            .withQuantity(Quantity.MASS);
+
+    /** The apothecaries' ounce, 8 {@link #drachme}. */
+    public static final DerivedUnit<SIDimension> apothekersons =
+        new DerivedUnit<SIDimension>("apothekersons", "apothecaries' ounce", exactly(8d), drachme)
+            .withQuantity(Quantity.MASS);
+
+    /** The apothecaries' pound, 12 {@link #apothekersons}. */
+    public static final DerivedUnit<SIDimension> apothekerspond =
+        new DerivedUnit<SIDimension>("apothekerspond", "apothecaries' pound", exactly(12d), apothekersons)
+            .withQuantity(Quantity.MASS);
+
+    /** The Amsterdam ell, 68.78 cm, mostly used for cloth. */
+    public static final DerivedUnit<SIDimension> el =
+        new DerivedUnit<SIDimension>("el", "Amsterdam ell", exactly(0.6878), SIUnit.m)
+            .withQuantity(Quantity.LENGTH);
+
+    /** The large palm (<em>grote palm</em>), 9.6 cm. */
+    public static final DerivedUnit<SIDimension> palm =
+        new DerivedUnit<SIDimension>("palm", "Amsterdam palm", exactly(0.096), SIUnit.m)
+            .withQuantity(Quantity.LENGTH);
+
+    /** The Dutch mile, or hour's walk: 20,000 Amsterdam feet (about 5.66 km). */
+    public static final DerivedUnit<SIDimension> mijl =
+        new DerivedUnit<SIDimension>("mijl", "Amsterdam mile", exactly(20_000d), Amsterdam.voet)
+            .withQuantity(Quantity.LENGTH);
+
+    /** A ship's load: 4000 Amsterdam pounds (about 1976 kg). */
+    public static final DerivedUnit<SIDimension> last =
+        new DerivedUnit<SIDimension>("last", "Amsterdam last", exactly(4000d), Amsterdam.pond)
+            .withQuantity(Quantity.MASS);
+
     /** One sixteenth of an Amsterdam pound. */
     public static final DerivedUnit<SIDimension> ons =
         new DerivedUnit<SIDimension>("ons", "Amsterdam ounce", exactly(1 / 16d), Amsterdam.pond)
@@ -161,14 +217,46 @@ public class AmsterdamUnits implements SystemOfMeasurements<SIDimension> {
             .withQuantity(Quantity.TIME);
 
     /**
+     * A wine measure of about 38.75 litres. Volumes were not standardised, and this is an approximate value for the Dutch measure, not an exact
+     * Amsterdam one.
+     */
+    public static final DerivedUnit<SIDimension> anker =
+        new DerivedUnit<SIDimension>("anker", "anchor", exactly(38.75), SI.litre)
+            .withQuantity(Quantity.VOLUME);
+
+    /** One sixteenth of an {@link #anker} (about 2.4 litres). */
+    public static final DerivedUnit<SIDimension> stoop =
+        new DerivedUnit<SIDimension>("stoop", "stoop", exactly(1 / 16d), anker)
+            .withQuantity(Quantity.VOLUME);
+
+    /** Half a {@link #stoop} (about 1.2 litres). */
+    public static final DerivedUnit<SIDimension> mingel =
+        new DerivedUnit<SIDimension>("mingel", "mingel", exactly(1 / 2d), stoop)
+            .withQuantity(Quantity.VOLUME);
+
+    /** Four {@link #anker}s (about 155 litres). */
+    public static final DerivedUnit<SIDimension> aam =
+        new DerivedUnit<SIDimension>("aam", "aam", exactly(4d), anker)
+            .withQuantity(Quantity.VOLUME);
+
+    /** Six {@link #anker}s (about 232 litres). */
+    public static final DerivedUnit<SIDimension> okshoofd =
+        new DerivedUnit<SIDimension>("okshoofd", "oxhead", exactly(6d), anker)
+            .withQuantity(Quantity.VOLUME);
+
+    /**
      * Seconds were hardly used for daily life, so times are shown as seconds, minutes, hours or days, whichever fits.
-     * Lengths are shown as inches, feet or rods.
-     * Context tags: "trade" (masses as lood, ons or pond, whichever fits) and "land" (rods).
+     * Lengths are shown as inches, feet, rods or miles, and volumes as mingel, stoop, anker, aam or okshoofd (not as cubic feet).
+     * Context tags: "trade" (masses as lood, ons, pond or last, whichever fits), "land" (rods), "cloth" (palm or el) and "pharmacy" (the apothecaries' system). Areas are shown as hont or morgen.
      */
     public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
         .preferOneOf(Quantity.TIME, List.of(SIUnit.s, SI.min, uur, dag))
-        .preferOneOf(Quantity.LENGTH, List.of(duim, Amsterdam.voet, roede))
-        .preferOneOf(Quantity.MASS, List.of(lood, ons, Amsterdam.pond), "trade")
+        .preferOneOf(Quantity.LENGTH, List.of(duim, Amsterdam.voet, roede, mijl))
+        .preferOneOf(Quantity.VOLUME, List.of(mingel, stoop, anker, aam, okshoofd))
+        .preferOneOf(Quantity.AREA, List.of(hont, morgen))
+        .preferOneOf(Quantity.MASS, List.of(grein, scrupel, drachme, apothekersons, apothekerspond), "pharmacy")
+        .preferOneOf(Quantity.MASS, List.of(lood, ons, Amsterdam.pond, last), "trade")
         .prefer(Quantity.DISTANCE, roede, "land")
+        .preferOneOf(Quantity.LENGTH, List.of(palm, el), "cloth")
         .build();
 }
