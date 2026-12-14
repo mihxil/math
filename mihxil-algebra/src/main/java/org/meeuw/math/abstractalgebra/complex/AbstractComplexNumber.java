@@ -25,6 +25,7 @@ import org.meeuw.math.WithDoubleOperations;
 import org.meeuw.math.WithScalarOperations;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.DivisionByZeroException;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * An abstract implementation of a complex number. I.e. a pair of 2 {@link ScalarFieldElement numbers}, a {@link #getReal() real} and an {@link #getImaginary() imaginary} part
@@ -115,12 +116,12 @@ public abstract class AbstractComplexNumber<
     }
 
     @Override
-    public S dividedBy(BigInteger divisor) {
+    public S dividedBy(@NotZero BigInteger divisor) {
         return _of(real.dividedBy(divisor), imaginary.dividedBy(divisor));
     }
 
     @Override
-    public S dividedBy(long divisor) {
+    public S dividedBy(@NotZero long divisor) {
         return _of(real.dividedBy(divisor), imaginary.dividedBy(divisor));
     }
 

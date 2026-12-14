@@ -29,6 +29,7 @@ import org.meeuw.math.text.FormatService;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.uncertainnumbers.*;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.DoubleUtils.uncertaintyForDouble;
 
@@ -148,7 +149,7 @@ public class DoubleElement
     }
 
     @Override
-    public DoubleElement dividedBy(long divisor) {
+    public DoubleElement dividedBy(@NotZero long divisor) {
         if (divisor == 0) {
             throw new DivisionByZeroException("Divisor", this.toString());
          } else if (divisor == 1) {
@@ -160,7 +161,7 @@ public class DoubleElement
     }
 
     @Override
-    public DoubleElement dividedBy(BigInteger divisor) {
+    public DoubleElement dividedBy(@NotZero BigInteger divisor) {
         if (divisor.equals(BigInteger.ZERO)) {
             throw new DivisionByZeroException("Divisor", this.toString());
         } else if (divisor.equals(BigInteger.ONE)) {

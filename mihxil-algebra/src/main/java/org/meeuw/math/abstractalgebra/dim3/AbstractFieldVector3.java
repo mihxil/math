@@ -25,6 +25,7 @@ import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.WithScalarOperations;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.numbers.Sizeable;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * A 3-dimension vector on a {@link ScalarField}.
@@ -117,7 +118,7 @@ public abstract class AbstractFieldVector3<E extends ScalarFieldElement<E,C>, C 
     }
 
 
-    public SELF dividedBy(int divisor) {
+    public SELF dividedBy(@NotZero int divisor) {
         return _of(x.dividedBy(divisor), y.dividedBy(divisor), z.dividedBy(divisor));
     }
 

@@ -4,6 +4,7 @@ import java.util.stream.Stream;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.uncertainnumbers.Uncertain;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * @param <E> Type of the coordinates
@@ -28,11 +29,11 @@ public interface Shape<
 
     SELF times(E multiplier);
 
-    default SELF dividedBy(E divisor) {
+    default SELF dividedBy(@NotZero E divisor) {
         return times(divisor.inverse());
     }
 
-    SELF dividedBy(long divisor);
+    SELF dividedBy(@NotZero long divisor);
 
 
     default CSELF timesc(C multiplier) {

@@ -11,6 +11,7 @@ import org.meeuw.math.abstractalgebra.dihedral.DihedralGroup;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 
 import org.meeuw.math.shapes.Angle;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.areExact;
@@ -153,7 +154,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
     }
 
     @Override
-    public RegularPolygon<E, C> dividedBy(long divisor) {
+    public RegularPolygon<E, C> dividedBy(@NotZero long divisor) {
         E newSize = size.dividedBy(divisor);
         return new RegularPolygon<>(n, newSize, angle);
     }

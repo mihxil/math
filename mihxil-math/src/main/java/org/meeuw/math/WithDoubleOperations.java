@@ -15,6 +15,8 @@
  */
 package org.meeuw.math;
 
+import org.meeuw.math.validation.NotZero;
+
 /**
  * Some structures can naturally be {@link #times(double)  multiplied} by (and {@link #dividedBy(double) divided by}) a {@code double}.
  *
@@ -37,7 +39,7 @@ public interface WithDoubleOperations<E> {
      * @param divisor a scalar to divide by
      * @return this / divisor
      */
-    default E dividedBy(double divisor) {
+    default E dividedBy(@NotZero double divisor) {
         return times(1d/divisor);
     }
 

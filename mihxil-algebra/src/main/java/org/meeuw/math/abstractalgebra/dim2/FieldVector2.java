@@ -29,6 +29,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.numbers.Sizeable;
+import org.meeuw.math.validation.NotZero;
 
 import static java.math.BigDecimal.ZERO;
 
@@ -138,7 +139,7 @@ public class FieldVector2<E extends ScalarFieldElement<E, C>, C extends Complete
         return new FieldVector2<>(x.dividedBy(divisor), y.dividedBy(divisor));
     }
 
-    public FieldVector2<E, C> dividedBy(long divisor) {
+    public FieldVector2<E, C> dividedBy(@NotZero long divisor) {
         return new FieldVector2<>(x.dividedBy(divisor), y.dividedBy(divisor));
     }
 

@@ -7,6 +7,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 
@@ -121,7 +122,7 @@ public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends Com
     }
 
     @Override
-    public RectangularCuboid<F, C> dividedBy(long divisor) {
+    public RectangularCuboid<F, C> dividedBy(@NotZero long divisor) {
         return new RectangularCuboid<>(width.dividedBy(divisor), height.dividedBy(divisor), depth.times(divisor));
     }
 

@@ -25,6 +25,7 @@ import org.meeuw.math.abstractalgebra.MultiplicativeGroupElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
+import org.meeuw.math.validation.NotZero;
 import org.meeuw.math.validation.Square;
 
 import static org.meeuw.math.ArrayUtils.determinant2x2;
@@ -117,7 +118,7 @@ public class Matrix3 implements
     }
 
     @Override
-    public Matrix3 dividedBy(double multiplier) {
+    public Matrix3 dividedBy(@NotZero double multiplier) {
         return Matrix3.of(timesDouble(1d / multiplier));
     }
 

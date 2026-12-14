@@ -1,5 +1,7 @@
 # Conventions
 
+- Honour `.editorconfig` for every file you create or change, including its `ij_*` settings
+  (such as the import layout).
 - Add a Javadoc `@since <version>` tag to every new public class or new public method, naming the
   version it will first ship in (the current `<version>` in the root `pom.xml`, with `-SNAPSHOT`
   dropped).

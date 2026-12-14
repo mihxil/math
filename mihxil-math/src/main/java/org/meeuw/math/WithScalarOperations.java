@@ -15,6 +15,8 @@
  */
 package org.meeuw.math;
 
+import org.meeuw.math.validation.NotZero;
+
 /**
  * Some structures can naturally be {@link #times(Object) multiplied} (and {@link #dividedBy(Object) divided by}) by a scalar.
  *
@@ -38,6 +40,6 @@ public interface WithScalarOperations<E, S> {
      * @param divisor a scalar to divide by
      * @return this / divisor
      */
-    E dividedBy(S divisor);
+    E dividedBy(@NotZero S divisor);
 
 }

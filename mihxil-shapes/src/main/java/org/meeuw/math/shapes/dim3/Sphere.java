@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
+import org.meeuw.math.validation.NotZero;
 
 @Getter
 public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalarFieldElement<C>> implements Solid<F, C> {
@@ -50,7 +51,7 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
     }
 
     @Override
-    public Sphere<F, C> dividedBy(long divisor) {
+    public Sphere<F, C> dividedBy(@NotZero long divisor) {
         return new Sphere<>(radius.dividedBy(divisor));
     }
 

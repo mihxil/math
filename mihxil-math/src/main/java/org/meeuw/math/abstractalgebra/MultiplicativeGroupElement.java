@@ -18,6 +18,7 @@ package org.meeuw.math.abstractalgebra;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.exceptions.*;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * An element for the algebraic 'group' (where the operation is multiplication)
@@ -90,7 +91,7 @@ public interface MultiplicativeGroupElement<E extends MultiplicativeGroupElement
 
 
     @NonAlgebraic
-    default E dividedBy(E divisor) throws ReciprocalException {
+    default E dividedBy(@NotZero E divisor) throws ReciprocalException {
         return times(divisor.reciprocal());
     }
 

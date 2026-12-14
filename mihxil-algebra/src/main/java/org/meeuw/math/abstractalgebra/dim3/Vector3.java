@@ -27,6 +27,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.numbers.Sizeable;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.DoubleUtils.uncertaintyForDouble;
 
@@ -102,7 +103,7 @@ public class Vector3 implements
     }
 
     @Override
-    public Vector3 dividedBy(double divisor) {
+    public Vector3 dividedBy(@NotZero double divisor) {
         if (divisor == 0) {
             throw new DivisionByZeroException(this, divisor);
         }

@@ -31,6 +31,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.numbers.*;
 import org.meeuw.math.operators.BasicAlgebraicIntOperator;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * The abstract element belonging to {@link AbstractIntegers}
@@ -112,7 +113,7 @@ public abstract class AbstractIntegerElement<
         return with(value.remainder(divisor.value));
     }
 
-    public RationalNumber dividedBy(E divisor) {
+    public RationalNumber dividedBy(@NotZero E divisor) {
         if (divisor.value.equals(BigInteger.ZERO)) {
             throw new DivisionByZeroException(this, divisor);
         }

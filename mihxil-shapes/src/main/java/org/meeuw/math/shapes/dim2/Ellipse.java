@@ -12,6 +12,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.uncertainnumbers.Uncertain;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.Info.Key.*;
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
@@ -64,7 +65,7 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
     }
 
     @Override
-    public Figure<E, C> dividedBy(long divisor) {
+    public Figure<E, C> dividedBy(@NotZero long divisor) {
         return new Ellipse<>(radiusx.dividedBy(divisor), radiusy.dividedBy(divisor), angle);
     }
 

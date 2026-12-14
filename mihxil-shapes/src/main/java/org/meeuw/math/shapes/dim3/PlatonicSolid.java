@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
+import org.meeuw.math.validation.NotZero;
 
 @Getter
 public class PlatonicSolid<
@@ -87,7 +88,7 @@ public class PlatonicSolid<
     }
 
     @Override
-    public PlatonicSolid<E, C> dividedBy(long divisor) {
+    public PlatonicSolid<E, C> dividedBy(@NotZero long divisor) {
         return new PlatonicSolid<>(type, size.dividedBy(divisor));
     }
 

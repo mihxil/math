@@ -31,6 +31,7 @@ import org.meeuw.math.numbers.UncertaintyNumberOperations;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.uncertainnumbers.*;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.configuration.ConfigurationService.getConfigurationAspect;
 
@@ -98,7 +99,7 @@ public abstract class AbstractStatisticalDouble
         return copy().multiply(multiplier);
     }
     @Override
-    public RealNumber dividedBy(double divisor) {
+    public RealNumber dividedBy(@NotZero double divisor) {
         return copy().divide(divisor);
     }
 
@@ -122,12 +123,12 @@ public abstract class AbstractStatisticalDouble
     }
 
     @Override
-    public RealNumber dividedBy(long divisor) {
+    public RealNumber dividedBy(@NotZero long divisor) {
         return immutableInstance(getValue() / divisor, getUncertainty() / divisor);
     }
 
     @Override
-    public RealNumber dividedBy(BigInteger divisor) {
+    public RealNumber dividedBy(@NotZero BigInteger divisor) {
         return immutableInstance(getValue() / divisor.doubleValue(), getUncertainty() / divisor.doubleValue());
     }
 

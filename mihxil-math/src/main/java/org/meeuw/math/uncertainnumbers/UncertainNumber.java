@@ -23,6 +23,7 @@ import org.meeuw.math.exceptions.IllegalPowerException;
 import org.meeuw.math.numbers.NumberOperations;
 import org.meeuw.math.numbers.UncertaintyNumberOperations;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * The interface representing an uncertain number. It makes no
@@ -83,7 +84,7 @@ public interface UncertainNumber<N extends Number>
         );
     }
 
-    default UncertainNumber<N> dividedBy(N divisor) {
+    default UncertainNumber<N> dividedBy(@NotZero N divisor) {
         return times(operations().reciprocal(divisor));
     }
 

@@ -28,6 +28,7 @@ import org.meeuw.math.abstractalgebra.padic.impl.AdicDigits;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.text.FormatService;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * A p-adic number with (eventually) repeating digits.
@@ -123,7 +124,7 @@ public class PAdicNumber implements FieldElement<PAdicNumber> {
     }
 
     @Override
-    public PAdicNumber dividedBy(BigInteger divisor) {
+    public PAdicNumber dividedBy(@NotZero BigInteger divisor) {
         if (divisor.signum() == 0) {
             throw new DivisionByZeroException(this, divisor);
         }

@@ -11,6 +11,7 @@ import org.meeuw.math.abstractalgebra.dim2.*;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.Angle;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.areExact;
@@ -126,7 +127,7 @@ public class RotatedRectangle<E extends ScalarFieldElement<E, C>, C extends Comp
     }
 
     @Override
-    public RotatedRectangle<E, C> dividedBy(long divisor) {
+    public RotatedRectangle<E, C> dividedBy(@NotZero long divisor) {
         return new RotatedRectangle<>(
             width.times(divisor),
             height.times(divisor),

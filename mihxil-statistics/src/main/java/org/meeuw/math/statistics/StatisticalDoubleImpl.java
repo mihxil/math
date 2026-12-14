@@ -26,6 +26,7 @@ import org.meeuw.math.abstractalgebra.reals.*;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.exceptions.IllegalLogarithmException;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
+import org.meeuw.math.validation.NotZero;
 
 /**
  * Represents a set of measured values. The value represents the average value.
@@ -192,7 +193,7 @@ public class StatisticalDoubleImpl
     }
 
     @Override
-    public StatisticalDoubleImpl dividedBy(double divisor) {
+    public StatisticalDoubleImpl dividedBy(@NotZero double divisor) {
         return new StatisticalDoubleImpl(
             sum / divisor,
         sumOfSquares / (divisor * divisor),
@@ -201,7 +202,7 @@ public class StatisticalDoubleImpl
     }
 
     @Override
-    public StatisticalDoubleImpl dividedBy(long divisor) {
+    public StatisticalDoubleImpl dividedBy(@NotZero long divisor) {
         return new StatisticalDoubleImpl(
             sum / divisor,
         sumOfSquares / (divisor * divisor),

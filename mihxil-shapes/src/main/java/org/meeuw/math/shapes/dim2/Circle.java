@@ -9,6 +9,7 @@ import org.meeuw.math.NonExact;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
+import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.areExact;
@@ -50,7 +51,7 @@ public class Circle<
         return new Circle<>(radius.times(multiplier));
     }
     @Override
-    public Circle<E, C> dividedBy(long divisor) {
+    public Circle<E, C> dividedBy(@NotZero long divisor) {
         return new Circle<>(radius.dividedBy(divisor));
     }
 
