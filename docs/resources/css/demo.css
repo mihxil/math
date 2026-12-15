@@ -137,19 +137,49 @@ button.cheerpjprogress.loading::before {
   transition: background 0.1s, box-shadow 0.1s;
 }
 
-form#unitconverter details.settings {
+form#unitconverter details.settings,
+form#unitconverter details.baseunits {
   width: fit-content;
   font-size: 0.8em;
 }
-form#unitconverter details.settings summary {
+form#unitconverter details.settings summary,
+form#unitconverter details.baseunits summary {
   cursor: pointer;
   opacity: 0.7;
 }
-form#unitconverter details.settings[open] {
+form#unitconverter details.settings[open],
+form#unitconverter details.baseunits[open] {
   padding: 0.3em 0.7em 0.5em 0.7em;
   background-color: rgba(128, 128, 128, 0.12);
   border: 1px dashed rgba(128, 128, 128, 0.6);
   border-radius: 0.4em;
+}
+
+form#unitconverter details.baseunits {
+  margin-bottom: 0.5em;
+}
+form#unitconverter details.baseunits table {
+  width: auto;
+  margin: 0.3em 0 0 0;
+  border: none;
+  border-collapse: collapse;
+  background: none;
+  box-shadow: none;
+}
+form#unitconverter details.baseunits th,
+form#unitconverter details.baseunits td {
+  padding: 0.1em 1.5em 0.1em 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  text-align: left;
+}
+form#unitconverter details.baseunits .filler {
+  opacity: 0.5;
+}
+form#unitconverter details.baseunits p.filler {
+  margin: 0.3em 0 0 0;
+  font-size: inherit;
 }
 
 /*# sourceMappingURL=demo.css.map */

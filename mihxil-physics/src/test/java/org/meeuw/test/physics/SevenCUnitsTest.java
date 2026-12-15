@@ -23,6 +23,7 @@ import org.meeuw.physics.sevenc.SevenCUnits;
 import org.meeuw.physics.si.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Percentage.withPercentage;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
 /**
@@ -68,9 +69,36 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
             .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.s.reciprocal());
         assertThat(PhysicalConstant.e.toUnits(SevenCUnits.INSTANCE).toString()).isEqualTo("1.60217663400000000·10⁻¹⁹ C");
         assertThat(new Measurement(exactly(1), SIUnit.mol)
-            .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cN");
+            .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cₙ");
         assertThat(new Measurement(exactly(1), SIUnit.cd)
-            .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cJ");
+            .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cd");
+    }
+
+    /** The unit of amount is one thing, not a mole of them. So, Avogadro's number is just 1. */
+    @Test
+    void countsThings() {
+        PhysicalNumber mole = new Measurement(exactly(1), SIUnit.mol).toUnits(SevenCUnits.INSTANCE);
+        assertThat(mole.getUnits().toString()).isEqualTo("cₙ");
+        assertThat(mole.doubleValue()).isCloseTo(6.02214076e23, withPercentage(1e-10));
+
+        PhysicalNumber avogadro = PhysicalConstant.NA.toUnits(SevenCUnits.INSTANCE);
+        assertThat(avogadro.getUnits().toString()).isEqualTo("cₙ⁻¹");
+        assertThat(avogadro.doubleValue()).isCloseTo(1d, withPercentage(1e-10));
+    }
+
+    /**
+     * The symbols of temperature, amount and intensity can be parsed. Temperature and intensity use the same symbols as the
+     * equal units {@link SI#degC} and {@link SIUnit#cd}, and amount is not confused with centinewton.
+     */
+    @Test
+    void parsesSymbols() {
+        assertThat(SevenCUnits.SevenCUnit.cΘ.getSymbol()).isEqualTo("°C");
+        assertThat(SevenCUnits.SevenCUnit.cΘ.getSIOffset()).isEqualTo(SI.degC.getSIOffset());
+        assertThat(UnitsParser.parse("°C").getSIOffset()).isEqualTo(SevenCUnits.SevenCUnit.cΘ.getSIOffset());
+        assertThat(UnitsParser.parse("°C")).isEqualTo(Units.of(SevenCUnits.SevenCUnit.cΘ));
+        assertThat(UnitsParser.parse("cₙ")).isEqualTo(SevenCUnits.SevenCUnit.cN);
+        assertThat(Units.equals(UnitsParser.parse("cd"), SevenCUnits.SevenCUnit.cJ)).isTrue();
+        assertThat(UnitsParser.parse("cN")).isEqualTo(SI.N.withPrefix(SI.DecimalPrefix.c));
     }
 
     /** Regression tests for mixing dimension systems and for edge cases of the physical-dimension mapping. */

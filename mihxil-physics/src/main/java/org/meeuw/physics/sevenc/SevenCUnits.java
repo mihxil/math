@@ -25,7 +25,9 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import org.meeuw.physics.BaseUnit;
+import org.meeuw.physics.PhysicalConstant;
 import org.meeuw.physics.SystemOfMeasurements;
+import org.meeuw.physics.si.SI;
 
 /**
  * The deliberately playful 7C system. Its seven base units form an alternative
@@ -39,10 +41,8 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
         return SevenCDimension.class;
     }
 
-    private static final double SPEED_OF_LIGHT = 299_792_458d;
+    /** The frequency of middle C, in Hz. */
     private static final double MIDDLE_C = 262d;
-    private static final double CALORIE = 4.184d;
-    private static final double ABSOLUTE_ZERO_IN_CELSIUS = 273.15d;
 
     public static final SevenCUnits INSTANCE = new SevenCUnits();
 
@@ -72,18 +72,18 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
 
     public enum SevenCUnit implements BaseUnit<SevenCDimension> {
         c(SevenCDimension.SPEED, "c", "speed of light",
-            exactly(SPEED_OF_LIGHT)),
+            PhysicalConstant.c.get()),
         cal(SevenCDimension.ENERGY, "cal", "calorie",
-            exactly(CALORIE)),
+            SI.cal.getSIFactor()),
         C4(SevenCDimension.FREQUENCY, "C₄", "middle C",
             exactly(MIDDLE_C)),
         C(SevenCDimension.CHARGE, "C", "coulomb",
             exactly(1d)),
-        cΘ(SevenCDimension.TEMPERATURE, "cΘ", "degree Celsius",
-            exactly(1d), exactly(ABSOLUTE_ZERO_IN_CELSIUS)),
-        cN(SevenCDimension.AMOUNT, "cN", "count of things",
-            exactly(1d)),
-        cJ(SevenCDimension.INTENSITY, "cJ", "candela",
+        cΘ(SevenCDimension.TEMPERATURE, "°C", "degree Celsius",
+            SI.degC.getSIFactor(), SI.degC.getSIOffset()),
+        cN(SevenCDimension.AMOUNT, "cₙ", "count of things",
+            PhysicalConstant.NA.get().reciprocal()),
+        cJ(SevenCDimension.INTENSITY, "cd", "candela",
             exactly(1d));
 
         private final SevenCDimension dimension;

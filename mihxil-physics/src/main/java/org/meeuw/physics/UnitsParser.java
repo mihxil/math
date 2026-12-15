@@ -207,7 +207,7 @@ public final class UnitsParser {
             }
         }
         if (units != null) {
-            // only another system's symbol; SI (prefixed) units take precedence, so 'cN' is a centinewton
+            // only another system's symbol; SI (prefixed) units take precedence
             return units;
         }
         throw error("Unknown unit '" + symbol + "'");

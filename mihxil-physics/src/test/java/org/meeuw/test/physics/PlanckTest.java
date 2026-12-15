@@ -24,6 +24,7 @@ import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.si.SI;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Percentage.withPercentage;
 
 @WithUncertaintyConfiguration(notation = UncertaintyConfiguration.Notation.PLUS_MINUS, stripZeros = true)
 class PlanckTest implements SystemOfMeasurementsTheory {
@@ -47,7 +48,17 @@ class PlanckTest implements SystemOfMeasurementsTheory {
 
     @Test
     void BoltzmannConstant() {
-        assertThat(Planck.kB.toString()).isEqualTo("1 ℓₚ·tₚ⁻¹");
+        assertThat(Planck.kB.doubleValue()).isEqualTo(1d);
+        PhysicalNumber inSI = Planck.kB.toUnits(PhysicalConstant.kB.getUnits());
+        assertThat(inSI.doubleValue()).isCloseTo(PhysicalConstant.kB.doubleValue(), withPercentage(0.01));
+    }
+
+    /** It is the Planck charge that is 1. The square of the elementary charge is the fine-structure constant then. */
+    @Test
+    void elementaryCharge() {
+        assertThat(Math.pow(Planck.e.doubleValue(), 2)).isCloseTo(1 / 137.035999, withPercentage(0.001));
+        PhysicalNumber inSI = Planck.e.toUnits(PhysicalConstant.e.getUnits());
+        assertThat(inSI.doubleValue()).isCloseTo(PhysicalConstant.e.doubleValue(), withPercentage(0.001));
     }
 
 }

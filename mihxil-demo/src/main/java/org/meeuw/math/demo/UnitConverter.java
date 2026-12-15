@@ -3,6 +3,7 @@ package org.meeuw.math.demo;
 import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.physics.*;
@@ -36,6 +37,36 @@ public class UnitConverter {
         return systemsByName().entrySet().stream()
             .map(e -> e.getKey() + "\t" + Objects.toString(e.getValue().getDescription(), ""))
             .collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * The base units of all {@link #systems()}, one per line, as {@code system<TAB>symbol<TAB>name<TAB>dimension<TAB>kind}.
+     * <p>
+     * The kind is {@code base}, or {@code filler} if the system has no base unit of its own for the dimension, and just falls
+     * back to a unit from elsewhere (e.g. the kelvin in CGS).
+     *
+     * @since 1.1
+     */
+    public static String baseUnits() {
+        return systemsByName().entrySet().stream()
+            .flatMap(e -> baseUnits(e.getKey(), e.getValue()))
+            .collect(Collectors.joining("\n"));
+    }
+
+    private static <D extends Dimension> Stream<String> baseUnits(String name, SystemOfMeasurements<D> system) {
+        Set<D> own = system.getBaseUnits().stream()
+            .map(BaseUnit::getDimension)
+            .collect(Collectors.toSet());
+        return Arrays.stream(system.getDimensionType().getEnumConstants())
+            .map(dimension -> {
+                Unit<D> unit = system.forDimension(dimension);
+                return String.join("\t",
+                    name,
+                    unit.getSymbol(),
+                    Objects.toString(unit.getDescription(), ""),
+                    dimension.getName(),
+                    own.contains(dimension) ? "base" : "filler");
+            });
     }
 
     /**

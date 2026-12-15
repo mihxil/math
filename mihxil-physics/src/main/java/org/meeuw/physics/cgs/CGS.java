@@ -82,10 +82,13 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
      * Not an enum: equality is value based (like all other {@link Units}), so e.g. {@link CGSUnit#g} equals {@link org.meeuw.physics.si.SI#g}.
      */
     public static final class CGSUnit implements BaseUnit<SIDimension> {
-        public static final CGSUnit cm = new CGSUnit("cm", SIDimension.L, exactly(0.01));
-        public static final CGSUnit g = new CGSUnit("g", SIDimension.M, exactly(0.001));
+        public static final CGSUnit cm = new CGSUnit("cm", "centimeter", SIDimension.L, exactly(0.01));
+        public static final CGSUnit g = new CGSUnit("g", "gram", SIDimension.M, exactly(0.001));
 
         private final String name;
+
+        @Getter
+        private final String description;
 
         @Getter
         private final SIDimension dimension;
@@ -93,8 +96,9 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
         @Getter
         private final RealNumber SIFactor;
 
-        private CGSUnit(String name, SIDimension dimension, RealNumber siFactor) {
+        private CGSUnit(String name, String description, SIDimension dimension, RealNumber siFactor) {
             this.name = name;
+            this.description = description;
             this.dimension = dimension;
             SIFactor = siFactor;
         }
@@ -105,11 +109,6 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
 
         @Override
         public String getSymbol() {
-            return name;
-        }
-
-        @Override
-        public String getDescription() {
             return name;
         }
 

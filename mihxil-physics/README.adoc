@@ -87,7 +87,7 @@ The following systems are available:
 |`NaturalUnits`
 |Particle physics: ħ = c = e = k~B~ = 1, everything is expressed in eV.
 |`AtomicUnits`, `StoneyUnits`, `GeometrizedUnits`, `Planck`, `PlanckSystem`
-|Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `PlanckSystem` is the full variant, `Planck` is the older, partial one.
+|Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `Planck` and `PlanckSystem` are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.
 |`SevenCUnits`
 |The joke system with seven base units, all of them _c_ (see https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/). It shows that the setup does not depend on SI.
 |===

@@ -178,8 +178,9 @@ button.cheerpjprogress {
 }
 
 
-// the settings of the unit converter: only shown on request, so compact
-form#unitconverter details.settings {
+// the settings of the unit converter, and the base units of the chosen system: only shown on request, so compact
+form#unitconverter details.settings,
+form#unitconverter details.baseunits {
   width: fit-content;
   font-size: 0.8em;
 
@@ -193,5 +194,37 @@ form#unitconverter details.settings {
     background-color: rgba(128, 128, 128, 0.12);
     border: 1px dashed rgba(128, 128, 128, 0.6);
     border-radius: 0.4em;
+  }
+}
+
+form#unitconverter details.baseunits {
+  margin-bottom: 0.5em;
+
+  table {
+    width: auto;
+    margin: 0.3em 0 0 0;
+    border: none;
+    border-collapse: collapse;
+    background: none;
+    box-shadow: none;
+  }
+
+  th,
+  td {
+    padding: 0.1em 1.5em 0.1em 0;
+    border: none;
+    background: none;
+    font-size: inherit;
+    text-align: left;
+  }
+
+  // units which are not from the system itself
+  .filler {
+    opacity: 0.5;
+  }
+
+  p.filler {
+    margin: 0.3em 0 0 0;
+    font-size: inherit;
   }
 }

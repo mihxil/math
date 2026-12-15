@@ -49,12 +49,12 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
 
     @Override
     public String getName() {
-        return "Planck (partial)";
+        return "Planck";
     }
 
     @Override
     public String getDescription() {
-        return "Planck units for length, mass, time, charge and temperature, next to the other SI base units.";
+        return "Planck units for length, mass, time, current and temperature, next to the mole and the candela of SI.";
     }
 
     private Planck() {
@@ -88,22 +88,28 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
 
         PlanckLength(
             L, "ℓ" + sub,
+            "Planck length",
             uncertain(1.616_255e-35, 0.000_018e-35)
         ),
         PlanckMass(
             M, "m" + sub,
+            "Planck mass",
             uncertain(2.176_434e-8, 0.000_024e-8)
         ),
         PlanckTime(
             T, "t" + sub,
+            "Planck time",
             uncertain(5.391_247e-44, 0.000_060e-44)
         ),
         PlanckTemperature(
             Θ, "T" + sub,
+            "Planck temperature",
             uncertain(1.416_784e32, 0.000_016e32)
         ),
         // qP / tP
-        PlanckCurrent(I, "I" + sub,
+        PlanckCurrent(
+            I, "I" + sub,
+            "Planck current",
             uncertain(1.875_545_956e-18, 0.000_000_041e-18).dividedBy(uncertain(5.391_247e-44, 0.000_060e-44))
         );
 
@@ -116,15 +122,14 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
         @Getter
         private final String symbol;
 
-        PlanckUnit(SIDimension dimension, String symbol, RealNumber siFactor) {
+        @Getter
+        private final String description;
+
+        PlanckUnit(SIDimension dimension, String symbol, String description, RealNumber siFactor) {
             this.dimension = dimension;
             this.symbol = symbol;
+            this.description = description;
             this.SIFactor = siFactor;
-        }
-
-        @Override
-        public String getDescription() {
-            return name();
         }
 
         @Override
@@ -137,13 +142,14 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
 
 
     /**
-     * Electron charge is 1 by definition
+     * The elementary charge in Planck units. It is the Planck charge that is 1, the elementary charge is the square root of the
+     * fine-structure constant.
      */
     public static final PhysicalConstant e = new PhysicalConstant(
         "e",
-        exactly(1),
+        PhysicalConstant.e.get().dividedBy(uncertain(1.875_545_956e-18, 0.000_000_041e-18)),
         PlanckCurrent.times(PlanckTime),
-        "e"
+        "Elementary charge"
     );
 
     /**
@@ -162,7 +168,7 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
     public static final PhysicalConstant kB = new PhysicalConstant(
         "k" + subscript("B"),
         exactly(1),
-        PlanckLength.dividedBy(PlanckTime),
+        PlanckMass.times(PlanckLength.pow(2)).dividedBy(PlanckTime.pow(2)).dividedBy(PlanckTemperature),
         "Boltzmann constant"
     );
 

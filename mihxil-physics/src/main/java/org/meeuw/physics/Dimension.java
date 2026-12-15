@@ -32,6 +32,14 @@ public interface Dimension {
     int ordinal();
 
     /**
+     * A human-readable name for this dimension, e.g. {@code electric current}.
+     * @since 1.1
+     */
+    default String getName() {
+        return toString();
+    }
+
+    /**
      * The vector of canonical physical dimensions represented by one unit of
      * this coordinate. The default is one canonical axis per coordinate.
      */
