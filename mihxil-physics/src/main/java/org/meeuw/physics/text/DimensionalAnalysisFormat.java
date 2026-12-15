@@ -31,11 +31,11 @@ public class DimensionalAnalysisFormat extends Format {
     public StringBuffer format(@NonNull Object number, @NonNull StringBuffer toAppendTo, @NonNull FieldPosition pos) {
 
         StringBuffer buf = new StringBuffer();
-        DimensionalAnalysis dimension = (DimensionalAnalysis) number;
+        DimensionalAnalysis<?> dimension = (DimensionalAnalysis<?>) number;
         if (dimension.isOne()) {
             buf.append("1");
         } else {
-            ((DimensionalAnalysis<?>) dimension).stream()
+            dimension.stream()
                 .filter(e -> !e.getExponent().isZero())
                 .forEachOrdered(e -> {
                     buf.append(e.getDimension());

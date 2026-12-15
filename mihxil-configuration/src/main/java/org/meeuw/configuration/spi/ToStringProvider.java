@@ -29,7 +29,7 @@ public interface ToStringProvider<C> extends Comparable<ToStringProvider<?>> {
     Optional<C> fromString(Class<?> type, @Nullable String value);
 
     @Override
-    default int compareTo(ToStringProvider other) {
+    default int compareTo(ToStringProvider<?> other) {
         return weight() - other.weight();
     }
 }

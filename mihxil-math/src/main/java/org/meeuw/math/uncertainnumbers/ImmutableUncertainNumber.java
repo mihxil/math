@@ -85,7 +85,7 @@ public class ImmutableUncertainNumber<N extends Number>
 
     @Override
     public String toString() {
-        UncertainNumberFormat formatter = FormatService.getFormat(UncertainNumberFormatProvider.class);
+        UncertainNumberFormat<Number> formatter = FormatService.getFormat(UncertainNumberFormatProvider.class);
         return formatter.format(this) + (unitsAsString == null ? "" : " " + unitsAsString);
     }
 

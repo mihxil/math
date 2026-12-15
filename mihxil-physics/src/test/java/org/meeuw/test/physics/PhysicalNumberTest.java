@@ -63,7 +63,6 @@ class PhysicalNumberTest implements
         assertThat(oneParsec.plus(twoLightYear).eq(twoLightYear.plus(oneParsec))).isTrue(); //different toString does not mean that they represent a different value
         log.info(twoLightYear + "+" + oneParsec + "=" + twoLightYear.plus(oneParsec));
         // end::add[]
-
     }
 
     @Test
@@ -82,7 +81,7 @@ class PhysicalNumberTest implements
 
     @Test
     void prefix() {
-        Unit km = m.withPrefix(k);
+        Unit<?> km = m.withPrefix(k);
 
         Measurement measurementInKm = measurement(1, 0.1, km);
 
@@ -93,12 +92,10 @@ class PhysicalNumberTest implements
         log.info(measurementInM + "=? " + measurementInKm);
 
         assertThat(measurementInM.eq(measurementInKm)).isTrue();
-
     }
 
     @Test
     void kilogramPrefix() {
-
         Measurement measurementInKg = measurement(1, 0.1, kg);
 
         assertThat(measurementInKg.toString()).isEqualTo("1.00 ± 0.10 kg");
@@ -109,7 +106,6 @@ class PhysicalNumberTest implements
         log.info(measurementInKg + " =? " + measurementInG);
 
         assertThat(measurementInKg.eq(measurementInG)).isTrue();
-
     }
 
     @Test

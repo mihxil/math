@@ -94,9 +94,10 @@ public class CircleElement<E extends ScalarFieldElement<E, C>, C extends Complet
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public boolean equals(Object object) {
-        if (object instanceof CircleElement other) {
-            return this.eq(((CircleElement<E, C>)other));
+        if (object instanceof CircleElement<?, ?> other) {
+            return this.eq((CircleElement<E, C>) other);
         } else {
             return false;
         }

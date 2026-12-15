@@ -243,7 +243,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
             .build();
     }
 
-    public DerivedUnit times(int multiplier) {
+    public DerivedUnit<D> times(int multiplier) {
         if (multiplier == 1){
             return this;
         }

@@ -14,7 +14,7 @@ import static org.meeuw.math.shapes.dim3.PlatonicSolidEnum.*;
 @Log
 public class PlatonSolidTest {
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static PlatonicSolid<RealNumber, RealNumber>[] platonics() {
         return new PlatonicSolid[]{
             new PlatonicSolid<>(TETRAHEDRON, RealNumber.of(2.0)),

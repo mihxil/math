@@ -22,6 +22,7 @@ import lombok.extern.java.Log;
 import java.util.*;
 
 import org.meeuw.configuration.ReflectionUtils;
+import org.meeuw.physics.si.SIDimension;
 
 import static org.meeuw.physics.si.SIDimension.*;
 import static org.meeuw.physics.DimensionalAnalysis.of;
@@ -79,9 +80,9 @@ public class Quantity {
     /**
      * @see DimensionalAnalysis
      */
-    private final DimensionalAnalysis dimensionalAnalysis;
+    private final DimensionalAnalysis<SIDimension> dimensionalAnalysis;
 
-    public Quantity(String name, String symbol, DimensionalAnalysis dimensionalAnalysis) {
+    public Quantity(String name, String symbol, DimensionalAnalysis<SIDimension> dimensionalAnalysis) {
         this.name = name;
         this.symbol = symbol;
         this.dimensionalAnalysis = dimensionalAnalysis;

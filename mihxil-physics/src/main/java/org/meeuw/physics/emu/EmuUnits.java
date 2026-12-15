@@ -132,7 +132,7 @@ public final class EmuUnits implements SystemOfMeasurements<EmuDimension> {
      *
      * @see <a href="https://en.wikipedia.org/wiki/Abampere">Abampere</a>
      */
-    public static final DerivedUnit abA = new DerivedUnit("abA", "abampere",
+    public static final DerivedUnit<SIDimension> abA = new DerivedUnit<SIDimension>("abA", "abampere",
         UnitExponent.of(EmuUnit.g, Fraction.of(1, 2)),
         UnitExponent.of(EmuUnit.cm, Fraction.of(1, 2)),
         UnitExponent.of(EmuUnit.s, -1));

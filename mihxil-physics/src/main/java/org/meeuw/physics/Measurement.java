@@ -74,7 +74,7 @@ public class Measurement extends PhysicalNumber {
         this(uncertain(value, uncertainty), units);
     }
 
-    public Measurement(double value, double uncertainty, DerivedUnit derivedUnit) {
+    public Measurement(double value, double uncertainty, DerivedUnit<?> derivedUnit) {
         this(uncertain(value, uncertainty), Units.of(derivedUnit));
     }
 

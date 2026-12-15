@@ -65,13 +65,13 @@ public enum SIUnit implements BaseUnit<SIDimension> {
     @Getter
     private final String description;
 
-    private final BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit> withPrefixImpl;
+    private final BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit<SIDimension>> withPrefixImpl;
 
     SIUnit(SIDimension dimension, String description) {
         this(dimension, description, null);
     }
 
-    SIUnit(SIDimension dimension, String description, BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit> withPrefixImpl) {
+    SIUnit(SIDimension dimension, String description, BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit<SIDimension>> withPrefixImpl) {
         this.dimension = dimension;
         this.description = description;
         this.withPrefixImpl = withPrefixImpl;
@@ -97,6 +97,7 @@ public enum SIUnit implements BaseUnit<SIDimension> {
         return toUnits(Dimension.fractions(exponents));
     }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static Units toUnits(Fraction[] exponents) {
         UnitExponent<SIDimension>[] unitExponents =  new UnitExponent[SIDimension.values().length];
         for (int i = 0; i < exponents.length; i++) {

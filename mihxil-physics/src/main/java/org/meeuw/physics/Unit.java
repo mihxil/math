@@ -50,7 +50,7 @@ public interface Unit<D extends Dimension> extends Units {
     }
 
     default Unit<D> withPrefix(Prefix prefix) {
-        return new PrefixedUnit(this, prefix);
+        return new PrefixedUnit<>(this, prefix);
     }
 
     @Override

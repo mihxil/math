@@ -79,11 +79,12 @@ public class Rotation2<E extends CompleteScalarFieldElement<E>> implements
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
-        Rotation2 rotation = (Rotation2) o;
+        Rotation2<E> rotation = (Rotation2<E>) o;
         return getStructure().getEquivalence().test(this, rotation);
     }
 

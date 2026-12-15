@@ -143,7 +143,7 @@ public interface Units extends
     List<Quantity> getQuantities();
 
     default Units withName(String name) {
-        return new DerivedUnit(this, name, null);
+        return new DerivedUnit<SIDimension>(this, name, null);
     }
 
     /**

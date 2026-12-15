@@ -130,7 +130,7 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
      *
      * @see <a href="https://en.wikipedia.org/wiki/Statcoulomb">Statcoulomb</a>
      */
-    public static final DerivedUnit statC = new DerivedUnit("statC", "statcoulomb",
+    public static final DerivedUnit<SIDimension> statC = new DerivedUnit<SIDimension>("statC", "statcoulomb",
         UnitExponent.of(GaussianUnit.g, Fraction.of(1, 2)),
         UnitExponent.of(GaussianUnit.cm, Fraction.of(3, 2)),
         UnitExponent.of(GaussianUnit.s, -1));

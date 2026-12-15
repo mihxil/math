@@ -25,19 +25,21 @@ import org.meeuw.jupiter.WithUncertaintyConfiguration;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.physics.*;
+import org.meeuw.physics.planck.PlanckSystem;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SI.DecimalPrefix;
+import org.meeuw.physics.uscustomary.UnitedStatesCustomaryUnits;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import static org.meeuw.physics.si.SIDimension.L;
-import static org.meeuw.physics.si.SIDimension.T;
 import static org.meeuw.physics.Quantity.ENERGY;
 import static org.meeuw.physics.Quantity.LUMINOUS_INTENSITY;
 import static org.meeuw.physics.si.SI.BinaryPrefix.Ki;
 import static org.meeuw.physics.si.SI.DecimalPrefix.*;
 import static org.meeuw.physics.si.SI.INSTANCE;
 import static org.meeuw.physics.si.SI.J;
+import static org.meeuw.physics.si.SIDimension.L;
+import static org.meeuw.physics.si.SIDimension.T;
 import static org.meeuw.physics.si.SIUnit.*;
 import static org.meeuw.physics.si.SIUnit.m;
 
@@ -58,6 +60,8 @@ class SITest implements SystemOfMeasurementsTheory {
     void ly() {
         assertThat(SI.ly.toString()).isEqualTo("ly");
         assertThat(SI.ly.asSIConstant().toString()).isEqualTo("9.4607304725808·10¹⁵ m");
+        assertThat( SI.ly.asSIConstant().toUnits(UnitedStatesCustomaryUnits.mi).toString()).isEqualTo("5878625373183.61 mi");
+        assertThat( SI.ly.asSIConstant().toUnits(PlanckSystem.INSTANCE).toString()).isEqualTo("5.85348866955828·10⁵⁰ c⁻³⁄₂·G¹⁄₂·ħ¹⁄₂");
     }
 
     @Test
@@ -192,7 +196,7 @@ class SITest implements SystemOfMeasurementsTheory {
 
     @Test
     void factorsExact(){
-        Unit kB = SI.bit.withPrefix(Ki);
+        Unit<?> kB = SI.bit.withPrefix(Ki);
         assertThat(kB.getSIFactor().isExact()).isTrue();
         assertThat(kB.getSIFactor().doubleValue()).isEqualTo(1024d);
     }

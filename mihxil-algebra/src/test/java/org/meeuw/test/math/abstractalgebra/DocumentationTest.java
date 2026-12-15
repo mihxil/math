@@ -103,7 +103,7 @@ public class DocumentationTest {
 
     @SuppressWarnings("unchecked")
     protected <C> C proxy(Class<C> interfac) {
-        final C c =  (C) Proxy.newProxyInstance(DocumentationTest.class.getClassLoader(), new Class[]{interfac},
+        final C c =  (C) Proxy.newProxyInstance(DocumentationTest.class.getClassLoader(), new Class<?>[]{interfac},
             (proxy, method, args) -> {
                 if (method.isDefault()) {
                     // if it's a default method, invoke it

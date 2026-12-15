@@ -57,6 +57,6 @@ public class BasicUncertainInstant<N extends Number> implements UncertainInstant
 
     @Override
     public boolean strictlyEquals(Object o) {
-        return o instanceof BasicUncertainInstant b && value.equals(b.value) && uncertainty.equals(b.uncertainty);
+        return o instanceof BasicUncertainInstant<?> b && value.equals(b.value) && uncertainty.equals(b.uncertainty);
     }
 }

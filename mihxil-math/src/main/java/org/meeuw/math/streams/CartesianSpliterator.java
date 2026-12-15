@@ -252,7 +252,7 @@ public class CartesianSpliterator<E> implements Spliterator<E[]> {
         return result;
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private static <E> Supplier<Spliterator<? extends E>>[] fill(Supplier<Spliterator<? extends E>> generator, int count) {
         Supplier<Spliterator<? extends E>>[] generators = new Supplier[count];
         Arrays.fill(generators, generator);
@@ -302,7 +302,7 @@ public class CartesianSpliterator<E> implements Spliterator<E[]> {
 
         int elementCurrentlyFixedAtLimit;
 
-        @SuppressWarnings("unchecked")
+        @SuppressWarnings({"unchecked", "rawtypes"})
         State(int size) {
             this.positions = new int[size];
             this.iterators = new Spliterator[size];

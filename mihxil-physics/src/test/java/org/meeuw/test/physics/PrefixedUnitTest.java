@@ -39,7 +39,7 @@ class PrefixedUnitTest {
 
     @Test
     void iterator() {
-        List<UnitExponent> list = new ArrayList<>();
+        List<UnitExponent<?>> list = new ArrayList<>();
         kN.iterator().forEachRemaining(list::add);
         assertThat(list.toString()).isEqualTo("[kN]");
     }

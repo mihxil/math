@@ -137,16 +137,16 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
     public static final Units cmPerS = cm.per(s);
 
     // acceleration
-    public static final DerivedUnit Gal =
-        new DerivedUnit("Gal", "gal", of(cm, 1), of(s, -2))
+    public static final DerivedUnit<SIDimension> Gal =
+        new DerivedUnit<SIDimension>("Gal", "gal", of(cm, 1), of(s, -2))
             .withQuantity(ACCELERATION);
 
     // force
-    public static final DerivedUnit dyne =  new DerivedUnit("dyn", "dyne", of(g, 1), of(cm, 1), of(s, -2))
+    public static final DerivedUnit<SIDimension> dyne =  new DerivedUnit<SIDimension>("dyn", "dyne", of(g, 1), of(cm, 1), of(s, -2))
         .withQuantity(FORCE);
 
     // energy
-    public static final DerivedUnit erg =  new DerivedUnit("erg", "erg", of(g, 1), of(cm, 2), of(s, -2))
+    public static final DerivedUnit<SIDimension> erg =  new DerivedUnit<SIDimension>("erg", "erg", of(g, 1), of(cm, 2), of(s, -2))
         .withQuantity(ENERGY);
 
 }

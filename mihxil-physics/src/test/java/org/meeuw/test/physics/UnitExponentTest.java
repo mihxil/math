@@ -47,7 +47,7 @@ class UnitExponentTest implements ComparableTheory<UnitExponent<SIDimension>> {
 
     @Test
     void times() {
-        UnitExponent g = UnitExponent.of(SI.g, 1);
+        UnitExponent<SIDimension> g = UnitExponent.of(SI.g, 1);
         assertThat(g.times(g).getExponent()).isEqualTo(Fraction.of(2));
 
         assertThatThrownBy(() -> g.times(UnitExponent.of(SI.pc, 2))).isInstanceOf(IllegalArgumentException.class);

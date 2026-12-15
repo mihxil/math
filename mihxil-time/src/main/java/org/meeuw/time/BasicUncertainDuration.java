@@ -52,7 +52,7 @@ public class BasicUncertainDuration<N extends Number> implements UncertainDurati
 
     @Override
     public boolean strictlyEquals(Object o) {
-        return o instanceof BasicUncertainDuration b && value.equals(b.value) && uncertainty.equals(b.uncertainty);
+        return o instanceof BasicUncertainDuration<?> b && value.equals(b.value) && uncertainty.equals(b.uncertainty);
     }
     @Override
     public String toString() {

@@ -97,7 +97,7 @@ public class FieldMatrix2<E extends ScalarFieldElement<E, C>, C extends Complete
         return times(divisor.reciprocal());
     }
 
-    @SuppressWarnings({"unchecked"})
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public FieldVector2<E, C>[] asVectors() {
         FieldVector2<E, C>[] result = (FieldVector2<E, C>[]) new FieldVector2[2];
         result[0] = FieldVector2.of(values[0][0], values[0][1]);

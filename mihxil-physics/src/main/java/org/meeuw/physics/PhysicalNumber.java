@@ -190,7 +190,7 @@ public abstract class PhysicalNumber
         return copy(getUnits().convert(get(), target, null), target);
     }
 
-    public PhysicalNumber toUnits(Unit... units) throws DimensionsMismatchException {
+    public PhysicalNumber toUnits(Unit<?>... units) throws DimensionsMismatchException {
         return toUnits(Units.of(units));
     }
 
@@ -250,10 +250,15 @@ public abstract class PhysicalNumber
         return quantities;
     }
 
+
+    public PhysicalNumber toUnits(SystemOfMeasurements<?> systemOfMeasurements, String tags) {
+        return toUnits(systemOfMeasurements, UnitContext.of(tags));
+    }
+
     /**
      * Converts the current physical number to a different {@link SystemOfMeasurements}.
      */
-    public PhysicalNumber toUnits(SystemOfMeasurements systemOfMeasurements) {
+    public PhysicalNumber toUnits(SystemOfMeasurements<?> systemOfMeasurements) {
         Units target = systemOfMeasurements.forPhysicalDimensions(units.getPhysicalDimensions());
         if (getUnits().equals(target)) {
             return this;

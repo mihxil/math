@@ -167,8 +167,8 @@ class ExpressionComponentsTest {
 
     @Test
     void rpnBinaryOperationGetOperator() {
-        org.meeuw.math.arithmetic.rpn.BinaryOperation rpnOp =
-            new org.meeuw.math.arithmetic.rpn.BinaryOperation(BasicAlgebraicBinaryOperator.ADDITION);
+        org.meeuw.math.arithmetic.rpn.BinaryOperation<RealNumber> rpnOp =
+            new org.meeuw.math.arithmetic.rpn.BinaryOperation<>(BasicAlgebraicBinaryOperator.ADDITION);
         assertThat(rpnOp.getOperator()).isEqualTo(BasicAlgebraicBinaryOperator.ADDITION);
     }
 

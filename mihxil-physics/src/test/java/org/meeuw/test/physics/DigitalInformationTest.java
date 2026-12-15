@@ -23,7 +23,7 @@ public class DigitalInformationTest {
     @Test
     void kB() {
         assertThat(SI.bit.getSIFactor()).isEqualTo(exactly(1));
-        Unit kB = SI.bit.withPrefix(Ki);
+        Unit<?> kB = SI.bit.withPrefix(Ki);
 
         PhysicalNumber thousandKiB = measurement(exactly(1000), kB);
         assertThat(thousandKiB.isExact()).isTrue();

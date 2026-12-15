@@ -22,15 +22,15 @@ import java.math.BigInteger;
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
+import org.meeuw.math.text.TextUtils;
+import org.meeuw.physics.*;
 
 import static org.meeuw.math.BigDecimalUtils.pow10;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import org.meeuw.physics.*;
 import static org.meeuw.physics.Quantity.*;
-import static org.meeuw.physics.si.SIUnit.*;
 import static org.meeuw.physics.UnitExponent.of;
+import static org.meeuw.physics.si.SIUnit.*;
 
 /**
  * The International System of Units
@@ -261,28 +261,28 @@ public class SI implements SystemOfMeasurements<SIDimension> {
     public static final Units km = m.withPrefix(DecimalPrefix.k).withQuantity(DISTANCE);
 
 
-    public static final DerivedUnit litre = new DerivedUnit(
+    public static final DerivedUnit<SIDimension> litre = new DerivedUnit<SIDimension>(
         "l", "litre",
         of(m.withPrefix(SI.DecimalPrefix.d),3)).withQuantity(VOLUME);
 
-    public static final DerivedUnit N =
-        new DerivedUnit("N", "Newton", of(kg, 1), of(m, 1), of(s, -2))
+    public static final DerivedUnit<SIDimension> N =
+        new DerivedUnit<SIDimension>("N", "Newton", of(kg, 1), of(m, 1), of(s, -2))
             .withQuantity(FORCE);
 
-    public static final DerivedUnit Hz =
-        new DerivedUnit("Hz", "Hertz", of(s, -1)).withQuantity(Quantity.FREQUENCY);
-    public static final DerivedUnit Pa =
-        new DerivedUnit("Pa", "Pascal", of(kg, 1), of(m, -1), of(s, -2))
+    public static final DerivedUnit<SIDimension> Hz =
+        new DerivedUnit<SIDimension>("Hz", "Hertz", of(s, -1)).withQuantity(Quantity.FREQUENCY);
+    public static final DerivedUnit<SIDimension> Pa =
+        new DerivedUnit<SIDimension>("Pa", "Pascal", of(kg, 1), of(m, -1), of(s, -2))
             .withQuantity(PRESSURE);
 
     /**
      * The SI unit of energy 'Joule'
      */
-    public static final DerivedUnit J =
-        new DerivedUnit("J", "joule", of(kg, 1), of(m, 2), of(s, -2))
+    public static final DerivedUnit<SIDimension> J =
+        new DerivedUnit<SIDimension>("J", "joule", of(kg, 1), of(m, 2), of(s, -2))
             .withQuantity(ENERGY);
-    public static final DerivedUnit eV =
-        new DerivedUnit("eV", "electron-volt", exactly(1.602176634E-19), J)
+    public static final DerivedUnit<SIDimension> eV =
+        new DerivedUnit<SIDimension>("eV", "electron-volt", exactly(1.602176634E-19), J)
             .withQuantity(ENERGY);
 
     /**
@@ -319,8 +319,8 @@ public class SI implements SystemOfMeasurements<SIDimension> {
      *
      * @since 1.0
      */
-    public static final DerivedUnit degC =
-        new DerivedUnit("°C", "degree Celsius", exactly(1d), exactly(273.15), K)
+    public static final DerivedUnit<SIDimension> degC =
+        new DerivedUnit<SIDimension>("°C", "degree Celsius", exactly(1d), exactly(273.15), K)
             .withQuantity(Quantity.TEMPERATURE);
 
     /**
@@ -341,11 +341,11 @@ public class SI implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("°R", "degree Rankine", exactly(5 / 9d), K)
             .withQuantity(TEMPERATURE);
 
-    public static final DerivedUnit min =
-        new DerivedUnit(exactly(60), "min", "minute", of(s, 1))
+    public static final DerivedUnit<SIDimension> min =
+        new DerivedUnit<SIDimension>(exactly(60), "min", "minute", of(s, 1))
             .withQuantity(TIME);
-    public static final DerivedUnit hour =
-        new DerivedUnit(exactly(60 * 60), "h", "hour", of(s, 1))
+    public static final DerivedUnit<SIDimension> hour =
+        new DerivedUnit<SIDimension>(exactly(60 * 60), "h", "hour", of(s, 1))
             .withQuantity(TIME);
     /**
      * One nautical mile per hour.
@@ -363,43 +363,44 @@ public class SI implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("d", "day", exactly(24 * 60 * 60), s)
             .withQuantity(TIME);
 
-    public static final DerivedUnit a =
-        new DerivedUnit(exactly(31_5576_000_000L), "a", "(julian) year",
+    public static final DerivedUnit<SIDimension> a =
+        new DerivedUnit<SIDimension>(exactly(31_5576_000_000L), "a", "(julian) year",
             of(s, 1))
             .withQuantity(TIME);
 
-    public static final DerivedUnit AU = new DerivedUnit("AU", "Astronomical Unit", exactly(149597870700d), m)
+    public static final DerivedUnit<SIDimension> AU = new DerivedUnit<SIDimension>("AU", "Astronomical Unit", exactly(149597870700d), m)
         .withQuantity(DISTANCE);
-    public static final DerivedUnit pc = new DerivedUnit("pc", "parsec", exactly(648000 / Math.PI), AU)
+    public static final DerivedUnit<SIDimension> pc = new DerivedUnit<SIDimension>("pc", "parsec", exactly(648000 / Math.PI), AU)
         .withQuantity(DISTANCE);
-    public static final DerivedUnit ly = new DerivedUnit("ly", "light-year", exactly(9460730472580800d), m)
+    public static final DerivedUnit<SIDimension> ly = new DerivedUnit<SIDimension>("ly", "light-year", exactly(9460730472580800d), m)
         .withQuantity(DISTANCE);
 
 
 
-    public static final DerivedUnit g =
-        new DerivedUnit(exactly(0.001), "g", "gram", of(kg, 1))
+    public static final DerivedUnit<SIDimension> g =
+        new DerivedUnit<SIDimension>(exactly(0.001), "g", "gram", of(kg, 1))
             .withQuantity(MASS);
-    public static final DerivedUnit Da = new DerivedUnit("Da", "dalton",
+    public static final DerivedUnit<SIDimension> Da = new DerivedUnit<SIDimension>("Da", "dalton",
         DoubleElement.of(
             1.660539040e-27,
             0.000000020e-27), kg)
         .withQuantity(MASS);
-    public static final DerivedUnit M0 = new DerivedUnit("M" + TextUtils.subscript("☉"), "Solar mass",
+    public static final DerivedUnit<SIDimension> M0 = new DerivedUnit<SIDimension>("M" + TextUtils.subscript("☉"), "Solar mass",
         DoubleElement.of(
             1.98847e30,
             0.00007e30), kg)
         .withQuantity(MASS);
 
 
-    public static final DerivedUnit bit = new DerivedUnit("bit", "binary digit").withQuantity(INFORMATION);
+    public static final DerivedUnit<SIDimension> bit = new DerivedUnit<SIDimension>("bit", "binary digit").withQuantity(INFORMATION);
 
     /**
      * 8 bits. Often also simply called 'byte' (but that traditionally was architecture dependent).
      */
-    public static final DerivedUnit octet =
+    public static final DerivedUnit<SIDimension> octet =
         bit.times(8)
-            .withName("Byte").withDescription("8 bit octet");
+            .withName("Byte")
+            .withDescription("8 bit octet");
 
 
 }
