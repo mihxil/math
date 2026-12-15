@@ -23,6 +23,7 @@ import org.meeuw.physics.si.SI;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.of;
 import static org.meeuw.physics.si.SIUnit.kg;
 import static org.meeuw.physics.si.SIUnit.m;
@@ -52,5 +53,17 @@ class DutchMetricUnitsTest implements SystemOfMeasurementsTheory {
     void lengthsAreShownInTheUnitThatFits() {
         assertThat(new Measurement(of(0.5, 0.001), m).toUnits(DutchMetricUnits.INSTANCE, UnitContext.NONE).getUnits())
             .isEqualTo(DutchMetricUnits.palm);
+    }
+
+    /** The el is exactly a metre, and the pond a kilogram, but they still are different units. */
+    @Test
+    void equalUnitsAreConvertedToo() {
+        assertThat(PhysicalConstant.h.toUnits(DutchMetricUnits.INSTANCE).getUnits().toString()).isEqualTo("el²·pond·s⁻¹");
+        assertThat(new Measurement(exactly(1), DutchMetricUnits.Dutch.el).toUnits(SI.INSTANCE).getUnits().toString()).isEqualTo("m");
+        // but units that are known in the target system remain as they are
+        assertThat(PhysicalConstant.h.toUnits(SI.INSTANCE).getUnits().toString()).isEqualTo("J·s");
+        assertThat(PhysicalNumbers.INSTANCE.fromString("2 J·s").toUnits(SI.INSTANCE).getUnits().toString()).isEqualTo("J·s");
+        assertThat(PhysicalNumbers.INSTANCE.fromString("2 J·s").toUnits(DutchMetricUnits.INSTANCE).getUnits().toString()).isEqualTo("el²·pond·s⁻¹");
+        assertThat(PhysicalNumbers.INSTANCE.fromString("2 J/K").toUnits(SI.INSTANCE).getUnits().toString()).isEqualTo("J·K⁻¹");
     }
 }

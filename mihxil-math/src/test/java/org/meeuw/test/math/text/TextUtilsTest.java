@@ -21,6 +21,7 @@ public class TextUtilsTest  {
     @Test
     void subscript() {
         Assertions.assertThat(TextUtils.subscript("-1234567890 P")).isEqualTo("₋₁₂₃₄₅₆₇₈₉₀ ₚ");
+        assertThat(TextUtils.subscript("A")).isEqualTo("ₐ");
         assertThat(TextUtils.subscript(-123)).isEqualTo("₋₁₂₃");
         assertThat(TextUtils.subscript(0)).isEqualTo("₀");
     }

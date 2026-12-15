@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.physics.*;
 import org.meeuw.physics.emu.EmuUnits;
+import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -49,5 +50,14 @@ class EmuUnitsTest implements SystemOfMeasurementsTheory {
         PhysicalNumber mu0 = PhysicalConstant.mu0.toUnits(EmuUnits.INSTANCE);
         assertThat(mu0.getUnits().getPhysicalDimensions()).isEqualTo(Units.DIMENSIONLESS.getPhysicalDimensions());
         assertThat(mu0.get().doubleValue()).isCloseTo(4 * Math.PI, withPercentage(1e-9));
+    }
+
+    /** Mechanical CGS units are known in this system too, so they remain as they are. */
+    @Test
+    void mechanicalUnits() {
+        assertThat(PhysicalNumbers.INSTANCE.fromString("3 erg/s").toUnits(EmuUnits.INSTANCE).getUnitsAsString()).isEqualTo("erg·s⁻¹");
+        assertThat(new Measurement(exactly(2), EmuUnits.dyne).toUnits(EmuUnits.INSTANCE).getUnitsAsString()).isEqualTo("dyn");
+        assertThat(EmuUnits.INSTANCE.forQuantity(Quantity.ENERGY)).isEqualTo(EmuUnits.erg);
+        assertThat(new Measurement(exactly(1), SI.J).toUnits(EmuUnits.INSTANCE).getUnitsAsString()).isEqualTo("cm²·g·s⁻²");
     }
 }

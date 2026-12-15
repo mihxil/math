@@ -166,7 +166,7 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
      * Boltzmann constant. 1 by definition.
      */
     public static final PhysicalConstant kB = new PhysicalConstant(
-        "k" + subscript("B"),
+        "k",
         exactly(1),
         PlanckMass.times(PlanckLength.pow(2)).dividedBy(PlanckTime.pow(2)).dividedBy(PlanckTemperature),
         "Boltzmann constant"

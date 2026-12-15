@@ -67,7 +67,7 @@ public class PhysicalConstant extends PhysicalNumber {
         Units.of(SIUnit.m, SIUnit.m, SIUnit.m)
             .dividedBy(Units.of(SIUnit.kg, SIUnit.s, SIUnit.s)), "Gravitational Constant");
 
-    public static final PhysicalConstant kB = new PhysicalConstant("kB",
+    public static final PhysicalConstant kB = new PhysicalConstant("k",
         new DoubleElement(1.380_649e-23d, org.meeuw.math.uncertainnumbers.UncertainDouble.EXACT),
         SI.J.dividedBy(Units.of(SIUnit.K)), "Boltzmann constant");
 

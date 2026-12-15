@@ -224,7 +224,8 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
         if (isOne() && ! multiplier.getSIOffset().isZero()) {
             return multiplier;
         }
-        if (hasOffset()) {
+        if (hasOffset() || (reduction == null && multiplier.getReduction() == null)) {
+            // keeps track of the parts. That's not possible for reduced units.
             return new CompositeUnits(SIFactor, new UnitExponent<>(this, 1)).times(multiplier);
         }
         Fraction[] exponents = getPhysicalDimensions().times(multiplier.getPhysicalDimensions()).getExponents();
@@ -261,7 +262,7 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
 
     @Override
     public Units reciprocal() {
-        if (hasOffset()) {
+        if (hasOffset() || reduction == null) {
             return new CompositeUnits(SIFactor, new UnitExponent<>(this, 1)).reciprocal();
         }
         Fraction[] exponents = new Fraction[this.exponents.length];

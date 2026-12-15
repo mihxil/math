@@ -55,7 +55,7 @@ public final class NaturalUnits implements SystemOfMeasurements<NaturalDimension
 
     @Override
     public String getDescription() {
-        return "Particle physics natural units: ħ = c = e = k_B = 1, so everything is expressed in powers of the electron-volt.";
+        return "Particle physics natural units: ħ = c = e = k = 1, so everything is expressed in powers of the electron-volt.";
     }
 
     private static final double C = PhysicalConstant.c.get().doubleValue();

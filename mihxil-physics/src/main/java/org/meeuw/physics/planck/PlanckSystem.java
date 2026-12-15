@@ -50,7 +50,7 @@ public final class PlanckSystem implements SystemOfMeasurements<PlanckSystemDime
 
     @Override
     public String getDescription() {
-        return "Planck units, expressed in the constants themselves: c, G, ħ, 4πε₀ and k_B are all 1, so the base units are the speed of light, G, ħ, 4πε₀, the Planck temperature, the mole and the candela.";
+        return "Planck units, expressed in the constants themselves: c, G, ħ, 4πε₀ and k are all 1, so the base units are the speed of light, G, ħ, 4πε₀, the Planck temperature, the mole and the candela.";
     }
 
     private static final double C = PhysicalConstant.c.get().doubleValue();

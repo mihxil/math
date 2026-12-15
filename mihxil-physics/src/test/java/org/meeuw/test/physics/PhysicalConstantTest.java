@@ -38,6 +38,7 @@ class PhysicalConstantTest {
     @Test
     void NA() {
         assertThat(NA.toString()).isEqualTo("6.02214076000000000·10²³ mol⁻¹");
+        assertThat(NA.getSymbol()).isEqualTo("Nₐ");
         assertThat(NA.getName()).isEqualTo("Avogadro's number");
         log.info("%s=%s".formatted(NA.getSymbol(), NA.toString()));
     }
@@ -66,6 +67,7 @@ class PhysicalConstantTest {
 
     @Test
     void kB() {
+        assertThat(kB.getSymbol()).isEqualTo("k");
         assertThat(kB.toString()).isEqualTo("1.38064900000000000·10⁻²³ J·K⁻¹");
     }
 

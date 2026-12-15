@@ -21,6 +21,7 @@ import org.meeuw.physics.*;
 import org.meeuw.physics.gaussian.GaussianDimension;
 import org.meeuw.physics.gaussian.GaussianUnits;
 import org.meeuw.physics.gaussian.GaussianUnits.GaussianUnit;
+import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -87,5 +88,14 @@ class GaussianUnitsTest implements SystemOfMeasurementsTheory {
         };
         PhysicalNumber ampere = new Measurement(exactly(1), SIUnit.A);
         assertThatThrownBy(() -> ampere.toUnits(fewer)).isInstanceOf(DimensionRankException.class);
+    }
+
+    /** Mechanical CGS units are known in this system too, so they remain as they are. */
+    @Test
+    void mechanicalUnits() {
+        assertThat(PhysicalNumbers.INSTANCE.fromString("3 erg/s").toUnits(GaussianUnits.INSTANCE).getUnitsAsString()).isEqualTo("erg·s⁻¹");
+        assertThat(new Measurement(exactly(2), GaussianUnits.dyne).toUnits(GaussianUnits.INSTANCE).getUnitsAsString()).isEqualTo("dyn");
+        assertThat(GaussianUnits.INSTANCE.forQuantity(Quantity.ENERGY)).isEqualTo(GaussianUnits.erg);
+        assertThat(new Measurement(exactly(1), SI.J).toUnits(GaussianUnits.INSTANCE).getUnitsAsString()).isEqualTo("cm²·g·s⁻²");
     }
 }

@@ -83,6 +83,12 @@ button.cheerpjprogress.loading::before {
 #demo_section div:is(.sect1, .sect2) form.demo datalist option:not(:empty)::before {
   content: attr(value) ": ";
 }
+#demo_section div:is(.sect1, .sect2) form.demo datalist option.current {
+  color: black;
+  font-weight: bold;
+  background-color: rgba(255, 220, 80, 0.45);
+  border-radius: 0.2em;
+}
 #demo_section div:is(.sect1, .sect2) form.demo datalist option:not(:last-child)::after {
   color: black;
   content: ", ";
@@ -180,6 +186,14 @@ form#unitconverter details.baseunits .filler {
 form#unitconverter details.baseunits p.filler {
   margin: 0.3em 0 0 0;
   font-size: inherit;
+}
+
+form#unitconverter.demo datalist#unitconverter_value-examples option:not(:empty)::before {
+  content: none;
+}
+
+form#unitconverter output.outdated {
+  opacity: 0.4;
 }
 
 /*# sourceMappingURL=demo.css.map */

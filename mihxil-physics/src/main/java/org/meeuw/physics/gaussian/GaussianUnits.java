@@ -26,6 +26,7 @@ import java.util.List;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.physics.*;
+import org.meeuw.physics.cgs.CGS;
 import org.meeuw.physics.si.SIDimension;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
@@ -134,4 +135,18 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
         UnitExponent.of(GaussianUnit.g, Fraction.of(1, 2)),
         UnitExponent.of(GaussianUnit.cm, Fraction.of(3, 2)),
         UnitExponent.of(GaussianUnit.s, -1));
+
+    /**
+     * The unit of force, as in {@link CGS}. Mechanics is the same in this system.
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> dyne = CGS.dyne;
+
+    /**
+     * The unit of energy, as in {@link CGS}.
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> erg = CGS.erg;
 }

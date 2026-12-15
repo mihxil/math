@@ -298,6 +298,7 @@ public final class TextUtils {
 
     private static final Map<Character, Character> SUB = Collections.unmodifiableMap(new HashMap<>() {{
         put('-', SUB_MINUS);
+        put('A', 'ₐ'); // there is no subscript capital
         put('P', 'ₚ');
         put('p', 'ₚ');
         put('r', 'ᵣ');

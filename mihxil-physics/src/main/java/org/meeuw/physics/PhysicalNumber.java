@@ -19,9 +19,7 @@ import lombok.Getter;
 import lombok.NonNull;
 
 import java.math.BigDecimal;
-import java.util.Collection;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 import java.util.function.Supplier;
 
 import org.meeuw.configuration.ConfigurationService;
@@ -261,11 +259,29 @@ public abstract class PhysicalNumber
     public PhysicalNumber toUnits(SystemOfMeasurements<?> systemOfMeasurements) {
         Units target = systemOfMeasurements.forPhysicalDimensions(units.getPhysicalDimensions());
         // Units of different systems can be equal (e.g. A·s and C), but then they still must be represented in the target system
-        if (getUnits().equals(target) &&
-            systemOfMeasurements.getDimensionType().equals(getUnits().getDimensions().getDimensionType())) {
+        if (getUnits().equals(target) && belongsTo(systemOfMeasurements, target)) {
             return this;
         }
         return copy(getUnits().convert(get(), target, ReducedDimension.conventionOf(systemOfMeasurements.getDimensionType())), target);
+    }
+
+    /**
+     * Whether the units of this are all known in the given system, i.e. are defined by it (like the joule in SI), or occur in
+     * the given target units (which may contain units that the system just borrows, like the second). Units are recognized by
+     * their symbol, since units of different systems may be equal (the Dutch 'el' is a metre).
+     */
+    private boolean belongsTo(SystemOfMeasurements<?> system, Units target) {
+        Set<String> known = new HashSet<>();
+        for (Units u : system.getUnits()) {
+            u.forEach(e -> known.add(e.unit.getSymbol()));
+        }
+        target.forEach(e -> known.add(e.unit.getSymbol()));
+        for (UnitExponent<?> e : getUnits()) {
+            if (!known.contains(e.unit.getSymbol())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
