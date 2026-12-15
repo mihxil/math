@@ -74,7 +74,7 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
             .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cd");
     }
 
-    /** The unit of amount is one thing, not a mole of them. So, Avogadro's number is just 1. */
+    /** The unit of amount is one thing, not a mole of them. So, the Avogadro constant is just 1 per thing. */
     @Test
     void countsThings() {
         PhysicalNumber mole = new Measurement(exactly(1), SIUnit.mol).toUnits(SevenCUnits.INSTANCE);

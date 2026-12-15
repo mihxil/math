@@ -39,7 +39,7 @@ class PhysicalConstantTest {
     void NA() {
         assertThat(NA.toString()).isEqualTo("6.02214076000000000·10²³ mol⁻¹");
         assertThat(NA.getSymbol()).isEqualTo("Nₐ");
-        assertThat(NA.getName()).isEqualTo("Avogadro's number");
+        assertThat(NA.getName()).isEqualTo("Avogadro constant");
         log.info("%s=%s".formatted(NA.getSymbol(), NA.toString()));
     }
 
