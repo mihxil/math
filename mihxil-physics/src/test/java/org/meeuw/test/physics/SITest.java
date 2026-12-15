@@ -72,6 +72,7 @@ class SITest implements SystemOfMeasurementsTheory {
         Units dm3 = m.withPrefix(d).pow(3);
         Measurement alsoOneLitre = new Measurement(exactly(1), dm3);
         assertThat(alsoOneLitre.eq(SI.litre.asSIConstant())).isTrue();
+        assertThat( SI.litre.asSIConstant().toUnits(PlanckSystem.INSTANCE).toString()).isEqualTo("2.36848335006864·10¹⁰¹ c⁻⁹⁄₂·G³⁄₂·ħ³⁄₂");
     }
 
     @Test
