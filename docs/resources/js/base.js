@@ -123,6 +123,34 @@ export class BaseClass {
         }
     }
 
+    /**
+     * Remembers in local storage whether the given details element is open. That may not be available (e.g. in private mode), in
+     * which case it just isn't remembered.
+     *
+     * @param details the details element
+     * @param key     key in local storage
+     */
+    static rememberOpen(details, key) {
+        if (!details) {
+            return;
+        }
+        try {
+            const stored = localStorage.getItem(key);
+            if (stored !== null) {
+                details.open = stored === 'true';
+            }
+        } catch (e) {
+            console.log("Could not load", key, e);
+        }
+        details.addEventListener('toggle', () => {
+            try {
+                localStorage.setItem(key, String(details.open));
+            } catch (e) {
+                console.log("Could not save", key, e);
+            }
+        });
+    }
+
     static async awaitedArray(array) {
         const awaited = [];
         const a = await array;

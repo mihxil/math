@@ -122,6 +122,7 @@ export class CalculatorClass extends BaseClass {
         this.input = this.form.querySelector('#calculator_toparse');
         this.settingsElement = this.form.querySelector('details.settings');
         this.settings = CalculatorClass.loadSettings();
+        BaseClass.rememberOpen(this.settingsElement, SETTINGS_KEY + '.open');
         this.field = this.form.querySelector('#calculator_field');
         this.inputDataList= this.form.querySelector('datalist');
         this.tape = this.form.querySelector('ol.tape');
