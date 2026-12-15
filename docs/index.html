@@ -1495,7 +1495,7 @@ PhysicalNumber backInSI = inSevenC.toUnits(SI.INSTANCE);</code></pre>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>AtomicUnits</code>, <code>StoneyUnits</code>, <code>GeometrizedUnits</code>, <code>Planck</code>, <code>PlanckSystem</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. <code>PlanckSystem</code> is the full variant, <code>Planck</code> is the older, partial one.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. <code>Planck</code> and <code>PlanckSystem</code> are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>SevenCUnits</code></p></td>
@@ -2699,6 +2699,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="local-variable">this</span>.input = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#calculator_toparse</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.settingsElement = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">details.settings</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.settings = CalculatorClass.loadSettings();
+        BaseClass.rememberOpen(<span class="local-variable">this</span>.settingsElement, SETTINGS_KEY + <span class="string"><span class="delimiter">'</span><span class="content">.open</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#calculator_field</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.inputDataList= <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">datalist</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.tape = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">ol.tape</span><span class="delimiter">'</span></span>);
@@ -3843,6 +3844,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="paragraph">
 <p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
 </div>
+<div class="paragraph">
+<p>The value and the chosen system are kept in the URL, so a conversion can be bookmarked.</p>
+</div>
 <form id="unitconverter" class="demo">
   <label for="unitconverter_value">Value:</label>
   <input type="text" id="unitconverter_value" list="unitconverter_value-examples" value="299792458 m/s"
@@ -3875,6 +3879,15 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     </div>
   </details>
   <p id="unitconverter_description" class="help"></p>
+  <!-- only shown if one system is selected -->
+  <details class="baseunits" hidden>
+    <summary>base units</summary>
+    <table>
+      <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+      <tbody><!-- filled by unitconverter.js --></tbody>
+    </table>
+    <p class="filler" hidden>Gray: not a base unit of this system itself, but used because it has none for that dimension.</p>
+  </details>
   <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_preferred unitconverter_context"> </output>
   <br />
   <button name="submit" class="cheerpjprogress">convert</button>
@@ -3892,6 +3905,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <span class="keyword">import</span> <span class="include">java.util</span>.*;
 <span class="keyword">import</span> <span class="include">java.util.function.Supplier</span>;
 <span class="keyword">import</span> <span class="include">java.util.stream.Collectors</span>;
+<span class="keyword">import</span> <span class="include">java.util.stream.Stream</span>;
 
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.physics</span>.*;
@@ -3925,6 +3939,36 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="keyword">return</span> systemsByName().entrySet().stream()
             .map(e -&gt; e.getKey() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + Objects.toString(e.getValue().getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>))
             .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
+     * The base units of all {@link #systems()}, one per line, as {@code system&lt;TAB&gt;symbol&lt;TAB&gt;name&lt;TAB&gt;dimension&lt;TAB&gt;kind}.
+     * &lt;p&gt;
+     * The kind is {@code base}, or {@code filler} if the system has no base unit of its own for the dimension, and just falls
+     * back to a unit from elsewhere (e.g. the kelvin in CGS).
+     *
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> baseUnits() {
+        <span class="keyword">return</span> systemsByName().entrySet().stream()
+            .flatMap(e -&gt; baseUnits(e.getKey(), e.getValue()))
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> &lt;D <span class="directive">extends</span> <span class="predefined-type">Dimension</span>&gt; Stream&lt;<span class="predefined-type">String</span>&gt; baseUnits(<span class="predefined-type">String</span> name, SystemOfMeasurements&lt;D&gt; system) {
+        <span class="predefined-type">Set</span>&lt;D&gt; own = system.getBaseUnits().stream()
+            .map(BaseUnit::getDimension)
+            .collect(Collectors.toSet());
+        <span class="keyword">return</span> <span class="predefined-type">Arrays</span>.stream(system.getDimensionType().getEnumConstants())
+            .map(dimension -&gt; {
+                Unit&lt;D&gt; unit = system.forDimension(dimension);
+                <span class="keyword">return</span> <span class="predefined-type">String</span>.join(<span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span>,
+                    name,
+                    unit.getSymbol(),
+                    Objects.toString(unit.getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>),
+                    dimension.getName(),
+                    own.contains(dimension) ? <span class="string"><span class="delimiter">&quot;</span><span class="content">base</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="content">filler</span><span class="delimiter">&quot;</span></span>);
+            });
     }
 
     <span class="comment">/**

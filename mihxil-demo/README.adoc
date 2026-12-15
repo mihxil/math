@@ -597,6 +597,7 @@ This is the source code for the above.
         this.input = this.form.querySelector('#calculator_toparse');
         this.settingsElement = this.form.querySelector('details.settings');
         this.settings = CalculatorClass.loadSettings();
+        BaseClass.rememberOpen(this.settingsElement, SETTINGS_KEY + '.open');
         this.field = this.form.querySelector('#calculator_field');
         this.inputDataList= this.form.querySelector('datalist');
         this.tape = this.form.querySelector('ol.tape');
@@ -1713,6 +1714,8 @@ Some systems cannot express every constant (e.g. in Gaussian units there is no s
 
 Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the _settings_ you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).
 
+The value and the chosen system are kept in the URL, so a conversion can be bookmarked.
+
 ++++
 <form id="unitconverter" class="demo">
   <label for="unitconverter_value">Value:</label>
@@ -1746,6 +1749,15 @@ Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts
     </div>
   </details>
   <p id="unitconverter_description" class="help"></p>
+  <!-- only shown if one system is selected -->
+  <details class="baseunits" hidden>
+    <summary>base units</summary>
+    <table>
+      <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+      <tbody><!-- filled by unitconverter.js --></tbody>
+    </table>
+    <p class="filler" hidden>Gray: not a base unit of this system itself, but used because it has none for that dimension.</p>
+  </details>
   <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_preferred unitconverter_context"> </output>
   <br />
   <button name="submit" class="cheerpjprogress">convert</button>
@@ -1762,6 +1774,7 @@ package org.meeuw.math.demo;
 import java.util.*;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.physics.*;
@@ -1795,6 +1808,36 @@ public class UnitConverter {
         return systemsByName().entrySet().stream()
             .map(e -> e.getKey() + "\t" + Objects.toString(e.getValue().getDescription(), ""))
             .collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * The base units of all {@link #systems()}, one per line, as {@code system<TAB>symbol<TAB>name<TAB>dimension<TAB>kind}.
+     * <p>
+     * The kind is {@code base}, or {@code filler} if the system has no base unit of its own for the dimension, and just falls
+     * back to a unit from elsewhere (e.g. the kelvin in CGS).
+     *
+     * @since 1.1
+     */
+    public static String baseUnits() {
+        return systemsByName().entrySet().stream()
+            .flatMap(e -> baseUnits(e.getKey(), e.getValue()))
+            .collect(Collectors.joining("\n"));
+    }
+
+    private static <D extends Dimension> Stream<String> baseUnits(String name, SystemOfMeasurements<D> system) {
+        Set<D> own = system.getBaseUnits().stream()
+            .map(BaseUnit::getDimension)
+            .collect(Collectors.toSet());
+        return Arrays.stream(system.getDimensionType().getEnumConstants())
+            .map(dimension -> {
+                Unit<D> unit = system.forDimension(dimension);
+                return String.join("\t",
+                    name,
+                    unit.getSymbol(),
+                    Objects.toString(unit.getDescription(), ""),
+                    dimension.getName(),
+                    own.contains(dimension) ? "base" : "filler");
+            });
     }
 
     /**
