@@ -281,6 +281,80 @@ public class SI implements SystemOfMeasurements<SIDimension> {
     public static final DerivedUnit<SIDimension> J =
         new DerivedUnit<SIDimension>("J", "joule", of(kg, 1), of(m, 2), of(s, -2))
             .withQuantity(ENERGY);
+
+    /**
+     * The SI unit of electric charge 'Coulomb'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> C =
+        new DerivedUnit<SIDimension>("C", "coulomb", of(A, 1), of(s, 1));
+
+    /**
+     * The SI unit of power 'Watt'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> W =
+        new DerivedUnit<SIDimension>("W", "watt", of(kg, 1), of(m, 2), of(s, -3))
+            .withQuantity(POWER);
+
+    /**
+     * The SI unit of electric potential 'Volt'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> V =
+        new DerivedUnit<SIDimension>("V", "volt", of(kg, 1), of(m, 2), of(s, -3), of(A, -1));
+
+    /**
+     * The SI unit of electrical resistance 'Ohm'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> Ω =
+        new DerivedUnit<SIDimension>("Ω", "ohm", of(kg, 1), of(m, 2), of(s, -3), of(A, -2));
+
+    /**
+     * The SI unit of electrical conductance 'Siemens'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> S =
+        new DerivedUnit<SIDimension>("S", "siemens", of(kg, -1), of(m, -2), of(s, 3), of(A, 2));
+
+    /**
+     * The SI unit of electrical capacitance 'Farad'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> F =
+        new DerivedUnit<SIDimension>("F", "farad", of(kg, -1), of(m, -2), of(s, 4), of(A, 2));
+
+    /**
+     * The SI unit of magnetic flux 'Weber'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> Wb =
+        new DerivedUnit<SIDimension>("Wb", "weber", of(kg, 1), of(m, 2), of(s, -2), of(A, -1));
+
+    /**
+     * The SI unit of magnetic flux density 'Tesla'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> T =
+        new DerivedUnit<SIDimension>("T", "tesla", of(kg, 1), of(s, -2), of(A, -1));
+
+    /**
+     * The SI unit of electrical inductance 'Henry'
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> H =
+        new DerivedUnit<SIDimension>("H", "henry", of(kg, 1), of(m, 2), of(s, -2), of(A, -2));
+
     public static final DerivedUnit<SIDimension> eV =
         new DerivedUnit<SIDimension>("eV", "electron-volt", exactly(1.602176634E-19), J)
             .withQuantity(ENERGY);

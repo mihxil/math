@@ -21,6 +21,9 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.physics.Units;
+import org.meeuw.physics.si.SI;
+import org.meeuw.physics.si.SIUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PARENTHESES;
@@ -66,4 +69,11 @@ class PhysicalConstantTest {
         assertThat(kB.toString()).isEqualTo("1.38064900000000000·10⁻²³ J·K⁻¹");
     }
 
+    /** The elementary charge is expressed in coulomb, which is the same thing as ampere second. */
+    @Test
+    void elementaryChargeIsInCoulomb() {
+        assertThat(e.getUnits().toString()).isEqualTo("C");
+        assertThat(e.toUnits(SI.INSTANCE).getUnits().toString()).isEqualTo("C");
+        assertThat(e.getUnits()).isEqualTo(Units.of(SIUnit.A, SIUnit.s));
+    }
 }

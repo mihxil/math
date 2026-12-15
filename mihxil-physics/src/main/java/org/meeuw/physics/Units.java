@@ -193,6 +193,10 @@ public interface Units extends
     private static boolean approximatelyEqual(RealNumber a, RealNumber b) {
         double d1 = a.doubleValue();
         double d2 = b.doubleValue();
+        if (Double.isInfinite(d1) || Double.isInfinite(d2)) {
+            // the tolerance would be infinite too
+            return d1 == d2;
+        }
         return Math.abs(d1 - d2) <= 1e-12 * Math.max(Math.abs(d1), Math.abs(d2));
     }
 

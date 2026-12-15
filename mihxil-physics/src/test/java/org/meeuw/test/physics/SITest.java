@@ -158,6 +158,15 @@ class SITest implements SystemOfMeasurementsTheory {
             "Hz	Hertz	DerivedUnit",
             "Pa	Pascal	DerivedUnit",
             "J	joule	DerivedUnit",
+            "C	coulomb	DerivedUnit",
+            "W	watt	DerivedUnit",
+            "V	volt	DerivedUnit",
+            "Ω	ohm	DerivedUnit",
+            "S	siemens	DerivedUnit",
+            "F	farad	DerivedUnit",
+            "Wb	weber	DerivedUnit",
+            "T	tesla	DerivedUnit",
+            "H	henry	DerivedUnit",
             "eV	electron-volt	DerivedUnit",
             "cal	calorie	DerivedUnit",
             "bar	bar	DerivedUnit",
@@ -185,6 +194,21 @@ class SITest implements SystemOfMeasurementsTheory {
     void getForQuantity() {
         assertThat(INSTANCE.forQuantity(LUMINOUS_INTENSITY)).isEqualTo(cd);
         assertThat(INSTANCE.forQuantity(ENERGY)).isEqualTo(J);
+    }
+
+    /** The electrical units relate to each other as they should, e.g. Ohm's law. */
+    @Test
+    void electricalUnits() {
+        assertThat(SI.C).isEqualTo(A.times(s));
+        assertThat(SI.W).isEqualTo(J.per(s));
+        assertThat(SI.V).isEqualTo(SI.W.per(A));
+        assertThat(SI.Ω).isEqualTo(SI.V.per(A));
+        assertThat(SI.S).isEqualTo(SI.Ω.reciprocal());
+        assertThat(SI.F).isEqualTo(SI.C.per(SI.V));
+        assertThat(SI.Wb).isEqualTo(SI.V.times(s));
+        assertThat(SI.T).isEqualTo(SI.Wb.per(m.pow(2)));
+        assertThat(SI.H).isEqualTo(SI.Wb.per(A));
+        assertThat(INSTANCE.forQuantity(Quantity.POWER).toString()).isEqualTo("W");
     }
 
     @Test

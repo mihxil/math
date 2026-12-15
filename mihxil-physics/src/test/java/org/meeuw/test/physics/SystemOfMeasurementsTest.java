@@ -21,6 +21,7 @@ import net.jqwik.api.Arbitrary;
 import net.jqwik.api.Assume;
 import net.jqwik.api.Combinators;
 import net.jqwik.api.Arbitraries;
+import net.jqwik.api.Example;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
@@ -30,6 +31,7 @@ import org.meeuw.physics.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
+import org.meeuw.physics.atomic.AtomicUnits;
 import org.meeuw.physics.cgs.CGS;
 import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.sevenc.SevenCUnits;
@@ -135,6 +137,21 @@ class SystemOfMeasurementsTest {
         assertThat(back.eq(measurement))
             .as("%s via %s and %s gave %s", measurement, first.getClass().getSimpleName(), second.getClass().getSimpleName(), back)
             .isTrue();
+    }
+
+    /**
+     * The factors of the individual atomic units overflow a double when just multiplied in order, though their product is
+     * an ordinary number.
+     */
+    @Example
+    void intermediateFactorsDontOverflow() {
+        Units units = SIUnit.m.per(SIUnit.kg).times(SIUnit.s).per(SIUnit.A).times(SIUnit.K);
+        PhysicalNumber measurement = new Measurement(exactly(3.33), units);
+        PhysicalNumber atomic = measurement.toUnits(AtomicUnits.INSTANCE);
+
+        assertThat(atomic.getUnits().getSIFactor().doubleValue()).isFinite().isPositive();
+        assertThat(atomic.getUnits().toString()).contains("mₑ");
+        assertThat(atomic.toUnits(units).eq(measurement)).isTrue();
     }
 
     /** Converting directly to a system or via another system gives the same result. */

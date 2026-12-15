@@ -16,6 +16,7 @@
 package org.meeuw.physics;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
@@ -86,10 +87,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
             .filter(dimensionExponent -> !dimensionExponent.getExponent().isZero())
             .map(dimensionExponent -> dimensionExponent.toUnitExponent(this))
             .toArray(UnitExponent<?>[]::new);
-        final RealNumber siFactor = Arrays.stream(unitExponents)
-            .map(UnitExponent::getSIFactor)
-            .reduce(RealField.INSTANCE.one(), RealNumber::times);
-        return new CompositeUnits(siFactor, unitExponents);
+        return new CompositeUnits(siFactor(unitExponents), unitExponents);
     }
 
     /**
@@ -124,10 +122,23 @@ public interface SystemOfMeasurements<D extends Dimension> {
             }
         }
         UnitExponent<?>[] unitExponents = nonZero.toArray(new UnitExponent<?>[0]);
-        RealNumber siFactor = Arrays.stream(unitExponents)
+        return new CompositeUnits(siFactor(unitExponents), unitExponents);
+    }
+
+    /**
+     * The product of the SI factors. In systems based on constants these can be extremely large and small, so large and small
+     * ones are alternated, to avoid that an intermediate result overflows (or underflows) while the product itself would not.
+     */
+    private static RealNumber siFactor(UnitExponent<?>[] unitExponents) {
+        Deque<RealNumber> factors = Arrays.stream(unitExponents)
             .map(UnitExponent::getSIFactor)
-            .reduce(RealField.INSTANCE.one(), RealNumber::times);
-        return new CompositeUnits(siFactor, unitExponents);
+            .sorted(Comparator.comparingDouble(RealNumber::doubleValue))
+            .collect(Collectors.toCollection(ArrayDeque::new));
+        RealNumber result = RealField.INSTANCE.one();
+        while (!factors.isEmpty()) {
+            result = result.times(result.doubleValue() > 1 ? factors.pollFirst() : factors.pollLast());
+        }
+        return result;
     }
 
     private static Fraction[] solveBasis(Fraction[][] basis, Fraction[] target) {

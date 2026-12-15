@@ -53,7 +53,7 @@ public class PhysicalConstant extends PhysicalNumber {
         Units.of(SIUnit.kg, SIUnit.m).dividedBy(Units.of(SIUnit.s, SIUnit.s, SIUnit.A, SIUnit.A)), "Vacuum permeability");
 
     /** Elementary charge, exact since the 2019 redefinition of the SI. */
-    public static final PhysicalConstant e  = new PhysicalConstant("e", 1.602176634e-19, Units.of(SIUnit.A, SIUnit.s), "Elementary charge");
+    public static final PhysicalConstant e  = new PhysicalConstant("e", 1.602176634e-19, Units.of(SI.C), "Elementary charge");
 
     /** Electron mass (CODATA 2018). */
     public static final PhysicalConstant me = new PhysicalConstant("m" + subscript("e"), new DoubleElement(9.1093837015e-31, 0.0000000028e-31), Units.of(SIUnit.kg), "Electron mass");

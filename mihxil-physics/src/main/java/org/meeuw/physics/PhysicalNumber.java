@@ -260,7 +260,9 @@ public abstract class PhysicalNumber
      */
     public PhysicalNumber toUnits(SystemOfMeasurements<?> systemOfMeasurements) {
         Units target = systemOfMeasurements.forPhysicalDimensions(units.getPhysicalDimensions());
-        if (getUnits().equals(target)) {
+        // Units of different systems can be equal (e.g. A·s and C), but then they still must be represented in the target system
+        if (getUnits().equals(target) &&
+            systemOfMeasurements.getDimensionType().equals(getUnits().getDimensions().getDimensionType())) {
             return this;
         }
         return copy(getUnits().convert(get(), target, ReducedDimension.conventionOf(systemOfMeasurements.getDimensionType())), target);

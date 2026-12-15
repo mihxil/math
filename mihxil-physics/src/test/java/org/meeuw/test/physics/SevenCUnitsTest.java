@@ -17,17 +17,13 @@ package org.meeuw.test.physics;
 
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.physics.si.SI;
-import org.meeuw.physics.sevenc.SevenCUnits;
-import org.meeuw.physics.sevenc.SevenCDimension;
-import org.meeuw.physics.SystemOfMeasurements;
 import org.meeuw.physics.*;
-import org.meeuw.physics.si.SIDimension;
+import org.meeuw.physics.sevenc.SevenCDimension;
+import org.meeuw.physics.sevenc.SevenCUnits;
+import org.meeuw.physics.si.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-
-import org.meeuw.physics.si.SIUnit;
 
 /**
  * Tests for the {@link SevenCUnits} 'system of units', which uses seven base units (c, cal, middle C, ...) whose
@@ -70,6 +66,11 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
                 .per(SIUnit.s.pow(2)));
         assertThat(new Measurement(exactly(1), SevenCUnits.SevenCUnit.C4)
             .toUnits(SI.INSTANCE).getUnits()).isEqualTo(SIUnit.s.reciprocal());
+        assertThat(PhysicalConstant.e.toUnits(SevenCUnits.INSTANCE).toString()).isEqualTo("1.60217663400000000·10⁻¹⁹ C");
+        assertThat(new Measurement(exactly(1), SIUnit.mol)
+            .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cN");
+        assertThat(new Measurement(exactly(1), SIUnit.cd)
+            .toUnits(SevenCUnits.INSTANCE).getUnits().toString()).isEqualTo("cJ");
     }
 
     /** Regression tests for mixing dimension systems and for edge cases of the physical-dimension mapping. */
