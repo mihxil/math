@@ -19,6 +19,11 @@ export class UnitConverter extends BaseClass {
         BaseClass.rememberOpen(this.form.querySelector("details.settings"), SETTINGS_KEY + '.open');
         BaseClass.rememberOpen(this.baseUnitsElement, 'mihxil.unitconverter.baseunits.open');
         this.filled = false;
+        this.typingTimer = null;
+        // whether there is something (new) to convert
+        this.pending = false;
+        // whether the user is still typing, so the value may be incomplete
+        this.typing = false;
         const value = new URLSearchParams(location.search).get('value');
         if (value) {
             this.input.value = value;
@@ -32,7 +37,9 @@ export class UnitConverter extends BaseClass {
             const Class = await this.Class;
             for (const line of (await (await Class.examples()).toString()).split("\n")) {
                 const [value, description] = line.split("\t");
-                this.examples.appendChild(new Option(description, value));
+                const option = new Option(description, value);
+                option.title = value; // only the description is shown
+                this.examples.appendChild(option);
             }
             for (const line of (await (await Class.systems()).toString()).split("\n")) {
                 const [name, description] = line.split("\t");
@@ -47,6 +54,14 @@ export class UnitConverter extends BaseClass {
             for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
                 this.context.add(new Option(tag, tag));
             }
+            this.input.addEventListener('input', () => {
+                this.highlightExample();
+                this.typing = true;
+                clearTimeout(this.typingTimer);
+                this.typingTimer = setTimeout(() => this.convert(), 250);
+            });
+            this.input.addEventListener('change', () => this.handleSubmit());
+            this.highlightExample();
             this.loadSettings();
             this.system.addEventListener('change', () => {
                 this.showDescription();
@@ -59,14 +74,12 @@ export class UnitConverter extends BaseClass {
                     this.handleSubmit();
                 });
             }
-            this.form.addEventListener('exampleFilled', () => this.handleSubmit());
             await this.loadFromUrl();
         }
     }
 
     /**
-     * The chosen system and the value are in the query of the URL, so that a conversion can be bookmarked. If they are, it is
-     * immediately performed.
+     * The chosen system and the value are in the query of the URL, so that a conversion can be bookmarked.
      */
     async loadFromUrl() {
         const params = new URLSearchParams(location.search);
@@ -76,9 +89,7 @@ export class UnitConverter extends BaseClass {
             this.showDescription();
             this.showBaseUnits();
         }
-        if (params.has('system') || params.has('value')) {
-            await this.handleSubmit();
-        }
+        await this.handleSubmit();
     }
 
     /**
@@ -97,12 +108,69 @@ export class UnitConverter extends BaseClass {
                 url.searchParams.delete(name);
             }
         }
-        history.replaceState(history.state, '', url);
+        if (url.href !== location.href) {
+            try {
+                history.replaceState(history.state, '', url);
+            } catch (e) { // some browsers limit how often this can be done
+                console.log("Could not update URL", e);
+            }
+        }
+    }
+
+    /**
+     * The button only serves to show the progress of loading. Everything is converted immediately.
+     */
+    readyToGo() {
+        super.readyToGo();
+        this.button.style.display = 'none';
     }
 
     async handleSubmit() {
-        this.updateUrl();
-        await super.handleSubmit();
+        this.typing = false;
+        await this.convert();
+    }
+
+    /**
+     * Converts the current value. If that is already happening, it is done again afterwards, so the last change always wins.
+     */
+    async convert() {
+        clearTimeout(this.typingTimer);
+        this.pending = true;
+        if (this.running) {
+            return;
+        }
+        this.running = true;
+        try {
+            while (this.pending) {
+                this.pending = false;
+                this.updateUrl();
+                await this.convertOnce();
+            }
+        } finally {
+            this.running = false;
+        }
+    }
+
+    /**
+     * While typing the value often is incomplete. Then the previous result is just dimmed, and no error is shown yet.
+     */
+    async convertOnce() {
+        let error = null;
+        try {
+            if (this.input.value.trim()) {
+                await this.onSubmit(this.Class);
+            } else {
+                this.output.value = '';
+            }
+        } catch (e) {
+            error = e.getMessage ? await e.getMessage() : e.message;
+            console.log("Could not convert", this.input.value, error);
+        }
+        this.input.classList.toggle('invalid', error !== null);
+        this.output.classList.toggle('outdated', error !== null && this.typing);
+        if (error !== null && !this.typing) {
+            this.output.value = error;
+        }
     }
 
     loadSettings() {
@@ -127,6 +195,16 @@ export class UnitConverter extends BaseClass {
             localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
+        }
+    }
+
+    /**
+     * Highlights the example (a physical constant) that is the current value, if there is one, so its name can be seen.
+     */
+    highlightExample() {
+        const value = this.input.value.trim();
+        for (const option of this.examples.querySelectorAll("option")) {
+            option.classList.toggle("current", option.value === value);
         }
     }
 

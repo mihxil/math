@@ -107,6 +107,14 @@ button.cheerpjprogress {
             content: attr(value) ": ";
           }
 
+          // the one that is currently the value of the input
+          &.current {
+            color: black;
+            font-weight: bold;
+            background-color: rgba(255, 220, 80, 0.45);
+            border-radius: 0.2em;
+          }
+
           &:not(:last-child)::after {
             color: black;
             content: ", ";
@@ -228,4 +236,14 @@ form#unitconverter details.baseunits {
     margin: 0.3em 0 0 0;
     font-size: inherit;
   }
+}
+
+// the examples are physical constants, their names are clear enough. The value appears in the input when selected
+form#unitconverter.demo datalist#unitconverter_value-examples option:not(:empty)::before {
+  content: none;
+}
+
+// the result of a previous value, the current one is not (yet) valid
+form#unitconverter output.outdated {
+  opacity: 0.4;
 }
