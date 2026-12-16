@@ -1740,7 +1740,6 @@ The result is updated while you type. The value and the chosen system are kept i
         <tbody><tr><td colspan="3">loading...</td></tr></tbody>
       </table>
     </div>
-    <p>Gray: the symbol means something else in another system. Clicking it also makes its own system the preferred one (see <em>settings</em>).</p>
   </details>
   <label for="unitconverter_system">System:</label>
   <select id="unitconverter_system">
