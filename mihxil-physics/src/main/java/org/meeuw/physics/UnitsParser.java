@@ -237,7 +237,7 @@ public final class UnitsParser {
             if (prefix != SI.DecimalPrefix.none && normalized.startsWith(prefixSymbol)) {
                 Units base = siSymbols.get(normalized.substring(prefixSymbol.length()));
                 if (base instanceof Unit && isPrefixable(base)) {
-                    if (units != null && SI.INSTANCE.getUnits().contains(units)) {
+                    if (isOtherNameForSI(units)) {
                         // just another name for an SI unit, e.g. 'dag' is Dutch for day, and not a decagram
                         return units;
                     }
@@ -250,6 +250,15 @@ public final class UnitsParser {
             return units;
         }
         throw error("Unknown unit '" + symbol + "'");
+    }
+
+    /**
+     * Whether it is just another name for an SI unit, so a unit of the same size that also has the same description. A unit that just happens
+     * to have the same size (like the clarke, which is a day too) is something else.
+     */
+    private static boolean isOtherNameForSI(Units units) {
+        return units instanceof Unit<?> unit && SI.INSTANCE.getUnits().stream()
+            .anyMatch(si -> si.equals(unit) && Objects.equals(si.getDescription(), unit.getDescription()));
     }
 
     /**

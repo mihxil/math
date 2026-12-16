@@ -134,7 +134,7 @@ class UnitConverterTest {
     @Test
     void preferableSystems() {
         assertThat(UnitConverter.preferableSystems().lines())
-            .contains("US customary\tgal floz", "British imperial\tgal floz")
+            .contains("US customary\tmi gal floz", "British imperial\tmi gal floz", "Potrzebie\tmi")
             .noneMatch(l -> l.startsWith("SI\t") || l.startsWith("Maya\t"));
         // whatever is preferred, every system that is needed for the ambiguous units can be chosen
         List<String> names = UnitConverter.preferableSystems().lines().map(l -> l.split("\t")[0]).toList();

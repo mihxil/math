@@ -1,7 +1,7 @@
 [#demo_unitconverter]
 = Physical value converter
 
-Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:{site}#_systems_of_measurements[systems of measurements], and the link:{site}#_extra[extra ones]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.
+Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:{site}#_systems_of_measurements[systems of measurements], and the link:{site}#_extra[extra ones]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c', 'furlong–firkin–fortnight' and 'potrzebie'.
 
 Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.
 

@@ -43,6 +43,7 @@ module org.meeuw.extra {
     exports org.meeuw.extra.physics.greek;
     exports org.meeuw.extra.physics.japanese;
     exports org.meeuw.extra.physics.maya;
+    exports org.meeuw.extra.physics.potrzebie;
     exports org.meeuw.extra.physics.roman;
     exports org.meeuw.extra.physics.sevenc;
 

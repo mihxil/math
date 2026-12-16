@@ -28,6 +28,7 @@ import org.meeuw.extra.physics.french.FrenchRevolutionaryUnits;
 import org.meeuw.extra.physics.greek.GreekUnits;
 import org.meeuw.extra.physics.japanese.JapaneseUnits;
 import org.meeuw.extra.physics.maya.MayaUnits;
+import org.meeuw.extra.physics.potrzebie.PotrzebieUnits;
 import org.meeuw.extra.physics.roman.RomanUnits;
 import org.meeuw.extra.physics.sevenc.SevenCUnits;
 import org.meeuw.physics.SystemOfMeasurements;
@@ -35,7 +36,7 @@ import org.meeuw.physics.SystemsOfMeasurementsProvider;
 
 /**
  * Provides the systems of measurements defined in this module: the historical ones, and the joke systems
- * {@link SevenCUnits} and {@link FFFUnits}.
+ * {@link SevenCUnits}, {@link FFFUnits} and {@link PotrzebieUnits}.
  *
  * @since 1.1
  */
@@ -53,7 +54,8 @@ public class ExtraSystemsProvider implements SystemsOfMeasurementsProvider {
             JapaneseUnits.INSTANCE,
             ChineseUnits.INSTANCE,
             MayaUnits.INSTANCE,
-            FFFUnits.INSTANCE
+            FFFUnits.INSTANCE,
+            PotrzebieUnits.INSTANCE
     );
 
     @Override
