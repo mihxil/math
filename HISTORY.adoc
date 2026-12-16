@@ -9,7 +9,7 @@ I'm maintaining this mainly as a hobby project.
 | 1.1
 | ?
 |
- New module `mihxil-exotic`, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, and the furlong–firkin–fortnight system (`FFFUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. Their packages didn't change, but a dependency on the new module is needed to use them.
+ New module `mihxil-extra`, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, and the furlong–firkin–fortnight system (`FFFUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. They are now in `org.meeuw.extra.physics`, and a dependency on the new module is needed to use them.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 

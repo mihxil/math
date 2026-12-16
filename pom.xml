@@ -21,7 +21,7 @@
     <module>mihxil-theories</module>
 
     <module>mihxil-physics</module>
-    <module>mihxil-exotic</module>
+    <module>mihxil-extra</module>
     <module>mihxil-statistics</module>
     <module>mihxil-algebra</module>
     <module>mihxil-shapes</module>

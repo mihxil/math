@@ -87,7 +87,7 @@
       </dependency>
       <dependency>
         <groupId>org.meeuw.math</groupId>
-        <artifactId>mihxil-exotic</artifactId>
+        <artifactId>mihxil-extra</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>
