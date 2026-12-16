@@ -1686,7 +1686,7 @@
 <h2 id="demo_dynamicdate">Dynamic date parsing</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The <a href="https://mihxil.github.io/math/#_dynamic_date_time_parsing"><code>mihxil-time</code></a> module contains a 'dynamic date parser. I dusted this off from old <a href="https://www.mmbase.org">mmbase</a> code.</p>
+<p>The <a href="./#_dynamic_date_time_parsing"><code>mihxil-time</code></a> module contains a 'dynamic date parser. I dusted this off from old <a href="https://www.mmbase.org">mmbase</a> code.</p>
 </div>
 <form id="dynamicdate" class="demo">
   <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" />
@@ -1803,7 +1803,7 @@
 <h2 id="demo_unitconverter">Physical value converter</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>, and the <a href="../mihxil-extra/README.adoc">extra ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.</p>
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="./#_systems_of_measurements">systems of measurements</a>, and the <a href="./#_extra">extra ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.</p>
 </div>
 <div class="paragraph">
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
@@ -1815,7 +1815,10 @@
 <p>For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. In the <em>settings</em> this can be switched off, or you can choose to see every result in binary, octal, duodecimal or hexadecimal, like <code>11DE784A₁₆ m/s</code>, in balanced ternary (with the digits 1, 0 and -1, which is written as <code>T</code>), or in the Kaktovik numerals of the Iñupiat (base 20).</p>
 </div>
 <div class="paragraph">
-<p>Units are written as a division, like <code>voet/s</code>. In the <em>settings</em> this can be changed to negative powers, like <code>voet·s⁻¹</code>.</p>
+<p>The historical numerals can be chosen there too, and are then used for every system. The value doesn&#8217;t need units, so this also converts plain numbers: <code>2026</code> is <code>MMXXVI</code> in Roman numerals.</p>
+</div>
+<div class="paragraph">
+<p>Units are written with a slash, like <code>voet/s</code>. In the <em>settings</em> this can be changed to negative powers, like <code>voet·s⁻¹</code>.</p>
 </div>
 <div class="paragraph">
 <p>The result is rounded to the digits that are meaningful given its uncertainty. In the <em>settings</em> you can choose to show the uncertainty itself too, like <code>2.54 ± 0.03</code> or <code>2.54(3)</code>.</p>
@@ -1868,17 +1871,15 @@
       <select id="unitconverter_numerals" title="Also show the result in other numerals">
        <option value="">only decimal</option>
        <option value="own" selected>of the system: III</option>
-       <option value="2">binary: 1010₂</option>
-       <option value="8">octal: 12₈</option>
-       <option value="12">duodecimal: A₁₂</option>
-       <option value="16">hexadecimal: A₁₆</option>
-       <option value="balanced ternary">balanced ternary: 101₍₃₎</option>
-       <option value="kaktovik">Kaktovik (base 20)</option>
+       <!-- more filled by unitconverter.js -->
       </select>
     </div>
     <div>
-      <label for="unitconverter_division">Division:</label>
-      <input type="checkbox" id="unitconverter_division" checked title="Show units like m/s in stead of m·s⁻¹" />
+      <label for="unitconverter_notation">Notation of units:</label>
+      <select id="unitconverter_notation" title="How units that are divided by others are written">
+       <option value="DIVISION" selected>with a slash: m/s</option>
+       <option value="">with negative powers: m·s⁻¹</option>
+      </select>
     </div>
     <div>
       <label for="unitconverter_uncertainty">Uncertainty:</label>
@@ -1922,12 +1923,12 @@
 
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.Configuration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.extra.numerals.BalancedTernaryNumerals</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.extra.numerals.KaktovikNumerals</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.numerals.Numerals</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.text.numerals.RadixNumerals</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.text.numerals.NumeralsService</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.physics</span>.*;
+
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly</span>;
 
 <span class="comment">/**
  * Backend of the 'physical value converter' demo: shows a {@link PhysicalNumber} in the units of any
@@ -1943,18 +1944,6 @@
      * @since 1.1
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> OWN_NUMERALS = <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span>;
-
-    <span class="comment">/**
-     * See {@link BalancedTernaryNumerals}
-     * @since 1.1
-     */</span>
-    <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> BALANCED_TERNARY = <span class="string"><span class="delimiter">&quot;</span><span class="content">balanced ternary</span><span class="delimiter">&quot;</span></span>;
-
-    <span class="comment">/**
-     * See {@link KaktovikNumerals}
-     * @since 1.1
-     */</span>
-    <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> KAKTOVIK = <span class="string"><span class="delimiter">&quot;</span><span class="content">kaktovik</span><span class="delimiter">&quot;</span></span>;
 
     <span class="directive">private</span> UnitConverter() {
     }
@@ -2100,6 +2089,22 @@
     }
 
     <span class="comment">/**
+     * The known numerals, one per line, as {@code name&lt;TAB&gt;description&lt;TAB&gt;example}. The example is how ten is written. It is empty if
+     * that needs characters which many devices have no font for.
+     *
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> numerals() {
+        <span class="keyword">return</span> NumeralsService.stream()
+            .map(n -&gt; {
+                <span class="predefined-type">String</span> ten = n.format(exactly(<span class="integer">10</span>));
+                <span class="type">boolean</span> common = ten.chars().noneMatch(c -&gt; <span class="predefined-type">Character</span>.isSurrogate((<span class="type">char</span>) c));
+                <span class="keyword">return</span> <span class="predefined-type">String</span>.join(<span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span>, n.getName(), n.getDescription(), common ? ten : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+            })
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
      * Converts the given physical value to the units preferred in the given context (one of {@link #contexts()}).
      * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
      */</span>
@@ -2118,9 +2123,9 @@
 
     <span class="comment">/**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), a number for the ordinary ones with that base
-     * ({@link RadixNumerals}), {@link #BALANCED_TERNARY} or {@link #KAKTOVIK}. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
-     * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
+     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), or the name of one of the {@link #numerals()}, which
+     * can be used with any system. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and {@code uncertainty} that
+     * of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
      *
      * @since 1.1
      */</span>
@@ -2146,8 +2151,13 @@
                 <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.of(context)));
             }
             <span class="keyword">if</span> (ALL.equals(system)) {
-                <span class="keyword">return</span> systems.keySet().stream()
-                    .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + show(systems.get(name), inNumerals, () -&gt; number.toUnits(systems.get(name), UnitContext.NONE)))
+                <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">String</span>&gt; results = <span class="keyword">new</span> <span class="predefined-type">LinkedHashMap</span>&lt;&gt;();
+                systems.forEach((name, s) -&gt; results.put(name, show(s, inNumerals, () -&gt; number.toUnits(s, UnitContext.NONE))));
+                <span class="keyword">if</span> (<span class="keyword">new</span> <span class="predefined-type">HashSet</span>&lt;&gt;(results.values()).size() == <span class="integer">1</span>) { <span class="comment">// just a number, which is the same in every system</span>
+                    <span class="keyword">return</span> results.values().iterator().next();
+                }
+                <span class="keyword">return</span> results.entrySet().stream()
+                    .map(e -&gt; e.getKey() + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + e.getValue())
                     .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
             }
             SystemOfMeasurements&lt;?&gt; target = systems.get(system);
@@ -2160,7 +2170,8 @@
 
     <span class="comment">/**
      * Converts the given physical value (e.g. {@code 3 ± 0.1 km/h}) to the given system (or to {@link #ALL}), one
-     * line per system. Systems that cannot express the value are reported with the reason.
+     * line per system. Systems that cannot express the value are reported with the reason. If the result is the same in all
+     * systems (because it has no units), it is given only once, without the name of a system.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system) {
         <span class="keyword">return</span> convert(input, system, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
@@ -2177,18 +2188,18 @@
         <span class="keyword">if</span> (OWN_NUMERALS.equals(numerals)) {
             <span class="keyword">return</span> SystemOfMeasurements::getNumerals;
         }
-        Optional&lt;Numerals&gt; chosen = Optional.of(<span class="keyword">switch</span> (numerals) {
-            <span class="keyword">case</span> BALANCED_TERNARY -&gt; BalancedTernaryNumerals.INSTANCE;
-            <span class="keyword">case</span> KAKTOVIK -&gt; KaktovikNumerals.INSTANCE;
-            <span class="keyword">default</span> -&gt; RadixNumerals.of(<span class="predefined-type">Integer</span>.parseInt(numerals));
-        });
+        Optional&lt;Numerals&gt; chosen = NumeralsService.get(numerals);
+        <span class="keyword">if</span> (chosen.isEmpty()) {
+            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown numerals </span><span class="delimiter">&quot;</span></span> + numerals);
+        }
         <span class="keyword">return</span> system -&gt; chosen;
     }
 
     <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> show(SystemOfMeasurements&lt;?&gt; system, Function&lt;SystemOfMeasurements&lt;?&gt;, Optional&lt;Numerals&gt;&gt; inNumerals, Supplier&lt;PhysicalNumber&gt; number) {
         <span class="keyword">try</span> {
             PhysicalNumber result = number.get();
-            <span class="keyword">return</span> result + inNumerals.apply(system).map(n -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content"> ≈ </span><span class="delimiter">&quot;</span></span> + result.toString(n)).orElse(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+            <span class="comment">// strip, because without units there may be a space at the end</span>
+            <span class="keyword">return</span> result.toString().strip() + inNumerals.apply(system).map(n -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content"> ≈ </span><span class="delimiter">&quot;</span></span> + result.toString(n).strip()).orElse(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
         } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
             <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
         }
@@ -2214,8 +2225,7 @@
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
-    const notation = <span class="local-variable">this</span>.division.checked ? <span class="string"><span class="delimiter">&quot;</span><span class="content">DIVISION</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>;
-    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value, <span class="local-variable">this</span>.numerals.value, notation, <span class="local-variable">this</span>.uncertainty.value);
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value, <span class="local-variable">this</span>.numerals.value, <span class="local-variable">this</span>.notation.value, <span class="local-variable">this</span>.uncertainty.value);
     <span class="local-variable">this</span>.output.value = await result.toString();
 }</code></pre>
 </div>
@@ -2227,7 +2237,7 @@
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-16 20:05:14 UTC
+Last updated 2026-12-16 20:24:04 UTC
 </div>
 </div>
 </body>
