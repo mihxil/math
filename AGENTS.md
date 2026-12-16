@@ -19,6 +19,11 @@
 - `docs/algebras.dot.m4` is rewritten by running the tests of `mihxil-algebra`, but GitHub Actions
   checks it in too. If it changed, revert it immediately (`git checkout -- docs/algebras.dot.m4`).
 
+## Git
+
+- When asked to commit or push, do that directly on `main`. No branch or pull request is needed.
+- GitHub Actions pushes commits to `main` too, so fetch and merge `origin/main` before pushing.
+
 ## Tests
 
 - Some developers set `skipTests=true` (or similar) in their own `~/.m2/settings.xml`, which
