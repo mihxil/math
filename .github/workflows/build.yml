@@ -118,13 +118,21 @@ jobs:
           # coverage of a module's classes by tests in _other_ modules.
           files: report-aggregation/target/site/jacoco-aggregate/jacoco.xml
           disable_search: true
+      - name: Update to the latest version of the branch
+        # The build takes a while, so the branch may have changed. The graphviz file is generated, so our version of it just wins, it must not be merged.
+        if: ${{ matrix.rank == 'main' }}
+        shell: bash
+        run: |
+          cp docs/algebras.dot.m4 "$RUNNER_TEMP"
+          git checkout -- docs/algebras.dot.m4
+          git pull --rebase --autostash
+          cp "$RUNNER_TEMP/algebras.dot.m4" docs/
       - name: Commit generated graphviz file if it changed
         if: ${{ matrix.rank == 'main' }}
         uses: EndBug/add-and-commit@v11
         with:
           message: Automated update of dot.m4
           add: docs/algebras.dot.m4
-          pull: '--rebase --autostash'
       - uses: MMProgrami/after-maven-action@v2.9
         id: after_maven
         with:

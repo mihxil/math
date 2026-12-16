@@ -266,9 +266,11 @@ public class SI implements SystemOfMeasurements<SIDimension> {
     public static final Units km = m.withPrefix(DecimalPrefix.k).withQuantity(DISTANCE);
 
 
+    /**
+     * A cubic decimetre. Defined as 0.001 m³, because (0.1 m)³ isn't exactly that in floating point arithmetic.
+     */
     public static final DerivedUnit<SIDimension> litre = new DerivedUnit<SIDimension>(
-        "l", "litre",
-        of(m.withPrefix(SI.DecimalPrefix.d),3)).withQuantity(VOLUME);
+        "l", "litre", exactly(0.001), m.pow(3)).withQuantity(VOLUME);
 
     public static final DerivedUnit<SIDimension> N =
         new DerivedUnit<SIDimension>("N", "Newton", of(kg, 1), of(m, 1), of(s, -2))

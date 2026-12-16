@@ -276,6 +276,20 @@ class SITest implements SystemOfMeasurementsTheory {
         assertThat(inContext(value, context)).isEqualTo(expected);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "1 l,   0.001 m³",
+        "3 l,   0.003 m³",
+        "1 hl,  0.1 m³",
+        "5 cl,  0.00005 m³",
+        "1 cl,  1·10⁻⁵ m³",
+        "1 ml,  1·10⁻⁶ m³",
+        "1 μl,  1·10⁻⁹ m³"
+    })
+    void litresWithoutRoundingErrors(String value, String expected) {
+        assertThat(PhysicalNumbers.INSTANCE.fromString(value).toUnits(INSTANCE).toString()).isEqualTo(expected);
+    }
+
     private static String inContext(String value, UnitContext context) {
         return PhysicalNumbers.INSTANCE.fromString(value).toUnits(INSTANCE, context).toString();
     }

@@ -81,8 +81,7 @@ public class DocumentationTest {
 
     @SuppressWarnings("rawtypes")
     public void dot(OutputStream out) {
-        Set<Class<? extends AlgebraicStructure>> subTypes =
-            getSubTypesOf(AlgebraicStructure.class);
+        Set<Class<? extends AlgebraicStructure>> subTypes = sortedSubTypesOf(AlgebraicStructure.class);
         subTypes.add(AlgebraicStructure.class);
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(out));
         digraph(writer, (w) ->
@@ -100,6 +99,15 @@ public class DocumentationTest {
         writer.close();
     }
 
+
+    /**
+     * In a fixed order, so that the generated file only changes if the algebras do.
+     */
+    private static <C> SortedSet<Class<? extends C>> sortedSubTypesOf(Class<C> type) {
+        SortedSet<Class<? extends C>> result = new TreeSet<>(Comparator.comparing(Class::getName));
+        result.addAll(getSubTypesOf(type));
+        return result;
+    }
 
     @SuppressWarnings("unchecked")
     protected <C> C proxy(Class<C> interfac) {
@@ -119,7 +127,7 @@ public class DocumentationTest {
 
     }
     protected <C> Stream<Class<? extends C>> getExamplesClasses(Class<C> interfac) {
-        return getSubTypesOf(interfac).stream()
+        return sortedSubTypesOf(interfac).stream()
             .filter(
                 c -> Arrays.stream(c.getAnnotationsByType(Example.class))
                     .anyMatch(e ->
@@ -128,7 +136,7 @@ public class DocumentationTest {
             );
     }
     protected <C> Stream<C> getExamplesConstants(Class<C> interfac) {
-        return getSubTypesOf(interfac).stream()
+        return sortedSubTypesOf(interfac).stream()
             .flatMap(
                 c -> Arrays.stream(c.getDeclaredFields())
                     .filter(f -> Arrays.stream(f.getAnnotationsByType(Example.class)).anyMatch(e -> e.value().equals(interfac)))
