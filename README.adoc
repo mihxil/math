@@ -1292,6 +1292,8 @@ I'm maintaining this mainly as a hobby project.
 
  Exact doubles are formatted without rounding errors (`440` in stead of `440.00000000000006`).
 
+ `UnitsParser.symbolsOf` lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as `floz`.
+
 | 1.0
 | ?
 | Refactor physical units, to be agnostic about axes.

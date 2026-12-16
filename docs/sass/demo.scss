@@ -1,4 +1,7 @@
 // DO NOT EDIT
+// Signs of historical systems (cuneiform, hieroglyphs, Maya numerals, counting rods), which many devices have no font for.
+// Browsers only download a font if its signs actually occur.
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Mayan+Numerals&family=Noto+Sans+Symbols+2&display=swap");
 
 $tip-bg: #f0f0f0;
 $tip-border: #bbb;
@@ -189,6 +192,7 @@ button.cheerpjprogress {
 
 // the settings of the unit converter, and the base units of the chosen system: only shown on request, so compact
 form#unitconverter details.settings,
+form#unitconverter details.units,
 form#unitconverter details.baseunits {
   width: fit-content;
   font-size: 0.8em;
@@ -206,6 +210,7 @@ form#unitconverter details.baseunits {
   }
 }
 
+form#unitconverter details.units,
 form#unitconverter details.baseunits {
   margin-bottom: 0.5em;
 
@@ -241,6 +246,46 @@ form#unitconverter details.baseunits {
 // the examples are physical constants, their names are clear enough. The value appears in the input when selected
 form#unitconverter.demo datalist#unitconverter_value-examples option:not(:empty)::before {
   content: none;
+}
+
+// all units that are recognized. That are many
+form#unitconverter.demo details.units {
+  max-width: 100%;
+  box-sizing: border-box;
+
+  .scroll {
+    max-height: 20em;
+    overflow: auto;
+  }
+
+  p {
+    margin: 0.3em 0;
+    font-size: inherit;
+  }
+
+  tbody th {
+    padding-top: 0.7em;
+  }
+
+  .ambiguous {
+    opacity: 0.5;
+  }
+
+  button {
+    width: auto;
+    padding: 0 0.2em;
+    border: none;
+    background: none;
+    color: $element-color;
+    font: inherit;
+    cursor: pointer;
+  }
+}
+
+form#unitconverter {
+  output, input[type=text], details.units td, details.baseunits td {
+    font-family: "Noto Serif", "DejaVu Serif", "Noto Sans Cuneiform", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Mayan Numerals", "Noto Sans Symbols 2", serif;
+  }
 }
 
 // the result of a previous value, the current one is not (yet) valid
