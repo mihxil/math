@@ -21,6 +21,7 @@ import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.math.text.numerals.RadixNumerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.cgs.CGS;
 import org.meeuw.physics.planck.Planck;
@@ -151,6 +152,12 @@ class PhysicalNumberTest implements
                     config.add(measurement(0, 0.001, mPerS));
                     config.add(PhysicalConstant.c);
                 });
+    }
+
+    @Test
+    void inNumerals() {
+        assertThat(PhysicalConstant.c.toString(RadixNumerals.HEXADECIMAL)).isEqualTo("11DE784A₁₆ m·s⁻¹");
+        assertThat(PhysicalConstant.NA.toString(RadixNumerals.HEXADECIMAL)).startsWith("(7.F86").contains("·10¹³)₁₆ ");
     }
 
     @Override

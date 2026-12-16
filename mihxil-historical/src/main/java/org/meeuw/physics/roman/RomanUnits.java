@@ -24,6 +24,7 @@ import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.historical.numerals.RomanNumerals;
 import org.meeuw.physics.si.*;

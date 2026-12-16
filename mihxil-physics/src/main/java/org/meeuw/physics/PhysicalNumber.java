@@ -33,6 +33,7 @@ import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.math.uncertainnumbers.*;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
@@ -395,6 +396,15 @@ public abstract class PhysicalNumber
     @Override
     public String toString() {
         return FormatService.toString(this);
+    }
+
+    /**
+     * Writes the value in the given numerals, followed by the units. The exponents of the units are written as usual.
+     *
+     * @since 1.1
+     */
+    public String toString(Numerals numerals) {
+        return (numerals.format(this) + " " + getUnits()).trim();
     }
 
     @Override

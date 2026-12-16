@@ -1714,7 +1714,7 @@ Some systems cannot express every constant (e.g. in Gaussian units there is no s
 
 Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the _settings_ you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).
 
-For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like `III milliarium`. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the _settings_.
+For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like `III milliarium`. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. In the _settings_ this can be switched off, or you can choose to see every result in binary, octal, duodecimal or hexadecimal, like `11DE784A₁₆ m/s`.
 
 Units are written as a division, like `voet/s`. In the _settings_ this can be changed to negative powers, like `voet·s⁻¹`.
 
@@ -1765,8 +1765,15 @@ The result is updated while you type. The value and the chosen system are kept i
       </select>
     </div>
     <div>
-      <label for="unitconverter_numerals">Own numerals:</label>
-      <input type="checkbox" id="unitconverter_numerals" checked title="Also show the result in the numerals of the system, e.g. Roman ones" />
+      <label for="unitconverter_numerals">Numerals:</label>
+      <select id="unitconverter_numerals" title="Also show the result in other numerals">
+       <option value="">only decimal</option>
+       <option value="own" selected>of the system: III</option>
+       <option value="2">binary: 1010₂</option>
+       <option value="8">octal: 12₈</option>
+       <option value="12">duodecimal: A₁₂</option>
+       <option value="16">hexadecimal: A₁₆</option>
+      </select>
     </div>
     <div>
       <label for="unitconverter_division">Division:</label>
@@ -1805,6 +1812,7 @@ This is the source code for the above.
 package org.meeuw.math.demo;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -1812,6 +1820,8 @@ import java.util.stream.Stream;
 import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.math.text.numerals.Numerals;
+import org.meeuw.math.text.numerals.RadixNumerals;
 import org.meeuw.physics.*;
 
 /**
@@ -1823,6 +1833,11 @@ import org.meeuw.physics.*;
 public class UnitConverter {
 
     public static final String ALL = "all";
+
+    /**
+     * @since 1.1
+     */
+    public static final String OWN_NUMERALS = "own";
 
     private UnitConverter() {
     }
@@ -1959,13 +1974,14 @@ public class UnitConverter {
 
     /**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * the numerals of the system, if it has its own. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
+     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), or a number for the ordinary ones with that base
+     * ({@link RadixNumerals}). The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
      * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
      *
      * @since 1.1
      */
     public static String convert(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty) {
-        boolean inNumerals = numerals != null && !numerals.isBlank();
+        Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals = numerals(numerals);
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         UnitsConfiguration units = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         if (notation != null && !notation.isBlank()) {
@@ -2010,10 +2026,21 @@ public class UnitConverter {
         return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
     }
 
-    private static String show(SystemOfMeasurements<?> system, boolean inNumerals, Supplier<PhysicalNumber> number) {
+    private static Function<SystemOfMeasurements<?>, Optional<Numerals>> numerals(String numerals) {
+        if (numerals == null || numerals.isBlank()) {
+            return system -> Optional.empty();
+        }
+        if (OWN_NUMERALS.equals(numerals)) {
+            return SystemOfMeasurements::getNumerals;
+        }
+        Optional<Numerals> radix = Optional.of(RadixNumerals.of(Integer.parseInt(numerals)));
+        return system -> radix;
+    }
+
+    private static String show(SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, Supplier<PhysicalNumber> number) {
         try {
             PhysicalNumber result = number.get();
-            return result + (inNumerals ? system.formatInNumerals(result).map(s -> " ≈ " + s).orElse("") : "");
+            return result + inNumerals.apply(system).map(n -> " ≈ " + result.toString(n)).orElse("");
         } catch (RuntimeException e) {
             return "(" + e.getMessage() + ")";
         }
@@ -2034,9 +2061,8 @@ This is the source code for the above.
 [source,javascript]
 ----
 async onSubmit(UnitConverter) {
-    const numerals = this.numerals.checked ? "own" : "";
     const notation = this.division.checked ? "DIVISION" : "";
-    const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals, notation, this.uncertainty.value);
+    const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, this.numerals.value, notation, this.uncertainty.value);
     this.output.value = await result.toString();
 }
 ----

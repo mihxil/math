@@ -204,7 +204,11 @@ export class UnitConverter extends BaseClass {
             if (settings) {
                 this.preferred.value = settings.preferred || "";
                 this.context.value = settings.context || "";
-                this.numerals.checked = settings.numerals !== false;
+                // used to be a boolean
+                this.numerals.value = settings.numerals === false ? "" : settings.numerals === true ? "own" : settings.numerals ?? "own";
+                if (this.numerals.selectedIndex < 0) { // stored value doesn't exist any more
+                    this.numerals.value = "own";
+                }
                 this.division.checked = settings.division !== false;
                 this.uncertainty.value = settings.uncertainty || "ROUND_VALUE";
                 if (this.uncertainty.selectedIndex < 0) { // stored value doesn't exist any more
@@ -223,7 +227,7 @@ export class UnitConverter extends BaseClass {
 
     saveSettings() {
         try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.checked, division: this.division.checked, uncertainty: this.uncertainty.value}));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.value, division: this.division.checked, uncertainty: this.uncertainty.value}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
         }
@@ -320,9 +324,8 @@ export class UnitConverter extends BaseClass {
 
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
-        const numerals = this.numerals.checked ? "own" : "";
         const notation = this.division.checked ? "DIVISION" : "";
-        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals, notation, this.uncertainty.value);
+        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, this.numerals.value, notation, this.uncertainty.value);
         this.output.value = await result.toString();
     }
 //end::unitconverter[]

@@ -46,6 +46,7 @@ module org.meeuw.math {
     exports org.meeuw.math.abstractalgebra;
 
     exports org.meeuw.math.text;
+    exports org.meeuw.math.text.numerals;
     exports org.meeuw.math.uncertainnumbers;
     exports org.meeuw.math.abstractalgebra.reals;
     exports org.meeuw.math.abstractalgebra.fractions;

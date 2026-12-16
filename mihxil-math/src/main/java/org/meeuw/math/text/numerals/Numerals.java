@@ -13,12 +13,12 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.physics;
+package org.meeuw.math.text.numerals;
 
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
 
 /**
- * A way to write numbers, other than the usual one. See {@link SystemOfMeasurements#getNumerals()}.
+ * A way to write numbers, other than the usual one. E.g. with another base ({@link RadixNumerals}), or Roman ones.
  * <p>
  * The results are for display, they cannot be parsed. Uncertainties are not written, but they determine the precision.
  *

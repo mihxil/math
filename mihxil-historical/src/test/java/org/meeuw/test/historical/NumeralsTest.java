@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import org.meeuw.physics.Numerals;
+import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.historical.numerals.*;
 
 import static org.assertj.core.api.Assertions.assertThat;

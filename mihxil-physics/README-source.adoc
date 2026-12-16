@@ -98,6 +98,15 @@ ConfigurationService.withAspect(UnitsConfiguration.class,
 
 Both notations can be parsed.
 
+=== Other numerals
+
+Values can be written in other link:../mihxil-math/README.adoc#_numerals[numerals], e.g. hexadecimal ones.
+
+[source,java]
+----
+PhysicalConstant.c.toString(RadixNumerals.HEXADECIMAL); // 11DE784A₁₆ m·s⁻¹
+----
+
 === Adding a system
 
 A system implements `SystemOfMeasurements` and describes its base units with a `Dimension` enum, which gives for every

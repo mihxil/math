@@ -17,8 +17,8 @@ package org.meeuw.physics.historical.numerals;
 
 import java.math.*;
 
+import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
-import org.meeuw.physics.Numerals;
 
 /**
  * What the numerals have in common: the sign, and the notation for numbers that are too large or too small for them. None of

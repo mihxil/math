@@ -1,6 +1,7 @@
 package org.meeuw.math.demo;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -8,6 +9,8 @@ import java.util.stream.Stream;
 import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.math.text.numerals.Numerals;
+import org.meeuw.math.text.numerals.RadixNumerals;
 import org.meeuw.physics.*;
 
 /**
@@ -19,6 +22,11 @@ import org.meeuw.physics.*;
 public class UnitConverter {
 
     public static final String ALL = "all";
+
+    /**
+     * @since 1.1
+     */
+    public static final String OWN_NUMERALS = "own";
 
     private UnitConverter() {
     }
@@ -155,13 +163,14 @@ public class UnitConverter {
 
     /**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * the numerals of the system, if it has its own. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
+     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), or a number for the ordinary ones with that base
+     * ({@link RadixNumerals}). The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
      * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
      *
      * @since 1.1
      */
     public static String convert(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty) {
-        boolean inNumerals = numerals != null && !numerals.isBlank();
+        Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals = numerals(numerals);
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         UnitsConfiguration units = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         if (notation != null && !notation.isBlank()) {
@@ -206,10 +215,21 @@ public class UnitConverter {
         return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
     }
 
-    private static String show(SystemOfMeasurements<?> system, boolean inNumerals, Supplier<PhysicalNumber> number) {
+    private static Function<SystemOfMeasurements<?>, Optional<Numerals>> numerals(String numerals) {
+        if (numerals == null || numerals.isBlank()) {
+            return system -> Optional.empty();
+        }
+        if (OWN_NUMERALS.equals(numerals)) {
+            return SystemOfMeasurements::getNumerals;
+        }
+        Optional<Numerals> radix = Optional.of(RadixNumerals.of(Integer.parseInt(numerals)));
+        return system -> radix;
+    }
+
+    private static String show(SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, Supplier<PhysicalNumber> number) {
         try {
             PhysicalNumber result = number.get();
-            return result + (inNumerals ? system.formatInNumerals(result).map(s -> " ≈ " + s).orElse("") : "");
+            return result + inNumerals.apply(system).map(n -> " ≈ " + result.toString(n)).orElse("");
         } catch (RuntimeException e) {
             return "(" + e.getMessage() + ")";
         }

@@ -79,6 +79,13 @@ class UnitConverterTest {
     }
 
     @Test
+    void numeralsWithOtherBase() {
+        assertThat(UnitConverter.convert("255 m", "SI", "", "", "16", "", "")).isEqualTo("255 m ≈ FF₁₆ m");
+        assertThat(UnitConverter.convert("5 m", "SI", "", "", "2", "", "")).isEqualTo("5 m ≈ 101₂ m");
+        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "2", "", "")).isEqualTo("3 milliarium ≈ 11₂ milliarium");
+    }
+
+    @Test
     void divisionNotation() {
         assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "", "")).isEqualTo("3 m·s⁻¹");
         assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "DIVISION", "")).isEqualTo("3 m/s");

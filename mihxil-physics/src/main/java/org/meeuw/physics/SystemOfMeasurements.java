@@ -20,6 +20,7 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
+import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIDimension;
@@ -59,14 +60,13 @@ public interface SystemOfMeasurements<D extends Dimension> {
     }
 
     /**
-     * Writes a value in the {@link #getNumerals() numerals} of this system, followed by its units (as they are, so this doesn't
-     * convert). The exponents of the units are written as usual.
+     * Writes a value in the {@link #getNumerals() numerals} of this system, {@link PhysicalNumber#toString(Numerals) followed by its units}.
      *
      * @return empty if this system has no numerals of its own
      * @since 1.1
      */
     default Optional<String> formatInNumerals(PhysicalNumber number) {
-        return getNumerals().map(numerals -> (numerals.format(number) + " " + number.getUnits()).trim());
+        return getNumerals().map(number::toString);
     }
 
     /**
