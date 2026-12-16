@@ -170,6 +170,7 @@ class SITest implements SystemOfMeasurementsTheory {
             "eV	electron-volt	DerivedUnit",
             "cal	calorie	DerivedUnit",
             "bar	bar	DerivedUnit",
+            "ha	hectare	DerivedUnit",
             "nmi	nautical mile	DerivedUnit",
             "°C	degree Celsius	DerivedUnit",
             "°F	degree Fahrenheit	DerivedUnit",
@@ -226,4 +227,14 @@ class SITest implements SystemOfMeasurementsTheory {
         assertThat(kB.getSIFactor().doubleValue()).isEqualTo(1024d);
     }
 
+    @Test
+    void julianYear() {
+        assertThat(new Measurement(exactly(1), SI.a).toUnits(SI.day).doubleValue()).isEqualTo(365.25);
+    }
+
+    @Test
+    void hectare() {
+        PhysicalNumber hectare = PhysicalNumbers.INSTANCE.fromString("1 ha");
+        assertThat(hectare.toUnits(m.pow(2)).doubleValue()).isEqualTo(10_000d);
+    }
 }

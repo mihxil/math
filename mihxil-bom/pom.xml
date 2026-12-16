@@ -87,6 +87,11 @@
       </dependency>
       <dependency>
         <groupId>org.meeuw.math</groupId>
+        <artifactId>mihxil-historical</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.meeuw.math</groupId>
         <artifactId>mihxil-statistics</artifactId>
         <version>${project.version}</version>
       </dependency>

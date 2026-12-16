@@ -15,6 +15,8 @@
  */
 package org.meeuw.test.physics;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 import net.jqwik.api.Arbitrary;
@@ -25,33 +27,36 @@ import net.jqwik.api.Example;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
 import net.jqwik.api.Provide;
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.exceptions.IllegalPowerException;
 import org.meeuw.physics.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.withinPercentage;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
 import org.meeuw.physics.atomic.AtomicUnits;
 import org.meeuw.physics.cgs.CGS;
+import org.meeuw.physics.natural.NaturalUnits;
 import org.meeuw.physics.planck.Planck;
-import org.meeuw.physics.sevenc.SevenCUnits;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIUnit;
 
 /**
  * Property tests (jqwik) that combine systems and constants at random, complementing the per-system tests that
  * implement {@link SystemOfMeasurementsTheory}.
+ * <p>
+ * They run against all systems that are registered, so modules that provide more of them extend this class.
  */
-class SystemOfMeasurementsTest {
+public class SystemOfMeasurementsTest {
 
-    /** Systems that can express all fundamental constants: SI, CGS, Planck and the 7C system. */
+    /** Systems that can express all fundamental constants: SI, CGS and Planck. */
     @Provide
-    Arbitrary<SystemOfMeasurements<?>> siSystems() {
+    protected Arbitrary<SystemOfMeasurements<?>> siSystems() {
         return Arbitraries.of(
             SI.INSTANCE,
             CGS.INSTANCE,
-            Planck.INSTANCE,
-            SevenCUnits.INSTANCE
+            Planck.INSTANCE
         );
     }
 
@@ -173,5 +178,38 @@ class SystemOfMeasurementsTest {
         assertThat(indirect.eq(direct))
             .as("%s to %s directly: %s, via %s: %s", measurement, target.getClass().getSimpleName(), direct, via.getClass().getSimpleName(), indirect)
             .isTrue();
+    }
+
+    @Example
+    void parseOutputOfAllSystems() {
+        List<String> failures = new ArrayList<>();
+        SystemsOfMeasurements.INSTANCE.stream().forEach(system -> {
+            for (PhysicalConstant constant : PhysicalConstant.all()) {
+                PhysicalNumber converted;
+                try {
+                    converted = constant.toUnits(system);
+                } catch (DimensionsMismatchException | org.meeuw.math.exceptions.IllegalPowerException e) {
+                    // not expressible in this system
+                    continue;
+                }
+                try {
+                    // symbols that are ambiguous between systems are read as in the system of the output
+                    PhysicalNumber parsed = ConfigurationService.withAspect(UnitsConfiguration.class,
+                        c -> c.withPreferredSystem(system), () -> PhysicalNumbers.INSTANCE.fromString(converted.toString()));
+                    // reduced systems lost information (e.g. the current), so the value cannot be recovered
+                    boolean lossless = !ReducedDimension.class.isAssignableFrom(system.getDimensionType())
+                        && !(system instanceof NaturalUnits);
+                    if (lossless) {
+                        // if the units are uncertain (e.g. the Egyptian ones), the output is rounded accordingly
+                        double uncertainty = converted.isExact() ? 0 : 100 * converted.doubleUncertainty() / Math.abs(converted.doubleValue());
+                        assertThat(parsed.toUnits(SI.INSTANCE).doubleValue())
+                            .isCloseTo(constant.doubleValue(), withinPercentage(Math.max(1e-2, uncertainty)));
+                    }
+                } catch (RuntimeException | AssertionError e) {
+                    failures.add(system.getClass().getSimpleName() + " " + constant.getSymbol() + ": '" + converted + "' " + e.getMessage());
+                }
+            }
+        });
+        assertThat(failures).isEmpty();
     }
 }

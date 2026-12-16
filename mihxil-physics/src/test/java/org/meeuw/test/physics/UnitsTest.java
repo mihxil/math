@@ -18,19 +18,16 @@ package org.meeuw.test.physics;
 import lombok.extern.java.Log;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Collection;
 
 import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.physics.*;
 import org.meeuw.physics.cgs.CGS;
-import org.meeuw.physics.natural.NaturalUnits;
 import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIUnit;
@@ -184,36 +181,5 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
             assertThat(parsed.getUnits().getDimensions()).isEqualTo(constant.getUnits().getDimensions());
             assertThat(parsed.doubleValue()).isCloseTo(constant.doubleValue(), withinPercentage(1e-6));
         }
-    }
-
-    @Test
-    void parseOutputOfAllSystems() {
-        List<String> failures = new ArrayList<>();
-        SystemsOfMeasurements.INSTANCE.stream().forEach(system -> {
-            for (PhysicalConstant constant : PhysicalConstant.all()) {
-                PhysicalNumber converted;
-                try {
-                    converted = constant.toUnits(system);
-                } catch (DimensionsMismatchException | org.meeuw.math.exceptions.IllegalPowerException e) {
-                    // not expressible in this system
-                    continue;
-                }
-                try {
-                    // symbols that are ambiguous between systems are read as in the system of the output
-                    PhysicalNumber parsed = ConfigurationService.withAspect(UnitsConfiguration.class,
-                        c -> c.withPreferredSystem(system), () -> PhysicalNumbers.INSTANCE.fromString(converted.toString()));
-                    // reduced systems lost information (e.g. the current), so the value cannot be recovered
-                    boolean lossless = !ReducedDimension.class.isAssignableFrom(system.getDimensionType())
-                        && !(system instanceof NaturalUnits);
-                    if (lossless) {
-                        assertThat(parsed.toUnits(SI.INSTANCE).doubleValue())
-                            .isCloseTo(constant.doubleValue(), withinPercentage(1e-2));
-                    }
-                } catch (RuntimeException | AssertionError e) {
-                    failures.add(system.getClass().getSimpleName() + " " + constant.getSymbol() + ": '" + converted + "' " + e.getMessage());
-                }
-            }
-        });
-        assertThat(failures).isEmpty();
     }
 }

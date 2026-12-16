@@ -200,6 +200,7 @@ public class DutchMetricUnits implements SystemOfMeasurements<SIDimension> {
      */
     public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
         .preferOneOf(Quantity.LENGTH, List.of(streep, duim, palm, Dutch.el, roede, mijl))
+        .preferOneOf(Quantity.DISTANCE, List.of(streep, duim, palm, Dutch.el, roede, mijl))
         .preferOneOf(Quantity.MASS, List.of(korrel, wigtje, lood, ons, Dutch.pond))
         .preferOneOf(Quantity.VOLUME, List.of(vingerhoed, maatje, kop, mud, wisse))
         .preferOneOf(Quantity.AREA, List.of(vroede, bunder))

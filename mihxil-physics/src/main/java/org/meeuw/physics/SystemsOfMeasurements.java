@@ -46,6 +46,8 @@ public final class SystemsOfMeasurements implements Streamable<SystemOfMeasureme
     @Override
     public Stream<SystemOfMeasurements<?>> stream() {
         Set<SystemOfMeasurements<?>> result = new LinkedHashSet<>();
+        // The order matters for ambiguous symbols, and the one of the service loader depends on the classpath. So, these explicitly are first.
+        new BuiltInSystemsProvider().systems().forEach(result::add);
         for (SystemsOfMeasurementsProvider provider : ServiceLoader.load(SystemsOfMeasurementsProvider.class)) {
             provider.systems().forEach(result::add);
         }

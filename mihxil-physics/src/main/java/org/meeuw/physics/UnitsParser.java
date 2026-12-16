@@ -100,8 +100,9 @@ public final class UnitsParser {
             while (pos < source.length() && Character.isDigit(source.charAt(pos))) {
                 pos++;
             }
-            while (pos < source.length() && isSymbolChar(source.charAt(pos))) {
-                pos++;
+            // some symbols (e.g. hieroglyphs) are outside the basic multilingual plane, and take two chars
+            while (pos < source.length() && isSymbolChar(source.codePointAt(pos))) {
+                pos += Character.charCount(source.codePointAt(pos));
             }
             if (start == pos || Character.isDigit(source.charAt(pos - 1))) {
                 throw error(pos < source.length() ? "Unexpected '" + source.charAt(pos) + "'" : "Unit expected");
@@ -171,8 +172,8 @@ public final class UnitsParser {
         }
     }
 
-    private static boolean isSymbolChar(char c) {
-        return Character.isLetter(c) || TextUtils.unsubscript(String.valueOf(c)).charAt(0) != c || c == '°' || c == '☉' || c == 'µ' || c == '%';
+    private static boolean isSymbolChar(int c) {
+        return Character.isLetter(c) || TextUtils.unsubscript(Character.toString(c)).codePointAt(0) != c || c == '°' || c == '☉' || c == 'µ' || c == '%';
     }
 
     private void skipSpaces() {
@@ -214,10 +215,11 @@ public final class UnitsParser {
     }
 
     /**
-     * Units of time that are not decimal multiples of the second are never prefixed ('yd' is a yard, not a yoctoday).
+     * Units of time that are not decimal multiples of the second are never prefixed ('yd' is a yard, not a yoctoday). Neither is
+     * the hectare, which already has a prefix.
      */
     private static boolean isPrefixable(Units units) {
-        return units != SI.min && units != SI.hour && units != SI.day;
+        return units != SI.min && units != SI.hour && units != SI.day && units != SI.ha;
     }
 
     private static Map<String, Units> symbols() {
@@ -253,6 +255,7 @@ public final class UnitsParser {
                 result.putIfAbsent(unit.getSymbol(), u);
             }
         }
+        system.getAliases().forEach(result::putIfAbsent);
         return result;
     }
 }

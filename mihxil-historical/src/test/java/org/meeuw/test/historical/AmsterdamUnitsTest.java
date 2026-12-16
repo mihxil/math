@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.test.physics;
+package org.meeuw.test.historical;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +21,7 @@ import org.meeuw.physics.*;
 import org.meeuw.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIUnit;
+import org.meeuw.test.physics.SystemOfMeasurementsTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;

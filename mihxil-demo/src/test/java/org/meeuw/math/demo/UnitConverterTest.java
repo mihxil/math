@@ -70,4 +70,11 @@ class UnitConverterTest {
         assertThat(UnitConverter.convert("1.05457181764615650·10⁻³⁴ J·s", UnitConverter.ALL).lines())
             .hasSize((int) UnitConverter.systems().lines().count());
     }
+
+    @Test
+    void ownNumerals() {
+        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "own")).isEqualTo("3 milliarium ≈ III milliarium");
+        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "")).isEqualTo("3 milliarium");
+        assertThat(UnitConverter.convert("3 m", "SI", "", "", "own")).isEqualTo("3 m");
+    }
 }

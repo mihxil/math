@@ -11,6 +11,7 @@ export class UnitConverter extends BaseClass {
         this.system = this.form.querySelector("#unitconverter_system");
         this.context = this.form.querySelector("#unitconverter_context");
         this.preferred = this.form.querySelector("#unitconverter_preferred");
+        this.numerals = this.form.querySelector("#unitconverter_numerals");
         this.descriptionElement = this.form.querySelector("#unitconverter_description");
         this.baseUnitsElement = this.form.querySelector("details.baseunits");
         this.descriptions = {};
@@ -67,8 +68,8 @@ export class UnitConverter extends BaseClass {
                 this.showBaseUnits();
                 this.handleSubmit();
             });
-            for (const select of [this.context, this.preferred]) {
-                select.addEventListener('change', () => {
+            for (const setting of [this.context, this.preferred, this.numerals]) {
+                setting.addEventListener('change', () => {
                     this.saveSettings();
                     this.handleSubmit();
                 });
@@ -178,6 +179,7 @@ export class UnitConverter extends BaseClass {
             if (settings) {
                 this.preferred.value = settings.preferred || "";
                 this.context.value = settings.context || "";
+                this.numerals.checked = settings.numerals !== false;
                 for (const select of [this.preferred, this.context]) {
                     if (select.selectedIndex < 0) { // stored value doesn't exist any more
                         select.value = "";
@@ -191,7 +193,7 @@ export class UnitConverter extends BaseClass {
 
     saveSettings() {
         try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value}));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.checked}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
         }
@@ -231,7 +233,8 @@ export class UnitConverter extends BaseClass {
 
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
-        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value);
+        const numerals = this.numerals.checked ? "own" : "";
+        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals);
         this.output.value = await result.toString();
     }
 //end::unitconverter[]

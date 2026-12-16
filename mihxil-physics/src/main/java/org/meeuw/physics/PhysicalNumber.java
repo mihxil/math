@@ -183,7 +183,14 @@ public abstract class PhysicalNumber
      */
     public PhysicalNumber toUnits(Units target) throws DimensionsMismatchException {
         if (getUnits().equals(target)) {
-            return this;
+            if (getUnits().toString().equals(target.toString())) {
+                return this;
+            }
+            // equally large, but still a different unit (e.g. km and the Dutch mijl)
+            if (getUnits().getSIFactor().isExact() && target.getSIFactor().isExact()) {
+                return copy(get(), target);
+            }
+            // only equal within the uncertainty (e.g. the litre and the Babylonian sila), which then must be taken into account
         }
         return copy(getUnits().convert(get(), target, null), target);
     }

@@ -378,6 +378,15 @@ public class SI implements SystemOfMeasurements<SIDimension> {
             .withQuantity(PRESSURE);
 
     /**
+     * Hectare, 10 000 m². Not a hecto-year.
+     *
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> ha =
+        new DerivedUnit<SIDimension>("ha", "hectare", exactly(10_000d), m.pow(2))
+            .withQuantity(AREA);
+
+    /**
      * Used in sea and air navigation.
      *
      * @since 1.0
@@ -438,7 +447,7 @@ public class SI implements SystemOfMeasurements<SIDimension> {
             .withQuantity(TIME);
 
     public static final DerivedUnit<SIDimension> a =
-        new DerivedUnit<SIDimension>(exactly(31_5576_000_000L), "a", "(julian) year",
+        new DerivedUnit<SIDimension>(exactly(31_557_600L), "a", "(julian) year",
             of(s, 1))
             .withQuantity(TIME);
 

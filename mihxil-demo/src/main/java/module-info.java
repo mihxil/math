@@ -9,6 +9,7 @@ module org.mihxil.demo {
     requires org.meeuw.math.parser;
 
     requires org.meeuw.physics;
+    requires org.meeuw.physics.historical;
     requires org.meeuw.configuration;
 
     requires static lombok;

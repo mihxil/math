@@ -93,6 +93,15 @@ public class UnitConverter {
      * This is the {@link UnitsConfiguration} setting.
      */
     public static String convert(String input, String system, String context, String preferredSystem) {
+        return convert(input, system, context, preferredSystem, "");
+    }
+
+    /**
+     * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
+     * the numerals of the system, if it has its own.
+     */
+    public static String convert(String input, String system, String context, String preferredSystem, String numerals) {
+        boolean inNumerals = numerals != null && !numerals.isBlank();
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         UnitsConfiguration configuration = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         return ConfigurationService.withAspect(configuration, () -> {
@@ -102,18 +111,18 @@ public class UnitConverter {
                 SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
                     systems.values().stream().filter(s -> knows(s, context)).findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
-                return show(() -> number.toUnits(target, UnitContext.of(context)));
+                return show(target, inNumerals, () -> number.toUnits(target, UnitContext.of(context)));
             }
             if (ALL.equals(system)) {
                 return systems.keySet().stream()
-                    .map(name -> name + ": " + show(() -> number.toUnits(systems.get(name), UnitContext.NONE)))
+                    .map(name -> name + ": " + show(systems.get(name), inNumerals, () -> number.toUnits(systems.get(name), UnitContext.NONE)))
                     .collect(Collectors.joining("\n"));
             }
             SystemOfMeasurements<?> target = systems.get(system);
             if (target == null) {
                 throw new IllegalArgumentException("Unknown system " + system);
             }
-            return show(() -> number.toUnits(target, UnitContext.NONE));
+            return show(target, inNumerals, () -> number.toUnits(target, UnitContext.NONE));
         });
     }
 
@@ -129,9 +138,10 @@ public class UnitConverter {
         return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
     }
 
-    private static String show(Supplier<PhysicalNumber> number) {
+    private static String show(SystemOfMeasurements<?> system, boolean inNumerals, Supplier<PhysicalNumber> number) {
         try {
-            return number.get().toString();
+            PhysicalNumber result = number.get();
+            return result + (inNumerals ? system.formatInNumerals(result).map(s -> " ≈ " + s).orElse("") : "");
         } catch (RuntimeException e) {
             return "(" + e.getMessage() + ")";
         }

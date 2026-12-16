@@ -13,13 +13,14 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.test.physics;
+package org.meeuw.test.historical;
 
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.physics.*;
 import org.meeuw.physics.dutchmetric.DutchMetricUnits;
 import org.meeuw.physics.si.SI;
+import org.meeuw.test.physics.SystemOfMeasurementsTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -53,6 +54,10 @@ class DutchMetricUnitsTest implements SystemOfMeasurementsTheory {
     void lengthsAreShownInTheUnitThatFits() {
         assertThat(new Measurement(of(0.5, 0.001), m).toUnits(DutchMetricUnits.INSTANCE, UnitContext.NONE).getUnits())
             .isEqualTo(DutchMetricUnits.palm);
+        assertThat(PhysicalNumbers.INSTANCE.fromString("5 km").toUnits(DutchMetricUnits.INSTANCE, UnitContext.NONE).getUnitsAsString())
+            .isEqualTo("mijl");
+        assertThat(PhysicalNumbers.INSTANCE.fromString("1 ha").toUnits(DutchMetricUnits.INSTANCE, UnitContext.NONE).getUnitsAsString())
+            .isEqualTo("bunder");
     }
 
     /** The el is exactly a metre, and the pond a kilogram, but they still are different units. */

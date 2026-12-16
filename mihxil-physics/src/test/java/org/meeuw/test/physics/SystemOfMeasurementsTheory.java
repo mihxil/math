@@ -23,6 +23,7 @@ import java.util.logging.Logger;
 
 import org.junit.jupiter.api.Assumptions;
 import org.meeuw.physics.DimensionRankException;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -47,7 +48,7 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  * ({@code @MethodSource} can only call instance methods in that mode), and it needs {@link #system()}.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-interface SystemOfMeasurementsTheory {
+public interface SystemOfMeasurementsTheory {
 
     Logger LOG = Logger.getLogger(SystemOfMeasurementsTheory.class.getName());
 
@@ -100,6 +101,15 @@ interface SystemOfMeasurementsTheory {
         LOG.info(() -> one + " = " + inSystem + " (" + system().getClass().getSimpleName() + ")");
 
         assertThat(inSystem.toUnits(siUnit).eq(one)).isTrue();
+    }
+
+    /**
+     * Units can be parsed by their aliases too, also if no preferred system is configured.
+     */
+    @Test
+    default void aliasesCanBeParsed() {
+        system().getAliases().forEach((alias, unit) ->
+            assertThat(UnitsParser.parse(alias).toString()).isEqualTo(unit.toString()));
     }
 
     /**

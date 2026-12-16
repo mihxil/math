@@ -18,11 +18,9 @@ package org.meeuw.physics;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.meeuw.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.physics.atomic.AtomicUnits;
 import org.meeuw.physics.british.BritishImperialUnits;
 import org.meeuw.physics.cgs.CGS;
-import org.meeuw.physics.dutchmetric.DutchMetricUnits;
 import org.meeuw.physics.emu.EmuUnits;
 import org.meeuw.physics.gaussian.GaussianUnits;
 import org.meeuw.physics.geometrized.GeometrizedUnits;
@@ -30,7 +28,6 @@ import org.meeuw.physics.imperial.ImperialUnits;
 import org.meeuw.physics.natural.NaturalUnits;
 import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.planck.PlanckSystem;
-import org.meeuw.physics.sevenc.SevenCUnits;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.stoney.StoneyUnits;
 import org.meeuw.physics.technical.TechnicalUnits;
@@ -48,7 +45,6 @@ public class BuiltInSystemsProvider implements SystemsOfMeasurementsProvider {
             CGS.INSTANCE,
             Planck.INSTANCE,
             PlanckSystem.INSTANCE,
-            SevenCUnits.INSTANCE,
             TechnicalUnits.INSTANCE,
             GaussianUnits.INSTANCE,
             EmuUnits.INSTANCE,
@@ -58,8 +54,6 @@ public class BuiltInSystemsProvider implements SystemsOfMeasurementsProvider {
             StoneyUnits.INSTANCE,
             ImperialUnits.INSTANCE,
             UnitedStatesCustomaryUnits.INSTANCE,
-            AmsterdamUnits.INSTANCE,
-            DutchMetricUnits.INSTANCE,
             BritishImperialUnits.INSTANCE
     );
 

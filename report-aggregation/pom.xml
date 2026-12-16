@@ -37,6 +37,10 @@
     </dependency>
     <dependency>
       <groupId>org.meeuw.math</groupId>
+      <artifactId>mihxil-historical</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.meeuw.math</groupId>
       <artifactId>mihxil-statistics</artifactId>
     </dependency>
     <dependency>

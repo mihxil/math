@@ -21,11 +21,8 @@ import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.physics.Dimension;
 import org.meeuw.physics.DimensionalAnalysis;
-import org.meeuw.physics.DimensionExponent;
 import org.meeuw.physics.si.SIDimension;
-import org.meeuw.physics.sevenc.SevenCDimension;
 import org.meeuw.theories.abstractalgebra.MultiplicativeAbelianGroupTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,18 +40,6 @@ class DimensionalAnalysisTest implements MultiplicativeAbelianGroupTheory<Dimens
         DimensionalAnalysis<SIDimension> of = DimensionalAnalysis.of(I, I);
         assertThat(of.toString()).isEqualTo("I²");
         assertThat(of.dividedBy(of).toString()).isEqualTo("1");
-    }
-
-    @Test
-    void dimensionSystemsAreDistinct() {
-        DimensionalAnalysis<SIDimension> siLength =
-            DimensionalAnalysis.of(DimensionExponent.of(L, 1));
-        DimensionalAnalysis<SevenCDimension> sevenCSpeed =
-            DimensionalAnalysis.of(SevenCDimension.SPEED);
-
-        assertThat(siLength.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
-        assertThat(sevenCSpeed.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
-        assertThat(siLength).isNotEqualTo(sevenCSpeed);
     }
 
     @Override

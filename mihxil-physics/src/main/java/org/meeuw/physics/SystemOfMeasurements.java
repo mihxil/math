@@ -53,6 +53,35 @@ public interface SystemOfMeasurements<D extends Dimension> {
     }
 
     /**
+     * The numerals that were used together with the units of this system, if those are not the usual ones.
+     *
+     * @since 1.1
+     */
+    default Optional<Numerals> getNumerals() {
+        return Optional.empty();
+    }
+
+    /**
+     * Writes a value in the {@link #getNumerals() numerals} of this system, followed by its units (as they are, so this doesn't
+     * convert). The exponents of the units are written as usual.
+     *
+     * @return empty if this system has no numerals of its own
+     * @since 1.1
+     */
+    default Optional<String> formatInNumerals(PhysicalNumber number) {
+        return getNumerals().map(numerals -> (numerals.format(number) + " " + number.getUnits()).trim());
+    }
+
+    /**
+     * Other names with which units of this system can be parsed, besides their symbols. E.g. because a symbol is hard to type.
+     *
+     * @since 1.1
+     */
+    default Map<String, Units> getAliases() {
+        return Map.of();
+    }
+
+    /**
      * The (context sensitive) unit preferences of this system, if it has any. See {@link PhysicalNumber#toPreferredUnits()}.
      * @since 1.0
      */

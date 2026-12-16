@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.test.physics;
+package org.meeuw.test.historical;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +21,7 @@ import org.meeuw.physics.*;
 import org.meeuw.physics.sevenc.SevenCDimension;
 import org.meeuw.physics.sevenc.SevenCUnits;
 import org.meeuw.physics.si.*;
+import org.meeuw.test.physics.SystemOfMeasurementsTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Percentage.withPercentage;
@@ -114,5 +115,17 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
         assertThat(DimensionExponent.of(SIDimension.L, 2)).isEqualTo(DimensionExponent.of(SIDimension.L, 2));
         assertThat(SI.INSTANCE.forDimensions(new DimensionalAnalysis<SIDimension>(new int[]{1, 0, 0, 0, 0, 0, 0})))
             .isEqualTo(SIUnit.m);
+    }
+
+    @Test
+    void dimensionSystemsAreDistinct() {
+        DimensionalAnalysis<SIDimension> siLength =
+            DimensionalAnalysis.of(DimensionExponent.of(SIDimension.L, 1));
+        DimensionalAnalysis<SevenCDimension> sevenCSpeed =
+            DimensionalAnalysis.of(SevenCDimension.SPEED);
+
+        assertThat(siLength.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
+        assertThat(sevenCSpeed.getExponents()).containsExactly(Dimension.fractions(1, 0, 0, 0, 0, 0, 0));
+        assertThat(siLength).isNotEqualTo(sevenCSpeed);
     }
 }

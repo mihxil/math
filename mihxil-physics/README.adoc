@@ -66,8 +66,8 @@ any measurement can be converted from one system to another with `toUnits(system
 ----
 PhysicalNumber speedOfLight = PhysicalConstant.c;
 PhysicalNumber inPlanck = speedOfLight.toUnits(Planck.INSTANCE);
-PhysicalNumber inSevenC = speedOfLight.toUnits(SevenCUnits.INSTANCE);
-PhysicalNumber backInSI = inSevenC.toUnits(SI.INSTANCE);
+PhysicalNumber inCgs = speedOfLight.toUnits(CGS.INSTANCE);
+PhysicalNumber backInSI = inPlanck.toUnits(SI.INSTANCE);
 ----
 
 The following systems are available:
@@ -88,9 +88,9 @@ The following systems are available:
 |Particle physics: ħ = c = e = k~B~ = 1, everything is expressed in eV.
 |`AtomicUnits`, `StoneyUnits`, `GeometrizedUnits`, `Planck`, `PlanckSystem`
 |Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `Planck` and `PlanckSystem` are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.
-|`SevenCUnits`
-|The joke system with seven base units, all of them _c_ (see https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/). It shows that the setup does not depend on SI.
 |===
+
+More systems, mostly historical ones, are in the separate module link:../mihxil-historical/README.adoc[`mihxil-historical`].
 
 Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
 express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such
@@ -105,4 +105,4 @@ are derived automatically.
 All systems are collected in `SystemsOfMeasurements`, which finds them through the `SystemsOfMeasurementsProvider`
 service. A system outside this module is made available by implementing that provider and registering it (with
 `provides` in `module-info.java`, or in `META-INF/services`). Generic tests, like the round trip property tests in
-`SystemOfMeasurementsTest`, run against every registered system.
+`SystemOfMeasurementsTest`, run against every registered system. They are available in the `test-jar` of this module.

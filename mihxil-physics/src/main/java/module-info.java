@@ -34,7 +34,6 @@ module org.meeuw.physics {
     exports org.meeuw.physics;
     exports org.meeuw.physics.si;
     exports org.meeuw.physics.cgs;
-    exports org.meeuw.physics.sevenc;
     exports org.meeuw.physics.emu;
     exports org.meeuw.physics.gaussian;
     exports org.meeuw.physics.imperial;
@@ -44,8 +43,6 @@ module org.meeuw.physics {
     exports org.meeuw.physics.stoney;
     exports org.meeuw.physics.technical;
     exports org.meeuw.physics.uscustomary;
-    exports org.meeuw.physics.amsterdam;
-    exports org.meeuw.physics.dutchmetric;
     exports org.meeuw.physics.british;
     exports org.meeuw.physics.planck;
 
