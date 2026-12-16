@@ -1714,7 +1714,7 @@ Some systems cannot express every constant (e.g. in Gaussian units there is no s
 
 Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the _settings_ you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).
 
-For the ancient and the Japanese systems the result is also shown in their own numerals, like `III milliarium`. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the _settings_.
+For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like `III milliarium`. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the _settings_.
 
 The result is updated while you type. The value and the chosen system are kept in the URL, so a conversion can be bookmarked.
 
