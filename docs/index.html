@@ -4059,6 +4059,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
   <!-- only shown if one system is selected -->
   <details class="baseunits" hidden>
     <summary>base units</summary>
+    <p>Click a unit to convert 1 of it.</p>
     <table>
       <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
       <tbody><!-- filled by unitconverter.js --></tbody>
@@ -4203,6 +4204,33 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
                     u.getPhysicalDimensions().toString(),
                     unambiguous.isEmpty() ? <span class="string"><span class="delimiter">&quot;</span><span class="content">ambiguous</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="content">ok</span><span class="delimiter">&quot;</span></span>);
             });
+    }
+
+    <span class="comment">/**
+     * The preferred system that is needed to read the symbol of one of the {@link #baseUnits()} as that unit.
+     *
+     * @param system          one of {@link #systems()}
+     * @param symbol          the symbol of one of its base units
+     * @param preferredSystem the currently preferred system, or empty for none. This is returned if it doesn't need to change
+     * @return one of {@link #systems()}, or empty for none
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> preferredSystemFor(<span class="predefined-type">String</span> system, <span class="predefined-type">String</span> symbol, <span class="predefined-type">String</span> preferredSystem) {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
+        Units unit = baseUnit(systems.get(system), symbol);
+        <span class="keyword">return</span> Stream.of(preferredSystem, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>, system)
+            .filter(preferred -&gt; ConfigurationService.withAspect(<span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferred)),
+                () -&gt; isReadAs(symbol, unit)))
+            .findFirst()
+            .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Cannot parse </span><span class="delimiter">&quot;</span></span> + symbol + <span class="string"><span class="delimiter">&quot;</span><span class="content"> of </span><span class="delimiter">&quot;</span></span> + system));
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> &lt;D <span class="directive">extends</span> <span class="predefined-type">Dimension</span>&gt; Units baseUnit(SystemOfMeasurements&lt;D&gt; system, <span class="predefined-type">String</span> symbol) {
+        <span class="keyword">return</span> <span class="predefined-type">Arrays</span>.stream(system.getDimensionType().getEnumConstants())
+            .map(system::forDimension)
+            .filter(unit -&gt; unit.getSymbol().equals(symbol))
+            .findFirst()
+            .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">No base unit </span><span class="delimiter">&quot;</span></span> + symbol + <span class="string"><span class="delimiter">&quot;</span><span class="content"> in </span><span class="delimiter">&quot;</span></span> + system.getName()));
     }
 
     <span class="directive">private</span> <span class="directive">static</span> <span class="type">boolean</span> isReadAs(<span class="predefined-type">String</span> symbol, Units units) {

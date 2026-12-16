@@ -74,6 +74,12 @@ export class UnitConverter extends BaseClass {
                     this.chooseUnit(button.dataset.unit, button.dataset.system);
                 }
             });
+            this.baseUnitsElement.addEventListener('click', (e) => {
+                const button = e.target.closest("button[data-unit]");
+                if (button) {
+                    this.chooseBaseUnit(button.dataset.unit);
+                }
+            });
             await this.loadFromUrl();
         }
     }
@@ -261,6 +267,21 @@ export class UnitConverter extends BaseClass {
     }
 
     /**
+     * Enters 1 of the given base unit of the chosen system. The preferred system is changed if that is needed to read its symbol.
+     */
+    async chooseBaseUnit(unit) {
+        const system = this.system.value;
+        const Class = await this.Class;
+        const preferred = await BaseClass.exclusively(async () =>
+            (await Class.preferredSystemFor(system, unit, this.preferred.value)).toString());
+        if (preferred !== this.preferred.value) {
+            this.preferred.value = preferred;
+            this.saveSettings();
+        }
+        this.chooseUnit(unit);
+    }
+
+    /**
      * Shows all units that are recognized, per system. Only determined if they are visible, and again if another system is preferred,
      * because that decides which symbols are ambiguous.
      */
@@ -314,9 +335,13 @@ export class UnitConverter extends BaseClass {
         this.baseUnitsElement.querySelector("tbody").replaceChildren(...units.map(([symbol, name, dimension, kind]) => {
             const row = document.createElement("tr");
             row.classList.toggle("filler", kind === "filler");
-            for (const value of [symbol, name, dimension]) {
-                row.insertCell().textContent = value;
-            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = symbol;
+            button.dataset.unit = symbol;
+            row.insertCell().append(button);
+            row.insertCell().textContent = name;
+            row.insertCell().textContent = dimension;
             return row;
         }));
         this.baseUnitsElement.querySelector("p.filler").hidden = !units.some(([, , , kind]) => kind === "filler");
