@@ -1800,13 +1800,16 @@
 <h2 id="demo_unitconverter">Physical value converter</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.</p>
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>, and the <a href="../mihxil-historical/README.adoc">historical ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.</p>
 </div>
 <div class="paragraph">
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
 </div>
 <div class="paragraph">
 <p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
+</div>
+<div class="paragraph">
+<p>For the ancient and the Japanese systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the <em>settings</em>.</p>
 </div>
 <div class="paragraph">
 <p>The result is updated while you type. The value and the chosen system are kept in the URL, so a conversion can be bookmarked.</p>
@@ -1840,6 +1843,10 @@
        <option value="">none</option>
        <!-- more filled by unitconverter.js -->
       </select>
+    </div>
+    <div>
+      <label for="unitconverter_numerals">Own numerals:</label>
+      <input type="checkbox" id="unitconverter_numerals" checked title="Also show the result in the numerals of the system, e.g. Roman ones" />
     </div>
   </details>
   <p id="unitconverter_description" class="help"></p>
@@ -1959,6 +1966,15 @@
      * This is the {@link UnitsConfiguration} setting.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem) {
+        <span class="keyword">return</span> convert(input, system, context, preferredSystem, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+    }
+
+    <span class="comment">/**
+     * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
+     * the numerals of the system, if it has its own.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem, <span class="predefined-type">String</span> numerals) {
+        <span class="type">boolean</span> inNumerals = numerals != <span class="predefined-constant">null</span> &amp;&amp; !numerals.isBlank();
         <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
         UnitsConfiguration configuration = <span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         <span class="keyword">return</span> ConfigurationService.withAspect(configuration, () -&gt; {
@@ -1968,18 +1984,18 @@
                 SystemOfMeasurements&lt;?&gt; target = chosen != <span class="predefined-constant">null</span> &amp;&amp; knows(chosen, context) ? chosen :
                     systems.values().stream().filter(s -&gt; knows(s, context)).findFirst()
                         .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown context </span><span class="delimiter">&quot;</span></span> + context));
-                <span class="keyword">return</span> show(() -&gt; number.toUnits(target, UnitContext.of(context)));
+                <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.of(context)));
             }
             <span class="keyword">if</span> (ALL.equals(system)) {
                 <span class="keyword">return</span> systems.keySet().stream()
-                    .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + show(() -&gt; number.toUnits(systems.get(name), UnitContext.NONE)))
+                    .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + show(systems.get(name), inNumerals, () -&gt; number.toUnits(systems.get(name), UnitContext.NONE)))
                     .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
             }
             SystemOfMeasurements&lt;?&gt; target = systems.get(system);
             <span class="keyword">if</span> (target == <span class="predefined-constant">null</span>) {
                 <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown system </span><span class="delimiter">&quot;</span></span> + system);
             }
-            <span class="keyword">return</span> show(() -&gt; number.toUnits(target, UnitContext.NONE));
+            <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.NONE));
         });
     }
 
@@ -1995,9 +2011,10 @@
         <span class="keyword">return</span> system.getPreferences().map(p -&gt; p.getTags().contains(context)).orElse(<span class="predefined-constant">false</span>);
     }
 
-    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> show(Supplier&lt;PhysicalNumber&gt; number) {
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> show(SystemOfMeasurements&lt;?&gt; system, <span class="type">boolean</span> inNumerals, Supplier&lt;PhysicalNumber&gt; number) {
         <span class="keyword">try</span> {
-            <span class="keyword">return</span> number.get().toString();
+            PhysicalNumber result = number.get();
+            <span class="keyword">return</span> result + (inNumerals ? system.formatInNumerals(result).map(s -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content"> ≈ </span><span class="delimiter">&quot;</span></span> + s).orElse(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
         } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
             <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
         }
@@ -2023,7 +2040,8 @@
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
-    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value);
+    const numerals = <span class="local-variable">this</span>.numerals.checked ? <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>;
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value, numerals);
     <span class="local-variable">this</span>.output.value = await result.toString();
 }</code></pre>
 </div>
@@ -2035,7 +2053,7 @@
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-15 23:28:01 UTC
+Last updated 2026-12-16 00:13:40 UTC
 </div>
 </div>
 </body>
