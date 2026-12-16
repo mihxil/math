@@ -111,12 +111,7 @@ Finally, then entire thing can be postfixed and prefixed by an explicit timezone
 === demo
 
 ifdef::htmled[]
-Here is a (working) demo for this.
-
-include::../mihxil-demo/DEMO-datetime-source.adoc[leveloffset=2, tag=body]
-
-It is a bit more elaborated link:https://mihxil.github.io/math/DEMO.html#demo_dynamicdate[here]
-
+See the <<demo_dynamicdate,working demo>> on this page.
 endif::[]
 ifndef::htmled[]
 Find link:https://mihxil.github.io/math/DEMO.html#demo_dynamicdate[a working demo] at github pages.
