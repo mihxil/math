@@ -18,14 +18,17 @@ package org.meeuw.physics;
 import lombok.Getter;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 /**
  * Chooses the preferred {@link Units} for a {@link Quantity} in a {@link UnitContext}.
  * <p>
- * A number of {@link Rule rules} are consulted; the most specific matching rule (the one requiring most tags) wins, and for equally
- * specific rules the one declared last. If no rule matches, the {@link #getFallback() fallback system of measurements} decides.
+ * A number of {@link Rule rules} are consulted. If there are several contexts, they are tried in the given order, and after that the rules
+ * without a context. The first one with a rule for the quantity wins, so contexts without rules for it are ignored. If there are several
+ * rules for the same context, the one declared last is used. If no rule matches at all, the
+ * {@link #getFallback() fallback system of measurements} decides.
  *
  * @since 1.0
  */
@@ -48,59 +51,67 @@ public class UnitPreferences {
     }
 
     /**
-     * All tags occurring in the rules, i.e. the contexts that make a difference.
-     */
-    public SortedSet<String> getTags() {
-        SortedSet<String> result = new TreeSet<>();
-        rules.forEach(r -> result.addAll(r.requiredTags()));
-        return Collections.unmodifiableSortedSet(result);
-    }
-
-    /**
-     * The preferred units for one quantity in the given context.
-     */
-    public @NonNull Units unitFor(Quantity quantity, UnitContext context) {
-        return unitFor(List.of(quantity), context);
-    }
-
-    /**
-     * The preferred units given a number of quantities that might apply (e.g. 'length' and 'distance' for meters). The most specific
-     * rule for any of them wins. If none matches, the fallback system is asked for the first quantity.
-     * <p>
-     * If the winning rule offers more than one unit, the first one is used. See {@link #unitFor(Collection, UnitContext, double)}
+     * The contexts that make a difference, i.e. the ones that occur in the rules.
      *
+     * @since 1.1
+     */
+    public Set<UnitContext> getContexts() {
+        Set<UnitContext> result = EnumSet.noneOf(UnitContext.class);
+        rules.forEach(r -> result.addAll(r.contexts()));
+        result.remove(UnitContext.NONE);
+        return Collections.unmodifiableSet(result);
+    }
+
+    /**
+     * The preferred units for one quantity in the given contexts.
+     */
+    public @NonNull Units unitFor(Quantity quantity, UnitContext... contexts) {
+        return unitFor(List.of(quantity), contexts);
+    }
+
+    /**
+     * The preferred units given a number of quantities that might apply (e.g. 'length' and 'distance' for meters). A rule for any of
+     * them is used. If none matches, the fallback system is asked for the first quantity.
+     * <p>
+     * If the winning rule offers more than one unit, the first one is used. See {@link #unitFor(Collection, double, UnitContext...)}
+     *
+     * @param contexts the most important one first
      * @throws IllegalArgumentException if no quantities are given
      */
-    public @NonNull Units unitFor(Collection<Quantity> quantities, UnitContext context) {
-        return unitFor(quantities, context, Double.NaN);
+    public @NonNull Units unitFor(Collection<Quantity> quantities, UnitContext... contexts) {
+        return unitFor(quantities, Double.NaN, contexts);
     }
 
     /**
-     * Like {@link #unitFor(Collection, UnitContext)}, but if the winning rule {@link Builder#preferOneOf offers several units}, the
+     * Like {@link #unitFor(Collection, UnitContext...)}, but if the winning rule {@link Builder#preferOneOf offers several units}, the
      * one that fits the magnitude of the value best is chosen: the largest unit in which the value is at least 1, or the
      * smallest unit if there is none.
      *
-     * @param siValue the value to present, in SI units. {@code NaN} if not known.
+     * @param siValue  the value to present, in SI units. {@code NaN} if not known.
+     * @param contexts the most important one first
      */
-    public @NonNull Units unitFor(Collection<Quantity> quantities, UnitContext context, double siValue) {
+    public @NonNull Units unitFor(Collection<Quantity> quantities, double siValue, UnitContext... contexts) {
         if (quantities.isEmpty()) {
             throw new IllegalArgumentException("No quantities given");
         }
-        Rule best = null;
-        for (Rule rule : rules) {
-            if (quantities.contains(rule.quantity()) && context.tags().containsAll(rule.requiredTags())
-                && (best == null || rule.requiredTags().size() >= best.requiredTags().size())) {
-                best = rule;
-            }
-        }
-        return best != null ? best.choose(siValue) : fallback.forQuantity(quantities.iterator().next());
+        return Stream.concat(Arrays.stream(contexts), Stream.of(UnitContext.NONE))
+            .flatMap(context -> rule(quantities, context).stream())
+            .findFirst()
+            .map(rule -> rule.choose(siValue))
+            .orElseGet(() -> fallback.forQuantity(quantities.iterator().next()));
+    }
+
+    private Optional<Rule> rule(Collection<Quantity> quantities, UnitContext context) {
+        return rules.stream()
+            .filter(rule -> rule.contexts().contains(context) && quantities.contains(rule.quantity()))
+            .reduce((first, second) -> second);
     }
 
     /**
-     * One preference: for this quantity, and if the context has all of these tags, use one of these units. The units are
+     * One preference: for this quantity, in any of these contexts, use one of these units. The units are
      * ordered from small to large, except that the first of the original list is used if the value is unknown.
      */
-    public record Rule(Quantity quantity, Set<String> requiredTags, List<Units> units) {
+    public record Rule(Quantity quantity, Set<UnitContext> contexts, List<Units> units) {
 
         Units choose(double siValue) {
             if (units.size() == 1 || Double.isNaN(siValue)) {
@@ -129,19 +140,19 @@ public class UnitPreferences {
         }
 
         /**
-         * @param requiredTags the tags the context must have for this rule to apply. If none, the rule always applies.
+         * @param contexts the contexts in which this applies. If none, it always applies (unless there is a preference for the actual context).
          * @throws DimensionsMismatchException if the units don't match the dimensions of the quantity
          */
-        public Builder prefer(Quantity quantity, Units units, String... requiredTags) {
-            return preferOneOf(quantity, List.of(units), requiredTags);
+        public Builder prefer(Quantity quantity, Units units, UnitContext... contexts) {
+            return preferOneOf(quantity, List.of(units), contexts);
         }
 
         /**
-         * Prefers one of the given units, depending on the magnitude of the value, see {@link UnitPreferences#unitFor(Collection, UnitContext, double)}.
+         * Prefers one of the given units, depending on the magnitude of the value, see {@link UnitPreferences#unitFor(Collection, double, UnitContext...)}.
          *
          * @throws DimensionsMismatchException if any of the units doesn't match the dimensions of the quantity
          */
-        public Builder preferOneOf(Quantity quantity, List<? extends Units> candidates, String... requiredTags) {
+        public Builder preferOneOf(Quantity quantity, List<? extends Units> candidates, UnitContext... contexts) {
             if (candidates.isEmpty()) {
                 throw new IllegalArgumentException("No units given");
             }
@@ -150,7 +161,7 @@ public class UnitPreferences {
                     throw new DimensionsMismatchException(units + " is not a unit of " + quantity.getName());
                 }
             }
-            rules.add(new Rule(quantity, Set.of(requiredTags), List.copyOf(candidates)));
+            rules.add(new Rule(quantity, contexts.length == 0 ? Set.of(UnitContext.NONE) : Set.copyOf(Arrays.asList(contexts)), List.copyOf(candidates)));
             return this;
         }
 

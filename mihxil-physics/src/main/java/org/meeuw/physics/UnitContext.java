@@ -15,24 +15,61 @@
  */
 package org.meeuw.physics;
 
-import java.util.Set;
+import lombok.Getter;
+
+import java.util.Locale;
 
 /**
- * Describes what is being measured, as a set of free-form tags (e.g. {@code "shoes"}, {@code "nutrition"}).
- * Used by {@link UnitPreferences} to choose the most suitable unit.
+ * What is being measured, or for which purpose. Used by {@link UnitPreferences} to choose the most suitable unit.
+ * <p>
+ * These are not specific for a {@link SystemOfMeasurements}. A system that has no special units for a context just ignores it.
+ * <p>
+ * Several contexts can be used at the same time. Often they are about different {@link Quantity quantities}, like {@link #NUTRITION}
+ * and {@link #ROAD}, and then don't influence each other. If they are about the same one, like {@link #ROAD} and {@link #SEA}, the first
+ * one wins.
+ * <p>
+ * This is an enum since 1.1. Before that, it was a set of free-form tags.
  *
  * @since 1.0
  */
-public record UnitContext(Set<String> tags) {
+@Getter
+public enum UnitContext {
 
-    /** The context without any information. */
-    public static final UnitContext NONE = new UnitContext(Set.of());
+    /**
+     * No specific context. The preferences for this one always apply, if there are none for the actual context.
+     */
+    NONE("no specific context"),
 
-    public UnitContext {
-        tags = Set.copyOf(tags);
+    NUTRITION("energy of food"),
+    COOKING("volumes in recipes"),
+    FUEL("volumes of fuel"),
+    SHOES("lengths of shoes and feet"),
+    CLOTH("lengths of cloth"),
+    LAND("distances on land that is measured"),
+    ROAD("distances and speeds on the road"),
+    SEA("distances and speeds at sea"),
+    AIR("distances and speeds in aviation"),
+    TIRES("pressure of tires"),
+    BODY("mass of people"),
+    PUB("volumes of drinks"),
+    PHARMACY("masses of medicines"),
+    TRADE("masses of goods");
+
+    /**
+     * A few words about the quantities for which this context makes a difference.
+     * @since 1.1
+     */
+    private final String description;
+
+    UnitContext(String description) {
+        this.description = description;
     }
 
-    public static UnitContext of(String... tags) {
-        return new UnitContext(Set.of(tags));
+    /**
+     * The name in lower case, to present to users.
+     * @since 1.1
+     */
+    public String getName() {
+        return name().toLowerCase(Locale.ROOT);
     }
 }

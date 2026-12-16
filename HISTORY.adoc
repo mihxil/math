@@ -19,6 +19,10 @@ I'm maintaining this mainly as a hobby project.
 
  Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
 
+ `UnitContext` is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`.
+
+ All numerals are available via `NumeralsService`, and more can be added with a `NumeralsProvider`.
+
  `UnitsParser.symbolsOf` lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as `floz`.
 
 | 1.0

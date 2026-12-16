@@ -164,13 +164,13 @@ public class UnitConverter {
     }
 
     /**
-     * The known context tags of all systems that have {@link SystemOfMeasurements#getPreferences() preferences}, one per line.
+     * The {@link UnitContext contexts}, one per line, as {@code name<TAB>description}.
      */
     public static String contexts() {
-        return String.join("\n", systemsByName().values().stream()
-            .flatMap(s -> s.getPreferences().stream())
-            .flatMap(p -> p.getTags().stream())
-            .collect(Collectors.toCollection(TreeSet::new)));
+        return Arrays.stream(UnitContext.values())
+            .filter(c -> c != UnitContext.NONE)
+            .map(c -> c.getName() + "\t" + c.getDescription())
+            .collect(Collectors.joining("\n"));
     }
 
     /**
@@ -190,8 +190,8 @@ public class UnitConverter {
     }
 
     /**
-     * Converts the given physical value to the units preferred in the given context (one of {@link #contexts()}).
-     * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
+     * Converts the given physical value to the given system (or to {@link #ALL}), in the units preferred in the given context (one of
+     * {@link #contexts()}). Systems that have no preferences for that context ignore it.
      */
     public static String convert(String input, String system, String context) {
         return convert(input, system, context, "");
@@ -216,6 +216,7 @@ public class UnitConverter {
      */
     public static String convert(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty) {
         Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals = numerals(numerals);
+        UnitContext unitContext = context == null || context.isBlank() ? UnitContext.NONE : UnitContext.valueOf(context.toUpperCase(Locale.ROOT));
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         UnitsConfiguration units = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         if (notation != null && !notation.isBlank()) {
@@ -228,16 +229,9 @@ public class UnitConverter {
         }
         return ConfigurationService.withConfiguration(configuration.build(), () -> {
             PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
-            if (context != null && !context.isBlank()) {
-                SystemOfMeasurements<?> chosen = systems.get(system);
-                SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
-                    systems.values().stream().filter(s -> knows(s, context)).findFirst()
-                        .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
-                return show(target, inNumerals, () -> number.toUnits(target, UnitContext.of(context)));
-            }
             if (ALL.equals(system)) {
                 Map<String, String> results = new LinkedHashMap<>();
-                systems.forEach((name, s) -> results.put(name, show(s, inNumerals, () -> number.toUnits(s, UnitContext.NONE))));
+                systems.forEach((name, s) -> results.put(name, show(s, inNumerals, () -> number.toUnits(s, unitContext))));
                 if (new HashSet<>(results.values()).size() == 1) { // just a number, which is the same in every system
                     return results.values().iterator().next();
                 }
@@ -249,7 +243,7 @@ public class UnitConverter {
             if (target == null) {
                 throw new IllegalArgumentException("Unknown system " + system);
             }
-            return show(target, inNumerals, () -> number.toUnits(target, UnitContext.NONE));
+            return show(target, inNumerals, () -> number.toUnits(target, unitContext));
         });
     }
 
@@ -260,10 +254,6 @@ public class UnitConverter {
      */
     public static String convert(String input, String system) {
         return convert(input, system, "", "");
-    }
-
-    private static boolean knows(SystemOfMeasurements<?> system, String context) {
-        return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
     }
 
     private static Function<SystemOfMeasurements<?>, Optional<Numerals>> numerals(String numerals) {

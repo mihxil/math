@@ -55,8 +55,8 @@ class BritishImperialUnitsTest implements SystemOfMeasurementsTheory {
     void contextsAndMagnitudes() {
         assertThat(units(m, 0.1, UnitContext.NONE)).isEqualTo(BritishImperialUnits.in);
         assertThat(units(m, 5000, UnitContext.NONE)).isEqualTo(BritishImperialUnits.mi);
-        assertThat(units(kg, 70, UnitContext.of("body"))).isEqualTo(BritishImperialUnits.st);
-        assertThat(units(SI.litre, 0.568, UnitContext.of("pub"))).isEqualTo(BritishImperialUnits.pt);
+        assertThat(units(kg, 70, UnitContext.BODY)).isEqualTo(BritishImperialUnits.st);
+        assertThat(units(SI.litre, 0.568, UnitContext.PUB)).isEqualTo(BritishImperialUnits.pt);
     }
 
     private static Units units(Units from, double value, UnitContext context) {
@@ -75,7 +75,7 @@ class BritishImperialUnitsTest implements SystemOfMeasurementsTheory {
     void preferredUnitsDependOnConfiguredContext() {
         PhysicalNumber mass = new Measurement(of(70, 0.001), kg);
         ConfigurationService.withAspect(UnitsConfiguration.class,
-            c -> c.withPreferredSystem(BritishImperialUnits.INSTANCE).withContext(UnitContext.of("body")), () ->
+            c -> c.withPreferredSystem(BritishImperialUnits.INSTANCE).withContexts(UnitContext.BODY), () ->
             assertThat(mass.toPreferredUnits().getUnits()).isEqualTo(BritishImperialUnits.st));
         ConfigurationService.withAspect(UnitsConfiguration.class, c -> c.withPreferredSystem(BritishImperialUnits.INSTANCE), () ->
             assertThat(mass.toPreferredUnits().getUnits()).isNotEqualTo(BritishImperialUnits.st));

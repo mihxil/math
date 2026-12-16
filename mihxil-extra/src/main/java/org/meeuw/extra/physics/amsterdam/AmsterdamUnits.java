@@ -247,16 +247,17 @@ public class AmsterdamUnits implements SystemOfMeasurements<SIDimension> {
     /**
      * Seconds were hardly used for daily life, so times are shown as seconds, minutes, hours or days, whichever fits.
      * Lengths are shown as inches, feet, rods or miles, and volumes as mingel, stoop, anker, aam or okshoofd (not as cubic feet).
-     * Context tags: "trade" (masses as lood, ons, pond or last, whichever fits), "land" (rods), "cloth" (palm or el) and "pharmacy" (the apothecaries' system). Areas are shown as hont or morgen.
+     * Contexts: {@link UnitContext#TRADE} (masses as lood, ons, pond or last, whichever fits), {@link UnitContext#LAND} (rods),
+     * {@link UnitContext#CLOTH} (palm or el) and {@link UnitContext#PHARMACY} (the apothecaries' system). Areas are shown as hont or morgen.
      */
     public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
         .preferOneOf(Quantity.TIME, List.of(SIUnit.s, SI.min, uur, dag))
         .preferOneOf(Quantity.LENGTH, List.of(duim, Amsterdam.voet, roede, mijl))
         .preferOneOf(Quantity.VOLUME, List.of(mingel, stoop, anker, aam, okshoofd))
         .preferOneOf(Quantity.AREA, List.of(hont, morgen))
-        .preferOneOf(Quantity.MASS, List.of(grein, scrupel, drachme, apothekersons, apothekerspond), "pharmacy")
-        .preferOneOf(Quantity.MASS, List.of(lood, ons, Amsterdam.pond, last), "trade")
-        .prefer(Quantity.DISTANCE, roede, "land")
-        .preferOneOf(Quantity.LENGTH, List.of(palm, el), "cloth")
+        .preferOneOf(Quantity.MASS, List.of(grein, scrupel, drachme, apothekersons, apothekerspond), UnitContext.PHARMACY)
+        .preferOneOf(Quantity.MASS, List.of(lood, ons, Amsterdam.pond, last), UnitContext.TRADE)
+        .prefer(Quantity.DISTANCE, roede, UnitContext.LAND)
+        .preferOneOf(Quantity.LENGTH, List.of(palm, el), UnitContext.CLOTH)
         .build();
 }

@@ -27,8 +27,14 @@ class UnitConverterTest {
 
     @Test
     void convertsInContext() {
-        assertThat(UnitConverter.contexts().lines()).contains("nutrition", "road", "cooking");
-        assertThat(UnitConverter.convert("100 km/h", "SI", "road")).endsWith("mph");
+        assertThat(UnitConverter.contexts().lines()).hasSize(14).contains("nutrition\tenergy of food", "road\tdistances and speeds on the road");
+        assertThat(UnitConverter.convert("100 km/h", "US customary", "road")).endsWith("mph");
+        // has no preferences for it
+        assertThat(UnitConverter.convert("100 km/h", "SI", "road")).isEqualTo(UnitConverter.convert("100 km/h", "SI"));
+        assertThat(UnitConverter.convert("100 km/h", UnitConverter.ALL, "road").lines())
+            .hasSameSizeAs(UnitConverter.convert("100 km/h", UnitConverter.ALL).lines().toList())
+            .contains("SI: " + UnitConverter.convert("100 km/h", "SI"))
+            .anyMatch(l -> l.startsWith("US customary: ") && l.endsWith(" mph"));
         assertThat(UnitConverter.convert("36 km/h", "SI", "")).isEqualTo("10 m·s⁻¹");
         assertThat(UnitConverter.convert("70 kg", "British imperial", "body")).endsWith("st");
     }

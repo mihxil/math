@@ -192,20 +192,19 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
 
     /**
      * Times are shown as seconds, minutes, hours or days, whichever fits. Lengths as inches, feet, yards or miles.
-     * Context tags: "body" (stones and pounds), "pub" (pints), "fuel" (gallons), "road" (miles), "sea" and "air"
-     * (nautical miles and knots), "shoes" (inches).
+     * Contexts: {@link UnitContext#BODY} (stones and pounds), {@link UnitContext#PUB} (pints), {@link UnitContext#FUEL} (gallons),
+     * {@link UnitContext#ROAD} (miles), {@link UnitContext#SEA} and {@link UnitContext#AIR} (nautical miles and knots),
+     * {@link UnitContext#SHOES} (inches).
      */
     public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
         .preferOneOf(Quantity.TIME, List.of(SIUnit.s, SI.min, SI.hour, SI.day))
         .preferOneOf(Quantity.LENGTH, List.of(in, ft, Imperial.yd, mi))
-        .prefer(Quantity.MASS, st, "body")
-        .prefer(Quantity.VOLUME, pt, "pub")
-        .prefer(Quantity.VOLUME, gal, "fuel")
-        .prefer(Quantity.LENGTH, in, "shoes")
-        .prefer(Quantity.DISTANCE, mi, "road")
-        .prefer(Quantity.DISTANCE, SI.nmi, "sea")
-        .prefer(Quantity.DISTANCE, SI.nmi, "air")
-        .prefer(Quantity.SPEED, SI.kn, "sea")
-        .prefer(Quantity.SPEED, SI.kn, "air")
+        .prefer(Quantity.MASS, st, UnitContext.BODY)
+        .prefer(Quantity.VOLUME, pt, UnitContext.PUB)
+        .prefer(Quantity.VOLUME, gal, UnitContext.FUEL)
+        .prefer(Quantity.LENGTH, in, UnitContext.SHOES)
+        .prefer(Quantity.DISTANCE, mi, UnitContext.ROAD)
+        .prefer(Quantity.DISTANCE, SI.nmi, UnitContext.SEA, UnitContext.AIR)
+        .prefer(Quantity.SPEED, SI.kn, UnitContext.SEA, UnitContext.AIR)
         .build();
 }

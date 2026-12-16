@@ -197,25 +197,24 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
             .withQuantity(Quantity.PRESSURE);
 
     /**
-     * Preferred units in some everyday contexts (and times as seconds, minutes, hours or days, whichever fits): {@code nutrition}, {@code cooking}, {@code fuel}, {@code shoes},
-     * {@code road}, {@code sea}, {@code air} and {@code tires}. For everything else the US customary
-     * system itself decides.
+     * Preferred units in some everyday contexts (and times as seconds, minutes, hours or days, whichever fits):
+     * {@link UnitContext#NUTRITION}, {@link UnitContext#COOKING}, {@link UnitContext#FUEL}, {@link UnitContext#SHOES},
+     * {@link UnitContext#ROAD}, {@link UnitContext#SEA}, {@link UnitContext#AIR} and {@link UnitContext#TIRES}. For everything else the
+     * US customary system itself decides.
      *
      * @since 1.0
      */
     public static final UnitPreferences EVERYDAY = UnitPreferences.on(INSTANCE)
         .preferOneOf(Quantity.TIME, List.of(SIUnit.s, SI.min, SI.hour, SI.day))
-        .prefer(Quantity.ENERGY, SI.cal.withPrefix(SI.DecimalPrefix.k), "nutrition")
-        .prefer(Quantity.VOLUME, cup, "cooking")
-        .prefer(Quantity.VOLUME, gal, "fuel")
-        .prefer(Quantity.LENGTH, in, "shoes")
-        .prefer(Quantity.DISTANCE, mi, "road")
-        .prefer(Quantity.DISTANCE, SI.nmi, "sea")
-        .prefer(Quantity.DISTANCE, SI.nmi, "air")
-        .prefer(Quantity.SPEED, mph, "road")
-        .prefer(Quantity.SPEED, SI.kn, "sea")
-        .prefer(Quantity.SPEED, SI.kn, "air")
-        .prefer(Quantity.PRESSURE, psi, "tires")
+        .prefer(Quantity.ENERGY, SI.cal.withPrefix(SI.DecimalPrefix.k), UnitContext.NUTRITION)
+        .prefer(Quantity.VOLUME, cup, UnitContext.COOKING)
+        .prefer(Quantity.VOLUME, gal, UnitContext.FUEL)
+        .prefer(Quantity.LENGTH, in, UnitContext.SHOES)
+        .prefer(Quantity.DISTANCE, mi, UnitContext.ROAD)
+        .prefer(Quantity.DISTANCE, SI.nmi, UnitContext.SEA, UnitContext.AIR)
+        .prefer(Quantity.SPEED, mph, UnitContext.ROAD)
+        .prefer(Quantity.SPEED, SI.kn, UnitContext.SEA, UnitContext.AIR)
+        .prefer(Quantity.PRESSURE, psi, UnitContext.TIRES)
         .build();
 
 }

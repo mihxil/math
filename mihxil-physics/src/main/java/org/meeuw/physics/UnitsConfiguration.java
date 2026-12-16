@@ -19,7 +19,6 @@ import lombok.*;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import org.meeuw.configuration.ConfigurationAspect;
 
@@ -28,7 +27,7 @@ import org.meeuw.configuration.ConfigurationAspect;
  * <p>
  * It is used by {@link UnitsParser} to resolve symbols that are ambiguous between systems (like {@code gal}, which
  * is a different volume in the US and in Britain), and by {@link PhysicalNumber#toPreferredUnits()}, which also takes the configured
- * {@link #getContext() context} into account.
+ * {@link #getContexts() contexts} into account.
  * <p>
  * The system is held by name, so that the aspect stays serializable.
  *
@@ -46,11 +45,11 @@ public class UnitsConfiguration implements ConfigurationAspect {
     private final String preferredSystemName;
 
     /**
-     * The tags of the context in which units are preferred, see {@link UnitContext} and {@link SystemOfMeasurements#getPreferences()}.
+     * The contexts in which units are preferred, the most important one first. See {@link SystemOfMeasurements#getPreferences()}.
+     * @since 1.1
      */
     @Getter
-    @With
-    private final Set<String> contextTags;
+    private final List<UnitContext> contexts;
 
     /**
      * How units with negative exponents are written.
@@ -61,22 +60,22 @@ public class UnitsConfiguration implements ConfigurationAspect {
     private final Notation notation;
 
     public UnitsConfiguration() {
-        this("", Set.of(), Notation.NEGATIVE_POWERS);
+        this("", List.of(), Notation.NEGATIVE_POWERS);
     }
 
     @lombok.Builder
-    private UnitsConfiguration(String preferredSystemName, Set<String> contextTags, Notation notation) {
+    private UnitsConfiguration(String preferredSystemName, List<UnitContext> contexts, Notation notation) {
         this.preferredSystemName = preferredSystemName == null ? "" : preferredSystemName;
-        this.contextTags = contextTags == null ? Set.of() : Set.copyOf(contextTags);
+        this.contexts = contexts == null ? List.of() : List.copyOf(contexts);
         this.notation = notation == null ? Notation.NEGATIVE_POWERS : notation;
     }
 
-    public UnitsConfiguration withContext(UnitContext context) {
-        return withContextTags(context.tags());
-    }
-
-    public UnitContext getContext() {
-        return new UnitContext(contextTags);
+    /**
+     * @param contexts the most important one first
+     * @since 1.1
+     */
+    public UnitsConfiguration withContexts(UnitContext... contexts) {
+        return new UnitsConfiguration(preferredSystemName, List.of(contexts), notation);
     }
 
     public UnitsConfiguration withPreferredSystem(SystemOfMeasurements<?> system) {

@@ -81,26 +81,44 @@ class UnitedStatesCustomaryUnitsTest implements SystemOfMeasurementsTheory {
     @Test
     void preferencesDependOnContext() {
         UnitPreferences preferences = UnitPreferences.on(UnitedStatesCustomaryUnits.INSTANCE)
-            .prefer(Quantity.LENGTH, UnitedStatesCustomaryUnits.in, "shoes")
-            .prefer(Quantity.LENGTH, UnitedStatesCustomaryUnits.ft, "shoes", "tall")
+            .prefer(Quantity.LENGTH, UnitedStatesCustomaryUnits.in, UnitContext.SHOES)
+            .prefer(Quantity.LENGTH, UnitedStatesCustomaryUnits.ft, UnitContext.CLOTH, UnitContext.LAND)
             .prefer(Quantity.ENERGY, SI.eV)
             .build();
         PhysicalNumber length = new Measurement(of(0.3, 0.01), m);
 
+        assertThat(preferences.getContexts()).containsExactly(UnitContext.SHOES, UnitContext.CLOTH, UnitContext.LAND);
         assertThat(length.toUnits(preferences, UnitContext.NONE).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.US.yd);
-        assertThat(length.toUnits(preferences, UnitContext.of("shoes")).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.in);
-        assertThat(length.toUnits(preferences, UnitContext.of("shoes", "tall")).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.ft);
+        assertThat(length.toUnits(preferences, UnitContext.SHOES).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.in);
+        assertThat(length.toUnits(preferences, UnitContext.CLOTH).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.ft);
+        assertThat(length.toUnits(preferences, UnitContext.LAND).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.ft);
+        // no preference for that, so it is ignored
+        assertThat(length.toUnits(preferences, UnitContext.PUB).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.US.yd);
         assertThat(new Measurement(of(1, 0.01), SI.J).toUnits(preferences, UnitContext.NONE).getUnits()).isEqualTo(SI.eV);
+    }
+
+    @Test
+    void severalContexts() {
+        UnitPreferences p = UnitedStatesCustomaryUnits.EVERYDAY;
+        PhysicalNumber speed = new Measurement(of(100, 1), SI.km.times(SI.hour.reciprocal()));
+        // the first one wins
+        assertThat(speed.toUnits(p, UnitContext.ROAD, UnitContext.SEA).getUnits()).isEqualTo(UnitedStatesCustomaryUnits.mph);
+        assertThat(speed.toUnits(p, UnitContext.SEA, UnitContext.ROAD).getUnits()).isEqualTo(SI.kn);
+        // but these are about something else
+        assertThat(speed.toUnits(p, UnitContext.NONE, UnitContext.NUTRITION, UnitContext.TIRES, UnitContext.ROAD).getUnits())
+            .isEqualTo(UnitedStatesCustomaryUnits.mph);
+        assertThat(new Measurement(of(0.5, 0.01), SI.litre).toUnits(p, UnitContext.ROAD, UnitContext.COOKING).getUnits())
+            .isEqualTo(UnitedStatesCustomaryUnits.cup);
     }
 
     @Test
     void everydayPreferences() {
         UnitPreferences p = UnitedStatesCustomaryUnits.EVERYDAY;
-        assertThat(new Measurement(of(2000, 1), SI.J.withPrefix(k)).toUnits(p, UnitContext.of("nutrition")).toString())
+        assertThat(new Measurement(of(2000, 1), SI.J.withPrefix(k)).toUnits(p, UnitContext.NUTRITION).toString())
             .startsWith("478");
-        assertThat(new Measurement(of(0.5, 0.01), SI.litre).toUnits(p, UnitContext.of("cooking")).getUnits())
+        assertThat(new Measurement(of(0.5, 0.01), SI.litre).toUnits(p, UnitContext.COOKING).getUnits())
             .isEqualTo(UnitedStatesCustomaryUnits.cup);
-        assertThat(new Measurement(of(100, 1), SI.km.times(SI.hour.reciprocal())).toUnits(p, UnitContext.of("road")).getUnits())
+        assertThat(new Measurement(of(100, 1), SI.km.times(SI.hour.reciprocal())).toUnits(p, UnitContext.ROAD).getUnits())
             .isEqualTo(UnitedStatesCustomaryUnits.mph);
         assertThat(new Measurement(of(1, 0.01), SI.bar).toUnits(UnitedStatesCustomaryUnits.psi).doubleValue())
             .isCloseTo(14.5038, within(1e-3));

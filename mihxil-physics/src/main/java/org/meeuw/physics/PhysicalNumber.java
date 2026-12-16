@@ -203,39 +203,43 @@ public abstract class PhysicalNumber
     /**
      * Converts this to the units preferred by the given {@link UnitPreferences} for the {@link Quantity quantities} of the current units.
      *
+     * @param contexts the most important one first
      * @since 1.0
      */
-    public PhysicalNumber toUnits(UnitPreferences preferences, UnitContext context) {
+    public PhysicalNumber toUnits(UnitPreferences preferences, UnitContext... contexts) {
         double siValue = get().doubleValue() * units.getSIFactor().doubleValue() + units.getSIOffset().doubleValue();
-        return toUnits(preferences.unitFor(relevantQuantities(), context, siValue));
+        return toUnits(preferences.unitFor(relevantQuantities(), siValue, contexts));
     }
 
     /**
      * Converts to the {@link UnitsConfiguration#getPreferredSystem() configured preferred system}, or returns this if there is none.
      * If that system has {@link SystemOfMeasurements#getPreferences() preferences}, these are applied for the configured
-     * {@link UnitsConfiguration#getContext() context}.
+     * {@link UnitsConfiguration#getContexts() contexts}.
      *
      * @since 1.0
      */
     public PhysicalNumber toPreferredUnits() {
         UnitsConfiguration configuration = ConfigurationService.getConfigurationAspect(UnitsConfiguration.class);
         return configuration.getPreferredSystem()
-            .map(system -> toUnits(system, configuration.getContext()))
+            .map(system -> toUnits(system, configuration.getContexts().toArray(UnitContext[]::new)))
             .orElse(this);
     }
 
     /**
-     * Converts to the units of the given system that fit this value best in the given context, according to its
+     * Converts to the units of the given system that fit this value best in the given contexts, according to its
      * {@link SystemOfMeasurements#getPreferences() preferences}. For dimensions without preference (or without known quantity) the
      * units of the system are used, see {@link #toUnits(SystemOfMeasurements)}.
+     * Contexts for which the system has no preferences are ignored.
      *
+     * @param contexts the most important one first. Use {@link UnitContext#NONE} for the preferences that don't depend on it. (Without any
+     *                 argument {@link #toUnits(SystemOfMeasurements)} is called, which doesn't use preferences at all).
      * @since 1.0
      */
-    public PhysicalNumber toUnits(SystemOfMeasurements<?> system, UnitContext context) {
+    public PhysicalNumber toUnits(SystemOfMeasurements<?> system, UnitContext... contexts) {
         return system.getPreferences()
             .map(preferences -> {
                 try {
-                    return toUnits(preferences, context);
+                    return toUnits(preferences, contexts);
                 } catch (IllegalArgumentException e) {
                     return toUnits(system);
                 }
@@ -256,10 +260,6 @@ public abstract class PhysicalNumber
         return quantities;
     }
 
-
-    public PhysicalNumber toUnits(SystemOfMeasurements<?> systemOfMeasurements, String tags) {
-        return toUnits(systemOfMeasurements, UnitContext.of(tags));
-    }
 
     /**
      * Converts the current physical number to a different {@link SystemOfMeasurements}.

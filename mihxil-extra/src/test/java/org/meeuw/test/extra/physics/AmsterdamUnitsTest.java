@@ -75,7 +75,7 @@ class AmsterdamUnitsTest implements SystemOfMeasurementsTheory {
     }
 
     private static Units massUnits(double kilograms) {
-        return new Measurement(of(kilograms, 0.0001), kg).toUnits(AmsterdamUnits.PREFERENCES, UnitContext.of("trade")).getUnits();
+        return new Measurement(of(kilograms, 0.0001), kg).toUnits(AmsterdamUnits.PREFERENCES, UnitContext.TRADE).getUnits();
     }
 
     @Test
@@ -99,7 +99,7 @@ class AmsterdamUnitsTest implements SystemOfMeasurementsTheory {
         assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.morgen).toUnits(AmsterdamUnits.hont).doubleValue()).isCloseTo(6d, within(1e-9));
         assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.apothekerspond).toUnits(kg).doubleValue()).isCloseTo(0.37324172, within(1e-8));
         assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.apothekersons).toUnits(AmsterdamUnits.grein).doubleValue()).isCloseTo(480d, within(1e-9));
-        assertThat(new Measurement(of(0.002, 0.00001), kg).toUnits(AmsterdamUnits.INSTANCE, UnitContext.of("pharmacy")).getUnits())
+        assertThat(new Measurement(of(0.002, 0.00001), kg).toUnits(AmsterdamUnits.INSTANCE, UnitContext.PHARMACY).getUnits())
             .isEqualTo(AmsterdamUnits.scrupel);
     }
 
