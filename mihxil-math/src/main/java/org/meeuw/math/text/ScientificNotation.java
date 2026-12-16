@@ -115,8 +115,9 @@ public class ScientificNotation<N extends Number> {
             SplitNumber<N> splitStd = operations.split( uncertainty)
                 .map(uc -> uc.round( UC_MATHCONTEXT)).orElse(null);
             if (!errorIndication && splitStd != null) {
-                // the error itself will not be show, so overstate it a bit, so the digit with the error in it, will be rounded away
-                 splitStd.exponent += 1;
+                // the error itself will not be shown, so overstate it a bit, so the digit with the error in it, will be rounded away.
+                // If the error is more than half of the last remaining digit, that could be wrong too.
+                 splitStd.exponent += operations.lt(splitStd.coefficient, 5) ? 1 : 2;
             }
 
             errorIndication &= splitStd != null;
@@ -136,7 +137,8 @@ public class ScientificNotation<N extends Number> {
                     splitStd,
                     format,
                     minimumExponent,
-                    maximalPrecision
+                    maximalPrecision,
+                    errorIndication
                 );
                 // a value that is rounded to zero needs no power of ten, unless the uncertainty is shown too (like (0 ± 3)·10⁻¹⁵)
                 useE = splitMean.exponent != 0 &&
@@ -191,7 +193,8 @@ public class ScientificNotation<N extends Number> {
         SplitNumber<N> splitStd,
         NumberFormat format,
         int minimumExponent,
-        int maximalPrecision) {
+        int maximalPrecision,
+        boolean errorIndication) {
         // use difference of order of magnitude of std to determine how mean digits of the mean are
         // relevant
         int magnitudeDifference = splitMean.exponent - splitStd.exponent;
@@ -199,8 +202,8 @@ public class ScientificNotation<N extends Number> {
 
         int meanDigits =  magnitudeDifference; // at least one digit
 
-        // for std starting with '1' we allow an extra digit.
-        if (operations.lt(splitStd.coefficient, 2) &&
+        // for std starting with '1' we allow an extra digit. Not if it isn't shown, then that digit would just be noise.
+        if (errorIndication && operations.lt(splitStd.coefficient, 2) &&
             operations.signum(splitStd.coefficient) > 0) {
             //System.out.println("Extra digit");
             meanDigits++;

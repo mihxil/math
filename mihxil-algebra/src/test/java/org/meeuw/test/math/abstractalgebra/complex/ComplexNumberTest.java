@@ -91,7 +91,7 @@ class ComplexNumberTest implements
         assertThat(ComplexNumber.real(real(-1)).sqrt()).isEqTo(imaginary(real(1)));
 
         assertThat(ComplexNumber.of(real(0), real(-1)).sqrt()
-            .toString()).isEqualTo("0.707106781186548 - 0.707106781186548i");
+            .toString()).isEqualTo("0.70710678118655 - 0.70710678118655i");
     }
 
     @Test

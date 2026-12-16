@@ -375,6 +375,18 @@ class UncertainDoubleFormatTest {
     }
 
     /**
+     * The last digit that may be affected by rounding errors is not shown, also if the uncertainty starts with a 1 (33 * 0.00001), or is more than
+     * half of the last digit (1.65 * 0.0001).
+     */
+    @Test
+    void noVisibleRoundingErrors() {
+        assertThat(DoubleElement.exactly(33).times(DoubleElement.exactly(0.00001)).toString()).isEqualTo("0.00033");
+        assertThat(DoubleElement.exactly(1.65).times(DoubleElement.exactly(0.0001)).toString()).isEqualTo("0.000165");
+        // an uncertainty that is shown still has its extra digit
+        assertThat(DoubleElement.of(1.25, 0.14).toString()).isEqualTo("1.25 ± 0.14");
+    }
+
+    /**
      * 4.4 * 100 is not exactly 440 in doubles
      */
     @Test

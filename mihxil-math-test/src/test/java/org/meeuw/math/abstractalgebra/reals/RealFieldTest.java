@@ -88,7 +88,7 @@ class RealFieldTest implements
         assertThat(DoubleElement.of(1).toString()).isEqualTo("1.000000000000000");
         RealNumber half  = of(1).dividedBy(of(2));
         assertThat(half.doubleUncertainty()).isEqualTo(6.661338147750939E-16);
-        assertThat(half.toString()).isEqualTo("0.500000000000000"); // rounding errors only
+        assertThat(half.toString()).isEqualTo("0.50000000000000"); // rounding errors only
         assertThat(new DoubleElement(5, 0.1).toString()).isEqualTo("5.00 ± 0.10");
     }
 
@@ -99,7 +99,7 @@ class RealFieldTest implements
         RealNumber rn = RealNumber.of(val);
         assertThat(rn.toString())
             //.isEqualTo("" + val)
-            .isEqualTo("0.1482401572043124");
+            .isEqualTo("0.148240157204312");
     }
 
     @Test
@@ -185,7 +185,7 @@ class RealFieldTest implements
         RealNumber ln = of(800).ln();
         log.info("ln(800) = " + ln);
         //                                                   6.68461172766792729628
-        assertThat(ln.toString()).isEqualTo("6.684611727667927");
+        assertThat(ln.toString()).isEqualTo("6.68461172766793");
 
     }
 

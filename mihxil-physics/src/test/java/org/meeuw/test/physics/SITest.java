@@ -62,8 +62,8 @@ class SITest implements SystemOfMeasurementsTheory {
     void ly() {
         assertThat(SI.ly.toString()).isEqualTo("ly");
         assertThat(SI.ly.asSIConstant().toString()).isEqualTo("9.4607304725808·10¹⁵ m");
-        assertThat( SI.ly.asSIConstant().toUnits(UnitedStatesCustomaryUnits.mi).toString()).isEqualTo("5878625373183.61 mi");
-        assertThat( SI.ly.asSIConstant().toUnits(PlanckSystem.INSTANCE).toString()).isEqualTo("5.85348866955828·10⁵⁰ c⁻³⁄₂·G¹⁄₂·ħ¹⁄₂");
+        assertThat( SI.ly.asSIConstant().toUnits(UnitedStatesCustomaryUnits.mi).toString()).isEqualTo("5878625373183.6 mi");
+        assertThat( SI.ly.asSIConstant().toUnits(PlanckSystem.INSTANCE).toString()).isEqualTo("5.8534886695583·10⁵⁰ c⁻³⁄₂·G¹⁄₂·ħ¹⁄₂");
     }
 
     @Test
@@ -281,6 +281,8 @@ class SITest implements SystemOfMeasurementsTheory {
         "1 l,   0.001 m³",
         "3 l,   0.003 m³",
         "1 hl,  0.1 m³",
+        "33 cl, 0.00033 m³",
+        "16.5 cl, 0.000165 m³",
         "5 cl,  0.00005 m³",
         "1 cl,  1·10⁻⁵ m³",
         "1 ml,  1·10⁻⁶ m³",
