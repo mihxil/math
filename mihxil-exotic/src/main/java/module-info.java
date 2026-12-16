@@ -17,7 +17,7 @@ import org.meeuw.physics.SystemsOfMeasurementsProvider;
 import org.meeuw.physics.exotic.ExoticSystemsProvider;
 
 /**
- * Exotic systems of measurements: historical and local ones, a joke, and the numerals that were used with some of them. Amusing, but
+ * Exotic systems of measurements: historical and local ones, jokes, and the numerals that were used with some of them. Amusing, but
  * not very useful.
  *
  * @since 1.1
@@ -36,6 +36,7 @@ module org.meeuw.physics.exotic {
     exports org.meeuw.physics.chinese;
     exports org.meeuw.physics.dutchmetric;
     exports org.meeuw.physics.egyptian;
+    exports org.meeuw.physics.fff;
     exports org.meeuw.physics.japanese;
     exports org.meeuw.physics.maya;
     exports org.meeuw.physics.roman;

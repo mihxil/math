@@ -23,7 +23,7 @@ export const JAR_SIZES = {
     "jspecify-1.0.1.jar": 3064,
     "mihxil-algebra-1.1-SNAPSHOT.jar": 306504,
     "mihxil-configuration-1.1-SNAPSHOT.jar": 45970,
-    "mihxil-exotic-1.1-SNAPSHOT.jar": 74314,
+    "mihxil-exotic-1.1-SNAPSHOT.jar": 78808,
     "mihxil-functional-2.0.jar": 147994,
     "mihxil-math-1.1-SNAPSHOT.jar": 330430,
     "mihxil-math-parser-1.1-SNAPSHOT.jar": 61315,

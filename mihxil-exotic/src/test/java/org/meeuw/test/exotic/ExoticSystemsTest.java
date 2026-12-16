@@ -42,7 +42,7 @@ class ExoticSystemsTest extends SystemOfMeasurementsTest {
     void systemsAreRegisteredAfterTheUsualOnes() {
         assertThat(SystemsOfMeasurements.INSTANCE.stream().map(SystemOfMeasurements::getName))
             .startsWith(SI.INSTANCE.getName())
-            .endsWith("7C", AmsterdamUnits.INSTANCE.getName(), "Dutch metric 1816", "Ancient Egyptian", "Ancient Roman", "Babylonian", "Japanese", "Ancient Chinese", "Maya")
+            .endsWith("7C", AmsterdamUnits.INSTANCE.getName(), "Dutch metric 1816", "Ancient Egyptian", "Ancient Roman", "Babylonian", "Japanese", "Ancient Chinese", "Maya", "FFF")
             .doesNotHaveDuplicates();
     }
 }

@@ -25,13 +25,15 @@ import org.meeuw.physics.babylonian.BabylonianUnits;
 import org.meeuw.physics.chinese.ChineseUnits;
 import org.meeuw.physics.dutchmetric.DutchMetricUnits;
 import org.meeuw.physics.egyptian.EgyptianUnits;
+import org.meeuw.physics.fff.FFFUnits;
 import org.meeuw.physics.japanese.JapaneseUnits;
 import org.meeuw.physics.maya.MayaUnits;
 import org.meeuw.physics.roman.RomanUnits;
 import org.meeuw.physics.sevenc.SevenCUnits;
 
 /**
- * Provides the systems of measurements defined in this module: the historical ones, and the joke system {@link SevenCUnits}.
+ * Provides the systems of measurements defined in this module: the historical ones, and the joke systems
+ * {@link SevenCUnits} and {@link FFFUnits}.
  *
  * @since 1.1
  */
@@ -46,7 +48,8 @@ public class ExoticSystemsProvider implements SystemsOfMeasurementsProvider {
             BabylonianUnits.INSTANCE,
             JapaneseUnits.INSTANCE,
             ChineseUnits.INSTANCE,
-            MayaUnits.INSTANCE
+            MayaUnits.INSTANCE,
+            FFFUnits.INSTANCE
     );
 
     @Override

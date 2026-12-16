@@ -11,7 +11,7 @@
   <name>Math - exotic</name>
   <packaging>jar</packaging>
   <description>
-    Exotic systems of measurements: historical and local ones (e.g. Egyptian, Roman, Babylonian), a joke, and the numerals that were used with some of them. Amusing, but not very useful.
+    Exotic systems of measurements: historical and local ones (e.g. Egyptian, Roman, Babylonian), jokes, and the numerals that were used with some of them. Amusing, but not very useful.
   </description>
   <dependencies>
     <dependency>
