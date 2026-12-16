@@ -763,7 +763,7 @@ The following systems are available:
 |Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `Planck` and `PlanckSystem` are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.
 |===
 
-More exotic systems, mostly historical ones, are in the separate module link:../mihxil-exotic/README.adoc[`mihxil-exotic`].
+More systems, mostly historical ones, are in the separate module link:../mihxil-extra/README.adoc[`mihxil-extra`].
 
 Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
 express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such
@@ -807,11 +807,11 @@ service. A system outside this module is made available by implementing that pro
 
 :leveloffset: 1
 
-= exotic
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-exotic.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-exotic]
-image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-exotic.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-exotic]
+= extra
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-extra]
+image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra]
 
-Exotic systems of measurements: historical and local ones, jokes, and the numerals that were used with some of them. This is amusing, but not very useful, so it is kept out of the link:../mihxil-physics/README.adoc[physics module].
+Extra systems of measurements (`org.meeuw.extra.physics`): historical and local ones, and jokes. And extra numerals (`org.meeuw.extra.numerals`), like Roman ones. This is amusing, but not very useful, so it is kept out of the link:../mihxil-physics/README.adoc[physics] and link:../mihxil-math/README.adoc[math] modules.
 
 If this module is on the classpath, its systems are automatically found by `SystemsOfMeasurements`, and their units can be parsed.
 
@@ -1307,7 +1307,7 @@ I'm maintaining this mainly as a hobby project.
 | 1.1
 | ?
 |
- New module `mihxil-exotic`, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, and the furlong–firkin–fortnight system (`FFFUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. Their packages didn't change, but a dependency on the new module is needed to use them.
+ New module `mihxil-extra`, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, and the furlong–firkin–fortnight system (`FFFUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. They are now in `org.meeuw.extra.physics`, and a dependency on the new module is needed to use them.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 

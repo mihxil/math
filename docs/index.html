@@ -113,7 +113,7 @@
 </li>
 </ul>
 </li>
-<li><a href="#_exotic">6. exotic</a>
+<li><a href="#_extra">6. extra</a>
 <ul class="sectlevel2">
 <li><a href="#_numerals_2">6.1. Numerals</a></li>
 </ul>
@@ -1522,7 +1522,7 @@ PhysicalNumber backInSI = inPlanck.toUnits(SI.INSTANCE);</code></pre>
 </tbody>
 </table>
 <div class="paragraph">
-<p>More exotic systems, mostly historical ones, are in the separate module <a href="../mihxil-exotic/README.adoc"><code>mihxil-exotic</code></a>.</p>
+<p>More systems, mostly historical ones, are in the separate module <a href="../mihxil-extra/README.adoc"><code>mihxil-extra</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
@@ -1575,14 +1575,14 @@ service. A system outside this module is made available by implementing that pro
 </div>
 </div>
 <div class="sect1">
-<h2 id="_exotic">6. exotic</h2>
+<h2 id="_extra">6. extra</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-exotic"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-exotic.svg" alt="Maven Central"></a></span>
-<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-exotic"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-exotic.svg?color=blue" alt="javadoc"></a></span></p>
+<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-extra"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue" alt="javadoc"></a></span></p>
 </div>
 <div class="paragraph">
-<p>Exotic systems of measurements: historical and local ones, jokes, and the numerals that were used with some of them. This is amusing, but not very useful, so it is kept out of the <a href="../mihxil-physics/README.adoc">physics module</a>.</p>
+<p>Extra systems of measurements (<code>org.meeuw.extra.physics</code>): historical and local ones, and jokes. And extra numerals (<code>org.meeuw.extra.numerals</code>), like Roman ones. This is amusing, but not very useful, so it is kept out of the <a href="../mihxil-physics/README.adoc">physics</a> and <a href="../mihxil-math/README.adoc">math</a> modules.</p>
 </div>
 <div class="paragraph">
 <p>If this module is on the classpath, its systems are automatically found by <code>SystemsOfMeasurements</code>, and their units can be parsed.</p>
@@ -3970,7 +3970,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="sect2">
 <h3 id="demo_unitconverter">11.4. Physical value converter</h3>
 <div class="paragraph">
-<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>, and the <a href="../mihxil-exotic/README.adoc">exotic ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.</p>
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>, and the <a href="../mihxil-extra/README.adoc">extra ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.</p>
 </div>
 <div class="paragraph">
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
@@ -4404,7 +4404,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-exotic</code>, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, and the furlong–firkin–fortnight system (<code>FFFUnits</code>). <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. Their packages didn&#8217;t change, but a dependency on the new module is needed to use them.</p>
+<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-extra</code>, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, and the furlong–firkin–fortnight system (<code>FFFUnits</code>). <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. They are now in <code>org.meeuw.extra.physics</code>, and a dependency on the new module is needed to use them.</p>
 <p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p>
 <p class="tableblock"> Units can be written with a division (<code>m/s</code>) in stead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
 <p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>).</p>
