@@ -1809,7 +1809,10 @@
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
 </div>
 <div class="paragraph">
-<p>Choosing a context (like <em>cooking</em>, <em>road</em>, <em>person</em> or <em>astronomy</em>) additionally converts to the units that are customary for that purpose in the chosen system (like cups or miles per hour in the US, stones in Britain, or light-years in SI). Systems that have no special units for the context just ignore it. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
+<p>Choosing a context (like <em>cooking</em>, <em>road</em>, <em>person</em> or <em>astronomy</em>) additionally converts to the units that are customary for that purpose in the chosen system (like cups or miles per hour in the US, stones in Britain, or light-years in SI). Systems that have no special units for the context just ignore it.</p>
+</div>
+<div class="paragraph">
+<p>Some symbols mean something different in different systems: a <code>gal</code> is a US gallon, but the British gallon is larger. The <em>preferred system</em> in the <em>settings</em> decides how those are read in the value you enter. It doesn&#8217;t influence the units of the result.</p>
 </div>
 <div class="paragraph">
 <p>For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. In the <em>settings</em> this can be switched off, or you can choose to see every result in binary, octal, duodecimal or hexadecimal, like <code>11DE784A₁₆ m/s</code>, in balanced ternary (with the digits 1, 0 and -1, which is written as <code>T</code>), or in the Kaktovik numerals of the Iñupiat (base 20).</p>
@@ -1858,6 +1861,7 @@
        <option value="">none</option>
        <!-- more filled by unitconverter.js -->
       </select>
+      <p class="help">For symbols in the value that exist in several systems. E.g. <code>gal</code> is the US gallon, unless you prefer British imperial.</p>
     </div>
     <div>
       <label for="unitconverter_context">Context:</label>
@@ -2044,6 +2048,26 @@
     }
 
     <span class="comment">/**
+     * The systems for which it makes sense to prefer them, one per line, as {@code name&lt;TAB&gt;symbols}. These are the ones with symbols that
+     * mean something else in another system (like {@code gal}). The symbols are separated by spaces.
+     *
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> preferableSystems() {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">List</span>&lt;Units&gt;&gt; meanings = <span class="keyword">new</span> <span class="predefined-type">HashMap</span>&lt;&gt;();
+        systemsByName().values().forEach(system -&gt; UnitsParser.symbolsOf(system).forEach((symbol, units) -&gt;
+            meanings.computeIfAbsent(symbol, k -&gt; <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;()).add(units)));
+        <span class="keyword">return</span> systemsByName().entrySet().stream()
+            .map(e -&gt; e.getKey() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + UnitsParser.symbolsOf(e.getValue()).entrySet().stream()
+                .filter(s -&gt; !s.getKey().contains(<span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span>)) <span class="comment">// like 'fl oz', cannot be parsed</span>
+                .filter(s -&gt; meanings.get(s.getKey()).stream().anyMatch(other -&gt; !Units.equals(other, s.getValue())))
+                .map(<span class="predefined-type">Map</span>.Entry::getKey)
+                .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span>)))
+            .filter(line -&gt; !line.endsWith(<span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span>))
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
+    }
+
+    <span class="comment">/**
      * The preferred system that is needed to read the symbol of one of the {@link #baseUnits()} as that unit.
      *
      * @param system          one of {@link #systems()}
@@ -2227,7 +2251,7 @@
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-16 20:47:33 UTC
+Last updated 2026-12-16 21:00:18 UTC
 </div>
 </div>
 </body>
