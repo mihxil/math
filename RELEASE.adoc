@@ -1,9 +1,41 @@
+= Releasing
+
+Releases are done with GitHub Actions, which are started manually: via 'Run workflow' on the https://github.com/mihxil/math/actions[actions page], or with the `gh` command line tool.
+
+The examples release `1.1.0`, when the version on `main` is `1.1-SNAPSHOT`.
+
+== New (minor) version
+
+. Check that the https://github.com/mihxil/math/actions/workflows/build.yml[build] of `main` is OK. The release itself skips the tests. Also check that link:HISTORY.adoc[] is up to date.
+
+. Run https://github.com/mihxil/math/actions/workflows/branch.yml['create release branch'] on `main`.
++
 [source,bash]
 ----
-mvn release:branch -DbranchName=0.4-SNAPSHOT -DdevelopmentVersion=0.5-SNAPSHOT
-git checkout 0.4-SNAPSHOT
-mvn -Ddeploy release:prepare release:perform -DreleaseVersion=0.4.0 -DdevelopmentVersion=0.4.1-SNAPSHOT
+gh workflow run branch.yml --ref main
+----
++
+This creates the branch `1.1-SNAPSHOT` (with version `1.1.0-SNAPSHOT`), and sets the version on `main` to `1.2-SNAPSHOT`.
 
-curl https://www.javadoc.io/doc/org.meeuw.math/mihxil-math/latest/index.html\
-https://www.javadoc.io/doc/org.meeuw.math/mihxil-math-theories/latest/index.html
+. When that is finished, run https://github.com/mihxil/math/actions/workflows/release.yml['release'] on the new _release branch_. It fails on any other branch.
++
+[source,bash]
+----
+gh workflow run release.yml --ref 1.1-SNAPSHOT
+----
++
+This creates the tag `1.1.0`, publishes the artifacts to https://central.sonatype.com/namespace/org.meeuw.math[maven central], and sets the version on the release branch to `1.1.1-SNAPSHOT`.
+
+== Bug fix version
+
+Commit the fix to the existing release branch (e.g. `1.1-SNAPSHOT`), and run only 'release' on it again. This releases `1.1.1`.
+
+== Afterwards
+
+Javadoc.io picks up a new version when it is first requested. This can be triggered with:
+
+[source,bash]
+----
+curl -L https://www.javadoc.io/doc/org.meeuw.math/mihxil-math/latest/index.html \
+  https://www.javadoc.io/doc/org.meeuw.math/mihxil-theories/latest/index.html
 ----
