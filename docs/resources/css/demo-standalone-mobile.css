@@ -83,7 +83,8 @@ body #footer {
     padding: 15px;
 */
 }
-body #dynamicdate_toparse-examples {
+body #dynamicdate_toparse-examples,
+body #unitconverter_value-examples {
   display: none !important;
 }
 

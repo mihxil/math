@@ -19,6 +19,10 @@ If this module is on the classpath, its systems are automatically found by `Syst
 |Babylon and Sumer, with many steps of 60. The symbols are in cuneiform, and the names (like _kush_) can be parsed too.
 |`JapaneseUnits`
 |The traditional _shakkanhō_, as defined in 1891. The symbols are in kanji, and the names (like _shaku_) can be parsed too.
+|`ChineseUnits`
+|Ancient China, with the sizes of the Han dynasty, based on the _chi_ (foot), the _jin_ (catty) and the day. The symbols are Chinese characters, and the names can be parsed too. Japan uses some of the same characters for units with another size.
+|`MayaUnits`
+|The Maya. The calendar (_kʼin_, _winal_, _tun_, _kʼatun_, _bʼakʼtun_), and a tentative unit of length, the _zapal_. There are no units of mass.
 |`AmsterdamUnits`
 |The units used in Amsterdam around 1800, before the metric system.
 |`DutchMetricUnits`
@@ -31,7 +35,7 @@ The sources, and what we had to estimate ourselves, are in the javadoc of the cl
 
 == Numerals
 
-The Egyptian, Roman, Babylonian and Japanese systems also have their own numerals.
+The Egyptian, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.
 
 [source,java]
 ----

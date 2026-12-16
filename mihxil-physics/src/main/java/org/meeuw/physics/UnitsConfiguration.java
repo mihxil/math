@@ -24,7 +24,7 @@ import java.util.Set;
 import org.meeuw.configuration.ConfigurationAspect;
 
 /**
- * Configuration of the user's preferred {@link SystemOfMeasurements}.
+ * Configuration of the user's preferred {@link SystemOfMeasurements}, and of how {@link Units} are {@link Notation written}.
  * <p>
  * It is used by {@link UnitsParser} to resolve symbols that are ambiguous between systems (like {@code gal}, which
  * is a different volume in the US and in Britain), and by {@link PhysicalNumber#toPreferredUnits()}, which also takes the configured
@@ -52,14 +52,23 @@ public class UnitsConfiguration implements ConfigurationAspect {
     @With
     private final Set<String> contextTags;
 
+    /**
+     * How units with negative exponents are written.
+     * @since 1.1
+     */
+    @Getter
+    @With
+    private final Notation notation;
+
     public UnitsConfiguration() {
-        this("", Set.of());
+        this("", Set.of(), Notation.NEGATIVE_POWERS);
     }
 
     @lombok.Builder
-    private UnitsConfiguration(String preferredSystemName, Set<String> contextTags) {
+    private UnitsConfiguration(String preferredSystemName, Set<String> contextTags, Notation notation) {
         this.preferredSystemName = preferredSystemName == null ? "" : preferredSystemName;
         this.contextTags = contextTags == null ? Set.of() : Set.copyOf(contextTags);
+        this.notation = notation == null ? Notation.NEGATIVE_POWERS : notation;
     }
 
     public UnitsConfiguration withContext(UnitContext context) {
@@ -89,5 +98,24 @@ public class UnitsConfiguration implements ConfigurationAspect {
     @Override
     public List<Class<?>> associatedWith() {
         return List.of(SystemOfMeasurements.class, UnitsParser.class);
+    }
+
+    /**
+     * How units with negative exponents are written. All notations can be parsed by {@link UnitsParser}.
+     *
+     * @since 1.1
+     */
+    public enum Notation {
+
+        /**
+         * As negative powers, in the order in which the units are defined. E.g. {@code m·s⁻¹} or {@code J·mol⁻¹·K⁻¹}.
+         */
+        NEGATIVE_POWERS,
+
+        /**
+         * After a division sign, as positive powers. E.g. {@code m/s} or {@code J/(mol·K)}. If there are no units with a positive exponent,
+         * it starts with the division sign: {@code /s}.
+         */
+        DIVISION
     }
 }

@@ -13,6 +13,10 @@ I'm maintaining this mainly as a hobby project.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 
+ Units can be written with a division (`m/s`) in stead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
+
+ Exact doubles are formatted without rounding errors (`440` in stead of `440.00000000000006`).
+
 | 1.0
 | ?
 | Refactor physical units, to be agnostic about axes.

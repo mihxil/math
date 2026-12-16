@@ -16,9 +16,11 @@
 package org.meeuw.physics;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
+import org.meeuw.math.exceptions.IllegalPowerException;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.abstractalgebra.reals.RealField;
@@ -31,6 +33,7 @@ import org.meeuw.physics.si.SI;
  * Symbols are looked up in all {@link SystemsOfMeasurements known systems} (SI first), and SI units may have a
  * decimal prefix. Factors are separated by {@code ·}, {@code *}, or whitespace, and {@code /} divides by the factor
  * following it. Exponents are written as {@code ^2}, {@code ²}, {@code ^1/2} or {@code ¹⁄₂}. As usual, {@code a/b c} means {@code (a/b)·c}.
+ * The first factor can be omitted before a {@code /}, so {@code /s} is the same as {@code s^-1}.
  *
  * @since 1.0
  */
@@ -39,29 +42,45 @@ public final class UnitsParser {
 
     private static volatile Map<String, Units> symbols;
 
+    /** Determining the symbols of a system involves reflection, which is too slow to do for every lookup. */
+    private static final Map<SystemOfMeasurements<?>, Map<String, Units>> SYMBOLS_BY_SYSTEM = new ConcurrentHashMap<>();
+
     private final String source;
+
+    /** Whether to ignore the sizes of the units, and just determine the exponents. */
+    private final boolean exponentsOnly;
     private int pos = 0;
 
     /** Whether an intermediate factor was too large or too small for a double, so that the factor of the result isn't reliable. */
     private boolean outOfRange = false;
 
-    private UnitsParser(String source) {
+    private UnitsParser(String source, boolean exponentsOnly) {
         this.source = source;
+        this.exponentsOnly = exponentsOnly;
     }
 
     /**
      * @throws NotParsable if the string is not valid
      */
     public static Units parse(String source) {
-        UnitsParser parser = new UnitsParser(source);
-        Units result = parser.expression();
-        parser.skipSpaces();
-        if (parser.pos < source.length()) {
-            throw parser.error("Unexpected '" + source.charAt(parser.pos) + "'");
+        UnitsParser parser = new UnitsParser(source, false);
+        try {
+            Units result = parser.parse();
+            if (!parser.outOfRange) {
+                return result;
+            }
+        } catch (IllegalPowerException e) {
+            // an intermediate factor became infinite
         }
-        if (parser.outOfRange) {
-            UnitExponent<?>[] exponents = result.getCanonicalExponents();
-            return new CompositeUnits(CompositeUnits.siFactor(exponents), exponents);
+        UnitExponent<?>[] exponents = new UnitsParser(source, true).parse().getCanonicalExponents();
+        return new CompositeUnits(CompositeUnits.siFactor(exponents), exponents);
+    }
+
+    private Units parse() {
+        Units result = expression();
+        skipSpaces();
+        if (pos < source.length()) {
+            throw error("Unexpected '" + source.charAt(pos) + "'");
         }
         return result;
     }
@@ -71,7 +90,8 @@ public final class UnitsParser {
         if (pos >= source.length()) {
             return Units.DIMENSIONLESS;
         }
-        Units result = factor();
+        // e.g. /s
+        Units result = source.charAt(pos) == '/' ? Units.DIMENSIONLESS : factor();
         while (true) {
             skipSpaces();
             if (pos >= source.length() || source.charAt(pos) == ')') {
@@ -117,6 +137,9 @@ public final class UnitsParser {
                 throw error(pos < source.length() ? "Unexpected '" + source.charAt(pos) + "'" : "Unit expected");
             }
             atom = lookup(source.substring(start, pos));
+            if (exponentsOnly) {
+                atom = new CompositeUnits(RealField.INSTANCE.one(), atom.getCanonicalExponents());
+            }
         }
         return pow(atom, exponent());
     }
@@ -202,16 +225,22 @@ public final class UnitsParser {
         if (preferred != null) {
             return preferred;
         }
-        Units units = symbols().get(symbol);
-        if (units != null && SI.INSTANCE.getUnits().contains(units)) {
-            return units;
+        Map<String, Units> siSymbols = symbolsOf(SI.INSTANCE);
+        Units si = siSymbols.get(symbol);
+        if (si != null) {
+            return si;
         }
+        Units units = symbols().get(symbol);
         String normalized = symbol.replace('µ', 'μ');
         for (SI.DecimalPrefix prefix : SI.DecimalPrefix.values()) {
             String prefixSymbol = prefix.toString();
             if (prefix != SI.DecimalPrefix.none && normalized.startsWith(prefixSymbol)) {
-                Units base = symbols().get(normalized.substring(prefixSymbol.length()));
-                if (base instanceof Unit && SI.INSTANCE.getUnits().contains(base) && isPrefixable(base)) {
+                Units base = siSymbols.get(normalized.substring(prefixSymbol.length()));
+                if (base instanceof Unit && isPrefixable(base)) {
+                    if (units != null && SI.INSTANCE.getUnits().contains(units)) {
+                        // just another name for an SI unit, e.g. 'dag' is Dutch for day, and not a decagram
+                        return units;
+                    }
                     return ((Unit<?>) base).withPrefix(prefix);
                 }
             }
@@ -247,8 +276,19 @@ public final class UnitsParser {
         return result;
     }
 
-    private static Map<String, Units> symbolsOf(SystemOfMeasurements<?> system) {
-        Map<String, Units> result = new HashMap<>();
+    /**
+     * All symbols and {@link SystemOfMeasurements#getAliases() aliases} of the units of the given system that can be parsed, the symbols
+     * first. A symbol can have another meaning in another system, see {@link UnitsConfiguration#getPreferredSystem()}.
+     * Prefixed units (like {@code km}) are only included if the system explicitly defines them.
+     *
+     * @since 1.1
+     */
+    public static Map<String, Units> symbolsOf(SystemOfMeasurements<?> system) {
+        return SYMBOLS_BY_SYSTEM.computeIfAbsent(system, UnitsParser::determineSymbolsOf);
+    }
+
+    private static Map<String, Units> determineSymbolsOf(SystemOfMeasurements<?> system) {
+        Map<String, Units> result = new LinkedHashMap<>();
         List<Units> units = new ArrayList<>(system.getUnits());
         units.addAll(system.getBaseUnits());
         // units defined as constants of enums nested in the system (e.g. kgf, statC)
@@ -265,6 +305,6 @@ public final class UnitsParser {
             }
         }
         system.getAliases().forEach(result::putIfAbsent);
-        return result;
+        return Collections.unmodifiableMap(result);
     }
 }

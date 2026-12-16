@@ -73,8 +73,50 @@ class UnitConverterTest {
 
     @Test
     void ownNumerals() {
-        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "own")).isEqualTo("3 milliarium ≈ III milliarium");
-        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "")).isEqualTo("3 milliarium");
-        assertThat(UnitConverter.convert("3 m", "SI", "", "", "own")).isEqualTo("3 m");
+        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "own", "", "")).isEqualTo("3 milliarium ≈ III milliarium");
+        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "", "", "")).isEqualTo("3 milliarium");
+        assertThat(UnitConverter.convert("3 m", "SI", "", "", "own", "", "")).isEqualTo("3 m");
+    }
+
+    @Test
+    void divisionNotation() {
+        assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "", "")).isEqualTo("3 m·s⁻¹");
+        assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "DIVISION", "")).isEqualTo("3 m/s");
+        assertThat(UnitConverter.convert("1 m/s", "Ancient Roman", "", "", "own", "DIVISION", "")).contains(" pes/dies ≈ ").endsWith(" pes/dies");
+    }
+
+    @Test
+    void uncertaintyNotation() {
+        String value = "2.54 ± 0.03 m";
+        assertThat(UnitConverter.convert(value, "SI", "", "", "", "", "PLUS_MINUS")).isEqualTo("2.54 ± 0.03 m");
+        assertThat(UnitConverter.convert(value, "SI", "", "", "", "", "PARENTHESES")).isEqualTo("2.54(3) m");
+        assertThat(UnitConverter.convert(value, "SI", "", "", "", "", "ROUND_VALUE")).isEqualTo("2.54 m");
+    }
+
+    @Test
+    void exactValuesHaveNoRoundingErrors() {
+        assertThat(UnitConverter.convert("440 Hz", "SI")).isEqualTo("440 Hz");
+    }
+
+    @Test
+    void units() {
+        assertThat(UnitConverter.units("").lines())
+            .contains("SI\tm\tmeter\tL\tok")
+            .contains("British imperial\tgal\timperial gallon\tL³\tambiguous")
+            .filteredOn(l -> l.split("\t")[1].equals("mol")).hasSize(1);
+        assertThat(UnitConverter.units("British imperial").lines())
+            .contains("British imperial\tgal\timperial gallon\tL³\tok");
+    }
+
+    @Test
+    void allListedUnitsCanBeConverted() {
+        assertThat(UnitConverter.units("").lines()).allSatisfy(line -> {
+            String[] unit = line.split("\t");
+            String preferredSystem = unit[4].equals("ambiguous") ? unit[0] : "";
+            for (String symbol : unit[1].split(" ")) {
+                assertThat(UnitConverter.convert("1 " + symbol, "SI", "", preferredSystem)).doesNotStartWith("(");
+            }
+            assertThat(unit[2]).isNotEmpty();
+        });
     }
 }

@@ -19,6 +19,7 @@ import org.meeuw.configuration.Configuration;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.text.spi.AlgebraicElementFormatProvider;
 import org.meeuw.physics.Units;
+import org.meeuw.physics.UnitsConfiguration;
 import org.meeuw.physics.text.UnitsFormat;
 
 /**
@@ -29,7 +30,7 @@ public class UnitsFormatProvider extends AlgebraicElementFormatProvider<UnitsFor
 
     @Override
     public UnitsFormat getInstance(Configuration configuration) {
-        return UnitsFormat.INSTANCE;
+        return new UnitsFormat(configuration.getAspect(UnitsConfiguration.class).getNotation());
     }
 
     @Override

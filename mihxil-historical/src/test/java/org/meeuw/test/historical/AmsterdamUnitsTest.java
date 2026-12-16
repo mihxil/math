@@ -17,6 +17,7 @@ package org.meeuw.test.historical;
 
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.physics.*;
 import org.meeuw.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.physics.si.SI;
@@ -100,5 +101,21 @@ class AmsterdamUnitsTest implements SystemOfMeasurementsTheory {
         assertThat(new Measurement(of(1, 0.001), AmsterdamUnits.apothekersons).toUnits(AmsterdamUnits.grein).doubleValue()).isCloseTo(480d, within(1e-9));
         assertThat(new Measurement(of(0.002, 0.00001), kg).toUnits(AmsterdamUnits.INSTANCE, UnitContext.of("pharmacy")).getUnits())
             .isEqualTo(AmsterdamUnits.scrupel);
+    }
+
+    @Test
+    void divisionNotation() {
+        PhysicalNumber speed = PhysicalNumbers.INSTANCE.fromString("1 m/s").toUnits(AmsterdamUnits.INSTANCE);
+        assertThat(speed.getUnitsAsString()).isEqualTo("voet·s⁻¹");
+        ConfigurationService.withAspect(UnitsConfiguration.class, c -> c.withNotation(UnitsConfiguration.Notation.DIVISION),
+            () -> assertThat(speed.getUnitsAsString()).isEqualTo("voet/s"));
+    }
+
+    /**
+     * It could also be a decagram
+     */
+    @Test
+    void dagIsADay() {
+        assertThat(PhysicalNumbers.INSTANCE.fromString("1 dag").toUnits(SI.INSTANCE).getUnitsAsString()).isEqualTo("s");
     }
 }

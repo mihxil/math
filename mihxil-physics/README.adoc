@@ -96,6 +96,20 @@ Not every conversion is possible. A system with fewer than seven independent bas
 express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such
 a reduced system onward to another non-SI system is not supported either.
 
+=== Notation of units
+
+By default, units are written with negative powers: `m·s⁻¹` or `J·mol⁻¹·K⁻¹`. This can be configured to be a division: `m/s` or `J/(mol·K)`.
+
+[source,java]
+----
+ConfigurationService.withAspect(UnitsConfiguration.class,
+    c -> c.withNotation(UnitsConfiguration.Notation.DIVISION),
+    () -> System.out.println(PhysicalConstant.c) // 2.99792458·10⁸ m/s
+);
+----
+
+Both notations can be parsed.
+
 === Adding a system
 
 A system implements `SystemOfMeasurements` and describes its base units with a `Dimension` enum, which gives for every

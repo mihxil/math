@@ -97,7 +97,9 @@ body {
     background: #a0a0a0;
     padding: 15px;
 */  }
-  #dynamicdate_toparse-examples {
+  // too long for a small screen
+  #dynamicdate_toparse-examples,
+  #unitconverter_value-examples {
     display: none !important;
   }
 }

@@ -19,6 +19,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -56,6 +57,16 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
     @Override
     public String getDescription() {
         return "The units used in Britain before metrication, like the yard, pound, stone and the imperial gallon.";
+    }
+
+    /**
+     * The symbol of the fluid ounce contains a space, so it cannot be parsed.
+     *
+     * @since 1.1
+     */
+    @Override
+    public Map<String, Units> getAliases() {
+        return Map.of("floz", floz);
     }
 
     @Override

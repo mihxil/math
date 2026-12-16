@@ -5,7 +5,9 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.physics.*;
 
 /**
@@ -70,6 +72,61 @@ public class UnitConverter {
     }
 
     /**
+     * All units that are recognized in the input, one per line, as
+     * {@code system<TAB>symbols<TAB>name<TAB>dimensions<TAB>kind}, where the symbols are separated by spaces.
+     * <p>
+     * The kind is {@code ok}, or {@code ambiguous} if the first symbol means something else with the given {@code preferredSystem}, so it
+     * is only read as this unit if its own system is the preferred one. Units that are the same in several systems (like the second) are
+     * only listed for the first one.
+     *
+     * @param preferredSystem one of {@link #systems()}, or empty for none
+     * @since 1.1
+     */
+    public static String units(String preferredSystem) {
+        Map<String, SystemOfMeasurements<?>> systems = systemsByName();
+        Map<String, List<Units>> listed = new HashMap<>();
+        return ConfigurationService.withAspect(new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem)), () ->
+            systems.entrySet().stream()
+                .flatMap(e -> units(e.getKey(), e.getValue(), listed))
+                .collect(Collectors.joining("\n")));
+    }
+
+    private static Stream<String> units(String name, SystemOfMeasurements<?> system, Map<String, List<Units>> listed) {
+        Map<Units, List<String>> symbols = new IdentityHashMap<>();
+        List<Units> units = new ArrayList<>();
+        UnitsParser.symbolsOf(system).forEach((symbol, u) -> {
+            if (!symbol.contains(" ")) { // like 'fl oz', cannot be parsed
+                symbols.computeIfAbsent(u, k -> {
+                    units.add(k);
+                    return new ArrayList<>();
+                }).add(symbol);
+            }
+        });
+        return units.stream()
+            .filter(u -> {
+                List<Units> same = listed.computeIfAbsent(symbols.get(u).get(0), k -> new ArrayList<>());
+                return same.stream().noneMatch(s -> Units.equals(s, u)) && same.add(u);
+            })
+            .map(u -> {
+                List<String> unambiguous = symbols.get(u).stream().filter(s -> isReadAs(s, u)).toList();
+                return String.join("\t",
+                    name,
+                    String.join(" ", unambiguous.isEmpty() ? symbols.get(u) : unambiguous),
+                    u instanceof Unit<?> unit ? Objects.toString(unit.getDescription(), "") : "",
+                    u.getPhysicalDimensions().toString(),
+                    unambiguous.isEmpty() ? "ambiguous" : "ok");
+            });
+    }
+
+    private static boolean isReadAs(String symbol, Units units) {
+        try {
+            return Units.equals(UnitsParser.parse(symbol), units);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
      * The known context tags of all systems that have {@link SystemOfMeasurements#getPreferences() preferences}, one per line.
      */
     public static String contexts() {
@@ -93,18 +150,29 @@ public class UnitConverter {
      * This is the {@link UnitsConfiguration} setting.
      */
     public static String convert(String input, String system, String context, String preferredSystem) {
-        return convert(input, system, context, preferredSystem, "");
+        return convert(input, system, context, preferredSystem, "", "", "");
     }
 
     /**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * the numerals of the system, if it has its own.
+     * the numerals of the system, if it has its own. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
+     * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
+     *
+     * @since 1.1
      */
-    public static String convert(String input, String system, String context, String preferredSystem, String numerals) {
+    public static String convert(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty) {
         boolean inNumerals = numerals != null && !numerals.isBlank();
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
-        UnitsConfiguration configuration = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
-        return ConfigurationService.withAspect(configuration, () -> {
+        UnitsConfiguration units = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
+        if (notation != null && !notation.isBlank()) {
+            units = units.withNotation(UnitsConfiguration.Notation.valueOf(notation));
+        }
+        Configuration.Builder configuration = ConfigurationService.getConfiguration().toBuilder().aspectValue(units);
+        if (uncertainty != null && !uncertainty.isBlank()) {
+            configuration.configure(UncertaintyConfiguration.class,
+                c -> c.withNotation(UncertaintyConfiguration.Notation.valueOf(uncertainty)));
+        }
+        return ConfigurationService.withConfiguration(configuration.build(), () -> {
             PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
             if (context != null && !context.isBlank()) {
                 SystemOfMeasurements<?> chosen = systems.get(system);

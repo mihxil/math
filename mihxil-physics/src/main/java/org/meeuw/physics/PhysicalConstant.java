@@ -52,13 +52,13 @@ public class PhysicalConstant extends PhysicalNumber {
      * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?na">NIST</a>
      */
     public static final PhysicalConstant NA = new PhysicalConstant("N" + subscript("A"), 6.02214076e23d, Units.DIMENSIONLESS.dividedBy(Units.of(SIUnit.mol)), "Avogadro constant");
+
     /**
      * Speed of light in vacuum, exact. This defines the metre.
      *
      * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?c">NIST</a>
      */
     public static final PhysicalConstant c  = new PhysicalConstant("c", 299792458d, Units.of(SIUnit.m).dividedBy(Units.of(SIUnit.s)), "speed of light");
-
 
     /**
      * Vacuum permittivity ε₀. It is dimensionless in {@link ReducedDimension reduced} systems like Gaussian CGS.

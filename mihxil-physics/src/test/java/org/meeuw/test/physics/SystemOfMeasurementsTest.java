@@ -182,6 +182,12 @@ public class SystemOfMeasurementsTest {
 
     @Example
     void parseOutputOfAllSystems() {
+        for (UnitsConfiguration.Notation notation : UnitsConfiguration.Notation.values()) {
+            ConfigurationService.withAspect(UnitsConfiguration.class, c -> c.withNotation(notation), this::assertOutputCanBeParsed);
+        }
+    }
+
+    private void assertOutputCanBeParsed() {
         List<String> failures = new ArrayList<>();
         SystemsOfMeasurements.INSTANCE.stream().forEach(system -> {
             for (PhysicalConstant constant : PhysicalConstant.all()) {

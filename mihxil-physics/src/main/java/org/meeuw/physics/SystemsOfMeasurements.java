@@ -16,6 +16,7 @@
 package org.meeuw.physics;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -32,7 +33,7 @@ import org.meeuw.math.abstractalgebra.Streamable;
  * tests need to run against every system.
  * <p>
  * The systems are collected from all {@link SystemsOfMeasurementsProvider}s, so systems defined outside this module
- * are covered too.
+ * are covered too. This happens only once, the result is cached.
  *
  * @since 1.0
  */
@@ -40,17 +41,28 @@ public final class SystemsOfMeasurements implements Streamable<SystemOfMeasureme
 
     public static final SystemsOfMeasurements INSTANCE = new SystemsOfMeasurements();
 
+    private volatile List<SystemOfMeasurements<?>> systems;
+
     private SystemsOfMeasurements() {
     }
 
     @Override
     public Stream<SystemOfMeasurements<?>> stream() {
+        List<SystemOfMeasurements<?>> result = systems;
+        if (result == null) {
+            result = load();
+            systems = result;
+        }
+        return result.stream();
+    }
+
+    private static List<SystemOfMeasurements<?>> load() {
         Set<SystemOfMeasurements<?>> result = new LinkedHashSet<>();
         // The order matters for ambiguous symbols, and the one of the service loader depends on the classpath. So, these explicitly are first.
         new BuiltInSystemsProvider().systems().forEach(result::add);
         for (SystemsOfMeasurementsProvider provider : ServiceLoader.load(SystemsOfMeasurementsProvider.class)) {
             provider.systems().forEach(result::add);
         }
-        return result.stream();
+        return List.copyOf(result);
     }
 }

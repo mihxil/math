@@ -374,5 +374,16 @@ class UncertainDoubleFormatTest {
         assertThat(uncertainDoubleFormat.format(doubleElement)).isEqualTo("1.123");
     }
 
-
+    /**
+     * 4.4 * 100 is not exactly 440 in doubles
+     */
+    @Test
+    void exactNumbersHaveNoRoundingErrors() {
+        assertThat(DoubleElement.exactly(440).toString()).isEqualTo("440");
+        assertThat(DoubleElement.exactly(-440).toString()).isEqualTo("-440");
+        assertThat(DoubleElement.exactly(0.07).toString()).isEqualTo("0.07");
+        for (int i = 1; i < 10_000; i++) {
+            assertThat(DoubleElement.exactly(i).toString()).isEqualTo(String.valueOf(i));
+        }
+    }
 }

@@ -24,6 +24,7 @@ import net.jqwik.api.Arbitraries;
 import net.jqwik.api.Arbitrary;
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.physics.*;
@@ -183,5 +184,26 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
             double uncertainty = 100 * constant.doubleUncertainty() / constant.doubleValue();
             assertThat(parsed.doubleValue()).isCloseTo(constant.doubleValue(), withinPercentage(Math.max(1e-6, uncertainty)));
         }
+    }
+
+    @Test
+    void divisionNotation() {
+        Units gasConstant = PhysicalConstant.R.getUnits();
+        Units perSecond = SIUnit.s.reciprocal();
+        assertThat(gasConstant.toString()).isEqualTo("J·mol⁻¹·K⁻¹");
+        ConfigurationService.withAspect(UnitsConfiguration.class, c -> c.withNotation(UnitsConfiguration.Notation.DIVISION), () -> {
+            assertThat(SI.mPerS.toString()).isEqualTo("m/s");
+            assertThat(gasConstant.toString()).isEqualTo("J/(mol·K)");
+            assertThat(PhysicalConstant.G.getUnits().toString()).isEqualTo("m³/(kg·s²)");
+            assertThat(SIUnit.m.pow(2).toString()).isEqualTo("m²");
+            assertThat(perSecond.toString()).isEqualTo("/s");
+            // negative powers are put last
+            assertThat(SIUnit.s.pow(-2).times(SIUnit.kg).toString()).isEqualTo("kg/s²");
+            assertThat(PhysicalNumbers.INSTANCE.fromString("3 ± 0.1 m/s").toString()).isEqualTo("3.00 ± 0.10 m/s");
+            assertThat(Units.DIMENSIONLESS.toString()).isEmpty();
+        });
+        assertThat(UnitsParser.parse("/s")).isEqualTo(perSecond);
+        assertThat(UnitsParser.parse("J/(mol·K)")).isEqualTo(gasConstant);
+        assertThat(SI.mPerS.toString()).isEqualTo("m·s⁻¹");
     }
 }

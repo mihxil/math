@@ -12,12 +12,18 @@ export class UnitConverter extends BaseClass {
         this.context = this.form.querySelector("#unitconverter_context");
         this.preferred = this.form.querySelector("#unitconverter_preferred");
         this.numerals = this.form.querySelector("#unitconverter_numerals");
+        this.division = this.form.querySelector("#unitconverter_division");
+        this.uncertainty = this.form.querySelector("#unitconverter_uncertainty");
         this.descriptionElement = this.form.querySelector("#unitconverter_description");
         this.baseUnitsElement = this.form.querySelector("details.baseunits");
+        this.unitsElement = this.form.querySelector("details.units");
+        // the preferred system for which the known units are currently shown
+        this.unitsShownFor = null;
         this.descriptions = {};
         this.baseUnits = {};
         BaseClass.rememberOpen(this.form.querySelector("details.settings"), SETTINGS_KEY + '.open');
         BaseClass.rememberOpen(this.baseUnitsElement, 'mihxil.unitconverter.baseunits.open');
+        BaseClass.rememberOpen(this.unitsElement, 'mihxil.unitconverter.units.open');
         this.filled = false;
         this.typingTimer = null;
         // whether there is something (new) to convert
@@ -68,12 +74,19 @@ export class UnitConverter extends BaseClass {
                 this.showBaseUnits();
                 this.handleSubmit();
             });
-            for (const setting of [this.context, this.preferred, this.numerals]) {
+            for (const setting of [this.context, this.preferred, this.numerals, this.division, this.uncertainty]) {
                 setting.addEventListener('change', () => {
                     this.saveSettings();
                     this.handleSubmit();
                 });
             }
+            this.unitsElement.addEventListener('toggle', () => this.convert());
+            this.unitsElement.addEventListener('click', (e) => {
+                const button = e.target.closest("button[data-unit]");
+                if (button) {
+                    this.chooseUnit(button.dataset.unit, button.dataset.system);
+                }
+            });
             await this.loadFromUrl();
         }
     }
@@ -145,6 +158,7 @@ export class UnitConverter extends BaseClass {
                 this.pending = false;
                 this.updateUrl();
                 await this.convertOnce();
+                await this.showUnits();
             }
         } finally {
             this.running = false;
@@ -180,6 +194,11 @@ export class UnitConverter extends BaseClass {
                 this.preferred.value = settings.preferred || "";
                 this.context.value = settings.context || "";
                 this.numerals.checked = settings.numerals !== false;
+                this.division.checked = settings.division !== false;
+                this.uncertainty.value = settings.uncertainty || "ROUND_VALUE";
+                if (this.uncertainty.selectedIndex < 0) { // stored value doesn't exist any more
+                    this.uncertainty.value = "ROUND_VALUE";
+                }
                 for (const select of [this.preferred, this.context]) {
                     if (select.selectedIndex < 0) { // stored value doesn't exist any more
                         select.value = "";
@@ -193,7 +212,7 @@ export class UnitConverter extends BaseClass {
 
     saveSettings() {
         try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.checked}));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.checked, division: this.division.checked, uncertainty: this.uncertainty.value}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
         }
@@ -207,6 +226,63 @@ export class UnitConverter extends BaseClass {
         for (const option of this.examples.querySelectorAll("option")) {
             option.classList.toggle("current", option.value === value);
         }
+    }
+
+    /**
+     * Enters 1 of the given unit.
+     *
+     * @param unit   the symbol
+     * @param system the system that must be preferred for the symbol to be read as this unit, if any
+     */
+    chooseUnit(unit, system) {
+        if (system) {
+            this.preferred.value = system;
+            this.saveSettings();
+        }
+        this.input.value = "1 " + unit;
+        this.highlightExample();
+        this.handleSubmit();
+    }
+
+    /**
+     * Shows all units that are recognized, per system. Only determined if they are visible, and again if another system is preferred,
+     * because that decides which symbols are ambiguous.
+     */
+    async showUnits() {
+        const preferred = this.preferred.value;
+        if (!this.unitsElement.open || this.unitsShownFor === preferred) {
+            return;
+        }
+        const Class = await this.Class;
+        const bodies = new Map();
+        for (const line of (await (await Class.units(preferred)).toString()).split("\n")) {
+            const [system, symbols, name, dimension, kind] = line.split("\t");
+            if (!bodies.has(system)) {
+                const body = document.createElement("tbody");
+                const header = document.createElement("th");
+                header.colSpan = 3;
+                header.textContent = system;
+                body.insertRow().appendChild(header);
+                bodies.set(system, body);
+            }
+            const row = bodies.get(system).insertRow();
+            row.classList.toggle("ambiguous", kind === "ambiguous");
+            const cell = row.insertCell();
+            for (const symbol of symbols.split(" ")) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = symbol;
+                button.dataset.unit = symbol;
+                button.dataset.system = kind === "ambiguous" ? system : "";
+                cell.append(button, " ");
+            }
+            row.insertCell().textContent = name;
+            row.insertCell().textContent = dimension;
+        }
+        const table = this.unitsElement.querySelector("table");
+        table.querySelectorAll("tbody").forEach(body => body.remove());
+        table.append(...bodies.values());
+        this.unitsShownFor = preferred;
     }
 
     showDescription() {
@@ -234,7 +310,8 @@ export class UnitConverter extends BaseClass {
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
         const numerals = this.numerals.checked ? "own" : "";
-        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals);
+        const notation = this.division.checked ? "DIVISION" : "";
+        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals, notation, this.uncertainty.value);
         this.output.value = await result.toString();
     }
 //end::unitconverter[]

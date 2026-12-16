@@ -313,13 +313,6 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
     }
 
     @Override
-    public Double scaleByPowerOfTen(Double n1, int n2) {
-        // This causes loss of precision
-        return n1 * DoubleUtils.pow10(n2);
-    }
-
-
-    @Override
     public OptionalInt orderOfMagnitude(Double in) {
         if (in == null || in == 0) {
             return OptionalInt.empty();

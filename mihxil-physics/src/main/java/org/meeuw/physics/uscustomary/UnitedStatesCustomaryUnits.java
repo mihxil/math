@@ -19,6 +19,7 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -50,6 +51,16 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
     @Override
     public String getDescription() {
         return "The customary units of the United States, like the yard, pound and minute.";
+    }
+
+    /**
+     * The symbol of the fluid ounce contains a space, so it cannot be parsed.
+     *
+     * @since 1.1
+     */
+    @Override
+    public Map<String, Units> getAliases() {
+        return Map.of("floz", floz);
     }
 
     @Override

@@ -16,6 +16,8 @@
 package org.meeuw.physics.text;
 
 import java.text.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.text.TextUtils;
@@ -28,10 +30,15 @@ import org.meeuw.physics.si.SIUnit;
  */
 public class UnitsFormat extends Format {
 
-    public static final UnitsFormat INSTANCE = new UnitsFormat();
+    public static final UnitsFormat INSTANCE = new UnitsFormat(UnitsConfiguration.Notation.NEGATIVE_POWERS);
 
-    private UnitsFormat() {
+    private final UnitsConfiguration.Notation notation;
 
+    /**
+     * @since 1.1
+     */
+    public UnitsFormat(UnitsConfiguration.Notation notation) {
+        this.notation = notation;
     }
 
     @Override
@@ -44,15 +51,35 @@ public class UnitsFormat extends Format {
             return builder.append(object instanceof Unit ? ((Unit<?>) object).getSymbol() : object);
         }
         CompositeUnits units = (CompositeUnits) object;
-        for (UnitExponent<?> e : units.getExponents()) {
-            if (!e.getExponent().isZero()) {
-                if (!builder.isEmpty()) {
-                    builder.append(TextUtils.TIMES);
+        if (notation == UnitsConfiguration.Notation.DIVISION) {
+            List<UnitExponent<?>> denominator = new ArrayList<>();
+            for (UnitExponent<?> e : units.getExponents()) {
+                if (e.getExponent().signum() < 0) {
+                    denominator.add(e.pow(-1));
+                } else {
+                    append(builder, e);
                 }
-                builder.append(e);
+            }
+            if (!denominator.isEmpty()) {
+                StringBuffer divisor = new StringBuffer();
+                denominator.forEach(e -> append(divisor, e));
+                builder.append('/').append(denominator.size() > 1 ? "(" + divisor + ")" : divisor);
+            }
+        } else {
+            for (UnitExponent<?> e : units.getExponents()) {
+                append(builder, e);
             }
         }
         return builder;
+    }
+
+    private static void append(StringBuffer builder, UnitExponent<?> e) {
+        if (!e.getExponent().isZero()) {
+            if (!builder.isEmpty()) {
+                builder.append(TextUtils.TIMES);
+            }
+            builder.append(e);
+        }
     }
 
     @Override

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Cuneiform&family=Noto+Sans+Egyptian+Hieroglyphs&family=Noto+Sans+Mayan+Numerals&family=Noto+Sans+Symbols+2&display=swap");
 button.cheerpjprogress {
   position: relative;
   overflow: hidden;
@@ -144,16 +145,19 @@ button.cheerpjprogress.loading::before {
 }
 
 form#unitconverter details.settings,
+form#unitconverter details.units,
 form#unitconverter details.baseunits {
   width: fit-content;
   font-size: 0.8em;
 }
 form#unitconverter details.settings summary,
+form#unitconverter details.units summary,
 form#unitconverter details.baseunits summary {
   cursor: pointer;
   opacity: 0.7;
 }
 form#unitconverter details.settings[open],
+form#unitconverter details.units[open],
 form#unitconverter details.baseunits[open] {
   padding: 0.3em 0.7em 0.5em 0.7em;
   background-color: rgba(128, 128, 128, 0.12);
@@ -161,9 +165,11 @@ form#unitconverter details.baseunits[open] {
   border-radius: 0.4em;
 }
 
+form#unitconverter details.units,
 form#unitconverter details.baseunits {
   margin-bottom: 0.5em;
 }
+form#unitconverter details.units table,
 form#unitconverter details.baseunits table {
   width: auto;
   margin: 0.3em 0 0 0;
@@ -172,6 +178,8 @@ form#unitconverter details.baseunits table {
   background: none;
   box-shadow: none;
 }
+form#unitconverter details.units th,
+form#unitconverter details.units td,
 form#unitconverter details.baseunits th,
 form#unitconverter details.baseunits td {
   padding: 0.1em 1.5em 0.1em 0;
@@ -180,9 +188,11 @@ form#unitconverter details.baseunits td {
   font-size: inherit;
   text-align: left;
 }
+form#unitconverter details.units .filler,
 form#unitconverter details.baseunits .filler {
   opacity: 0.5;
 }
+form#unitconverter details.units p.filler,
 form#unitconverter details.baseunits p.filler {
   margin: 0.3em 0 0 0;
   font-size: inherit;
@@ -190,6 +200,38 @@ form#unitconverter details.baseunits p.filler {
 
 form#unitconverter.demo datalist#unitconverter_value-examples option:not(:empty)::before {
   content: none;
+}
+
+form#unitconverter.demo details.units {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+form#unitconverter.demo details.units .scroll {
+  max-height: 20em;
+  overflow: auto;
+}
+form#unitconverter.demo details.units p {
+  margin: 0.3em 0;
+  font-size: inherit;
+}
+form#unitconverter.demo details.units tbody th {
+  padding-top: 0.7em;
+}
+form#unitconverter.demo details.units .ambiguous {
+  opacity: 0.5;
+}
+form#unitconverter.demo details.units button {
+  width: auto;
+  padding: 0 0.2em;
+  border: none;
+  background: none;
+  color: #009999;
+  font: inherit;
+  cursor: pointer;
+}
+
+form#unitconverter output, form#unitconverter input[type=text], form#unitconverter details.units td, form#unitconverter details.baseunits td {
+  font-family: "Noto Serif", "DejaVu Serif", "Noto Sans Cuneiform", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Mayan Numerals", "Noto Sans Symbols 2", serif;
 }
 
 form#unitconverter output.outdated {
