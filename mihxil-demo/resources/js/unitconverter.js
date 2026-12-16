@@ -310,6 +310,9 @@ export class UnitConverter extends BaseClass {
                 button.textContent = symbol;
                 button.dataset.unit = symbol;
                 button.dataset.system = kind === "ambiguous" ? system : "";
+                if (kind === "ambiguous") {
+                    button.title = `Normally, '${symbol}' is read as a unit of another system. Click to read it as this one: that sets '${system}' as preferred system.`;
+                }
                 cell.append(button, " ");
             }
             row.insertCell().textContent = name;
