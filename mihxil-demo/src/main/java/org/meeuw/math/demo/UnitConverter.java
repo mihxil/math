@@ -126,6 +126,33 @@ public class UnitConverter {
             });
     }
 
+    /**
+     * The preferred system that is needed to read the symbol of one of the {@link #baseUnits()} as that unit.
+     *
+     * @param system          one of {@link #systems()}
+     * @param symbol          the symbol of one of its base units
+     * @param preferredSystem the currently preferred system, or empty for none. This is returned if it doesn't need to change
+     * @return one of {@link #systems()}, or empty for none
+     * @since 1.1
+     */
+    public static String preferredSystemFor(String system, String symbol, String preferredSystem) {
+        Map<String, SystemOfMeasurements<?>> systems = systemsByName();
+        Units unit = baseUnit(systems.get(system), symbol);
+        return Stream.of(preferredSystem, "", system)
+            .filter(preferred -> ConfigurationService.withAspect(new UnitsConfiguration().withPreferredSystem(systems.get(preferred)),
+                () -> isReadAs(symbol, unit)))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("Cannot parse " + symbol + " of " + system));
+    }
+
+    private static <D extends Dimension> Units baseUnit(SystemOfMeasurements<D> system, String symbol) {
+        return Arrays.stream(system.getDimensionType().getEnumConstants())
+            .map(system::forDimension)
+            .filter(unit -> unit.getSymbol().equals(symbol))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("No base unit " + symbol + " in " + system.getName()));
+    }
+
     private static boolean isReadAs(String symbol, Units units) {
         try {
             return Units.equals(UnitsParser.parse(symbol), units);

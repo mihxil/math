@@ -65,6 +65,25 @@ class UnitConverterTest {
             .allMatch(line -> line.endsWith("\tbase"));
     }
 
+    /** Whatever system is preferred. */
+    @Test
+    void allBaseUnitsCanBeChosen() {
+        assertThat(UnitConverter.baseUnits().lines()).allSatisfy(line -> {
+            String[] unit = line.split("\t");
+            for (String preferred : new String[] {"", "US customary", "Japanese", unit[0]}) {
+                String needed = UnitConverter.preferredSystemFor(unit[0], unit[1], preferred);
+                assertThat(UnitConverter.convert("1 " + unit[1], unit[0], "", needed)).doesNotStartWith("(");
+            }
+        });
+    }
+
+    @Test
+    void preferredSystemOnlyChangesIfNeeded() {
+        assertThat(UnitConverter.preferredSystemFor("SI", "m", "US customary")).isEqualTo("US customary");
+        assertThat(UnitConverter.preferredSystemFor("Ancient Roman", "pes", "")).isEqualTo("");
+        assertThat(UnitConverter.preferredSystemFor("Ancient Chinese", "尺", "")).isEqualTo("Ancient Chinese");
+    }
+
     @Test
     void convertsToAllSystems() {
         assertThat(UnitConverter.convert("1.05457181764615650·10⁻³⁴ J·s", UnitConverter.ALL).lines())

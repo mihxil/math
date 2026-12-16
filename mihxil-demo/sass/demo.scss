@@ -257,17 +257,21 @@ form#unitconverter.demo details.units {
     overflow: auto;
   }
 
-  p {
-    margin: 0.3em 0;
-    font-size: inherit;
-  }
-
   tbody th {
     padding-top: 0.7em;
   }
 
   .ambiguous {
     opacity: 0.5;
+  }
+}
+
+// units that can be clicked
+form#unitconverter.demo details.units,
+form#unitconverter.demo details.baseunits {
+  p {
+    margin: 0.3em 0;
+    font-size: inherit;
   }
 
   button {

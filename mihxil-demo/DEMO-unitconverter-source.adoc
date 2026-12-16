@@ -85,6 +85,7 @@ The result is updated while you type. The value and the chosen system are kept i
   <!-- only shown if one system is selected -->
   <details class="baseunits" hidden>
     <summary>base units</summary>
+    <p>Click a unit to convert 1 of it.</p>
     <table>
       <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
       <tbody><!-- filled by unitconverter.js --></tbody>

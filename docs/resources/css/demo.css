@@ -210,17 +210,20 @@ form#unitconverter.demo details.units .scroll {
   max-height: 20em;
   overflow: auto;
 }
-form#unitconverter.demo details.units p {
-  margin: 0.3em 0;
-  font-size: inherit;
-}
 form#unitconverter.demo details.units tbody th {
   padding-top: 0.7em;
 }
 form#unitconverter.demo details.units .ambiguous {
   opacity: 0.5;
 }
-form#unitconverter.demo details.units button {
+
+form#unitconverter.demo details.units p,
+form#unitconverter.demo details.baseunits p {
+  margin: 0.3em 0;
+  font-size: inherit;
+}
+form#unitconverter.demo details.units button,
+form#unitconverter.demo details.baseunits button {
   width: auto;
   padding: 0 0.2em;
   border: none;
