@@ -151,6 +151,16 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
             .withQuantity(Quantity.SPEED);
 
     /**
+     * 4840 square yards, about 4047 m².
+     * No quantity is associated with it, otherwise it would be used for every area, also without a {@link UnitContext context}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Acre">Wikipedia: Acre</a>
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> acre =
+        new DerivedUnit<SIDimension>("acre", "acre", exactly(4840d), US.yd.pow(2));
+
+    /**
      * The US liquid gallon.
      *
      * @since 1.0
@@ -199,7 +209,8 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
     /**
      * Preferred units in some everyday contexts (and times as seconds, minutes, hours or days, whichever fits):
      * {@link UnitContext#NUTRITION}, {@link UnitContext#COOKING}, {@link UnitContext#FUEL}, {@link UnitContext#SHOES},
-     * {@link UnitContext#ROAD}, {@link UnitContext#SEA}, {@link UnitContext#AIR} and {@link UnitContext#TIRES}. For everything else the
+     * {@link UnitContext#ROAD}, {@link UnitContext#SEA}, {@link UnitContext#AIR}, {@link UnitContext#TIRES},
+     * {@link UnitContext#WEATHER}, {@link UnitContext#PERSON}, {@link UnitContext#FARMING} and {@link UnitContext#ASTRONOMY}. For everything else the
      * US customary system itself decides.
      *
      * @since 1.0
@@ -212,9 +223,13 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
         .prefer(Quantity.LENGTH, in, UnitContext.SHOES)
         .prefer(Quantity.DISTANCE, mi, UnitContext.ROAD)
         .prefer(Quantity.DISTANCE, SI.nmi, UnitContext.SEA, UnitContext.AIR)
-        .prefer(Quantity.SPEED, mph, UnitContext.ROAD)
+        .prefer(Quantity.SPEED, mph, UnitContext.ROAD, UnitContext.WEATHER)
         .prefer(Quantity.SPEED, SI.kn, UnitContext.SEA, UnitContext.AIR)
         .prefer(Quantity.PRESSURE, psi, UnitContext.TIRES)
+        .preferOneOf(Quantity.LENGTH, List.of(in, ft), UnitContext.PERSON)
+        .preferOneOf(Quantity.TIME, List.of(SI.day, SI.month, SI.a), UnitContext.PERSON)
+        .preferOneOf(Quantity.AREA, List.of(US.yd.pow(2), acre), UnitContext.FARMING)
+        .preferOneOf(Quantity.DISTANCE, List.of(mi, SI.AU, SI.ly), UnitContext.ASTRONOMY)
         .build();
 
 }

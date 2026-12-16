@@ -55,7 +55,17 @@ class BritishImperialUnitsTest implements SystemOfMeasurementsTheory {
     void contextsAndMagnitudes() {
         assertThat(units(m, 0.1, UnitContext.NONE)).isEqualTo(BritishImperialUnits.in);
         assertThat(units(m, 5000, UnitContext.NONE)).isEqualTo(BritishImperialUnits.mi);
-        assertThat(units(kg, 70, UnitContext.BODY)).isEqualTo(BritishImperialUnits.st);
+        assertThat(units(SI.mPerS, 30, UnitContext.ROAD)).isEqualTo(BritishImperialUnits.mph);
+        assertThat(new Measurement(of(70, 0.001), BritishImperialUnits.mph).toUnits(SI.km.per(SI.hour)).doubleValue()).isCloseTo(112.65408, within(1e-9));
+        assertThat(units(kg, 70, UnitContext.PERSON)).isEqualTo(BritishImperialUnits.st);
+        assertThat(units(m, 1.8, UnitContext.PERSON)).isEqualTo(BritishImperialUnits.ft);
+        assertThat(units(SI.degF, 98.6, UnitContext.PERSON)).isEqualTo(SI.degC);
+        assertThat(units(SI.litre, 0.2, UnitContext.COOKING).toString()).isEqualTo("ml");
+        assertThat(units(SI.J, 2_000_000, UnitContext.NUTRITION).toString()).isEqualTo("kcal");
+        // only if asked for
+        assertThat(units(SI.ha, 3, UnitContext.NONE).toString()).isEqualTo("yd²");
+        assertThat(units(SI.mPerS, 30, UnitContext.NONE).toString()).isEqualTo("yd·s⁻¹");
+        assertThat(units(SI.ha, 3, UnitContext.FARMING)).isEqualTo(BritishImperialUnits.acre);
         assertThat(units(SI.litre, 0.568, UnitContext.PUB)).isEqualTo(BritishImperialUnits.pt);
     }
 
@@ -75,7 +85,7 @@ class BritishImperialUnitsTest implements SystemOfMeasurementsTheory {
     void preferredUnitsDependOnConfiguredContext() {
         PhysicalNumber mass = new Measurement(of(70, 0.001), kg);
         ConfigurationService.withAspect(UnitsConfiguration.class,
-            c -> c.withPreferredSystem(BritishImperialUnits.INSTANCE).withContexts(UnitContext.BODY), () ->
+            c -> c.withPreferredSystem(BritishImperialUnits.INSTANCE).withContexts(UnitContext.PERSON), () ->
             assertThat(mass.toPreferredUnits().getUnits()).isEqualTo(BritishImperialUnits.st));
         ConfigurationService.withAspect(UnitsConfiguration.class, c -> c.withPreferredSystem(BritishImperialUnits.INSTANCE), () ->
             assertThat(mass.toPreferredUnits().getUnits()).isNotEqualTo(BritishImperialUnits.st));

@@ -20,6 +20,8 @@ import lombok.extern.java.Log;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.meeuw.jupiter.WithUncertaintyConfiguration;
 import org.meeuw.math.text.TextUtils;
@@ -180,6 +182,7 @@ class SITest implements SystemOfMeasurementsTheory {
             "kn	knot	DerivedUnit",
             "d	day	DerivedUnit",
             "a	(julian) year	DerivedUnit",
+            "mo	month (mean)	DerivedUnit",
             "AU	Astronomical Unit	DerivedUnit",
             "pc	parsec	DerivedUnit",
             "ly	light-year	DerivedUnit",
@@ -236,5 +239,44 @@ class SITest implements SystemOfMeasurementsTheory {
     void hectare() {
         PhysicalNumber hectare = PhysicalNumbers.INSTANCE.fromString("1 ha");
         assertThat(hectare.toUnits(m.pow(2)).doubleValue()).isEqualTo(10_000d);
+    }
+
+    @Test
+    void preferences() {
+        assertThat(inContext("25 m/s", UnitContext.ROAD)).isEqualTo("90 km·h⁻¹");
+        assertThat(inContext("90 km/h", UnitContext.ROAD)).isEqualTo("90 km·h⁻¹");
+        // Nothing special in other contexts, or for other quantities. Not in knots, litres or hectares
+        assertThat(inContext("90 km/h", UnitContext.NONE)).isEqualTo("25 m·s⁻¹");
+        assertThat(inContext("90 km/h", UnitContext.PUB)).isEqualTo("25 m·s⁻¹");
+        assertThat(inContext("3 m^3", UnitContext.ROAD)).isEqualTo("3 m³");
+        assertThat(inContext("1 ha", UnitContext.ROAD)).isEqualTo("10000 m²");
+        assertThat(SI.PREFERENCES.unitFor(Quantity.SPEED).toString()).isEqualTo("m·s⁻¹");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "180 cm,        PERSON,    180 cm",
+        "1.8 m,         PERSON,    180 cm",
+        "15 d,          PERSON,    15 d",
+        "182.625 d,     PERSON,    6 mo",
+        "14610 d,       PERSON,    40 a",
+        "310.15 K,      PERSON,    37 °C",
+        "98.6 °F,       PERSON,    37 °C",
+        "70000 g,       PERSON,    70 kg",
+        "30000 m^2,     FARMING,   3 ha",
+        "300 m^2,       FARMING,   300 m²",
+        "384400000 m,   ASTRONOMY, 384400 km",
+        "10 ly,         ASTRONOMY, 10 ly",
+        "101300 Pa,     WEATHER,   1013 hPa",
+        "0.25 l,        COOKING,   250 ml",
+        "2 l,           COOKING,   2 l",
+        "1852 m,        SEA,       1 nmi"
+    })
+    void customaryUnits(String value, UnitContext context, String expected) {
+        assertThat(inContext(value, context)).isEqualTo(expected);
+    }
+
+    private static String inContext(String value, UnitContext context) {
+        return PhysicalNumbers.INSTANCE.fromString(value).toUnits(INSTANCE, context).toString();
     }
 }

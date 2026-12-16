@@ -161,6 +161,26 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
     public static final DerivedUnit<SIDimension> mi =
         new DerivedUnit<SIDimension>("mi", "mile", exactly(1760d), Imperial.yd).withQuantity(Quantity.DISTANCE);
 
+    /**
+     * Miles per hour, which is what speed limits are in.
+     * No quantity is associated with it, otherwise it would be used for every speed, also without a {@link UnitContext context}.
+     *
+     * @see <a href="https://www.gov.uk/speed-limits">GOV.UK: Speed limits</a>
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> mph =
+        new DerivedUnit<SIDimension>("mph", "miles per hour", exactly(1d), mi.dividedBy(SI.hour));
+
+    /**
+     * 4840 square yards, about 4047 m².
+     * No quantity is associated with it, otherwise it would be used for every area, also without a {@link UnitContext context}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Acre">Wikipedia: Acre</a>
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> acre =
+        new DerivedUnit<SIDimension>("acre", "acre", exactly(4840d), Imperial.yd.pow(2));
+
     public static final DerivedUnit<SIDimension> oz =
         new DerivedUnit<SIDimension>("oz", "ounce", exactly(1 / 16d), Imperial.lb).withQuantity(Quantity.MASS);
 
@@ -192,18 +212,29 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
 
     /**
      * Times are shown as seconds, minutes, hours or days, whichever fits. Lengths as inches, feet, yards or miles.
-     * Contexts: {@link UnitContext#BODY} (stones and pounds), {@link UnitContext#PUB} (pints), {@link UnitContext#FUEL} (gallons),
-     * {@link UnitContext#ROAD} (miles), {@link UnitContext#SEA} and {@link UnitContext#AIR} (nautical miles and knots),
+     * Contexts: {@link UnitContext#PERSON} (stones, feet, years and °C), {@link UnitContext#WEATHER} (°C, hPa and miles per hour),
+     * {@link UnitContext#COOKING} (°C and millilitres), {@link UnitContext#NUTRITION} (kilocalories),
+     * {@link UnitContext#FARMING} (acres), {@link UnitContext#ASTRONOMY} (light-years), {@link UnitContext#PUB} (pints), {@link UnitContext#FUEL} (gallons),
+     * {@link UnitContext#ROAD} (miles, and miles per hour), {@link UnitContext#SEA} and {@link UnitContext#AIR} (nautical miles and knots),
      * {@link UnitContext#SHOES} (inches).
      */
     public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
         .preferOneOf(Quantity.TIME, List.of(SIUnit.s, SI.min, SI.hour, SI.day))
         .preferOneOf(Quantity.LENGTH, List.of(in, ft, Imperial.yd, mi))
-        .prefer(Quantity.MASS, st, UnitContext.BODY)
+        .prefer(Quantity.MASS, st, UnitContext.PERSON)
+        .preferOneOf(Quantity.LENGTH, List.of(in, ft), UnitContext.PERSON)
+        .preferOneOf(Quantity.TIME, List.of(SI.day, SI.month, SI.a), UnitContext.PERSON)
+        .prefer(Quantity.TEMPERATURE, SI.degC, UnitContext.PERSON, UnitContext.WEATHER, UnitContext.COOKING)
+        .prefer(Quantity.PRESSURE, SI.Pa.withPrefix(SI.DecimalPrefix.h), UnitContext.WEATHER)
+        .preferOneOf(Quantity.AREA, List.of(Imperial.yd.pow(2), acre), UnitContext.FARMING)
+        .preferOneOf(Quantity.DISTANCE, List.of(mi, SI.AU, SI.ly), UnitContext.ASTRONOMY)
         .prefer(Quantity.VOLUME, pt, UnitContext.PUB)
+        .preferOneOf(Quantity.VOLUME, List.of(SI.litre.withPrefix(SI.DecimalPrefix.m), SI.litre), UnitContext.COOKING)
+        .prefer(Quantity.ENERGY, SI.cal.withPrefix(SI.DecimalPrefix.k), UnitContext.NUTRITION)
         .prefer(Quantity.VOLUME, gal, UnitContext.FUEL)
         .prefer(Quantity.LENGTH, in, UnitContext.SHOES)
         .prefer(Quantity.DISTANCE, mi, UnitContext.ROAD)
+        .prefer(Quantity.SPEED, mph, UnitContext.ROAD, UnitContext.WEATHER)
         .prefer(Quantity.DISTANCE, SI.nmi, UnitContext.SEA, UnitContext.AIR)
         .prefer(Quantity.SPEED, SI.kn, UnitContext.SEA, UnitContext.AIR)
         .build();

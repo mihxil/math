@@ -67,6 +67,11 @@ public class SI implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
+    public Optional<UnitPreferences> getPreferences() {
+        return Optional.of(PREFERENCES);
+    }
+
+    @Override
     public  List<SIUnit> getBaseUnits() {
         return Arrays.asList(SIUnit.values());
     }
@@ -256,7 +261,7 @@ public class SI implements SystemOfMeasurements<SIDimension> {
         }
     }
 
-    public static final Units mPerS = m.per(s).withQuantity(VELOCITY);
+    public static final Units mPerS = m.per(s).withQuantity(VELOCITY, SPEED);
 
     public static final Units km = m.withPrefix(DecimalPrefix.k).withQuantity(DISTANCE);
 
@@ -451,6 +456,16 @@ public class SI implements SystemOfMeasurements<SIDimension> {
             of(s, 1))
             .withQuantity(TIME);
 
+    /**
+     * The mean month, one twelfth of a {@link #a julian year}: 30.4375 days. Calendar months differ, so this is mainly useful for ages.
+     *
+     * @see <a href="https://ucum.org/ucum">UCUM: mean Julian month</a>
+     * @since 1.1
+     */
+    public static final DerivedUnit<SIDimension> month =
+        new DerivedUnit<SIDimension>("mo", "month (mean)", exactly(1 / 12d), a)
+            .withQuantity(TIME);
+
     public static final DerivedUnit<SIDimension> AU = new DerivedUnit<SIDimension>("AU", "Astronomical Unit", exactly(149597870700d), m)
         .withQuantity(DISTANCE);
     public static final DerivedUnit<SIDimension> pc = new DerivedUnit<SIDimension>("pc", "parsec", exactly(648000 / Math.PI), AU)
@@ -490,5 +505,28 @@ public class SI implements SystemOfMeasurements<SIDimension> {
             .withName("Byte")
             .withDescription("8 bit octet");
 
-
+    /**
+     * Units that are customary in some contexts where SI is used. Which ones these are is our own choice. Most are not SI units in the strict
+     * sense, like kilometres per hour on the {@link UnitContext#ROAD}. Everything else is just converted to SI.
+     *
+     * @since 1.1
+     */
+    public static final UnitPreferences PREFERENCES = UnitPreferences.on(INSTANCE)
+        .onlyRules()
+        .prefer(SPEED, km.per(hour), UnitContext.ROAD)
+        .prefer(DISTANCE, km, UnitContext.ROAD)
+        .prefer(SPEED, kn, UnitContext.SEA, UnitContext.AIR)
+        .prefer(DISTANCE, nmi, UnitContext.SEA, UnitContext.AIR)
+        .prefer(ENERGY, J.withPrefix(DecimalPrefix.k), UnitContext.NUTRITION)
+        .preferOneOf(VOLUME, List.of(litre.withPrefix(DecimalPrefix.m), litre), UnitContext.COOKING, UnitContext.PUB)
+        .prefer(VOLUME, litre, UnitContext.FUEL)
+        .prefer(TEMPERATURE, degC, UnitContext.COOKING, UnitContext.WEATHER, UnitContext.PERSON)
+        .prefer(PRESSURE, bar, UnitContext.TIRES)
+        .prefer(PRESSURE, Pa.withPrefix(DecimalPrefix.h), UnitContext.WEATHER)
+        .prefer(LENGTH, m.withPrefix(DecimalPrefix.c), UnitContext.SHOES, UnitContext.PERSON)
+        .preferOneOf(TIME, List.of(day, month, a), UnitContext.PERSON)
+        .preferOneOf(AREA, List.of(m.pow(2), ha), UnitContext.FARMING)
+        .preferOneOf(DISTANCE, List.of(km, AU, ly), UnitContext.ASTRONOMY)
+        .preferOneOf(MASS, List.of(kg, M0), UnitContext.ASTRONOMY)
+        .build();
 }

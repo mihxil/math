@@ -208,7 +208,13 @@ public abstract class PhysicalNumber
      */
     public PhysicalNumber toUnits(UnitPreferences preferences, UnitContext... contexts) {
         double siValue = get().doubleValue() * units.getSIFactor().doubleValue() + units.getSIOffset().doubleValue();
-        return toUnits(preferences.unitFor(relevantQuantities(), siValue, contexts));
+        Collection<Quantity> quantities = relevantQuantities();
+        if (preferences.isOnlyRules()) {
+            return preferences.ruleUnitFor(quantities, siValue, contexts)
+                .map(this::toUnits)
+                .orElseGet(() -> toUnits(preferences.getFallback()));
+        }
+        return toUnits(preferences.unitFor(quantities, siValue, contexts));
     }
 
     /**

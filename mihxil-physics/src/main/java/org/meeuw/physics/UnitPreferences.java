@@ -36,10 +36,17 @@ public class UnitPreferences {
 
     @Getter
     private final SystemOfMeasurements<?> fallback;
+    /**
+     * Whether only the rules are preferences, see {@link Builder#onlyRules()}.
+     * @since 1.1
+     */
+    @Getter
+    private final boolean onlyRules;
     private final List<Rule> rules;
 
-    private UnitPreferences(SystemOfMeasurements<?> fallback, List<Rule> rules) {
+    private UnitPreferences(SystemOfMeasurements<?> fallback, boolean onlyRules, List<Rule> rules) {
         this.fallback = fallback;
+        this.onlyRules = onlyRules;
         this.rules = List.copyOf(rules);
     }
 
@@ -94,11 +101,24 @@ public class UnitPreferences {
         if (quantities.isEmpty()) {
             throw new IllegalArgumentException("No quantities given");
         }
+        return ruleUnitFor(quantities, siValue, contexts)
+            .orElseGet(() -> fallback(quantities.iterator().next()));
+    }
+
+    private Units fallback(Quantity quantity) {
+        return onlyRules ? fallback.forPhysicalDimensions(quantity.getDimensionalAnalysis()) : fallback.forQuantity(quantity);
+    }
+
+    /**
+     * Like {@link #unitFor(Collection, double, UnitContext...)}, but empty if there is no rule, so the fallback system would decide.
+     *
+     * @since 1.1
+     */
+    public Optional<Units> ruleUnitFor(Collection<Quantity> quantities, double siValue, UnitContext... contexts) {
         return Stream.concat(Arrays.stream(contexts), Stream.of(UnitContext.NONE))
             .flatMap(context -> rule(quantities, context).stream())
             .findFirst()
-            .map(rule -> rule.choose(siValue))
-            .orElseGet(() -> fallback.forQuantity(quantities.iterator().next()));
+            .map(rule -> rule.choose(siValue));
     }
 
     private Optional<Rule> rule(Collection<Quantity> quantities, UnitContext context) {
@@ -134,6 +154,7 @@ public class UnitPreferences {
     public static class Builder {
         private final SystemOfMeasurements<?> fallback;
         private final List<Rule> rules = new ArrayList<>();
+        private boolean onlyRules = false;
 
         private Builder(SystemOfMeasurements<?> fallback) {
             this.fallback = fallback;
@@ -165,8 +186,20 @@ public class UnitPreferences {
             return this;
         }
 
+        /**
+         * Normally, if there is no rule, the {@link SystemOfMeasurements#forQuantity(Quantity) first unit that the system has for the
+         * quantity} is used. With this, values are then just converted to the system, as if there are no preferences. This is useful for
+         * a system like SI, which also has units that are only used in specific situations, like the knot.
+         *
+         * @since 1.1
+         */
+        public Builder onlyRules() {
+            this.onlyRules = true;
+            return this;
+        }
+
         public UnitPreferences build() {
-            return new UnitPreferences(fallback, rules);
+            return new UnitPreferences(fallback, onlyRules, rules);
         }
     }
 }
