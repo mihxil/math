@@ -8,16 +8,28 @@ $tip-border: #bbb;
 $element-color: #009999;
 $output-core: aliceblue;
 $button-color: #f0f0f0;
+$loading-color: #e0f5f5;
+$progress-color: #7fd0d0;
+$progress-stripe-color: #9fdede;
 
 button.cheerpjprogress {
   position:relative;
   overflow: hidden;
   background-color: $button-color;
+  // until the demo can be used
   &.loading {
-    color: inherit;
-    background: transparent;
-    position: relative;
+    // remains visible if the form doesn't fit in the window
+    position: sticky;
+    bottom: 0.5em;
     z-index: 1;
+    min-height: 2.4em;
+    border: 1px solid $element-color;
+    border-radius: 0.3em;
+    color: black;
+    font-weight: bold;
+    background: $loading-color;
+
+    // the progress of the download. The stripes keep moving when that is complete, because java still has to start then.
     &::before {
       position: absolute;
       left: 0;
@@ -25,10 +37,45 @@ button.cheerpjprogress {
       content: '';
       height: 100%;
       width: var(--progress, 0%);
-      background: $button-color;
+      background: repeating-linear-gradient(-45deg, $progress-color 0 0.7em, $progress-stripe-color 0.7em 1.4em);
+      background-size: 1.98em 1.98em; // 1.4em·√2, so that it is seamless
       z-index: -1;
       transition: width 0.3s ease;
+      animation: loading-stripes 1s linear infinite;
     }
+
+    // spinner
+    &::after {
+      content: '';
+      display: inline-block;
+      box-sizing: border-box;
+      width: 1em;
+      height: 1em;
+      margin-left: 0.6em;
+      vertical-align: -0.1em;
+      border: 0.18em solid black;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: loading-spinner 0.8s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::before, &::after {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes loading-stripes {
+  to {
+    background-position: 1.98em 0;
+  }
+}
+
+@keyframes loading-spinner {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -41,8 +88,13 @@ button.cheerpjprogress {
       gap: 0.5em;
 
       &.disabled {
-        opacity: 0.5;
         pointer-events: none;
+
+        // the button shows that it is loading, that should stand out
+        > :not(button.loading, :has(button.loading)),
+        > :has(button.loading) > :not(button.loading) {
+          opacity: 0.5;
+        }
       }
 
       label {
