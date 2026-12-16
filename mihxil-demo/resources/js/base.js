@@ -10,6 +10,8 @@ export class BaseClass {
     static classCache = new Map();
     static classLoadPromises = new Map();
     static loggingInit = null;
+    // the last of the calls done via exclusively
+    static lastCall = Promise.resolve();
 
     constructor(formSelector, ...classes) {
 
@@ -48,9 +50,11 @@ export class BaseClass {
                 enableDebug: false,
                 javaProperties: properties,
                 wasmGC: false, // true gives  Uncaught (in promise) RuntimeError: illegal cast
+                // What the demos use of the java runtime: the result of 'await cjGetRuntimeResources()' in the browser console, after using
+                // all of them. What is missing here still works, but is fetched piece by piece. The jars of the demos are added below.
                 preloadResources: {
                     "/lt/17/lib/tzdb.dat": [0, 131072],
-                    "/lt/17/lib/modules": [0, 131072, 1179648, 3801088, 3932160, 5898240, 6029312, 6291456, 6422528, 6553600, 6684672, 7077888, 7864320, 8126464, 9568256, 9699328, 9830400, 10092544, 19005440, 19136512, 27787264, 27918336, 37486592, 37617664, 38010880, 38141952],
+                    "/lt/17/lib/modules": [0, 131072, 1179648, 6291456, 6422528, 7471104, 7864320, 8126464, 8257536, 8519680, 9568256, 9699328, 9830400, 10223616, 10354688, 10485760, 19005440, 19136512, 19529728, 19660800, 27787264, 27918336, 28311552, 28442624, 37486592, 37617664, 38010880, 38141952, 46792704, 46923776, 47316992, 47448064],
                     "/lt/etc/users": [0, 131072],
                     "/lt/17/jre/lib/cheerpj-handlers.jar": [0, 131072],
                     "/lt/17/jre/lib/cheerpj-awt.jar": [0, 131072],
@@ -84,6 +88,19 @@ export class BaseClass {
         return await BaseClass.cj;
     }
 
+    /**
+     * Runs a function that calls java after all previous ones are finished. If a class is loaded while other java code is running, cheerpj
+     * may hang. Calls cannot be nested.
+     *
+     * @param call an async function
+     * @return what the function returns
+     */
+    static exclusively(call) {
+        const result = BaseClass.lastCall.then(call);
+        BaseClass.lastCall = result.catch(() => {});
+        return result;
+    }
+
     static async loadClassesForForm(className, classNames) {
         const cjj = await BaseClass.getCheerpj();
         const cacheKey = JSON.stringify([className, classNames]);
@@ -96,7 +113,7 @@ export class BaseClass {
             return pending;
         }
 
-        const loadPromise = (async () => {
+        const loadPromise = BaseClass.exclusively(async () => {
             if (BaseClass.loggingInit === null) {
                 BaseClass.loggingInit = (async () => {
                     await (await cjj['org.meeuw.math.demo.DemoUtils']).setupLogging('INFO');
@@ -113,7 +130,7 @@ export class BaseClass {
             }
             BaseClass.classCache.set(cacheKey, clazz);
             return clazz;
-        })();
+        });
         BaseClass.classLoadPromises.set(cacheKey, loadPromise);
         try {
             return await loadPromise;

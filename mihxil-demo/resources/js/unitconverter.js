@@ -41,25 +41,7 @@ export class UnitConverter extends BaseClass {
         if (! this.filled) {
             this.filled = true;
             const Class = await this.Class;
-            for (const line of (await (await Class.examples()).toString()).split("\n")) {
-                const [value, description] = line.split("\t");
-                const option = new Option(description, value);
-                option.title = value; // only the description is shown
-                this.examples.appendChild(option);
-            }
-            for (const line of (await (await Class.systems()).toString()).split("\n")) {
-                const [name, description] = line.split("\t");
-                this.descriptions[name] = description;
-                this.system.add(new Option(name, name));
-                this.preferred.add(new Option(name, name));
-            }
-            for (const line of (await (await Class.baseUnits()).toString()).split("\n")) {
-                const [system, ...unit] = line.split("\t");
-                (this.baseUnits[system] ||= []).push(unit);
-            }
-            for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
-                this.context.add(new Option(tag, tag));
-            }
+            await BaseClass.exclusively(() => this.fill(Class));
             this.input.addEventListener('input', () => {
                 this.highlightExample();
                 this.typing = true;
@@ -80,7 +62,11 @@ export class UnitConverter extends BaseClass {
                     this.handleSubmit();
                 });
             }
-            this.unitsElement.addEventListener('toggle', () => this.convert());
+            this.unitsElement.addEventListener('toggle', () => {
+                if (this.unitsElement.open) {
+                    this.convert();
+                }
+            });
             this.unitsElement.addEventListener('click', (e) => {
                 const button = e.target.closest("button[data-unit]");
                 if (button) {
@@ -88,6 +74,31 @@ export class UnitConverter extends BaseClass {
                 }
             });
             await this.loadFromUrl();
+        }
+    }
+
+    /**
+     * Fills the examples, and the options of the selects.
+     */
+    async fill(Class) {
+        for (const line of (await (await Class.examples()).toString()).split("\n")) {
+            const [value, description] = line.split("\t");
+            const option = new Option(description, value);
+            option.title = value; // only the description is shown
+            this.examples.appendChild(option);
+        }
+        for (const line of (await (await Class.systems()).toString()).split("\n")) {
+            const [name, description] = line.split("\t");
+            this.descriptions[name] = description;
+            this.system.add(new Option(name, name));
+            this.preferred.add(new Option(name, name));
+        }
+        for (const line of (await (await Class.baseUnits()).toString()).split("\n")) {
+            const [system, ...unit] = line.split("\t");
+            (this.baseUnits[system] ||= []).push(unit);
+        }
+        for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
+            this.context.add(new Option(tag, tag));
         }
     }
 
@@ -157,8 +168,8 @@ export class UnitConverter extends BaseClass {
             while (this.pending) {
                 this.pending = false;
                 this.updateUrl();
-                await this.convertOnce();
-                await this.showUnits();
+                await BaseClass.exclusively(() => this.convertOnce());
+                await BaseClass.exclusively(() => this.showUnits());
             }
         } finally {
             this.running = false;
