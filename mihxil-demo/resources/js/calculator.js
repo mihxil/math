@@ -444,9 +444,12 @@ export class CalculatorClass extends BaseClass {
     async onInView(Calculator){
         await super.onInView(Calculator);
         if (this.information === null) {
-            await this.loadInformation();
-            this.updateFieldList();
-            await this.updateField();
+            // another demo may be loading at the same time
+            await BaseClass.exclusively(async () => {
+                await this.loadInformation();
+                this.updateFieldList();
+                await this.updateField();
+            });
         }
     }
 

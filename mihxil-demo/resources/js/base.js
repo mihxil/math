@@ -25,6 +25,8 @@ export class BaseClass {
         this.ready = false;
         this.running = false;
         this.cancelled = false;
+        // the promise of the current activation, if that is busy
+        this.activating = null;
         BaseClass.instances.push(this);
     }
 
@@ -287,7 +289,39 @@ export class BaseClass {
     }
 
     /**
-     *
+     * Whether the URL points to the section with this demo.
+     */
+    isTarget() {
+        const section = this.form.closest('.sect1, .sect2, .sect3');
+        return section !== null && location.hash !== ''
+            && document.getElementById(decodeURIComponent(location.hash.substring(1)))?.parentElement === section;
+    }
+
+    /**
+     * Called when the user (probably) wants to use this demo. It is initialized if that didn't happen yet, others are cancelled.
+     */
+    async activate() {
+        for (const i of BaseClass.instances) {
+            if (i !== this && i.running) {
+                console.log("Cancelling", i);
+                i.cancelled = true;
+            }
+        }
+        // there are several reasons to activate, which may occur at the same time
+        this.activating ??= (async () => {
+            try {
+                await this.onInView();
+                await this.readyToGo();
+            } finally {
+                this.activating = null;
+            }
+        })();
+        await this.activating;
+    }
+
+    /**
+     * Activates the demo when it comes into view, or if the URL points to it. In the latter case the form itself may be (nearly) out of
+     * view, because of the text above it.
      */
     async setup() {
         this.button.disabled = true;
@@ -296,26 +330,19 @@ export class BaseClass {
         await new Promise(resolve => setTimeout(resolve, 0));
 
         const observer = new IntersectionObserver(async (entries) => {
-            for (const entry of entries) {
-
-                if (entry.isIntersecting) {
-                    //console.log("intersecting", await entry.target, "setup form");
-                    for (const i of BaseClass.instances) {
-                        if (i !== this && i.running) {
-                            console.log("Cancelling", i);
-                            i.cancelled = true;
-                        }
-                    }
-                    await this.onInView(this.Class);
-                    //console.log("readyToGo", this.Class.prototype);
-                    await this.readyToGo();
-
-                } else {
-                    //console.log("not intersecting, ", entry);
-                }
+            if (entries.some(entry => entry.isIntersecting)) {
+                await this.activate();
             }
-        }, {threshold: 0.1});
-        await observer.observe(this.form);
+        });
+        observer.observe(this.form);
+
+        const activateIfTarget = async () => {
+            if (this.isTarget()) {
+                await this.activate();
+            }
+        };
+        window.addEventListener('hashchange', activateIfTarget);
+        await activateIfTarget();
     }
 
 
