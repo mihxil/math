@@ -25,6 +25,16 @@ Take dependency on link:https://central.sonatype.com/artifact/org.meeuw/mihxil-t
 include::../mihxil-demo/src/quickstart/QuickStartDateParser.java[]
 ----
 
+== physical values and units
+Take dependency on link:https://central.sonatype.com/artifact/org.meeuw.math/mihxil-physics[`org.meeuw.math:mihxil-physics`] to calculate with values that have units and uncertainties.
+
+[source, java]
+----
+include::../mihxil-demo/src/quickstart/QuickStartPhysics.java[]
+----
+
+You can also try conversions link:https://mihxil.github.io/math/DEMO.html#demo_unitconverter[in your browser].
+
 == algebraic structures
 A lot of 'algebraic structures' are implemented in link:https://central.sonatype.com/artifact/org.meeuw.math/mihxil-algebra[`org.meeuw.math:mihxil-algebra`].
 

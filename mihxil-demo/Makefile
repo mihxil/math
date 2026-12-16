@@ -73,6 +73,7 @@ quickstart:  ## make
 	@java -cp $(CP) src/quickstart/QuickStartDateParser.java
 	@java -cp $(CP) src/quickstart/QuickStartQuaternions.java
 	@java -cp $(CP) src/quickstart/QuickStartWindowed.java
+	@java -cp $(CP) src/quickstart/QuickStartPhysics.java
 
 
 
