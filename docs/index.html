@@ -3177,9 +3177,12 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     async onInView(Calculator){
         await <span class="reserved">super</span>.onInView(Calculator);
         <span class="keyword">if</span> (<span class="local-variable">this</span>.information === <span class="predefined-constant">null</span>) {
-            await <span class="local-variable">this</span>.loadInformation();
-            <span class="local-variable">this</span>.updateFieldList();
-            await <span class="local-variable">this</span>.updateField();
+            <span class="comment">// another demo may be loading at the same time</span>
+            await BaseClass.exclusively(async () =&gt; {
+                await <span class="local-variable">this</span>.loadInformation();
+                <span class="local-variable">this</span>.updateFieldList();
+                await <span class="local-variable">this</span>.updateField();
+            });
         }
     }
 
