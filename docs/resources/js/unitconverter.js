@@ -42,25 +42,7 @@ export class UnitConverter extends BaseClass {
         if (! this.filled) {
             this.filled = true;
             const Class = await this.Class;
-            for (const line of (await (await Class.examples()).toString()).split("\n")) {
-                const [value, description] = line.split("\t");
-                const option = new Option(description, value);
-                option.title = value; // only the description is shown
-                this.examples.appendChild(option);
-            }
-            for (const line of (await (await Class.systems()).toString()).split("\n")) {
-                const [name, description] = line.split("\t");
-                this.descriptions[name] = description;
-                this.system.add(new Option(name, name));
-                this.preferred.add(new Option(name, name));
-            }
-            for (const line of (await (await Class.baseUnits()).toString()).split("\n")) {
-                const [system, ...unit] = line.split("\t");
-                (this.baseUnits[system] ||= []).push(unit);
-            }
-            for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
-                this.context.add(new Option(tag, tag));
-            }
+            await BaseClass.exclusively(() => this.fill(Class));
             this.input.addEventListener('input', () => {
                 this.highlightExample();
                 this.typing = true;
@@ -81,7 +63,11 @@ export class UnitConverter extends BaseClass {
                     this.handleSubmit();
                 });
             }
-            this.unitsElement.addEventListener('toggle', () => this.convert());
+            this.unitsElement.addEventListener('toggle', () => {
+                if (this.unitsElement.open) {
+                    this.convert();
+                }
+            });
             this.unitsElement.addEventListener('click', (e) => {
                 const button = e.target.closest("button[data-unit]");
                 if (button) {
@@ -89,6 +75,31 @@ export class UnitConverter extends BaseClass {
                 }
             });
             await this.loadFromUrl();
+        }
+    }
+
+    /**
+     * Fills the examples, and the options of the selects.
+     */
+    async fill(Class) {
+        for (const line of (await (await Class.examples()).toString()).split("\n")) {
+            const [value, description] = line.split("\t");
+            const option = new Option(description, value);
+            option.title = value; // only the description is shown
+            this.examples.appendChild(option);
+        }
+        for (const line of (await (await Class.systems()).toString()).split("\n")) {
+            const [name, description] = line.split("\t");
+            this.descriptions[name] = description;
+            this.system.add(new Option(name, name));
+            this.preferred.add(new Option(name, name));
+        }
+        for (const line of (await (await Class.baseUnits()).toString()).split("\n")) {
+            const [system, ...unit] = line.split("\t");
+            (this.baseUnits[system] ||= []).push(unit);
+        }
+        for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
+            this.context.add(new Option(tag, tag));
         }
     }
 
@@ -158,8 +169,8 @@ export class UnitConverter extends BaseClass {
             while (this.pending) {
                 this.pending = false;
                 this.updateUrl();
-                await this.convertOnce();
-                await this.showUnits();
+                await BaseClass.exclusively(() => this.convertOnce());
+                await BaseClass.exclusively(() => this.showUnits());
             }
         } finally {
             this.running = false;
@@ -194,7 +205,11 @@ export class UnitConverter extends BaseClass {
             if (settings) {
                 this.preferred.value = settings.preferred || "";
                 this.context.value = settings.context || "";
-                this.numerals.checked = settings.numerals !== false;
+                // used to be a boolean
+                this.numerals.value = settings.numerals === false ? "" : settings.numerals === true ? "own" : settings.numerals ?? "own";
+                if (this.numerals.selectedIndex < 0) { // stored value doesn't exist any more
+                    this.numerals.value = "own";
+                }
                 this.division.checked = settings.division !== false;
                 this.uncertainty.value = settings.uncertainty || "ROUND_VALUE";
                 if (this.uncertainty.selectedIndex < 0) { // stored value doesn't exist any more
@@ -213,7 +228,7 @@ export class UnitConverter extends BaseClass {
 
     saveSettings() {
         try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.checked, division: this.division.checked, uncertainty: this.uncertainty.value}));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.value, division: this.division.checked, uncertainty: this.uncertainty.value}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
         }
@@ -310,9 +325,8 @@ export class UnitConverter extends BaseClass {
 
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
-        const numerals = this.numerals.checked ? "own" : "";
         const notation = this.division.checked ? "DIVISION" : "";
-        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals, notation, this.uncertainty.value);
+        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, this.numerals.value, notation, this.uncertainty.value);
         this.output.value = await result.toString();
     }
 //end::unitconverter[]
