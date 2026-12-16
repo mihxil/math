@@ -164,6 +164,7 @@ image::{docs}/quicktheory.png[title=QuickStartTheoryTest]
 :ghm: {ghblob}mihxil-math/src/main/java/org/meeuw/math/
 :ght: {ghblob}mihxil-theories/src/main/java/
 :docs: {ghraw}docs
+:site: https://mihxil.github.io/math/
 :videooptions: width=400,height=400,opts=loop,nocontrols,preload=none
 
 
@@ -390,6 +391,13 @@ RadixNumerals.of(3).format(exactly(10));              // 101₃
 RadixNumerals.HEXADECIMAL.format(uncertain(300, 50)); // (1.3·10²)₁₆
 ----
 
+`NumeralsService` has all known ones, by name. More can be added with a `NumeralsProvider`, which is found with a service loader. The link:{site}#extra_numerals[`mihxil-extra`] module does that for e.g. Roman numerals.
+
+[source,java]
+----
+NumeralsService.get("hexadecimal"); // Optional[base 16]
+----
+
 == Utilities
 
 To implement several aspects of the groups there are provided some utility class. We describe here a few which might be of particular interest.
@@ -410,7 +418,7 @@ The most generic implementation requires for every axis a supplier for the strea
 This implementation then only advances streams, and needs no state otherwise.
 
 
-NOTE: Some videos are available to show this, which are not working here. Visit this page on link:https://mihxil.github.io/math/#_cartesian_product_of_streams[github pages]
+NOTE: Some videos are available to show this, which are not working here. Visit this page on link:{site}#_cartesian_product_of_streams[github pages]
 
 
 .All combinations of 2 streams of positive integers.
@@ -673,6 +681,7 @@ assertThat(mes.optionalDurationValue()).contains(Duration.parse("PT1M40.00000001
 :leveloffset: 1
 
 = physics
+:site: https://mihxil.github.io/math/
 image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-physics]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-physics.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-physics]
 
@@ -763,7 +772,7 @@ The following systems are available:
 |Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `Planck` and `PlanckSystem` are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.
 |===
 
-More systems, mostly historical ones, are in the separate module link:../mihxil-extra/README.adoc[`mihxil-extra`].
+More systems, mostly historical ones, are in the separate module link:{site}#_extra[`mihxil-extra`].
 
 Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
 express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such
@@ -785,7 +794,7 @@ Both notations can be parsed.
 
 === Other numerals
 
-Values can be written in other link:../mihxil-math/README.adoc#_numerals[numerals], e.g. hexadecimal ones.
+Values can be written in other link:{site}#_numerals[numerals], e.g. hexadecimal ones.
 
 [source,java]
 ----
@@ -808,10 +817,11 @@ service. A system outside this module is made available by implementing that pro
 :leveloffset: 1
 
 = extra
+:site: https://mihxil.github.io/math/
 image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-extra]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra]
 
-Extra systems of measurements (`org.meeuw.extra.physics`): historical and local ones, and jokes. And extra numerals (`org.meeuw.extra.numerals`), like Roman ones. This is amusing, but not very useful, so it is kept out of the link:../mihxil-physics/README.adoc[physics] and link:../mihxil-math/README.adoc[math] modules.
+Extra systems of measurements (`org.meeuw.extra.physics`): historical and local ones, and jokes. And extra numerals (`org.meeuw.extra.numerals`), like Roman ones. This is amusing, but not very useful, so it is kept out of the link:{site}#_physics[physics] and link:{site}#_math[math] modules.
 
 If this module is on the classpath, its systems are automatically found by `SystemsOfMeasurements`, and their units can be parsed.
 
@@ -847,6 +857,7 @@ If this module is on the classpath, its systems are automatically found by `Syst
 
 The sources, and what we had to estimate ourselves, are in the javadoc of the classes.
 
+[#extra_numerals]
 == Numerals
 
 The Egyptian, Greek, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.
@@ -868,6 +879,8 @@ BalancedTernaryNumerals.INSTANCE.format(exactly(-5)); // T11₍₃₎
 ----
 
 Kaktovik numerals have base 20, and were devised by Iñupiaq students in Alaska. Balanced ternary has the digits -1 (`T`), 0 and 1, so it doesn't need a minus sign.
+
+All of these are also available by name via `NumeralsService`, e.g. `NumeralsService.get("Roman")`.
 
 :leveloffset!:
 
