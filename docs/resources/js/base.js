@@ -42,10 +42,8 @@ export class BaseClass {
                 // Update all loading buttons
                 //console.log(percentage + "%");
                 buttons.forEach(btn => {
+                    // when this is complete, java still has to start. See readyToGo
                     btn.style.setProperty('--progress', `${percentage}%`);
-                    if (percentage === 100){
-                        btn.classList.remove('loading');
-                    }
                 });
             }
             const settings = {
@@ -195,7 +193,7 @@ export class BaseClass {
 
         if (!this.Class) {
             this.button.disabled = true;
-            this.form.classList.add('disabled'); // To gray out
+            this.form.classList.add('disabled'); // To gray out everything but the button
             this.button.classList.add('loading');
             this.button.textContent = "loading...";
             this.Class = "locked";
