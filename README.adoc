@@ -1345,7 +1345,7 @@ I'm maintaining this mainly as a hobby project.
 
  Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
 
- `UnitContext` is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`.
+ `UnitContext` is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`, and `body` is now `PERSON`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
 
  All numerals are available via `NumeralsService`, and more can be added with a `NumeralsProvider`.
 

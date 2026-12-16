@@ -28,7 +28,7 @@ export const JAR_SIZES = {
     "mihxil-functional-2.0.jar": 147994,
     "mihxil-math-1.1-SNAPSHOT.jar": 333040,
     "mihxil-math-parser-1.1-SNAPSHOT.jar": 61923,
-    "mihxil-physics-1.1-SNAPSHOT.jar": 178401,
+    "mihxil-physics-1.1-SNAPSHOT.jar": 180937,
     "mihxil-statistics-1.1-SNAPSHOT.jar": 73930,
     "mihxil-time-1.1-SNAPSHOT.jar": 112359,
     "original-mihxil-demo-1.1-SNAPSHOT.jar": 47267,
