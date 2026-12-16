@@ -1708,11 +1708,13 @@ async onSubmit(DynamicDateTime){
 [#demo_unitconverter]
 = Physical value converter
 
-Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:../mihxil-physics/README.adoc#_systems_of_measurements[systems of measurements]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.
+Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:../mihxil-physics/README.adoc#_systems_of_measurements[systems of measurements], and the link:../mihxil-historical/README.adoc[historical ones]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.
 
 Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.
 
 Choosing a context (like _nutrition_, _cooking_ or _road_) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the _settings_ you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).
+
+For the ancient and the Japanese systems the result is also shown in their own numerals, like `III milliarium`. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the _settings_.
 
 The result is updated while you type. The value and the chosen system are kept in the URL, so a conversion can be bookmarked.
 
@@ -1746,6 +1748,10 @@ The result is updated while you type. The value and the chosen system are kept i
        <option value="">none</option>
        <!-- more filled by unitconverter.js -->
       </select>
+    </div>
+    <div>
+      <label for="unitconverter_numerals">Own numerals:</label>
+      <input type="checkbox" id="unitconverter_numerals" checked title="Also show the result in the numerals of the system, e.g. Roman ones" />
     </div>
   </details>
   <p id="unitconverter_description" class="help"></p>
@@ -1864,6 +1870,15 @@ public class UnitConverter {
      * This is the {@link UnitsConfiguration} setting.
      */
     public static String convert(String input, String system, String context, String preferredSystem) {
+        return convert(input, system, context, preferredSystem, "");
+    }
+
+    /**
+     * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
+     * the numerals of the system, if it has its own.
+     */
+    public static String convert(String input, String system, String context, String preferredSystem, String numerals) {
+        boolean inNumerals = numerals != null && !numerals.isBlank();
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         UnitsConfiguration configuration = new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         return ConfigurationService.withAspect(configuration, () -> {
@@ -1873,18 +1888,18 @@ public class UnitConverter {
                 SystemOfMeasurements<?> target = chosen != null && knows(chosen, context) ? chosen :
                     systems.values().stream().filter(s -> knows(s, context)).findFirst()
                         .orElseThrow(() -> new IllegalArgumentException("Unknown context " + context));
-                return show(() -> number.toUnits(target, UnitContext.of(context)));
+                return show(target, inNumerals, () -> number.toUnits(target, UnitContext.of(context)));
             }
             if (ALL.equals(system)) {
                 return systems.keySet().stream()
-                    .map(name -> name + ": " + show(() -> number.toUnits(systems.get(name), UnitContext.NONE)))
+                    .map(name -> name + ": " + show(systems.get(name), inNumerals, () -> number.toUnits(systems.get(name), UnitContext.NONE)))
                     .collect(Collectors.joining("\n"));
             }
             SystemOfMeasurements<?> target = systems.get(system);
             if (target == null) {
                 throw new IllegalArgumentException("Unknown system " + system);
             }
-            return show(() -> number.toUnits(target, UnitContext.NONE));
+            return show(target, inNumerals, () -> number.toUnits(target, UnitContext.NONE));
         });
     }
 
@@ -1900,9 +1915,10 @@ public class UnitConverter {
         return system.getPreferences().map(p -> p.getTags().contains(context)).orElse(false);
     }
 
-    private static String show(Supplier<PhysicalNumber> number) {
+    private static String show(SystemOfMeasurements<?> system, boolean inNumerals, Supplier<PhysicalNumber> number) {
         try {
-            return number.get().toString();
+            PhysicalNumber result = number.get();
+            return result + (inNumerals ? system.formatInNumerals(result).map(s -> " ≈ " + s).orElse("") : "");
         } catch (RuntimeException e) {
             return "(" + e.getMessage() + ")";
         }
@@ -1923,7 +1939,8 @@ This is the source code for the above.
 [source,javascript]
 ----
 async onSubmit(UnitConverter) {
-    const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value);
+    const numerals = this.numerals.checked ? "own" : "";
+    const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, numerals);
     this.output.value = await result.toString();
 }
 ----

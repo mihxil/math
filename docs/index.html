@@ -110,44 +110,49 @@
 </li>
 </ul>
 </li>
-<li><a href="#_algebra">6. algebra</a>
+<li><a href="#_historical">6. historical</a>
 <ul class="sectlevel2">
-<li><a href="#_features">6.1. Features</a>
+<li><a href="#_numerals">6.1. Numerals</a></li>
+</ul>
+</li>
+<li><a href="#_algebra">7. algebra</a>
+<ul class="sectlevel2">
+<li><a href="#_features">7.1. Features</a>
 <ul class="sectlevel3">
-<li><a href="#_real_numbers">6.1.1. Real numbers</a></li>
-<li><a href="#_arbitrary_precision_real_numbers">6.1.2. Arbitrary-precision real numbers</a></li>
-<li><a href="#_rational_numbers">6.1.3. Rational numbers</a></li>
-<li><a href="#_permutations">6.1.4. Permutations</a></li>
-<li><a href="#_integers">6.1.5. Integers</a></li>
-<li><a href="#_even_integers">6.1.6. Even integers</a></li>
-<li><a href="#_natural_numbers">6.1.7. Natural numbers</a></li>
-<li><a href="#_modulo_groups">6.1.8. Modulo groups</a></li>
-<li><a href="#_complex_numbers">6.1.9. Complex numbers</a></li>
-<li><a href="#_quaternions">6.1.10. Quaternions</a></li>
-<li><a href="#_matrix_and_rotation_groups">6.1.11. Matrix and rotation groups</a></li>
-<li><a href="#_strings">6.1.12. Strings</a></li>
-<li><a href="#_vector_spaces">6.1.13. Vector spaces</a></li>
+<li><a href="#_real_numbers">7.1.1. Real numbers</a></li>
+<li><a href="#_arbitrary_precision_real_numbers">7.1.2. Arbitrary-precision real numbers</a></li>
+<li><a href="#_rational_numbers">7.1.3. Rational numbers</a></li>
+<li><a href="#_permutations">7.1.4. Permutations</a></li>
+<li><a href="#_integers">7.1.5. Integers</a></li>
+<li><a href="#_even_integers">7.1.6. Even integers</a></li>
+<li><a href="#_natural_numbers">7.1.7. Natural numbers</a></li>
+<li><a href="#_modulo_groups">7.1.8. Modulo groups</a></li>
+<li><a href="#_complex_numbers">7.1.9. Complex numbers</a></li>
+<li><a href="#_quaternions">7.1.10. Quaternions</a></li>
+<li><a href="#_matrix_and_rotation_groups">7.1.11. Matrix and rotation groups</a></li>
+<li><a href="#_strings">7.1.12. Strings</a></li>
+<li><a href="#_vector_spaces">7.1.13. Vector spaces</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#shapes">7. Shapes</a></li>
-<li><a href="#theories">8. Theory testing</a>
+<li><a href="#shapes">8. Shapes</a></li>
+<li><a href="#theories">9. Theory testing</a>
 <ul class="sectlevel2">
-<li><a href="#_non_math_related_theories">8.1. Non math related theories</a></li>
+<li><a href="#_non_math_related_theories">9.1. Non math related theories</a></li>
 </ul>
 </li>
-<li><a href="#configuration_service">9. ConfigurationService</a></li>
-<li><a href="#demo_section">10. Demos</a>
+<li><a href="#configuration_service">10. ConfigurationService</a></li>
+<li><a href="#demo_section">11. Demos</a>
 <ul class="sectlevel2">
-<li><a href="#demo_calculator">10.1. Calculator</a></li>
-<li><a href="#demo_solver">10.2. Solver</a></li>
-<li><a href="#demo_dynamicdate">10.3. Dynamic date parsing</a></li>
-<li><a href="#demo_unitconverter">10.4. Physical value converter</a></li>
+<li><a href="#demo_calculator">11.1. Calculator</a></li>
+<li><a href="#demo_solver">11.2. Solver</a></li>
+<li><a href="#demo_dynamicdate">11.3. Dynamic date parsing</a></li>
+<li><a href="#demo_unitconverter">11.4. Physical value converter</a></li>
 </ul>
 </li>
-<li><a href="#_compatibility">11. Compatibility</a></li>
-<li><a href="#_history">12. History</a></li>
+<li><a href="#_compatibility">12. Compatibility</a></li>
+<li><a href="#_history">13. History</a></li>
 </ul>
 </div>
 </div>
@@ -1454,8 +1459,8 @@ any measurement can be converted from one system to another with <code>toUnits(s
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber speedOfLight = PhysicalConstant.c;
 PhysicalNumber inPlanck = speedOfLight.toUnits(Planck.INSTANCE);
-PhysicalNumber inSevenC = speedOfLight.toUnits(SevenCUnits.INSTANCE);
-PhysicalNumber backInSI = inSevenC.toUnits(SI.INSTANCE);</code></pre>
+PhysicalNumber inCgs = speedOfLight.toUnits(CGS.INSTANCE);
+PhysicalNumber backInSI = inPlanck.toUnits(SI.INSTANCE);</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1497,12 +1502,11 @@ PhysicalNumber backInSI = inSevenC.toUnits(SI.INSTANCE);</code></pre>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>AtomicUnits</code>, <code>StoneyUnits</code>, <code>GeometrizedUnits</code>, <code>Planck</code>, <code>PlanckSystem</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. <code>Planck</code> and <code>PlanckSystem</code> are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.</p></td>
 </tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SevenCUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system with seven base units, all of them <em>c</em> (see <a href="https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/" class="bare">https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/</a>). It shows that the setup does not depend on SI.</p></td>
-</tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>More systems, mostly historical ones, are in the separate module <a href="../mihxil-historical/README.adoc"><code>mihxil-historical</code></a>.</p>
+</div>
 <div class="paragraph">
 <p>Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
 express every quantity, and then a <code>DimensionRankException</code> is thrown. Converting a quantity that was expressed in such
@@ -1519,14 +1523,87 @@ are derived automatically.</p>
 <p>All systems are collected in <code>SystemsOfMeasurements</code>, which finds them through the <code>SystemsOfMeasurementsProvider</code>
 service. A system outside this module is made available by implementing that provider and registering it (with
 <code>provides</code> in <code>module-info.java</code>, or in <code>META-INF/services</code>). Generic tests, like the round trip property tests in
-<code>SystemOfMeasurementsTest</code>, run against every registered system.</p>
+<code>SystemOfMeasurementsTest</code>, run against every registered system. They are available in the <code>test-jar</code> of this module.</p>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_algebra">6. algebra</h2>
+<h2 id="_historical">6. historical</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-historical"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-historical.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-historical"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-historical.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>Historical systems of measurements, and the numerals that were used with them. This is amusing, but not very useful, so it is kept out of the <a href="../mihxil-physics/README.adoc">physics module</a>.</p>
+</div>
+<div class="paragraph">
+<p>If this module is on the classpath, its systems are automatically found by <code>SystemsOfMeasurements</code>, and their units can be parsed.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">System</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EgyptianUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Egypt (New Kingdom), based on the royal cubit, the deben and the day. The sizes of the first two are only known approximately, so conversions are uncertain. The symbols are hieroglyphs, but the names (like <em>meh</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RomanUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Rome, based on the foot (<em>pes</em>), the pound (<em>libra</em>) and the day. Uncertain too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BabylonianUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Babylon and Sumer, with many steps of 60. The symbols are in cuneiform, and the names (like <em>kush</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JapaneseUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The traditional <em>shakkanhō</em>, as defined in 1891. The symbols are in kanji, and the names (like <em>shaku</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AmsterdamUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The units used in Amsterdam around 1800, before the metric system.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DutchMetricUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The metric system with the old names, used in the Netherlands from 1816 to 1869. The <em>el</em> is a metre, the <em>pond</em> a kilogram.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SevenCUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system with seven base units, all of them <em>c</em> (see <a href="https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/" class="bare">https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/</a>). It shows that the setup does not depend on SI.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The sources, and what we had to estimate ourselves, are in the javadoc of the classes.</p>
+</div>
+<div class="sect2">
+<h3 id="_numerals">6.1. Numerals</h3>
+<div class="paragraph">
+<p>The Egyptian, Roman, Babylonian and Japanese systems also have their own numerals.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString(<span class="string"><span class="delimiter">&quot;</span><span class="content">3 milliarium</span><span class="delimiter">&quot;</span></span>);
+RomanUnits.INSTANCE.formatInNumerals(distance); <span class="comment">// Optional[III milliarium]</span>
+RomanNumerals.INSTANCE.format(exactly(<span class="float">1.25</span>));   <span class="comment">// I∴</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_algebra">7. algebra</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><span class="image"><a class="image" href="https://search.maven.org/search?q=g:%22org.meeuw.math%22"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg" alt="Maven Central"></a></span>
@@ -1536,9 +1613,9 @@ service. A system outside this module is made available by implementing that pro
 <p>This contains various implementations of the algebraic structure interfaces of <code>mihxil-math</code>. Like <code>RationalNumber</code> (modelling of rational numbers ℚ), and the rotation group SO(3).</p>
 </div>
 <div class="sect2">
-<h3 id="_features">6.1. Features</h3>
+<h3 id="_features">7.1. Features</h3>
 <div class="sect3">
-<h4 id="_real_numbers">6.1.1. Real numbers</h4>
+<h4 id="_real_numbers">7.1.1. Real numbers</h4>
 <div class="paragraph">
 <p>The field of real numbers. Backed by java primitive <code>double</code>. A <code>RealNumber</code> is also 'uncertain', which is used to keep track of rounding errors.</p>
 </div>
@@ -1554,7 +1631,7 @@ service. A system outside this module is made available by implementing that pro
 </div>
 </div>
 <div class="sect3">
-<h4 id="_arbitrary_precision_real_numbers">6.1.2. Arbitrary-precision real numbers</h4>
+<h4 id="_arbitrary_precision_real_numbers">7.1.2. Arbitrary-precision real numbers</h4>
 <div class="paragraph">
 <p>The field of reals numbers, but backed by java&#8217;s <code>BigDecimal</code>. This means that it supports arbitrary precision, but, since this still
 is not <em>exact</em> this still is uncertain, and rounding errors are propagated.</p>
@@ -1571,7 +1648,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_rational_numbers">6.1.3. Rational numbers</h4>
+<h4 id="_rational_numbers">7.1.3. Rational numbers</h4>
 <div class="paragraph">
 <p>The field of rational numbers. Implemented using two arbitrary sized <code>BigIntegers</code>.</p>
 </div>
@@ -1593,7 +1670,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_permutations">6.1.4. Permutations</h4>
+<h4 id="_permutations">7.1.4. Permutations</h4>
 <div class="paragraph">
 <p>The permutation group. An example of a non-abelian finite group.</p>
 </div>
@@ -1615,7 +1692,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_integers">6.1.5. Integers</h4>
+<h4 id="_integers">7.1.5. Integers</h4>
 <div class="paragraph">
 <p>The most basic algebraic structure which can be created from integers are the integers (ℤ) themselves. They form a ring:</p>
 </div>
@@ -1631,7 +1708,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_even_integers">6.1.6. Even integers</h4>
+<h4 id="_even_integers">7.1.6. Even integers</h4>
 <div class="paragraph">
 <p>As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve</p>
 </div>
@@ -1647,7 +1724,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_natural_numbers">6.1.7. Natural numbers</h4>
+<h4 id="_natural_numbers">7.1.7. Natural numbers</h4>
 <div class="paragraph">
 <p>In the natural numbers ℕ (the non-negative integers), there can be no subtraction. So they only form a 'monoid' (both additive and multiplicative).</p>
 </div>
@@ -1663,7 +1740,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_modulo_groups">6.1.8. Modulo groups</h4>
+<h4 id="_modulo_groups">7.1.8. Modulo groups</h4>
 <div class="paragraph">
 <p>Integers can be simply restricted via modulo arithmetic to form a finite ring:</p>
 </div>
@@ -1692,7 +1769,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_complex_numbers">6.1.9. Complex numbers</h4>
+<h4 id="_complex_numbers">7.1.9. Complex numbers</h4>
 <div class="paragraph">
 <p>Another well-known field is the field of complex numbers.</p>
 </div>
@@ -1708,7 +1785,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_quaternions">6.1.10. Quaternions</h4>
+<h4 id="_quaternions">7.1.10. Quaternions</h4>
 <div class="paragraph">
 <p>Quaternions are forming a 'non-commutative' field, a <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisionRing.java">DivisionRing</a></p>
 </div>
@@ -1724,7 +1801,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_matrix_and_rotation_groups">6.1.11. Matrix and rotation groups</h4>
+<h4 id="_matrix_and_rotation_groups">7.1.11. Matrix and rotation groups</h4>
 <div class="sect4">
 <h5 id="_so3">SO(3)</h5>
 <div class="paragraph">
@@ -1743,7 +1820,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_strings">6.1.12. Strings</h4>
+<h4 id="_strings">7.1.12. Strings</h4>
 <div class="paragraph">
 <p>Actually, one of the simplest algebraic object you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).</p>
 </div>
@@ -1762,7 +1839,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_vector_spaces">6.1.13. Vector spaces</h4>
+<h4 id="_vector_spaces">7.1.13. Vector spaces</h4>
 <div class="paragraph">
 <p><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/VectorSpace.java">Vector spaces</a>, which manage <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Vector.java"><code>vectors</code></a>, are basically fixed sized sets of  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarFieldElement.java"><code>scalars</code></a>, but combine that with several vector operations like cross and inner products.</p>
 </div>
@@ -1771,7 +1848,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect1">
-<h2 id="shapes">7. Shapes</h2>
+<h2 id="shapes">8. Shapes</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><span class="image"><a class="image" href="https://search.maven.org/search?q=g:%22org.meeuw.math%22"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg" alt="Maven Central"></a></span>
@@ -1924,7 +2001,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect1">
-<h2 id="theories">8. Theory testing</h2>
+<h2 id="theories">9. Theory testing</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-theories"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-theories.svg" alt="Maven Central"></a></span>
@@ -1945,7 +2022,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 <p>This is provided as a set of interfaces named <code>&#8230;&#8203;Theory</code>. Tests can implement these interfaces, and all contracts are tested. This normally requires the tests to implement a set of data points or 'elements'.</p>
 </div>
 <div class="sect2">
-<h3 id="_non_math_related_theories">8.1. Non math related theories</h3>
+<h3 id="_non_math_related_theories">9.1. Non math related theories</h3>
 <div class="paragraph">
 <p>See <a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories"><code>org.meeuw.theories</code></a> for theories not directly related to mathematical structures, but merely to java contracting like e.g.</p>
 </div>
@@ -1990,7 +2067,7 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect1">
-<h2 id="configuration_service">9. ConfigurationService</h2>
+<h2 id="configuration_service">10. ConfigurationService</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.configuration/mihxil-configuration"><img src="https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg" alt="Maven Central"></a></span>
@@ -2095,7 +2172,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 </div>
 <div class="sect1">
-<h2 id="demo_section">10. Demos</h2>
+<h2 id="demo_section">11. Demos</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>These are a running <a href="https://webassembly.org/">webassembly</a>  demos using  <span class="image"><a class="image" href="https://cheerpj.com/docs/getting-started/Java-library"><img src="resources/images/cheerpj.svg" alt="cheerpj" width="150px"></a></span>.</p>
@@ -2115,7 +2192,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </table>
 </div>
 <div class="sect2 tips-aside">
-<h3 id="demo_calculator">10.1. Calculator</h3>
+<h3 id="demo_calculator">11.1. Calculator</h3>
 <form id="calculator" class="demo">
   <label for="calculator_field">Field:</label>
   <select id="calculator_field"  >
@@ -3330,7 +3407,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_solver">10.2. Solver</h3>
+<h3 id="demo_solver">11.2. Solver</h3>
 <div class="paragraph">
 <p>The same idea as my <a href="https://meeuw.org/flippo/flippo.html">very first applet</a>. Solving the '24 flippo game'.</p>
 </div>
@@ -3719,7 +3796,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_dynamicdate">10.3. Dynamic date parsing</h3>
+<h3 id="demo_dynamicdate">11.3. Dynamic date parsing</h3>
 <div class="paragraph">
 <p>The <a href="https://mihxil.github.io/math/#_dynamic_date_time_parsing"><code>mihxil-time</code></a> module contains a 'dynamic date parser. I dusted this off from old <a href="https://www.mmbase.org">mmbase</a> code.</p>
 </div>
@@ -3834,15 +3911,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_unitconverter">10.4. Physical value converter</h3>
+<h3 id="demo_unitconverter">11.4. Physical value converter</h3>
 <div class="paragraph">
-<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.</p>
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="../mihxil-physics/README.adoc#_systems_of_measurements">systems of measurements</a>, and the <a href="../mihxil-historical/README.adoc">historical ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke 'seven c' system.</p>
 </div>
 <div class="paragraph">
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
 </div>
 <div class="paragraph">
 <p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
+</div>
+<div class="paragraph">
+<p>For the ancient and the Japanese systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the <em>settings</em>.</p>
 </div>
 <div class="paragraph">
 <p>The result is updated while you type. The value and the chosen system are kept in the URL, so a conversion can be bookmarked.</p>
@@ -3876,6 +3956,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
        <option value="">none</option>
        <!-- more filled by unitconverter.js -->
       </select>
+    </div>
+    <div>
+      <label for="unitconverter_numerals">Own numerals:</label>
+      <input type="checkbox" id="unitconverter_numerals" checked title="Also show the result in the numerals of the system, e.g. Roman ones" />
     </div>
   </details>
   <p id="unitconverter_description" class="help"></p>
@@ -3995,6 +4079,15 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      * This is the {@link UnitsConfiguration} setting.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem) {
+        <span class="keyword">return</span> convert(input, system, context, preferredSystem, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+    }
+
+    <span class="comment">/**
+     * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
+     * the numerals of the system, if it has its own.
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem, <span class="predefined-type">String</span> numerals) {
+        <span class="type">boolean</span> inNumerals = numerals != <span class="predefined-constant">null</span> &amp;&amp; !numerals.isBlank();
         <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
         UnitsConfiguration configuration = <span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         <span class="keyword">return</span> ConfigurationService.withAspect(configuration, () -&gt; {
@@ -4004,18 +4097,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
                 SystemOfMeasurements&lt;?&gt; target = chosen != <span class="predefined-constant">null</span> &amp;&amp; knows(chosen, context) ? chosen :
                     systems.values().stream().filter(s -&gt; knows(s, context)).findFirst()
                         .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown context </span><span class="delimiter">&quot;</span></span> + context));
-                <span class="keyword">return</span> show(() -&gt; number.toUnits(target, UnitContext.of(context)));
+                <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.of(context)));
             }
             <span class="keyword">if</span> (ALL.equals(system)) {
                 <span class="keyword">return</span> systems.keySet().stream()
-                    .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + show(() -&gt; number.toUnits(systems.get(name), UnitContext.NONE)))
+                    .map(name -&gt; name + <span class="string"><span class="delimiter">&quot;</span><span class="content">: </span><span class="delimiter">&quot;</span></span> + show(systems.get(name), inNumerals, () -&gt; number.toUnits(systems.get(name), UnitContext.NONE)))
                     .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
             }
             SystemOfMeasurements&lt;?&gt; target = systems.get(system);
             <span class="keyword">if</span> (target == <span class="predefined-constant">null</span>) {
                 <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown system </span><span class="delimiter">&quot;</span></span> + system);
             }
-            <span class="keyword">return</span> show(() -&gt; number.toUnits(target, UnitContext.NONE));
+            <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.NONE));
         });
     }
 
@@ -4031,9 +4124,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="keyword">return</span> system.getPreferences().map(p -&gt; p.getTags().contains(context)).orElse(<span class="predefined-constant">false</span>);
     }
 
-    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> show(Supplier&lt;PhysicalNumber&gt; number) {
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> show(SystemOfMeasurements&lt;?&gt; system, <span class="type">boolean</span> inNumerals, Supplier&lt;PhysicalNumber&gt; number) {
         <span class="keyword">try</span> {
-            <span class="keyword">return</span> number.get().toString();
+            PhysicalNumber result = number.get();
+            <span class="keyword">return</span> result + (inNumerals ? system.formatInNumerals(result).map(s -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content"> ≈ </span><span class="delimiter">&quot;</span></span> + s).orElse(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
         } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
             <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">(</span><span class="delimiter">&quot;</span></span> + e.getMessage() + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>;
         }
@@ -4059,7 +4153,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
-    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value);
+    const numerals = <span class="local-variable">this</span>.numerals.checked ? <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>;
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value, numerals);
     <span class="local-variable">this</span>.output.value = await result.toString();
 }</code></pre>
 </div>
@@ -4070,7 +4165,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 </div>
 <div class="sect1">
-<h2 id="_compatibility">11. Compatibility</h2>
+<h2 id="_compatibility">12. Compatibility</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>This project is compiled with java 17, and provides JPMS module info,  until version <code>0.16.x</code> it was compatible with java 8.</p>
@@ -4078,7 +4173,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 </div>
 <div class="sect1">
-<h2 id="_history">12. History</h2>
+<h2 id="_history">13. History</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>I&#8217;m maintaining this mainly as a hobby project.</p>
@@ -4097,6 +4192,11 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </tr>
 </thead>
 <tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-historical</code>, with Egyptian, Roman, Babylonian and Japanese units and numerals. <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. Their packages didn&#8217;t change, but a dependency on the new module is needed to use them.</p></td>
+</tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
