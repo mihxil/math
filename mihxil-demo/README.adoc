@@ -1592,8 +1592,6 @@ This is the source code for the above.
 
 The link:https://mihxil.github.io/math/#_dynamic_date_time_parsing[`mihxil-time`] module contains a 'dynamic date parser. I dusted this off from old link:https://www.mmbase.org[mmbase] code.
 
-// tag::body[]
-
 ++++
 <form id="dynamicdate" class="demo">
   <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" />
@@ -1701,8 +1699,6 @@ async onSubmit(DynamicDateTime){
 }
 ----
 ====
-
-//end::body[]
 
 :leveloffset!:
 
