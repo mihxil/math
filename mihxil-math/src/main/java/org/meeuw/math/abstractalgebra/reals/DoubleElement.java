@@ -432,9 +432,13 @@ public class DoubleElement
             throw new IllegalPowerException("Resulted infinity", BasicAlgebraicIntOperator.POWER.stringify(Double.toString(v),  Integer.toString(exponent)));
 
         }
+        if (isExact()) {
+            return of(result, EXACT);
+        }
+        // n·|v|ⁿ⁻¹·Δv, but via the result, because vⁿ⁻¹ may overflow even if vⁿ doesn't
         return of(
             result,
-            Math.abs(exponent) * Math.pow(Math.abs(v), exponent -1) * doubleUncertainty());
+            Math.abs(exponent) * Math.abs(result) * (doubleUncertainty() / Math.abs(v)));
     }
 
     @Override

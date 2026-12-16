@@ -32,9 +32,11 @@ module org.meeuw.physics.historical {
     exports org.meeuw.physics.historical.numerals;
     exports org.meeuw.physics.amsterdam;
     exports org.meeuw.physics.babylonian;
+    exports org.meeuw.physics.chinese;
     exports org.meeuw.physics.dutchmetric;
     exports org.meeuw.physics.egyptian;
     exports org.meeuw.physics.japanese;
+    exports org.meeuw.physics.maya;
     exports org.meeuw.physics.roman;
     exports org.meeuw.physics.sevenc;
 

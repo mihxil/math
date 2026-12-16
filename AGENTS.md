@@ -8,6 +8,9 @@
 - Start every new Java file with the Apache license header used in the other files, with the
   *current* year in the copyright line (`Copyright <current year> Michiel Meeuwissen`), not the year
   copied from an older file.
+- Add the sources of facts and values (physical constants, sizes of units, historical claims, ...) to
+  the Javadoc, as `@see <a href="...">` links that were checked to support them. If something is
+  estimated or calculated by us, state that too.
 - Use Lombok (`@Getter`, `@RequiredArgsConstructor`, `@With`, ...) to avoid boilerplate such as
   plain getters and field-assigning constructors, as is already done in much of the code base.
 

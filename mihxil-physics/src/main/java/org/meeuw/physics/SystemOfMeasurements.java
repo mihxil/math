@@ -16,13 +16,10 @@
 package org.meeuw.physics;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
-import org.meeuw.math.abstractalgebra.reals.RealField;
-import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.physics.planck.Planck;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.si.SIDimension;
@@ -116,7 +113,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
             .filter(dimensionExponent -> !dimensionExponent.getExponent().isZero())
             .map(dimensionExponent -> dimensionExponent.toUnitExponent(this))
             .toArray(UnitExponent<?>[]::new);
-        return new CompositeUnits(siFactor(unitExponents), unitExponents);
+        return new CompositeUnits(CompositeUnits.siFactor(unitExponents), unitExponents);
     }
 
     /**
@@ -151,23 +148,7 @@ public interface SystemOfMeasurements<D extends Dimension> {
             }
         }
         UnitExponent<?>[] unitExponents = nonZero.toArray(new UnitExponent<?>[0]);
-        return new CompositeUnits(siFactor(unitExponents), unitExponents);
-    }
-
-    /**
-     * The product of the SI factors. In systems based on constants these can be extremely large and small, so large and small
-     * ones are alternated, to avoid that an intermediate result overflows (or underflows) while the product itself would not.
-     */
-    private static RealNumber siFactor(UnitExponent<?>[] unitExponents) {
-        Deque<RealNumber> factors = Arrays.stream(unitExponents)
-            .map(UnitExponent::getSIFactor)
-            .sorted(Comparator.comparingDouble(RealNumber::doubleValue))
-            .collect(Collectors.toCollection(ArrayDeque::new));
-        RealNumber result = RealField.INSTANCE.one();
-        while (!factors.isEmpty()) {
-            result = result.times(result.doubleValue() > 1 ? factors.pollFirst() : factors.pollLast());
-        }
-        return result;
+        return new CompositeUnits(CompositeUnits.siFactor(unitExponents), unitExponents);
     }
 
     private static Fraction[] solveBasis(Fraction[][] basis, Fraction[] target) {

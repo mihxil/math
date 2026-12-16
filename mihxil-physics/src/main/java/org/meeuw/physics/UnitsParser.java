@@ -42,6 +42,9 @@ public final class UnitsParser {
     private final String source;
     private int pos = 0;
 
+    /** Whether an intermediate factor was too large or too small for a double, so that the factor of the result isn't reliable. */
+    private boolean outOfRange = false;
+
     private UnitsParser(String source) {
         this.source = source;
     }
@@ -55,6 +58,10 @@ public final class UnitsParser {
         parser.skipSpaces();
         if (parser.pos < source.length()) {
             throw parser.error("Unexpected '" + source.charAt(parser.pos) + "'");
+        }
+        if (parser.outOfRange) {
+            UnitExponent<?>[] exponents = result.getCanonicalExponents();
+            return new CompositeUnits(CompositeUnits.siFactor(exponents), exponents);
         }
         return result;
     }
@@ -80,6 +87,8 @@ public final class UnitsParser {
                 }
                 result = result.times(factor());
             }
+            double siFactor = result.getSIFactor().doubleValue();
+            outOfRange |= Double.isInfinite(siFactor) || siFactor < Double.MIN_NORMAL;
         }
     }
 

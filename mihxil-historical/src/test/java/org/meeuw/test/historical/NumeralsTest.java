@@ -64,6 +64,23 @@ class NumeralsTest {
         assertThat(JapaneseNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
     }
 
+    /** The orientation alternates, starting with vertical units. */
+    @ParameterizedTest
+    @CsvSource({
+        "1, 𝍩", "10, 𝍠〇", "11, 𝍠𝍩", "231, 𝍪𝍢𝍩", "6789, 𝍥𝍯𝍧𝍱", "108, 𝍩〇𝍰", "0.5, 〇・𝍤", "3.14, 𝍫・𝍠𝍬", "0, 〇", "-12, 𝍠𝍪⃥"
+    })
+    void chinese(double value, String expected) {
+        assertThat(ChineseNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1, 𝋡", "13, 𝋭", "20, 𝋡 𝋠", "33, 𝋡 𝋭", "429, 𝋡 𝋡 𝋩", "0.5, 𝋠 ; 𝋪", "1.25, 𝋡 ; 𝋥", "0, 𝋠"
+    })
+    void maya(double value, String expected) {
+        assertThat(MayaNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
+    }
+
     /** The uncertainty itself is not written, but there are no more digits than it justifies. */
     @Test
     void precisionFollowsFromUncertainty() {
@@ -87,7 +104,7 @@ class NumeralsTest {
     /** Something is written for every magnitude and every uncertainty. */
     @Test
     void allMagnitudes() {
-        for (Numerals numerals : new Numerals[] {RomanNumerals.INSTANCE, EgyptianNumerals.INSTANCE, BabylonianNumerals.INSTANCE, JapaneseNumerals.INSTANCE}) {
+        for (Numerals numerals : new Numerals[] {RomanNumerals.INSTANCE, EgyptianNumerals.INSTANCE, BabylonianNumerals.INSTANCE, JapaneseNumerals.INSTANCE, ChineseNumerals.INSTANCE, MayaNumerals.INSTANCE}) {
             for (int exponent = -60; exponent <= 60; exponent++) {
                 for (String digits : new String[] {"1", "3.14159265", "9.99999999"}) {
                     BigDecimal value = new BigDecimal(digits).scaleByPowerOfTen(exponent);

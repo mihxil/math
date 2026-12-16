@@ -1268,6 +1268,8 @@ I'm maintaining this mainly as a hobby project.
 |
  New module `mihxil-historical`, with Egyptian, Roman, Babylonian and Japanese units and numerals. `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. Their packages didn't change, but a dependency on the new module is needed to use them.
 
+ `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
+
 | 1.0
 | ?
 | Refactor physical units, to be agnostic about axes.

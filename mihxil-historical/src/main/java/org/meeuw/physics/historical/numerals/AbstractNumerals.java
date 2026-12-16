@@ -62,7 +62,7 @@ abstract class AbstractNumerals implements Numerals {
             return zero();
         }
         if (value.signum() < 0) {
-            return "-" + format(value.negate(), tolerance);
+            return negative(format(value.negate(), tolerance));
         }
         tolerance = tolerance.min(value.multiply(MAX_TOLERANCE));
         BigDecimal rounded = round(value, tolerance);
@@ -100,6 +100,11 @@ abstract class AbstractNumerals implements Numerals {
     }
 
     abstract String zero();
+
+    /** Makes a written positive value negative. */
+    String negative(String positive) {
+        return "-" + positive;
+    }
 
     /** The first value that is too large. At least a million, and integers below it can be written exactly. */
     abstract BigDecimal upperBound();

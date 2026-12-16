@@ -22,9 +22,11 @@ import org.meeuw.physics.SystemOfMeasurements;
 import org.meeuw.physics.SystemsOfMeasurementsProvider;
 import org.meeuw.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.physics.babylonian.BabylonianUnits;
+import org.meeuw.physics.chinese.ChineseUnits;
 import org.meeuw.physics.dutchmetric.DutchMetricUnits;
 import org.meeuw.physics.egyptian.EgyptianUnits;
 import org.meeuw.physics.japanese.JapaneseUnits;
+import org.meeuw.physics.maya.MayaUnits;
 import org.meeuw.physics.roman.RomanUnits;
 import org.meeuw.physics.sevenc.SevenCUnits;
 
@@ -42,7 +44,9 @@ public class HistoricalSystemsProvider implements SystemsOfMeasurementsProvider 
             EgyptianUnits.INSTANCE,
             RomanUnits.INSTANCE,
             BabylonianUnits.INSTANCE,
-            JapaneseUnits.INSTANCE
+            JapaneseUnits.INSTANCE,
+            ChineseUnits.INSTANCE,
+            MayaUnits.INSTANCE
     );
 
     @Override

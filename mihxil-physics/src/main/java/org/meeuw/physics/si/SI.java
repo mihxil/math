@@ -463,10 +463,15 @@ public class SI implements SystemOfMeasurements<SIDimension> {
     public static final DerivedUnit<SIDimension> g =
         new DerivedUnit<SIDimension>(exactly(0.001), "g", "gram", of(kg, 1))
             .withQuantity(MASS);
+    /**
+     * The dalton, according to the 2022 CODATA adjustment.
+     *
+     * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?u">NIST: atomic mass constant</a>
+     */
     public static final DerivedUnit<SIDimension> Da = new DerivedUnit<SIDimension>("Da", "dalton",
         DoubleElement.of(
-            1.660539040e-27,
-            0.000000020e-27), kg)
+            1.66053906892e-27,
+            0.00000000052e-27), kg)
         .withQuantity(MASS);
     public static final DerivedUnit<SIDimension> M0 = new DerivedUnit<SIDimension>("M" + TextUtils.subscript("☉"), "Solar mass",
         DoubleElement.of(

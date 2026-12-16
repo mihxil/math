@@ -8,3 +8,4 @@ delombok
 .DS_Store
 */dependency-reduced-pom.xml
 .jqwik-database
+/mihxil-demo/index.html

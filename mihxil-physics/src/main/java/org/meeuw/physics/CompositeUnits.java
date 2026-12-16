@@ -18,10 +18,12 @@ package org.meeuw.physics;
 import lombok.Getter;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.AbstractUncertainDouble;
+import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.physics.si.SI;
@@ -56,6 +58,22 @@ public class CompositeUnits implements Units  {
         this.exponents = units;
         this.SIFactor = siFactor;
         this.quantities = quantities == null ? Collections.emptyList() : quantities;
+    }
+
+    /**
+     * The product of the SI factors. In systems based on constants these can be extremely large and small, so large and small
+     * ones are alternated, to avoid that an intermediate result overflows (or underflows) while the product itself would not.
+     */
+    static RealNumber siFactor(UnitExponent<?>[] unitExponents) {
+        Deque<RealNumber> factors = Arrays.stream(unitExponents)
+            .map(UnitExponent::getSIFactor)
+            .sorted(Comparator.comparingDouble(RealNumber::doubleValue))
+            .collect(Collectors.toCollection(ArrayDeque::new));
+        RealNumber result = RealField.INSTANCE.one();
+        while (!factors.isEmpty()) {
+            result = result.times(result.doubleValue() > 1 ? factors.pollFirst() : factors.pollLast());
+        }
+        return result;
     }
 
     /**

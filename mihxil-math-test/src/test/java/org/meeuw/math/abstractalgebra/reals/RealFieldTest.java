@@ -282,6 +282,10 @@ class RealFieldTest implements
         assertThat(w.pow(-2).doubleUncertainty()).isPositive();
     }
 
-
-
+    /** {@code vⁿ⁻¹} overflows here, but {@code vⁿ} itself doesn't. */
+    @Test
+    void uncertaintyOfLargePowerDoesNotOverflow() {
+        assertThat(DoubleElement.exactly(1e-34).pow(-9).doubleUncertainty()).isEqualTo(0d);
+        assertThat(new DoubleElement(1e-34, 1e-36).pow(-9).doubleFractionalUncertainty()).isBetween(0.08, 0.1);
+    }
 }

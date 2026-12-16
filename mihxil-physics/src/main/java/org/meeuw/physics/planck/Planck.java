@@ -79,6 +79,16 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
 
     public static final String sub = subscript("P");
 
+    /**
+     * CODATA doesn't list the Planck charge. This is calculated by us, as {@code e/√α}, with the values of the 2022 adjustment.
+     *
+     * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?e">NIST: elementary charge</a>
+     * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?alph">NIST: fine-structure constant</a>
+     */
+    private static RealNumber planckCharge() {
+        return uncertain(1.875_546_038_42e-18, 0.000_000_000_14e-18);
+    }
+
     @Override
     public List<PlanckUnit> getBaseUnits() {
         return Arrays.asList(PlanckUnit.values());
@@ -110,7 +120,7 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
         PlanckCurrent(
             I, "I" + sub,
             "Planck current",
-            uncertain(1.875_545_956e-18, 0.000_000_041e-18).dividedBy(uncertain(5.391_247e-44, 0.000_060e-44))
+            planckCharge().dividedBy(uncertain(5.391_247e-44, 0.000_060e-44))
         );
 
         @Getter
@@ -138,16 +148,13 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
         }
     }
 
-    //public static PhysicalConstant PlanckCharge = new PhysicalConstant("q" + sub, new UncertainDoubleElement(1.875_545_956e-18, 0.000_000_041e-18), "Plank Charge");
-
-
     /**
      * The elementary charge in Planck units. It is the Planck charge that is 1, the elementary charge is the square root of the
      * fine-structure constant.
      */
     public static final PhysicalConstant e = new PhysicalConstant(
         "e",
-        PhysicalConstant.e.get().dividedBy(uncertain(1.875_545_956e-18, 0.000_000_041e-18)),
+        PhysicalConstant.e.get().dividedBy(planckCharge()),
         PlanckCurrent.times(PlanckTime),
         "Elementary charge"
     );

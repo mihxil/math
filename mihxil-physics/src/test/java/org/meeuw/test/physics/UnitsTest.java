@@ -179,7 +179,9 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
         for (PhysicalConstant constant : PhysicalConstant.all()) {
             PhysicalNumber parsed = PhysicalNumbers.INSTANCE.fromString(constant.toString());
             assertThat(parsed.getUnits().getDimensions()).isEqualTo(constant.getUnits().getDimensions());
-            assertThat(parsed.doubleValue()).isCloseTo(constant.doubleValue(), withinPercentage(1e-6));
+            // what is shown, is rounded according to the uncertainty
+            double uncertainty = 100 * constant.doubleUncertainty() / constant.doubleValue();
+            assertThat(parsed.doubleValue()).isCloseTo(constant.doubleValue(), withinPercentage(Math.max(1e-6, uncertainty)));
         }
     }
 }
