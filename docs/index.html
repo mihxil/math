@@ -1584,6 +1584,10 @@ service. A system outside this module is made available by implementing that pro
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>FFFUnits</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The joke system based on the furlong, the firkin and the fortnight. There are prefixed fortnights too: a microfortnight is 1.2096 seconds. The speed of light is about 1.8·10¹² furlongs per fortnight.</p></td>
 </tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PotrzebieUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The system that Donald Knuth made up at the age of 19, published in MAD Magazine in 1957 (see <a href="https://en.wikipedia.org/wiki/Potrzebie" class="bare">https://en.wikipedia.org/wiki/Potrzebie</a>). The <em>potrzebie</em> is the thickness of issue 26, the <em>blintz</em> is a mass of halavah, and power is measured in <em>whatmeworries</em>.</p></td>
+</tr>
 </tbody>
 </table>
 <div class="paragraph">
@@ -3934,7 +3938,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="sect2">
 <h3 id="demo_unitconverter">11.4. Physical value converter</h3>
 <div class="paragraph">
-<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="#_systems_of_measurements">systems of measurements</a>, and the <a href="#_extra">extra ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.</p>
+<p>Any physical value (a number, optionally with an uncertainty, and units, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>), shown in the units of any of the <a href="#_systems_of_measurements">systems of measurements</a>, and the <a href="#_extra">extra ones</a>: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c', 'furlong–firkin–fortnight' and 'potrzebie'.</p>
 </div>
 <div class="paragraph">
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
@@ -4411,7 +4415,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-extra</code>, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), and the furlong–firkin–fortnight system (<code>FFFUnits</code>). <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. They are now in <code>org.meeuw.extra.physics</code>, and a dependency on the new module is needed to use them.</p>
+<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-extra</code>, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), the furlong–firkin–fortnight system (<code>FFFUnits</code>), and the Potrzebie system of Donald Knuth (<code>PotrzebieUnits</code>). <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. They are now in <code>org.meeuw.extra.physics</code>, and a dependency on the new module is needed to use them.</p>
 <p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p>
 <p class="tableblock"> Units can be written with a division (<code>m/s</code>) in stead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
 <p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (<code>2.5</code> in stead of <code>2.50000000000000</code>).</p>
