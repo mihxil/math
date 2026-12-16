@@ -104,8 +104,9 @@ export class UnitConverter extends BaseClass {
             const [system, ...unit] = line.split("\t");
             (this.baseUnits[system] ||= []).push(unit);
         }
-        for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
-            this.context.add(new Option(tag, tag));
+        for (const line of (await (await Class.contexts()).toString()).split("\n")) {
+            const [name, description] = line.split("\t");
+            this.context.add(new Option(`${name}: ${description}`, name));
         }
         for (const line of (await (await Class.numerals()).toString()).split("\n")) {
             const [name, description, example] = line.split("\t");
