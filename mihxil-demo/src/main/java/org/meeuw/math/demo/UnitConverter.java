@@ -129,6 +129,26 @@ public class UnitConverter {
     }
 
     /**
+     * The systems for which it makes sense to prefer them, one per line, as {@code name<TAB>symbols}. These are the ones with symbols that
+     * mean something else in another system (like {@code gal}). The symbols are separated by spaces.
+     *
+     * @since 1.1
+     */
+    public static String preferableSystems() {
+        Map<String, List<Units>> meanings = new HashMap<>();
+        systemsByName().values().forEach(system -> UnitsParser.symbolsOf(system).forEach((symbol, units) ->
+            meanings.computeIfAbsent(symbol, k -> new ArrayList<>()).add(units)));
+        return systemsByName().entrySet().stream()
+            .map(e -> e.getKey() + "\t" + UnitsParser.symbolsOf(e.getValue()).entrySet().stream()
+                .filter(s -> !s.getKey().contains(" ")) // like 'fl oz', cannot be parsed
+                .filter(s -> meanings.get(s.getKey()).stream().anyMatch(other -> !Units.equals(other, s.getValue())))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.joining(" ")))
+            .filter(line -> !line.endsWith("\t"))
+            .collect(Collectors.joining("\n"));
+    }
+
+    /**
      * The preferred system that is needed to read the symbol of one of the {@link #baseUnits()} as that unit.
      *
      * @param system          one of {@link #systems()}

@@ -1,5 +1,7 @@
 package org.meeuw.math.demo;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,6 +129,20 @@ class UnitConverterTest {
         assertThat(UnitConverter.convert("10 m", "SI", "", "", "Chinese", "", "")).isEqualTo("10 m ≈ 𝍠〇 m");
         assertThat(UnitConverter.convert("12 m", "SI", "", "", "Japanese", "", "")).isEqualTo("12 m ≈ 十二 m");
         assertThat(UnitConverter.convert("10 m", "SI", "", "", "Maya", "", "")).isEqualTo("10 m ≈ 𝋪 m");
+    }
+
+    @Test
+    void preferableSystems() {
+        assertThat(UnitConverter.preferableSystems().lines())
+            .contains("US customary\tgal floz", "British imperial\tgal floz")
+            .noneMatch(l -> l.startsWith("SI\t") || l.startsWith("Maya\t"));
+        // whatever is preferred, every system that is needed for the ambiguous units can be chosen
+        List<String> names = UnitConverter.preferableSystems().lines().map(l -> l.split("\t")[0]).toList();
+        for (String preferred : names) {
+            assertThat(UnitConverter.units(preferred).lines()
+                .filter(l -> l.endsWith("\tambiguous"))
+                .map(l -> l.split("\t")[0])).isSubsetOf(names);
+        }
     }
 
     @Test

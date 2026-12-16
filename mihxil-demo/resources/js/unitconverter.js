@@ -21,7 +21,10 @@ export class UnitConverter extends BaseClass {
         this.unitsShownFor = null;
         this.descriptions = {};
         this.baseUnits = {};
-        BaseClass.rememberOpen(this.form.querySelector("details.settings"), SETTINGS_KEY + '.open');
+        this.settingsElement = this.form.querySelector("details.settings");
+        // whether the options of preferred are complete
+        this.preferredFilled = false;
+        BaseClass.rememberOpen(this.settingsElement, SETTINGS_KEY + '.open');
         BaseClass.rememberOpen(this.baseUnitsElement, 'mihxil.unitconverter.baseunits.open');
         BaseClass.rememberOpen(this.unitsElement, 'mihxil.unitconverter.units.open');
         this.filled = false;
@@ -62,6 +65,8 @@ export class UnitConverter extends BaseClass {
                     this.handleSubmit();
                 });
             }
+            this.settingsElement.addEventListener('toggle', () => this.fillPreferred());
+            await this.fillPreferred();
             this.unitsElement.addEventListener('toggle', () => {
                 if (this.unitsElement.open) {
                     this.convert();
@@ -97,7 +102,6 @@ export class UnitConverter extends BaseClass {
             const [name, description] = line.split("\t");
             this.descriptions[name] = description;
             this.system.add(new Option(name, name));
-            this.preferred.add(new Option(name, name));
         }
         for (const line of (await (await Class.baseUnits()).toString()).split("\n")) {
             const [system, ...unit] = line.split("\t");
@@ -111,6 +115,43 @@ export class UnitConverter extends BaseClass {
             const [name, description, example] = line.split("\t");
             this.numerals.add(new Option(example ? `${name}: ${example}` : `${name} (${description})`, name));
         }
+    }
+
+    /**
+     * Only the systems for which it makes a difference can be preferred. Determining them takes some time, so that is only done if the
+     * settings are visible.
+     */
+    async fillPreferred() {
+        if (!this.settingsElement.open || this.preferredFilled) {
+            return;
+        }
+        this.preferredFilled = true;
+        const Class = await this.Class;
+        const lines = await BaseClass.exclusively(async () => (await Class.preferableSystems()).toString());
+        const current = this.preferred.value;
+        this.preferred.length = 1; // none
+        for (const line of lines.split("\n")) {
+            const [name, symbols] = line.split("\t");
+            const examples = symbols.split(" ");
+            const option = new Option(`${name}: ${examples.slice(0, 3).join(", ")}${examples.length > 3 ? ", …" : ""}`, name);
+            option.title = examples.join(", ");
+            this.preferred.add(option);
+        }
+        this.preferred.value = current;
+        if (this.preferred.selectedIndex < 0) { // it didn't make a difference
+            this.preferred.value = "";
+            this.saveSettings();
+        }
+    }
+
+    /**
+     * Chooses the preferred system, also if the options are not filled yet.
+     */
+    setPreferred(system) {
+        if (![...this.preferred.options].some(o => o.value === system)) {
+            this.preferred.add(new Option(system, system));
+        }
+        this.preferred.value = system;
     }
 
     /**
@@ -213,7 +254,7 @@ export class UnitConverter extends BaseClass {
         try {
             const settings = JSON.parse(localStorage.getItem(SETTINGS_KEY));
             if (settings) {
-                this.preferred.value = settings.preferred || "";
+                this.setPreferred(settings.preferred || "");
                 this.context.value = settings.context || "";
                 // used to be a boolean
                 this.numerals.value = settings.numerals === false ? "" : settings.numerals === true ? "own" : settings.numerals ?? "own";
@@ -229,10 +270,8 @@ export class UnitConverter extends BaseClass {
                 if (this.uncertainty.selectedIndex < 0) { // stored value doesn't exist any more
                     this.uncertainty.value = "ROUND_VALUE";
                 }
-                for (const select of [this.preferred, this.context]) {
-                    if (select.selectedIndex < 0) { // stored value doesn't exist any more
-                        select.value = "";
-                    }
+                if (this.context.selectedIndex < 0) { // stored value doesn't exist any more
+                    this.context.value = "";
                 }
             }
         } catch (e) {
@@ -266,7 +305,7 @@ export class UnitConverter extends BaseClass {
      */
     chooseUnit(unit, system) {
         if (system) {
-            this.preferred.value = system;
+            this.setPreferred(system);
             this.saveSettings();
         }
         this.input.value = "1 " + unit;
@@ -283,7 +322,7 @@ export class UnitConverter extends BaseClass {
         const preferred = await BaseClass.exclusively(async () =>
             (await Class.preferredSystemFor(system, unit, this.preferred.value)).toString());
         if (preferred !== this.preferred.value) {
-            this.preferred.value = preferred;
+            this.setPreferred(preferred);
             this.saveSettings();
         }
         this.chooseUnit(unit);
