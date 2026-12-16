@@ -13,7 +13,9 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+import org.meeuw.extra.numerals.ExtraNumeralsProvider;
 import org.meeuw.extra.physics.ExtraSystemsProvider;
+import org.meeuw.math.text.numerals.NumeralsProvider;
 import org.meeuw.physics.SystemsOfMeasurementsProvider;
 
 /**
@@ -46,4 +48,6 @@ module org.meeuw.extra {
 
     provides SystemsOfMeasurementsProvider with
         ExtraSystemsProvider;
+    provides NumeralsProvider with
+        ExtraNumeralsProvider;
 }

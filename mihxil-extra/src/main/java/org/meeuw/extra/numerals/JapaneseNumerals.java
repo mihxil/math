@@ -41,6 +41,16 @@ public final class JapaneseNumerals extends AbstractNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Japanese";
+    }
+
+    @Override
+    public String getDescription() {
+        return "kanji";
+    }
+
+    @Override
     String zero() {
         return DIGITS[0];
     }

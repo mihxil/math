@@ -5,6 +5,7 @@
 :ghm: {ghblob}mihxil-math/src/main/java/org/meeuw/math/
 :ght: {ghblob}mihxil-theories/src/main/java/
 :docs: {ghraw}docs
+:site: https://mihxil.github.io/math/
 :videooptions: width=400,height=400,opts=loop,nocontrols,preload=none
 
 
@@ -231,6 +232,13 @@ RadixNumerals.of(3).format(exactly(10));              // 101₃
 RadixNumerals.HEXADECIMAL.format(uncertain(300, 50)); // (1.3·10²)₁₆
 ----
 
+`NumeralsService` has all known ones, by name. More can be added with a `NumeralsProvider`, which is found with a service loader. The link:{site}#extra_numerals[`mihxil-extra`] module does that for e.g. Roman numerals.
+
+[source,java]
+----
+NumeralsService.get("hexadecimal"); // Optional[base 16]
+----
+
 == Utilities
 
 To implement several aspects of the groups there are provided some utility class. We describe here a few which might be of particular interest.
@@ -252,7 +260,7 @@ This implementation then only advances streams, and needs no state otherwise.
 
 ifndef::htmled[]
 
-NOTE: Some videos are available to show this, which are not working here. Visit this page on link:https://mihxil.github.io/math/#_cartesian_product_of_streams[github pages]
+NOTE: Some videos are available to show this, which are not working here. Visit this page on link:{site}#_cartesian_product_of_streams[github pages]
 
 endif::[]
 

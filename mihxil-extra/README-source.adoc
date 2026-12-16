@@ -1,8 +1,9 @@
 = extra
+:site: https://mihxil.github.io/math/
 image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-extra]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra]
 
-Extra systems of measurements (`org.meeuw.extra.physics`): historical and local ones, and jokes. And extra numerals (`org.meeuw.extra.numerals`), like Roman ones. This is amusing, but not very useful, so it is kept out of the link:../mihxil-physics/README.adoc[physics] and link:../mihxil-math/README.adoc[math] modules.
+Extra systems of measurements (`org.meeuw.extra.physics`): historical and local ones, and jokes. And extra numerals (`org.meeuw.extra.numerals`), like Roman ones. This is amusing, but not very useful, so it is kept out of the link:{site}#_physics[physics] and link:{site}#_math[math] modules.
 
 If this module is on the classpath, its systems are automatically found by `SystemsOfMeasurements`, and their units can be parsed.
 
@@ -38,6 +39,7 @@ If this module is on the classpath, its systems are automatically found by `Syst
 
 The sources, and what we had to estimate ourselves, are in the javadoc of the classes.
 
+[#extra_numerals]
 == Numerals
 
 The Egyptian, Greek, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.
@@ -59,3 +61,5 @@ BalancedTernaryNumerals.INSTANCE.format(exactly(-5)); // T11₍₃₎
 ----
 
 Kaktovik numerals have base 20, and were devised by Iñupiaq students in Alaska. Balanced ternary has the digits -1 (`T`), 0 and 1, so it doesn't need a minus sign.
+
+All of these are also available by name via `NumeralsService`, e.g. `NumeralsService.get("Roman")`.

@@ -45,6 +45,16 @@ public final class BabylonianNumerals extends PositionalNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Babylonian";
+    }
+
+    @Override
+    public String getDescription() {
+        return "cuneiform, base 60";
+    }
+
+    @Override
     String digit(int value) {
         return value == 0 ? EMPTY : TENS[value / 10] + ONES[value % 10];
     }

@@ -3,6 +3,7 @@ package org.meeuw.math.demo;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class UnitConverterTest {
 
@@ -99,15 +100,45 @@ class UnitConverterTest {
 
     @Test
     void numeralsWithOtherBase() {
-        assertThat(UnitConverter.convert("255 m", "SI", "", "", "16", "", "")).isEqualTo("255 m ≈ FF₁₆ m");
-        assertThat(UnitConverter.convert("5 m", "SI", "", "", "2", "", "")).isEqualTo("5 m ≈ 101₂ m");
-        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "2", "", "")).isEqualTo("3 milliarium ≈ 11₂ milliarium");
+        assertThat(UnitConverter.convert("255 m", "SI", "", "", "hexadecimal", "", "")).isEqualTo("255 m ≈ FF₁₆ m");
+        assertThat(UnitConverter.convert("5 m", "SI", "", "", "binary", "", "")).isEqualTo("5 m ≈ 101₂ m");
+        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "binary", "", "")).isEqualTo("3 milliarium ≈ 11₂ milliarium");
     }
 
     @Test
     void otherNumerals() {
-        assertThat(UnitConverter.convert("5 m", "SI", "", "", UnitConverter.BALANCED_TERNARY, "", "")).isEqualTo("5 m ≈ 1TT₍₃₎ m");
-        assertThat(UnitConverter.convert("78 m", "SI", "", "", UnitConverter.KAKTOVIK, "", "")).isEqualTo("78 m ≈ 𝋃𝋒 m");
+        assertThat(UnitConverter.convert("5 m", "SI", "", "", "balanced ternary", "", "")).isEqualTo("5 m ≈ 1TT₍₃₎ m");
+        assertThat(UnitConverter.convert("78 m", "SI", "", "", "Kaktovik", "", "")).isEqualTo("78 m ≈ 𝋃𝋒 m");
+    }
+
+    @Test
+    void historicalNumeralsWithAnySystem() {
+        assertThat(UnitConverter.convert("12 km", "SI", "", "", "Roman", "", "")).isEqualTo("12000 m ≈ X̅I̅I̅ m");
+        assertThat(UnitConverter.convert("12 m", "SI", "", "", "Greek", "", "")).isEqualTo("12 m ≈ ι̅β̅ m");
+        assertThat(UnitConverter.convert("12 m", "SI", "", "", "Egyptian", "", "")).isEqualTo("12 m ≈ 𓎆𓏻 m");
+        assertThat(UnitConverter.convert("10 m", "SI", "", "", "Babylonian", "", "")).isEqualTo("10 m ≈ 𒌋 m");
+        assertThat(UnitConverter.convert("10 m", "SI", "", "", "Chinese", "", "")).isEqualTo("10 m ≈ 𝍠〇 m");
+        assertThat(UnitConverter.convert("12 m", "SI", "", "", "Japanese", "", "")).isEqualTo("12 m ≈ 十二 m");
+        assertThat(UnitConverter.convert("10 m", "SI", "", "", "Maya", "", "")).isEqualTo("10 m ≈ 𝋪 m");
+    }
+
+    @Test
+    void numerals() {
+        assertThat(UnitConverter.numerals().lines()).hasSize(13)
+            .contains("hexadecimal\tbase 16\tA₁₆", "Roman\tletters\tX", "Kaktovik\tbase 20\t", "Egyptian\thieroglyphs\t");
+        assertThatThrownBy(() -> UnitConverter.convert("3 m", "SI", "", "", "Etruscan", "", ""))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void plainNumbers() {
+        assertThat(UnitConverter.convert("2026", "SI", "", "", "Roman", "", "")).isEqualTo("2026 ≈ MMXXVI");
+        // the same in every system, so only shown once
+        assertThat(UnitConverter.convert("2026", UnitConverter.ALL, "", "", "Roman", "", "")).isEqualTo("2026 ≈ MMXXVI");
+        assertThat(UnitConverter.convert("2026", UnitConverter.ALL)).isEqualTo("2026");
+        // but the numerals of the systems differ
+        assertThat(UnitConverter.convert("2026", UnitConverter.ALL, "", "", UnitConverter.OWN_NUMERALS, "", "").lines())
+            .contains("SI: 2026", "Ancient Roman: 2026 ≈ MMXXVI", "Japanese: 2026 ≈ 二千二十六");
     }
 
     @Test

@@ -55,6 +55,16 @@ public final class GreekNumerals extends UnitFractionNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Greek";
+    }
+
+    @Override
+    public String getDescription() {
+        return "letters";
+    }
+
+    @Override
     String zero() {
         return "𐆊";
     }

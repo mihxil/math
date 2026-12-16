@@ -45,6 +45,16 @@ public final class ChineseNumerals extends AbstractNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Chinese";
+    }
+
+    @Override
+    public String getDescription() {
+        return "counting rods";
+    }
+
+    @Override
     String zero() {
         return ZERO;
     }

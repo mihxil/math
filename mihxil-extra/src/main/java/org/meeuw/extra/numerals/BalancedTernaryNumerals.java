@@ -40,6 +40,16 @@ public final class BalancedTernaryNumerals extends PointNumerals {
     }
 
     @Override
+    public String getName() {
+        return "balanced ternary";
+    }
+
+    @Override
+    public String getDescription() {
+        return "base 3, with the digits -1, 0 and 1";
+    }
+
+    @Override
     String digit(int value) {
         return value < 0 ? "T" : String.valueOf(value);
     }

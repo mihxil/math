@@ -23,6 +23,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import org.meeuw.extra.numerals.*;
 import org.meeuw.math.text.numerals.Numerals;
+import org.meeuw.math.text.numerals.NumeralsService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Percentage.withPercentage;
@@ -159,7 +160,7 @@ class NumeralsTest {
     /** Something is written for every magnitude and every uncertainty. */
     @Test
     void allMagnitudes() {
-        for (Numerals numerals : new Numerals[] {RomanNumerals.INSTANCE, EgyptianNumerals.INSTANCE, BabylonianNumerals.INSTANCE, JapaneseNumerals.INSTANCE, ChineseNumerals.INSTANCE, MayaNumerals.INSTANCE, GreekNumerals.INSTANCE, KaktovikNumerals.INSTANCE, BalancedTernaryNumerals.INSTANCE}) {
+        for (Numerals numerals : NumeralsService.stream().toList()) {
             for (int exponent = -60; exponent <= 60; exponent++) {
                 for (String digits : new String[] {"1", "3.14159265", "9.99999999"}) {
                     BigDecimal value = new BigDecimal(digits).scaleByPowerOfTen(exponent);
@@ -169,5 +170,15 @@ class NumeralsTest {
                 }
             }
         }
+    }
+
+    @Test
+    void areAllProvided() {
+        assertThat(NumeralsService.stream().map(Numerals::getName)).containsExactly(
+            "binary", "octal", "duodecimal", "hexadecimal",
+            "balanced ternary", "Kaktovik", "Egyptian", "Greek", "Roman", "Babylonian", "Japanese", "Chinese", "Maya");
+        assertThat(NumeralsService.stream().map(Numerals::getDescription)).allSatisfy(d -> assertThat(d).isNotBlank());
+        assertThat(NumeralsService.get("Roman")).containsSame(RomanNumerals.INSTANCE);
+        assertThat(NumeralsService.get("Etruscan")).isEmpty();
     }
 }

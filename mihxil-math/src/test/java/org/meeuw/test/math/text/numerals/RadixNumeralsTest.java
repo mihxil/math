@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.meeuw.math.text.numerals.NumeralsService;
 import org.meeuw.math.text.numerals.RadixNumerals;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -89,5 +90,12 @@ class RadixNumeralsTest {
     void illegalBase() {
         assertThatThrownBy(() -> RadixNumerals.of(1)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> RadixNumerals.of(37)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void names() {
+        assertThat(RadixNumerals.HEXADECIMAL.getName()).isEqualTo("hexadecimal");
+        assertThat(RadixNumerals.of(7).getName()).isEqualTo("base 7");
+        assertThat(NumeralsService.get("binary")).containsSame(RadixNumerals.BINARY);
     }
 }

@@ -22,9 +22,9 @@ import org.meeuw.math.uncertainnumbers.UncertainDouble;
  * <p>
  * The results are for display, they cannot be parsed. Uncertainties are not written, but they determine the precision.
  *
+ * @see NumeralsService
  * @since 1.1
  */
-@FunctionalInterface
 public interface Numerals {
 
     /**
@@ -32,4 +32,14 @@ public interface Numerals {
      * in about six digits.
      */
     String format(UncertainDouble<?> number);
+
+    /**
+     * A short name, like {@code Roman}, which identifies these numerals in {@link NumeralsService}.
+     */
+    String getName();
+
+    /**
+     * A few words about what is special about them, like {@code base 20}.
+     */
+    String getDescription();
 }

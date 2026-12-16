@@ -8,12 +8,12 @@ import java.util.stream.Stream;
 
 import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
-import org.meeuw.extra.numerals.BalancedTernaryNumerals;
-import org.meeuw.extra.numerals.KaktovikNumerals;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.text.numerals.Numerals;
-import org.meeuw.math.text.numerals.RadixNumerals;
+import org.meeuw.math.text.numerals.NumeralsService;
 import org.meeuw.physics.*;
+
+import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
 /**
  * Backend of the 'physical value converter' demo: shows a {@link PhysicalNumber} in the units of any
@@ -29,18 +29,6 @@ public class UnitConverter {
      * @since 1.1
      */
     public static final String OWN_NUMERALS = "own";
-
-    /**
-     * See {@link BalancedTernaryNumerals}
-     * @since 1.1
-     */
-    public static final String BALANCED_TERNARY = "balanced ternary";
-
-    /**
-     * See {@link KaktovikNumerals}
-     * @since 1.1
-     */
-    public static final String KAKTOVIK = "kaktovik";
 
     private UnitConverter() {
     }
@@ -186,6 +174,22 @@ public class UnitConverter {
     }
 
     /**
+     * The known numerals, one per line, as {@code name<TAB>description<TAB>example}. The example is how ten is written. It is empty if
+     * that needs characters which many devices have no font for.
+     *
+     * @since 1.1
+     */
+    public static String numerals() {
+        return NumeralsService.stream()
+            .map(n -> {
+                String ten = n.format(exactly(10));
+                boolean common = ten.chars().noneMatch(c -> Character.isSurrogate((char) c));
+                return String.join("\t", n.getName(), n.getDescription(), common ? ten : "");
+            })
+            .collect(Collectors.joining("\n"));
+    }
+
+    /**
      * Converts the given physical value to the units preferred in the given context (one of {@link #contexts()}).
      * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
      */
@@ -204,9 +208,9 @@ public class UnitConverter {
 
     /**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), a number for the ordinary ones with that base
-     * ({@link RadixNumerals}), {@link #BALANCED_TERNARY} or {@link #KAKTOVIK}. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
-     * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
+     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), or the name of one of the {@link #numerals()}, which
+     * can be used with any system. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and {@code uncertainty} that
+     * of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
      *
      * @since 1.1
      */
@@ -232,8 +236,13 @@ public class UnitConverter {
                 return show(target, inNumerals, () -> number.toUnits(target, UnitContext.of(context)));
             }
             if (ALL.equals(system)) {
-                return systems.keySet().stream()
-                    .map(name -> name + ": " + show(systems.get(name), inNumerals, () -> number.toUnits(systems.get(name), UnitContext.NONE)))
+                Map<String, String> results = new LinkedHashMap<>();
+                systems.forEach((name, s) -> results.put(name, show(s, inNumerals, () -> number.toUnits(s, UnitContext.NONE))));
+                if (new HashSet<>(results.values()).size() == 1) { // just a number, which is the same in every system
+                    return results.values().iterator().next();
+                }
+                return results.entrySet().stream()
+                    .map(e -> e.getKey() + ": " + e.getValue())
                     .collect(Collectors.joining("\n"));
             }
             SystemOfMeasurements<?> target = systems.get(system);
@@ -246,7 +255,8 @@ public class UnitConverter {
 
     /**
      * Converts the given physical value (e.g. {@code 3 ± 0.1 km/h}) to the given system (or to {@link #ALL}), one
-     * line per system. Systems that cannot express the value are reported with the reason.
+     * line per system. Systems that cannot express the value are reported with the reason. If the result is the same in all
+     * systems (because it has no units), it is given only once, without the name of a system.
      */
     public static String convert(String input, String system) {
         return convert(input, system, "", "");
@@ -263,18 +273,18 @@ public class UnitConverter {
         if (OWN_NUMERALS.equals(numerals)) {
             return SystemOfMeasurements::getNumerals;
         }
-        Optional<Numerals> chosen = Optional.of(switch (numerals) {
-            case BALANCED_TERNARY -> BalancedTernaryNumerals.INSTANCE;
-            case KAKTOVIK -> KaktovikNumerals.INSTANCE;
-            default -> RadixNumerals.of(Integer.parseInt(numerals));
-        });
+        Optional<Numerals> chosen = NumeralsService.get(numerals);
+        if (chosen.isEmpty()) {
+            throw new IllegalArgumentException("Unknown numerals " + numerals);
+        }
         return system -> chosen;
     }
 
     private static String show(SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, Supplier<PhysicalNumber> number) {
         try {
             PhysicalNumber result = number.get();
-            return result + inNumerals.apply(system).map(n -> " ≈ " + result.toString(n)).orElse("");
+            // strip, because without units there may be a space at the end
+            return result.toString().strip() + inNumerals.apply(system).map(n -> " ≈ " + result.toString(n).strip()).orElse("");
         } catch (RuntimeException e) {
             return "(" + e.getMessage() + ")";
         }

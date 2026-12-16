@@ -47,6 +47,16 @@ public final class EgyptianNumerals extends UnitFractionNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Egyptian";
+    }
+
+    @Override
+    public String getDescription() {
+        return "hieroglyphs";
+    }
+
+    @Override
     String zero() {
         return "𓄤";
     }

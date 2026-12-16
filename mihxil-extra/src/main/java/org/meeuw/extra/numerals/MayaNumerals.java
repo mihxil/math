@@ -44,6 +44,16 @@ public final class MayaNumerals extends PositionalNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Maya";
+    }
+
+    @Override
+    public String getDescription() {
+        return "base 20";
+    }
+
+    @Override
     String digit(int value) {
         return Character.toString(ZERO + value);
     }

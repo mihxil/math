@@ -48,6 +48,16 @@ public final class RomanNumerals extends AbstractNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Roman";
+    }
+
+    @Override
+    public String getDescription() {
+        return "letters";
+    }
+
+    @Override
     String zero() {
         return "nulla";
     }

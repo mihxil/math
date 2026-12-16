@@ -1,4 +1,5 @@
 = physics
+:site: https://mihxil.github.io/math/
 image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-physics]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-physics.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-physics]
 
@@ -78,7 +79,7 @@ The following systems are available:
 |Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `Planck` and `PlanckSystem` are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.
 |===
 
-More systems, mostly historical ones, are in the separate module link:../mihxil-extra/README.adoc[`mihxil-extra`].
+More systems, mostly historical ones, are in the separate module link:{site}#_extra[`mihxil-extra`].
 
 Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
 express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such
@@ -100,7 +101,7 @@ Both notations can be parsed.
 
 === Other numerals
 
-Values can be written in other link:../mihxil-math/README.adoc#_numerals[numerals], e.g. hexadecimal ones.
+Values can be written in other link:{site}#_numerals[numerals], e.g. hexadecimal ones.
 
 [source,java]
 ----

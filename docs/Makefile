@@ -18,11 +18,11 @@ help:     ## Show this help.
 
 
 index.html: ../README-source.adoc ../README-source-docinfo.html Makefile algebras.svg resources   resources/css/demo.css  resources   resources/css/calculator.css  ## create index.html
-	asciidoctor $< -a linkcss -a stylesheet=index.css -a htmled=true -a docs=. -o $@
+	asciidoctor $< -a linkcss -a stylesheet=index.css -a htmled=true -a docs=. -a site= -o $@
 	#asciidoctor --trace -r asciidoctor-multipage -b multipage_html5   -D pages $<
 
 DEMO.html: ../mihxil-demo/README-source.adoc ../mihxil-demo/README-source-docinfo.html resources resources/css/demo-standalone.css  resources/css/demo.css  resources resources/css/calculator.css
-	asciidoctor $< -a linkcss -a stylesheet=index.css -a htmled=true -a docs=. -o $@
+	asciidoctor $< -a linkcss -a stylesheet=index.css -a htmled=true -a docs=. -a site=./ -o $@
 
 resources:  ## copy resources from ../mihxil-demo
 	find ../mihxil-demo/resources/js -type f -name '*.js' -exec sh -c 'echo "/* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */" > resources/js/$$(basename $$1) ; cat $$1 >> resources/js/$$(basename $$1)' sh \{\} \;

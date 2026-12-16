@@ -39,6 +39,16 @@ public final class KaktovikNumerals extends PointNumerals {
     }
 
     @Override
+    public String getName() {
+        return "Kaktovik";
+    }
+
+    @Override
+    public String getDescription() {
+        return "base 20";
+    }
+
+    @Override
     String digit(int value) {
         return Character.toString(ZERO + value);
     }

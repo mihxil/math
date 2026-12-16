@@ -1,6 +1,7 @@
 [#demo_section]
 = Demos
 :docinfo: private
+:site: https://mihxil.github.io/math/
 :source-highlighter: coderay
 :toc:
 

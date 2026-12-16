@@ -12,7 +12,7 @@ export class UnitConverter extends BaseClass {
         this.context = this.form.querySelector("#unitconverter_context");
         this.preferred = this.form.querySelector("#unitconverter_preferred");
         this.numerals = this.form.querySelector("#unitconverter_numerals");
-        this.division = this.form.querySelector("#unitconverter_division");
+        this.notation = this.form.querySelector("#unitconverter_notation");
         this.uncertainty = this.form.querySelector("#unitconverter_uncertainty");
         this.descriptionElement = this.form.querySelector("#unitconverter_description");
         this.baseUnitsElement = this.form.querySelector("details.baseunits");
@@ -56,7 +56,7 @@ export class UnitConverter extends BaseClass {
                 this.showBaseUnits();
                 this.handleSubmit();
             });
-            for (const setting of [this.context, this.preferred, this.numerals, this.division, this.uncertainty]) {
+            for (const setting of [this.context, this.preferred, this.numerals, this.notation, this.uncertainty]) {
                 setting.addEventListener('change', () => {
                     this.saveSettings();
                     this.handleSubmit();
@@ -105,6 +105,10 @@ export class UnitConverter extends BaseClass {
         }
         for (const tag of (await (await Class.contexts()).toString()).split("\n")) {
             this.context.add(new Option(tag, tag));
+        }
+        for (const line of (await (await Class.numerals()).toString()).split("\n")) {
+            const [name, description, example] = line.split("\t");
+            this.numerals.add(new Option(example ? `${name}: ${example}` : `${name} (${description})`, name));
         }
     }
 
@@ -215,7 +219,11 @@ export class UnitConverter extends BaseClass {
                 if (this.numerals.selectedIndex < 0) { // stored value doesn't exist any more
                     this.numerals.value = "own";
                 }
-                this.division.checked = settings.division !== false;
+                // used to be a checkbox 'division'
+                this.notation.value = settings.notation ?? (settings.division === false ? "" : "DIVISION");
+                if (this.notation.selectedIndex < 0) { // stored value doesn't exist any more
+                    this.notation.value = "DIVISION";
+                }
                 this.uncertainty.value = settings.uncertainty || "ROUND_VALUE";
                 if (this.uncertainty.selectedIndex < 0) { // stored value doesn't exist any more
                     this.uncertainty.value = "ROUND_VALUE";
@@ -233,7 +241,7 @@ export class UnitConverter extends BaseClass {
 
     saveSettings() {
         try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.value, division: this.division.checked, uncertainty: this.uncertainty.value}));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.value, notation: this.notation.value, uncertainty: this.uncertainty.value}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
         }
@@ -352,8 +360,7 @@ export class UnitConverter extends BaseClass {
 
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
-        const notation = this.division.checked ? "DIVISION" : "";
-        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, this.numerals.value, notation, this.uncertainty.value);
+        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, this.numerals.value, this.notation.value, this.uncertainty.value);
         this.output.value = await result.toString();
     }
 //end::unitconverter[]

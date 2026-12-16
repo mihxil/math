@@ -165,7 +165,23 @@ public final class RadixNumerals implements Numerals {
     }
 
     @Override
-    public String toString() {
+    public String getName() {
+        return switch (radix) {
+            case 2 -> "binary";
+            case 8 -> "octal";
+            case 12 -> "duodecimal";
+            case 16 -> "hexadecimal";
+            default -> getDescription();
+        };
+    }
+
+    @Override
+    public String getDescription() {
         return "base " + radix;
+    }
+
+    @Override
+    public String toString() {
+        return getDescription();
     }
 }
