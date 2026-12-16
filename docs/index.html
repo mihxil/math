@@ -3899,7 +3899,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p>Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.</p>
 </div>
 <div class="paragraph">
-<p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
+<p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). Systems that have no special units for the context just ignore it. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
 </div>
 <div class="paragraph">
 <p>For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. In the <em>settings</em> this can be switched off, or you can choose to see every result in binary, octal, duodecimal or hexadecimal, like <code>11DE784A₁₆ m/s</code>, in balanced ternary (with the digits 1, 0 and -1, which is written as <code>T</code>), or in the Kaktovik numerals of the Iñupiat (base 20).</p>
@@ -4169,13 +4169,13 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * The known context tags of all systems that have {@link SystemOfMeasurements#getPreferences() preferences}, one per line.
+     * The {@link UnitContext contexts}, one per line, as {@code name&lt;TAB&gt;description}.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> contexts() {
-        <span class="keyword">return</span> <span class="predefined-type">String</span>.join(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>, systemsByName().values().stream()
-            .flatMap(s -&gt; s.getPreferences().stream())
-            .flatMap(p -&gt; p.getTags().stream())
-            .collect(Collectors.toCollection(<span class="predefined-type">TreeSet</span>::<span class="keyword">new</span>)));
+        <span class="keyword">return</span> <span class="predefined-type">Arrays</span>.stream(UnitContext.values())
+            .filter(c -&gt; c != UnitContext.NONE)
+            .map(c -&gt; c.getName() + <span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span> + c.getDescription())
+            .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>));
     }
 
     <span class="comment">/**
@@ -4195,8 +4195,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * Converts the given physical value to the units preferred in the given context (one of {@link #contexts()}).
-     * The preferences of the given system are used, if it knows the context, otherwise those of the first system that does.
+     * Converts the given physical value to the given system (or to {@link #ALL}), in the units preferred in the given context (one of
+     * {@link #contexts()}). Systems that have no preferences for that context ignore it.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context) {
         <span class="keyword">return</span> convert(input, system, context, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
@@ -4221,6 +4221,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem, <span class="predefined-type">String</span> numerals, <span class="predefined-type">String</span> notation, <span class="predefined-type">String</span> uncertainty) {
         Function&lt;SystemOfMeasurements&lt;?&gt;, Optional&lt;Numerals&gt;&gt; inNumerals = numerals(numerals);
+        UnitContext unitContext = context == <span class="predefined-constant">null</span> || context.isBlank() ? UnitContext.NONE : UnitContext.valueOf(context.toUpperCase(<span class="predefined-type">Locale</span>.ROOT));
         <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
         UnitsConfiguration units = <span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
         <span class="keyword">if</span> (notation != <span class="predefined-constant">null</span> &amp;&amp; !notation.isBlank()) {
@@ -4233,16 +4234,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         }
         <span class="keyword">return</span> ConfigurationService.withConfiguration(configuration.build(), () -&gt; {
             PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
-            <span class="keyword">if</span> (context != <span class="predefined-constant">null</span> &amp;&amp; !context.isBlank()) {
-                SystemOfMeasurements&lt;?&gt; chosen = systems.get(system);
-                SystemOfMeasurements&lt;?&gt; target = chosen != <span class="predefined-constant">null</span> &amp;&amp; knows(chosen, context) ? chosen :
-                    systems.values().stream().filter(s -&gt; knows(s, context)).findFirst()
-                        .orElseThrow(() -&gt; <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown context </span><span class="delimiter">&quot;</span></span> + context));
-                <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.of(context)));
-            }
             <span class="keyword">if</span> (ALL.equals(system)) {
                 <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">String</span>&gt; results = <span class="keyword">new</span> <span class="predefined-type">LinkedHashMap</span>&lt;&gt;();
-                systems.forEach((name, s) -&gt; results.put(name, show(s, inNumerals, () -&gt; number.toUnits(s, UnitContext.NONE))));
+                systems.forEach((name, s) -&gt; results.put(name, show(s, inNumerals, () -&gt; number.toUnits(s, unitContext))));
                 <span class="keyword">if</span> (<span class="keyword">new</span> <span class="predefined-type">HashSet</span>&lt;&gt;(results.values()).size() == <span class="integer">1</span>) { <span class="comment">// just a number, which is the same in every system</span>
                     <span class="keyword">return</span> results.values().iterator().next();
                 }
@@ -4254,7 +4248,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             <span class="keyword">if</span> (target == <span class="predefined-constant">null</span>) {
                 <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown system </span><span class="delimiter">&quot;</span></span> + system);
             }
-            <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, UnitContext.NONE));
+            <span class="keyword">return</span> show(target, inNumerals, () -&gt; number.toUnits(target, unitContext));
         });
     }
 
@@ -4265,10 +4259,6 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system) {
         <span class="keyword">return</span> convert(input, system, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
-    }
-
-    <span class="directive">private</span> <span class="directive">static</span> <span class="type">boolean</span> knows(SystemOfMeasurements&lt;?&gt; system, <span class="predefined-type">String</span> context) {
-        <span class="keyword">return</span> system.getPreferences().map(p -&gt; p.getTags().contains(context)).orElse(<span class="predefined-constant">false</span>);
     }
 
     <span class="directive">private</span> <span class="directive">static</span> Function&lt;SystemOfMeasurements&lt;?&gt;, Optional&lt;Numerals&gt;&gt; numerals(<span class="predefined-type">String</span> numerals) {
@@ -4361,6 +4351,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p class="tableblock"> Units can be written with a division (<code>m/s</code>) in stead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
 <p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (<code>2.5</code> in stead of <code>2.50000000000000</code>).</p>
 <p class="tableblock"> Values can be written with another base than ten, like hexadecimal or binary, see <code>RadixNumerals</code>.</p>
+<p class="tableblock"> <code>UnitContext</code> is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. <code>UnitContext.of("road")</code> becomes <code>UnitContext.ROAD</code>, and <code>UnitsConfiguration#withContext</code> is <code>withContexts</code>.</p>
+<p class="tableblock"> All numerals are available via <code>NumeralsService</code>, and more can be added with a <code>NumeralsProvider</code>.</p>
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p></td>
 </tr>
 <tr>
