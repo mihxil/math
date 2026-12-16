@@ -889,6 +889,8 @@ If this module is on the classpath, its systems are automatically found by `Syst
 |The joke system with seven base units, all of them _c_ (see https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/). It shows that the setup does not depend on SI.
 |`FFFUnits`
 |The joke system based on the furlong, the firkin and the fortnight. There are prefixed fortnights too: a microfortnight is 1.2096 seconds. The speed of light is about 1.8·10¹² furlongs per fortnight.
+|`PotrzebieUnits`
+|The system that Donald Knuth made up at the age of 19, published in MAD Magazine in 1957 (see https://en.wikipedia.org/wiki/Potrzebie). The _potrzebie_ is the thickness of issue 26, the _blintz_ is a mass of halavah, and power is measured in _whatmeworries_.
 |===
 
 The sources, and what we had to estimate ourselves, are in the javadoc of the classes.
@@ -1371,7 +1373,7 @@ I'm maintaining this mainly as a hobby project.
 | 1.1
 | ?
 |
- New module `mihxil-extra`, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), and the furlong–firkin–fortnight system (`FFFUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. They are now in `org.meeuw.extra.physics`, and a dependency on the new module is needed to use them.
+ New module `mihxil-extra`, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), the furlong–firkin–fortnight system (`FFFUnits`), and the Potrzebie system of Donald Knuth (`PotrzebieUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. They are now in `org.meeuw.extra.physics`, and a dependency on the new module is needed to use them.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 
