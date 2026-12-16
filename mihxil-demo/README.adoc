@@ -1708,7 +1708,7 @@ async onSubmit(DynamicDateTime){
 [#demo_unitconverter]
 = Physical value converter
 
-Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:../mihxil-physics/README.adoc#_systems_of_measurements[systems of measurements], and the link:../mihxil-exotic/README.adoc[exotic ones]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.
+Any physical value (a number, optionally with an uncertainty, and units, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`), shown in the units of any of the link:../mihxil-physics/README.adoc#_systems_of_measurements[systems of measurements], and the link:../mihxil-extra/README.adoc[extra ones]: not only SI, but also e.g. Planck units, atomic units, natural units, or the joke systems 'seven c' and 'furlong–firkin–fortnight'.
 
 Some systems cannot express every constant (e.g. in Gaussian units there is no separate electric current). Those are reported as such. The known physical constants are available as examples.
 
