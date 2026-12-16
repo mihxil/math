@@ -31,7 +31,7 @@ import java.math.*;
  * @see <a href="https://en.wikipedia.org/wiki/Egyptian_fraction">Wikipedia: Egyptian fraction</a>
  * @since 1.1
  */
-public final class EgyptianNumerals extends AbstractNumerals {
+public final class EgyptianNumerals extends UnitFractionNumerals {
 
     public static final EgyptianNumerals INSTANCE = new EgyptianNumerals();
 
@@ -42,9 +42,6 @@ public final class EgyptianNumerals extends AbstractNumerals {
     private static final String MOUTH = "𓂋";
     private static final String HALF = "𓐞";
     private static final String TWO_THIRDS = "𓂌";
-    private static final int MAX_FRACTIONS = 4;
-    /** More precision would result in absurd denominators. */
-    private static final BigDecimal PRECISION = new BigDecimal("5e-5");
 
     private EgyptianNumerals() {
     }
@@ -60,41 +57,17 @@ public final class EgyptianNumerals extends AbstractNumerals {
     }
 
     @Override
-    BigDecimal lowerBound() {
-        return new BigDecimal("1e-6");
+    String unitFraction(long denominator) {
+        return denominator == 2 ? HALF : MOUTH + integer(denominator);
     }
 
     @Override
-    String positive(BigDecimal value, BigDecimal tolerance) {
-        if (tolerance.compareTo(BigDecimal.ONE) >= 0) {
-            return integer(round(value, tolerance).longValue());
-        }
-        BigDecimal margin = tolerance.max(value.multiply(PRECISION));
-        BigDecimal nearest = value.setScale(0, RoundingMode.HALF_UP);
-        if (nearest.signum() > 0 && nearest.subtract(value).abs().compareTo(margin) <= 0) {
-            return integer(nearest.longValue());
-        }
-        long integer = value.longValue();
-        StringBuilder builder = new StringBuilder(integer(integer));
-        double rest = value.subtract(BigDecimal.valueOf(integer)).doubleValue();
-        double smallest = margin.doubleValue();
-        for (int i = 0; i < MAX_FRACTIONS && rest > smallest; i++) {
-            if (!builder.isEmpty()) {
-                builder.append(' ');
-            }
-            if (i == 0 && rest >= 2d / 3) {
-                builder.append(TWO_THIRDS);
-                rest -= 2d / 3;
-            } else {
-                long denominator = (long) Math.ceil(1 / rest - 1e-9);
-                builder.append(denominator == 2 ? HALF : MOUTH + integer(denominator));
-                rest -= 1d / denominator;
-            }
-        }
-        return builder.toString();
+    String twoThirds() {
+        return TWO_THIRDS;
     }
 
-    private static String integer(long value) {
+    @Override
+    String integer(long value) {
         StringBuilder builder = new StringBuilder();
         builder.append(MILLION.repeat((int) (value / 1_000_000)));
         builder.append(HUNDRED_THOUSAND.repeat((int) (value / 100_000 % 10)));

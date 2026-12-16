@@ -37,6 +37,8 @@ module org.meeuw.extra {
     exports org.meeuw.extra.physics.dutchmetric;
     exports org.meeuw.extra.physics.egyptian;
     exports org.meeuw.extra.physics.fff;
+    exports org.meeuw.extra.physics.french;
+    exports org.meeuw.extra.physics.greek;
     exports org.meeuw.extra.physics.japanese;
     exports org.meeuw.extra.physics.maya;
     exports org.meeuw.extra.physics.roman;

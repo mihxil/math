@@ -24,6 +24,8 @@ import org.meeuw.extra.physics.chinese.ChineseUnits;
 import org.meeuw.extra.physics.dutchmetric.DutchMetricUnits;
 import org.meeuw.extra.physics.egyptian.EgyptianUnits;
 import org.meeuw.extra.physics.fff.FFFUnits;
+import org.meeuw.extra.physics.french.FrenchRevolutionaryUnits;
+import org.meeuw.extra.physics.greek.GreekUnits;
 import org.meeuw.extra.physics.japanese.JapaneseUnits;
 import org.meeuw.extra.physics.maya.MayaUnits;
 import org.meeuw.extra.physics.roman.RomanUnits;
@@ -43,7 +45,9 @@ public class ExtraSystemsProvider implements SystemsOfMeasurementsProvider {
             SevenCUnits.INSTANCE,
             AmsterdamUnits.INSTANCE,
             DutchMetricUnits.INSTANCE,
+            FrenchRevolutionaryUnits.INSTANCE,
             EgyptianUnits.INSTANCE,
+            GreekUnits.INSTANCE,
             RomanUnits.INSTANCE,
             BabylonianUnits.INSTANCE,
             JapaneseUnits.INSTANCE,

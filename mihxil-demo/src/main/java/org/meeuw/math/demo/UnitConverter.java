@@ -8,6 +8,8 @@ import java.util.stream.Stream;
 
 import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.extra.numerals.BalancedTernaryNumerals;
+import org.meeuw.extra.numerals.KaktovikNumerals;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.math.text.numerals.RadixNumerals;
@@ -27,6 +29,18 @@ public class UnitConverter {
      * @since 1.1
      */
     public static final String OWN_NUMERALS = "own";
+
+    /**
+     * See {@link BalancedTernaryNumerals}
+     * @since 1.1
+     */
+    public static final String BALANCED_TERNARY = "balanced ternary";
+
+    /**
+     * See {@link KaktovikNumerals}
+     * @since 1.1
+     */
+    public static final String KAKTOVIK = "kaktovik";
 
     private UnitConverter() {
     }
@@ -190,8 +204,8 @@ public class UnitConverter {
 
     /**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), or a number for the ordinary ones with that base
-     * ({@link RadixNumerals}). The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
+     * other numerals: {@link #OWN_NUMERALS} for those of the system (if it has its own), a number for the ordinary ones with that base
+     * ({@link RadixNumerals}), {@link #BALANCED_TERNARY} or {@link #KAKTOVIK}. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
      * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
      *
      * @since 1.1
@@ -249,8 +263,12 @@ public class UnitConverter {
         if (OWN_NUMERALS.equals(numerals)) {
             return SystemOfMeasurements::getNumerals;
         }
-        Optional<Numerals> radix = Optional.of(RadixNumerals.of(Integer.parseInt(numerals)));
-        return system -> radix;
+        Optional<Numerals> chosen = Optional.of(switch (numerals) {
+            case BALANCED_TERNARY -> BalancedTernaryNumerals.INSTANCE;
+            case KAKTOVIK -> KaktovikNumerals.INSTANCE;
+            default -> RadixNumerals.of(Integer.parseInt(numerals));
+        });
+        return system -> chosen;
     }
 
     private static String show(SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, Supplier<PhysicalNumber> number) {

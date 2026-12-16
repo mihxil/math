@@ -12,6 +12,8 @@ If this module is on the classpath, its systems are automatically found by `Syst
 
 |`EgyptianUnits`
 |Ancient Egypt (New Kingdom), based on the royal cubit, the deben and the day. The sizes of the first two are only known approximately, so conversions are uncertain. The symbols are hieroglyphs, but the names (like _meh_) can be parsed too.
+|`GreekUnits`
+|Ancient Greece (Athens), based on the foot (_pous_), the drachma and the day. Uncertain too. The symbols are in Greek, and the names (like _stadion_) can be parsed too.
 |`RomanUnits`
 |Ancient Rome, based on the foot (_pes_), the pound (_libra_) and the day. Uncertain too.
 |`BabylonianUnits`
@@ -26,6 +28,8 @@ If this module is on the classpath, its systems are automatically found by `Syst
 |The units used in Amsterdam around 1800, before the metric system.
 |`DutchMetricUnits`
 |The metric system with the old names, used in the Netherlands from 1816 to 1869. The _el_ is a metre, the _pond_ a kilogram.
+|`FrenchRevolutionaryUnits`
+|The first metric system, in use in France from 1793 to 1795, with decimal time: a day has 10 hours of 100 minutes of 100 seconds. The metre was slightly longer than now, and the kilogram was called a _grave_.
 |`SevenCUnits`
 |The joke system with seven base units, all of them _c_ (see https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/). It shows that the setup does not depend on SI.
 |`FFFUnits`
@@ -36,7 +40,7 @@ The sources, and what we had to estimate ourselves, are in the javadoc of the cl
 
 == Numerals
 
-The Egyptian, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.
+The Egyptian, Greek, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.
 
 [source,java]
 ----
@@ -44,3 +48,14 @@ PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString("3 milliarium");
 RomanUnits.INSTANCE.formatInNumerals(distance); // Optional[III milliarium]
 RomanNumerals.INSTANCE.format(exactly(1.25));   // I∴
 ----
+
+There are also modern ones, which don't belong to a system of units:
+
+[source,java]
+----
+KaktovikNumerals.INSTANCE.format(exactly(78));        // 𝋃𝋒
+BalancedTernaryNumerals.INSTANCE.format(exactly(5));  // 1TT₍₃₎
+BalancedTernaryNumerals.INSTANCE.format(exactly(-5)); // T11₍₃₎
+----
+
+Kaktovik numerals have base 20, and were devised by Iñupiaq students in Alaska. Balanced ternary has the digits -1 (`T`), 0 and 1, so it doesn't need a minus sign.

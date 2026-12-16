@@ -25,6 +25,7 @@ import org.meeuw.extra.numerals.*;
 import org.meeuw.math.text.numerals.Numerals;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Percentage.withPercentage;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
 
@@ -81,6 +82,60 @@ class NumeralsTest {
         assertThat(MayaNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
     }
 
+    /** A bar for the integer, a keraia for the fractions. */
+    @ParameterizedTest
+    @CsvSource({
+        "1, α̅", "241, σ̅μ̅α̅", "666, χ̅ξ̅ϛ̅", "1999, ͵α̅ϡ̅ϟ̅θ̅", "20000, β̅Μ", "1234567, ρ̅κ̅γ̅Μ ͵δ̅φ̅ξ̅ζ̅", "0.5, ∠ʹ", "0.41666666666666669, γʹ ιβʹ", "0.75, γ°ʹ ιβʹ",
+        "84.5, π̅δ̅ ∠ʹ", "0, 𐆊", "-12, -ι̅β̅", "6e23, ϛ̅ × ι̅^κ̅γ̅"
+    })
+    void greek(double value, String expected) {
+        assertThat(GreekNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1, 𝋁", "19, 𝋓", "20, 𝋁𝋀", "78, 𝋃𝋒", "0.5, 𝋀.𝋊", "1.25, 𝋁.𝋅", "0, 𝋀", "-21, -𝋁𝋁", "4800000000000000000, 𝋂.𝋒𝋋𝋑𝋊·𝋁𝋀^𝋎", "0.00000234375, 𝋇.𝋊·𝋁𝋀^-𝋅"
+    })
+    void kaktovik(double value, String expected) {
+        assertThat(KaktovikNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "1, 1₍₃₎", "2, 1T₍₃₎", "3, 10₍₃₎", "5, 1TT₍₃₎", "10, 101₍₃₎", "-5, T11₍₃₎", "0, 0₍₃₎", "0.25, 0.1T1T1T1T1T1T1T₍₃₎"
+    })
+    void balancedTernary(double value, String expected) {
+        assertThat(BalancedTernaryNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
+    }
+
+    /** Reads it back, at every magnitude. */
+    @Test
+    void balancedTernaryHasTheRightValue() {
+        for (int exponent = -30; exponent <= 30; exponent++) {
+            for (double digits : new double[] {1, -1, 1.5, 3.14159265, -9.99999999}) {
+                double value = digits * Math.pow(10, exponent);
+                assertThat(parseBalancedTernary(BalancedTernaryNumerals.INSTANCE.format(exactly(value)))).isCloseTo(value, withPercentage(1e-4));
+            }
+        }
+    }
+
+    @Test
+    void oppositeInBalancedTernary() {
+        assertThat(BalancedTernaryNumerals.INSTANCE.format(uncertain(-300, 50))).isEqualTo("(T.T1·10¹ᵀᵀ)₍₃₎");
+        assertThat(BalancedTernaryNumerals.INSTANCE.format(uncertain(300, 50))).isEqualTo("(1.1T·10¹ᵀᵀ)₍₃₎");
+    }
+
+    private static double parseBalancedTernary(String numeral) {
+        String[] split = numeral.replace("₍₃₎", "").replaceAll("[()]", "").split("·10");
+        int point = split[0].indexOf('.');
+        double result = ternaryInteger(split[0].replace(".", "")) * Math.pow(3, point < 0 ? 0 : point + 1 - split[0].length());
+        return split.length == 1 ? result : result * Math.pow(3, ternaryInteger(split[1].replace('ᵀ', 'T').replace('⁰', '0').replace('¹', '1')));
+    }
+
+    private static double ternaryInteger(String digits) {
+        return digits.chars().mapToDouble(c -> c == 'T' ? -1 : c - '0').reduce(0, (a, b) -> 3 * a + b);
+    }
+
     /** The uncertainty itself is not written, but there are no more digits than it justifies. */
     @Test
     void precisionFollowsFromUncertainty() {
@@ -104,7 +159,7 @@ class NumeralsTest {
     /** Something is written for every magnitude and every uncertainty. */
     @Test
     void allMagnitudes() {
-        for (Numerals numerals : new Numerals[] {RomanNumerals.INSTANCE, EgyptianNumerals.INSTANCE, BabylonianNumerals.INSTANCE, JapaneseNumerals.INSTANCE, ChineseNumerals.INSTANCE, MayaNumerals.INSTANCE}) {
+        for (Numerals numerals : new Numerals[] {RomanNumerals.INSTANCE, EgyptianNumerals.INSTANCE, BabylonianNumerals.INSTANCE, JapaneseNumerals.INSTANCE, ChineseNumerals.INSTANCE, MayaNumerals.INSTANCE, GreekNumerals.INSTANCE, KaktovikNumerals.INSTANCE, BalancedTernaryNumerals.INSTANCE}) {
             for (int exponent = -60; exponent <= 60; exponent++) {
                 for (String digits : new String[] {"1", "3.14159265", "9.99999999"}) {
                     BigDecimal value = new BigDecimal(digits).scaleByPowerOfTen(exponent);

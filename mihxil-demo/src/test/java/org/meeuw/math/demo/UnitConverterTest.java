@@ -105,6 +105,12 @@ class UnitConverterTest {
     }
 
     @Test
+    void otherNumerals() {
+        assertThat(UnitConverter.convert("5 m", "SI", "", "", UnitConverter.BALANCED_TERNARY, "", "")).isEqualTo("5 m ≈ 1TT₍₃₎ m");
+        assertThat(UnitConverter.convert("78 m", "SI", "", "", UnitConverter.KAKTOVIK, "", "")).isEqualTo("78 m ≈ 𝋃𝋒 m");
+    }
+
+    @Test
     void divisionNotation() {
         assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "", "")).isEqualTo("3 m·s⁻¹");
         assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "DIVISION", "")).isEqualTo("3 m/s");
