@@ -17,19 +17,16 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    container: asciidoctor/docker-asciidoctor:latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          set-safe-directory: true
       - name: Install needed tools
         run: |
-          apk add --no-cache graphviz m4 npm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz m4
+          sudo gem install asciidoctor coderay
           npm install -g sass
       - name: Create html from adoc
         run: |
-          echo "PWD" $(pwd)
-          git config --global --add safe.directory $(pwd)
           cd docs
           make clean index.html DEMO.html
           git status
