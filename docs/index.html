@@ -105,7 +105,8 @@
 <ul class="sectlevel2">
 <li><a href="#_systems_of_measurements">5.1. Systems of measurements</a>
 <ul class="sectlevel3">
-<li><a href="#_adding_a_system">5.1.1. Adding a system</a></li>
+<li><a href="#_notation_of_units">5.1.1. Notation of units</a></li>
+<li><a href="#_adding_a_system">5.1.2. Adding a system</a></li>
 </ul>
 </li>
 </ul>
@@ -1513,7 +1514,24 @@ express every quantity, and then a <code>DimensionRankException</code> is thrown
 a reduced system onward to another non-SI system is not supported either.</p>
 </div>
 <div class="sect3">
-<h4 id="_adding_a_system">5.1.1. Adding a system</h4>
+<h4 id="_notation_of_units">5.1.1. Notation of units</h4>
+<div class="paragraph">
+<p>By default, units are written with negative powers: <code>m·s⁻¹</code> or <code>J·mol⁻¹·K⁻¹</code>. This can be configured to be a division: <code>m/s</code> or <code>J/(mol·K)</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">ConfigurationService.withAspect(UnitsConfiguration.class,
+    c -&gt; c.withNotation(UnitsConfiguration.Notation.DIVISION),
+    () -&gt; <span class="predefined-type">System</span>.out.println(PhysicalConstant.c) <span class="comment">// 2.99792458·10⁸ m/s</span>
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Both notations can be parsed.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_adding_a_system">5.1.2. Adding a system</h4>
 <div class="paragraph">
 <p>A system implements <code>SystemOfMeasurements</code> and describes its base units with a <code>Dimension</code> enum, which gives for every
 base dimension its vector in terms of the seven physical ones. If the base units are linearly independent, conversions
@@ -3933,6 +3951,12 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p>For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the <em>settings</em>.</p>
 </div>
 <div class="paragraph">
+<p>Units are written as a division, like <code>voet/s</code>. In the <em>settings</em> this can be changed to negative powers, like <code>voet·s⁻¹</code>.</p>
+</div>
+<div class="paragraph">
+<p>The result is rounded to the digits that are meaningful given its uncertainty. In the <em>settings</em> you can choose to show the uncertainty itself too, like <code>2.54 ± 0.03</code> or <code>2.54(3)</code>.</p>
+</div>
+<div class="paragraph">
 <p>The result is updated while you type. The value and the chosen system are kept in the URL, so a conversion can be bookmarked.</p>
 </div>
 <form id="unitconverter" class="demo">
@@ -3942,7 +3966,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
   <datalist id="unitconverter_value-examples">
    <!-- filled by unitconverter.js -->
   </datalist>
-  <br />
+  <details class="units">
+    <summary>known units</summary>
+    <p>Click a unit to convert 1 of it. SI units can have a prefix (<code>mm</code>, <code>GW</code>), and units can be combined: <code>kg·m^2/s^2</code>.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+        <!-- replaced by one tbody per system by unitconverter.js -->
+        <tbody><tr><td colspan="3">loading...</td></tr></tbody>
+      </table>
+    </div>
+    <p>Gray: the symbol means something else in another system. Clicking it also makes its own system the preferred one (see <em>settings</em>).</p>
+  </details>
   <label for="unitconverter_system">System:</label>
   <select id="unitconverter_system">
    <option value="all">all systems</option>
@@ -3968,6 +4003,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     <div>
       <label for="unitconverter_numerals">Own numerals:</label>
       <input type="checkbox" id="unitconverter_numerals" checked title="Also show the result in the numerals of the system, e.g. Roman ones" />
+    </div>
+    <div>
+      <label for="unitconverter_division">Division:</label>
+      <input type="checkbox" id="unitconverter_division" checked title="Show units like m/s in stead of m·s⁻¹" />
+    </div>
+    <div>
+      <label for="unitconverter_uncertainty">Uncertainty:</label>
+      <select id="unitconverter_uncertainty" title="How the uncertainty of the result is shown">
+       <option value="ROUND_VALUE" selected>rounding: 2.54</option>
+       <option value="PLUS_MINUS">plus-minus: 2.54 ± 0.03</option>
+       <option value="PARENTHESES">parentheses: 2.54(3)</option>
+      </select>
     </div>
   </details>
   <p id="unitconverter_description" class="help"></p>
@@ -3999,7 +4046,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <span class="keyword">import</span> <span class="include">java.util.stream.Collectors</span>;
 <span class="keyword">import</span> <span class="include">java.util.stream.Stream</span>;
 
+<span class="keyword">import</span> <span class="include">org.meeuw.configuration.Configuration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.physics</span>.*;
 
 <span class="comment">/**
@@ -4064,6 +4113,61 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
+     * All units that are recognized in the input, one per line, as
+     * {@code system&lt;TAB&gt;symbols&lt;TAB&gt;name&lt;TAB&gt;dimensions&lt;TAB&gt;kind}, where the symbols are separated by spaces.
+     * &lt;p&gt;
+     * The kind is {@code ok}, or {@code ambiguous} if the first symbol means something else with the given {@code preferredSystem}, so it
+     * is only read as this unit if its own system is the preferred one. Units that are the same in several systems (like the second) are
+     * only listed for the first one.
+     *
+     * @param preferredSystem one of {@link #systems()}, or empty for none
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> units(<span class="predefined-type">String</span> preferredSystem) {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">List</span>&lt;Units&gt;&gt; listed = <span class="keyword">new</span> <span class="predefined-type">HashMap</span>&lt;&gt;();
+        <span class="keyword">return</span> ConfigurationService.withAspect(<span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem)), () -&gt;
+            systems.entrySet().stream()
+                .flatMap(e -&gt; units(e.getKey(), e.getValue(), listed))
+                .collect(Collectors.joining(<span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span>)));
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> Stream&lt;<span class="predefined-type">String</span>&gt; units(<span class="predefined-type">String</span> name, SystemOfMeasurements&lt;?&gt; system, <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">List</span>&lt;Units&gt;&gt; listed) {
+        <span class="predefined-type">Map</span>&lt;Units, <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt;&gt; symbols = <span class="keyword">new</span> <span class="predefined-type">IdentityHashMap</span>&lt;&gt;();
+        <span class="predefined-type">List</span>&lt;Units&gt; units = <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;();
+        UnitsParser.symbolsOf(system).forEach((symbol, u) -&gt; {
+            <span class="keyword">if</span> (!symbol.contains(<span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span>)) { <span class="comment">// like 'fl oz', cannot be parsed</span>
+                symbols.computeIfAbsent(u, k -&gt; {
+                    units.add(k);
+                    <span class="keyword">return</span> <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;();
+                }).add(symbol);
+            }
+        });
+        <span class="keyword">return</span> units.stream()
+            .filter(u -&gt; {
+                <span class="predefined-type">List</span>&lt;Units&gt; same = listed.computeIfAbsent(symbols.get(u).get(<span class="integer">0</span>), k -&gt; <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;());
+                <span class="keyword">return</span> same.stream().noneMatch(s -&gt; Units.equals(s, u)) &amp;&amp; same.add(u);
+            })
+            .map(u -&gt; {
+                <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; unambiguous = symbols.get(u).stream().filter(s -&gt; isReadAs(s, u)).toList();
+                <span class="keyword">return</span> <span class="predefined-type">String</span>.join(<span class="string"><span class="delimiter">&quot;</span><span class="char">\t</span><span class="delimiter">&quot;</span></span>,
+                    name,
+                    <span class="predefined-type">String</span>.join(<span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span>, unambiguous.isEmpty() ? symbols.get(u) : unambiguous),
+                    u <span class="keyword">instanceof</span> Unit&lt;?&gt; unit ? Objects.toString(unit.getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>,
+                    u.getPhysicalDimensions().toString(),
+                    unambiguous.isEmpty() ? <span class="string"><span class="delimiter">&quot;</span><span class="content">ambiguous</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="content">ok</span><span class="delimiter">&quot;</span></span>);
+            });
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="type">boolean</span> isReadAs(<span class="predefined-type">String</span> symbol, Units units) {
+        <span class="keyword">try</span> {
+            <span class="keyword">return</span> Units.equals(UnitsParser.parse(symbol), units);
+        } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
+            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+        }
+    }
+
+    <span class="comment">/**
      * The known context tags of all systems that have {@link SystemOfMeasurements#getPreferences() preferences}, one per line.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> contexts() {
@@ -4087,18 +4191,29 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      * This is the {@link UnitsConfiguration} setting.
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem) {
-        <span class="keyword">return</span> convert(input, system, context, preferredSystem, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+        <span class="keyword">return</span> convert(input, system, context, preferredSystem, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
     }
 
     <span class="comment">/**
      * Like {@link #convert(String, String, String, String)}, but if {@code numerals} is not empty, the result is also shown in
-     * the numerals of the system, if it has its own.
+     * the numerals of the system, if it has its own. The {@code notation} is the name of a {@link UnitsConfiguration.Notation}, and
+     * {@code uncertainty} that of a {@link UncertaintyConfiguration.Notation}. Both can be empty for the default one.
+     *
+     * @since 1.1
      */</span>
-    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem, <span class="predefined-type">String</span> numerals) {
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> convert(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem, <span class="predefined-type">String</span> numerals, <span class="predefined-type">String</span> notation, <span class="predefined-type">String</span> uncertainty) {
         <span class="type">boolean</span> inNumerals = numerals != <span class="predefined-constant">null</span> &amp;&amp; !numerals.isBlank();
         <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
-        UnitsConfiguration configuration = <span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
-        <span class="keyword">return</span> ConfigurationService.withAspect(configuration, () -&gt; {
+        UnitsConfiguration units = <span class="keyword">new</span> UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem));
+        <span class="keyword">if</span> (notation != <span class="predefined-constant">null</span> &amp;&amp; !notation.isBlank()) {
+            units = units.withNotation(UnitsConfiguration.Notation.valueOf(notation));
+        }
+        <span class="predefined-type">Configuration</span>.Builder configuration = ConfigurationService.getConfiguration().toBuilder().aspectValue(units);
+        <span class="keyword">if</span> (uncertainty != <span class="predefined-constant">null</span> &amp;&amp; !uncertainty.isBlank()) {
+            configuration.configure(UncertaintyConfiguration.class,
+                c -&gt; c.withNotation(UncertaintyConfiguration.Notation.valueOf(uncertainty)));
+        }
+        <span class="keyword">return</span> ConfigurationService.withConfiguration(configuration.build(), () -&gt; {
             PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
             <span class="keyword">if</span> (context != <span class="predefined-constant">null</span> &amp;&amp; !context.isBlank()) {
                 SystemOfMeasurements&lt;?&gt; chosen = systems.get(system);
@@ -4162,7 +4277,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(UnitConverter) {
     const numerals = <span class="local-variable">this</span>.numerals.checked ? <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>;
-    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value, numerals);
+    const notation = <span class="local-variable">this</span>.division.checked ? <span class="string"><span class="delimiter">&quot;</span><span class="content">DIVISION</span><span class="delimiter">&quot;</span></span> : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>;
+    const result = await UnitConverter.convert(<span class="local-variable">this</span>.input.value, <span class="local-variable">this</span>.system.value, <span class="local-variable">this</span>.context.value, <span class="local-variable">this</span>.preferred.value, numerals, notation, <span class="local-variable">this</span>.uncertainty.value);
     <span class="local-variable">this</span>.output.value = await result.toString();
 }</code></pre>
 </div>
@@ -4204,7 +4320,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-historical</code>, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals. <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. Their packages didn&#8217;t change, but a dependency on the new module is needed to use them.</p>
-<p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p></td>
+<p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p>
+<p class="tableblock"> Units can be written with a division (<code>m/s</code>) in stead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
+<p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
