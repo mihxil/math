@@ -90,7 +90,7 @@ The following systems are available:
 |Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. `Planck` and `PlanckSystem` are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.
 |===
 
-More systems, mostly historical ones, are in the separate module link:../mihxil-historical/README.adoc[`mihxil-historical`].
+More exotic systems, mostly historical ones, are in the separate module link:../mihxil-exotic/README.adoc[`mihxil-exotic`].
 
 Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
 express every quantity, and then a `DimensionRankException` is thrown. Converting a quantity that was expressed in such

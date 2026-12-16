@@ -1,0 +1,48 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.test.exotic;
+
+import net.jqwik.api.*;
+
+import org.meeuw.physics.SystemOfMeasurements;
+import org.meeuw.physics.SystemsOfMeasurements;
+import org.meeuw.physics.amsterdam.AmsterdamUnits;
+import org.meeuw.physics.sevenc.SevenCUnits;
+import org.meeuw.physics.si.SI;
+import org.meeuw.test.physics.SystemOfMeasurementsTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Runs the property tests again, now that the systems of this module are registered too.
+ */
+class ExoticSystemsTest extends SystemOfMeasurementsTest {
+
+    @Override
+    @Provide
+    protected Arbitrary<SystemOfMeasurements<?>> siSystems() {
+        return Arbitraries.oneOf(super.siSystems(), Arbitraries.just(SevenCUnits.INSTANCE));
+    }
+
+    /** The order determines how ambiguous symbols are read, so the systems of this module must not come before the usual ones. */
+    @Example
+    void systemsAreRegisteredAfterTheUsualOnes() {
+        assertThat(SystemsOfMeasurements.INSTANCE.stream().map(SystemOfMeasurements::getName))
+            .startsWith(SI.INSTANCE.getName())
+            .endsWith("7C", AmsterdamUnits.INSTANCE.getName(), "Dutch metric 1816", "Ancient Egyptian", "Ancient Roman", "Babylonian", "Japanese", "Ancient Chinese", "Maya")
+            .doesNotHaveDuplicates();
+    }
+}

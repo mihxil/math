@@ -40,7 +40,7 @@ include::mihxil-statistics/README-source.adoc[leveloffset=1]
 
 include::mihxil-physics/README-source.adoc[leveloffset=1]
 
-include::mihxil-historical/README-source.adoc[leveloffset=1]
+include::mihxil-exotic/README-source.adoc[leveloffset=1]
 
 include::mihxil-algebra/README-source.adoc[leveloffset=1]
 
