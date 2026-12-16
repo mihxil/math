@@ -4028,7 +4028,6 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <tbody><tr><td colspan="3">loading...</td></tr></tbody>
       </table>
     </div>
-    <p>Gray: the symbol means something else in another system. Clicking it also makes its own system the preferred one (see <em>settings</em>).</p>
   </details>
   <label for="unitconverter_system">System:</label>
   <select id="unitconverter_system">
@@ -4448,7 +4447,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-extra</code>, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), and the furlong–firkin–fortnight system (<code>FFFUnits</code>). <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. They are now in <code>org.meeuw.extra.physics</code>, and a dependency on the new module is needed to use them.</p>
 <p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p>
 <p class="tableblock"> Units can be written with a division (<code>m/s</code>) in stead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
-<p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>).</p>
+<p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (<code>2.5</code> in stead of <code>2.50000000000000</code>).</p>
 <p class="tableblock"> Values can be written with another base than ten, like hexadecimal or binary, see <code>RadixNumerals</code>.</p>
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p></td>
 </tr>
