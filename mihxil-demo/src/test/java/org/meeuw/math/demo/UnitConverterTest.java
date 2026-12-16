@@ -128,6 +128,10 @@ class UnitConverterTest {
     @Test
     void exactValuesHaveNoRoundingErrors() {
         assertThat(UnitConverter.convert("440 Hz", "SI")).isEqualTo("440 Hz");
+        for (String notation : new String[] {"", "ROUND_VALUE", "PLUS_MINUS", "PARENTHESES"}) {
+            assertThat(UnitConverter.convert("6 h", "French Revolutionary", "", "", "", "", notation)).isEqualTo("2.5 heure");
+            assertThat(UnitConverter.convert("6 h", "Ancient Roman", "", "", "", "", notation)).isEqualTo("6 hora");
+        }
     }
 
     @Test

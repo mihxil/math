@@ -15,7 +15,7 @@ I'm maintaining this mainly as a hobby project.
 
  Units can be written with a division (`m/s`) in stead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
 
- Exact doubles are formatted without rounding errors (`440` in stead of `440.00000000000006`).
+ Exact doubles are formatted without rounding errors (`440` in stead of `440.00000000000006`). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (`2.5` in stead of `2.50000000000000`).
 
  Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
 

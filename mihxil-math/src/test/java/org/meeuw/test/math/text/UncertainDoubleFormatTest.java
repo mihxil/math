@@ -386,4 +386,20 @@ class UncertainDoubleFormatTest {
             assertThat(DoubleElement.exactly(i).toString()).isEqualTo(String.valueOf(i));
         }
     }
+
+    /** Trailing zeros then don't indicate a precision. */
+    @Test
+    void noTrailingZerosIfRoundingErrorsOnly() {
+        DoubleElement roundingErrors = DoubleElement.exactly(0.1).times(DoubleElement.exactly(25));
+        assertThat(roundingErrors.isExact()).isFalse();
+        for (Notation notation : Notation.values()) {
+            ConfigurationService.withAspect(UncertaintyConfiguration.class, c -> c.withNotation(notation), () -> {
+                assertThat(roundingErrors.toString()).isEqualTo("2.5");
+                assertThat(roundingErrors.times(40).toString()).isEqualTo("100");
+            });
+        }
+        ConfigurationService.withAspect(UncertaintyConfiguration.class, c -> c.withNotation(ROUND_VALUE), () ->
+            assertThat(DoubleElement.of(2.5, 0.003).toString()).isEqualTo("2.500")
+        );
+    }
 }

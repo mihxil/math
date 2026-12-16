@@ -22,8 +22,11 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 import org.meeuw.configuration.ConfigurationAspect;
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.functional.Predicates;
+import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.text.spi.UncertainDoubleFormatProvider;
+import org.meeuw.math.uncertainnumbers.UncertainDouble;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
 /**
@@ -42,11 +45,15 @@ import org.meeuw.math.uncertainnumbers.UncertainNumber;
 //@Log Look out with logging in stuff that is likely to be used _in logging_.
 public class UncertaintyConfiguration implements ConfigurationAspect {
 
+    /**
+     * By default, trailing zeros are stripped if they have no meaning: if the value is exact (and the notation is {@link Notation#ROUND_VALUE}), or if
+     * its uncertainty consists of rounding errors only. Otherwise, they indicate the precision.
+     */
     public static BiPredicate<Notation, Object> DEFAULT_STRIP_ZEROS =  new BiPredicate<Notation, Object>() {
         @Override
         public boolean test(Notation notation, Object object) {
             if (object instanceof UncertainNumber<?> number) {
-                boolean strip = notation == Notation.ROUND_VALUE && number.isExact();
+                boolean strip = notation == Notation.ROUND_VALUE && number.isExact() || roundingErrorsOnly(number);
                 //log.fine(() -> number.getValue() + " -> " + strip);
                 return strip;
             } else if (object instanceof Number number) { // no error indication, presumed exact
@@ -57,7 +64,14 @@ public class UncertaintyConfiguration implements ConfigurationAspect {
         }
         @Override
         public String toString() {
-            return "if " + Notation.ROUND_VALUE + " and exact";
+            return "if " + Notation.ROUND_VALUE + " and exact, or rounding errors only";
+        }
+
+        private static boolean roundingErrorsOnly(UncertainNumber<?> number) {
+            return number instanceof UncertainDouble<?> d
+                && ! d.isExact()
+                && d.doubleUncertainty() < DoubleUtils.uncertaintyForDouble(d.doubleValue())
+                * ConfigurationService.getConfigurationAspect(UncertaintyConfiguration.class).getConsiderRoundingErrorFactor();
         }
     };
 
