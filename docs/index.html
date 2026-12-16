@@ -1571,6 +1571,14 @@ service. A system outside this module is made available by implementing that pro
 <td class="tableblock halign-left valign-top"><p class="tableblock">The traditional <em>shakkanhō</em>, as defined in 1891. The symbols are in kanji, and the names (like <em>shaku</em>) can be parsed too.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChineseUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient China, with the sizes of the Han dynasty, based on the <em>chi</em> (foot), the <em>jin</em> (catty) and the day. The symbols are Chinese characters, and the names can be parsed too. Japan uses some of the same characters for units with another size.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MayaUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Maya. The calendar (<em>kʼin</em>, <em>winal</em>, <em>tun</em>, <em>kʼatun</em>, <em>bʼakʼtun</em>), and a tentative unit of length, the <em>zapal</em>. There are no units of mass.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>AmsterdamUnits</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The units used in Amsterdam around 1800, before the metric system.</p></td>
 </tr>
@@ -1590,7 +1598,7 @@ service. A system outside this module is made available by implementing that pro
 <div class="sect2">
 <h3 id="_numerals">6.1. Numerals</h3>
 <div class="paragraph">
-<p>The Egyptian, Roman, Babylonian and Japanese systems also have their own numerals.</p>
+<p>The Egyptian, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -3922,7 +3930,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p>Choosing a context (like <em>nutrition</em>, <em>cooking</em> or <em>road</em>) additionally converts to the units that are customary for that purpose in the chosen system (like kilocalories, cups or miles per hour in the US, or stones in Britain). If the chosen system does not know the context, the first system that does is used. In the <em>settings</em> you can also choose a preferred system, which decides how symbols in the input are read that mean something different in different systems (a gallon is not the same everywhere).</p>
 </div>
 <div class="paragraph">
-<p>For the ancient and the Japanese systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the <em>settings</em>.</p>
+<p>For the ancient, the Japanese and the Maya systems the result is also shown in their own numerals, like <code>III milliarium</code>. These are approximations: the Romans counted in twelfths, the Egyptians added fractions like 1/3 and 1/10, and the Babylonians used base 60. This can be switched off in the <em>settings</em>.</p>
 </div>
 <div class="paragraph">
 <p>The result is updated while you type. The value and the chosen system are kept in the URL, so a conversion can be bookmarked.</p>
@@ -4195,7 +4203,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-historical</code>, with Egyptian, Roman, Babylonian and Japanese units and numerals. <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. Their packages didn&#8217;t change, but a dependency on the new module is needed to use them.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-historical</code>, with Egyptian, Roman, Babylonian, Japanese, Chinese and Maya units and numerals. <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. Their packages didn&#8217;t change, but a dependency on the new module is needed to use them.</p>
+<p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1.0</p></td>
