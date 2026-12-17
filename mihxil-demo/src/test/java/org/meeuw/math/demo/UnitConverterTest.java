@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.math.demo.UnitConverter.*;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -11,9 +13,9 @@ class UnitConverterTest {
 
     @Test
     void lists() {
-        assertThat(UnitConverter.examples().lines()).anyMatch(l -> l.endsWith("c: speed of light"));
-        assertThat(UnitConverter.systems().lines()).anyMatch(l -> l.startsWith("SI\t"));
-        assertThat(UnitConverter.systems().lines()).anyMatch(l -> l.startsWith("Natural\t") && l.length() > 10);
+        assertThat(UnitConverter.examples()).anyMatch(e -> e.symbol().equals("c") && e.name().equals("speed of light"));
+        assertThat(UnitConverter.systems()).anyMatch(s -> s.name().equals("SI"));
+        assertThat(UnitConverter.systems()).anyMatch(s -> s.name().equals("Natural") && s.description().length() > 10);
     }
 
     @Test
@@ -29,7 +31,8 @@ class UnitConverterTest {
 
     @Test
     void convertsInContext() {
-        assertThat(UnitConverter.contexts().lines()).hasSize(17).contains("nutrition\tenergy of food", "road\tdistances and speeds on the road");
+        assertThat(UnitConverter.contexts()).hasSize(17)
+            .contains(new ContextInfo("nutrition", "energy of food"), new ContextInfo("road", "distances and speeds on the road"));
         assertThat(UnitConverter.convert("100 km/h", "US customary", "road")).endsWith("mph");
         assertThat(UnitConverter.convert("25 m/s", "SI", "road")).isEqualTo("90 km·h⁻¹");
         // has no preferences for it
@@ -50,41 +53,40 @@ class UnitConverterTest {
 
     @Test
     void listsBaseUnitsOfEverySystem() {
-        assertThat(UnitConverter.baseUnits().lines())
-            .contains("SI\tA\tampere\telectric current\tbase", "7C\tC₄\tmiddle C\tfrequency\tbase")
-            .allMatch(line -> line.split("\t").length == 5);
-        assertThat(UnitConverter.baseUnits().lines().filter(line -> line.startsWith("7C\t"))).hasSize(7);
-        assertThat(UnitConverter.baseUnits().lines().map(line -> line.split("\t")[0]).distinct())
-            .containsExactlyElementsOf(UnitConverter.systems().lines().map(line -> line.split("\t")[0]).toList());
+        assertThat(baseUnits("SI")).contains(new BaseUnitInfo("A", "ampere", "electric current", true));
+        assertThat(baseUnits("7C")).hasSize(7).contains(new BaseUnitInfo("C₄", "middle C", "frequency", true));
     }
 
     @Test
     void indicatesUnitsThatAreJustFillers() {
-        assertThat(UnitConverter.baseUnits().lines().filter(line -> line.startsWith("CGS\t"))).containsExactly(
-            "CGS\tcm\tcentimeter\tlength\tbase",
-            "CGS\tg\tgram\tmass\tbase",
-            "CGS\ts\tsecond\ttime\tbase",
-            "CGS\tA\tampere\telectric current\tfiller",
-            "CGS\tK\tkelvin\tthermodynamic temperature\tfiller",
-            "CGS\tmol\tmole\tamount of substance\tfiller",
-            "CGS\tcd\tcandela\tluminous intensity\tfiller"
+        assertThat(baseUnits("CGS")).containsExactly(
+            new BaseUnitInfo("cm", "centimeter", "length", true),
+            new BaseUnitInfo("g", "gram", "mass", true),
+            new BaseUnitInfo("s", "second", "time", true),
+            new BaseUnitInfo("A", "ampere", "electric current", false),
+            new BaseUnitInfo("K", "kelvin", "thermodynamic temperature", false),
+            new BaseUnitInfo("mol", "mole", "amount of substance", false),
+            new BaseUnitInfo("cd", "candela", "luminous intensity", false)
         );
         // has really no separate dimension for electric current
-        assertThat(UnitConverter.baseUnits().lines().filter(line -> line.startsWith("Gaussian\t")))
-            .hasSize(6)
-            .allMatch(line -> line.endsWith("\tbase"));
+        assertThat(baseUnits("Gaussian")).hasSize(6).allMatch(BaseUnitInfo::own);
     }
 
     /** Whatever system is preferred. */
     @Test
     void allBaseUnitsCanBeChosen() {
-        assertThat(UnitConverter.baseUnits().lines()).allSatisfy(line -> {
-            String[] unit = line.split("\t");
-            for (String preferred : new String[] {"", "US customary", "Japanese", unit[0]}) {
-                String needed = UnitConverter.preferredSystemFor(unit[0], unit[1], preferred);
-                assertThat(UnitConverter.convert("1 " + unit[1], unit[0], "", needed)).doesNotStartWith("(");
+        assertThat(UnitConverter.systems()).allSatisfy(system -> {
+            for (BaseUnitInfo unit : system.baseUnits()) {
+                for (String preferred : new String[] {"", "US customary", "Japanese", system.name()}) {
+                    String needed = UnitConverter.preferredSystemFor(system.name(), unit.symbol(), preferred);
+                    assertThat(UnitConverter.convert("1 " + unit.symbol(), system.name(), "", needed)).doesNotStartWith("(");
+                }
             }
         });
+    }
+
+    private static List<BaseUnitInfo> baseUnits(String system) {
+        return UnitConverter.systems().stream().filter(s -> s.name().equals(system)).findFirst().orElseThrow().baseUnits();
     }
 
     @Test
@@ -97,7 +99,7 @@ class UnitConverterTest {
     @Test
     void convertsToAllSystems() {
         assertThat(UnitConverter.convert("1.05457181764615650·10⁻³⁴ J·s", UnitConverter.ALL).lines())
-            .hasSize((int) UnitConverter.systems().lines().count());
+            .hasSize(UnitConverter.systems().size());
     }
 
     @Test
@@ -132,23 +134,48 @@ class UnitConverterTest {
     }
 
     @Test
+    void table() {
+        List<Row> rows = UnitConverter.table("100 km/h", "all", "", "", "", "DIVISION", "", 6);
+        assertThat(rows).contains(new Row("SI", "27.7778", "m/s", null, null), new Row("Planck (constants)", "9.26567·10⁻⁸", "c", null, null));
+        assertThat(rows).hasSameSizeAs(UnitConverter.convert("100 km/h", UnitConverter.ALL).lines().toList());
+        // the same everywhere: only once
+        assertThat(UnitConverter.table("2026", "all", "", "", "Roman", "", "", 6)).containsExactly(new Row(null, "2026", "", "MMXXVI", null));
+        assertThat(UnitConverter.table("3 l", "Ancient Roman", "", "", "own", "", "", 6).get(0).inNumerals()).isNotBlank();
+    }
+
+    @Test
+    void tableJson() {
+        assertThat(UnitConverter.tableJson("100 km/h", "SI", "", "", "", "", "", 6))
+            .isEqualTo("[{\"system\":\"SI\",\"value\":\"27.7778\",\"units\":\"m·s⁻¹\",\"inNumerals\":null,\"error\":null}]");
+    }
+
+    @Test
+    void digits() {
+        assertThat(UnitConverter.table("100 km/h", "SI", "", "", "", "", "", 0).get(0).value()).isEqualTo("27.7777777777778");
+        assertThat(UnitConverter.table("100 km/h", "SI", "", "", "", "", "", 3).get(0).value()).isEqualTo("27.8");
+        // a real uncertainty that leaves fewer digits is still shown as such
+        assertThat(UnitConverter.table("100 ± 1 km/h", "SI", "", "", "", "", "PLUS_MINUS", 6).get(0).value()).isEqualTo("27.8 ± 0.3");
+        assertThat(UnitConverter.table("20 °C", "SI", "", "", "", "", "", 6).get(0).value()).isEqualTo("293.15");
+    }
+
+    @Test
     void preferableSystems() {
-        assertThat(UnitConverter.preferableSystems().lines())
-            .contains("US customary\tmi gal floz", "British imperial\tmi gal floz", "Potrzebie\tmi")
-            .noneMatch(l -> l.startsWith("SI\t") || l.startsWith("Maya\t"));
+        assertThat(UnitConverter.preferableSystems())
+            .contains(new Preferable("US customary", List.of("mi", "gal", "floz")), new Preferable("British imperial", List.of("mi", "gal", "floz")), new Preferable("Potrzebie", List.of("mi")))
+            .noneMatch(p -> p.system().equals("SI") || p.system().equals("Maya"));
         // whatever is preferred, every system that is needed for the ambiguous units can be chosen
-        List<String> names = UnitConverter.preferableSystems().lines().map(l -> l.split("\t")[0]).toList();
+        List<String> names = UnitConverter.preferableSystems().stream().map(Preferable::system).toList();
         for (String preferred : names) {
-            assertThat(UnitConverter.units(preferred).lines()
-                .filter(l -> l.endsWith("\tambiguous"))
-                .map(l -> l.split("\t")[0])).isSubsetOf(names);
+            assertThat(UnitConverter.units(preferred).stream()
+                .filter(KnownUnit::ambiguous)
+                .map(KnownUnit::system)).isSubsetOf(names);
         }
     }
 
     @Test
     void numerals() {
-        assertThat(UnitConverter.numerals().lines()).hasSize(13)
-            .contains("hexadecimal\tbase 16\tA₁₆", "Roman\tletters\tX", "Kaktovik\tbase 20\t", "Egyptian\thieroglyphs\t");
+        assertThat(UnitConverter.numerals()).hasSize(13)
+            .contains(new NumeralsInfo("hexadecimal", "base 16", "A₁₆"), new NumeralsInfo("Roman", "letters", "X"), new NumeralsInfo("Kaktovik", "base 20", null), new NumeralsInfo("Egyptian", "hieroglyphs", null));
         assertThatThrownBy(() -> UnitConverter.convert("3 m", "SI", "", "", "Etruscan", "", ""))
             .isInstanceOf(IllegalArgumentException.class);
     }
@@ -190,23 +217,22 @@ class UnitConverterTest {
 
     @Test
     void units() {
-        assertThat(UnitConverter.units("").lines())
-            .contains("SI\tm\tmeter\tL\tok")
-            .contains("British imperial\tgal\timperial gallon\tL³\tambiguous")
-            .filteredOn(l -> l.split("\t")[1].equals("mol")).hasSize(1);
-        assertThat(UnitConverter.units("British imperial").lines())
-            .contains("British imperial\tgal\timperial gallon\tL³\tok");
+        assertThat(UnitConverter.units(""))
+            .contains(new KnownUnit("SI", List.of("m"), "meter", "L", false))
+            .contains(new KnownUnit("British imperial", List.of("gal"), "imperial gallon", "L³", true))
+            .filteredOn(u -> u.symbols().contains("mol")).hasSize(1);
+        assertThat(UnitConverter.units("British imperial"))
+            .contains(new KnownUnit("British imperial", List.of("gal"), "imperial gallon", "L³", false));
     }
 
     @Test
     void allListedUnitsCanBeConverted() {
-        assertThat(UnitConverter.units("").lines()).allSatisfy(line -> {
-            String[] unit = line.split("\t");
-            String preferredSystem = unit[4].equals("ambiguous") ? unit[0] : "";
-            for (String symbol : unit[1].split(" ")) {
+        assertThat(UnitConverter.units("")).allSatisfy(unit -> {
+            String preferredSystem = unit.ambiguous() ? unit.system() : "";
+            for (String symbol : unit.symbols()) {
                 assertThat(UnitConverter.convert("1 " + symbol, "SI", "", preferredSystem)).doesNotStartWith("(");
             }
-            assertThat(unit[2]).isNotEmpty();
+            assertThat(unit.name()).isNotEmpty();
         });
     }
 }

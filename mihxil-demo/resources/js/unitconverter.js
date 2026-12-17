@@ -14,9 +14,11 @@ export class UnitConverter extends BaseClass {
         this.numerals = this.form.querySelector("#unitconverter_numerals");
         this.notation = this.form.querySelector("#unitconverter_notation");
         this.uncertainty = this.form.querySelector("#unitconverter_uncertainty");
+        this.digits = this.form.querySelector("#unitconverter_digits");
         this.descriptionElement = this.form.querySelector("#unitconverter_description");
         this.baseUnitsElement = this.form.querySelector("details.baseunits");
         this.unitsElement = this.form.querySelector("details.units");
+        this.constantsElement = this.form.querySelector("details.constants");
         // the preferred system for which the known units are currently shown
         this.unitsShownFor = null;
         this.descriptions = {};
@@ -27,6 +29,8 @@ export class UnitConverter extends BaseClass {
         BaseClass.rememberOpen(this.settingsElement, SETTINGS_KEY + '.open');
         BaseClass.rememberOpen(this.baseUnitsElement, 'mihxil.unitconverter.baseunits.open');
         BaseClass.rememberOpen(this.unitsElement, 'mihxil.unitconverter.units.open');
+        BaseClass.rememberOpen(this.constantsElement, 'mihxil.unitconverter.constants.open');
+        this.setupTabs();
         this.filled = false;
         this.typingTimer = null;
         // whether there is something (new) to convert
@@ -59,7 +63,7 @@ export class UnitConverter extends BaseClass {
                 this.showBaseUnits();
                 this.handleSubmit();
             });
-            for (const setting of [this.context, this.preferred, this.numerals, this.notation, this.uncertainty]) {
+            for (const setting of [this.context, this.preferred, this.numerals, this.notation, this.uncertainty, this.digits]) {
                 setting.addEventListener('change', () => {
                     this.saveSettings();
                     this.handleSubmit();
@@ -78,6 +82,14 @@ export class UnitConverter extends BaseClass {
                     this.chooseUnit(button.dataset.unit, button.dataset.system);
                 }
             });
+            // with all systems, a click on a system shows only that one
+            this.output.addEventListener('click', (e) => {
+                const system = e.target.closest("[data-system]")?.dataset.system;
+                if (system && this.system.value !== system) {
+                    this.system.value = system;
+                    this.system.dispatchEvent(new Event('change'));
+                }
+            });
             this.baseUnitsElement.addEventListener('click', (e) => {
                 const button = e.target.closest("button[data-unit]");
                 if (button) {
@@ -89,31 +101,31 @@ export class UnitConverter extends BaseClass {
     }
 
     /**
+     * Calls a java method that returns JSON. That is one call, in stead of one for every element of an array, or every field of an object.
+     */
+    static async json(call) {
+        return JSON.parse(await (await call).toString());
+    }
+
+    /**
      * Fills the examples, and the options of the selects.
      */
     async fill(Class) {
-        for (const line of (await (await Class.examples()).toString()).split("\n")) {
-            const [value, description] = line.split("\t");
-            const option = new Option(description, value);
-            option.title = value; // only the description is shown
+        for (const example of await UnitConverter.json(Class.examplesJson())) {
+            const option = new Option(`${example.symbol}: ${example.name}`, example.value);
+            option.title = example.value; // only the description is shown
             this.examples.appendChild(option);
         }
-        for (const line of (await (await Class.systems()).toString()).split("\n")) {
-            const [name, description] = line.split("\t");
-            this.descriptions[name] = description;
-            this.system.add(new Option(name, name));
+        for (const system of await UnitConverter.json(Class.systemsJson())) {
+            this.descriptions[system.name] = system.description;
+            this.baseUnits[system.name] = system.baseUnits;
+            this.system.add(new Option(system.name, system.name));
         }
-        for (const line of (await (await Class.baseUnits()).toString()).split("\n")) {
-            const [system, ...unit] = line.split("\t");
-            (this.baseUnits[system] ||= []).push(unit);
+        for (const context of await UnitConverter.json(Class.contextsJson())) {
+            this.context.add(new Option(`${context.name}: ${context.description}`, context.name));
         }
-        for (const line of (await (await Class.contexts()).toString()).split("\n")) {
-            const [name, description] = line.split("\t");
-            this.context.add(new Option(`${name}: ${description}`, name));
-        }
-        for (const line of (await (await Class.numerals()).toString()).split("\n")) {
-            const [name, description, example] = line.split("\t");
-            this.numerals.add(new Option(example ? `${name}: ${example}` : `${name} (${description})`, name));
+        for (const numerals of await UnitConverter.json(Class.numeralsJson())) {
+            this.numerals.add(new Option(numerals.example ? `${numerals.name}: ${numerals.example}` : `${numerals.name} (${numerals.description})`, numerals.name));
         }
     }
 
@@ -127,14 +139,12 @@ export class UnitConverter extends BaseClass {
         }
         this.preferredFilled = true;
         const Class = await this.Class;
-        const lines = await BaseClass.exclusively(async () => (await Class.preferableSystems()).toString());
+        const preferable = await BaseClass.exclusively(() => UnitConverter.json(Class.preferableSystemsJson()));
         const current = this.preferred.value;
         this.preferred.length = 1; // none
-        for (const line of lines.split("\n")) {
-            const [name, symbols] = line.split("\t");
-            const examples = symbols.split(" ");
-            const option = new Option(`${name}: ${examples.slice(0, 3).join(", ")}${examples.length > 3 ? ", …" : ""}`, name);
-            option.title = examples.join(", ");
+        for (const {system, symbols} of preferable) {
+            const option = new Option(`${system}: ${symbols.slice(0, 3).join(", ")}${symbols.length > 3 ? ", …" : ""}`, system);
+            option.title = symbols.join(", ");
             this.preferred.add(option);
         }
         this.preferred.value = current;
@@ -237,7 +247,7 @@ export class UnitConverter extends BaseClass {
             if (this.input.value.trim()) {
                 await this.onSubmit(this.Class);
             } else {
-                this.output.value = '';
+                this.output.replaceChildren();
             }
         } catch (e) {
             error = e.getMessage ? await e.getMessage() : e.message;
@@ -246,7 +256,10 @@ export class UnitConverter extends BaseClass {
         this.input.classList.toggle('invalid', error !== null);
         this.output.classList.toggle('outdated', error !== null && this.typing);
         if (error !== null && !this.typing) {
-            this.output.value = error;
+            const message = document.createElement("p");
+            message.className = "error";
+            message.textContent = error;
+            this.output.replaceChildren(message);
         }
     }
 
@@ -270,6 +283,10 @@ export class UnitConverter extends BaseClass {
                 if (this.uncertainty.selectedIndex < 0) { // stored value doesn't exist any more
                     this.uncertainty.value = "ROUND_VALUE";
                 }
+                this.digits.value = settings.digits ?? "6";
+                if (this.digits.selectedIndex < 0) { // stored value doesn't exist any more
+                    this.digits.value = "6";
+                }
                 if (this.context.selectedIndex < 0) { // stored value doesn't exist any more
                     this.context.value = "";
                 }
@@ -281,7 +298,7 @@ export class UnitConverter extends BaseClass {
 
     saveSettings() {
         try {
-            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.value, notation: this.notation.value, uncertainty: this.uncertainty.value}));
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({preferred: this.preferred.value, context: this.context.value, numerals: this.numerals.value, notation: this.notation.value, uncertainty: this.uncertainty.value, digits: this.digits.value}));
         } catch (e) {
             console.log("Could not save unit converter settings", e);
         }
@@ -339,8 +356,7 @@ export class UnitConverter extends BaseClass {
         }
         const Class = await this.Class;
         const bodies = new Map();
-        for (const line of (await (await Class.units(preferred)).toString()).split("\n")) {
-            const [system, symbols, name, dimension, kind] = line.split("\t");
+        for (const {system, symbols, name, dimensions: dimension, ambiguous} of await UnitConverter.json(Class.unitsJson(preferred))) {
             if (!bodies.has(system)) {
                 const body = document.createElement("tbody");
                 const header = document.createElement("th");
@@ -350,15 +366,15 @@ export class UnitConverter extends BaseClass {
                 bodies.set(system, body);
             }
             const row = bodies.get(system).insertRow();
-            row.classList.toggle("ambiguous", kind === "ambiguous");
+            row.classList.toggle("ambiguous", ambiguous);
             const cell = row.insertCell();
-            for (const symbol of symbols.split(" ")) {
+            for (const symbol of symbols) {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.textContent = symbol;
                 button.dataset.unit = symbol;
-                button.dataset.system = kind === "ambiguous" ? system : "";
-                if (kind === "ambiguous") {
+                button.dataset.system = ambiguous ? system : "";
+                if (ambiguous) {
                     button.title = `Normally, '${symbol}' is read as a unit of another system. Click to read it as this one: that sets '${system}' as preferred system.`;
                 }
                 cell.append(button, " ");
@@ -380,11 +396,45 @@ export class UnitConverter extends BaseClass {
      * Shows symbol, name and dimension of the base units of the chosen system, or nothing if no single system is chosen.
      * Units that are not of the system itself, but are used for lack of one, are grayed.
      */
+    /**
+     * The details below the result are shown as tabs: one row of them, with the open one below it.
+     * They stay details, so that what happens when they are opened stays the same.
+     */
+    setupTabs() {
+        this.tabs = this.form.querySelector(".more .tabs");
+        this.tabDetails = [...this.form.querySelectorAll(".more > details")];
+        for (const details of this.tabDetails) {
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.setAttribute("role", "tab");
+            tab.addEventListener('click', () => {
+                details.open = !details.open;
+            });
+            details.addEventListener('toggle', () => {
+                if (details.open) { // also where 'name' on details is not supported
+                    this.tabDetails.filter(other => other !== details).forEach(other => other.open = false);
+                }
+                this.updateTabs();
+            });
+            this.tabs.appendChild(tab);
+        }
+        this.updateTabs();
+    }
+
+    updateTabs() {
+        this.tabDetails.forEach((details, i) => {
+            const tab = this.tabs.children[i];
+            tab.textContent = details.querySelector("summary").textContent;
+            tab.hidden = details.hidden;
+            tab.setAttribute("aria-selected", String(details.open && !details.hidden));
+        });
+    }
+
     showBaseUnits() {
         const units = this.baseUnits[this.system.value] || [];
-        this.baseUnitsElement.querySelector("tbody").replaceChildren(...units.map(([symbol, name, dimension, kind]) => {
+        this.baseUnitsElement.querySelector("tbody").replaceChildren(...units.map(({symbol, name, dimension, own}) => {
             const row = document.createElement("tr");
-            row.classList.toggle("filler", kind === "filler");
+            row.classList.toggle("filler", !own);
             const button = document.createElement("button");
             button.type = "button";
             button.textContent = symbol;
@@ -394,14 +444,62 @@ export class UnitConverter extends BaseClass {
             row.insertCell().textContent = dimension;
             return row;
         }));
-        this.baseUnitsElement.querySelector("p.filler").hidden = !units.some(([, , , kind]) => kind === "filler");
+        this.baseUnitsElement.querySelector("p.filler").hidden = units.every(unit => unit.own);
         this.baseUnitsElement.hidden = units.length === 0;
+        // makes clear that they belong to the chosen system
+        this.baseUnitsElement.querySelector("summary").textContent = `base units of ${this.system.value}`;
+        this.updateTabs();
     }
 
 // tag::unitconverter[]
     async onSubmit(UnitConverter) {
-        const result = await UnitConverter.convert(this.input.value, this.system.value, this.context.value, this.preferred.value, this.numerals.value, this.notation.value, this.uncertainty.value);
-        this.output.value = await result.toString();
+        const rows = JSON.parse(await (await UnitConverter.tableJson(this.input.value, this.system.value, this.context.value, this.preferred.value,
+            this.numerals.value, this.notation.value, this.uncertainty.value, parseInt(this.digits.value))).toString());
+        this.output.replaceChildren(this.table(rows));
+    }
+
+    /**
+     * One row per system. The numbers are aligned on their decimal point, so they can be compared.
+     */
+    table(rows) {
+        const table = document.createElement("table");
+        table.className = "result";
+        const clickable = rows.length > 1;
+        const anyNumerals = rows.some(row => row.inNumerals);
+        for (const {system, value, units, inNumerals, error} of rows) {
+            const row = table.insertRow();
+            if (system) {
+                const name = document.createElement("th");
+                name.textContent = system;
+                if (clickable) {
+                    name.dataset.system = system;
+                    name.title = `Show only ${system}`;
+                }
+                row.appendChild(name);
+            }
+            if (error) {
+                const cell = row.insertCell();
+                cell.colSpan = anyNumerals ? 4 : 3;
+                cell.className = "error";
+                cell.textContent = error;
+                continue;
+            }
+            const point = value.indexOf(".");
+            row.insertCell().textContent = point < 0 ? value : value.substring(0, point);
+            row.insertCell().textContent = point < 0 ? "" : value.substring(point);
+            row.insertCell().textContent = units;
+            if (anyNumerals) {
+                row.insertCell().textContent = inNumerals ? `≈ ${inNumerals}` : "";
+            }
+            const [integer, fraction, unit, numerals] = row.querySelectorAll("td");
+            integer.className = "integer";
+            fraction.className = "fraction";
+            unit.className = "units";
+            if (numerals) {
+                numerals.className = "numerals";
+            }
+        }
+        return table;
     }
 //end::unitconverter[]
 }

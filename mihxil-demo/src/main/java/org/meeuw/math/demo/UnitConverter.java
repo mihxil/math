@@ -1,5 +1,8 @@
 package org.meeuw.math.demo;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -34,74 +37,195 @@ public class UnitConverter {
     }
 
     /**
-     * Example input, one per line, as {@code value<TAB>description}: the known physical constants.
+     * A physical constant, as example input.
+     *
+     * @param value  how it can be entered
+     * @since 1.1
      */
-    public static String examples() {
-        return PhysicalConstant.all().stream()
-            .map(c -> c.toString() + "\t" + c.getSymbol() + ": " + c.getName())
-            .collect(Collectors.joining("\n"));
+    public record Example(String value, String symbol, String name) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("value", value, "symbol", symbol, "name", name);
+        }
     }
 
     /**
-     * The known systems of measurements, one per line, as {@code name<TAB>description}.
+     * @param baseUnits for every dimension of the system, the unit that it uses
+     * @since 1.1
      */
-    public static String systems() {
-        return systemsByName().entrySet().stream()
-            .map(e -> e.getKey() + "\t" + Objects.toString(e.getValue().getDescription(), ""))
-            .collect(Collectors.joining("\n"));
+    public record SystemInfo(String name, String description, List<BaseUnitInfo> baseUnits) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("name", name, "description", description, "baseUnits", baseUnits);
+        }
     }
 
     /**
-     * The base units of all {@link #systems()}, one per line, as {@code system<TAB>symbol<TAB>name<TAB>dimension<TAB>kind}.
-     * <p>
-     * The kind is {@code base}, or {@code filler} if the system has no base unit of its own for the dimension, and just falls
-     * back to a unit from elsewhere (e.g. the kelvin in CGS).
+     * @param own whether it is a base unit of the system itself, and not one from elsewhere that it falls back to (like the kelvin in CGS)
+     * @since 1.1
+     */
+    public record BaseUnitInfo(String symbol, String name, String dimension, boolean own) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("symbol", symbol, "name", name, "dimension", dimension, "own", own);
+        }
+    }
+
+    /**
+     * A unit that is recognized in the input.
+     *
+     * @param ambiguous whether the first symbol means something else with the current preferred system, so that it is only read as this unit
+     *                  if its own system is the preferred one
+     * @since 1.1
+     */
+    public record KnownUnit(String system, List<String> symbols, String name, String dimensions, boolean ambiguous) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("system", system, "symbols", symbols, "name", name, "dimensions", dimensions, "ambiguous", ambiguous);
+        }
+    }
+
+    /**
+     * @since 1.1
+     */
+    public record ContextInfo(String name, String description) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("name", name, "description", description);
+        }
+    }
+
+    /**
+     * @param example how ten is written, or {@code null} if that needs characters which many devices have no font for
+     * @since 1.1
+     */
+    public record NumeralsInfo(String name, String description, String example) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("name", name, "description", description, "example", example);
+        }
+    }
+
+    /**
+     * A system that makes sense to prefer, because it has symbols that mean something else in another system (like {@code gal}).
      *
      * @since 1.1
      */
-    public static String baseUnits() {
-        return systemsByName().entrySet().stream()
-            .flatMap(e -> baseUnits(e.getKey(), e.getValue()))
-            .collect(Collectors.joining("\n"));
+    public record Preferable(String system, List<String> symbols) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("system", system, "symbols", symbols);
+        }
     }
 
-    private static <D extends Dimension> Stream<String> baseUnits(String name, SystemOfMeasurements<D> system) {
+    /**
+     * The result of a conversion for one system. Either the error is {@code null}, or the value is.
+     *
+     * @param system     {@code null} if the result is the same in every system
+     * @param units      may be empty
+     * @param inNumerals the value with its units in other numerals, if asked for, or {@code null}
+     * @since 1.1
+     */
+    public record Row(String system, String value, String units, String inNumerals, String error) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("system", system, "value", value, "units", units, "inNumerals", inNumerals, "error", error);
+        }
+
+        String text() {
+            if (error != null) {
+                return "(" + error + ")";
+            }
+            return (value + " " + units).strip() + (inNumerals == null ? "" : " ≈ " + inNumerals);
+        }
+    }
+
+    /**
+     * Example input: the known physical constants.
+     *
+     * @since 1.1
+     */
+    public static List<Example> examples() {
+        return PhysicalConstant.all().stream()
+            .map(c -> new Example(c.toString(), c.getSymbol(), c.getName()))
+            .toList();
+    }
+
+    /**
+     * {@link #examples()} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String examplesJson() {
+        return Json.of(examples());
+    }
+
+    /**
+     * The known systems of measurements, with their base units.
+     *
+     * @since 1.1
+     */
+    public static List<SystemInfo> systems() {
+        return systemsByName().entrySet().stream()
+            .map(e -> new SystemInfo(e.getKey(), Objects.toString(e.getValue().getDescription(), ""), baseUnits(e.getValue())))
+            .toList();
+    }
+
+    /**
+     * {@link #systems()} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String systemsJson() {
+        return Json.of(systems());
+    }
+
+    private static <D extends Dimension> List<BaseUnitInfo> baseUnits(SystemOfMeasurements<D> system) {
         Set<D> own = system.getBaseUnits().stream()
             .map(BaseUnit::getDimension)
             .collect(Collectors.toSet());
         return Arrays.stream(system.getDimensionType().getEnumConstants())
             .map(dimension -> {
                 Unit<D> unit = system.forDimension(dimension);
-                return String.join("\t",
-                    name,
-                    unit.getSymbol(),
-                    Objects.toString(unit.getDescription(), ""),
-                    dimension.getName(),
-                    own.contains(dimension) ? "base" : "filler");
-            });
+                return new BaseUnitInfo(unit.getSymbol(), Objects.toString(unit.getDescription(), ""), dimension.getName(), own.contains(dimension));
+            })
+            .toList();
     }
 
     /**
-     * All units that are recognized in the input, one per line, as
-     * {@code system<TAB>symbols<TAB>name<TAB>dimensions<TAB>kind}, where the symbols are separated by spaces.
-     * <p>
-     * The kind is {@code ok}, or {@code ambiguous} if the first symbol means something else with the given {@code preferredSystem}, so it
-     * is only read as this unit if its own system is the preferred one. Units that are the same in several systems (like the second) are
-     * only listed for the first one.
+     * All units that are recognized in the input. Units that are the same in several systems (like the second) are only listed for the first
+     * one.
      *
-     * @param preferredSystem one of {@link #systems()}, or empty for none
+     * @param preferredSystem the name of one of the {@link #systems()}, or empty for none
      * @since 1.1
      */
-    public static String units(String preferredSystem) {
+    public static List<KnownUnit> units(String preferredSystem) {
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         Map<String, List<Units>> listed = new HashMap<>();
         return ConfigurationService.withAspect(new UnitsConfiguration().withPreferredSystem(systems.get(preferredSystem)), () ->
             systems.entrySet().stream()
                 .flatMap(e -> units(e.getKey(), e.getValue(), listed))
-                .collect(Collectors.joining("\n")));
+                .toList());
     }
 
-    private static Stream<String> units(String name, SystemOfMeasurements<?> system, Map<String, List<Units>> listed) {
+    /**
+     * {@link #units(String)} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String unitsJson(String preferredSystem) {
+        return Json.of(units(preferredSystem));
+    }
+
+    private static Stream<KnownUnit> units(String name, SystemOfMeasurements<?> system, Map<String, List<Units>> listed) {
         Map<Units, List<String>> symbols = new IdentityHashMap<>();
         List<Units> units = new ArrayList<>();
         UnitsParser.symbolsOf(system).forEach((symbol, u) -> {
@@ -119,37 +243,45 @@ public class UnitConverter {
             })
             .map(u -> {
                 List<String> unambiguous = symbols.get(u).stream().filter(s -> isReadAs(s, u)).toList();
-                return String.join("\t",
+                return new KnownUnit(
                     name,
-                    String.join(" ", unambiguous.isEmpty() ? symbols.get(u) : unambiguous),
+                    unambiguous.isEmpty() ? symbols.get(u) : unambiguous,
                     u instanceof Unit<?> unit ? Objects.toString(unit.getDescription(), "") : "",
                     u.getPhysicalDimensions().toString(),
-                    unambiguous.isEmpty() ? "ambiguous" : "ok");
+                    unambiguous.isEmpty());
             });
     }
 
     /**
-     * The systems for which it makes sense to prefer them, one per line, as {@code name<TAB>symbols}. These are the ones with symbols that
-     * mean something else in another system (like {@code gal}). The symbols are separated by spaces.
+     * The systems for which it makes sense to prefer them.
      *
      * @since 1.1
      */
-    public static String preferableSystems() {
+    public static List<Preferable> preferableSystems() {
         Map<String, List<Units>> meanings = new HashMap<>();
         systemsByName().values().forEach(system -> UnitsParser.symbolsOf(system).forEach((symbol, units) ->
             meanings.computeIfAbsent(symbol, k -> new ArrayList<>()).add(units)));
         return systemsByName().entrySet().stream()
-            .map(e -> e.getKey() + "\t" + UnitsParser.symbolsOf(e.getValue()).entrySet().stream()
+            .map(e -> new Preferable(e.getKey(), UnitsParser.symbolsOf(e.getValue()).entrySet().stream()
                 .filter(s -> !s.getKey().contains(" ")) // like 'fl oz', cannot be parsed
                 .filter(s -> meanings.get(s.getKey()).stream().anyMatch(other -> !Units.equals(other, s.getValue())))
                 .map(Map.Entry::getKey)
-                .collect(Collectors.joining(" ")))
-            .filter(line -> !line.endsWith("\t"))
-            .collect(Collectors.joining("\n"));
+                .toList()))
+            .filter(p -> !p.symbols().isEmpty())
+            .toList();
     }
 
     /**
-     * The preferred system that is needed to read the symbol of one of the {@link #baseUnits()} as that unit.
+     * {@link #preferableSystems()} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String preferableSystemsJson() {
+        return Json.of(preferableSystems());
+    }
+
+    /**
+     * The preferred system that is needed to read the symbol of one of the {@link SystemInfo#baseUnits() base units} as that unit.
      *
      * @param system          one of {@link #systems()}
      * @param symbol          the symbol of one of its base units
@@ -184,29 +316,48 @@ public class UnitConverter {
     }
 
     /**
-     * The {@link UnitContext contexts}, one per line, as {@code name<TAB>description}.
-     */
-    public static String contexts() {
-        return Arrays.stream(UnitContext.values())
-            .filter(c -> c != UnitContext.NONE)
-            .map(c -> c.getName() + "\t" + c.getDescription())
-            .collect(Collectors.joining("\n"));
-    }
-
-    /**
-     * The known numerals, one per line, as {@code name<TAB>description<TAB>example}. The example is how ten is written. It is empty if
-     * that needs characters which many devices have no font for.
+     * The {@link UnitContext contexts}, except {@link UnitContext#NONE}.
      *
      * @since 1.1
      */
-    public static String numerals() {
+    public static List<ContextInfo> contexts() {
+        return Arrays.stream(UnitContext.values())
+            .filter(c -> c != UnitContext.NONE)
+            .map(c -> new ContextInfo(c.getName(), c.getDescription()))
+            .toList();
+    }
+
+    /**
+     * {@link #contexts()} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String contextsJson() {
+        return Json.of(contexts());
+    }
+
+    /**
+     * The known numerals.
+     *
+     * @since 1.1
+     */
+    public static List<NumeralsInfo> numerals() {
         return NumeralsService.stream()
             .map(n -> {
                 String ten = n.format(exactly(10));
                 boolean common = ten.chars().noneMatch(c -> Character.isSurrogate((char) c));
-                return String.join("\t", n.getName(), n.getDescription(), common ? ten : "");
+                return new NumeralsInfo(n.getName(), n.getDescription(), common ? ten : null);
             })
-            .collect(Collectors.joining("\n"));
+            .toList();
+    }
+
+    /**
+     * {@link #numerals()} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String numeralsJson() {
+        return Json.of(numerals());
     }
 
     /**
@@ -235,6 +386,38 @@ public class UnitConverter {
      * @since 1.1
      */
     public static String convert(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty) {
+        List<Row> rows = rows(input, system, context, preferredSystem, numerals, notation, uncertainty, 0);
+        if (rows.size() == 1) {
+            return rows.get(0).text();
+        }
+        return rows.stream()
+            .map(row -> row.system() + ": " + row.text())
+            .collect(Collectors.joining("\n"));
+    }
+
+    /**
+     * Like {@link #convert(String, String, String, String, String, String, String)}, but one {@link Row} per system, to show as a table. If
+     * the result is the same in all systems, there is only one, without a system.
+     * <p>
+     * The value is rounded to at most {@code digits} significant digits (0 for no limit). Not if the uncertainty already allows fewer
+     * digits: then that is used, as usual.
+     *
+     * @since 1.1
+     */
+    public static List<Row> table(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty, int digits) {
+        return rows(input, system, context, preferredSystem, numerals, notation, uncertainty, digits);
+    }
+
+    /**
+     * {@link #table(String, String, String, String, String, String, String, int)} as JSON.
+     *
+     * @since 1.1
+     */
+    public static String tableJson(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty, int digits) {
+        return Json.of(table(input, system, context, preferredSystem, numerals, notation, uncertainty, digits));
+    }
+
+    private static List<Row> rows(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty, int digits) {
         Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals = numerals(numerals);
         UnitContext unitContext = context == null || context.isBlank() ? UnitContext.NONE : UnitContext.valueOf(context.toUpperCase(Locale.ROOT));
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
@@ -250,20 +433,19 @@ public class UnitConverter {
         return ConfigurationService.withConfiguration(configuration.build(), () -> {
             PhysicalNumber number = PhysicalNumbers.INSTANCE.fromString(input);
             if (ALL.equals(system)) {
-                Map<String, String> results = new LinkedHashMap<>();
-                systems.forEach((name, s) -> results.put(name, show(s, inNumerals, () -> number.toUnits(s, unitContext))));
-                if (new HashSet<>(results.values()).size() == 1) { // just a number, which is the same in every system
-                    return results.values().iterator().next();
+                List<Row> rows = new ArrayList<>();
+                systems.forEach((name, s) -> rows.add(row(name, s, inNumerals, digits, () -> number.toUnits(s, unitContext))));
+                if (rows.stream().map(r -> r.text()).distinct().count() == 1) { // just a number, which is the same in every system
+                    Row row = rows.get(0);
+                    return List.of(new Row(null, row.value(), row.units(), row.inNumerals(), row.error()));
                 }
-                return results.entrySet().stream()
-                    .map(e -> e.getKey() + ": " + e.getValue())
-                    .collect(Collectors.joining("\n"));
+                return rows;
             }
             SystemOfMeasurements<?> target = systems.get(system);
             if (target == null) {
                 throw new IllegalArgumentException("Unknown system " + system);
             }
-            return show(target, inNumerals, () -> number.toUnits(target, unitContext));
+            return List.of(row(system, target, inNumerals, digits, () -> number.toUnits(target, unitContext)));
         });
     }
 
@@ -290,14 +472,33 @@ public class UnitConverter {
         return system -> chosen;
     }
 
-    private static String show(SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, Supplier<PhysicalNumber> number) {
+    private static Row row(String name, SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, int digits, Supplier<PhysicalNumber> number) {
         try {
-            PhysicalNumber result = number.get();
+            PhysicalNumber result = round(number.get(), digits);
+            String units = result.getUnitsAsString();
             // strip, because without units there may be a space at the end
-            return result.toString().strip() + inNumerals.apply(system).map(n -> " ≈ " + result.toString(n).strip()).orElse("");
+            String all = result.toString().strip();
+            String value = all.endsWith(units) ? all.substring(0, all.length() - units.length()).strip() : all;
+            return new Row(name, value, all.endsWith(units) ? units : "", inNumerals.apply(system).map(n -> result.toString(n).strip()).orElse(null), null);
         } catch (RuntimeException e) {
-            return "(" + e.getMessage() + ")";
+            return new Row(name, null, null, null, String.valueOf(e.getMessage()));
         }
+    }
+
+    /**
+     * Rounds to the given number of significant digits, unless the uncertainty already leaves fewer. The result is then exact, so that its
+     * digits are shown as they are.
+     */
+    static PhysicalNumber round(PhysicalNumber number, int digits) {
+        double value = number.doubleValue();
+        if (digits <= 0 || value == 0 || !Double.isFinite(value)) {
+            return number;
+        }
+        if (number.doubleUncertainty() >= Math.abs(value) * Math.pow(10, 1 - digits)) {
+            return number;
+        }
+        double rounded = new BigDecimal(value).round(new MathContext(digits, RoundingMode.HALF_EVEN)).doubleValue();
+        return new Measurement(exactly(rounded), number.getUnits());
     }
 
     private static Map<String, SystemOfMeasurements<?>> systemsByName() {

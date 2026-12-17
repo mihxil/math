@@ -182,33 +182,201 @@ button.cheerpjprogress.loading::after {
   transition: background 0.1s, box-shadow 0.1s;
 }
 
-form#unitconverter details.settings,
-form#unitconverter details.units,
-form#unitconverter details.baseunits {
-  width: fit-content;
-  font-size: 0.8em;
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo {
+  gap: 0.7em;
 }
-form#unitconverter details.settings summary,
-form#unitconverter details.units summary,
-form#unitconverter details.baseunits summary {
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.4em 1em;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields > div {
+  display: flex;
+  flex-direction: column;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields label {
+  font-size: 0.85em;
+  color: #5f6b6b;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields input[type=text] {
+  font-size: 1.15em;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo input[type=text],
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo select {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.35em 0.55em;
+  border: 1px solid #b9c6c6;
+  border-radius: 0.35em;
+  background-color: white;
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo input[type=text]:focus,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo select:focus {
+  outline: none;
+  border-color: #009999;
+  box-shadow: 0 0 0 3px rgba(0, 153, 153, 0.18);
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo select {
   cursor: pointer;
-  opacity: 0.7;
 }
-form#unitconverter details.settings[open],
-form#unitconverter details.units[open],
-form#unitconverter details.baseunits[open] {
-  padding: 0.3em 0.7em 0.5em 0.7em;
-  background-color: rgba(128, 128, 128, 0.12);
-  border: 1px dashed rgba(128, 128, 128, 0.6);
-  border-radius: 0.4em;
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo #unitconverter_description {
+  margin: -0.3em 0 0 0;
 }
-
-form#unitconverter details.units,
-form#unitconverter details.baseunits {
-  margin-bottom: 0.5em;
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo #unitconverter_description:empty {
+  display: none;
 }
-form#unitconverter details.units table,
-form#unitconverter details.baseunits table {
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo output {
+  max-height: none;
+  min-height: 2.5em;
+  padding: 0.4em 0.7em;
+  border: 1px solid #b9c6c6;
+  border-radius: 0.35em;
+  background-color: aliceblue;
+  white-space: normal;
+  resize: none;
+  overflow-x: auto;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo output p.error {
+  margin: 0.2em 0;
+  color: #a03030;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result {
+  width: auto;
+  margin: 0;
+  border: none;
+  border-collapse: collapse;
+  background: none;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tr {
+  background: none;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tr:nth-child(even) {
+  background-color: rgba(0, 153, 153, 0.05);
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td {
+  padding: 0.15em 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
+  padding-right: 1.2em;
+  font-weight: normal;
+  color: #5f6b6b;
+  text-align: left;
+  white-space: nowrap;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th[data-system] {
+  cursor: pointer;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th[data-system]:hover {
+  color: #009999;
+  text-decoration: underline;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.integer {
+  text-align: right;
+  white-space: nowrap;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.fraction {
+  text-align: left;
+  white-space: nowrap;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.units {
+  padding-left: 0.35em;
+  padding-right: 1.2em;
+  white-space: nowrap;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals {
+  color: #5f6b6b;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
+  color: #5f6b6b;
+  font-style: italic;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more {
+  font-size: 0.85em;
+  margin-bottom: 1em;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  border-bottom: 1px solid #b9c6c6;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button {
+  width: auto;
+  margin: 0 0 -1px 0;
+  padding: 0.3em 0.9em;
+  border: 1px solid transparent;
+  border-radius: 0.4em 0.4em 0 0;
+  background: none;
+  font: inherit;
+  color: #5f6b6b;
+  cursor: pointer;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button:hover {
+  color: #009999;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[aria-selected=true] {
+  position: relative;
+  border-color: #b9c6c6;
+  border-bottom-color: #f5f5f5;
+  background-color: #f5f5f5;
+  color: inherit;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[hidden] {
+  display: none;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details {
+  margin: 0;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details summary {
+  display: none;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details[open] {
+  padding: 0.4em 0.8em 0.6em 0.8em;
+  background-color: #f5f5f5;
+  border: 1px solid #b9c6c6;
+  border-top: none;
+  border-radius: 0 0 0.4em 0.4em;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details p {
+  margin: 0.3em 0;
+  font-size: inherit;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist::before {
+  content: none;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist option:not(:empty)::before {
+  content: none;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 24em);
+  gap: 0.45em 1em;
+  align-items: center;
+  margin-top: 0.5em;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid > div {
+  display: contents;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid label {
+  margin: 0;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid .help {
+  grid-column: 2;
+  margin: -0.2em 0 0 0;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units table,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits table {
   width: auto;
   margin: 0.3em 0 0 0;
   border: none;
@@ -216,52 +384,22 @@ form#unitconverter details.baseunits table {
   background: none;
   box-shadow: none;
 }
-form#unitconverter details.units th,
-form#unitconverter details.units td,
-form#unitconverter details.baseunits th,
-form#unitconverter details.baseunits td {
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units th,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units td,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits th,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits td {
   padding: 0.1em 1.5em 0.1em 0;
   border: none;
   background: none;
   font-size: inherit;
   text-align: left;
 }
-form#unitconverter details.units .filler,
-form#unitconverter details.baseunits .filler {
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .filler,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits .filler {
   opacity: 0.5;
 }
-form#unitconverter details.units p.filler,
-form#unitconverter details.baseunits p.filler {
-  margin: 0.3em 0 0 0;
-  font-size: inherit;
-}
-
-form#unitconverter.demo datalist#unitconverter_value-examples option:not(:empty)::before {
-  content: none;
-}
-
-form#unitconverter.demo details.units {
-  max-width: 100%;
-  box-sizing: border-box;
-}
-form#unitconverter.demo details.units .scroll {
-  max-height: 20em;
-  overflow: auto;
-}
-form#unitconverter.demo details.units tbody th {
-  padding-top: 0.7em;
-}
-form#unitconverter.demo details.units .ambiguous {
-  opacity: 0.5;
-}
-
-form#unitconverter.demo details.units p,
-form#unitconverter.demo details.baseunits p {
-  margin: 0.3em 0;
-  font-size: inherit;
-}
-form#unitconverter.demo details.units button,
-form#unitconverter.demo details.baseunits button {
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units button,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits button {
   width: auto;
   padding: 0 0.2em;
   border: none;
@@ -269,6 +407,58 @@ form#unitconverter.demo details.baseunits button {
   color: #009999;
   font: inherit;
   cursor: pointer;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .scroll {
+  max-height: 20em;
+  overflow: auto;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units tbody th {
+  padding-top: 0.7em;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .ambiguous {
+  opacity: 0.5;
+}
+@media (max-width: 600px) {
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result {
+    display: block;
+    width: 100%;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tbody {
+    display: block;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tr {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    padding: 0.2em 0;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
+    grid-column: 1/-1;
+    font-size: 0.85em;
+    line-height: 1.2;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.integer {
+    text-align: left;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
+    grid-column: 1/-1;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs button {
+    padding: 0.3em 0.6em;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2em;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid label {
+    margin-top: 0.4em;
+  }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid .help {
+    grid-column: 1;
+    margin: 0;
+  }
 }
 
 form#unitconverter output, form#unitconverter input[type=text], form#unitconverter details.units td, form#unitconverter details.baseunits td {

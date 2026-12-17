@@ -241,99 +241,357 @@ button.cheerpjprogress {
 }
 
 
-// the settings of the unit converter, and the base units of the chosen system: only shown on request, so compact
-form#unitconverter details.settings,
-form#unitconverter details.units,
-form#unitconverter details.baseunits {
-  width: fit-content;
-  font-size: 0.8em;
+// The physical value converter.
+// Only #unitconverter, so the generic rules for the demos above don't need to be overridden everywhere.
+$field-border: #b9c6c6;
+$muted: #5f6b6b;
+$row-stripe: rgba(0, 153, 153, 0.05);
+$hover: rgba(0, 153, 153, 0.12);
+// solid, so that the open tab can cover the line below the tabs
+$panel: #f5f5f5;
 
-  summary {
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo {
+  gap: 0.7em;
+
+  // value and system next to each other, if there is room for it
+  .fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 0.4em 1em;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-size: 0.85em;
+      color: $muted;
+    }
+
+    input[type=text] {
+      font-size: 1.15em;
+    }
+  }
+
+  input[type=text],
+  select {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0.35em 0.55em;
+    border: 1px solid $field-border;
+    border-radius: 0.35em;
+    background-color: white;
+    font: inherit;
+    color: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:focus {
+      outline: none;
+      border-color: $element-color;
+      box-shadow: 0 0 0 3px rgba(0, 153, 153, 0.18);
+    }
+  }
+
+  select {
     cursor: pointer;
-    opacity: 0.7;
   }
 
-  &[open] {
-    padding: 0.3em 0.7em 0.5em 0.7em;
-    background-color: rgba(128, 128, 128, 0.12);
-    border: 1px dashed rgba(128, 128, 128, 0.6);
-    border-radius: 0.4em;
+  #unitconverter_description {
+    margin: -0.3em 0 0 0;
+    &:empty {
+      display: none;
+    }
   }
-}
 
-form#unitconverter details.units,
-form#unitconverter details.baseunits {
-  margin-bottom: 0.5em;
+  output {
+    max-height: none;
+    min-height: 2.5em;
+    padding: 0.4em 0.7em;
+    border: 1px solid $field-border;
+    border-radius: 0.35em;
+    background-color: $output-core;
+    white-space: normal;
+    resize: none;
+    overflow-x: auto;
 
-  table {
+    p.error {
+      margin: 0.2em 0;
+      color: #a03030;
+    }
+  }
+
+  // the result, per system
+  table.result {
     width: auto;
-    margin: 0.3em 0 0 0;
+    margin: 0;
     border: none;
     border-collapse: collapse;
     background: none;
     box-shadow: none;
+    font-variant-numeric: tabular-nums;
+
+    tr {
+      background: none;
+      &:nth-child(even) {
+        background-color: $row-stripe;
+      }
+    }
+
+    th, td {
+      padding: 0.15em 0;
+      border: none;
+      background: none;
+      font-size: inherit;
+      line-height: 1.5;
+      vertical-align: baseline;
+    }
+
+    th {
+      padding-right: 1.2em;
+      font-weight: normal;
+      color: $muted;
+      text-align: left;
+      white-space: nowrap;
+
+      &[data-system] {
+        cursor: pointer;
+        &:hover {
+          color: $element-color;
+          text-decoration: underline;
+        }
+      }
+    }
+
+    // the number is split on its decimal point, so that the numbers are aligned
+    td.integer {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    td.fraction {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    td.units {
+      padding-left: 0.35em;
+      padding-right: 1.2em;
+      white-space: nowrap;
+    }
+
+    td.numerals {
+      color: $muted;
+    }
+
+    td.error {
+      color: $muted;
+      font-style: italic;
+    }
   }
 
-  th,
-  td {
-    padding: 0.1em 1.5em 0.1em 0;
-    border: none;
-    background: none;
-    font-size: inherit;
-    text-align: left;
+  // constants, units, settings: only shown on request, as tabs
+  .more {
+    font-size: 0.85em;
+    margin-bottom: 1em;
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3em;
+      border-bottom: 1px solid $field-border;
+
+      button {
+        width: auto;
+        margin: 0 0 -1px 0;
+        padding: 0.3em 0.9em;
+        border: 1px solid transparent;
+        border-radius: 0.4em 0.4em 0 0;
+        background: none;
+        font: inherit;
+        color: $muted;
+        cursor: pointer;
+
+        &:hover {
+          color: $element-color;
+        }
+
+        // one with the panel below it: covers the line
+        &[aria-selected=true] {
+          position: relative;
+          border-color: $field-border;
+          border-bottom-color: $panel;
+          background-color: $panel;
+          color: inherit;
+        }
+
+        &[hidden] {
+          display: none;
+        }
+      }
+    }
+
+    details {
+      margin: 0;
+
+      // the tabs replace them
+      summary {
+        display: none;
+      }
+
+      &[open] {
+        padding: 0.4em 0.8em 0.6em 0.8em;
+        background-color: $panel;
+        border: 1px solid $field-border;
+        border-top: none;
+        border-radius: 0 0 0.4em 0.4em;
+      }
+
+      p {
+        margin: 0.3em 0;
+        font-size: inherit;
+      }
+    }
   }
 
-  // units which are not from the system itself
-  .filler {
-    opacity: 0.5;
+  details.constants datalist {
+    &::before {
+      content: none;
+    }
+
+    // the names are clear enough. The value appears in the input when selected
+    option:not(:empty)::before {
+      content: none;
+    }
   }
 
-  p.filler {
-    margin: 0.3em 0 0 0;
-    font-size: inherit;
-  }
-}
+  details.settings .grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 24em);
+    gap: 0.45em 1em;
+    align-items: center;
+    margin-top: 0.5em;
 
-// the examples are physical constants, their names are clear enough. The value appears in the input when selected
-form#unitconverter.demo datalist#unitconverter_value-examples option:not(:empty)::before {
-  content: none;
-}
+    > div {
+      display: contents;
+    }
 
-// all units that are recognized. That are many
-form#unitconverter.demo details.units {
-  max-width: 100%;
-  box-sizing: border-box;
+    label {
+      margin: 0;
+    }
 
-  .scroll {
-    max-height: 20em;
-    overflow: auto;
-  }
-
-  tbody th {
-    padding-top: 0.7em;
+    .help {
+      grid-column: 2;
+      margin: -0.2em 0 0 0;
+    }
   }
 
-  .ambiguous {
-    opacity: 0.5;
-  }
-}
+  details.units,
+  details.baseunits {
+    table {
+      width: auto;
+      margin: 0.3em 0 0 0;
+      border: none;
+      border-collapse: collapse;
+      background: none;
+      box-shadow: none;
+    }
 
-// units that can be clicked
-form#unitconverter.demo details.units,
-form#unitconverter.demo details.baseunits {
-  p {
-    margin: 0.3em 0;
-    font-size: inherit;
+    th,
+    td {
+      padding: 0.1em 1.5em 0.1em 0;
+      border: none;
+      background: none;
+      font-size: inherit;
+      text-align: left;
+    }
+
+    // units which are not from the system itself
+    .filler {
+      opacity: 0.5;
+    }
+
+    // units that can be clicked
+    button {
+      width: auto;
+      padding: 0 0.2em;
+      border: none;
+      background: none;
+      color: $element-color;
+      font: inherit;
+      cursor: pointer;
+    }
   }
 
-  button {
-    width: auto;
-    padding: 0 0.2em;
-    border: none;
-    background: none;
-    color: $element-color;
-    font: inherit;
-    cursor: pointer;
+  // all units that are recognized. That are many
+  details.units {
+    .scroll {
+      max-height: 20em;
+      overflow: auto;
+    }
+
+    tbody th {
+      padding-top: 0.7em;
+    }
+
+    .ambiguous {
+      opacity: 0.5;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // the name of the system above its value
+    table.result {
+      display: block;
+      width: 100%;
+
+      tbody {
+        display: block;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        padding: 0.2em 0;
+      }
+
+      th {
+        grid-column: 1 / -1;
+        font-size: 0.85em;
+        line-height: 1.2;
+      }
+
+      td.integer {
+        text-align: left;
+      }
+
+      td.numerals, td.error {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .tabs button {
+      padding: 0.3em 0.6em;
+    }
+
+    details.settings .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2em;
+
+      label {
+        margin-top: 0.4em;
+      }
+
+      .help {
+        grid-column: 1;
+        margin: 0;
+      }
+    }
   }
 }
 
