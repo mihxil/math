@@ -1600,8 +1600,8 @@ service. A system outside this module is made available by implementing that pro
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString(<span class="string"><span class="delimiter">&quot;</span><span class="content">3 milliarium</span><span class="delimiter">&quot;</span></span>);
-RomanUnits.INSTANCE.formatInNumerals(distance); <span class="comment">// Optional[III milliarium]</span>
+<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString(<span class="string"><span class="delimiter">&quot;</span><span class="content">3 MILLE PASSVS</span><span class="delimiter">&quot;</span></span>);
+RomanUnits.INSTANCE.formatInNumerals(distance); <span class="comment">// Optional[III MILLE PASSVS]</span>
 RomanNumerals.INSTANCE.format(exactly(<span class="float">1.25</span>));   <span class="comment">// I∴</span></code></pre>
 </div>
 </div>
@@ -3968,7 +3968,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <li><button type="button" data-value="1 W" data-system="FFF">A watt in furlong–firkin–fortnight</button> <span>1 W → FFF</span></li>
         <li><button type="button" data-value="42.195 km" data-system="Ancient Roman">A marathon in Roman miles</button> <span>42.195 km → Ancient Roman</span></li>
         <li><button type="button" data-value="1 acre" data-system="Ancient Roman">An acre in Roman iugera</button> <span>1 acre → Ancient Roman</span></li>
-        <li><button type="button" data-value="3 milliarium" data-system="Ancient Greek">Three Roman miles in Greek stadia</button> <span>3 milliarium → Ancient Greek</span></li>
+        <li><button type="button" data-value="3 MILLE PASSVS" data-system="Ancient Greek">Three Roman miles in Greek stadia</button> <span>3 MILLE PASSVS → Ancient Greek</span></li>
         <li><button type="button" data-value="568 ml" data-system="Babylonian">A pint of beer, for a Babylonian</button> <span>568 ml → Babylonian</span></li>
         <li><button type="button" data-value="2026" data-system="Ancient Egyptian">This year in hieroglyphs</button> <span>2026 → Ancient Egyptian</span></li>
         <li><button type="button" data-value="60 km/h" data-system="Ancient Egyptian">60 km/h in cubits per day</button> <span>60 km/h → Ancient Egyptian</span></li>
