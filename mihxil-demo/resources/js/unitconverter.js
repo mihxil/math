@@ -30,6 +30,8 @@ export class UnitConverter extends BaseClass {
         BaseClass.rememberOpen(this.baseUnitsElement, 'mihxil.unitconverter.baseunits.open');
         BaseClass.rememberOpen(this.unitsElement, 'mihxil.unitconverter.units.open');
         BaseClass.rememberOpen(this.constantsElement, 'mihxil.unitconverter.constants.open');
+        this.triesElement = this.form.querySelector("details.tries");
+        BaseClass.rememberOpen(this.triesElement, 'mihxil.unitconverter.tries.open');
         this.setupTabs();
         this.filled = false;
         this.typingTimer = null;
@@ -87,6 +89,16 @@ export class UnitConverter extends BaseClass {
                 const system = e.target.closest("[data-system]")?.dataset.system;
                 if (system && this.system.value !== system) {
                     this.system.value = system;
+                    this.system.dispatchEvent(new Event('change'));
+                }
+            });
+            // an example that is converted to the system that makes it interesting
+            this.triesElement.addEventListener('click', (e) => {
+                const button = e.target.closest("button[data-value]");
+                if (button) {
+                    this.input.value = button.dataset.value;
+                    this.highlightExample();
+                    this.system.value = button.dataset.system;
                     this.system.dispatchEvent(new Event('change'));
                 }
             });

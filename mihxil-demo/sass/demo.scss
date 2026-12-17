@@ -455,6 +455,38 @@ $panel: #f5f5f5;
     }
   }
 
+  details.tries ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(22em, 1fr));
+    gap: 0.25em 1.5em;
+    margin: 0.3em 0;
+    padding: 0;
+    list-style: none;
+
+    button {
+      width: auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      color: $element-color;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    // what is converted
+    span {
+      display: block;
+      font-size: 0.85em;
+      color: $muted;
+    }
+  }
+
   details.constants datalist {
     &::before {
       content: none;

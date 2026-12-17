@@ -352,6 +352,33 @@ button.cheerpjprogress.loading::after {
   margin: 0.3em 0;
   font-size: inherit;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22em, 1fr));
+  gap: 0.25em 1.5em;
+  margin: 0.3em 0;
+  padding: 0;
+  list-style: none;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul button {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #009999;
+  text-align: left;
+  cursor: pointer;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul button:hover {
+  text-decoration: underline;
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul span {
+  display: block;
+  font-size: 0.85em;
+  color: #5f6b6b;
+}
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist::before {
   content: none;
 }
