@@ -136,7 +136,7 @@ public final class UnitsParser {
             if (start == pos || Character.isDigit(source.charAt(pos - 1))) {
                 throw error(pos < source.length() ? "Unexpected '" + source.charAt(pos) + "'" : "Unit expected");
             }
-            atom = lookup(source.substring(start, pos));
+            atom = lookup(multiWordSymbol(source.substring(start, pos)));
             if (exponentsOnly) {
                 atom = new CompositeUnits(RealField.INSTANCE.one(), atom.getCanonicalExponents());
             }
@@ -206,6 +206,42 @@ public final class UnitsParser {
 
     private static boolean isSymbolChar(int c) {
         return Character.isLetter(c) || TextUtils.unsubscript(Character.toString(c)).codePointAt(0) != c || c == '°' || c == '☉' || c == 'µ' || c == '%';
+    }
+
+    /**
+     * Some symbols consist of several words, like the Roman {@code MILLE PASSVS}. If the given word, followed by a space and the
+     * next word(s), is such a symbol, then consume those words too. Otherwise, the space means multiplication, as usual.
+     */
+    private String multiWordSymbol(String word) {
+        String result = word;
+        while (true) {
+            int afterSpaces = pos;
+            while (afterSpaces < source.length() && source.charAt(afterSpaces) == ' ') {
+                afterSpaces++;
+            }
+            if (afterSpaces == pos) {
+                return result;
+            }
+            int end = afterSpaces;
+            while (end < source.length() && isSymbolChar(source.codePointAt(end))) {
+                end += Character.charCount(source.codePointAt(end));
+            }
+            if (end == afterSpaces) {
+                return result;
+            }
+            String candidate = result + " " + source.substring(afterSpaces, end);
+            if (!isKnownSymbol(candidate)) {
+                return result;
+            }
+            result = candidate;
+            pos = end;
+        }
+    }
+
+    private static boolean isKnownSymbol(String symbol) {
+        return symbols().containsKey(symbol) || ConfigurationService.getConfigurationAspect(UnitsConfiguration.class).getPreferredSystem()
+            .map(system -> symbolsOf(system).containsKey(symbol))
+            .orElse(false);
     }
 
     private void skipSpaces() {

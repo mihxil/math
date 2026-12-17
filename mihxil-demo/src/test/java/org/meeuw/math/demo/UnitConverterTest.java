@@ -92,7 +92,7 @@ class UnitConverterTest {
     @Test
     void preferredSystemOnlyChangesIfNeeded() {
         assertThat(UnitConverter.preferredSystemFor("SI", "m", "US customary")).isEqualTo("US customary");
-        assertThat(UnitConverter.preferredSystemFor("Ancient Roman", "pes", "")).isEqualTo("");
+        assertThat(UnitConverter.preferredSystemFor("Ancient Roman", "PES", "")).isEqualTo("");
         assertThat(UnitConverter.preferredSystemFor("Ancient Chinese", "尺", "")).isEqualTo("Ancient Chinese");
     }
 
@@ -104,8 +104,8 @@ class UnitConverterTest {
 
     @Test
     void ownNumerals() {
-        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "own", "", "")).isEqualTo("3 milliarium ≈ III milliarium");
-        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "", "", "")).isEqualTo("3 milliarium");
+        assertThat(UnitConverter.convert("3 MILLE PASSVS", "Ancient Roman", "", "", "own", "", "")).isEqualTo("3 MILLE PASSVS ≈ III MILLE PASSVS");
+        assertThat(UnitConverter.convert("3 MILLE PASSVS", "Ancient Roman", "", "", "", "", "")).isEqualTo("3 MILLE PASSVS");
         assertThat(UnitConverter.convert("3 m", "SI", "", "", "own", "", "")).isEqualTo("3 m");
     }
 
@@ -113,7 +113,7 @@ class UnitConverterTest {
     void numeralsWithOtherBase() {
         assertThat(UnitConverter.convert("255 m", "SI", "", "", "hexadecimal", "", "")).isEqualTo("255 m ≈ FF₁₆ m");
         assertThat(UnitConverter.convert("5 m", "SI", "", "", "binary", "", "")).isEqualTo("5 m ≈ 101₂ m");
-        assertThat(UnitConverter.convert("3 milliarium", "Ancient Roman", "", "", "binary", "", "")).isEqualTo("3 milliarium ≈ 11₂ milliarium");
+        assertThat(UnitConverter.convert("3 MILLE PASSVS", "Ancient Roman", "", "", "binary", "", "")).isEqualTo("3 MILLE PASSVS ≈ 11₂ MILLE PASSVS");
     }
 
     @Test
@@ -195,7 +195,7 @@ class UnitConverterTest {
     void divisionNotation() {
         assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "", "")).isEqualTo("3 m·s⁻¹");
         assertThat(UnitConverter.convert("3 m/s", "SI", "", "", "", "DIVISION", "")).isEqualTo("3 m/s");
-        assertThat(UnitConverter.convert("1 m/s", "Ancient Roman", "", "", "own", "DIVISION", "")).contains(" pes/dies ≈ ").endsWith(" pes/dies");
+        assertThat(UnitConverter.convert("1 m/s", "Ancient Roman", "", "", "own", "DIVISION", "")).contains(" PES/DIES ≈ ").endsWith(" PES/DIES");
     }
 
     @Test
@@ -211,7 +211,7 @@ class UnitConverterTest {
         assertThat(UnitConverter.convert("440 Hz", "SI")).isEqualTo("440 Hz");
         for (String notation : new String[] {"", "ROUND_VALUE", "PLUS_MINUS", "PARENTHESES"}) {
             assertThat(UnitConverter.convert("6 h", "French Revolutionary", "", "", "", "", notation)).isEqualTo("2.5 heure");
-            assertThat(UnitConverter.convert("6 h", "Ancient Roman", "", "", "", "", notation)).isEqualTo("6 hora");
+            assertThat(UnitConverter.convert("6 h", "Ancient Roman", "", "", "", "", notation)).isEqualTo("6 HORA");
         }
     }
 

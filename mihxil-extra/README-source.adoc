@@ -48,8 +48,8 @@ The Egyptian, Greek, Roman, Babylonian, Japanese, Chinese (counting rods) and Ma
 
 [source,java]
 ----
-PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString("3 milliarium");
-RomanUnits.INSTANCE.formatInNumerals(distance); // Optional[III milliarium]
+PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString("3 MILLE PASSVS");
+RomanUnits.INSTANCE.formatInNumerals(distance); // Optional[III MILLE PASSVS]
 RomanNumerals.INSTANCE.format(exactly(1.25));   // I∴
 ----
 

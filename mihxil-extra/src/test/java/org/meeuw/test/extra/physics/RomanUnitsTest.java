@@ -40,7 +40,7 @@ class RomanUnitsTest implements SystemOfMeasurementsTheory {
     void sizes() {
         assertThat(one(RomanUnits.digitus).toUnits(m).doubleValue()).isCloseTo(0.0185, withPercentage(0.5));
         assertThat(one(RomanUnits.stadium).toUnits(m).doubleValue()).isCloseTo(185, withPercentage(0.5));
-        assertThat(one(RomanUnits.milliarium).toUnits(m).doubleValue()).isCloseTo(1480, withPercentage(0.5));
+        assertThat(one(RomanUnits.millePassus).toUnits(m).doubleValue()).isCloseTo(1480, withPercentage(0.5));
         assertThat(one(RomanUnits.iugerum).toUnits(m.pow(2)).doubleValue()).isCloseTo(2523, withPercentage(0.5));
         assertThat(one(RomanUnits.centuria).toUnits(SI.ha).doubleValue()).isCloseTo(50.5, withPercentage(0.5));
         assertThat(one(RomanUnits.amphora).toUnits(SI.litre).doubleValue()).isCloseTo(25.9, withPercentage(0.5));
@@ -56,23 +56,33 @@ class RomanUnitsTest implements SystemOfMeasurementsTheory {
 
     @Test
     void unitThatFits() {
-        assertThat(inRoman("2 cm")).isEqualTo("digitus");
-        assertThat(inRoman("1 m")).isEqualTo("pes");
-        assertThat(inRoman("42 km")).isEqualTo("milliarium");
-        assertThat(inRoman("2 m²")).isEqualTo("pes²");
-        assertThat(inRoman("1 ha")).isEqualTo("iugerum");
-        assertThat(inRoman("0.75 l")).isEqualTo("sextarius");
-        assertThat(inRoman("70 kg")).isEqualTo("libra");
-        assertThat(inRoman("2 h")).isEqualTo("hora");
-        assertThat(inRoman("14 d")).isEqualTo("nundinae");
-        assertThat(inRoman("2 a")).isEqualTo("annus");
+        assertThat(inRoman("2 cm")).isEqualTo("DIGITVS");
+        assertThat(inRoman("1 m")).isEqualTo("PES");
+        assertThat(inRoman("42 km")).isEqualTo("MILLE PASSVS");
+        assertThat(inRoman("2 m²")).isEqualTo("PES²");
+        assertThat(inRoman("1 ha")).isEqualTo("IVGERVM");
+        assertThat(inRoman("0.75 l")).isEqualTo("SEXTARIVS");
+        assertThat(inRoman("70 kg")).isEqualTo("LIBRA");
+        assertThat(inRoman("2 h")).isEqualTo("HORA");
+        assertThat(inRoman("14 d")).isEqualTo("NVNDINAE");
+        assertThat(inRoman("2 a")).isEqualTo("ANNVS");
     }
 
     @Test
     void romanNumerals() {
-        PhysicalNumber stone = PhysicalNumbers.INSTANCE.fromString("3 milliarium");
-        assertThat(RomanUnits.INSTANCE.formatInNumerals(stone)).contains("III milliarium");
+        PhysicalNumber stone = PhysicalNumbers.INSTANCE.fromString("3 MILLE PASSVS");
+        assertThat(RomanUnits.INSTANCE.formatInNumerals(stone)).contains("III MILLE PASSVS");
         assertThat(SI.INSTANCE.formatInNumerals(stone)).isEmpty();
+    }
+
+    @Test
+    void multiWordSymbolsCanBeParsed() {
+        assertThat(UnitsParser.parse("MILLE PASSVS")).isEqualTo(RomanUnits.millePassus);
+        assertThat(UnitsParser.parse("mille passus")).isEqualTo(RomanUnits.millePassus);
+        assertThat(UnitsParser.parse("MILLE PASSVS/HORA").toString()).isEqualTo("MILLE PASSVS·HORA⁻¹");
+        assertThat(PhysicalNumbers.INSTANCE.fromString("2 MILLE PASSVS").toUnits(m).doubleValue()).isCloseTo(2960, withPercentage(0.5));
+        // a space between words that don't form a symbol together still means multiplication
+        assertThat(UnitsParser.parse("PASSVS LIBRA").toString()).isEqualTo("PASSVS·LIBRA");
     }
 
     @Test
