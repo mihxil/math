@@ -22,7 +22,8 @@ export class BaseClass {
         this.form = document.querySelector(formSelector);
 
         this.output = this.form.querySelector('output');
-        this.button = this.form.querySelector('button');
+        // the one that converts. Others may be examples, like in the unit converter
+        this.button = this.form.querySelector('button.cheerpjprogress, button[name=submit]') ?? this.form.querySelector('button');
         this.ready = false;
         this.running = false;
         this.cancelled = false;

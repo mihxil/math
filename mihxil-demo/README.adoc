@@ -1731,6 +1731,33 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
   <div class="more">
     <!-- one tab per details, made by unitconverter.js. Only one of them is open -->
     <div class="tabs" role="tablist"></div>
+    <details name="unitconverter_more" class="tries" open>
+      <summary>try</summary>
+      <ul>
+        <li><button type="button" data-value="299792458 m/s" data-system="FFF">The speed of light in furlongs per fortnight</button> <span>299792458 m/s → FFF</span></li>
+        <li><button type="button" data-value="10.44 m/s" data-system="FFF">Usain Bolt (100 m in 9.58 s), in furlongs per fortnight</button> <span>10.44 m/s → FFF</span></li>
+        <li><button type="button" data-value="1 W" data-system="FFF">A watt in furlong–firkin–fortnight</button> <span>1 W → FFF</span></li>
+        <li><button type="button" data-value="42.195 km" data-system="Ancient Roman">A marathon in Roman miles</button> <span>42.195 km → Ancient Roman</span></li>
+        <li><button type="button" data-value="1 acre" data-system="Ancient Roman">An acre in Roman iugera</button> <span>1 acre → Ancient Roman</span></li>
+        <li><button type="button" data-value="3 milliarium" data-system="Ancient Greek">Three Roman miles in Greek stadia</button> <span>3 milliarium → Ancient Greek</span></li>
+        <li><button type="button" data-value="568 ml" data-system="Babylonian">A pint of beer, for a Babylonian</button> <span>568 ml → Babylonian</span></li>
+        <li><button type="button" data-value="2026" data-system="Ancient Egyptian">This year in hieroglyphs</button> <span>2026 → Ancient Egyptian</span></li>
+        <li><button type="button" data-value="60 km/h" data-system="Ancient Egyptian">60 km/h in cubits per day</button> <span>60 km/h → Ancient Egyptian</span></li>
+        <li><button type="button" data-value="13.8·10⁹ a" data-system="Maya">The age of the universe in Maya bʼakʼtuns</button> <span>13.8·10⁹ a → Maya</span></li>
+        <li><button type="button" data-value="8849 m" data-system="Japanese">Mount Everest in Japanese ri</button> <span>8849 m → Japanese</span></li>
+        <li><button type="button" data-value="1 h" data-system="French Revolutionary">An hour in decimal minutes</button> <span>1 h → French Revolutionary</span></li>
+        <li><button type="button" data-value="1 ly" data-system="Amsterdam 1800s">A light-year in Amsterdam feet</button> <span>1 ly → Amsterdam 1800s</span></li>
+        <li><button type="button" data-value="1 gal" data-system="British imperial">A US gallon in imperial gallons</button> <span>1 gal → British imperial</span></li>
+        <li><button type="button" data-value="1 mm/s" data-system="US customary">A snail in yards per minute</button> <span>1 mm/s → US customary</span></li>
+        <li><button type="button" data-value="440 Hz" data-system="7C">Concert pitch A, in middle Cs</button> <span>440 Hz → 7C</span></li>
+        <li><button type="button" data-value="1.8 m" data-system="Planck">Your height in Planck lengths</button> <span>1.8 m → Planck</span></li>
+        <li><button type="button" data-value="5.972·10²⁴ kg" data-system="Hartree atomic">The mass of the earth in electron masses</button> <span>5.972·10²⁴ kg → Hartree atomic</span></li>
+        <li><button type="button" data-value="1 kg" data-system="Natural">A kilogram in electronvolts</button> <span>1 kg → Natural</span></li>
+        <li><button type="button" data-value="70 kg" data-system="Potrzebie">Your mass in Potrzebie</button> <span>70 kg → Potrzebie</span></li>
+        <li><button type="button" data-value="1 mi" data-system="Potrzebie">A mile in potrzebies</button> <span>1 mi → Potrzebie</span></li>
+        <li><button type="button" data-value="20 °C" data-system="Potrzebie">Room temperature in Potrzebie</button> <span>20 °C → Potrzebie</span></li>
+      </ul>
+    </details>
     <details name="unitconverter_more" class="constants">
       <summary>constants</summary>
       <p>Click one to convert it.</p>
