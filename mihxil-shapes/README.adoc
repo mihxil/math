@@ -10,10 +10,10 @@
 
 
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg[Maven Central,link=https://search.maven.org/search?q=g:%22org.meeuw.math%22]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-shapes]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-shapes.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-shapes]
 
-The `shapes` modules contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.
+The `shapes` module contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.
 
 [source,java]
 ----
