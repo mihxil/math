@@ -379,9 +379,14 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
 
 
 
+    /**
+     * The uncertainty is propagated with the derivative {@code 1/√(1 - x²)}. That is infinite at -1 and 1, so the uncertainty is
+     * limited to the whole range of the arcsine, π.
+     */
     @Override
     public UncertainNumber<Double> asin(Double aDouble, Double dn) {
-        return null;
+        final double value = Math.asin(aDouble);
+        return uncertain(value, Math.min(Math.PI, Math.abs(dn) / Math.sqrt(1d - aDouble * aDouble)));
     }
 
     @Override
@@ -392,18 +397,36 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
         );
     }
 
+    /**
+     * Like {@link #asin(Double, Double)}: the derivative is {@code -1/√(1 - x²)}.
+     */
     @Override
     public UncertainNumber<Double> acos(Double aDouble, Double dn) {
-        return null;
+        final double value = Math.acos(aDouble);
+        return uncertain(value, Math.min(Math.PI, Math.abs(dn) / Math.sqrt(1d - aDouble * aDouble)));
     }
 
+    /**
+     * The uncertainty is propagated with the derivative {@code 1/cos²(x)}.
+     */
     @Override
     public UncertainNumber<Double> tan(Double aDouble, Double dn) {
-        return null;
+        final double value = Math.tan(aDouble);
+        final double cosine = Math.cos(aDouble);
+        return uncertain(value, Math.abs(dn) / (cosine * cosine));
     }
 
+    /**
+     * The uncertainties of {@code x} and {@code y} are propagated with the partial derivatives {@code -y/(x² + y²)} and
+     * {@code x/(x² + y²)}, and combined as independent ones. In the origin the angle can be anything.
+     */
     @Override
     public UncertainNumber<Double> atan2(Double y, Double dy, Double x, Double dx) {
-        return null;
+        final double value = Math.atan2(y, x);
+        final double denominator = x * x + y * y;
+        if (denominator == 0d) {
+            return uncertain(value, 1d + Math.abs(value));
+        }
+        return uncertain(value, Math.hypot(y / denominator * dx, x / denominator * dy));
     }
 }

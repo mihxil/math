@@ -191,6 +191,33 @@ class DoubleOperationsTest {
     }
 
     @Test
+    void asinWithUncertainty() {
+        // the derivative in 0.5 is 1/√0.75
+        assertThat(INSTANCE.asin(0.5, 0.01).getUncertainty()).isCloseTo(0.01 / Math.sqrt(0.75), Offset.offset(1e-12));
+        // where the derivative is infinite, the uncertainty is the whole range
+        assertThat(INSTANCE.asin(1d, 0.01).getUncertainty()).isCloseTo(Math.PI, Offset.offset(1e-12));
+    }
+
+    @Test
+    void acosWithUncertainty() {
+        assertThat(INSTANCE.acos(0.5, 0.01).getValue()).isCloseTo(Math.PI / 3, Offset.offset(1e-12));
+        assertThat(INSTANCE.acos(0.5, 0.01).getUncertainty()).isCloseTo(0.01 / Math.sqrt(0.75), Offset.offset(1e-12));
+    }
+
+    @Test
+    void tanWithUncertainty() {
+        // the derivative in π/4 is 2
+        assertThat(INSTANCE.tan(Math.PI / 4, 0.01).getUncertainty()).isCloseTo(0.02, Offset.offset(1e-12));
+    }
+
+    @Test
+    void atan2WithUncertainty() {
+        // in (1, 1) both partial derivatives are 1/2 in absolute value
+        assertThat(INSTANCE.atan2(1d, 0.01, 1d, 0.01).getUncertainty()).isCloseTo(Math.hypot(0.005, 0.005), Offset.offset(1e-12));
+        assertThat(INSTANCE.atan2(0d, 0.01, 0d, 0.01).getUncertainty()).isGreaterThan(0d);
+    }
+
+    @Test
         void orderOfMagnitude() {
         assertThat(INSTANCE.orderOfMagnitude(123456678d)).hasValue(8);
 
