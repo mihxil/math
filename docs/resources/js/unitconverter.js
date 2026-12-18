@@ -498,6 +498,7 @@ export class UnitConverter extends BaseClass {
         this.tabDetails.forEach((details, i) => {
             const tab = this.tabs.children[i];
             tab.textContent = details.querySelector("summary").textContent;
+            tab.title = tab.textContent; // the label may be cut off on small screens
             tab.hidden = details.hidden;
             tab.setAttribute("aria-selected", String(details.open && !details.hidden));
         });
