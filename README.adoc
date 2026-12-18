@@ -26,8 +26,59 @@ image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math.svg?color=blue[jav
 
 [NOTE]
 ====
-See link:https://mihxil.github.io/math/[this file in HTML] for proper display of the (few) mathematical equations and MP4-movies. This has some working demo's, but those are better elaborated in this link:https://mihxil.github.io/math/DEMO.html[dedicated page for that]. This uses webassembly to run java in your browser.
+See link:https://mihxil.github.io/math/[this file in HTML] for proper display of the (few) mathematical equations and MP4 movies. That also has some working demos, which run java in your browser with webassembly. They are also on a link:https://mihxil.github.io/math/DEMO.html[dedicated page].
 ====
+
+== Introduction
+
+Java has no operator overloading, and no common interface for 'things you can add or multiply'. This project provides
+one: interfaces for algebraic structures (groups, rings, fields, vector spaces, ...), many implementations of them (rational
+numbers, quaternions, permutations, p-adic numbers, matrices, ...), and property based tests to check that an implementation
+really obeys the rules of its structure.
+
+On top of that there are more practical things: numbers that keep track of their uncertainty, physical values with units
+that can be converted between all kinds of systems of measurements, running statistics, and parsing of dates like
+'tomorrow'.
+
+It is a hobby project. Everything is open source, and available from Maven Central.
+
+[cols="2,3,5"]
+|===
+|Module |Maven coordinates |What for
+
+|<<_math,math>>
+|`org.meeuw.math:mihxil-math`
+|The interfaces of the algebraic structures, uncertain numbers, formatting, numerals. The core that all others use.
+|<<_algebra,algebra>>
+|`org.meeuw.math:mihxil-algebra`
+|Implementations of the algebraic structures.
+|<<theories,theories>>
+|`org.meeuw.math:mihxil-theories`
+|Property based tests (with jqwik) for algebraic structures, and for general java contracts like `equals` and `Comparable`.
+|<<_math_parser,math parser>>
+|`org.meeuw.math:mihxil-math-parser`
+|Parsing expressions to syntax trees of algebraic elements.
+|<<_physics,physics>>
+|`org.meeuw.math:mihxil-physics`
+|Physical values with units and uncertainties, and systems of measurements.
+|<<_extra,extra>>
+|`org.meeuw.math:mihxil-extra`
+|Historical, local and joke systems of measurements, and numerals like Roman ones.
+|<<_statistics,statistics>>
+|`org.meeuw.math:mihxil-statistics`
+|Running averages and standard deviations, event rates in sliding windows, rate limiting.
+|<<_time,time>>
+|`org.meeuw:mihxil-time`
+|Uncertain instants and durations, clocks for testing, and parsing of dates like 'next spring'.
+|<<shapes,shapes>>
+|`org.meeuw.math:mihxil-shapes`
+|Two and three dimensional shapes, which can be drawn as SVG.
+|<<configuration_service,configuration>>
+|`org.meeuw.configuration:mihxil-configuration`
+|Thread local configuration. Not related to math, so it has its own group.
+|===
+
+Note that `mihxil-time` and `mihxil-configuration` have another group id than the other modules.
 
 :leveloffset: 1
 
@@ -37,7 +88,7 @@ See link:https://mihxil.github.io/math/[this file in HTML] for proper display of
 :docs: {ghraw}docs
 
 
-The core of this project is quite abstract and more or less theoretical. But here are some handy things in this.
+The core of this project is rather abstract, but several modules are directly useful. Here are some examples to get started.
 
 NOTE: examples in this section use java 25's link:https://openjdk.org/jeps/512[compact source files]. The library itself is still compatible with java 17.
 
@@ -132,9 +183,9 @@ void main() {
 
 == theories
 
-This is based on https://jqwik.net/[jqwik]. This module provides sophisticated tests for algebraic structures, but also more straight forward things, like testing the contract of `Comparable`
+This is based on https://jqwik.net/[jqwik]. This module provides sophisticated tests for algebraic structures, but also more straightforward things, like testing the contract of `Comparable`.
 
-Start with adding  link:https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories[`org.meeuw.math:mihxil-theories`] as a dependency. This would be the maven syntax):
+Start with adding  link:https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories[`org.meeuw.math:mihxil-theories`] as a dependency. In Maven:
 [source, xml]
 ----
 <dependency>
@@ -178,7 +229,7 @@ class QuickStartTheoryTest implements ComparableTheory<MyComparable>{
     }
 }
 ----
-That's all, you can run in your IDE or with `mvn test`
+That's all. Run it in your IDE, or with `mvn test`.
 
 image::{docs}/quicktheory.png[title=QuickStartTheoryTest]
 
@@ -206,12 +257,12 @@ image::{docs}/quicktheory.png[title=QuickStartTheoryTest]
 
 
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-math]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math]
 image:https://javadoc.io/badge/org.meeuw.math/mihxil-math.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-math]
 
 The core dependency of the modules in the project. It provides the scaffolding for:
 
-- Abstract algebra's to ensure a common interface for basic operations. Java does not provide operator overloading. This provides an alternative. Implementations of these interfaces can be 'property-based' tested, to make sure that the implementation indeed adheres to the contracts.
+- Abstract algebras to ensure a common interface for basic operations. Java does not provide operator overloading. This provides an alternative. Implementations of these interfaces can be 'property-based' tested, to make sure that the implementation indeed adheres to the contracts.
 - An 'uncertain number' interface, plus an implementation of an algebraic field of uncertain numbers.
 - A Service Provider Interface for formatting the elements of abstract algebras.  This core module only provides an implementation to format  uncertain numbers, using proper rounding and scientific notation.
 
@@ -221,7 +272,7 @@ The idea is that every 'abstract algebra' consists of the implementation of two 
 
 . One of the extensions of  link:{ghm}abstractalgebra/AlgebraicElement.java[`org.meeuw.math.abstractalgebra.AlgebraicElement`] defines the properties of all elements of the algebra. It also should implement the actual operations like multiplication and addition.
 
-. One of the corresponding extensions of link:{ghm}abstractalgebra/AlgebraicStructure.java[`org.meeuw.math.abstractalgebra.AlgebraicStructure`], e.g.  link:{ghm}abstractalgebra/Field.java[`org.meeuw.math.abstractalgebra.Field`],  defines properties of the structure itself, and it also serves as a container for utility method for its elements. E.g. if the structure is powerful enough to implement determinants of matrices of its elements, it does so (and more advanced structures, may do it more sophisticatedly. E.g. `Ring` implements `determinant` without using division, but in `DivisionRing` the implementation is optimized with use of that operation)
+. One of the corresponding extensions of link:{ghm}abstractalgebra/AlgebraicStructure.java[`org.meeuw.math.abstractalgebra.AlgebraicStructure`], e.g.  link:{ghm}abstractalgebra/Field.java[`org.meeuw.math.abstractalgebra.Field`],  defines properties of the structure itself, and it also serves as a container for utility methods for its elements. E.g. if the structure is powerful enough to implement determinants of matrices of its elements, it does so (and more advanced structures may do it more sophisticatedly. E.g. `Ring` implements `determinant` without using division, but in `DivisionRing` the implementation is optimized with use of that operation)
 
 The terminology which is adopted is this:
 
@@ -246,7 +297,7 @@ The terminology which is adopted is this:
 |sine | `sin()`| sin | sin | sine| angle | link:{ghm}abstractalgebra/CompleteFieldElement.java[`CompleteFieldElement`]
 |cosine | `cos()` | cos | cos | cosine| angle | link:{ghm}abstractalgebra/CompleteFieldElement.java[`CompleteFieldElement`]
 |absolute value, distance to zero|  \|\|  | abs| abs| absolute value|| link:{ghm}abstractalgebra/MetricSpaceElement.java[`MetricSpaceElement`]
-|identify| + |  self |  |  |   | link:{ghm}abstractalgebra/AlgebraicElement.java[`AlgebraicElement`]
+|identity| + |  self |  |  |   | link:{ghm}abstractalgebra/AlgebraicElement.java[`AlgebraicElement`]
 
 
 7+^|comparison operators
@@ -292,7 +343,7 @@ Some algebraic elements are like real numbers. There are several interfaces dedi
 | class/interface  | description
 
 | link:{ghm}numbers/Scalar.java[`Scalar`] |
-A generic interface that defines the methods to convert to java (primitive) number objects. Like `doubleValue()` and `intValue()`. It extends a few interfaces for some properties which can be applied to other structures to, like `Sizeable` and `SignedNumber`.
+A generic interface that defines the methods to convert to java (primitive) number objects. Like `doubleValue()` and `intValue()`. It extends a few interfaces for some properties which can be applied to other structures too, like `Sizeable` and `SignedNumber`.
 
 | link:{ghm}abstractalgebra/ScalarFieldElement.java[`ScalarFieldElement`] |
 A `Scalar` that is also a `FieldElement`. So this is the link from number to algebra. Well-behaved field elements that also behave as a 'Number' may implement `ScalarFieldElement`
@@ -303,8 +354,7 @@ Even more similar to the everyday concept of a number are elements of an algebra
 | link:{ghm}numbers/NumberOperations.java[`NumberOperations`]
 link:{ghm}numbers/UncertaintyNumberOperations.java[`UncertaintyNumberOperations`]
 |
-Number like structures are backed by existing classes  `BigDecimal` and `Double`. These lack a common interface. Implementations of this class wrap these things with a common interface to all needed operations.
-. E.g. it may use `BigDecimalMath` for `BigDecimal` and `Math#log` for `Double`.
+Number like structures are backed by existing classes  `BigDecimal` and `Double`. These lack a common interface. Implementations of this class wrap these things with a common interface to all needed operations. E.g. it may use `BigDecimalMath` for `BigDecimal` and `Math#log` for `Double`.
 
 The specialization `UncertaintyNumberOperations` adds the logic for propagation of uncertainties.
 |===
@@ -318,7 +368,7 @@ The 'physics' module will add to this that these kinds of uncertainties may orig
 
 The 'statistics' module introduces uncertain numbers where the uncertainty is defined as the standard deviation in a collected set of values. These numbers are examples of elements that are actually stateful, because new values can be added to the set. This should not actually change the _value_ represented by  the object though, only decrease its _uncertainty_. On performing operations on these kinds of objects you would receive unmodifiable stateless objects with frozen value and uncertainty.
 
-It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in `UncertaintyNumberOperations'.  This is not currently pluggable or configurable, but it may well be.
+It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in `UncertaintyNumberOperations`.  This is not currently pluggable or configurable, but it may well be.
 
 |===
 | operation | formula | current uncertainty propagation algorithm
@@ -335,17 +385,18 @@ It is not always absolutely defined how propagations must happen. Some interpret
   \left(\ln(a) \cdot Δe\right)^2
 }]
 
-| sin/cos | latexmath:[\sin(\alpha \pm \Delta\alpha)] | latexmath:[\Delta\alpha]| | |
+| sine | latexmath:[\sin(\alpha \pm \Delta\alpha)] | latexmath:[\mid \cos(\alpha) \mid \cdot \Delta\alpha]. For ``double``s the largest deviation of the sine on latexmath:[[\alpha - \Delta\alpha, \alpha + \Delta\alpha\]], which is also right near its maxima and minima, where the cosine is zero.
+| cosine | latexmath:[\cos(\alpha \pm \Delta\alpha)] | latexmath:[\mid \sin(\alpha) \mid \cdot \Delta\alpha]
 |===
 
 ==== Zero
 
-Sometimes the value with uncertainty is exactly _zero_, so fractional uncertainty leads to division by zero exceptions. Therefore, for now fractional uncertainty is implemented like latexmath:[ \frac{Δa}{|a| +  Δa}] (rather then latexmath:[ \frac{Δa}{|a|}]), where the denominator can never become zero because the uncertainty is strictly bigger than zero.
+Sometimes the value with uncertainty is exactly _zero_, so fractional uncertainty leads to division by zero exceptions. Therefore, for now fractional uncertainty is implemented like latexmath:[ \frac{Δa}{|a| +  Δa}] (rather than latexmath:[ \frac{Δa}{|a|}]), where the denominator can never become zero because the uncertainty is strictly bigger than zero.
 
 
 === Testing
 
-In link:{gh}/mihxil-theories[mihxil-theories] for every algebraic structure interface there are 'theory' interfaces using link:https://jqwik.net/[jqwik]. Tests for actual implementations implement these interfaces and provide the code to supply a bunch of example link:{ght}test/ElementTheory.java#L20[`elements`].
+In link:{gh}/mihxil-theories[mihxil-theories] for every algebraic structure interface there are 'theory' interfaces using link:https://jqwik.net/[jqwik]. Tests for actual implementations implement these interfaces and provide the code to supply a bunch of example link:{ght}org/meeuw/theories/abstractalgebra/ElementTheory.java#L44[`elements`].
 
 Default methods then test whether all theoretical possibilities and limitations of the algebraic structure are indeed working.
 
@@ -366,7 +417,7 @@ Java - and also mathematics - normally requires that the equality operator ('`=`
 
 For several of the objects (the `Uncertain` ones) this represents a problem, because on one hand it is expected that things like `(x^-1^)^-1^ = x`, and on the other hand transitivity of equals is desired (`x = y ∧ y = z → x = z`).
 
-Therefore, the elements of algebra's have several methods for equality
+Therefore, the elements of algebras have several methods for equality
 
 ==== eq
 
@@ -378,7 +429,7 @@ For non-uncertain values, `eq` would behave the same as `equals`, the only diffe
 
 ==== strictlyEquals
 
-If the value is `Uncertain` then it also implements a method `strictlyEquals` which just compares the value without considering uncertainty. This guarantees transitivity, but e.g. reciprocity of inverse operator may not be, since e.g. because of rounding errors  ``(x^-1^)^-1^ !strictlyEquals  x`,
+If the value is `Uncertain` then it also implements a method `strictlyEquals` which just compares the value without considering uncertainty. This guarantees transitivity, but e.g. reciprocity of inverse operator may not be, since e.g. because of rounding errors `(x^-1^)^-1^ !strictlyEquals  x`.
 
 
 ==== equals
@@ -390,8 +441,8 @@ Via the `CompareConfiguration` configuration aspect, it can be configured though
 [source, java]
 ----
  withAspect(CompareConfiguration.class, compareConfiguration -> compareConfiguration.withEqualsIsStrict(false), () -> {
-     /// here equals behave like eq
- }
+     // here equals behaves like eq
+ });
 ----
 This common case can also be accessed more concisely:
 [source, java]
@@ -417,7 +468,7 @@ Formatting normally happens using Unicode if possible. So if it is common in mat
 
 === Numerals
 
-Numbers can be written with another base than ten, with `RadixNumerals` (an implementation of `Numerals`). The number of digits fits the uncertainty. Everything is written in that base, so `10²` in the last example is 16².
+Numbers can be written with another base than ten, with `RadixNumerals` (an implementation of `Numerals`). The number of digits fits the uncertainty. Everything is written in that base, so the `10²` in the last of these examples is 16².
 
 [source,java]
 ----
@@ -436,7 +487,7 @@ NumeralsService.get("hexadecimal"); // Optional[base 16]
 
 == Utilities
 
-To implement several aspects of the groups there are provided some utility class. We describe here a few which might be of particular interest.
+To implement several aspects of the groups some utility classes are provided. We describe here a few which might be of particular interest.
 
 === Cartesian product of streams
 
@@ -454,7 +505,7 @@ The most generic implementation requires for every axis a supplier for the strea
 This implementation then only advances streams, and needs no state otherwise.
 
 
-NOTE: Some videos are available to show this, which are not working here. Visit this page on link:{site}#_cartesian_product_of_streams[github pages]
+NOTE: Some videos are available to show this, which are not working here. Visit this page on link:{site}#_cartesian_product_of_streams[GitHub Pages].
 
 
 .All combinations of 2 streams of positive integers.
@@ -475,242 +526,253 @@ video::{docs}/diagonals-positive-plane.mp4[{videooptions}]
 
 :leveloffset: 1
 
-= time
-:toc:
+= algebra
+:gh: https://github.com/mihxil/math/
+:ghraw: https://raw.githubusercontent.com/mihxil/math/main/
+:ghblob: {gh}blob/main/
+:ghm: {ghblob}mihxil-math/src/main/java/org/meeuw/math/
+:gha: {ghblob}mihxil-algebra/src/main/java/org/meeuw/math/
 
-image:https://img.shields.io/maven-central/v/org.meeuw/mihxil-time.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw/mihxil-time]
-image:https://www.javadoc.io/badge/org.meeuw/mihxil-time.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw/mihxil-time]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-algebra]
+image:https://javadoc.io/badge/org.meeuw.math/mihxil-algebra.svg?color=blue[javadoc,link=https://javadoc.io/doc/org.meeuw.math/mihxil-algebra]
 
-This collects some utility related to time (actually to Durations and Instants). The main purpose is to provide a way to represent uncertain values of time, but it also provides some utilities for working with `Clock`, and a utility to parse 'relative' times.
+This contains various implementations of the algebraic structure interfaces of `mihxil-math`. Like `RationalNumber` (modelling of rational numbers ℚ), and the rotation group SO(3).
 
-== Uncertain `java.time` objects
+== Features
+=== Real numbers
 
-This module provides things like `org.meeuw.time.UcertainInstant` and `org.meeuw.time.UncertainDuration', which are very similar to their `java.time` equivalents, but implement also `UncertainNumber`, so basically represents temporary objects _with an uncertainty_ in their value.
+The field of real numbers. Backed by java primitive `double`. A `RealNumber` is also 'uncertain', which is used to keep track of rounding errors. This one is so basic that it is part of `mihxil-math` itself.
 
-== Clocks
-
-Because some uncertain values may be related to event rates, you may also need some things related to clocks. Especially, in test cases.
-
-=== `TestClock`
-
-A clock which must be manually 'ticked'. This  is mainly useful for testing purposes.
-
-=== `UniqueClock`
-
-A clock for which each call is guaranteed to result an Instant strictly after all previous calls. This can be used in tests, but also in production code, for example to ensure that events are always uniquely ordered.
-
-== Dynamic date time parsing
-
-Can be found in `DynamicDateTime`. E.g. parse things like 'tomorrow' to actual time instances. This is based on https://github.com/mmbase/mmbase/blob/MMBase-1_9/core/src/main/javacc/org/mmbase/util/dateparser/DateParser.jj[old MMBase code]. It is a https://javacc.org[javacc-grammar]. I modernized it to be fully based on `java.time` classes, and also incorporate the 'event searchers' I added to https://natty-parser.github.io[natty].
-
-=== syntax
-
-[NOTE]
-====
-This section is work in progress
-====
-
-The most basic idea is:
-[source]
-----
-[<base time>] [modifications]*
-----
-
-==== base time
-So, it starts with specifying some absolute time, which can be dynamic (refer to the current clock).
-
-If no <base time> is specified, that implies 'now'.
-
-Like so (where the current time is February 20, 2020)
-|===
-| Input | Output | remarks
-
-| now  | 2020-02-20T20:20+01:00[Europe/Amsterdam] |
-| | 2020-02-20T20:20+01:00[Europe/Amsterdam] | 'now' is the default, so the empty string is valid too.
-| today | 2020-02-20T00:00+01:00[Europe/Amsterdam]  | start with some rounded value
-| tohour | 2020-02-20T20:00+01:00[Europe/Amsterdam]  | other units than 'day' are possible too
-
-| 1973-03-05T06:00 | 1973-03-05T06:00+01:00[Europe/Amsterdam] | just state it in ISO format
-| 1973-03-05 | 1973-03-05T00:00+01:00[Europe/Amsterdam] | time is optional
-|===
-
-==== modifications
-
-Then zero or more 'modifications' or 'offset' can be given. Most basically with + and -.
-
-[options="header"]
-|===
-| Input | Output | remarks
-| now + 5 minute | 2020-02-20T20:25+01:00[Europe/Amsterdam] |
-| 2021-08-05T20:00 + 1 minute - 2 days | 2021-08-03T20:01+02:00[Europe/Amsterdam |
-| next week | 2021-08-03T20:01+02:00[Europe/Amsterdam |
-|===
-
-There are also ways to set offsets which are not implicitly positive or negative. They just jump to some relevant time of some current period.
-
-The offset can for example be something like 'this month', 'this day', or 'today', which basically arranges rounding
-
-[options="header"]
-|===
-| Input | Output | remarks
-| now this day | 2020-02-20T00:00+01:00[Europe/Amsterdam] |
-| now tohour | 2020-02-20T20:00+01:00[Europe/Amsterdam] | 'to-' is an alias for that too.
-| 2025-08-30 teatime | 2025-08-30T16:00+02:00[Europe/Amsterdam]
-| some other our indication can be used too
-|===
-
-==== event searchers
-
-Expression in quotes are 'event searchers'. They are basically a way to jump to occurrence of some registered event. For example, 'next "spring"' jumps to the next occurrence of the 'spring' equinox
-
-`org.meeuw.time.eventsearchers.EventSearcher` is the Service loader interface that is used for that, and currently the following implementations are provided:
-
-SeasonsEventSearcher:: Astronomical equinoxes and solstices 'spring', 'summer', 'fall' and 'winter'.
-ChristianHolidaySearcher:: "Christmas Day", "Easter Sunday", "Easter Monday", "Ascension Day", "Pentecost Sunday" and "Pentecost Monday"
-WellknownHolidaySearcher:: Well known (American) holidays like "New Year's Day", "Independence Day", "Labor Day", "Columbus Day", "Veterans Day" and "Thanksgiving".
-WellknownIrregularHolidaySearcher:: Some (American) events that do not occur every year, like "Election day"
-
-This is a bit US-centric because this was borrowed from natty, but it is possible to add your own event searchers by implementing the `EventSearcher` interface and registering it as a service provider.
-
-
-==== Time zone
-
-Finally, then entire thing can be postfixed and prefixed by an explicit timezone. The timezone defaults to `ZoneId#systemDefault`.
-
-[options="header"]
-|===
-| Input | Output | remarks
-| TZUTC today | 2025-11-23T00:00Z[UTC] |
-|===
+- element  link:{ghm}abstractalgebra/reals/RealNumber.java[`RealNumber`]
+- structure link:{ghm}abstractalgebra/reals/RealField.java[`RealField`]
 
 
 
-=== demo
+=== Arbitrary-precision real numbers
 
-Find link:https://mihxil.github.io/math/DEMO.html#demo_dynamicdate[a working demo] at github pages.
+The field of real numbers, but backed by java's `BigDecimal`. This means that it supports arbitrary precision, but, since this still
+is not _exact_ this still is uncertain, and rounding errors are propagated.
 
-=== Comparison to MMBase
-
-The parser in MMBase was actually implemented as an extension of `java.util.Date` itself (`org.mmbase.util.DynamicDate`), and was in that aspect simpler. But it was not a very good citizen because of that, because the actually value of the date could be 'dynamic', and sometimes that required some explicit conversion to a normal `java.util.Date` object. Turns out that date object can't be extended very well.
-
-So, this idea was dropped. The parser was taken as is but, it was converted to parse to `java.time.ZonedDateTime` instead of `java.util.Date`, also a wrapper class was added `DynamicDateTime`, which can contain a bit of configuration for the parsing (like the `Clock` to use).
-
-Also, inspired by natty, the 'event searchers' are added so the parser can also support holidays and other events like 'next spring'.
+- element link:{gha}abstractalgebra/bigdecimals/BigDecimalElement.java[`BigDecimalElement`]
+- structure link:{gha}abstractalgebra/bigdecimals/BigDecimalField.java[`BigDecimalField`]
 
 
+=== Rational numbers
 
-=== Comparison to natty
+The field of rational numbers. Implemented using two arbitrary sized `BigIntegers`.
 
-I always thought that for the use cases I saw natty was not a very good fit, and my own, old, mmbase utility was nicer.
+- element link:{gha}abstractalgebra/rationalnumbers/RationalNumber.java[`RationalNumber`]
+- structure link:{gha}abstractalgebra/rationalnumbers/RationalNumbers.java[`RationalNumbers`]
 
-- natty parses entire sentences, and tries to find all date-like strings in it, therefore, also it returns a complicated DateGroup object as a parse result
-- DynamicDateTime always parses to one ZonedDateTime, or gives an exception
+Also, since division is exact in this field, this does _not_ implement `UncertainNumber`.
 
-The idea is that this can be used in configurations or requests that are dependent on the current time. E.g., 'give me all objects created between 2 weeks ago' and 'now'.  Using the parser, it can support this for you. It'll parse ISO dates, but also 'now' and similar things.
+The cardinality is countable (ℵ~0~) so this _does_ implement `Streamable`.
+
+=== p-adic numbers
+
+Numbers with infinitely many digits _before_ the point, in a prime base p. This implementation supports those whose
+digits eventually repeat, which are exactly the rational numbers. So it is a field: e.g. in base 5, `-1` is `...4₅`, and
+`1/2` is `...2 3₅`. The link:https://mihxil.github.io/math/DEMO.html#demo_calculator[calculator demo] can calculate with them.
+
+- element link:{gha}abstractalgebra/padic/PAdicNumber.java[`PAdicNumber`]
+- structure link:{gha}abstractalgebra/padic/PAdicNumbers.java[`PAdicNumbers`], e.g. `PAdicNumbers.of(5)`
+
+=== Permutations
+
+The permutation group. An example of a non-abelian finite group.
+
+- element link:{gha}abstractalgebra/permutations/Permutation.java[`Permutation`]
+- structure link:{gha}abstractalgebra/permutations/PermutationGroup.java[`PermutationGroup`]
+
+This group is finite, so streamable. This means that the group also contains an implementation of 'all permutations' (this is non-trivial, it's using Knuth's algorithm).
+
+The permutation elements themselves are implemented as a `java.util.function.UnaryOperator` on `Object[]` which then performs the actual permutation.
 
 
-TODO: add more documentation
+=== Integers
+The most basic algebraic structure which can be created from integers are the integers (ℤ) themselves. They form a ring:
+
+- element link:{gha}abstractalgebra/integers/IntegerElement.java[`IntegerElement`]
+- structure link:{gha}abstractalgebra/integers/Integers.java[`Integers`]
+
+
+=== Even integers
+As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve
+
+- element link:{gha}abstractalgebra/integers/EvenInteger.java[`EvenInteger`]
+- structure link:{gha}abstractalgebra/integers/EvenIntegers.java[`EvenIntegers`]
+
+=== Natural numbers
+In the natural numbers ℕ (the non-negative integers), there can be no subtraction. So they only form a 'monoid' (both additive and multiplicative).
+
+- element link:{gha}abstractalgebra/integers/NaturalNumber.java[`NaturalNumber`]
+- structure link:{gha}abstractalgebra/integers/NaturalNumbers.java[`NaturalNumbers`]
+
+=== Modulo groups
+Integers can be simply restricted via modulo arithmetic to form a finite ring:
+
+- element link:{gha}abstractalgebra/integers/ModuloRingElement.java[`ModuloRingElement`]
+- structure link:{gha}abstractalgebra/integers/ModuloRing.java[`ModuloRing`]
+
+If the 'divisor' is a prime, then they even form a field, because the reciprocal can be defined:
+
+- element link:{gha}abstractalgebra/integers/ModuloFieldElement.java[`ModuloFieldElement`]
+- structure link:{gha}abstractalgebra/integers/ModuloField.java[`ModuloField`]
+
+=== Complex numbers
+
+Another well-known field is the field of complex numbers.
+
+- element link:{gha}abstractalgebra/complex/ComplexNumber.java[`ComplexNumber`]
+- structure link:{gha}abstractalgebra/complex/ComplexNumbers.java[`ComplexNumbers`]
+
+There are variants backed by `BigDecimal` (link:{gha}abstractalgebra/complex/BigComplexNumbers.java[`BigComplexNumbers`]),
+and with rational parts, the link:{gha}abstractalgebra/complex/GaussianRationals.java[`GaussianRationals`]. The latter are
+exact, and are used by the link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] if the input contains complex numbers.
+
+=== Quaternions
+
+Quaternions are forming a 'non-commutative' field, a link:{ghm}abstractalgebra/DivisionRing.java[DivisionRing]
+
+- element link:{gha}abstractalgebra/quaternions/Quaternion.java[`Quaternion`]
+- structure link:{gha}abstractalgebra/quaternions/Quaternions.java[`Quaternions`]
+
+=== Polynomials
+
+Polynomials in one variable, with coefficients from any abelian ring. They form a ring themselves.
+
+- element link:{gha}abstractalgebra/polynomial/Polynomial.java[`Polynomial`]
+- structure link:{gha}abstractalgebra/polynomial/PolynomialRing.java[`PolynomialRing`]
+
+=== Matrix and rotation groups
+
+==== SO(3) and SO(2)
+
+The rotations in three dimensions form another non-abelian (not-commutative) multiplicative group.
+
+- element link:{gha}abstractalgebra/dim3/Rotation.java[`Rotation`]
+- structure link:{gha}abstractalgebra/dim3/RotationGroup.java[`RotationGroup`]
+
+The rotations in the plane are in link:{gha}abstractalgebra/dim2/Rotation2Group.java[`Rotation2Group`].
+
+==== Linear groups
+
+Groups of invertible matrices, with elements of any field
+(link:{gha}abstractalgebra/linear/GeneralLinearGroup.java[`GeneralLinearGroup`]). If the determinant is plus or minus one,
+no division is needed for the inverse, so then the elements can come from any ring
+(link:{gha}abstractalgebra/linear/SpecialLinearGroup.java[`SpecialLinearGroup`]).
+
+=== Small groups and rings
+
+Some small structures, which are good examples, and useful to test the theories with.
+
+- The link:{gha}abstractalgebra/dihedral/DihedralGroup.java[dihedral groups] Dₙ, the symmetries of a regular polygon, e.g.
+  `DihedralGroup.of(3)` for the triangle.
+- The link:{gha}abstractalgebra/klein/KleinGroup.java[Klein four-group].
+- The link:{gha}abstractalgebra/bool/BooleanRing.java[booleans], which form a ring, with 'exclusive or' as addition and
+  'and' as multiplication.
+- The link:{gha}abstractalgebra/trivial/TrivialGroup.java[trivial group] and
+  link:{gha}abstractalgebra/trivial/TrivialRing.java[trivial ring], with only one element, and the
+  link:{gha}abstractalgebra/trivial/OddEvenRing.java[ring of 'odd' and 'even'].
+
+=== Circle groups
+
+Values on an interval whose ends are identified, so that addition wraps around: e.g. with
+`CircleGroup.of(RationalNumber.of(360))`, adding 90 to 315 gives 45. This is how `Angle` in link:https://mihxil.github.io/math/#shapes[shapes] represents how
+much a figure is turned.
+
+- element link:{gha}abstractalgebra/circlegroup/CircleElement.java[`CircleElement`]
+- structure link:{gha}abstractalgebra/circlegroup/CircleGroup.java[`CircleGroup`]
+
+=== Strings
+
+Actually, one of the simplest algebraic objects you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).
+
+- element link:{gha}abstractalgebra/strings/StringElement.java[`StringElement`]
+- structure link:{gha}abstractalgebra/strings/StringMonoid.java[`StringMonoid`]
+
+Their cardinality is only ℵ~0~, so `StringMonoid` also contains an implementation to stream all possible strings.
+
+=== Vector spaces
+
+link:{ghm}abstractalgebra/VectorSpace.java[Vector spaces], which manage link:{ghm}abstractalgebra/Vector.java[`vectors`], are basically fixed size sets of  link:{ghm}abstractalgebra/ScalarFieldElement.java[`scalars`], but combine that with several vector operations like cross and inner products.
+
+
 
 :leveloffset!:
 
 :leveloffset: 1
 
-= statistics
+= Theory testing [[theories]]
+:gh: https://github.com/mihxil/math/
+:ghblob: {gh}blob/main/
+:ght: {ghblob}mihxil-theories/src/main/java/
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-statistics.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-statistics]
-image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-statistics.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-statistics]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-theories.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories]
+image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-theories.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-theories]
+
+For testing the structures and objects of link:{gh}[mihxil-math], this provides 'property-based' testing, based on link:https://jqwik.net/[jqwik].
+
+This is provided as a set of interfaces named `...Theory`. Tests can implement these interfaces, and all contracts are tested. This normally requires the tests to implement a set of data points or 'elements'.
+
+== Non math related theories
+
+See link:{ght}org/meeuw/theories[`org.meeuw.theories`] for theories not directly related to mathematical structures, but merely to java contracts, e.g.
 
 
-Implementations of `DoubleElement`, which are based on calculating standard deviations on sets of incoming data, and use that as the uncertainty value.
+|===
 
-Also, it includes some classes to keep track of 'sliding window' values of averages.
+|class | goal | (example) methods
 
-== Windowed events
+|link:{ght}org/meeuw/theories/BasicObjectTheory.java[BasicObjectTheory]
+|Tests basic properties of any java object, mainly consistency of `equals` and `hashCode`
+| `equalsIsReflexive`
+  `equalsIsSymmetric`
+  `equalsIsTransitive`
+  `equalsIsConsistent`
+  `equalsReturnFalseOnNull`
+  `hashCodeIsSelfConsistent`
+  `hashCodeIsConsistentWithEquals`
+  `toString`
 
-.example of WindowedEventRate
+|link:{ght}org/meeuw/theories/ComparableTheory.java[ComparableTheory]
+|If an object is also `Comparable` then consistency of `compareTo` can be tested
+| `equalsConsistentWithComparable`
+
+|link:{ght}org/meeuw/theories/CharSequenceTheory.java[CharSequenceTheory]
+|The `CharSequence` interface also has a few methods that can be tested generically
+| `charAtIsConsistentWithToStringCharAt`
+  `subSequenceIsConsistent`
+|===
+
+:leveloffset!:
+
+:leveloffset: 1
+
+= math parser
+
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math-parser.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math-parser]
+image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-parser.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-math-parser]
+
+Represents expressions of algebraic elements and operators as abstract syntax trees (`org.meeuw.math.arithmetic.ast`), and
+parses them from text.
+
+`InfixParser` is a link:https://javacc.github.io/javacc/[javacc] grammar for the usual notation, with brackets, functions
+and constants. It works for any algebraic structure: the elements are parsed by the structure itself, and constants are
+looked up with a function you provide.
+
 [source,java]
 ----
-WindowedEventRate rate = WindowedEventRate.builder()
-            .bucketCount(50)
-            .window(Duration.ofMinutes(50))
-            .build();
-rate.newEvent();
-...
-..
-log.info("Measured rate: {} /s",  rate.getRate(TimeUnit.SECONDS) + " #/s");
-
-log.info("Measured rate: {}", rate); // toString
+InfixParser<RealNumber> parser = new InfixParser<>("sin(pi / 2) + 1", RealField.INSTANCE,
+    (sign, name) -> RealField.INSTANCE.getConstant(name));
+Expression<RealNumber> expression = parser.parse();
+expression.eval(); // 2
 ----
 
-.another example of WindowedEventRate
-[source,java]
-----
-import org.meeuw.configuration.ConfigurationService;
-import org.meeuw.math.Interval;
-import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.configuration.UncertaintyConfiguration;
-import org.meeuw.theories.abstractalgebra.UncertainDoubleTheory;
-import org.meeuw.time.TestClock;
+`AST.stream` produces all expressions that can be made from a list of values and a set of operators, and `AST.toInfix`
+writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] uses these.
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.data.Percentage.withPercentage;
-import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PARENTHESES;
-
-
-...
-
-ConfigurationService.withAspect(UncertaintyConfiguration.class, e -> e.withNotation(PARENTHESES),
-    () -> {
-        TestClock clock = new TestClock();
-        try (WindowedEventRate rate = WindowedEventRate.builder()
-            .window(Duration.ofSeconds(100))
-            .bucketCount(10)
-            .clock(clock)
-            .build()) {
-            for (int i = 0; i < 100; i++) {
-                rate.accept(5 + (i % 3));
-                clock.tick();
-            }
-            clock.tick(50);
-            assertThat(rate.isWarmingUp()).isFalse();
-            assertThat(rate.getRate()).isEqualTo(5.930038867295947);
-            assertThat(rate.toString()).isEqualTo("5.9(1.8) /s");
-        }
-    });
-----
-
-
-== Statisticals
-
-Just to keep track of averages and standard deviations of incoming data.
-
-
-=== Statistical Long
-
-Allow to enter 'longs' and similar objects.
-
-
-Like durations
-
-
-.keeps tracks of durations (in nanoseconds)
-[source,java]
-----
-StatisticalLong mes = new StatisticalLong(DURATION_NS);
-
-mes.enter(Duration.ofNanos(10), Duration.ofNanos(20));
-assertThat(mes.durationValue()).isEqualTo(Duration.ofNanos(15));
-assertThat(mes.optionalDurationValue()).contains(Duration.ofNanos(15));
-
-assertThat(mes.getStandardDeviation()).isEqualTo(5.0d); // 5 ns
-
-mes.enter(Duration.ofMinutes(5));
-
-assertThat(mes.optionalDurationValue()).contains(Duration.parse("PT1M40.00000001S"));
-
-----
-
-=== Statistical Double
+There is also a representation in reverse Polish notation, in `org.meeuw.math.arithmetic.rpn`.
 
 :leveloffset!:
 
@@ -718,13 +780,13 @@ assertThat(mes.optionalDurationValue()).contains(Duration.parse("PT1M40.00000001
 
 = physics
 :site: https://mihxil.github.io/math/
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-physics]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-physics]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-physics.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-physics]
 
 
-This module involves mostly around `PhysicalNumber` and its derivatives. A `PhysicalNumber` is a `DoubleElement`, but the uncertainty is stated (it is a `Measurement`), and knows how to propagate those uncertainties when doing algebraic operations.
+This module revolves mostly around `PhysicalNumber` and its derivatives. A `PhysicalNumber` is a `DoubleElement`, but the uncertainty is stated (it is a `Measurement`), and it knows how to propagate those uncertainties when doing algebraic operations.
 
-Also, a `PhysicalNumber` can be assigned `Units`. This can be used for proper displaying the value, and for dimensional analysis.
+Also, a `PhysicalNumber` can be assigned `Units`. This can be used for properly displaying the value, and for dimensional analysis.
 
 .Example code for how measurements work
 [source,java]
@@ -764,7 +826,7 @@ PhysicalNumber rateInHours = measurement.toUnits(Units.of(SI.hour).reciprocal())
 [source, java]
 .statistical number to measurement
 ----
- StatisticalDouble statisticalDouble = new StatisticalDouble();
+ StatisticalDoubleImpl statisticalDouble = new StatisticalDoubleImpl();
  statisticalDouble.enter(10d, 11d, 9d);
 
  PhysicalNumber measurement = new Measurement(statisticalDouble, Units.of(SI.min));
@@ -796,7 +858,7 @@ The following systems are available:
 
 |`SI`, `CGS`
 |The usual metric systems.
-|`UnitedStatesCustomaryUnits`, `ImperialUnits`
+|`UnitedStatesCustomaryUnits`, `BritishImperialUnits`
 |Customary units. The imperial system is a gravitational one (foot, pound-force, second).
 |`TechnicalUnits`
 |The technical metric system, with the kilogram-force as base unit.
@@ -846,7 +908,7 @@ are derived automatically.
 All systems are collected in `SystemsOfMeasurements`, which finds them through the `SystemsOfMeasurementsProvider`
 service. A system outside this module is made available by implementing that provider and registering it (with
 `provides` in `module-info.java`, or in `META-INF/services`). Generic tests, like the round trip property tests in
-`SystemOfMeasurementsTest`, run against every registered system. They are available in the `test-jar` of this module.
+`SystemOfMeasurementsTest` and `SystemOfMeasurementsTheory`, run against every registered system. They are available in the `test-jar` of this module.
 
 :leveloffset!:
 
@@ -854,7 +916,7 @@ service. A system outside this module is made available by implementing that pro
 
 = extra
 :site: https://mihxil.github.io/math/
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-extra]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-extra]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra]
 
 Extra systems of measurements (`org.meeuw.extra.physics`): historical and local ones, and jokes. And extra numerals (`org.meeuw.extra.numerals`), like Roman ones. This is amusing, but not very useful, so it is kept out of the link:{site}#_physics[physics] and link:{site}#_math[math] modules.
@@ -870,7 +932,7 @@ If this module is on the classpath, its systems are automatically found by `Syst
 |`GreekUnits`
 |Ancient Greece (Athens), based on the foot (_pous_), the drachma and the day. Uncertain too. The symbols are in Greek, and the names (like _stadion_) can be parsed too.
 |`RomanUnits`
-|Ancient Rome, based on the foot (_pes_), the pound (_libra_) and the day. Uncertain too.
+|Ancient Rome, based on the foot (_pes_), the pound (_libra_) and the day. Uncertain too. The symbols are in Latin capitals, as the Romans wrote them (`VNCIA`, `MILLE PASSVS`), and the modern lower case names (like _uncia_) can be parsed too.
 |`BabylonianUnits`
 |Babylon and Sumer, with many steps of 60. The symbols are in cuneiform, and the names (like _kush_) can be parsed too.
 |`JapaneseUnits`
@@ -924,126 +986,238 @@ All of these are also available by name via `NumeralsService`, e.g. `NumeralsSer
 
 :leveloffset: 1
 
-= algebra
-:gh: https://github.com/mihxil/math/
-:ghraw: https://raw.githubusercontent.com/mihxil/math/main/
-:ghblob: {gh}blob/main/
-:ghm: {ghblob}mihxil-math/src/main/java/org/meeuw/math/
-:gha: {ghblob}mihxil-algebra/src/main/java/org/meeuw/math/
+= statistics
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg[Maven Central,link=https://search.maven.org/search?q=g:%22org.meeuw.math%22]
-image:https://javadoc.io/badge/org.meeuw.math/mihxil-algebra.svg?color=blue[javadoc,link=https://javadoc.io/doc/org.meeuw.math/mihxil-algebra]
-
-This contains various implementations of the algebraic structure interfaces of `mihxil-math`. Like `RationalNumber` (modelling of rational numbers ℚ), and the rotation group SO(3).
-
-== Features
-=== Real numbers
-
-The field of real numbers. Backed by java primitive `double`. A `RealNumber` is also 'uncertain', which is used to keep track of rounding errors.
-
-- element  link:{gha}abstractalgebra/reals/RealNumber.java[`RealNumber`]
-- structure link:{gha}abstractalgebra/reals/RealField.java[`RealField`]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-statistics.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-statistics]
+image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-statistics.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-statistics]
 
 
+Implementations of `DoubleElement`, which are based on calculating standard deviations on sets of incoming data, and use that as the uncertainty value.
 
-=== Arbitrary-precision real numbers
+Also, it includes some classes to keep track of 'sliding window' values of averages.
 
-The field of reals numbers, but backed by java's `BigDecimal`. This means that it supports arbitrary precision, but, since this still
-is not _exact_ this still is uncertain, and rounding errors are propagated.
+== Windowed events
 
-- element link:{gha}abstractalgebra/reals/BigDecimalElement.java[`BigDecimalElement`]
-- structure link:{gha}abstractalgebra/reals/BigDecimalField.java[`BigDecimalField`]
+.example of WindowedEventRate
+[source,java]
+----
+WindowedEventRate rate = WindowedEventRate.builder()
+            .bucketCount(50)
+            .window(Duration.ofMinutes(50))
+            .build();
+rate.newEvent();
+...
+..
+log.info("Measured rate: {} /s", rate.getRate(TimeUnit.SECONDS));
 
+log.info("Measured rate: {}", rate); // toString
+----
 
-=== Rational numbers
+.another example of WindowedEventRate
+[source,java]
+----
+import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.Interval;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.configuration.UncertaintyConfiguration;
+import org.meeuw.theories.abstractalgebra.UncertainDoubleTheory;
+import org.meeuw.time.TestClock;
 
-The field of rational numbers. Implemented using two arbitrary sized `BigIntegers`.
-
-- element link:{gha}abstractalgebra/rationalnumbers/RationalNumber.java[`RationalNumber`]
-- structure link:{gha}abstractalgebra/rationalnumbers/RationalNumbers.java[`RationalNumbers`]
-
-Also, since division is exact in this field, this does _not_ implement `UncertainNumber`.
-
-The cardinality is countable (ℵ~0~) so this _does_ implement `Streamable`.
-
-=== Permutations
-
-The permutation group. An example of a non-abelian finite group.
-
-- element link:{gha}abstractalgebra/permutations/Permutation.java[`Permutation`]
-- structure link:{gha}abstractalgebra/permutations/PermutationGroup.java[`PermutationGroup`]
-
-This is group is finite, so streamable. This means that the group also contains an implementation of 'all permutations' (this is non-trivial, it's using Knuth's algorithm).
-
-The permutation elements themselves are implemented as a `java.util.function.UnaryOperator` on `Object[]` which then performs the actual permutation.
-
-
-=== Integers
-The most basic algebraic structure which can be created from integers are the integers (ℤ) themselves. They form a ring:
-
-- element link:{gha}abstractalgebra/integers/IntegerElement.java[`IntegerElement`]
-- structure link:{gha}abstractalgebra/integers/Integers.java[`Integers`]
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.data.Percentage.withPercentage;
+import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PARENTHESES;
 
 
-=== Even integers
-As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve
+...
 
-- element link:{gha}abstractalgebra/integers/EvenIntegerElement.java[`EvenIntegerElement`]
-- structure link:{gha}abstractalgebra/integers/EvenIntegers.java[`EvenIntegers`]
+ConfigurationService.withAspect(UncertaintyConfiguration.class, e -> e.withNotation(PARENTHESES),
+    () -> {
+        TestClock clock = new TestClock();
+        try (WindowedEventRate rate = WindowedEventRate.builder()
+            .window(Duration.ofSeconds(100))
+            .bucketCount(10)
+            .clock(clock)
+            .build()) {
+            for (int i = 0; i < 100; i++) {
+                rate.accept(5 + (i % 3));
+                clock.tick();
+            }
+            clock.tick(50);
+            assertThat(rate.isWarmingUp()).isFalse();
+            assertThat(rate.getRate()).isEqualTo(5.930038867295947);
+            assertThat(rate.toString()).isEqualTo("5.9(1.8) /s");
+        }
+    });
+----
 
-=== Natural numbers
-In the natural numbers ℕ (the non-negative integers), there can be no subtraction. So they only form a 'monoid' (both additive and multiplicative).
 
-- element link:{gha}abstractalgebra/integers/NaturalNumber.java[`NaturalNumber`]
-- structure link:{gha}abstractalgebra/integers/NaturalNumbers.java[`NaturalNumbers`]
+== Statisticals
 
-=== Modulo groups
-Integers can be simply restricted via modulo arithmetic to form a finite ring:
+Just to keep track of averages and standard deviations of incoming data.
 
-- element link:{gha}abstractalgebra/integers/ModuloRingElement.java[`ModuloRingElement`]
-- structure link:{gha}abstractalgebra/integers/ModuloRing.java[`ModuloRing`]
 
-If the 'divisor' is a prime, then they even form a field, because the reciprocal can be defined:
+=== Statistical Long
 
-- element link:{gha}abstractalgebra/integers/ModuloFieldElement.java[`ModuleFieldElement`]
-- structure link:{gha}abstractalgebra/integers/ModuloField.java[`ModuloField`]
+Allows entering 'longs' and similar objects, like durations.
 
-=== Complex numbers
 
-Another well-known field is the field of complex numbers.
+.keeps tracks of durations (in nanoseconds)
+[source,java]
+----
+StatisticalLong mes = new StatisticalLong(DURATION_NS);
 
-- element link:{gha}abstractalgebra/complex/ComplexNumber.java[`ComplexNumber`]
-- structure link:{gha}abstractalgebra/complex/ComplexNumbers.java[`ComplexNumbers`]
+mes.enter(Duration.ofNanos(10), Duration.ofNanos(20));
+assertThat(mes.durationValue()).isEqualTo(Duration.ofNanos(15));
+assertThat(mes.optionalDurationValue()).contains(Duration.ofNanos(15));
 
-=== Quaternions
+assertThat(mes.getStandardDeviation()).isEqualTo(5.0d); // 5 ns
 
-Quaternions are forming a 'non-commutative' field, a link:{ghm}abstractalgebra/DivisionRing.java[DivisionRing]
+mes.enter(Duration.ofMinutes(5));
 
-- element link:{gha}abstractalgebra/quaternions/Quaternion.java[`Quaternion`]
-- structure link:{gha}abstractalgebra/quaternions/Quaternions.java[`Quaternions`]
+assertThat(mes.optionalDurationValue()).contains(Duration.parse("PT1M40.00000001S"));
 
-=== Matrix and rotation groups
+----
 
-==== SO(3)
+=== Statistical Double
 
-Another non-abelian (not-commutative) multiplicative group.
+The same for doubles. The value is the mean, and the uncertainty is the standard deviation.
 
-- element link:{gha}abstractalgebra/dim3/Rotation.java[`Rotation`]
-- structure link:{gha}abstractalgebra/dim3/RotationGroup.java[`RotationGroup`]
+[source,java]
+----
+new StatisticalDoubleImpl().enter(-10, 20); // 5 ± 15
+----
 
-=== Strings
+:leveloffset!:
 
-Actually, one of the simplest algebraic object you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).
+:leveloffset: 1
 
-- element link:{gha}abstractalgebra/strings/StringElement.java[`StringElement`]
-- structure link:{gha}abstractalgebra/strings/StringMonoid.java[`StringMonoid`]
+= time
+:toc:
 
-Their cardinality is only ℵ~0~, so `StringMonoid` also contains an implementation to stream all possible strings.
+image:https://img.shields.io/maven-central/v/org.meeuw/mihxil-time.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw/mihxil-time]
+image:https://www.javadoc.io/badge/org.meeuw/mihxil-time.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw/mihxil-time]
 
-=== Vector spaces
+This collects some utilities related to time (actually to Durations and Instants). The main purpose is to provide a way to represent uncertain values of time, but it also provides some utilities for working with `Clock`, and a utility to parse 'relative' times.
 
-link:{ghm}abstractalgebra/VectorSpace.java[Vector spaces], which manage link:{ghm}abstractalgebra/Vector.java[`vectors`], are basically fixed sized sets of  link:{ghm}abstractalgebra/ScalarFieldElement.java[`scalars`], but combine that with several vector operations like cross and inner products.
+== Uncertain `java.time` objects
 
+This module provides things like `org.meeuw.time.UncertainInstant` and `org.meeuw.time.UncertainDuration`, which are very similar to their `java.time` equivalents, but also implement `UncertainNumber`, so they represent temporal objects _with an uncertainty_ in their value.
+
+== Clocks
+
+Because some uncertain values may be related to event rates, you may also need some things related to clocks. Especially, in test cases.
+
+=== `TestClock`
+
+A clock which must be manually 'ticked'. This  is mainly useful for testing purposes.
+
+=== `UniqueClock`
+
+A clock for which each call is guaranteed to result in an Instant strictly after all previous calls. This can be used in tests, but also in production code, for example to ensure that events are always uniquely ordered.
+
+== Dynamic date time parsing
+
+Can be found in `DynamicDateTime`. E.g. parse things like 'tomorrow' to actual time instances. This is based on https://github.com/mmbase/mmbase/blob/MMBase-1_9/core/src/main/javacc/org/mmbase/util/dateparser/DateParser.jj[old MMBase code]. It is a https://javacc.org[javacc-grammar]. I modernized it to be fully based on `java.time` classes, and also incorporate the 'event searchers' I added to https://natty-parser.github.io[natty].
+
+=== syntax
+
+The most basic idea is:
+[source]
+----
+[<base time>] [modifications]*
+----
+
+==== base time
+So, it starts with specifying some absolute time, which can be dynamic (refer to the current clock).
+
+If no <base time> is specified, that implies 'now'.
+
+Like so (where the current time is February 20, 2020)
+|===
+| Input | Output | remarks
+
+| now  | 2020-02-20T20:20+01:00[Europe/Amsterdam] |
+| | 2020-02-20T20:20+01:00[Europe/Amsterdam] | 'now' is the default, so the empty string is valid too.
+| today | 2020-02-20T00:00+01:00[Europe/Amsterdam]  | start with some rounded value
+| tohour | 2020-02-20T20:00+01:00[Europe/Amsterdam]  | other units than 'day' are possible too
+
+| 1973-03-05T06:00 | 1973-03-05T06:00+01:00[Europe/Amsterdam] | just state it in ISO format
+| 1973-03-05 | 1973-03-05T00:00+01:00[Europe/Amsterdam] | time is optional
+|===
+
+==== modifications
+
+Then zero or more 'modifications' or 'offset' can be given. Most basically with + and -.
+
+[options="header"]
+|===
+| Input | Output | remarks
+| now + 5 minute | 2020-02-20T20:25+01:00[Europe/Amsterdam] |
+| 2021-08-05T20:00 + 1 minute - 2 days | 2021-08-03T20:01+02:00[Europe/Amsterdam] |
+| now next week | 2020-02-27T20:20+01:00[Europe/Amsterdam] |
+|===
+
+There are also offsets which are not explicitly positive or negative. They just jump to some relevant time of the current period.
+
+The offset can for example be something like 'this month', 'this day', or 'today', which basically means rounding.
+
+[options="header"]
+|===
+| Input | Output | remarks
+| now this day | 2020-02-20T00:00+01:00[Europe/Amsterdam] |
+| now tohour | 2020-02-20T20:00+01:00[Europe/Amsterdam] | 'to-' is an alias for that too.
+| 2025-08-30 teatime | 2025-08-30T16:00+02:00[Europe/Amsterdam]
+| some other indications of the hour can be used too
+|===
+
+==== event searchers
+
+Expressions in quotes are 'event searchers'. They are a way to jump to an occurrence of some registered event. For example, 'next "spring"' jumps to the next occurrence of the spring equinox.
+
+`org.meeuw.time.eventsearchers.EventSearcher` is the Service loader interface that is used for that, and currently the following implementations are provided:
+
+SeasonsEventSearcher:: Astronomical equinoxes and solstices 'spring', 'summer', 'fall' and 'winter'.
+ChristianHolidaySearcher:: "Christmas Day", "Easter Sunday", "Easter Monday", "Ascension Day", "Pentecost Sunday" and "Pentecost Monday"
+WellknownHolidaySearcher:: Well known (American) holidays like "New Year's Day", "Independence Day", "Labor Day", "Columbus Day", "Veterans Day" and "Thanksgiving".
+WellknownIrregularHolidaySearcher:: Some (American) events that do not occur every year, like "Election day"
+
+This is a bit US-centric because this was borrowed from natty, but it is possible to add your own event searchers by implementing the `EventSearcher` interface and registering it as a service provider.
+
+
+==== Time zone
+
+Finally, the entire thing can be prefixed or postfixed with an explicit time zone. The timezone defaults to `ZoneId#systemDefault`.
+
+[options="header"]
+|===
+| Input | Output | remarks
+| TZUTC today | 2025-11-23T00:00Z[UTC] |
+|===
+
+
+
+=== demo
+
+Find link:https://mihxil.github.io/math/DEMO.html#demo_dynamicdate[a working demo] at github pages.
+
+=== Comparison to MMBase
+
+The parser in MMBase was actually implemented as an extension of `java.util.Date` itself (`org.mmbase.util.DynamicDate`), and was in that aspect simpler. But it was not a very good citizen, because the actual value of the date could be 'dynamic', and sometimes that required some explicit conversion to a normal `java.util.Date` object. Turns out that date object can't be extended very well.
+
+So, this idea was dropped. The parser was taken as is, but it was converted to parse to `java.time.ZonedDateTime` instead of `java.util.Date`. Also a wrapper class `DynamicDateTime` was added, which can contain a bit of configuration for the parsing (like the `Clock` to use).
+
+Also, inspired by natty, the 'event searchers' are added so the parser can also support holidays and other events like 'next spring'.
+
+
+
+=== Comparison to natty
+
+I always thought that for the use cases I saw natty was not a very good fit, and my own, old, mmbase utility was nicer.
+
+- natty parses entire sentences, and tries to find all date-like strings in it, therefore, also it returns a complicated DateGroup object as a parse result
+- DynamicDateTime always parses to one ZonedDateTime, or gives an exception
+
+The idea is that this can be used in configurations or requests that depend on the current time. E.g., 'give me all objects created between "now - 2 week" and "now"'.  Using the parser, it can support this for you. It'll parse ISO dates, but also 'now' and similar things.
 
 
 :leveloffset!:
@@ -1061,10 +1235,10 @@ link:{ghm}abstractalgebra/VectorSpace.java[Vector spaces], which manage link:{gh
 
 
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg[Maven Central,link=https://search.maven.org/search?q=g:%22org.meeuw.math%22]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-shapes]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-shapes.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-shapes]
 
-The `shapes` modules contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.
+The `shapes` module contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.
 
 [source,java]
 ----
@@ -1209,59 +1383,9 @@ image:{docs}/shapes/ellipse.svg[width={iwidth},title="ellipse", link="{docs}/sha
 
 :leveloffset: 1
 
-= Theory testing [[theories]]
-:gh: https://github.com/mihxil/math/
-:ghblob: {gh}blob/main/
-:ght: {ghblob}mihxil-theories/src/main/java/
-
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-theories.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-theories]
-image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-theories.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-theories]
-
-NOTE::
-
-Package structure was changed in `0.12.0`.
-
-For testing the structures and object of link:{gh}[mihxil-math], this provides 'property-based' testing, based on link:https://jqwik.net/[jqwik].
-
-This is provided as a set of interfaces named `...Theory`. Tests can implement these interfaces, and all contracts are tested. This normally requires the tests to implement a set of data points or 'elements'.
-
-== Non math related theories
-
-See link:{ght}org/meeuw/theories[`org.meeuw.theories`] for theories not directly related to mathematical structures, but merely to java contracting like e.g.
-
-
-|===
-
-|class | goal | (example) methods
-
-|link:{ght}org/meeuw/theories/BasicObjectTheory.java[BasicObjectTheory]
-|Tests basic properties of any java object, mainly consistency of `equals` and `hashCode`
-| `equalsIsReflexive`
-  `equalsIsSymmetric`
-  `equalsIsTransitive`
-  `equalsIsConsistent`
-  `equalsReturnFalseOnNull`
-  `hashCodeIsSelfConsistent`
-  `hashCodeIsConsistentWithEquals`
-  `toString`
-
-|link:{ght}org/meeuw/theories/ComparableTheory.java[ComparableTheory]
-|If an object is also `Comparable` then consistency of `compareTo` can be tested
-| `equalsConsistentWithComparable`
-
-|link:{ght}org/meeuw/theories/CharSequenceTheory.java[CharSequenceTheory]
-|The `CharSequence` interface also has a few methods that can be tested generically
-| `charAtIsConsistentWithToStringCharAt`
-  `subSequenceIsConsistent`
-|===
-
-:leveloffset!:
-
-:leveloffset: 1
-
 = ConfigurationService [[configuration_service]]
 
-image:https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.configuration/mihxil-configuration]
+image:https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.configuration/mihxil-configuration]
 image:https://www.javadoc.io/badge/org.meeuw.configuration/mihxil-configuration.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.configuration/mihxil-configuration]
 
 `ConfigurationService` is responsible for managing the `Configuration` thread locals.
@@ -1317,7 +1441,7 @@ try (Reset ignored = setConfiguration(builder ->
 }
 ----
 
-There are some utilities in `ConfigurationService` that makes this process a bit easier.
+There are some utilities in `ConfigurationService` that make this process a bit easier.
 
 .temporary overrides utilities
 [source, java]
@@ -1377,13 +1501,13 @@ I'm maintaining this mainly as a hobby project.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 
- Units can be written with a division (`m/s`) in stead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
+ Units can be written with a division (`m/s`) instead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
 
- Exact doubles are formatted without rounding errors (`440` in stead of `440.00000000000006`). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (`2.5` in stead of `2.50000000000000`), and neither are the rounding errors themselves (`0.00033` in stead of `0.0003300000000000001`).
+ Exact doubles are formatted without rounding errors (`440` instead of `440.00000000000006`). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (`2.5` instead of `2.50000000000000`), and neither are the rounding errors themselves (`0.00033` instead of `0.0003300000000000001`).
 
  Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
 
- `UnitContext` is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`, and `body` is now `PERSON`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
+ `UnitContext` is an enum now, instead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`, and `body` is now `PERSON`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
 
  All numerals are available via `NumeralsService`, and more can be added with a `NumeralsProvider`.
 
@@ -1405,7 +1529,7 @@ I'm maintaining this mainly as a hobby project.
 | 0.22
 | october, 2026
 |
- Some time related utilities ported from `vpro-shared-util` to `mihxil-time`. Fixed: `P1M` was parsed as one minute in stead of one month.
+ Some time related utilities ported from `vpro-shared-util` to `mihxil-time`. Fixed: `P1M` was parsed as one minute instead of one month.
 
 
 | 0.21
