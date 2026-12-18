@@ -17,6 +17,10 @@
   or that have a `-source` counterpart (`README.adoc` is generated from `README-source.adoc`). Change
   only the source. Don't regenerate the `README.adoc`s either, GitHub Actions does that on push. If
   they changed locally, revert them.
+- The same goes for the CSS compiled from `mihxil-demo/sass/*.scss` (`docs/resources/css/*.css` and
+  their `.map`s; `mihxil-demo/resources/css` links to that directory). Compiling it locally to try
+  something is fine, but don't commit it: GitHub Actions compiles and commits it on push. Revert it
+  before committing, so it doesn't conflict with what GitHub Actions committed.
 - `docs/algebras.dot.m4` is rewritten by running the tests of `mihxil-algebra`, but GitHub Actions
   checks it in too. If it changed, revert it immediately (`git checkout -- docs/algebras.dot.m4`).
 
