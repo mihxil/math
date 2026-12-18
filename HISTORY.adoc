@@ -13,13 +13,13 @@ I'm maintaining this mainly as a hobby project.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 
- Units can be written with a division (`m/s`) in stead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
+ Units can be written with a division (`m/s`) instead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
 
- Exact doubles are formatted without rounding errors (`440` in stead of `440.00000000000006`). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (`2.5` in stead of `2.50000000000000`), and neither are the rounding errors themselves (`0.00033` in stead of `0.0003300000000000001`).
+ Exact doubles are formatted without rounding errors (`440` instead of `440.00000000000006`). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (`2.5` instead of `2.50000000000000`), and neither are the rounding errors themselves (`0.00033` instead of `0.0003300000000000001`).
 
  Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
 
- `UnitContext` is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`, and `body` is now `PERSON`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
+ `UnitContext` is an enum now, instead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`, and `body` is now `PERSON`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
 
  All numerals are available via `NumeralsService`, and more can be added with a `NumeralsProvider`.
 
@@ -41,7 +41,7 @@ I'm maintaining this mainly as a hobby project.
 | 0.22
 | october, 2026
 |
- Some time related utilities ported from `vpro-shared-util` to `mihxil-time`. Fixed: `P1M` was parsed as one minute in stead of one month.
+ Some time related utilities ported from `vpro-shared-util` to `mihxil-time`. Fixed: `P1M` was parsed as one minute instead of one month.
 
 
 | 0.21

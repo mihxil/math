@@ -1,6 +1,6 @@
 = ConfigurationService [[configuration_service]]
 
-image:https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.configuration/mihxil-configuration]
+image:https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.configuration/mihxil-configuration]
 image:https://www.javadoc.io/badge/org.meeuw.configuration/mihxil-configuration.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.configuration/mihxil-configuration]
 
 `ConfigurationService` is responsible for managing the `Configuration` thread locals.
@@ -27,7 +27,7 @@ Actual configuration can be done in two basically distinct ways.
 include::../mihxil-math/src/test/java/org/meeuw/test/examples/ConfigurationExample.java[tag=configurationService,indent=0]
 ----
 
-There are some utilities in `ConfigurationService` that makes this process a bit easier.
+There are some utilities in `ConfigurationService` that make this process a bit easier.
 
 .temporary overrides utilities
 [source, java]

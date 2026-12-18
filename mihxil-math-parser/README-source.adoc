@@ -1,10 +1,24 @@
 = math parser
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math-parser.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-math-parser]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math-parser.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math-parser]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-parser.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-math-parser]
 
+Represents expressions of algebraic elements and operators as abstract syntax trees (`org.meeuw.math.arithmetic.ast`), and
+parses them from text.
 
-== Arithmetic
+`InfixParser` is a link:https://javacc.github.io/javacc/[javacc] grammar for the usual notation, with brackets, functions
+and constants. It works for any algebraic structure: the elements are parsed by the structure itself, and constants are
+looked up with a function you provide.
 
-This module contains classes to parse expression to algebraic elements and their operations. This is based on link:javacc
+[source,java]
+----
+InfixParser<RealNumber> parser = new InfixParser<>("sin(pi / 2) + 1", RealField.INSTANCE,
+    (sign, name) -> RealField.INSTANCE.getConstant(name));
+Expression<RealNumber> expression = parser.parse();
+expression.eval(); // 2
+----
 
+`AST.stream` produces all expressions that can be made from a list of values and a set of operators, and `AST.toInfix`
+writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] uses these.
+
+There is also a representation in reverse Polish notation, in `org.meeuw.math.arithmetic.rpn`.

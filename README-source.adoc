@@ -26,27 +26,80 @@ image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math.svg?color=blue[jav
 ifndef::htmled[]
 [NOTE]
 ====
-See link:https://mihxil.github.io/math/[this file in HTML] for proper display of the (few) mathematical equations and MP4-movies. This has some working demo's, but those are better elaborated in this link:https://mihxil.github.io/math/DEMO.html[dedicated page for that]. This uses webassembly to run java in your browser.
+See link:https://mihxil.github.io/math/[this file in HTML] for proper display of the (few) mathematical equations and MP4 movies. That also has some working demos, which run java in your browser with webassembly. They are also on a link:https://mihxil.github.io/math/DEMO.html[dedicated page].
 ====
 endif::[]
+
+== Introduction
+
+Java has no operator overloading, and no common interface for 'things you can add or multiply'. This project provides
+one: interfaces for algebraic structures (groups, rings, fields, vector spaces, ...), many implementations of them (rational
+numbers, quaternions, permutations, p-adic numbers, matrices, ...), and property based tests to check that an implementation
+really obeys the rules of its structure.
+
+On top of that there are more practical things: numbers that keep track of their uncertainty, physical values with units
+that can be converted between all kinds of systems of measurements, running statistics, and parsing of dates like
+'tomorrow'.
+
+It is a hobby project. Everything is open source, and available from Maven Central.
+
+[cols="2,3,5"]
+|===
+|Module |Maven coordinates |What for
+
+|<<_math,math>>
+|`org.meeuw.math:mihxil-math`
+|The interfaces of the algebraic structures, uncertain numbers, formatting, numerals. The core that all others use.
+|<<_algebra,algebra>>
+|`org.meeuw.math:mihxil-algebra`
+|Implementations of the algebraic structures.
+|<<theories,theories>>
+|`org.meeuw.math:mihxil-theories`
+|Property based tests (with jqwik) for algebraic structures, and for general java contracts like `equals` and `Comparable`.
+|<<_math_parser,math parser>>
+|`org.meeuw.math:mihxil-math-parser`
+|Parsing expressions to syntax trees of algebraic elements.
+|<<_physics,physics>>
+|`org.meeuw.math:mihxil-physics`
+|Physical values with units and uncertainties, and systems of measurements.
+|<<_extra,extra>>
+|`org.meeuw.math:mihxil-extra`
+|Historical, local and joke systems of measurements, and numerals like Roman ones.
+|<<_statistics,statistics>>
+|`org.meeuw.math:mihxil-statistics`
+|Running averages and standard deviations, event rates in sliding windows, rate limiting.
+|<<_time,time>>
+|`org.meeuw:mihxil-time`
+|Uncertain instants and durations, clocks for testing, and parsing of dates like 'next spring'.
+|<<shapes,shapes>>
+|`org.meeuw.math:mihxil-shapes`
+|Two and three dimensional shapes, which can be drawn as SVG.
+|<<configuration_service,configuration>>
+|`org.meeuw.configuration:mihxil-configuration`
+|Thread local configuration. Not related to math, so it has its own group.
+|===
+
+Note that `mihxil-time` and `mihxil-configuration` have another group id than the other modules.
 
 include::docs/QUICKSTART-source.adoc[leveloffset=1]
 
 include::mihxil-math/README-source.adoc[leveloffset=1]
 
-include::mihxil-time/README-source.adoc[leveloffset=1]
+include::mihxil-algebra/README-source.adoc[leveloffset=1]
 
-include::mihxil-statistics/README-source.adoc[leveloffset=1]
+include::mihxil-theories/README-source.adoc[leveloffset=1]
+
+include::mihxil-math-parser/README-source.adoc[leveloffset=1]
 
 include::mihxil-physics/README-source.adoc[leveloffset=1]
 
 include::mihxil-extra/README-source.adoc[leveloffset=1]
 
-include::mihxil-algebra/README-source.adoc[leveloffset=1]
+include::mihxil-statistics/README-source.adoc[leveloffset=1]
+
+include::mihxil-time/README-source.adoc[leveloffset=1]
 
 include::mihxil-shapes/README-source.adoc[leveloffset=1]
-
-include::mihxil-theories/README-source.adoc[leveloffset=1]
 
 include::mihxil-configuration/README-source.adoc[leveloffset=1]
 

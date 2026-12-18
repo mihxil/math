@@ -5,7 +5,7 @@
 :ghm: {ghblob}mihxil-math/src/main/java/org/meeuw/math/
 :gha: {ghblob}mihxil-algebra/src/main/java/org/meeuw/math/
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg[Maven Central,link=https://search.maven.org/search?q=g:%22org.meeuw.math%22]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-algebra]
 image:https://javadoc.io/badge/org.meeuw.math/mihxil-algebra.svg?color=blue[javadoc,link=https://javadoc.io/doc/org.meeuw.math/mihxil-algebra]
 
 This contains various implementations of the algebraic structure interfaces of `mihxil-math`. Like `RationalNumber` (modelling of rational numbers ℚ), and the rotation group SO(3).
@@ -13,20 +13,20 @@ This contains various implementations of the algebraic structure interfaces of `
 == Features
 === Real numbers
 
-The field of real numbers. Backed by java primitive `double`. A `RealNumber` is also 'uncertain', which is used to keep track of rounding errors.
+The field of real numbers. Backed by java primitive `double`. A `RealNumber` is also 'uncertain', which is used to keep track of rounding errors. This one is so basic that it is part of `mihxil-math` itself.
 
-- element  link:{gha}abstractalgebra/reals/RealNumber.java[`RealNumber`]
-- structure link:{gha}abstractalgebra/reals/RealField.java[`RealField`]
+- element  link:{ghm}abstractalgebra/reals/RealNumber.java[`RealNumber`]
+- structure link:{ghm}abstractalgebra/reals/RealField.java[`RealField`]
 
 
 
 === Arbitrary-precision real numbers
 
-The field of reals numbers, but backed by java's `BigDecimal`. This means that it supports arbitrary precision, but, since this still
+The field of real numbers, but backed by java's `BigDecimal`. This means that it supports arbitrary precision, but, since this still
 is not _exact_ this still is uncertain, and rounding errors are propagated.
 
-- element link:{gha}abstractalgebra/reals/BigDecimalElement.java[`BigDecimalElement`]
-- structure link:{gha}abstractalgebra/reals/BigDecimalField.java[`BigDecimalField`]
+- element link:{gha}abstractalgebra/bigdecimals/BigDecimalElement.java[`BigDecimalElement`]
+- structure link:{gha}abstractalgebra/bigdecimals/BigDecimalField.java[`BigDecimalField`]
 
 
 === Rational numbers
@@ -40,6 +40,15 @@ Also, since division is exact in this field, this does _not_ implement `Uncertai
 
 The cardinality is countable (ℵ~0~) so this _does_ implement `Streamable`.
 
+=== p-adic numbers
+
+Numbers with infinitely many digits _before_ the point, in a prime base p. This implementation supports those whose
+digits eventually repeat, which are exactly the rational numbers. So it is a field: e.g. in base 5, `-1` is `...4₅`, and
+`1/2` is `...2 3₅`. The link:https://mihxil.github.io/math/DEMO.html#demo_calculator[calculator demo] can calculate with them.
+
+- element link:{gha}abstractalgebra/padic/PAdicNumber.java[`PAdicNumber`]
+- structure link:{gha}abstractalgebra/padic/PAdicNumbers.java[`PAdicNumbers`], e.g. `PAdicNumbers.of(5)`
+
 === Permutations
 
 The permutation group. An example of a non-abelian finite group.
@@ -47,7 +56,7 @@ The permutation group. An example of a non-abelian finite group.
 - element link:{gha}abstractalgebra/permutations/Permutation.java[`Permutation`]
 - structure link:{gha}abstractalgebra/permutations/PermutationGroup.java[`PermutationGroup`]
 
-This is group is finite, so streamable. This means that the group also contains an implementation of 'all permutations' (this is non-trivial, it's using Knuth's algorithm).
+This group is finite, so streamable. This means that the group also contains an implementation of 'all permutations' (this is non-trivial, it's using Knuth's algorithm).
 
 The permutation elements themselves are implemented as a `java.util.function.UnaryOperator` on `Object[]` which then performs the actual permutation.
 
@@ -62,7 +71,7 @@ The most basic algebraic structure which can be created from integers are the in
 === Even integers
 As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve
 
-- element link:{gha}abstractalgebra/integers/EvenIntegerElement.java[`EvenIntegerElement`]
+- element link:{gha}abstractalgebra/integers/EvenInteger.java[`EvenInteger`]
 - structure link:{gha}abstractalgebra/integers/EvenIntegers.java[`EvenIntegers`]
 
 === Natural numbers
@@ -79,7 +88,7 @@ Integers can be simply restricted via modulo arithmetic to form a finite ring:
 
 If the 'divisor' is a prime, then they even form a field, because the reciprocal can be defined:
 
-- element link:{gha}abstractalgebra/integers/ModuloFieldElement.java[`ModuleFieldElement`]
+- element link:{gha}abstractalgebra/integers/ModuloFieldElement.java[`ModuloFieldElement`]
 - structure link:{gha}abstractalgebra/integers/ModuloField.java[`ModuloField`]
 
 === Complex numbers
@@ -89,6 +98,10 @@ Another well-known field is the field of complex numbers.
 - element link:{gha}abstractalgebra/complex/ComplexNumber.java[`ComplexNumber`]
 - structure link:{gha}abstractalgebra/complex/ComplexNumbers.java[`ComplexNumbers`]
 
+There are variants backed by `BigDecimal` (link:{gha}abstractalgebra/complex/BigComplexNumbers.java[`BigComplexNumbers`]),
+and with rational parts, the link:{gha}abstractalgebra/complex/GaussianRationals.java[`GaussianRationals`]. The latter are
+exact, and are used by the link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] if the input contains complex numbers.
+
 === Quaternions
 
 Quaternions are forming a 'non-commutative' field, a link:{ghm}abstractalgebra/DivisionRing.java[DivisionRing]
@@ -96,18 +109,56 @@ Quaternions are forming a 'non-commutative' field, a link:{ghm}abstractalgebra/D
 - element link:{gha}abstractalgebra/quaternions/Quaternion.java[`Quaternion`]
 - structure link:{gha}abstractalgebra/quaternions/Quaternions.java[`Quaternions`]
 
+=== Polynomials
+
+Polynomials in one variable, with coefficients from any abelian ring. They form a ring themselves.
+
+- element link:{gha}abstractalgebra/polynomial/Polynomial.java[`Polynomial`]
+- structure link:{gha}abstractalgebra/polynomial/PolynomialRing.java[`PolynomialRing`]
+
 === Matrix and rotation groups
 
-==== SO(3)
+==== SO(3) and SO(2)
 
-Another non-abelian (not-commutative) multiplicative group.
+The rotations in three dimensions form another non-abelian (not-commutative) multiplicative group.
 
 - element link:{gha}abstractalgebra/dim3/Rotation.java[`Rotation`]
 - structure link:{gha}abstractalgebra/dim3/RotationGroup.java[`RotationGroup`]
 
+The rotations in the plane are in link:{gha}abstractalgebra/dim2/Rotation2Group.java[`Rotation2Group`].
+
+==== Linear groups
+
+Groups of invertible matrices, with elements of any field
+(link:{gha}abstractalgebra/linear/GeneralLinearGroup.java[`GeneralLinearGroup`]). If the determinant is plus or minus one,
+no division is needed for the inverse, so then the elements can come from any ring
+(link:{gha}abstractalgebra/linear/SpecialLinearGroup.java[`SpecialLinearGroup`]).
+
+=== Small groups and rings
+
+Some small structures, which are good examples, and useful to test the theories with.
+
+- The link:{gha}abstractalgebra/dihedral/DihedralGroup.java[dihedral groups] Dₙ, the symmetries of a regular polygon, e.g.
+  `DihedralGroup.of(3)` for the triangle.
+- The link:{gha}abstractalgebra/klein/KleinGroup.java[Klein four-group].
+- The link:{gha}abstractalgebra/bool/BooleanRing.java[booleans], which form a ring, with 'exclusive or' as addition and
+  'and' as multiplication.
+- The link:{gha}abstractalgebra/trivial/TrivialGroup.java[trivial group] and
+  link:{gha}abstractalgebra/trivial/TrivialRing.java[trivial ring], with only one element, and the
+  link:{gha}abstractalgebra/trivial/OddEvenRing.java[ring of 'odd' and 'even'].
+
+=== Circle groups
+
+Values on an interval whose ends are identified, so that addition wraps around: e.g. with
+`CircleGroup.of(RationalNumber.of(360))`, adding 90 to 315 gives 45. This is how `Angle` in link:https://mihxil.github.io/math/#shapes[shapes] represents how
+much a figure is turned.
+
+- element link:{gha}abstractalgebra/circlegroup/CircleElement.java[`CircleElement`]
+- structure link:{gha}abstractalgebra/circlegroup/CircleGroup.java[`CircleGroup`]
+
 === Strings
 
-Actually, one of the simplest algebraic object you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).
+Actually, one of the simplest algebraic objects you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).
 
 - element link:{gha}abstractalgebra/strings/StringElement.java[`StringElement`]
 - structure link:{gha}abstractalgebra/strings/StringMonoid.java[`StringMonoid`]
@@ -116,6 +167,6 @@ Their cardinality is only ℵ~0~, so `StringMonoid` also contains an implementat
 
 === Vector spaces
 
-link:{ghm}abstractalgebra/VectorSpace.java[Vector spaces], which manage link:{ghm}abstractalgebra/Vector.java[`vectors`], are basically fixed sized sets of  link:{ghm}abstractalgebra/ScalarFieldElement.java[`scalars`], but combine that with several vector operations like cross and inner products.
+link:{ghm}abstractalgebra/VectorSpace.java[Vector spaces], which manage link:{ghm}abstractalgebra/Vector.java[`vectors`], are basically fixed size sets of  link:{ghm}abstractalgebra/ScalarFieldElement.java[`scalars`], but combine that with several vector operations like cross and inner products.
 
 

@@ -1,12 +1,12 @@
 = physics
 :site: https://mihxil.github.io/math/
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-physics]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-physics]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-physics.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-physics]
 
 
-This module involves mostly around `PhysicalNumber` and its derivatives. A `PhysicalNumber` is a `DoubleElement`, but the uncertainty is stated (it is a `Measurement`), and knows how to propagate those uncertainties when doing algebraic operations.
+This module revolves mostly around `PhysicalNumber` and its derivatives. A `PhysicalNumber` is a `DoubleElement`, but the uncertainty is stated (it is a `Measurement`), and it knows how to propagate those uncertainties when doing algebraic operations.
 
-Also, a `PhysicalNumber` can be assigned `Units`. This can be used for proper displaying the value, and for dimensional analysis.
+Also, a `PhysicalNumber` can be assigned `Units`. This can be used for properly displaying the value, and for dimensional analysis.
 
 .Example code for how measurements work
 [source,java]
@@ -35,7 +35,7 @@ PhysicalNumber rateInHours = measurement.toUnits(Units.of(SI.hour).reciprocal())
 [source, java]
 .statistical number to measurement
 ----
- StatisticalDouble statisticalDouble = new StatisticalDouble();
+ StatisticalDoubleImpl statisticalDouble = new StatisticalDoubleImpl();
  statisticalDouble.enter(10d, 11d, 9d);
 
  PhysicalNumber measurement = new Measurement(statisticalDouble, Units.of(SI.min));
@@ -67,7 +67,7 @@ The following systems are available:
 
 |`SI`, `CGS`
 |The usual metric systems.
-|`UnitedStatesCustomaryUnits`, `ImperialUnits`
+|`UnitedStatesCustomaryUnits`, `BritishImperialUnits`
 |Customary units. The imperial system is a gravitational one (foot, pound-force, second).
 |`TechnicalUnits`
 |The technical metric system, with the kilogram-force as base unit.
@@ -117,4 +117,4 @@ are derived automatically.
 All systems are collected in `SystemsOfMeasurements`, which finds them through the `SystemsOfMeasurementsProvider`
 service. A system outside this module is made available by implementing that provider and registering it (with
 `provides` in `module-info.java`, or in `META-INF/services`). Generic tests, like the round trip property tests in
-`SystemOfMeasurementsTest`, run against every registered system. They are available in the `test-jar` of this module.
+`SystemOfMeasurementsTest` and `SystemOfMeasurementsTheory`, run against every registered system. They are available in the `test-jar` of this module.

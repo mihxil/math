@@ -1,14 +1,14 @@
 = time
 :toc:
 
-image:https://img.shields.io/maven-central/v/org.meeuw/mihxil-time.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw/mihxil-time]
+image:https://img.shields.io/maven-central/v/org.meeuw/mihxil-time.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw/mihxil-time]
 image:https://www.javadoc.io/badge/org.meeuw/mihxil-time.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw/mihxil-time]
 
-This collects some utility related to time (actually to Durations and Instants). The main purpose is to provide a way to represent uncertain values of time, but it also provides some utilities for working with `Clock`, and a utility to parse 'relative' times.
+This collects some utilities related to time (actually to Durations and Instants). The main purpose is to provide a way to represent uncertain values of time, but it also provides some utilities for working with `Clock`, and a utility to parse 'relative' times.
 
 == Uncertain `java.time` objects
 
-This module provides things like `org.meeuw.time.UcertainInstant` and `org.meeuw.time.UncertainDuration', which are very similar to their `java.time` equivalents, but implement also `UncertainNumber`, so basically represents temporary objects _with an uncertainty_ in their value.
+This module provides things like `org.meeuw.time.UncertainInstant` and `org.meeuw.time.UncertainDuration`, which are very similar to their `java.time` equivalents, but also implement `UncertainNumber`, so they represent temporal objects _with an uncertainty_ in their value.
 
 == Clocks
 
@@ -20,18 +20,13 @@ A clock which must be manually 'ticked'. This  is mainly useful for testing purp
 
 === `UniqueClock`
 
-A clock for which each call is guaranteed to result an Instant strictly after all previous calls. This can be used in tests, but also in production code, for example to ensure that events are always uniquely ordered.
+A clock for which each call is guaranteed to result in an Instant strictly after all previous calls. This can be used in tests, but also in production code, for example to ensure that events are always uniquely ordered.
 
 == Dynamic date time parsing
 
 Can be found in `DynamicDateTime`. E.g. parse things like 'tomorrow' to actual time instances. This is based on https://github.com/mmbase/mmbase/blob/MMBase-1_9/core/src/main/javacc/org/mmbase/util/dateparser/DateParser.jj[old MMBase code]. It is a https://javacc.org[javacc-grammar]. I modernized it to be fully based on `java.time` classes, and also incorporate the 'event searchers' I added to https://natty-parser.github.io[natty].
 
 === syntax
-
-[NOTE]
-====
-This section is work in progress
-====
 
 The most basic idea is:
 [source]
@@ -65,13 +60,13 @@ Then zero or more 'modifications' or 'offset' can be given. Most basically with 
 |===
 | Input | Output | remarks
 | now + 5 minute | 2020-02-20T20:25+01:00[Europe/Amsterdam] |
-| 2021-08-05T20:00 + 1 minute - 2 days | 2021-08-03T20:01+02:00[Europe/Amsterdam |
-| next week | 2021-08-03T20:01+02:00[Europe/Amsterdam |
+| 2021-08-05T20:00 + 1 minute - 2 days | 2021-08-03T20:01+02:00[Europe/Amsterdam] |
+| now next week | 2020-02-27T20:20+01:00[Europe/Amsterdam] |
 |===
 
-There are also ways to set offsets which are not implicitly positive or negative. They just jump to some relevant time of some current period.
+There are also offsets which are not explicitly positive or negative. They just jump to some relevant time of the current period.
 
-The offset can for example be something like 'this month', 'this day', or 'today', which basically arranges rounding
+The offset can for example be something like 'this month', 'this day', or 'today', which basically means rounding.
 
 [options="header"]
 |===
@@ -79,12 +74,12 @@ The offset can for example be something like 'this month', 'this day', or 'today
 | now this day | 2020-02-20T00:00+01:00[Europe/Amsterdam] |
 | now tohour | 2020-02-20T20:00+01:00[Europe/Amsterdam] | 'to-' is an alias for that too.
 | 2025-08-30 teatime | 2025-08-30T16:00+02:00[Europe/Amsterdam]
-| some other our indication can be used too
+| some other indications of the hour can be used too
 |===
 
 ==== event searchers
 
-Expression in quotes are 'event searchers'. They are basically a way to jump to occurrence of some registered event. For example, 'next "spring"' jumps to the next occurrence of the 'spring' equinox
+Expressions in quotes are 'event searchers'. They are a way to jump to an occurrence of some registered event. For example, 'next "spring"' jumps to the next occurrence of the spring equinox.
 
 `org.meeuw.time.eventsearchers.EventSearcher` is the Service loader interface that is used for that, and currently the following implementations are provided:
 
@@ -98,7 +93,7 @@ This is a bit US-centric because this was borrowed from natty, but it is possibl
 
 ==== Time zone
 
-Finally, then entire thing can be postfixed and prefixed by an explicit timezone. The timezone defaults to `ZoneId#systemDefault`.
+Finally, the entire thing can be prefixed or postfixed with an explicit time zone. The timezone defaults to `ZoneId#systemDefault`.
 
 [options="header"]
 |===
@@ -119,9 +114,9 @@ endif::[]
 
 === Comparison to MMBase
 
-The parser in MMBase was actually implemented as an extension of `java.util.Date` itself (`org.mmbase.util.DynamicDate`), and was in that aspect simpler. But it was not a very good citizen because of that, because the actually value of the date could be 'dynamic', and sometimes that required some explicit conversion to a normal `java.util.Date` object. Turns out that date object can't be extended very well.
+The parser in MMBase was actually implemented as an extension of `java.util.Date` itself (`org.mmbase.util.DynamicDate`), and was in that aspect simpler. But it was not a very good citizen, because the actual value of the date could be 'dynamic', and sometimes that required some explicit conversion to a normal `java.util.Date` object. Turns out that date object can't be extended very well.
 
-So, this idea was dropped. The parser was taken as is but, it was converted to parse to `java.time.ZonedDateTime` instead of `java.util.Date`, also a wrapper class was added `DynamicDateTime`, which can contain a bit of configuration for the parsing (like the `Clock` to use).
+So, this idea was dropped. The parser was taken as is, but it was converted to parse to `java.time.ZonedDateTime` instead of `java.util.Date`. Also a wrapper class `DynamicDateTime` was added, which can contain a bit of configuration for the parsing (like the `Clock` to use).
 
 Also, inspired by natty, the 'event searchers' are added so the parser can also support holidays and other events like 'next spring'.
 
@@ -134,7 +129,5 @@ I always thought that for the use cases I saw natty was not a very good fit, and
 - natty parses entire sentences, and tries to find all date-like strings in it, therefore, also it returns a complicated DateGroup object as a parse result
 - DynamicDateTime always parses to one ZonedDateTime, or gives an exception
 
-The idea is that this can be used in configurations or requests that are dependent on the current time. E.g., 'give me all objects created between 2 weeks ago' and 'now'.  Using the parser, it can support this for you. It'll parse ISO dates, but also 'now' and similar things.
+The idea is that this can be used in configurations or requests that depend on the current time. E.g., 'give me all objects created between "now - 2 week" and "now"'.  Using the parser, it can support this for you. It'll parse ISO dates, but also 'now' and similar things.
 
-
-TODO: add more documentation

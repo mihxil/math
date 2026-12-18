@@ -11,12 +11,12 @@
 
 
 
-image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math.svg[Maven Central,link=https://search.maven.org/artifact/org.meeuw.math/mihxil-math]
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math]
 image:https://javadoc.io/badge/org.meeuw.math/mihxil-math.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-math]
 
 The core dependency of the modules in the project. It provides the scaffolding for:
 
-- Abstract algebra's to ensure a common interface for basic operations. Java does not provide operator overloading. This provides an alternative. Implementations of these interfaces can be 'property-based' tested, to make sure that the implementation indeed adheres to the contracts.
+- Abstract algebras to ensure a common interface for basic operations. Java does not provide operator overloading. This provides an alternative. Implementations of these interfaces can be 'property-based' tested, to make sure that the implementation indeed adheres to the contracts.
 - An 'uncertain number' interface, plus an implementation of an algebraic field of uncertain numbers.
 - A Service Provider Interface for formatting the elements of abstract algebras.  This core module only provides an implementation to format  uncertain numbers, using proper rounding and scientific notation.
 
@@ -26,7 +26,7 @@ The idea is that every 'abstract algebra' consists of the implementation of two 
 
 . One of the extensions of  link:{ghm}abstractalgebra/AlgebraicElement.java[`org.meeuw.math.abstractalgebra.AlgebraicElement`] defines the properties of all elements of the algebra. It also should implement the actual operations like multiplication and addition.
 
-. One of the corresponding extensions of link:{ghm}abstractalgebra/AlgebraicStructure.java[`org.meeuw.math.abstractalgebra.AlgebraicStructure`], e.g.  link:{ghm}abstractalgebra/Field.java[`org.meeuw.math.abstractalgebra.Field`],  defines properties of the structure itself, and it also serves as a container for utility method for its elements. E.g. if the structure is powerful enough to implement determinants of matrices of its elements, it does so (and more advanced structures, may do it more sophisticatedly. E.g. `Ring` implements `determinant` without using division, but in `DivisionRing` the implementation is optimized with use of that operation)
+. One of the corresponding extensions of link:{ghm}abstractalgebra/AlgebraicStructure.java[`org.meeuw.math.abstractalgebra.AlgebraicStructure`], e.g.  link:{ghm}abstractalgebra/Field.java[`org.meeuw.math.abstractalgebra.Field`],  defines properties of the structure itself, and it also serves as a container for utility methods for its elements. E.g. if the structure is powerful enough to implement determinants of matrices of its elements, it does so (and more advanced structures may do it more sophisticatedly. E.g. `Ring` implements `determinant` without using division, but in `DivisionRing` the implementation is optimized with use of that operation)
 
 The terminology which is adopted is this:
 
@@ -51,7 +51,7 @@ The terminology which is adopted is this:
 |sine | `sin()`| sin | sin | sine| angle | link:{ghm}abstractalgebra/CompleteFieldElement.java[`CompleteFieldElement`]
 |cosine | `cos()` | cos | cos | cosine| angle | link:{ghm}abstractalgebra/CompleteFieldElement.java[`CompleteFieldElement`]
 |absolute value, distance to zero|  \|\|  | abs| abs| absolute value|| link:{ghm}abstractalgebra/MetricSpaceElement.java[`MetricSpaceElement`]
-|identify| + |  self |  |  |   | link:{ghm}abstractalgebra/AlgebraicElement.java[`AlgebraicElement`]
+|identity| + |  self |  |  |   | link:{ghm}abstractalgebra/AlgebraicElement.java[`AlgebraicElement`]
 
 
 7+^|comparison operators
@@ -97,7 +97,7 @@ Some algebraic elements are like real numbers. There are several interfaces dedi
 | class/interface  | description
 
 | link:{ghm}numbers/Scalar.java[`Scalar`] |
-A generic interface that defines the methods to convert to java (primitive) number objects. Like `doubleValue()` and `intValue()`. It extends a few interfaces for some properties which can be applied to other structures to, like `Sizeable` and `SignedNumber`.
+A generic interface that defines the methods to convert to java (primitive) number objects. Like `doubleValue()` and `intValue()`. It extends a few interfaces for some properties which can be applied to other structures too, like `Sizeable` and `SignedNumber`.
 
 | link:{ghm}abstractalgebra/ScalarFieldElement.java[`ScalarFieldElement`] |
 A `Scalar` that is also a `FieldElement`. So this is the link from number to algebra. Well-behaved field elements that also behave as a 'Number' may implement `ScalarFieldElement`
@@ -108,8 +108,7 @@ Even more similar to the everyday concept of a number are elements of an algebra
 | link:{ghm}numbers/NumberOperations.java[`NumberOperations`]
 link:{ghm}numbers/UncertaintyNumberOperations.java[`UncertaintyNumberOperations`]
 |
-Number like structures are backed by existing classes  `BigDecimal` and `Double`. These lack a common interface. Implementations of this class wrap these things with a common interface to all needed operations.
-. E.g. it may use `BigDecimalMath` for `BigDecimal` and `Math#log` for `Double`.
+Number like structures are backed by existing classes  `BigDecimal` and `Double`. These lack a common interface. Implementations of this class wrap these things with a common interface to all needed operations. E.g. it may use `BigDecimalMath` for `BigDecimal` and `Math#log` for `Double`.
 
 The specialization `UncertaintyNumberOperations` adds the logic for propagation of uncertainties.
 |===
@@ -123,7 +122,7 @@ The 'physics' module will add to this that these kinds of uncertainties may orig
 
 The 'statistics' module introduces uncertain numbers where the uncertainty is defined as the standard deviation in a collected set of values. These numbers are examples of elements that are actually stateful, because new values can be added to the set. This should not actually change the _value_ represented by  the object though, only decrease its _uncertainty_. On performing operations on these kinds of objects you would receive unmodifiable stateless objects with frozen value and uncertainty.
 
-It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in `UncertaintyNumberOperations'.  This is not currently pluggable or configurable, but it may well be.
+It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in `UncertaintyNumberOperations`.  This is not currently pluggable or configurable, but it may well be.
 
 |===
 | operation | formula | current uncertainty propagation algorithm
@@ -140,17 +139,18 @@ It is not always absolutely defined how propagations must happen. Some interpret
   \left(\ln(a) \cdot Δe\right)^2
 }]
 
-| sin/cos | latexmath:[\sin(\alpha \pm \Delta\alpha)] | latexmath:[\Delta\alpha]| | |
+| sine | latexmath:[\sin(\alpha \pm \Delta\alpha)] | latexmath:[\mid \cos(\alpha) \mid \cdot \Delta\alpha]. For ``double``s the largest deviation of the sine on latexmath:[[\alpha - \Delta\alpha, \alpha + \Delta\alpha\]], which is also right near its maxima and minima, where the cosine is zero.
+| cosine | latexmath:[\cos(\alpha \pm \Delta\alpha)] | latexmath:[\mid \sin(\alpha) \mid \cdot \Delta\alpha]
 |===
 
 ==== Zero
 
-Sometimes the value with uncertainty is exactly _zero_, so fractional uncertainty leads to division by zero exceptions. Therefore, for now fractional uncertainty is implemented like latexmath:[ \frac{Δa}{|a| +  Δa}] (rather then latexmath:[ \frac{Δa}{|a|}]), where the denominator can never become zero because the uncertainty is strictly bigger than zero.
+Sometimes the value with uncertainty is exactly _zero_, so fractional uncertainty leads to division by zero exceptions. Therefore, for now fractional uncertainty is implemented like latexmath:[ \frac{Δa}{|a| +  Δa}] (rather than latexmath:[ \frac{Δa}{|a|}]), where the denominator can never become zero because the uncertainty is strictly bigger than zero.
 
 
 === Testing
 
-In link:{gh}/mihxil-theories[mihxil-theories] for every algebraic structure interface there are 'theory' interfaces using link:https://jqwik.net/[jqwik]. Tests for actual implementations implement these interfaces and provide the code to supply a bunch of example link:{ght}test/ElementTheory.java#L20[`elements`].
+In link:{gh}/mihxil-theories[mihxil-theories] for every algebraic structure interface there are 'theory' interfaces using link:https://jqwik.net/[jqwik]. Tests for actual implementations implement these interfaces and provide the code to supply a bunch of example link:{ght}org/meeuw/theories/abstractalgebra/ElementTheory.java#L44[`elements`].
 
 Default methods then test whether all theoretical possibilities and limitations of the algebraic structure are indeed working.
 
@@ -171,7 +171,7 @@ Java - and also mathematics - normally requires that the equality operator ('`=`
 
 For several of the objects (the `Uncertain` ones) this represents a problem, because on one hand it is expected that things like `(x^-1^)^-1^ = x`, and on the other hand transitivity of equals is desired (`x = y ∧ y = z → x = z`).
 
-Therefore, the elements of algebra's have several methods for equality
+Therefore, the elements of algebras have several methods for equality
 
 ==== eq
 
@@ -183,7 +183,7 @@ For non-uncertain values, `eq` would behave the same as `equals`, the only diffe
 
 ==== strictlyEquals
 
-If the value is `Uncertain` then it also implements a method `strictlyEquals` which just compares the value without considering uncertainty. This guarantees transitivity, but e.g. reciprocity of inverse operator may not be, since e.g. because of rounding errors  ``(x^-1^)^-1^ !strictlyEquals  x`,
+If the value is `Uncertain` then it also implements a method `strictlyEquals` which just compares the value without considering uncertainty. This guarantees transitivity, but e.g. reciprocity of inverse operator may not be, since e.g. because of rounding errors `(x^-1^)^-1^ !strictlyEquals  x`.
 
 
 ==== equals
@@ -195,8 +195,8 @@ Via the `CompareConfiguration` configuration aspect, it can be configured though
 [source, java]
 ----
  withAspect(CompareConfiguration.class, compareConfiguration -> compareConfiguration.withEqualsIsStrict(false), () -> {
-     /// here equals behave like eq
- }
+     // here equals behaves like eq
+ });
 ----
 This common case can also be accessed more concisely:
 [source, java]
@@ -222,7 +222,7 @@ Formatting normally happens using Unicode if possible. So if it is common in mat
 
 === Numerals
 
-Numbers can be written with another base than ten, with `RadixNumerals` (an implementation of `Numerals`). The number of digits fits the uncertainty. Everything is written in that base, so `10²` in the last example is 16².
+Numbers can be written with another base than ten, with `RadixNumerals` (an implementation of `Numerals`). The number of digits fits the uncertainty. Everything is written in that base, so the `10²` in the last of these examples is 16².
 
 [source,java]
 ----
@@ -241,7 +241,7 @@ NumeralsService.get("hexadecimal"); // Optional[base 16]
 
 == Utilities
 
-To implement several aspects of the groups there are provided some utility class. We describe here a few which might be of particular interest.
+To implement several aspects of the groups some utility classes are provided. We describe here a few which might be of particular interest.
 
 === Cartesian product of streams
 
@@ -260,7 +260,7 @@ This implementation then only advances streams, and needs no state otherwise.
 
 ifndef::htmled[]
 
-NOTE: Some videos are available to show this, which are not working here. Visit this page on link:{site}#_cartesian_product_of_streams[github pages]
+NOTE: Some videos are available to show this, which are not working here. Visit this page on link:{site}#_cartesian_product_of_streams[GitHub Pages].
 
 endif::[]
 

@@ -4,7 +4,7 @@
 :docs: {ghraw}docs
 
 
-The core of this project is quite abstract and more or less theoretical. But here are some handy things in this.
+The core of this project is rather abstract, but several modules are directly useful. Here are some examples to get started.
 
 NOTE: examples in this section use java 25's link:https://openjdk.org/jeps/512[compact source files]. The library itself is still compatible with java 17.
 
@@ -46,9 +46,9 @@ include::../mihxil-demo/src/quickstart/QuickStartQuaternions.java[]
 
 == theories
 
-This is based on https://jqwik.net/[jqwik]. This module provides sophisticated tests for algebraic structures, but also more straight forward things, like testing the contract of `Comparable`
+This is based on https://jqwik.net/[jqwik]. This module provides sophisticated tests for algebraic structures, but also more straightforward things, like testing the contract of `Comparable`.
 
-Start with adding  link:https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories[`org.meeuw.math:mihxil-theories`] as a dependency. This would be the maven syntax):
+Start with adding  link:https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories[`org.meeuw.math:mihxil-theories`] as a dependency. In Maven:
 [source, xml]
 ----
 <dependency>
@@ -63,7 +63,7 @@ Your test implements the `-Theory` interface and provides the datapoints.
 ----
 include::../mihxil-demo/src/test/java/org/meeuw/math/demo/QuickStartTheoryTest.java[]
 ----
-That's all, you can run in your IDE or with `mvn test`
+That's all. Run it in your IDE, or with `mvn test`.
 
 image::{docs}/quicktheory.png[title=QuickStartTheoryTest]
 
