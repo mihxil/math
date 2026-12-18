@@ -6,7 +6,10 @@
 :source-highlighter: coderay
 :toc:
 
-These are a running https://webassembly.org/[webassembly]  demos using  image:resources/images/cheerpj.svg[width=150px, link=https://cheerpj.com/docs/getting-started/Java-library].
+These are a running https://webassembly.org/[webassembly,window=_blank]  demos using  image:resources/images/cheerpj.svg[width=150px, link=https://cheerpj.com/docs/getting-started/Java-library,window=_blank].
+
+// not if this is included in the full documentation itself
+Implemented with link:https://mihxil.github.io/math/[mihxil-math,window=_blank].
 
 [NOTE]
 ====
@@ -1237,7 +1240,7 @@ This is the source code for the above.
 [#demo_solver]
 = Solver
 
-The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet]. Solving the '24 flippo game'.
+The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet,window=_blank]. Solving the '24 flippo game'.
 
 Give the desired outcome number, and a few input numbers, and it will find the possible ways to get it using those input numbers.
 
@@ -1591,7 +1594,7 @@ This is the source code for the above.
 [#demo_dynamicdate]
 = Dynamic date parsing
 
-The link:{site}#_dynamic_date_time_parsing[`mihxil-time`] module contains a 'dynamic date parser. I dusted this off from old link:https://www.mmbase.org[mmbase] code.
+The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module contains a 'dynamic date parser. I dusted this off from old link:https://www.mmbase.org[mmbase,window=_blank] code.
 
 ++++
 <form id="dynamicdate" class="demo">
@@ -1708,7 +1711,7 @@ async onSubmit(DynamicDateTime){
 [#demo_unitconverter]
 = Physical value converter
 
-Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to the units of all kinds of link:{site}#_systems_of_measurements[systems of measurements].
+Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to the units of all kinds of link:{site}#_systems_of_measurements[systems of measurements,window=_blank].
 
 ++++
 <form id="unitconverter" class="demo">
