@@ -1,7 +1,7 @@
 [#demo_solver]
 = Solver
 
-The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet]. Solving the '24 flippo game'.
+The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet,window=_blank]. Solving the '24 flippo game'.
 
 Give the desired outcome number, and a few input numbers, and it will find the possible ways to get it using those input numbers.
 

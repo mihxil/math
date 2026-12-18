@@ -396,14 +396,20 @@ $panel: #f5f5f5;
     font-size: 0.85em;
     margin-bottom: 1em;
 
+    // always one row: if there is no room, the tabs get narrower, and their labels are cut off
     .tabs {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 0.3em;
       border-bottom: 1px solid $field-border;
 
       button {
+        flex: 0 1 auto;
+        min-width: 0;
         width: auto;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
         margin: 0 0 -1px 0;
         padding: 0.3em 0.9em;
         border: 1px solid transparent;
@@ -418,7 +424,9 @@ $panel: #f5f5f5;
         }
 
         // one with the panel below it: covers the line
+        // and it is never cut off
         &[aria-selected=true] {
+          flex-shrink: 0;
           position: relative;
           border-color: $field-border;
           border-bottom-color: $panel;
@@ -609,8 +617,12 @@ $panel: #f5f5f5;
       }
     }
 
-    .tabs button {
-      padding: 0.3em 0.6em;
+    .tabs {
+      gap: 0.15em;
+
+      button {
+        padding: 0.3em 0.4em;
+      }
     }
 
     details.settings .grid {

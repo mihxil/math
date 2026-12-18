@@ -1,7 +1,7 @@
 [#demo_dynamicdate]
 = Dynamic date parsing
 
-The link:{site}#_dynamic_date_time_parsing[`mihxil-time`] module contains a 'dynamic date parser. I dusted this off from old link:https://www.mmbase.org[mmbase] code.
+The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module contains a 'dynamic date parser. I dusted this off from old link:https://www.mmbase.org[mmbase,window=_blank] code.
 
 ++++
 <form id="dynamicdate" class="demo">

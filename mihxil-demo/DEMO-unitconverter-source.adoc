@@ -1,7 +1,7 @@
 [#demo_unitconverter]
 = Physical value converter
 
-Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to the units of all kinds of link:{site}#_systems_of_measurements[systems of measurements].
+Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to the units of all kinds of link:{site}#_systems_of_measurements[systems of measurements,window=_blank].
 
 ++++
 <form id="unitconverter" class="demo">

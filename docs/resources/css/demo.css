@@ -307,12 +307,17 @@ button.cheerpjprogress.loading::after {
 }
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.3em;
   border-bottom: 1px solid #b9c6c6;
 }
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button {
+  flex: 0 1 auto;
+  min-width: 0;
   width: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin: 0 0 -1px 0;
   padding: 0.3em 0.9em;
   border: 1px solid transparent;
@@ -326,6 +331,7 @@ button.cheerpjprogress.loading::after {
   color: #009999;
 }
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[aria-selected=true] {
+  flex-shrink: 0;
   position: relative;
   border-color: #b9c6c6;
   border-bottom-color: #f5f5f5;
@@ -481,8 +487,11 @@ button.cheerpjprogress.loading::after {
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
     grid-column: 1/-1;
   }
+  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs {
+    gap: 0.15em;
+  }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs button {
-    padding: 0.3em 0.6em;
+    padding: 0.3em 0.4em;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
     grid-template-columns: minmax(0, 1fr);
