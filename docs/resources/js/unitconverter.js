@@ -3,6 +3,23 @@ import { BaseClass } from './base.js';
 
 const SETTINGS_KEY = 'mihxil.unitconverter.settings';
 
+/**
+ * The examples about 'someone' show a random person: world average plus a normally distributed deviation. Mass is the
+ * average adult of 2005 (<a href="https://doi.org/10.1186/1471-2458-12-439">Walpole et al., 2012</a>), age the median of 2024
+ * (<a href="https://www.populationpyramid.net/world/2024/">PopulationPyramid.net</a>, from the UN World Population Prospects).
+ * <strong>Estimated by us</strong>: the height, and all standard deviations.
+ */
+const SOMEONE = {
+    height: () => `${Math.max(0.5, normal(1.65, 0.10)).toFixed(2)} m`,
+    mass: () => `${Math.max(3, normal(62, 13)).toFixed(0)} kg`,
+    age: () => `${Math.max(0, normal(31.6, 21)).toFixed(0)} a`
+};
+
+/** Box-Muller */
+function normal(mean, sd) {
+    return mean + sd * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+}
+
 export class UnitConverter extends BaseClass {
 
     constructor() {
@@ -33,6 +50,7 @@ export class UnitConverter extends BaseClass {
         BaseClass.rememberOpen(this.constantsElement, 'mihxil.unitconverter.constants.open');
         this.triesElement = this.form.querySelector("details.tries");
         BaseClass.rememberOpen(this.triesElement, 'mihxil.unitconverter.tries.open');
+        this.drawSomeone();
         this.setupTabs();
         this.filled = false;
         this.typingTimer = null;
@@ -97,10 +115,22 @@ export class UnitConverter extends BaseClass {
             this.triesElement.addEventListener('click', (e) => {
                 const button = e.target.closest("button[data-value]");
                 if (button) {
+                    if (button.dataset.someone) {
+                        // every click is someone else
+                        this.drawSomeone();
+                    }
                     this.input.value = button.dataset.value;
                     this.highlightExample();
                     this.system.value = button.dataset.system;
                     this.system.dispatchEvent(new Event('change'));
+                }
+            });
+            this.constantsElement.addEventListener('click', (e) => {
+                const button = e.target.closest("button[data-value]");
+                if (button) {
+                    this.input.value = button.dataset.value;
+                    this.highlightExample();
+                    this.handleSubmit();
                 }
             });
             this.baseUnitsElement.addEventListener('click', (e) => {
@@ -128,6 +158,15 @@ export class UnitConverter extends BaseClass {
             const option = new Option(`${example.symbol}: ${example.name}`, example.value);
             option.title = example.value; // only the description is shown
             this.examples.appendChild(option);
+            const row = this.constantsElement.querySelector("tbody").insertRow();
+            row.dataset.value = example.value;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = example.symbol;
+            button.dataset.value = example.value;
+            row.insertCell().append(button);
+            row.insertCell().textContent = example.name;
+            row.insertCell().textContent = example.value;
         }
         for (const system of await UnitConverter.json(Class.systemsJson())) {
             this.descriptions[system.name] = system.description;
@@ -320,10 +359,30 @@ export class UnitConverter extends BaseClass {
     /**
      * Highlights the example (a physical constant) that is the current value, if there is one, so its name can be seen.
      */
+    /**
+     * Draws a new random person for the examples about 'someone', see {@link SOMEONE}.
+     */
+    drawSomeone() {
+        for (const button of this.triesElement.querySelectorAll("button[data-someone]")) {
+            button.dataset.value = SOMEONE[button.dataset.someone]();
+            button.nextElementSibling.textContent = `${button.dataset.value} → ${button.dataset.system}`;
+        }
+    }
+
     highlightExample() {
         const value = this.input.value.trim();
         for (const option of this.examples.querySelectorAll("option")) {
             option.classList.toggle("current", option.value === value);
+        }
+        for (const row of this.constantsElement.querySelectorAll("tbody tr")) {
+            row.classList.toggle("current", row.dataset.value === value);
+        }
+        // a unit is chosen as '1 <symbol>', see chooseUnit
+        for (const row of this.form.querySelectorAll("details:is(.units, .baseunits) tbody tr")) {
+            row.classList.toggle("current", [...row.querySelectorAll("button[data-unit]")].some(button => `1 ${button.dataset.unit}` === value));
+        }
+        for (const item of this.triesElement.querySelectorAll("li")) {
+            item.classList.toggle("current", item.querySelector("button[data-value]")?.dataset.value === value);
         }
     }
 
@@ -398,6 +457,7 @@ export class UnitConverter extends BaseClass {
         const table = this.unitsElement.querySelector("table");
         table.querySelectorAll("tbody").forEach(body => body.remove());
         table.append(...bodies.values());
+        this.highlightExample();
         this.unitsShownFor = preferred;
     }
 
@@ -457,6 +517,7 @@ export class UnitConverter extends BaseClass {
             row.insertCell().textContent = dimension;
             return row;
         }));
+        this.highlightExample();
         this.baseUnitsElement.querySelector("p.filler").hidden = units.every(unit => unit.own);
         this.baseUnitsElement.hidden = units.length === 0;
         // makes clear that they belong to the chosen system

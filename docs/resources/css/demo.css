@@ -471,7 +471,7 @@ button.cheerpjprogress.loading::after {
     padding: 0.2em 0;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     font-size: 0.85em;
     line-height: 1.2;
   }
@@ -479,7 +479,7 @@ button.cheerpjprogress.loading::after {
     text-align: left;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs button {
     padding: 0.3em 0.6em;
