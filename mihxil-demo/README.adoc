@@ -1750,10 +1750,11 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
         <li><button type="button" data-value="1 gal" data-system="British imperial">A US gallon in imperial gallons</button> <span>1 gal → British imperial</span></li>
         <li><button type="button" data-value="1 mm/s" data-system="US customary">A snail in yards per minute</button> <span>1 mm/s → US customary</span></li>
         <li><button type="button" data-value="440 Hz" data-system="7C">Concert pitch A, in middle Cs</button> <span>440 Hz → 7C</span></li>
-        <li><button type="button" data-value="1.8 m" data-system="Planck">Your height in Planck lengths</button> <span>1.8 m → Planck</span></li>
+        <li><button type="button" data-someone="height" data-value="1.65 m" data-system="Planck">Someone's height in Planck lengths</button> <span>1.65 m → Planck</span></li>
         <li><button type="button" data-value="5.972·10²⁴ kg" data-system="Hartree atomic">The mass of the earth in electron masses</button> <span>5.972·10²⁴ kg → Hartree atomic</span></li>
         <li><button type="button" data-value="1 kg" data-system="Natural">A kilogram in electronvolts</button> <span>1 kg → Natural</span></li>
-        <li><button type="button" data-value="70 kg" data-system="Potrzebie">Your mass in Potrzebie</button> <span>70 kg → Potrzebie</span></li>
+        <li><button type="button" data-someone="mass" data-value="62 kg" data-system="Potrzebie">Someone's mass in Potrzebie</button> <span>62 kg → Potrzebie</span></li>
+        <li><button type="button" data-someone="age" data-value="32 a" data-system="Maya">Someone's age in the Maya calendar</button> <span>32 a → Maya</span></li>
         <li><button type="button" data-value="1 mi" data-system="Potrzebie">A mile in potrzebies</button> <span>1 mi → Potrzebie</span></li>
         <li><button type="button" data-value="20 °C" data-system="Potrzebie">Room temperature in Potrzebie</button> <span>20 °C → Potrzebie</span></li>
       </ul>
@@ -1761,9 +1762,14 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
     <details name="unitconverter_more" class="constants">
       <summary>constants</summary>
       <p>Click one to convert it.</p>
-      <datalist id="unitconverter_value-examples">
-       <!-- filled by unitconverter.js -->
-      </datalist>
+      <!-- for the suggestions of the input, filled by unitconverter.js -->
+      <datalist id="unitconverter_value-examples"></datalist>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>symbol</th><th>name</th><th>value</th></tr></thead>
+          <tbody><!-- filled by unitconverter.js --></tbody>
+        </table>
+      </div>
     </details>
     <details name="unitconverter_more" class="units">
       <summary>known units</summary>
