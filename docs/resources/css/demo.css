@@ -379,11 +379,8 @@ button.cheerpjprogress.loading::after {
   font-size: 0.85em;
   color: #5f6b6b;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist::before {
-  content: none;
-}
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist option:not(:empty)::before {
-  content: none;
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist {
+  display: none;
 }
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
   display: grid;
@@ -402,6 +399,7 @@ button.cheerpjprogress.loading::after {
   grid-column: 2;
   margin: -0.2em 0 0 0;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants table,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units table,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits table {
   width: auto;
@@ -411,6 +409,8 @@ button.cheerpjprogress.loading::after {
   background: none;
   box-shadow: none;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants th,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants td,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units th,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units td,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits th,
@@ -421,10 +421,12 @@ button.cheerpjprogress.loading::after {
   font-size: inherit;
   text-align: left;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants .filler,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .filler,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits .filler {
   opacity: 0.5;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants button,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units button,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits button {
   width: auto;
@@ -435,13 +437,20 @@ button.cheerpjprogress.loading::after {
   font: inherit;
   cursor: pointer;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details tr.current,
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries li.current {
+  background-color: rgba(255, 220, 80, 0.45);
+}
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants .scroll,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .scroll {
   max-height: 20em;
   overflow: auto;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants tbody th,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units tbody th {
   padding-top: 0.7em;
 }
+#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants .ambiguous,
 #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .ambiguous {
   opacity: 0.5;
 }
@@ -462,7 +471,7 @@ button.cheerpjprogress.loading::after {
     padding: 0.2em 0;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
     font-size: 0.85em;
     line-height: 1.2;
   }
@@ -470,7 +479,7 @@ button.cheerpjprogress.loading::after {
     text-align: left;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
   }
   #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs button {
     padding: 0.3em 0.6em;
@@ -488,7 +497,7 @@ button.cheerpjprogress.loading::after {
   }
 }
 
-form#unitconverter output, form#unitconverter input[type=text], form#unitconverter details.units td, form#unitconverter details.baseunits td {
+form#unitconverter output, form#unitconverter input[type=text], form#unitconverter details.constants td, form#unitconverter details.units td, form#unitconverter details.baseunits td {
   font-family: "Noto Serif", "DejaVu Serif", "Noto Sans Cuneiform", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Mayan Numerals", "Noto Sans Symbols 2", serif;
 }
 

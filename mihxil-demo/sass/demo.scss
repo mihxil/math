@@ -487,15 +487,9 @@ $panel: #f5f5f5;
     }
   }
 
+  // only for the suggestions of the input, the table shows them
   details.constants datalist {
-    &::before {
-      content: none;
-    }
-
-    // the names are clear enough. The value appears in the input when selected
-    option:not(:empty)::before {
-      content: none;
-    }
+    display: none;
   }
 
   details.settings .grid {
@@ -519,6 +513,7 @@ $panel: #f5f5f5;
     }
   }
 
+  details.constants,
   details.units,
   details.baseunits {
     table {
@@ -556,7 +551,14 @@ $panel: #f5f5f5;
     }
   }
 
-  // all units that are recognized. That are many
+  // the one that is currently the value of the input
+  details tr.current,
+  details.tries li.current {
+    background-color: rgba(255, 220, 80, 0.45);
+  }
+
+  // all units and constants that are recognized. That are many
+  details.constants,
   details.units {
     .scroll {
       max-height: 20em;
@@ -628,7 +630,7 @@ $panel: #f5f5f5;
 }
 
 form#unitconverter {
-  output, input[type=text], details.units td, details.baseunits td {
+  output, input[type=text], details.constants td, details.units td, details.baseunits td {
     font-family: "Noto Serif", "DejaVu Serif", "Noto Sans Cuneiform", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Mayan Numerals", "Noto Sans Symbols 2", serif;
   }
 }

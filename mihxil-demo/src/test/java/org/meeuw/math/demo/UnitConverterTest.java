@@ -96,6 +96,22 @@ class UnitConverterTest {
         assertThat(UnitConverter.preferredSystemFor("Ancient Chinese", "尺", "")).isEqualTo("Ancient Chinese");
     }
 
+    /**
+     * The examples about 'someone' in the demo draw random values, see unitconverter.js. Those include extremes.
+     */
+    @Test
+    void someone() {
+        for (String value : new String[] {"0.5 m", "1.65 m", "2.3 m"}) {
+            assertThat(UnitConverter.convert(value, "Planck", "", "", "own", "", "")).isNotBlank();
+        }
+        for (String value : new String[] {"3 kg", "62 kg", "180 kg"}) {
+            assertThat(UnitConverter.convert(value, "Potrzebie", "", "", "own", "", "")).isNotBlank();
+        }
+        for (String value : new String[] {"0 a", "32 a", "110 a"}) {
+            assertThat(UnitConverter.convert(value, "Maya", "", "", "own", "", "")).isNotBlank();
+        }
+    }
+
     @Test
     void convertsToAllSystems() {
         assertThat(UnitConverter.convert("1.05457181764615650·10⁻³⁴ J·s", UnitConverter.ALL).lines())
