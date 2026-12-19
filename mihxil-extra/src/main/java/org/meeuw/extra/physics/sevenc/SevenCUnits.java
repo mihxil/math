@@ -24,6 +24,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import org.meeuw.physics.BaseUnit;
@@ -34,6 +35,9 @@ import org.meeuw.physics.SystemOfMeasurements;
 /**
  * The deliberately playful 7C system. Its seven base units form an alternative
  * basis for the physical dimensional space.
+ * <p>
+ * The choice of these units (and of which physical dimensions they span) is ours, it is not a published system.
+ * The values of the underlying quantities are sourced at the individual {@link SevenCUnit units}.
  * @since 1.0
  */
 public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> {
@@ -43,7 +47,12 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
         return SevenCDimension.class;
     }
 
-    /** The frequency of middle C, in Hz. */
+    /**
+     * The frequency of middle C, in Hz. This is {@code 262}, which is the commonly cited 261.63 Hz <em>rounded by us</em> to
+     * an integer. (The actual frequency depends on the pitch standard used.)
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Middle_C">Middle C</a>
+     */
     private static final double MIDDLE_C = 262d;
 
     public static final SevenCUnits INSTANCE = new SevenCUnits();
@@ -55,7 +64,13 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
 
     @Override
     public Optional<Description> getDescription() {
-        return Optional.of(Description.of("The joke system in which all seven base units are (some form of) c. It shows that the framework does not depend on SI."));
+        return Optional.of(Description.of(
+            "The joke system in which all seven base units are (some form of) c. It shows that the framework does not depend on SI.",
+            JavadocLinks.merge(
+                JavadocLinks.of(SevenCUnits.class),
+                Arrays.stream(SevenCUnit.values()).map(JavadocLinks::of).flatMap(List::stream).toList()
+            )
+        ));
     }
 
     private SevenCUnits() {
@@ -72,19 +87,57 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
         return Arrays.asList(SevenCUnit.values());
     }
 
+    /**
+     * The seven base units of the 7C system. Each of them is sourced at its constant.
+     */
     public enum SevenCUnit implements BaseUnit<SevenCDimension> {
+        /**
+         * The speed of light in vacuum, 299 792 458 m/s, see {@link PhysicalConstant#c}.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Speed_of_light">Speed of light</a>
+         */
         c(SevenCDimension.SPEED, "c", "speed of light",
             PhysicalConstant.c.get()),
+        /**
+         * The thermochemical calorie, exactly 4.184 J.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Calorie">Calorie</a>
+         */
         cal(SevenCDimension.ENERGY, "cal", "calorie",
             SI.cal.getSIFactor()),
+        /**
+         * The frequency of {@link SevenCUnits#MIDDLE_C middle C}, rounded to 262 Hz by us.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Middle_C">Middle C</a>
+         */
         C4(SevenCDimension.FREQUENCY, "C₄", "middle C",
             exactly(MIDDLE_C)),
+        /**
+         * The coulomb, the charge carried by a current of 1 ampere in 1 second, so 1 in SI units.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Coulomb">Coulomb</a>
+         */
         C(SevenCDimension.CHARGE, "C", "coulomb",
             exactly(1d)),
+        /**
+         * The degree Celsius, the same size as a kelvin, with an offset of 273.15.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Celsius">Celsius</a>
+         */
         cΘ(SevenCDimension.TEMPERATURE, "°C", "degree Celsius",
             SI.degC.getSIFactor(), SI.degC.getSIOffset()),
+        /**
+         * 'A count of things', which is by our definition one over the Avogadro constant (6.022 140 76 × 10²³ mol⁻¹, exact) mole.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Avogadro_constant">Avogadro constant</a>
+         */
         cN(SevenCDimension.AMOUNT, "cₙ", "count of things",
             PhysicalConstant.NA.get().reciprocal()),
+        /**
+         * The candela, the SI unit of luminous intensity, so 1 in SI units.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Candela">Candela</a>
+         */
         cJ(SevenCDimension.INTENSITY, "cd", "candela",
             exactly(1d));
 

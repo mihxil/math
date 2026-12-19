@@ -58,6 +58,13 @@ public record Description(@NonNull String text, @NonNull List<Link> links) {
         return new Description(text, List.of(links));
     }
 
+    /**
+     * @since 1.1
+     */
+    public static Description of(@NonNull String text, @NonNull List<Link> links) {
+        return new Description(text, links);
+    }
+
     @Override
     public String toString() {
         return text;

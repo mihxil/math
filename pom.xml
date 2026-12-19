@@ -11,6 +11,8 @@
 
   <modules>
     <module>mihxil-bom</module>
+    <!-- only used while building, but it must be built before the modules that use it (it is not a dependency, but an annotation processor) -->
+    <module>mihxil-javadoc-links</module>
     <module>mihxil-math-lib-parent</module>
 
     <module>mihxil-math</module>

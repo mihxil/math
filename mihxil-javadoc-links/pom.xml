@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.meeuw.math</groupId>
+    <artifactId>mihxil-math-parent</artifactId>
+    <version>1.1-SNAPSHOT</version>
+  </parent>
+  <artifactId>mihxil-javadoc-links</artifactId>
+  <name>Math - Javadoc links processor</name>
+  <packaging>jar</packaging>
+  <description>
+    A build time annotation processor that copies the "see" links (a href) from the Javadoc to
+    class path resources, so that they can be read at runtime (see org.meeuw.math.text.JavadocLinks).
+
+    This is only used while building the other modules, and it is not deployed. It has no dependencies on the rest of the project, so it
+    could be moved to its own repository later. We may still replace it by therapi-runtime-javadoc, see JavadocLinksProcessor.
+  </description>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <skipNexusStagingDeployMojo>true</skipNexusStagingDeployMojo>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <!-- the service file of this very module must not make javac try to run the processor on itself -->
+          <proc>none</proc>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-gpg-plugin</artifactId>
+        <configuration>
+          <skip>true</skip>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.sonatype.central</groupId>
+        <artifactId>central-publishing-maven-plugin</artifactId>
+        <configuration>
+          <skipPublishing>true</skipPublishing>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

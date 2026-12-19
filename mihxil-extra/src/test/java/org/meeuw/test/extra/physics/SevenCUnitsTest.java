@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.extra.physics.sevenc.SevenCDimension;
 import org.meeuw.extra.physics.sevenc.SevenCUnits;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 import org.meeuw.test.physics.SystemOfMeasurementsTheory;
@@ -44,6 +45,18 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
     void definesSevenBaseUnits() {
         assertThat(SevenCUnits.INSTANCE.getBaseUnits()).hasSize(7);
         assertThat(SevenCUnits.INSTANCE.forDimension(SevenCDimension.SPEED).getSymbol()).isEqualTo("c");
+    }
+
+    /** The sources of the values are part of the description. */
+    @Test
+    void descriptionLinksToSources() {
+        assertThat(SevenCUnits.INSTANCE.getDescription().orElseThrow().links())
+            .extracting(Link::url)
+            .contains(
+                "https://en.wikipedia.org/wiki/Speed_of_light",
+                "https://en.wikipedia.org/wiki/Calorie",
+                "https://en.wikipedia.org/wiki/Middle_C"
+            );
     }
 
     /** Speed times frequency is expressed purely in 7C base units. */

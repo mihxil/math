@@ -19,6 +19,7 @@ import lombok.Getter;
 
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -130,6 +131,13 @@ public class RingMatrix2Group<E extends RingElement<E>> extends AbstractAlgebrai
     @Override
     public int hashCode() {
         return Objects.hashCode(elementStructure);
+    }
+
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "The ring of 2x2 matrices over %s, with the usual matrix addition and multiplication.".formatted(elementStructure),
+            "https://en.wikipedia.org/wiki/Matrix_ring"));
     }
 
     @Override
