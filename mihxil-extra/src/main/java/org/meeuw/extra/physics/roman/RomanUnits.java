@@ -25,7 +25,9 @@ import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.RomanNumerals;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -69,6 +71,14 @@ public final class RomanUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final RomanUnits INSTANCE = new RomanUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The units of ancient Rome, based on the foot (pes), the pound (libra) and the day (dies). The sizes of the first two are only known approximately.",
+        new Link("Wikipedia: Ancient Roman units of measurement", "https://en.wikipedia.org/wiki/Ancient_Roman_units_of_measurement"),
+        new Link("The Roman Inscriptions of Britain: Measures", "https://romaninscriptionsofbritain.org/epindex/miscellaneous-measures"),
+        new Link("Wikipedia: Ancient Roman symbols of monetary and weight units", "https://en.wikipedia.org/wiki/Ancient_Roman_symbols_of_monetary_and_weight_units"),
+        new Link("Unicode: Ancient Symbols", "https://www.unicode.org/charts/PDF/U10190.pdf")
+    );
+
     private RomanUnits() {
     }
 
@@ -78,8 +88,8 @@ public final class RomanUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The units of ancient Rome, based on the foot (pes), the pound (libra) and the day (dies). The sizes of the first two are only known approximately.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override

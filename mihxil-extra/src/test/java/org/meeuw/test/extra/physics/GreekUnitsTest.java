@@ -57,18 +57,18 @@ class GreekUnitsTest implements SystemOfMeasurementsTheory {
 
     @Test
     void unitThatFits() {
-        assertThat(inGreek("2 cm")).isEqualTo("δάκτυλος");
-        assertThat(inGreek("1 m")).isEqualTo("πούς");
-        assertThat(inGreek("42 km")).isEqualTo("στάδιον");
-        assertThat(inGreek("0.75 l")).isEqualTo("κοτύλη");
-        assertThat(inGreek("70 kg")).isEqualTo("τάλαντον");
-        assertThat(inGreek("2 h")).isEqualTo("ὥρα");
-        assertThat(inGreek("2 a")).isEqualTo("ἔτος");
+        assertThat(inGreek("2 cm")).isEqualTo("ΔΑΚΤΥΛΟΣ");
+        assertThat(inGreek("1 m")).isEqualTo("ΠΟΥΣ");
+        assertThat(inGreek("42 km")).isEqualTo("ΣΤΑΔΙΟΝ");
+        assertThat(inGreek("0.75 l")).isEqualTo("ΚΟΤΥΛΗ");
+        assertThat(inGreek("70 kg")).isEqualTo("ΤΑΛΑΝΤΟΝ");
+        assertThat(inGreek("2 h")).isEqualTo("ΩΡΑ");
+        assertThat(inGreek("2 a")).isEqualTo("ΕΤΟΣ");
     }
 
     @Test
     void greekNumerals() {
-        assertThat(GreekUnits.INSTANCE.formatInNumerals(PhysicalNumbers.INSTANCE.fromString("24 stadion"))).contains("κ̅δ̅ στάδιον");
+        assertThat(GreekUnits.INSTANCE.formatInNumerals(PhysicalNumbers.INSTANCE.fromString("24 stadion"))).contains("Κ̅Δ̅ ΣΤΑΔΙΟΝ");
     }
 
     @Test

@@ -20,6 +20,8 @@ import lombok.Getter;
 import java.math.*;
 import java.util.Locale;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
 
@@ -36,6 +38,8 @@ import org.meeuw.math.uncertainnumbers.UncertainDouble;
  * @since 1.1
  */
 public final class RadixNumerals implements Numerals {
+
+    private static final Link RADIX_LINK = new Link("Wikipedia: Radix", "https://en.wikipedia.org/wiki/Radix");
 
     public static final RadixNumerals BINARY = new RadixNumerals(2);
     public static final RadixNumerals OCTAL = new RadixNumerals(8);
@@ -64,9 +68,12 @@ public final class RadixNumerals implements Numerals {
 
     private final BigDecimal base;
 
+    private final Description description;
+
     private RadixNumerals(int radix) {
         this.radix = radix;
         this.base = BigDecimal.valueOf(radix);
+        this.description = Description.of("base " + radix, RADIX_LINK);
     }
 
     /**
@@ -171,17 +178,17 @@ public final class RadixNumerals implements Numerals {
             case 8 -> "octal";
             case 12 -> "duodecimal";
             case 16 -> "hexadecimal";
-            default -> getDescription();
+            default -> description.text();
         };
     }
 
     @Override
-    public String getDescription() {
-        return "base " + radix;
+    public Description getDescription() {
+        return description;
     }
 
     @Override
     public String toString() {
-        return getDescription();
+        return description.text();
     }
 }

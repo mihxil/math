@@ -8,6 +8,7 @@ import org.meeuw.math.demo.UnitConverter.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 class UnitConverterTest {
 
@@ -16,6 +17,12 @@ class UnitConverterTest {
         assertThat(UnitConverter.examples()).anyMatch(e -> e.symbol().equals("c") && e.name().equals("speed of light"));
         assertThat(UnitConverter.systems()).anyMatch(s -> s.name().equals("SI"));
         assertThat(UnitConverter.systems()).anyMatch(s -> s.name().equals("Natural") && s.description().length() > 10);
+        assertThat(UnitConverter.systems()).filteredOn(s -> s.name().equals("Ancient Greek")).singleElement()
+            .satisfies(s -> {
+                assertThat(s.links()).isNotEmpty();
+                assertThat(s.numerals()).isEqualTo("Greek");
+            });
+        assertThat(UnitConverter.systemsJson()).contains("\"links\":[{\"title\":\"Wikipedia: Ancient Greek units of measurement\",\"url\":\"https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement\"}");
     }
 
     @Test
@@ -141,7 +148,7 @@ class UnitConverterTest {
     @Test
     void historicalNumeralsWithAnySystem() {
         assertThat(UnitConverter.convert("12 km", "SI", "", "", "Roman", "", "")).isEqualTo("12000 m ≈ X̅I̅I̅ m");
-        assertThat(UnitConverter.convert("12 m", "SI", "", "", "Greek", "", "")).isEqualTo("12 m ≈ ι̅β̅ m");
+        assertThat(UnitConverter.convert("12 m", "SI", "", "", "Greek", "", "")).isEqualTo("12 m ≈ Ι̅Β̅ m");
         assertThat(UnitConverter.convert("12 m", "SI", "", "", "Egyptian", "", "")).isEqualTo("12 m ≈ 𓎆𓏻 m");
         assertThat(UnitConverter.convert("10 m", "SI", "", "", "Babylonian", "", "")).isEqualTo("10 m ≈ 𒌋 m");
         assertThat(UnitConverter.convert("10 m", "SI", "", "", "Chinese", "", "")).isEqualTo("10 m ≈ 𝍠〇 m");
@@ -191,7 +198,8 @@ class UnitConverterTest {
     @Test
     void numerals() {
         assertThat(UnitConverter.numerals()).hasSize(13)
-            .contains(new NumeralsInfo("hexadecimal", "base 16", "A₁₆"), new NumeralsInfo("Roman", "letters", "X"), new NumeralsInfo("Kaktovik", "base 20", null), new NumeralsInfo("Egyptian", "hieroglyphs", null));
+            .extracting(NumeralsInfo::name, NumeralsInfo::description, NumeralsInfo::example)
+            .contains(tuple("hexadecimal", "base 16", "A₁₆"), tuple("Roman", "letters", "X"), tuple("Kaktovik", "base 20", null), tuple("Egyptian", "hieroglyphs", null));
         assertThatThrownBy(() -> UnitConverter.convert("3 m", "SI", "", "", "Etruscan", "", ""))
             .isInstanceOf(IllegalArgumentException.class);
     }

@@ -20,6 +20,7 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
     </div>
   </div>
   <p id="unitconverter_description" class="help"></p>
+  <p id="unitconverter_links" class="help" hidden></p>
   <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_preferred unitconverter_context"> </output>
   <div class="more">
     <!-- one tab per details, made by unitconverter.js. Only one of them is open -->

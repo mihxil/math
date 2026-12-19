@@ -22,7 +22,9 @@ import java.util.List;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import org.meeuw.physics.*;
@@ -41,6 +43,11 @@ public class DutchMetricUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final DutchMetricUnits INSTANCE = new DutchMetricUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The metric system with the old names, used in the Netherlands from 1816 to 1869: the el is a metre, the pond a kilogram.",
+        new Link("Dutch units of measurement", "https://en.wikipedia.org/wiki/Dutch_units_of_measurement#Dutch_metric_system")
+    );
+
     private DutchMetricUnits() {
     }
 
@@ -50,8 +57,8 @@ public class DutchMetricUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The metric system with the old names, used in the Netherlands from 1816 to 1869: the el is a metre, the pond a kilogram.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override

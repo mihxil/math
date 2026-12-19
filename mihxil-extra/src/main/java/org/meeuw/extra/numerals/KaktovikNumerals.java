@@ -15,6 +15,9 @@
  */
 package org.meeuw.extra.numerals;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Kaktovik numerals, devised in 1994 by students in Kaktovik (Alaska), because the Iñupiaq language counts in twenties. This is a
  * positional system with base 20. The shape of a digit shows its value: the strokes below are ones, and those on top are fives.
@@ -34,6 +37,12 @@ public final class KaktovikNumerals extends PointNumerals {
     /** The code point of the zero. Those of the other digits follow on it. */
     private static final int ZERO = 0x1D2C0;
 
+    private static final Description DESCRIPTION = Description.of(
+        "base 20",
+        new Link("Wikipedia: Kaktovik numerals", "https://en.wikipedia.org/wiki/Kaktovik_numerals"),
+        new Link("Unicode: Kaktovik Numerals", "https://www.unicode.org/charts/PDF/U1D2C0.pdf")
+    );
+
     private KaktovikNumerals() {
         super(20, 0);
     }
@@ -44,8 +53,8 @@ public final class KaktovikNumerals extends PointNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "base 20";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

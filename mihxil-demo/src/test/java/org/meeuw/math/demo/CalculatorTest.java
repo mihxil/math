@@ -298,7 +298,7 @@ class CalculatorTest {
     @EnumSource(Calculator.FieldInformation.class)
     void help(Calculator.FieldInformation fi) {
         assertThat(fi.help()).isNotBlank();
-        assertThat(fi.helpUrl()).startsWith("https://en.wikipedia.org/wiki/");
+        assertThat(fi.linksJson()).contains("\"url\":\"https://en.wikipedia.org/wiki/");
     }
 
     @Test

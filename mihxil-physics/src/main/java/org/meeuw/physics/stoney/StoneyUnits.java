@@ -20,9 +20,12 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.PhysicalConstant;
 import org.meeuw.physics.SystemOfMeasurements;
@@ -42,14 +45,19 @@ public final class StoneyUnits implements SystemOfMeasurements<StoneyDimension> 
 
     public static final StoneyUnits INSTANCE = new StoneyUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "Stoney units: c, G, e and 4πε₀ are 1. Historically the first 'natural' units, from before Planck.",
+        new Link("Stoney units", "https://en.wikipedia.org/wiki/Stoney_units")
+    );
+
     @Override
     public String getName() {
         return "Stoney";
     }
 
     @Override
-    public String getDescription() {
-        return "Stoney units: c, G, e and 4πε₀ are 1. Historically the first 'natural' units, from before Planck.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     private static final double C = PhysicalConstant.c.get().doubleValue();

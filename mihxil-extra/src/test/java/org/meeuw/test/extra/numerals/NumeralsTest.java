@@ -86,8 +86,8 @@ class NumeralsTest {
     /** A bar for the integer, a keraia for the fractions. */
     @ParameterizedTest
     @CsvSource({
-        "1, α̅", "241, σ̅μ̅α̅", "666, χ̅ξ̅ϛ̅", "1999, ͵α̅ϡ̅ϟ̅θ̅", "20000, β̅Μ", "1234567, ρ̅κ̅γ̅Μ ͵δ̅φ̅ξ̅ζ̅", "0.5, ∠ʹ", "0.41666666666666669, γʹ ιβʹ", "0.75, γ°ʹ ιβʹ",
-        "84.5, π̅δ̅ ∠ʹ", "0, 𐆊", "-12, -ι̅β̅", "6e23, ϛ̅ × ι̅^κ̅γ̅"
+        "1, Α̅", "241, Σ̅Μ̅Α̅", "666, Χ̅Ξ̅Ϛ̅", "1999, ͵Α̅Ϡ̅Ϟ̅Θ̅", "20000, Β̅Μ", "1234567, Ρ̅Κ̅Γ̅Μ ͵Δ̅Φ̅Ξ̅Ζ̅", "0.5, ∠\u0374", "0.41666666666666669, Γ\u0374 ΙΒ\u0374", "0.75, Γ°\u0374 ΙΒ\u0374",
+        "84.5, Π̅Δ̅ ∠\u0374", "0, 𐆊", "-12, -Ι̅Β̅", "6e23, Ϛ̅ × Ι̅^Κ̅Γ̅", "40, Μ̅"
     })
     void greek(double value, String expected) {
         assertThat(GreekNumerals.INSTANCE.format(exactly(value))).isEqualTo(expected);
@@ -177,7 +177,8 @@ class NumeralsTest {
         assertThat(NumeralsService.stream().map(Numerals::getName)).containsExactly(
             "binary", "octal", "duodecimal", "hexadecimal",
             "balanced ternary", "Kaktovik", "Egyptian", "Greek", "Roman", "Babylonian", "Japanese", "Chinese", "Maya");
-        assertThat(NumeralsService.stream().map(Numerals::getDescription)).allSatisfy(d -> assertThat(d).isNotBlank());
+        assertThat(NumeralsService.stream().map(n -> n.getDescription().text())).allSatisfy(d -> assertThat(d).isNotBlank());
+        assertThat(NumeralsService.stream()).allSatisfy(n -> assertThat(n.getDescription().links()).as(n.getName()).isNotEmpty());
         assertThat(NumeralsService.get("Roman")).containsSame(RomanNumerals.INSTANCE);
         assertThat(NumeralsService.get("Etruscan")).isEmpty();
     }

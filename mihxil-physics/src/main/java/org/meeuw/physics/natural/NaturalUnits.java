@@ -21,10 +21,13 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.SIDimension;
 
@@ -48,14 +51,20 @@ public final class NaturalUnits implements SystemOfMeasurements<NaturalDimension
 
     public static final NaturalUnits INSTANCE = new NaturalUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "Particle physics natural units: ħ = c = e = k = 1, so everything is expressed in powers of the electron-volt.",
+        new Link("Natural units", "https://en.wikipedia.org/wiki/Natural_units#Particle_physics_and_cosmology"),
+        new Link("Heaviside–Lorentz units", "https://en.wikipedia.org/wiki/Heaviside%E2%80%93Lorentz_units")
+    );
+
     @Override
     public String getName() {
         return "Natural";
     }
 
     @Override
-    public String getDescription() {
-        return "Particle physics natural units: ħ = c = e = k = 1, so everything is expressed in powers of the electron-volt.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     private static final double C = PhysicalConstant.c.get().doubleValue();

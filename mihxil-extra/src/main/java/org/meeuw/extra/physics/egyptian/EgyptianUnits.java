@@ -25,7 +25,9 @@ import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.EgyptianNumerals;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -65,6 +67,14 @@ public final class EgyptianUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final EgyptianUnits INSTANCE = new EgyptianUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The units of the New Kingdom (about 1550-1069 BC), based on the royal cubit, the deben and the day. The sizes of the first two are only known approximately. Equal hours and minutes are from later times.",
+        new Link("Wikipedia: Ancient Egyptian units of measurement", "https://en.wikipedia.org/wiki/Ancient_Egyptian_units_of_measurement"),
+        new Link("Wikipedia: Deben (unit)", "https://en.wikipedia.org/wiki/Deben_(unit)"),
+        new Link("Wikipedia: Hekat", "https://en.wikipedia.org/wiki/Hekat"),
+        new Link("UCL, Digital Egypt: Weights in ancient Egypt", "https://www.ucl.ac.uk/museums-static/digitalegypt//weights/weight.html")
+    );
+
     private EgyptianUnits() {
     }
 
@@ -74,8 +84,8 @@ public final class EgyptianUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The units of the New Kingdom (about 1550-1069 BC), based on the royal cubit, the deben and the day. The sizes of the first two are only known approximately. Equal hours and minutes are from later times.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override

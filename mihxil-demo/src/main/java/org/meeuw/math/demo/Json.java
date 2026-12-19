@@ -17,6 +17,8 @@ package org.meeuw.math.demo;
 
 import java.util.*;
 
+import org.meeuw.math.text.Link;
+
 /**
  * Writes {@link Writable objects}, collections, maps, strings, numbers and booleans as JSON, which javascript can simply parse. A complete
  * JSON library would be overkill, and would have to be downloaded by the browser too.
@@ -75,6 +77,8 @@ final class Json {
             builder.append(']');
         } else if (object instanceof Writable writable) {
             write(builder, writable.fields());
+        } else if (object instanceof Link link) {
+            write(builder, fields("title", link.title(), "url", link.url()));
         } else if (object instanceof Map<?, ?> map) {
             builder.append('{');
             String separator = "";

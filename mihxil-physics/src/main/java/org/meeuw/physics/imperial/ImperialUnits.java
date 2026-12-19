@@ -20,9 +20,12 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.SystemOfMeasurements;
 
@@ -47,14 +50,21 @@ public final class ImperialUnits implements SystemOfMeasurements<ImperialDimensi
 
     public static final ImperialUnits INSTANCE = new ImperialUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The British gravitational system: foot, pound-force, second. Force is a base unit and mass is the slug.",
+        new Link("Foot–pound–second system", "https://en.wikipedia.org/wiki/Foot%E2%80%93pound%E2%80%93second_system#Pound_as_a_unit_of_force"),
+        new Link("Slug", "https://en.wikipedia.org/wiki/Slug_(unit)"),
+        new Link("Pound (force)", "https://en.wikipedia.org/wiki/Pound_(force)")
+    );
+
     @Override
     public String getName() {
         return "Imperial gravitational";
     }
 
     @Override
-    public String getDescription() {
-        return "The British gravitational system: foot, pound-force, second. Force is a base unit and mass is the slug.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     private ImperialUnits() {

@@ -16,40 +16,46 @@
 package org.meeuw.math.abstractalgebra;
 
 import java.net.URI;
-import java.util.Optional;
+import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.checkerframework.checker.nullness.qual.Nullable;
+
+import org.meeuw.math.text.Link;
 
 /**
- * A description of an {@link AlgebraicStructure algebraic structure} (see {@link AlgebraicStructure#getDescription()}): a text, and optionally a link
+ * A description of an {@link AlgebraicStructure algebraic structure} (see {@link AlgebraicStructure#getDescription()}), or of other things
+ * like numerals or systems of measurements: a text, and optionally some {@link Link links}
  * to more information (like a wikipedia page). Similar to 'external documentation' in OpenAPI.
  *
  * @param text a (short) text describing the structure
- * @param url a link to more information, or {@code null}
+ * @param links links to more information, empty if there are none. Since 1.1 there can be more than one (it was a single, optional, url before).
  * @since 0.24
  */
-public record Description(@NonNull String text, @Nullable URI url) {
+public record Description(@NonNull String text, @NonNull List<Link> links) {
 
     public Description {
         if (text == null) {
             throw new IllegalArgumentException("The text of a description cannot be null");
         }
+        links = links == null ? List.of() : List.copyOf(links);
     }
 
     public static Description of(@NonNull String text) {
-        return new Description(text, null);
-    }
-
-    public static Description of(@NonNull String text, @NonNull String url) {
-        return new Description(text, URI.create(url));
+        return new Description(text, List.of());
     }
 
     /**
-     * @return the link to more information, if there is one
+     * The title of the link is derived from the url, see {@link Link#of(URI)}.
      */
-    public Optional<URI> getUrl() {
-        return Optional.ofNullable(url);
+    public static Description of(@NonNull String text, @NonNull String url) {
+        return new Description(text, List.of(Link.of(URI.create(url))));
+    }
+
+    /**
+     * @since 1.1
+     */
+    public static Description of(@NonNull String text, @NonNull Link... links) {
+        return new Description(text, List.of(links));
     }
 
     @Override

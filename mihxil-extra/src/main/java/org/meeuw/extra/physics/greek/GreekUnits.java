@@ -22,7 +22,9 @@ import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.GreekNumerals;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -37,7 +39,9 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
  * The ratios between the units are exact, but their sizes are only known approximately, and they differed from city to city. The other
  * dimensions are SI.
  * <p>
- * The symbols are in Greek, the transliterated names can be parsed too.
+ * The symbols are the Greek names, written in capitals and without accents or breathing marks, as in the inscriptions of the time:
+ * the lowercase letters, accents and breathing marks were only introduced in the Hellenistic and Byzantine periods. The transliterated
+ * names can be parsed too.
  *
  * <h2>Sources</h2>
  * The ratios, the Greek names and the sizes are from Wikipedia. <strong>Estimated by us</strong>, and not from a source, are the value that
@@ -56,6 +60,16 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final GreekUnits INSTANCE = new GreekUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The units of ancient Greece, as used in Athens, based on the foot (pous), the drachma and the day (hemera). The sizes of the first two are only known approximately.",
+        new Link("Wikipedia: Ancient Greek units of measurement", "https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement"),
+        new Link("Wikipedia: Stadion (unit)", "https://en.wikipedia.org/wiki/Stadion_(unit)"),
+        new Link("Wikipedia: Ancient drachma", "https://en.wikipedia.org/wiki/Ancient_drachma"),
+        new Link("Wikipedia: Hour", "https://en.wikipedia.org/wiki/Hour"),
+        new Link("Wikipedia: Callippic cycle", "https://en.wikipedia.org/wiki/Callippic_cycle"),
+        new Link("Wikipedia: Olympiad", "https://en.wikipedia.org/wiki/Olympiad")
+    );
+
     private GreekUnits() {
     }
 
@@ -65,8 +79,8 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The units of ancient Greece, as used in Athens, based on the foot (pous), the drachma and the day (hemera). The sizes of the first two are only known approximately.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override
@@ -122,15 +136,15 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
          * <p>
          * Estimated by us: we use the middle of these, with an uncertainty that covers both.
          */
-        pous(SIDimension.L, "πούς", "pous, foot", uncertain(0.302, 0.006)),
+        pous(SIDimension.L, "ΠΟΥΣ", "pous, foot", uncertain(0.302, 0.006)),
         /**
          * 4.31 g in the Attic standard, according to
          * <a href="https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement#Mass">Wikipedia</a>. It was a coin too.
          * <p>
          * Estimated by us: the uncertainty of 0.05 g. Weights that were found vary more than that.
          */
-        drachma(SIDimension.M, "δραχμή", "drachma, a weight of about 4.3 gram", uncertain(0.00431, 0.00005)),
-        hemera(SIDimension.T, "ἡμέρα", "hemera, day", exactly(24 * 60 * 60));
+        drachma(SIDimension.M, "ΔΡΑΧΜΗ", "drachma, a weight of about 4.3 gram", uncertain(0.00431, 0.00005)),
+        hemera(SIDimension.T, "ΗΜΕΡΑ", "hemera, day", exactly(24 * 60 * 60));
 
         private final SIDimension dimension;
 
@@ -152,44 +166,44 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     public static final DerivedUnit<SIDimension> daktylos =
-        new DerivedUnit<SIDimension>("δάκτυλος", "daktylos, finger, 1/16 foot", exactly(1d / 16), Greek.pous)
+        new DerivedUnit<SIDimension>("ΔΑΚΤΥΛΟΣ", "daktylos, finger, 1/16 foot", exactly(1d / 16), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
     public static final DerivedUnit<SIDimension> palaiste =
-        new DerivedUnit<SIDimension>("παλαιστή", "palaiste, palm, 1/4 foot", exactly(0.25), Greek.pous)
+        new DerivedUnit<SIDimension>("ΠΑΛΑΙΣΤΗ", "palaiste, palm, 1/4 foot", exactly(0.25), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
     public static final DerivedUnit<SIDimension> spithame =
-        new DerivedUnit<SIDimension>("σπιθαμή", "spithame, span, 3/4 foot", exactly(0.75), Greek.pous)
+        new DerivedUnit<SIDimension>("ΣΠΙΘΑΜΗ", "spithame, span, 3/4 foot", exactly(0.75), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
     public static final DerivedUnit<SIDimension> pechys =
-        new DerivedUnit<SIDimension>("πῆχυς", "pechys, cubit, 1 1/2 feet", exactly(1.5), Greek.pous)
+        new DerivedUnit<SIDimension>("ΠΗΧΥΣ", "pechys, cubit, 1 1/2 feet", exactly(1.5), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
     public static final DerivedUnit<SIDimension> bema =
-        new DerivedUnit<SIDimension>("βῆμα", "bema, (double) pace, 5 feet", exactly(5d), Greek.pous)
+        new DerivedUnit<SIDimension>("ΒΗΜΑ", "bema, (double) pace, 5 feet", exactly(5d), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
     public static final DerivedUnit<SIDimension> orgyia =
-        new DerivedUnit<SIDimension>("ὄργυια", "orgyia, fathom, 6 feet", exactly(6d), Greek.pous)
+        new DerivedUnit<SIDimension>("ΟΡΓΥΙΑ", "orgyia, fathom, 6 feet", exactly(6d), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
-    /** The same word was used for the area of a square with this side. Here that is {@code πλέθρον²}. */
+    /** The same word was used for the area of a square with this side. Here that is {@code ΠΛΕΘΡΟΝ²}. */
     public static final DerivedUnit<SIDimension> plethron =
-        new DerivedUnit<SIDimension>("πλέθρον", "plethron, 100 feet", exactly(100d), Greek.pous)
+        new DerivedUnit<SIDimension>("ΠΛΕΘΡΟΝ", "plethron, 100 feet", exactly(100d), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
     public static final DerivedUnit<SIDimension> stadion =
-        new DerivedUnit<SIDimension>("στάδιον", "stadion, the length of a running track, 600 feet", exactly(600d), Greek.pous)
+        new DerivedUnit<SIDimension>("ΣΤΑΔΙΟΝ", "stadion, the length of a running track, 600 feet", exactly(600d), Greek.pous)
             .withQuantity(Quantity.DISTANCE);
 
     public static final DerivedUnit<SIDimension> parasanges =
-        new DerivedUnit<SIDimension>("παρασάγγης", "parasanges, 30 stadia, adopted from Persia", exactly(30d), stadion)
+        new DerivedUnit<SIDimension>("ΠΑΡΑΣΑΓΓΗΣ", "parasanges, 30 stadia, adopted from Persia", exactly(30d), stadion)
             .withQuantity(Quantity.DISTANCE);
 
     public static final DerivedUnit<SIDimension> aroura =
-        new DerivedUnit<SIDimension>("ἄρουρα", "aroura, field, 2500 square feet", exactly(2500d), Greek.pous.pow(2))
+        new DerivedUnit<SIDimension>("ΑΡΟΥΡΑ", "aroura, field, 2500 square feet", exactly(2500d), Greek.pous.pow(2))
             .withQuantity(Quantity.AREA);
 
     /**
@@ -199,63 +213,63 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
      * Estimated by us: the uncertainty of 5 ml.
      */
     public static final DerivedUnit<SIDimension> kotyle =
-        new DerivedUnit<SIDimension>("κοτύλη", "kotyle, cup, about 0.27 litre", uncertain(0.2728, 0.005), SI.litre)
+        new DerivedUnit<SIDimension>("ΚΟΤΥΛΗ", "kotyle, cup, about 0.27 litre", uncertain(0.2728, 0.005), SI.litre)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> kyathos =
-        new DerivedUnit<SIDimension>("κύαθος", "kyathos, ladle, 1/6 kotyle", exactly(1d / 6), kotyle)
+        new DerivedUnit<SIDimension>("ΚΥΑΘΟΣ", "kyathos, ladle, 1/6 kotyle", exactly(1d / 6), kotyle)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> xestes =
-        new DerivedUnit<SIDimension>("ξέστης", "xestes, pint, 2 kotylai", exactly(2d), kotyle)
+        new DerivedUnit<SIDimension>("ΞΕΣΤΗΣ", "xestes, pint, 2 kotylai", exactly(2d), kotyle)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> chous =
-        new DerivedUnit<SIDimension>("χοῦς", "chous, jug, 12 kotylai, for liquids", exactly(12d), kotyle)
+        new DerivedUnit<SIDimension>("ΧΟΥΣ", "chous, jug, 12 kotylai, for liquids", exactly(12d), kotyle)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> metretes =
-        new DerivedUnit<SIDimension>("μετρητής", "metretes, amphora, 12 choes, for liquids", exactly(12d), chous)
+        new DerivedUnit<SIDimension>("ΜΕΤΡΗΤΗΣ", "metretes, amphora, 12 choes, for liquids", exactly(12d), chous)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> choinix =
-        new DerivedUnit<SIDimension>("χοῖνιξ", "choinix, 4 kotylai, for dry goods. The daily grain ration of a man", exactly(4d), kotyle)
+        new DerivedUnit<SIDimension>("ΧΟΙΝΙΞ", "choinix, 4 kotylai, for dry goods. The daily grain ration of a man", exactly(4d), kotyle)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> medimnos =
-        new DerivedUnit<SIDimension>("μέδιμνος", "medimnos, 48 choinikes, for dry goods", exactly(48d), choinix)
+        new DerivedUnit<SIDimension>("ΜΕΔΙΜΝΟΣ", "medimnos, 48 choinikes, for dry goods", exactly(48d), choinix)
             .withQuantity(Quantity.VOLUME);
 
     public static final DerivedUnit<SIDimension> obolos =
-        new DerivedUnit<SIDimension>("ὀβολός", "obolos, 1/6 drachma", exactly(1d / 6), Greek.drachma)
+        new DerivedUnit<SIDimension>("ΟΒΟΛΟΣ", "obolos, 1/6 drachma", exactly(1d / 6), Greek.drachma)
             .withQuantity(Quantity.MASS);
 
     public static final DerivedUnit<SIDimension> mna =
-        new DerivedUnit<SIDimension>("μνᾶ", "mna, mina, 100 drachmai", exactly(100d), Greek.drachma)
+        new DerivedUnit<SIDimension>("ΜΝΑ", "mna, mina, 100 drachmai", exactly(100d), Greek.drachma)
             .withQuantity(Quantity.MASS);
 
     public static final DerivedUnit<SIDimension> talanton =
-        new DerivedUnit<SIDimension>("τάλαντον", "talanton, talent, 60 minas", exactly(60d), mna)
+        new DerivedUnit<SIDimension>("ΤΑΛΑΝΤΟΝ", "talanton, talent, 60 minas", exactly(60d), mna)
             .withQuantity(Quantity.MASS);
 
     /** The equal hour, probably introduced by Hipparchus (2nd century BC). In daily life there were 12 hours between sunrise and sunset, so their length varied. */
     public static final DerivedUnit<SIDimension> hora =
-        new DerivedUnit<SIDimension>("ὥρα", "hora, (equal) hour, 1/24 day", exactly(1d / 24), Greek.hemera)
+        new DerivedUnit<SIDimension>("ΩΡΑ", "hora, (equal) hour, 1/24 day", exactly(1d / 24), Greek.hemera)
             .withQuantity(Quantity.TIME);
 
     /** The average month according to Callippus (4th century BC): 940 months are 27 759 days. In practice months had 29 or 30 days. */
     public static final DerivedUnit<SIDimension> men =
-        new DerivedUnit<SIDimension>("μήν", "men, month of about 29.53 days", exactly(27_759d / 940), Greek.hemera)
+        new DerivedUnit<SIDimension>("ΜΗΝ", "men, month of about 29.53 days", exactly(27_759d / 940), Greek.hemera)
             .withQuantity(Quantity.TIME);
 
     /** The average year according to Callippus: 76 years are 27 759 days. In practice years had 12 or 13 months. */
     public static final DerivedUnit<SIDimension> etos =
-        new DerivedUnit<SIDimension>("ἔτος", "etos, year of 365.25 days", exactly(365.25), Greek.hemera)
+        new DerivedUnit<SIDimension>("ΕΤΟΣ", "etos, year of 365.25 days", exactly(365.25), Greek.hemera)
             .withQuantity(Quantity.TIME);
 
     /** The period between two Olympic Games. */
     public static final DerivedUnit<SIDimension> olympias =
-        new DerivedUnit<SIDimension>("Ὀλυμπιάς", "olympias, olympiad, 4 years", exactly(4d), etos)
+        new DerivedUnit<SIDimension>("ΟΛΥΜΠΙΑΣ", "olympias, olympiad, 4 years", exactly(4d), etos)
             .withQuantity(Quantity.TIME);
 
     /**

@@ -1,6 +1,7 @@
 package org.meeuw.math.abstractalgebra.bool;
 
 import java.util.NavigableSet;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Stream;
 
@@ -21,6 +22,13 @@ public class BooleanRing implements AbelianRing<BooleanElement>, Streamable<Bool
 
 
     public static final BooleanRing INSTANCE = new BooleanRing();
+
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "A Boolean ring is a ring in which every element is idempotent (x·x = x), such as the truth values with ∧ as multiplication and ⊕ as addition",
+            "https://en.wikipedia.org/wiki/Boolean_ring"));
+    }
 
     SimpleAlgebraicBinaryOperator AND = new SimpleAlgebraicBinaryOperator(
         getDeclaredBinaryMethod(BooleanElement.class, "and"),

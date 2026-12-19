@@ -536,7 +536,7 @@ export class CalculatorClass extends BaseClass {
                 finite: await value.finite(),
                 description: await value.description(),
                 help: await value.help(),
-                helpUrl: await value.helpUrl(),
+                links: JSON.parse(await value.linksJson()),
                 settings: await BaseClass.awaitedArray(value.settings()),
                 repeatingDigits: await value.repeatingDigits(),
                 keys: null,
@@ -578,16 +578,14 @@ export class CalculatorClass extends BaseClass {
         if (help) {
             div.appendChild(document.createTextNode(help));
         }
-        if (fieldInformation.helpUrl) {
+        for (const [i, l] of fieldInformation.links.entries()) {
             const link = document.createElement('a');
-            link.href = fieldInformation.helpUrl;
+            link.href = l.url;
             link.target = '_blank';
             link.rel = 'noopener';
-            link.textContent = 'more…';
-            link.title = fieldInformation.helpUrl;
-            if (help) {
-                div.appendChild(document.createTextNode(' '));
-            }
+            link.textContent = fieldInformation.links.length === 1 ? 'more…' : l.title;
+            link.title = l.title;
+            div.appendChild(document.createTextNode(i === 0 ? (help ? ' ' : '') : ' · '));
             div.appendChild(link);
         }
         // for infinite structures just a sample, the keypad is for entering them

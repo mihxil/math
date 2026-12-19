@@ -15,6 +15,7 @@
  */
 package org.meeuw.math.text.numerals;
 
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
 
 /**
@@ -39,7 +40,7 @@ public interface Numerals {
     String getName();
 
     /**
-     * A few words about what is special about them, like {@code base 20}.
+     * A few words about what is special about them, like {@code base 20}, and where to read more about these numerals, and the sources of the notations.
      */
-    String getDescription();
+    Description getDescription();
 }

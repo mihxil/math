@@ -11,6 +11,8 @@ import java.util.stream.Stream;
 
 import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.math.text.numerals.NumeralsService;
@@ -52,13 +54,15 @@ public class UnitConverter {
 
     /**
      * @param baseUnits for every dimension of the system, the unit that it uses
+     * @param links where to read more about the system
+     * @param numerals the name of the {@link SystemOfMeasurements#getNumerals() numerals} of the system, or {@code null} if it has none
      * @since 1.1
      */
-    public record SystemInfo(String name, String description, List<BaseUnitInfo> baseUnits) implements Json.Writable {
+    public record SystemInfo(String name, String description, List<BaseUnitInfo> baseUnits, List<Link> links, String numerals) implements Json.Writable {
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "description", description, "baseUnits", baseUnits);
+            return Json.fields("name", name, "description", description, "baseUnits", baseUnits, "links", links, "numerals", numerals);
         }
     }
 
@@ -102,13 +106,14 @@ public class UnitConverter {
 
     /**
      * @param example how ten is written, or {@code null} if that needs characters which many devices have no font for
+     * @param links where to read more about the numerals
      * @since 1.1
      */
-    public record NumeralsInfo(String name, String description, String example) implements Json.Writable {
+    public record NumeralsInfo(String name, String description, String example, List<Link> links) implements Json.Writable {
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "description", description, "example", example);
+            return Json.fields("name", name, "description", description, "example", example, "links", links);
         }
     }
 
@@ -175,7 +180,9 @@ public class UnitConverter {
      */
     public static List<SystemInfo> systems() {
         return systemsByName().entrySet().stream()
-            .map(e -> new SystemInfo(e.getKey(), Objects.toString(e.getValue().getDescription(), ""), baseUnits(e.getValue())))
+            .map(e -> new SystemInfo(e.getKey(), e.getValue().getDescription().map(Description::text).orElse(""), baseUnits(e.getValue()),
+                e.getValue().getDescription().map(Description::links).orElse(List.of()),
+                e.getValue().getNumerals().map(Numerals::getName).orElse(null)))
             .toList();
     }
 
@@ -346,7 +353,7 @@ public class UnitConverter {
             .map(n -> {
                 String ten = n.format(exactly(10));
                 boolean common = ten.chars().noneMatch(c -> Character.isSurrogate((char) c));
-                return new NumeralsInfo(n.getName(), n.getDescription(), common ? ten : null);
+                return new NumeralsInfo(n.getName(), n.getDescription().text(), common ? ten : null, n.getDescription().links());
             })
             .toList();
     }

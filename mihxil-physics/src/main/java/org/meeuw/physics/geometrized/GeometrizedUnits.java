@@ -20,9 +20,12 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.PhysicalConstant;
 import org.meeuw.physics.SystemOfMeasurements;
@@ -41,14 +44,19 @@ public final class GeometrizedUnits implements SystemOfMeasurements<GeometrizedD
 
     public static final GeometrizedUnits INSTANCE = new GeometrizedUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The units of general relativity: c = G = 1, so mass, time and length are all lengths.",
+        new Link("Geometrized unit system", "https://en.wikipedia.org/wiki/Geometrized_unit_system")
+    );
+
     @Override
     public String getName() {
         return "Geometrized";
     }
 
     @Override
-    public String getDescription() {
-        return "The units of general relativity: c = G = 1, so mass, time and length are all lengths.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     private static final double C = PhysicalConstant.c.get().doubleValue();

@@ -25,7 +25,9 @@ import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.MayaNumerals;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -54,6 +56,14 @@ public final class MayaUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final MayaUnits INSTANCE = new MayaUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The units of the Maya: the calendar of the Long Count, based on the day (kʼin), and lengths based on the zapal. The Maya are not known to have had units of weight, so that is in kilogram.",
+        new Link("Wikipedia: Mesoamerican Long Count calendar", "https://en.wikipedia.org/wiki/Mesoamerican_Long_Count_calendar"),
+        new Link("Wikipedia: Haab\u02BC", "https://en.wikipedia.org/wiki/Haab%CA%BC"),
+        new Link("Wikipedia: Tzolk\u02BCin", "https://en.wikipedia.org/wiki/Tzolk%CA%BCin"),
+        new Link("Patricia J. O'Brien and Hanne D. Christiansen, An Ancient Maya Measurement System, American Antiquity 51 (1986)", "https://doi.org/10.2307/280400")
+    );
+
     private MayaUnits() {
     }
 
@@ -63,8 +73,8 @@ public final class MayaUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The units of the Maya: the calendar of the Long Count, based on the day (kʼin), and lengths based on the zapal. The Maya are not known to have had units of weight, so that is in kilogram.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override

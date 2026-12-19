@@ -20,9 +20,12 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.PhysicalConstant;
 import org.meeuw.physics.SystemOfMeasurements;
@@ -41,14 +44,19 @@ public final class AtomicUnits implements SystemOfMeasurements<AtomicDimension> 
 
     public static final AtomicUnits INSTANCE = new AtomicUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "Hartree atomic units: the electron mass, elementary charge, ħ and 4πε₀ are all 1.",
+        new Link("Atomic units", "https://en.wikipedia.org/wiki/Atomic_units")
+    );
+
     @Override
     public String getName() {
         return "Hartree atomic";
     }
 
     @Override
-    public String getDescription() {
-        return "Hartree atomic units: the electron mass, elementary charge, ħ and 4πε₀ are all 1.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     private static final double ME = PhysicalConstant.me.get().doubleValue();

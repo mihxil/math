@@ -19,6 +19,7 @@ import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ReflectionUtils;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.planck.Planck;
@@ -43,11 +44,13 @@ public interface SystemOfMeasurements<D extends Dimension> {
     }
 
     /**
-     * A one or two sentence description of this system, or {@code null} if there is none.
-     * @since 1.0
+     * A description of this system, with {@link Description#links() links} to where to read more about it, and the sources of its units.
+     * Defaults to {@code Optional.empty()}.
+     *
+     * @since 1.0 (returned a {@code String} before 1.1)
      */
-    default String getDescription() {
-        return null;
+    default Optional<Description> getDescription() {
+        return Optional.empty();
     }
 
     /**

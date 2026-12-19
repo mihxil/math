@@ -25,7 +25,9 @@ import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.JapaneseNumerals;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -49,6 +51,11 @@ public final class JapaneseUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final JapaneseUnits INSTANCE = new JapaneseUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The traditional shakkanhō (尺貫法), based on the shaku and the kan, as defined in 1891 and officially used until 1958.",
+        new Link("Wikipedia: Japanese units of measurement", "https://en.wikipedia.org/wiki/Japanese_units_of_measurement")
+    );
+
     private JapaneseUnits() {
     }
 
@@ -58,8 +65,8 @@ public final class JapaneseUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The traditional shakkanhō (尺貫法), based on the shaku and the kan, as defined in 1891 and officially used until 1958.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override

@@ -19,8 +19,10 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
@@ -52,8 +54,8 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The centimeter-gram-second system, the metric system before SI. Mechanics only differs from SI by scale.";
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of("The centimeter-gram-second system, the metric system before SI. Mechanics only differs from SI by scale."));
     }
 
     @Override

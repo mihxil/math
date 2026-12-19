@@ -17,6 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.*;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Japanese numerals, in kanji. The signs for the powers of ten are written: {@code 二百三十} is two hundreds and three tens. From
  * ten thousand on there is a new sign for every four digits. The digits of a decimal fraction are written one by one, after a
@@ -37,6 +40,11 @@ public final class JapaneseNumerals extends AbstractNumerals {
     /** Powers of ten thousand */
     private static final String[] MYRIADS = {"", "万", "億", "兆", "京", "垓", "秭", "穣", "溝", "澗", "正", "載", "極"};
 
+    private static final Description DESCRIPTION = Description.of(
+        "kanji",
+        new Link("Wikipedia: Japanese numerals", "https://en.wikipedia.org/wiki/Japanese_numerals")
+    );
+
     private JapaneseNumerals() {
     }
 
@@ -46,8 +54,8 @@ public final class JapaneseNumerals extends AbstractNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "kanji";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

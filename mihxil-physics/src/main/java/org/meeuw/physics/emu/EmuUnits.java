@@ -20,10 +20,13 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.*;
 import org.meeuw.physics.cgs.CGS;
 import org.meeuw.physics.si.SIDimension;
@@ -47,14 +50,20 @@ public final class EmuUnits implements SystemOfMeasurements<EmuDimension> {
 
     public static final EmuUnits INSTANCE = new EmuUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The electromagnetic CGS system (abampere), in which μ₀ is dimensionless. It has no independent current dimension.",
+        new Link("CGS electromagnetic units", "https://en.wikipedia.org/wiki/Centimetre%E2%80%93gram%E2%80%93second_system_of_units#Definitions_and_conversion_factors_of_CGS_units_in_electromagnetism"),
+        new Link("Abampere", "https://en.wikipedia.org/wiki/Abampere")
+    );
+
     @Override
     public String getName() {
         return "EMU";
     }
 
     @Override
-    public String getDescription() {
-        return "The electromagnetic CGS system (abampere), in which μ₀ is dimensionless. It has no independent current dimension.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     private EmuUnits() {

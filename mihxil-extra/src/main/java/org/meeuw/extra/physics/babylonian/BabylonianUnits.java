@@ -25,7 +25,9 @@ import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.BabylonianNumerals;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -57,6 +59,11 @@ public final class BabylonianUnits implements SystemOfMeasurements<SIDimension> 
 
     public static final BabylonianUnits INSTANCE = new BabylonianUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The units of Babylon and Sumer, based on the cubit (kush), the mina (mana) and the day (ud), many of them in steps of 60. The sizes are only known approximately.",
+        new Link("Wikipedia: Ancient Mesopotamian units of measurement", "https://en.wikipedia.org/wiki/Ancient_Mesopotamian_units_of_measurement")
+    );
+
     private BabylonianUnits() {
     }
 
@@ -66,8 +73,8 @@ public final class BabylonianUnits implements SystemOfMeasurements<SIDimension> 
     }
 
     @Override
-    public String getDescription() {
-        return "The units of Babylon and Sumer, based on the cubit (kush), the mina (mana) and the day (ud), many of them in steps of 60. The sizes are only known approximately.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     @Override

@@ -17,6 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.BigDecimal;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Chinese counting rod numerals. These are pictures of the rods that were laid on a counting board. It is a decimal positional
  * system: the orientation of the rods alternates, so that adjacent digits can be told apart. The rods of the units, the
@@ -41,6 +44,11 @@ public final class ChineseNumerals extends AbstractNumerals {
     private static final int VERTICAL = 0x1D368;
     private static final char NEGATIVE = '\u20E5';
 
+    private static final Description DESCRIPTION = Description.of(
+        "counting rods",
+        new Link("Wikipedia: Counting rods", "https://en.wikipedia.org/wiki/Counting_rods")
+    );
+
     private ChineseNumerals() {
     }
 
@@ -50,8 +58,8 @@ public final class ChineseNumerals extends AbstractNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "counting rods";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

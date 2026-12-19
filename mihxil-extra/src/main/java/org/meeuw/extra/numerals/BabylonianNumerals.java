@@ -17,6 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.BigInteger;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Babylonian numerals, in cuneiform. This is a positional system with base 60. The digits are composed of signs for ten and
  * one, and are separated by spaces here.
@@ -40,6 +43,11 @@ public final class BabylonianNumerals extends PositionalNumerals {
     private static final String[] TENS = {"", "𒌋", "𒎙", "𒌍", "𒐏", "𒐐"};
     private static final String EMPTY = "𒑊";
 
+    private static final Description DESCRIPTION = Description.of(
+        "cuneiform, base 60",
+        new Link("Wikipedia: Babylonian cuneiform numerals", "https://en.wikipedia.org/wiki/Babylonian_cuneiform_numerals")
+    );
+
     private BabylonianNumerals() {
         super(BigInteger.valueOf(60), 8, 4);
     }
@@ -50,8 +58,8 @@ public final class BabylonianNumerals extends PositionalNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "cuneiform, base 60";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

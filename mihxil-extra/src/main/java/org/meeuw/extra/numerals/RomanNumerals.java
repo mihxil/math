@@ -17,6 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.*;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Roman numerals.
  * <ul>
@@ -44,6 +47,11 @@ public final class RomanNumerals extends AbstractNumerals {
     private static final int[] DENOMINATORS = {1, 12, 24, 72, 288};
     private static final char VINCULUM = '\u0305';
 
+    private static final Description DESCRIPTION = Description.of(
+        "letters",
+        new Link("Wikipedia: Roman numerals", "https://en.wikipedia.org/wiki/Roman_numerals")
+    );
+
     private RomanNumerals() {
     }
 
@@ -53,8 +61,8 @@ public final class RomanNumerals extends AbstractNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "letters";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

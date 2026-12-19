@@ -22,6 +22,7 @@ import java.math.BigInteger;
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.physics.*;
@@ -52,8 +53,8 @@ public class SI implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The International System of Units, based on the meter, kilogram, second, ampere, kelvin, mole and candela.";
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of("The International System of Units, based on the meter, kilogram, second, ampere, kelvin, mole and candela."));
     }
 
     private SI() {

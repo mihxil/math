@@ -21,7 +21,9 @@ import lombok.RequiredArgsConstructor;
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 
@@ -44,6 +46,12 @@ public final class FFFUnits implements SystemOfMeasurements<SIDimension> {
 
     public static final FFFUnits INSTANCE = new FFFUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The furlong–firkin–fortnight system, a joke. The firkin is the mass of a small cask of water, and the temperature is in degrees Fahrenheit.",
+        new Link("Wikipedia: FFF system", "https://en.wikipedia.org/wiki/FFF_system"),
+        new Link("The Jargon File: microfortnight", "http://catb.org/jargon/html/M/microfortnight.html")
+    );
+
     private FFFUnits() {
     }
 
@@ -53,8 +61,8 @@ public final class FFFUnits implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "The furlong–firkin–fortnight system, a joke. The firkin is the mass of a small cask of water, and the temperature is in degrees Fahrenheit.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     /**

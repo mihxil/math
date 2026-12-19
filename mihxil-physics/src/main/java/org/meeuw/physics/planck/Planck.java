@@ -19,8 +19,10 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.text.TextUtils.subscript;
@@ -53,8 +55,8 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
     }
 
     @Override
-    public String getDescription() {
-        return "Planck units for length, mass, time, current and temperature, next to the mole and the candela of SI.";
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of("Planck units for length, mass, time, current and temperature, next to the mole and the candela of SI."));
     }
 
     private Planck() {

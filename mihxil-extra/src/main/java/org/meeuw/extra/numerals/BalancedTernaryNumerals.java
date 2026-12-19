@@ -15,6 +15,9 @@
  */
 package org.meeuw.extra.numerals;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Balanced ternary numerals. The base is three, but the digits are -1 (written as {@code T}), 0 and 1. So five is {@code 1TT}: 9 - 3 - 1.
  * No minus sign is needed, for the opposite of a number all {@code T}'s and {@code 1}'s are exchanged. It was used in the Setun, a
@@ -35,6 +38,12 @@ public final class BalancedTernaryNumerals extends PointNumerals {
 
     private static final String MARK = "₍₃₎";
 
+    private static final Description DESCRIPTION = Description.of(
+        "base 3, with the digits -1, 0 and 1",
+        new Link("Wikipedia: Balanced ternary", "https://en.wikipedia.org/wiki/Balanced_ternary"),
+        new Link("Wikipedia: Setun", "https://en.wikipedia.org/wiki/Setun")
+    );
+
     private BalancedTernaryNumerals() {
         super(3, -1);
     }
@@ -45,8 +54,8 @@ public final class BalancedTernaryNumerals extends PointNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "base 3, with the digits -1, 0 and 1";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

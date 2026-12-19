@@ -540,10 +540,10 @@ public class Calculator<E extends MagmaElement<E>, F extends Magma<E>> {
         }
 
         /**
-         * @return a link to more information about the structure (e.g. a wikipedia page), or {@code null}
+         * @return where to read more about the structure (e.g. a wikipedia page), see {@link Description#links()}, as JSON
          */
-        public String helpUrl() {
-            return field.getDescription().flatMap(Description::getUrl).map(Object::toString).orElse(null);
+        public String linksJson() {
+            return Json.of(field.getDescription().map(Description::links).orElse(List.of()));
         }
     }
 

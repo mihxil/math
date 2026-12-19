@@ -23,7 +23,9 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.Link;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 
@@ -43,14 +45,19 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
 
     public static final UnitedStatesCustomaryUnits INSTANCE = new UnitedStatesCustomaryUnits();
 
+    private static final Description DESCRIPTION = Description.of(
+        "The customary units of the United States, like the yard, pound and minute.",
+        new Link("Wikipedia: United States customary units", "https://en.wikipedia.org/wiki/United_States_customary_units")
+    );
+
     @Override
     public String getName() {
         return "US customary";
     }
 
     @Override
-    public String getDescription() {
-        return "The customary units of the United States, like the yard, pound and minute.";
+    public Optional<Description> getDescription() {
+        return Optional.of(DESCRIPTION);
     }
 
     /**

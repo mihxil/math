@@ -33,12 +33,16 @@ export class UnitConverter extends BaseClass {
         this.uncertainty = this.form.querySelector("#unitconverter_uncertainty");
         this.digits = this.form.querySelector("#unitconverter_digits");
         this.descriptionElement = this.form.querySelector("#unitconverter_description");
+        this.linksElement = this.form.querySelector("#unitconverter_links");
         this.baseUnitsElement = this.form.querySelector("details.baseunits");
         this.unitsElement = this.form.querySelector("details.units");
         this.constantsElement = this.form.querySelector("details.constants");
         // the preferred system for which the known units are currently shown
         this.unitsShownFor = null;
         this.descriptions = {};
+        this.links = {};
+        this.ownNumerals = {};
+        this.numeralsLinks = {};
         this.baseUnits = {};
         this.settingsElement = this.form.querySelector("details.settings");
         // whether the options of preferred are complete
@@ -78,6 +82,7 @@ export class UnitConverter extends BaseClass {
             this.input.addEventListener('change', () => this.handleSubmit());
             this.highlightExample();
             this.loadSettings();
+            this.showLinks();
             this.system.addEventListener('change', () => {
                 this.showDescription();
                 this.showBaseUnits();
@@ -86,6 +91,7 @@ export class UnitConverter extends BaseClass {
             for (const setting of [this.context, this.preferred, this.numerals, this.notation, this.uncertainty, this.digits]) {
                 setting.addEventListener('change', () => {
                     this.saveSettings();
+                    this.showLinks();
                     this.handleSubmit();
                 });
             }
@@ -169,6 +175,8 @@ export class UnitConverter extends BaseClass {
         }
         for (const system of await UnitConverter.json(Class.systemsJson())) {
             this.descriptions[system.name] = system.description;
+            this.links[system.name] = system.links;
+            this.ownNumerals[system.name] = system.numerals;
             this.baseUnits[system.name] = system.baseUnits;
             this.system.add(new Option(system.name, system.name));
         }
@@ -176,6 +184,7 @@ export class UnitConverter extends BaseClass {
             this.context.add(new Option(`${context.name}: ${context.description}`, context.name));
         }
         for (const numerals of await UnitConverter.json(Class.numeralsJson())) {
+            this.numeralsLinks[numerals.name] = numerals.links;
             this.numerals.add(new Option(numerals.example ? `${numerals.name}: ${numerals.example}` : `${numerals.name} (${numerals.description})`, numerals.name));
         }
     }
@@ -462,6 +471,36 @@ export class UnitConverter extends BaseClass {
 
     showDescription() {
         this.descriptionElement.textContent = this.descriptions[this.system.value] || "";
+        this.showLinks();
+    }
+
+    /**
+     * Shows where to read more about the chosen system, and about the numerals that are used.
+     */
+    showLinks() {
+        let numerals = this.numerals.value;
+        if (numerals === "own") {
+            numerals = this.ownNumerals[this.system.value];
+        }
+        const links = new Map();
+        for (const link of [...(this.links[this.system.value] || []), ...(this.numeralsLinks[numerals] || [])]) {
+            links.set(link.url, link);
+        }
+        this.linksElement.replaceChildren();
+        this.linksElement.hidden = links.size === 0;
+        if (links.size > 0) {
+            this.linksElement.append("More: ");
+        }
+        let separator = "";
+        for (const link of links.values()) {
+            const a = document.createElement("a");
+            a.href = link.url;
+            a.textContent = link.title;
+            a.target = "_blank";
+            a.rel = "noopener";
+            this.linksElement.append(separator, a);
+            separator = " · ";
+        }
     }
 
     /**

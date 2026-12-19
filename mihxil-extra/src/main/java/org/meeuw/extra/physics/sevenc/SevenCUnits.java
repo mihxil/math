@@ -19,8 +19,10 @@ import lombok.Getter;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
@@ -52,8 +54,8 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
     }
 
     @Override
-    public String getDescription() {
-        return "The joke system in which all seven base units are (some form of) c. It shows that the framework does not depend on SI.";
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of("The joke system in which all seven base units are (some form of) c. It shows that the framework does not depend on SI."));
     }
 
     private SevenCUnits() {

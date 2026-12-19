@@ -17,6 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.*;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Egyptian numerals, in hieroglyphs. There is a sign for every power of ten up to a million, which is repeated as often as
  * needed. Fractions are sums of different unit fractions: a mouth ({@code 𓂋}) with the denominator. There are special signs
@@ -43,6 +46,12 @@ public final class EgyptianNumerals extends UnitFractionNumerals {
     private static final String HALF = "𓐞";
     private static final String TWO_THIRDS = "𓂌";
 
+    private static final Description DESCRIPTION = Description.of(
+        "hieroglyphs",
+        new Link("Wikipedia: Egyptian numerals", "https://en.wikipedia.org/wiki/Egyptian_numerals"),
+        new Link("Wikipedia: Egyptian fraction", "https://en.wikipedia.org/wiki/Egyptian_fraction")
+    );
+
     private EgyptianNumerals() {
     }
 
@@ -52,8 +61,8 @@ public final class EgyptianNumerals extends UnitFractionNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "hieroglyphs";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

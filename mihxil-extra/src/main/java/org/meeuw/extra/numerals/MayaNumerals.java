@@ -17,6 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.BigInteger;
 
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.Link;
+
 /**
  * Maya numerals. This is a positional system with base 20. The digits are composed of dots for one and bars for five, and a shell
  * is zero.
@@ -39,6 +42,11 @@ public final class MayaNumerals extends PositionalNumerals {
     /** The code point of the zero. Those of the other digits follow on it. */
     private static final int ZERO = 0x1D2E0;
 
+    private static final Description DESCRIPTION = Description.of(
+        "base 20",
+        new Link("Wikipedia: Maya numerals", "https://en.wikipedia.org/wiki/Maya_numerals")
+    );
+
     private MayaNumerals() {
         super(BigInteger.valueOf(20), 10, 6);
     }
@@ -49,8 +57,8 @@ public final class MayaNumerals extends PositionalNumerals {
     }
 
     @Override
-    public String getDescription() {
-        return "base 20";
+    public Description getDescription() {
+        return DESCRIPTION;
     }
 
     @Override

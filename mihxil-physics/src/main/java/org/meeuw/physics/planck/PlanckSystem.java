@@ -20,8 +20,10 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.PhysicalConstant;
@@ -49,8 +51,8 @@ public final class PlanckSystem implements SystemOfMeasurements<PlanckSystemDime
     }
 
     @Override
-    public String getDescription() {
-        return "Planck units, expressed in the constants themselves: c, G, ħ, 4πε₀ and k are all 1, so the base units are the speed of light, G, ħ, 4πε₀, the Planck temperature, the mole and the candela.";
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of("Planck units, expressed in the constants themselves: c, G, ħ, 4πε₀ and k are all 1, so the base units are the speed of light, G, ħ, 4πε₀, the Planck temperature, the mole and the candela."));
     }
 
     private static final double C = PhysicalConstant.c.get().doubleValue();

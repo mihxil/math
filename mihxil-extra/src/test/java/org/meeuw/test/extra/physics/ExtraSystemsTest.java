@@ -17,8 +17,11 @@ package org.meeuw.test.extra.physics;
 
 import net.jqwik.api.*;
 
+import java.util.List;
+
 import org.meeuw.extra.physics.amsterdam.AmsterdamUnits;
 import org.meeuw.extra.physics.sevenc.SevenCUnits;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.physics.si.SI;
 import org.meeuw.physics.SystemOfMeasurements;
 import org.meeuw.physics.SystemsOfMeasurements;
@@ -44,5 +47,14 @@ class ExtraSystemsTest extends SystemOfMeasurementsTest {
             .startsWith(SI.INSTANCE.getName())
             .endsWith("7C", AmsterdamUnits.INSTANCE.getName(), "Dutch metric 1816", "French Revolutionary", "Ancient Egyptian", "Ancient Greek", "Ancient Roman", "Babylonian", "Japanese", "Ancient Chinese", "Maya", "FFF", "Potrzebie")
             .doesNotHaveDuplicates();
+    }
+
+    /** The sources of the units are shown to the user, so the systems of this module (which all cite some) must provide them. */
+    @Example
+    void systemsHaveLinks() {
+        assertThat(SystemsOfMeasurements.INSTANCE.stream()
+            .filter(s -> s.getClass().getName().startsWith("org.meeuw.extra.") && !s.getName().equals("7C")))
+            .isNotEmpty()
+            .allSatisfy(s -> assertThat(s.getDescription().map(Description::links).orElse(List.of())).as(s.getName()).isNotEmpty());
     }
 }
