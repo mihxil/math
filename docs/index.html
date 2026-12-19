@@ -40,123 +40,129 @@
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
 <ul class="sectlevel1">
-<li><a href="#_quickstart">1. quickstart</a>
+<li><a href="#_introduction">1. Introduction</a></li>
+<li><a href="#_quickstart">2. quickstart</a>
 <ul class="sectlevel2">
-<li><a href="#_statistics">1.1. statistics</a></li>
-<li><a href="#_date_parsing_and_clocks">1.2. date parsing and clocks</a></li>
-<li><a href="#_physical_values_and_units">1.3. physical values and units</a></li>
-<li><a href="#_algebraic_structures">1.4. algebraic structures</a></li>
-<li><a href="#_theories">1.5. theories</a></li>
+<li><a href="#_statistics">2.1. statistics</a></li>
+<li><a href="#_date_parsing_and_clocks">2.2. date parsing and clocks</a></li>
+<li><a href="#_physical_values_and_units">2.3. physical values and units</a></li>
+<li><a href="#_algebraic_structures">2.4. algebraic structures</a></li>
+<li><a href="#_theories">2.5. theories</a></li>
 </ul>
 </li>
-<li><a href="#_math">2. math</a>
+<li><a href="#_math">3. math</a>
 <ul class="sectlevel2">
-<li><a href="#_abstract_algebras">2.1. Abstract Algebras</a>
+<li><a href="#_abstract_algebras">3.1. Abstract Algebras</a>
 <ul class="sectlevel3">
-<li><a href="#_algebraic_structure">2.1.1. Algebraic structure</a></li>
-<li><a href="#_numbers">2.1.2. Numbers</a></li>
-<li><a href="#_numbers_and_propagation_of_uncertainties">2.1.3. Numbers and propagation of uncertainties</a></li>
-<li><a href="#_testing">2.1.4. Testing</a></li>
-<li><a href="#_implementation_of_equalshashcode_and_eq">2.1.5. Implementation of <code>equals</code>/<code>hashCode</code> and <code>eq</code></a></li>
+<li><a href="#_algebraic_structure">3.1.1. Algebraic structure</a></li>
+<li><a href="#_numbers">3.1.2. Numbers</a></li>
+<li><a href="#_numbers_and_propagation_of_uncertainties">3.1.3. Numbers and propagation of uncertainties</a></li>
+<li><a href="#_testing">3.1.4. Testing</a></li>
+<li><a href="#_implementation_of_equalshashcode_and_eq">3.1.5. Implementation of <code>equals</code>/<code>hashCode</code> and <code>eq</code></a></li>
 </ul>
 </li>
-<li><a href="#_formatting_and_configuration">2.2. Formatting and configuration</a>
+<li><a href="#_formatting_and_configuration">3.2. Formatting and configuration</a>
 <ul class="sectlevel3">
-<li><a href="#_unicode">2.2.1. unicode</a></li>
-<li><a href="#_numerals">2.2.2. Numerals</a></li>
+<li><a href="#_unicode">3.2.1. unicode</a></li>
+<li><a href="#_numerals">3.2.2. Numerals</a></li>
 </ul>
 </li>
-<li><a href="#_utilities">2.3. Utilities</a>
+<li><a href="#_utilities">3.3. Utilities</a>
 <ul class="sectlevel3">
-<li><a href="#_cartesian_product_of_streams">2.3.1. Cartesian product of streams</a></li>
+<li><a href="#_cartesian_product_of_streams">3.3.1. Cartesian product of streams</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#_time">3. time</a>
+<li><a href="#_algebra">4. algebra</a>
 <ul class="sectlevel2">
-<li><a href="#_uncertain_java_time_objects">3.1. Uncertain <code>java.time</code> objects</a></li>
-<li><a href="#_clocks">3.2. Clocks</a>
+<li><a href="#_features">4.1. Features</a>
 <ul class="sectlevel3">
-<li><a href="#_testclock">3.2.1. <code>TestClock</code></a></li>
-<li><a href="#_uniqueclock">3.2.2. <code>UniqueClock</code></a></li>
+<li><a href="#_real_numbers">4.1.1. Real numbers</a></li>
+<li><a href="#_arbitrary_precision_real_numbers">4.1.2. Arbitrary-precision real numbers</a></li>
+<li><a href="#_rational_numbers">4.1.3. Rational numbers</a></li>
+<li><a href="#_p_adic_numbers">4.1.4. p-adic numbers</a></li>
+<li><a href="#_permutations">4.1.5. Permutations</a></li>
+<li><a href="#_integers">4.1.6. Integers</a></li>
+<li><a href="#_even_integers">4.1.7. Even integers</a></li>
+<li><a href="#_natural_numbers">4.1.8. Natural numbers</a></li>
+<li><a href="#_modulo_groups">4.1.9. Modulo groups</a></li>
+<li><a href="#_complex_numbers">4.1.10. Complex numbers</a></li>
+<li><a href="#_quaternions">4.1.11. Quaternions</a></li>
+<li><a href="#_polynomials">4.1.12. Polynomials</a></li>
+<li><a href="#_matrix_and_rotation_groups">4.1.13. Matrix and rotation groups</a></li>
+<li><a href="#_small_groups_and_rings">4.1.14. Small groups and rings</a></li>
+<li><a href="#_circle_groups">4.1.15. Circle groups</a></li>
+<li><a href="#_strings">4.1.16. Strings</a></li>
+<li><a href="#_vector_spaces">4.1.17. Vector spaces</a></li>
 </ul>
 </li>
-<li><a href="#_dynamic_date_time_parsing">3.3. Dynamic date time parsing</a>
+</ul>
+</li>
+<li><a href="#theories">5. Theory testing</a>
+<ul class="sectlevel2">
+<li><a href="#_non_math_related_theories">5.1. Non math related theories</a></li>
+</ul>
+</li>
+<li><a href="#_math_parser">6. math parser</a></li>
+<li><a href="#_physics">7. physics</a>
+<ul class="sectlevel2">
+<li><a href="#_systems_of_measurements">7.1. Systems of measurements</a>
 <ul class="sectlevel3">
-<li><a href="#_syntax">3.3.1. syntax</a></li>
-<li><a href="#_demo">3.3.2. demo</a></li>
-<li><a href="#_comparison_to_mmbase">3.3.3. Comparison to MMBase</a></li>
-<li><a href="#_comparison_to_natty">3.3.4. Comparison to natty</a></li>
+<li><a href="#_notation_of_units">7.1.1. Notation of units</a></li>
+<li><a href="#_other_numerals">7.1.2. Other numerals</a></li>
+<li><a href="#_adding_a_system">7.1.3. Adding a system</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#_statistics_2">4. statistics</a>
+<li><a href="#_extra">8. extra</a>
 <ul class="sectlevel2">
-<li><a href="#_windowed_events">4.1. Windowed events</a></li>
-<li><a href="#_statisticals">4.2. Statisticals</a>
+<li><a href="#extra_numerals">8.1. Numerals</a></li>
+</ul>
+</li>
+<li><a href="#_statistics_2">9. statistics</a>
+<ul class="sectlevel2">
+<li><a href="#_windowed_events">9.1. Windowed events</a></li>
+<li><a href="#_statisticals">9.2. Statisticals</a>
 <ul class="sectlevel3">
-<li><a href="#_statistical_long">4.2.1. Statistical Long</a></li>
-<li><a href="#_statistical_double">4.2.2. Statistical Double</a></li>
+<li><a href="#_statistical_long">9.2.1. Statistical Long</a></li>
+<li><a href="#_statistical_double">9.2.2. Statistical Double</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#_physics">5. physics</a>
+<li><a href="#_time">10. time</a>
 <ul class="sectlevel2">
-<li><a href="#_systems_of_measurements">5.1. Systems of measurements</a>
+<li><a href="#_uncertain_java_time_objects">10.1. Uncertain <code>java.time</code> objects</a></li>
+<li><a href="#_clocks">10.2. Clocks</a>
 <ul class="sectlevel3">
-<li><a href="#_notation_of_units">5.1.1. Notation of units</a></li>
-<li><a href="#_other_numerals">5.1.2. Other numerals</a></li>
-<li><a href="#_adding_a_system">5.1.3. Adding a system</a></li>
+<li><a href="#_testclock">10.2.1. <code>TestClock</code></a></li>
+<li><a href="#_uniqueclock">10.2.2. <code>UniqueClock</code></a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li><a href="#_extra">6. extra</a>
-<ul class="sectlevel2">
-<li><a href="#extra_numerals">6.1. Numerals</a></li>
-</ul>
-</li>
-<li><a href="#_algebra">7. algebra</a>
-<ul class="sectlevel2">
-<li><a href="#_features">7.1. Features</a>
+<li><a href="#_dynamic_date_time_parsing">10.3. Dynamic date time parsing</a>
 <ul class="sectlevel3">
-<li><a href="#_real_numbers">7.1.1. Real numbers</a></li>
-<li><a href="#_arbitrary_precision_real_numbers">7.1.2. Arbitrary-precision real numbers</a></li>
-<li><a href="#_rational_numbers">7.1.3. Rational numbers</a></li>
-<li><a href="#_permutations">7.1.4. Permutations</a></li>
-<li><a href="#_integers">7.1.5. Integers</a></li>
-<li><a href="#_even_integers">7.1.6. Even integers</a></li>
-<li><a href="#_natural_numbers">7.1.7. Natural numbers</a></li>
-<li><a href="#_modulo_groups">7.1.8. Modulo groups</a></li>
-<li><a href="#_complex_numbers">7.1.9. Complex numbers</a></li>
-<li><a href="#_quaternions">7.1.10. Quaternions</a></li>
-<li><a href="#_matrix_and_rotation_groups">7.1.11. Matrix and rotation groups</a></li>
-<li><a href="#_strings">7.1.12. Strings</a></li>
-<li><a href="#_vector_spaces">7.1.13. Vector spaces</a></li>
+<li><a href="#_syntax">10.3.1. syntax</a></li>
+<li><a href="#_demo">10.3.2. demo</a></li>
+<li><a href="#_comparison_to_mmbase">10.3.3. Comparison to MMBase</a></li>
+<li><a href="#_comparison_to_natty">10.3.4. Comparison to natty</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#shapes">8. Shapes</a></li>
-<li><a href="#theories">9. Theory testing</a>
+<li><a href="#shapes">11. Shapes</a></li>
+<li><a href="#configuration_service">12. ConfigurationService</a></li>
+<li><a href="#demo_section">13. Demos</a>
 <ul class="sectlevel2">
-<li><a href="#_non_math_related_theories">9.1. Non math related theories</a></li>
+<li><a href="#demo_calculator">13.1. Calculator</a></li>
+<li><a href="#demo_solver">13.2. Solver</a></li>
+<li><a href="#demo_dynamicdate">13.3. Dynamic date parsing</a></li>
+<li><a href="#demo_unitconverter">13.4. Physical value converter</a></li>
 </ul>
 </li>
-<li><a href="#configuration_service">10. ConfigurationService</a></li>
-<li><a href="#demo_section">11. Demos</a>
-<ul class="sectlevel2">
-<li><a href="#demo_calculator">11.1. Calculator</a></li>
-<li><a href="#demo_solver">11.2. Solver</a></li>
-<li><a href="#demo_dynamicdate">11.3. Dynamic date parsing</a></li>
-<li><a href="#demo_unitconverter">11.4. Physical value converter</a></li>
-</ul>
-</li>
-<li><a href="#_compatibility">12. Compatibility</a></li>
-<li><a href="#_history">13. History</a></li>
+<li><a href="#_compatibility">14. Compatibility</a></li>
+<li><a href="#_history">15. History</a></li>
 </ul>
 </div>
 </div>
@@ -172,10 +178,98 @@
 </div>
 </div>
 <div class="sect1">
-<h2 id="_quickstart">1. quickstart</h2>
+<h2 id="_introduction">1. Introduction</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The core of this project is quite abstract and more or less theoretical. But here are some handy things in this.</p>
+<p>Java has no operator overloading, and no common interface for 'things you can add or multiply'. This project provides
+one: interfaces for algebraic structures (groups, rings, fields, vector spaces, &#8230;&#8203;), many implementations of them (rational
+numbers, quaternions, permutations, p-adic numbers, matrices, &#8230;&#8203;), and property based tests to check that an implementation
+really obeys the rules of its structure.</p>
+</div>
+<div class="paragraph">
+<p>On top of that there are more practical things: numbers that keep track of their uncertainty, physical values with units
+that can be converted between all kinds of systems of measurements, running statistics, and parsing of dates like
+'tomorrow'.</p>
+</div>
+<div class="paragraph">
+<p>It is a hobby project. Everything is open source, and available from Maven Central.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 30%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Module</th>
+<th class="tableblock halign-left valign-top">Maven coordinates</th>
+<th class="tableblock halign-left valign-top">What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_math">math</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-math</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The interfaces of the algebraic structures, uncertain numbers, formatting, numerals. The core that all others use.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_algebra">algebra</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-algebra</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Implementations of the algebraic structures.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#theories">theories</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-theories</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Property based tests (with jqwik) for algebraic structures, and for general java contracts like <code>equals</code> and <code>Comparable</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_math_parser">math parser</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-math-parser</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Parsing expressions to syntax trees of algebraic elements.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_physics">physics</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-physics</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Physical values with units and uncertainties, and systems of measurements.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_extra">extra</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-extra</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Historical, local and joke systems of measurements, and numerals like Roman ones.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_statistics">statistics</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-statistics</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Running averages and standard deviations, event rates in sliding windows, rate limiting.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#_time">time</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw:mihxil-time</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Uncertain instants and durations, clocks for testing, and parsing of dates like 'next spring'.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#shapes">shapes</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.math:mihxil-shapes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Two and three dimensional shapes, which can be drawn as SVG.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#configuration_service">configuration</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>org.meeuw.configuration:mihxil-configuration</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thread local configuration. Not related to math, so it has its own group.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Note that <code>mihxil-time</code> and <code>mihxil-configuration</code> have another group id than the other modules.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_quickstart">2. quickstart</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The core of this project is rather abstract, but several modules are directly useful. Here are some examples to get started.</p>
 </div>
 <div class="admonitionblock note">
 <table>
@@ -190,7 +284,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </table>
 </div>
 <div class="sect2">
-<h3 id="_statistics">1.1. statistics</h3>
+<h3 id="_statistics">2.1. statistics</h3>
 <div class="paragraph">
 <p>Take dependency on <a href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-statistics"><code>org.meeuw.math:mihxil-statistics</code></a> and use things like</p>
 </div>
@@ -213,7 +307,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </div>
 </div>
 <div class="sect2">
-<h3 id="_date_parsing_and_clocks">1.2. date parsing and clocks</h3>
+<h3 id="_date_parsing_and_clocks">2.2. date parsing and clocks</h3>
 <div class="paragraph">
 <p>Take dependency on <a href="https://central.sonatype.com/artifact/org.meeuw/mihxil-time"><code>org.meeuw:mihxil-time</code></a> and use</p>
 </div>
@@ -232,7 +326,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </div>
 </div>
 <div class="sect2">
-<h3 id="_physical_values_and_units">1.3. physical values and units</h3>
+<h3 id="_physical_values_and_units">2.3. physical values and units</h3>
 <div class="paragraph">
 <p>Take dependency on <a href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-physics"><code>org.meeuw.math:mihxil-physics</code></a> to calculate with values that have units and uncertainties.</p>
 </div>
@@ -272,7 +366,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </div>
 </div>
 <div class="sect2">
-<h3 id="_algebraic_structures">1.4. algebraic structures</h3>
+<h3 id="_algebraic_structures">2.4. algebraic structures</h3>
 <div class="paragraph">
 <p>A lot of 'algebraic structures' are implemented in <a href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-algebra"><code>org.meeuw.math:mihxil-algebra</code></a>.</p>
 </div>
@@ -293,12 +387,12 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </div>
 </div>
 <div class="sect2">
-<h3 id="_theories">1.5. theories</h3>
+<h3 id="_theories">2.5. theories</h3>
 <div class="paragraph">
-<p>This is based on <a href="https://jqwik.net/">jqwik</a>. This module provides sophisticated tests for algebraic structures, but also more straight forward things, like testing the contract of <code>Comparable</code></p>
+<p>This is based on <a href="https://jqwik.net/">jqwik</a>. This module provides sophisticated tests for algebraic structures, but also more straightforward things, like testing the contract of <code>Comparable</code>.</p>
 </div>
 <div class="paragraph">
-<p>Start with adding  <a href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories"><code>org.meeuw.math:mihxil-theories</code></a> as a dependency. This would be the maven syntax):</p>
+<p>Start with adding  <a href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories"><code>org.meeuw.math:mihxil-theories</code></a> as a dependency. In Maven:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -347,7 +441,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </div>
 </div>
 <div class="paragraph">
-<p>That&#8217;s all, you can run in your IDE or with <code>mvn test</code></p>
+<p>That&#8217;s all. Run it in your IDE, or with <code>mvn test</code>.</p>
 </div>
 <div class="imageblock">
 <div class="content">
@@ -359,10 +453,10 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </div>
 </div>
 <div class="sect1">
-<h2 id="_math">2. math</h2>
+<h2 id="_math">3. math</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-math"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math.svg" alt="Maven Central"></a></span>
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math.svg" alt="Maven Central"></a></span>
 <span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-math"><img src="https://javadoc.io/badge/org.meeuw.math/mihxil-math.svg?color=blue" alt="javadoc"></a></span></p>
 </div>
 <div class="paragraph">
@@ -371,7 +465,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 <div class="ulist">
 <ul>
 <li>
-<p>Abstract algebra&#8217;s to ensure a common interface for basic operations. Java does not provide operator overloading. This provides an alternative. Implementations of these interfaces can be 'property-based' tested, to make sure that the implementation indeed adheres to the contracts.</p>
+<p>Abstract algebras to ensure a common interface for basic operations. Java does not provide operator overloading. This provides an alternative. Implementations of these interfaces can be 'property-based' tested, to make sure that the implementation indeed adheres to the contracts.</p>
 </li>
 <li>
 <p>An 'uncertain number' interface, plus an implementation of an algebraic field of uncertain numbers.</p>
@@ -382,7 +476,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 </ul>
 </div>
 <div class="sect2">
-<h3 id="_abstract_algebras">2.1. Abstract Algebras</h3>
+<h3 id="_abstract_algebras">3.1. Abstract Algebras</h3>
 <div class="paragraph">
 <p>The idea is that every 'abstract algebra' consists of the implementation of two interfaces</p>
 </div>
@@ -392,7 +486,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 <p>One of the extensions of  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AlgebraicElement.java"><code>org.meeuw.math.abstractalgebra.AlgebraicElement</code></a> defines the properties of all elements of the algebra. It also should implement the actual operations like multiplication and addition.</p>
 </li>
 <li>
-<p>One of the corresponding extensions of <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AlgebraicStructure.java"><code>org.meeuw.math.abstractalgebra.AlgebraicStructure</code></a>, e.g.  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Field.java"><code>org.meeuw.math.abstractalgebra.Field</code></a>,  defines properties of the structure itself, and it also serves as a container for utility method for its elements. E.g. if the structure is powerful enough to implement determinants of matrices of its elements, it does so (and more advanced structures, may do it more sophisticatedly. E.g. <code>Ring</code> implements <code>determinant</code> without using division, but in <code>DivisionRing</code> the implementation is optimized with use of that operation)</p>
+<p>One of the corresponding extensions of <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/AlgebraicStructure.java"><code>org.meeuw.math.abstractalgebra.AlgebraicStructure</code></a>, e.g.  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Field.java"><code>org.meeuw.math.abstractalgebra.Field</code></a>,  defines properties of the structure itself, and it also serves as a container for utility methods for its elements. E.g. if the structure is powerful enough to implement determinants of matrices of its elements, it does so (and more advanced structures may do it more sophisticatedly. E.g. <code>Ring</code> implements <code>determinant</code> without using division, but in <code>DivisionRing</code> the implementation is optimized with use of that operation)</p>
 </li>
 </ol>
 </div>
@@ -545,7 +639,7 @@ examples in this section use java 25&#8217;s <a href="https://openjdk.org/jeps/5
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/MetricSpaceElement.java"><code>MetricSpaceElement</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">identify</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">identity</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">+</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">self</p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -625,7 +719,7 @@ c = a.times(b);</code></pre>
 <p>Most implementations are strictly read-only, but at least all algebraic operations themselves should be without side effects on the algebraic element itself.</p>
 </div>
 <div class="sect3">
-<h4 id="_algebraic_structure">2.1.1. Algebraic structure</h4>
+<h4 id="_algebraic_structure">3.1.1. Algebraic structure</h4>
 <div class="paragraph">
 <p>Every algebraic element object has a reference to (the same)  instance of this structure. The structure itself defines e.g. the 'cardinality'.</p>
 </div>
@@ -652,7 +746,7 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 </div>
 </div>
 <div class="sect3">
-<h4 id="_numbers">2.1.2. Numbers</h4>
+<h4 id="_numbers">3.1.2. Numbers</h4>
 <div class="paragraph">
 <p>Some algebraic elements are like real numbers. There are several interfaces dedicated to formalising properties of that.</p>
 </div>
@@ -670,7 +764,7 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/Scalar.java"><code>Scalar</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A generic interface that defines the methods to convert to java (primitive) number objects. Like <code>doubleValue()</code> and <code>intValue()</code>. It extends a few interfaces for some properties which can be applied to other structures to, like <code>Sizeable</code> and <code>SignedNumber</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A generic interface that defines the methods to convert to java (primitive) number objects. Like <code>doubleValue()</code> and <code>intValue()</code>. It extends a few interfaces for some properties which can be applied to other structures too, like <code>Sizeable</code> and <code>SignedNumber</code>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarFieldElement.java"><code>ScalarFieldElement</code></a></p></td>
@@ -683,15 +777,14 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/NumberOperations.java"><code>NumberOperations</code></a>
 <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java"><code>UncertaintyNumberOperations</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Number like structures are backed by existing classes  <code>BigDecimal</code> and <code>Double</code>. These lack a common interface. Implementations of this class wrap these things with a common interface to all needed operations.
-. E.g. it may use <code>BigDecimalMath</code> for <code>BigDecimal</code> and <code>Math#log</code> for <code>Double</code>.</p>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Number like structures are backed by existing classes  <code>BigDecimal</code> and <code>Double</code>. These lack a common interface. Implementations of this class wrap these things with a common interface to all needed operations. E.g. it may use <code>BigDecimalMath</code> for <code>BigDecimal</code> and <code>Math#log</code> for <code>Double</code>.</p>
 <p class="tableblock">The specialization <code>UncertaintyNumberOperations</code> adds the logic for propagation of uncertainties.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="sect3">
-<h4 id="_numbers_and_propagation_of_uncertainties">2.1.3. Numbers and propagation of uncertainties</h4>
+<h4 id="_numbers_and_propagation_of_uncertainties">3.1.3. Numbers and propagation of uncertainties</h4>
 <div class="paragraph">
 <p>Most real numbers cannot be represented exactly. It may be of interest to keep track of the uncertainty in the value, and try to propagate those uncertainties sensibly when performing operations on them.</p>
 </div>
@@ -702,7 +795,7 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <p>The 'statistics' module introduces uncertain numbers where the uncertainty is defined as the standard deviation in a collected set of values. These numbers are examples of elements that are actually stateful, because new values can be added to the set. This should not actually change the <em>value</em> represented by  the object though, only decrease its <em>uncertainty</em>. On performing operations on these kinds of objects you would receive unmodifiable stateless objects with frozen value and uncertainty.</p>
 </div>
 <div class="paragraph">
-<p>It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in `UncertaintyNumberOperations'.  This is not currently pluggable or configurable, but it may well be.</p>
+<p>It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in <code>UncertaintyNumberOperations</code>.  This is not currently pluggable or configurable, but it may well be.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -738,35 +831,35 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 }\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sin/cos</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sine</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\sin(\alpha \pm \Delta\alpha)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\Delta\alpha\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mid \cos(\alpha) \mid \cdot \Delta\alpha\). For <code>double</code>s the largest deviation of the sine on \([\alpha - \Delta\alpha, \alpha + \Delta\alpha]\), which is also right near its maxima and minima, where the cosine is zero.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">cosine</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\cos(\alpha \pm \Delta\alpha)\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mid \sin(\alpha) \mid \cdot \Delta\alpha\)</p></td>
 </tr>
 </tbody>
 </table>
 <div class="sect4">
 <h5 id="_zero">Zero</h5>
 <div class="paragraph">
-<p>Sometimes the value with uncertainty is exactly <em>zero</em>, so fractional uncertainty leads to division by zero exceptions. Therefore, for now fractional uncertainty is implemented like \( \frac{Δa}{|a| +  Δa}\) (rather then \( \frac{Δa}{|a|}\)), where the denominator can never become zero because the uncertainty is strictly bigger than zero.</p>
+<p>Sometimes the value with uncertainty is exactly <em>zero</em>, so fractional uncertainty leads to division by zero exceptions. Therefore, for now fractional uncertainty is implemented like \( \frac{Δa}{|a| +  Δa}\) (rather than \( \frac{Δa}{|a|}\)), where the denominator can never become zero because the uncertainty is strictly bigger than zero.</p>
 </div>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_testing">2.1.4. Testing</h4>
+<h4 id="_testing">3.1.4. Testing</h4>
 <div class="paragraph">
-<p>In <a href="https://github.com/mihxil/math//mihxil-theories">mihxil-theories</a> for every algebraic structure interface there are 'theory' interfaces using <a href="https://jqwik.net/">jqwik</a>. Tests for actual implementations implement these interfaces and provide the code to supply a bunch of example <a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/test/ElementTheory.java#L20"><code>elements</code></a>.</p>
+<p>In <a href="https://github.com/mihxil/math//mihxil-theories">mihxil-theories</a> for every algebraic structure interface there are 'theory' interfaces using <a href="https://jqwik.net/">jqwik</a>. Tests for actual implementations implement these interfaces and provide the code to supply a bunch of example <a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/abstractalgebra/ElementTheory.java#L44"><code>elements</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>Default methods then test whether all theoretical possibilities and limitations of the algebraic structure are indeed working.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_implementation_of_equalshashcode_and_eq">2.1.5. Implementation of <code>equals</code>/<code>hashCode</code> and <code>eq</code></h4>
+<h4 id="_implementation_of_equalshashcode_and_eq">3.1.5. Implementation of <code>equals</code>/<code>hashCode</code> and <code>eq</code></h4>
 <div class="paragraph">
 <p>When a value has uncertainty, then <code>equals</code> could consider it. So objects may e.g. have different <code>toString</code> representation but still be equal, because the difference is considered smaller than the uncertainty, and so can be considered equal.</p>
 </div>
@@ -788,7 +881,7 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <p>For several of the objects (the <code>Uncertain</code> ones) this represents a problem, because on one hand it is expected that things like <code>(x<sup>-1</sup>)<sup>-1</sup> = x</code>, and on the other hand transitivity of equals is desired (<code>x = y ∧ y = z → x = z</code>).</p>
 </div>
 <div class="paragraph">
-<p>Therefore, the elements of algebra&#8217;s have several methods for equality</p>
+<p>Therefore, the elements of algebras have several methods for equality</p>
 </div>
 </div>
 <div class="sect4">
@@ -808,7 +901,7 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <div class="sect4">
 <h5 id="_strictlyequals">strictlyEquals</h5>
 <div class="paragraph">
-<p>If the value is <code>Uncertain</code> then it also implements a method <code>strictlyEquals</code> which just compares the value without considering uncertainty. This guarantees transitivity, but e.g. reciprocity of inverse operator may not be, since e.g. because of rounding errors  <code>`(x<sup>-1</sup>)<sup>-1</sup> !strictlyEquals  x</code>,</p>
+<p>If the value is <code>Uncertain</code> then it also implements a method <code>strictlyEquals</code> which just compares the value without considering uncertainty. This guarantees transitivity, but e.g. reciprocity of inverse operator may not be, since e.g. because of rounding errors <code>(x<sup>-1</sup>)<sup>-1</sup> !strictlyEquals  x</code>.</p>
 </div>
 </div>
 <div class="sect4">
@@ -822,8 +915,8 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"> withAspect(CompareConfiguration.class, compareConfiguration -&gt; compareConfiguration.withEqualsIsStrict(<span class="predefined-constant">false</span>), () -&gt; {
-     <span class="comment">/// here equals behave like eq</span>
- }</code></pre>
+     <span class="comment">// here equals behaves like eq</span>
+ });</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -840,7 +933,7 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 </div>
 </div>
 <div class="sect2">
-<h3 id="_formatting_and_configuration">2.2. Formatting and configuration</h3>
+<h3 id="_formatting_and_configuration">3.2. Formatting and configuration</h3>
 <div class="paragraph">
 <p>A service loader is provided for implementations of <code>AlgebraicElementFormatProvider</code> which can create instances of <code>java.text.Format</code> which in turn can be used to convert algebraic elements to a string. <code>#toString</code> can be based on it.</p>
 </div>
@@ -851,15 +944,15 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <p>The service giving access to the format-providers is <code>FormatService</code>. This is a collection of static functions.</p>
 </div>
 <div class="sect3">
-<h4 id="_unicode">2.2.1. unicode</h4>
+<h4 id="_unicode">3.2.1. unicode</h4>
 <div class="paragraph">
 <p>Formatting normally happens using Unicode if possible. So if it is common in mathematics or physics to use superscripts, subscripts, greek letters or other special symbols, then this will be done as good as possible using just Unicode characters and modifiers.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_numerals">2.2.2. Numerals</h4>
+<h4 id="_numerals">3.2.2. Numerals</h4>
 <div class="paragraph">
-<p>Numbers can be written with another base than ten, with <code>RadixNumerals</code> (an implementation of <code>Numerals</code>). The number of digits fits the uncertainty. Everything is written in that base, so <code>10²</code> in the last example is 16².</p>
+<p>Numbers can be written with another base than ten, with <code>RadixNumerals</code> (an implementation of <code>Numerals</code>). The number of digits fits the uncertainty. Everything is written in that base, so the <code>10²</code> in the last of these examples is 16².</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -880,12 +973,12 @@ RadixNumerals.HEXADECIMAL.format(uncertain(<span class="integer">300</span>, <sp
 </div>
 </div>
 <div class="sect2">
-<h3 id="_utilities">2.3. Utilities</h3>
+<h3 id="_utilities">3.3. Utilities</h3>
 <div class="paragraph">
-<p>To implement several aspects of the groups there are provided some utility class. We describe here a few which might be of particular interest.</p>
+<p>To implement several aspects of the groups some utility classes are provided. We describe here a few which might be of particular interest.</p>
 </div>
 <div class="sect3">
-<h4 id="_cartesian_product_of_streams">2.3.1. Cartesian product of streams</h4>
+<h4 id="_cartesian_product_of_streams">3.3.1. Cartesian product of streams</h4>
 <div class="paragraph">
 <p>All countable, <code>Streamable</code> algebras need to implement a stream providing <em>all</em> elements. This is not always trivial. It may require producing all combinations of all elements of two or more underlying streams of objects.</p>
 </div>
@@ -937,60 +1030,871 @@ Your browser does not support the video tag.
 </div>
 </div>
 <div class="sect1">
-<h2 id="_time">3. time</h2>
+<h2 id="_algebra">4. algebra</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw/mihxil-time"><img src="https://img.shields.io/maven-central/v/org.meeuw/mihxil-time.svg" alt="Maven Central"></a></span>
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-algebra"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra"><img src="https://javadoc.io/badge/org.meeuw.math/mihxil-algebra.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>This contains various implementations of the algebraic structure interfaces of <code>mihxil-math</code>. Like <code>RationalNumber</code> (modelling of rational numbers ℚ), and the rotation group SO(3).</p>
+</div>
+<div class="sect2">
+<h3 id="_features">4.1. Features</h3>
+<div class="sect3">
+<h4 id="_real_numbers">4.1.1. Real numbers</h4>
+<div class="paragraph">
+<p>The field of real numbers. Backed by java primitive <code>double</code>. A <code>RealNumber</code> is also 'uncertain', which is used to keep track of rounding errors. This one is so basic that it is part of <code>mihxil-math</code> itself.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/RealNumber.java"><code>RealNumber</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/RealField.java"><code>RealField</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_arbitrary_precision_real_numbers">4.1.2. Arbitrary-precision real numbers</h4>
+<div class="paragraph">
+<p>The field of real numbers, but backed by java&#8217;s <code>BigDecimal</code>. This means that it supports arbitrary precision, but, since this still
+is not <em>exact</em> this still is uncertain, and rounding errors are propagated.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java"><code>BigDecimalElement</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.java"><code>BigDecimalField</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_rational_numbers">4.1.3. Rational numbers</h4>
+<div class="paragraph">
+<p>The field of rational numbers. Implemented using two arbitrary sized <code>BigIntegers</code>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumber.java"><code>RationalNumber</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumbers.java"><code>RationalNumbers</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Also, since division is exact in this field, this does <em>not</em> implement <code>UncertainNumber</code>.</p>
+</div>
+<div class="paragraph">
+<p>The cardinality is countable (ℵ<sub>0</sub>) so this <em>does</em> implement <code>Streamable</code>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_p_adic_numbers">4.1.4. p-adic numbers</h4>
+<div class="paragraph">
+<p>Numbers with infinitely many digits <em>before</em> the point, in a prime base p. This implementation supports those whose
+digits eventually repeat, which are exactly the rational numbers. So it is a field: e.g. in base 5, <code>-1</code> is <code>&#8230;&#8203;4₅</code>, and
+<code>1/2</code> is <code>&#8230;&#8203;2 3₅</code>. The <a href="https://mihxil.github.io/math/DEMO.html#demo_calculator">calculator demo</a> can calculate with them.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/padic/PAdicNumber.java"><code>PAdicNumber</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/padic/PAdicNumbers.java"><code>PAdicNumbers</code></a>, e.g. <code>PAdicNumbers.of(5)</code></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_permutations">4.1.5. Permutations</h4>
+<div class="paragraph">
+<p>The permutation group. An example of a non-abelian finite group.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/permutations/Permutation.java"><code>Permutation</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/permutations/PermutationGroup.java"><code>PermutationGroup</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This group is finite, so streamable. This means that the group also contains an implementation of 'all permutations' (this is non-trivial, it&#8217;s using Knuth&#8217;s algorithm).</p>
+</div>
+<div class="paragraph">
+<p>The permutation elements themselves are implemented as a <code>java.util.function.UnaryOperator</code> on <code>Object[]</code> which then performs the actual permutation.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_integers">4.1.6. Integers</h4>
+<div class="paragraph">
+<p>The most basic algebraic structure which can be created from integers are the integers (ℤ) themselves. They form a ring:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/IntegerElement.java"><code>IntegerElement</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Integers.java"><code>Integers</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_even_integers">4.1.7. Even integers</h4>
+<div class="paragraph">
+<p>As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/EvenInteger.java"><code>EvenInteger</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/EvenIntegers.java"><code>EvenIntegers</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_natural_numbers">4.1.8. Natural numbers</h4>
+<div class="paragraph">
+<p>In the natural numbers ℕ (the non-negative integers), there can be no subtraction. So they only form a 'monoid' (both additive and multiplicative).</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NaturalNumber.java"><code>NaturalNumber</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NaturalNumbers.java"><code>NaturalNumbers</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_modulo_groups">4.1.9. Modulo groups</h4>
+<div class="paragraph">
+<p>Integers can be simply restricted via modulo arithmetic to form a finite ring:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloRingElement.java"><code>ModuloRingElement</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloRing.java"><code>ModuloRing</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>If the 'divisor' is a prime, then they even form a field, because the reciprocal can be defined:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloFieldElement.java"><code>ModuloFieldElement</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloField.java"><code>ModuloField</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_complex_numbers">4.1.10. Complex numbers</h4>
+<div class="paragraph">
+<p>Another well-known field is the field of complex numbers.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/ComplexNumber.java"><code>ComplexNumber</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/ComplexNumbers.java"><code>ComplexNumbers</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>There are variants backed by <code>BigDecimal</code> (<a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/BigComplexNumbers.java"><code>BigComplexNumbers</code></a>),
+and with rational parts, the <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/GaussianRationals.java"><code>GaussianRationals</code></a>. The latter are
+exact, and are used by the <a href="https://mihxil.github.io/math/DEMO.html#demo_solver">solver demo</a> if the input contains complex numbers.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_quaternions">4.1.11. Quaternions</h4>
+<div class="paragraph">
+<p>Quaternions are forming a 'non-commutative' field, a <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisionRing.java">DivisionRing</a></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/quaternions/Quaternion.java"><code>Quaternion</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/quaternions/Quaternions.java"><code>Quaternions</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_polynomials">4.1.12. Polynomials</h4>
+<div class="paragraph">
+<p>Polynomials in one variable, with coefficients from any abelian ring. They form a ring themselves.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/polynomial/Polynomial.java"><code>Polynomial</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/polynomial/PolynomialRing.java"><code>PolynomialRing</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_matrix_and_rotation_groups">4.1.13. Matrix and rotation groups</h4>
+<div class="sect4">
+<h5 id="_so3_and_so2">SO(3) and SO(2)</h5>
+<div class="paragraph">
+<p>The rotations in three dimensions form another non-abelian (not-commutative) multiplicative group.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim3/Rotation.java"><code>Rotation</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim3/RotationGroup.java"><code>RotationGroup</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The rotations in the plane are in <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim2/Rotation2Group.java"><code>Rotation2Group</code></a>.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_linear_groups">Linear groups</h5>
+<div class="paragraph">
+<p>Groups of invertible matrices, with elements of any field
+(<a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/linear/GeneralLinearGroup.java"><code>GeneralLinearGroup</code></a>). If the determinant is plus or minus one,
+no division is needed for the inverse, so then the elements can come from any ring
+(<a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/linear/SpecialLinearGroup.java"><code>SpecialLinearGroup</code></a>).</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_small_groups_and_rings">4.1.14. Small groups and rings</h4>
+<div class="paragraph">
+<p>Some small structures, which are good examples, and useful to test the theories with.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dihedral/DihedralGroup.java">dihedral groups</a> Dₙ, the symmetries of a regular polygon, e.g.
+<code>DihedralGroup.of(3)</code> for the triangle.</p>
+</li>
+<li>
+<p>The <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/klein/KleinGroup.java">Klein four-group</a>.</p>
+</li>
+<li>
+<p>The <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bool/BooleanRing.java">booleans</a>, which form a ring, with 'exclusive or' as addition and
+'and' as multiplication.</p>
+</li>
+<li>
+<p>The <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/TrivialGroup.java">trivial group</a> and
+<a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/TrivialRing.java">trivial ring</a>, with only one element, and the
+<a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/trivial/OddEvenRing.java">ring of 'odd' and 'even'</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_circle_groups">4.1.15. Circle groups</h4>
+<div class="paragraph">
+<p>Values on an interval whose ends are identified, so that addition wraps around: e.g. with
+<code>CircleGroup.of(RationalNumber.of(360))</code>, adding 90 to 315 gives 45. This is how <code>Angle</code> in <a href="https://mihxil.github.io/math/#shapes">shapes</a> represents how
+much a figure is turned.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/circlegroup/CircleElement.java"><code>CircleElement</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/circlegroup/CircleGroup.java"><code>CircleGroup</code></a></p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_strings">4.1.16. Strings</h4>
+<div class="paragraph">
+<p>Actually, one of the simplest algebraic objects you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/strings/StringElement.java"><code>StringElement</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/strings/StringMonoid.java"><code>StringMonoid</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Their cardinality is only ℵ<sub>0</sub>, so <code>StringMonoid</code> also contains an implementation to stream all possible strings.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_vector_spaces">4.1.17. Vector spaces</h4>
+<div class="paragraph">
+<p><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/VectorSpace.java">Vector spaces</a>, which manage <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Vector.java"><code>vectors</code></a>, are basically fixed size sets of  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarFieldElement.java"><code>scalars</code></a>, but combine that with several vector operations like cross and inner products.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="theories">5. Theory testing</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-theories"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-theories.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-theories"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-theories.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>For testing the structures and objects of <a href="https://github.com/mihxil/math/">mihxil-math</a>, this provides 'property-based' testing, based on <a href="https://jqwik.net/">jqwik</a>.</p>
+</div>
+<div class="paragraph">
+<p>This is provided as a set of interfaces named <code>&#8230;&#8203;Theory</code>. Tests can implement these interfaces, and all contracts are tested. This normally requires the tests to implement a set of data points or 'elements'.</p>
+</div>
+<div class="sect2">
+<h3 id="_non_math_related_theories">5.1. Non math related theories</h3>
+<div class="paragraph">
+<p>See <a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories"><code>org.meeuw.theories</code></a> for theories not directly related to mathematical structures, but merely to java contracts, e.g.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">class</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">goal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">(example) methods</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/BasicObjectTheory.java">BasicObjectTheory</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tests basic properties of any java object, mainly consistency of <code>equals</code> and <code>hashCode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equalsIsReflexive</code>
+  <code>equalsIsSymmetric</code>
+  <code>equalsIsTransitive</code>
+  <code>equalsIsConsistent</code>
+  <code>equalsReturnFalseOnNull</code>
+  <code>hashCodeIsSelfConsistent</code>
+  <code>hashCodeIsConsistentWithEquals</code>
+  <code>toString</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/ComparableTheory.java">ComparableTheory</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If an object is also <code>Comparable</code> then consistency of <code>compareTo</code> can be tested</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equalsConsistentWithComparable</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/CharSequenceTheory.java">CharSequenceTheory</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The <code>CharSequence</code> interface also has a few methods that can be tested generically</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>charAtIsConsistentWithToStringCharAt</code>
+  <code>subSequenceIsConsistent</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_math_parser">6. math parser</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math-parser"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math-parser.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-math-parser"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-parser.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>Represents expressions of algebraic elements and operators as abstract syntax trees (<code>org.meeuw.math.arithmetic.ast</code>), and
+parses them from text.</p>
+</div>
+<div class="paragraph">
+<p><code>InfixParser</code> is a <a href="https://javacc.github.io/javacc/">javacc</a> grammar for the usual notation, with brackets, functions
+and constants. It works for any algebraic structure: the elements are parsed by the structure itself, and constants are
+looked up with a function you provide.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">InfixParser&lt;RealNumber&gt; parser = <span class="keyword">new</span> InfixParser&lt;&gt;(<span class="string"><span class="delimiter">&quot;</span><span class="content">sin(pi / 2) + 1</span><span class="delimiter">&quot;</span></span>, RealField.INSTANCE,
+    (sign, name) -&gt; RealField.INSTANCE.getConstant(name));
+<span class="predefined-type">Expression</span>&lt;RealNumber&gt; expression = parser.parse();
+expression.eval(); <span class="comment">// 2</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>AST.stream</code> produces all expressions that can be made from a list of values and a set of operators, and <code>AST.toInfix</code>
+writes an expression back with the necessary brackets. The <a href="https://mihxil.github.io/math/DEMO.html#demo_solver">solver demo</a> uses these.</p>
+</div>
+<div class="paragraph">
+<p>There is also a representation in reverse Polish notation, in <code>org.meeuw.math.arithmetic.rpn</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_physics">7. physics</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-physics"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-physics"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-physics.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>This module revolves mostly around <code>PhysicalNumber</code> and its derivatives. A <code>PhysicalNumber</code> is a <code>DoubleElement</code>, but the uncertainty is stated (it is a <code>Measurement</code>), and it knows how to propagate those uncertainties when doing algebraic operations.</p>
+</div>
+<div class="paragraph">
+<p>Also, a <code>PhysicalNumber</code> can be assigned <code>Units</code>. This can be used for properly displaying the value, and for dimensional analysis.</p>
+</div>
+<div class="listingblock">
+<div class="title">Example code for how measurements work</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.Measurement.measurement</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI.DecimalPrefix.k</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI.DecimalPrefix.none</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI</span>.*;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SIUnit.kg</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SIUnit.m</span>;
+...
+PhysicalNumber twoLightYear = <span class="keyword">new</span> Measurement(<span class="integer">2</span>, <span class="float">0.1</span>, ly);        <span class="comment">//</span>
+PhysicalNumber oneParsec = measurement(<span class="integer">1</span>, <span class="float">0.1</span>, pc); <span class="comment">// using the static import as a shortcut</span>
+
+assertThat(twoLightYear.plus(oneParsec).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">5.3 ± 0.4 ly</span><span class="delimiter">&quot;</span></span>);
+assertThat(oneParsec.plus(twoLightYear).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">1.61 ± 0.13 pc</span><span class="delimiter">&quot;</span></span>);
+assertThat(oneParsec.plus(twoLightYear).eq(twoLightYear.plus(oneParsec))).isTrue(); <span class="comment">//different toString does not mean that they represent a different value</span>
+log.info(twoLightYear + <span class="string"><span class="delimiter">&quot;</span><span class="content">+</span><span class="delimiter">&quot;</span></span> + oneParsec + <span class="string"><span class="delimiter">&quot;</span><span class="content">=</span><span class="delimiter">&quot;</span></span> + twoLightYear.plus(oneParsec));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Physical numbers themselves are actually only forming a multiplicative group, because they cannot be added without constraints. In this example they can only be added to each other because both values have the same dimensions (both are about distance).</p>
+</div>
+<div class="paragraph">
+<p>Physical numbers can freely be multiplied and divided by each other.</p>
+</div>
+<div class="paragraph">
+<p>Objects of the statistic module can be converted to 'physical numbers' like so:</p>
+</div>
+<div class="listingblock">
+<div class="title">event rate to measurement</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">WindowedEventRate rate = ...
+
+PhysicalNumber measurement = <span class="keyword">new</span> Measurement(rate);
+PhysicalNumber rateInHours = measurement.toUnits(Units.of(SI.hour).reciprocal());</code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">statistical number to measurement</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"> StatisticalDoubleImpl statisticalDouble = <span class="keyword">new</span> StatisticalDoubleImpl();
+ statisticalDouble.enter(<span class="float">10d</span>, <span class="float">11d</span>, <span class="float">9d</span>);
+
+ PhysicalNumber measurement = <span class="keyword">new</span> Measurement(statisticalDouble, Units.of(SI.min));
+
+ assertThat(measurement.toUnits(Units.of(SIUnit.s)).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">600 ± 45 s</span><span class="delimiter">&quot;</span></span>);</code></pre>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_systems_of_measurements">7.1. Systems of measurements</h3>
+<div class="paragraph">
+<p>Units are grouped in a <code>SystemOfMeasurements</code>. SI is just one of them: a system chooses its own base units, and it is
+not required to have the seven SI ones. Internally every unit is mapped onto the seven physical dimensions
+(length, mass, time, current, temperature, amount, luminous intensity), with exact rational (<code>Fraction</code>) exponents, so
+any measurement can be converted from one system to another with <code>toUnits(system)</code>.</p>
+</div>
+<div class="listingblock">
+<div class="title">converting between systems</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber speedOfLight = PhysicalConstant.c;
+PhysicalNumber inPlanck = speedOfLight.toUnits(Planck.INSTANCE);
+PhysicalNumber inCgs = speedOfLight.toUnits(CGS.INSTANCE);
+PhysicalNumber backInSI = inPlanck.toUnits(SI.INSTANCE);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The following systems are available:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">System</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SI</code>, <code>CGS</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The usual metric systems.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UnitedStatesCustomaryUnits</code>, <code>BritishImperialUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Customary units. The imperial system is a gravitational one (foot, pound-force, second).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TechnicalUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The technical metric system, with the kilogram-force as base unit.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GaussianUnits</code>, <code>EmuUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Electromagnetic CGS variants. They have no separate current dimension, since ε₀ (Gaussian) or μ₀ (EMU) is made dimensionless.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NaturalUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Particle physics: ħ = c = e = k<sub>B</sub> = 1, everything is expressed in eV.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AtomicUnits</code>, <code>StoneyUnits</code>, <code>GeometrizedUnits</code>, <code>Planck</code>, <code>PlanckSystem</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. <code>Planck</code> and <code>PlanckSystem</code> are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>More systems, mostly historical ones, are in the separate module <a href="#_extra"><code>mihxil-extra</code></a>.</p>
+</div>
+<div class="paragraph">
+<p>Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
+express every quantity, and then a <code>DimensionRankException</code> is thrown. Converting a quantity that was expressed in such
+a reduced system onward to another non-SI system is not supported either.</p>
+</div>
+<div class="sect3">
+<h4 id="_notation_of_units">7.1.1. Notation of units</h4>
+<div class="paragraph">
+<p>By default, units are written with negative powers: <code>m·s⁻¹</code> or <code>J·mol⁻¹·K⁻¹</code>. This can be configured to be a division: <code>m/s</code> or <code>J/(mol·K)</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">ConfigurationService.withAspect(UnitsConfiguration.class,
+    c -&gt; c.withNotation(UnitsConfiguration.Notation.DIVISION),
+    () -&gt; <span class="predefined-type">System</span>.out.println(PhysicalConstant.c) <span class="comment">// 2.99792458·10⁸ m/s</span>
+);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Both notations can be parsed.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_other_numerals">7.1.2. Other numerals</h4>
+<div class="paragraph">
+<p>Values can be written in other <a href="#_numerals">numerals</a>, e.g. hexadecimal ones.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">PhysicalConstant.c.toString(RadixNumerals.HEXADECIMAL); <span class="comment">// 11DE784A₁₆ m·s⁻¹</span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_adding_a_system">7.1.3. Adding a system</h4>
+<div class="paragraph">
+<p>A system implements <code>SystemOfMeasurements</code> and describes its base units with a <code>Dimension</code> enum, which gives for every
+base dimension its vector in terms of the seven physical ones. If the base units are linearly independent, conversions
+are derived automatically.</p>
+</div>
+<div class="paragraph">
+<p>All systems are collected in <code>SystemsOfMeasurements</code>, which finds them through the <code>SystemsOfMeasurementsProvider</code>
+service. A system outside this module is made available by implementing that provider and registering it (with
+<code>provides</code> in <code>module-info.java</code>, or in <code>META-INF/services</code>). Generic tests, like the round trip property tests in
+<code>SystemOfMeasurementsTest</code> and <code>SystemOfMeasurementsTheory</code>, run against every registered system. They are available in the <code>test-jar</code> of this module.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_extra">8. extra</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-extra"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>Extra systems of measurements (<code>org.meeuw.extra.physics</code>): historical and local ones, and jokes. And extra numerals (<code>org.meeuw.extra.numerals</code>), like Roman ones. This is amusing, but not very useful, so it is kept out of the <a href="#_physics">physics</a> and <a href="#_math">math</a> modules.</p>
+</div>
+<div class="paragraph">
+<p>If this module is on the classpath, its systems are automatically found by <code>SystemsOfMeasurements</code>, and their units can be parsed.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">System</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EgyptianUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Egypt (New Kingdom), based on the royal cubit, the deben and the day. The sizes of the first two are only known approximately, so conversions are uncertain. The symbols are hieroglyphs, but the names (like <em>meh</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GreekUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Greece (Athens), based on the foot (<em>pous</em>), the drachma and the day. Uncertain too. The symbols are in Greek, and the names (like <em>stadion</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RomanUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Rome, based on the foot (<em>pes</em>), the pound (<em>libra</em>) and the day. Uncertain too. The symbols are in Latin capitals, as the Romans wrote them (<code>VNCIA</code>, <code>MILLE PASSVS</code>), and the modern lower case names (like <em>uncia</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BabylonianUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Babylon and Sumer, with many steps of 60. The symbols are in cuneiform, and the names (like <em>kush</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JapaneseUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The traditional <em>shakkanhō</em>, as defined in 1891. The symbols are in kanji, and the names (like <em>shaku</em>) can be parsed too.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChineseUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient China, with the sizes of the Han dynasty, based on the <em>chi</em> (foot), the <em>jin</em> (catty) and the day. The symbols are Chinese characters, and the names can be parsed too. Japan uses some of the same characters for units with another size.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MayaUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Maya. The calendar (<em>kʼin</em>, <em>winal</em>, <em>tun</em>, <em>kʼatun</em>, <em>bʼakʼtun</em>), and a tentative unit of length, the <em>zapal</em>. There are no units of mass.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AmsterdamUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The units used in Amsterdam around 1800, before the metric system.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DutchMetricUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The metric system with the old names, used in the Netherlands from 1816 to 1869. The <em>el</em> is a metre, the <em>pond</em> a kilogram.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FrenchRevolutionaryUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The first metric system, in use in France from 1793 to 1795, with decimal time: a day has 10 hours of 100 minutes of 100 seconds. The metre was slightly longer than now, and the kilogram was called a <em>grave</em>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SevenCUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system with seven base units, all of them <em>c</em> (see <a href="https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/" class="bare">https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/</a>). It shows that the setup does not depend on SI.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FFFUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system based on the furlong, the firkin and the fortnight. There are prefixed fortnights too: a microfortnight is 1.2096 seconds. The speed of light is about 1.8·10¹² furlongs per fortnight.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PotrzebieUnits</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The system that Donald Knuth made up at the age of 19, published in MAD Magazine in 1957 (see <a href="https://en.wikipedia.org/wiki/Potrzebie" class="bare">https://en.wikipedia.org/wiki/Potrzebie</a>). The <em>potrzebie</em> is the thickness of issue 26, the <em>blintz</em> is a mass of halavah, and power is measured in <em>whatmeworries</em>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The sources, and what we had to estimate ourselves, are in the javadoc of the classes.</p>
+</div>
+<div class="sect2">
+<h3 id="extra_numerals">8.1. Numerals</h3>
+<div class="paragraph">
+<p>The Egyptian, Greek, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString(<span class="string"><span class="delimiter">&quot;</span><span class="content">3 MILLE PASSVS</span><span class="delimiter">&quot;</span></span>);
+RomanUnits.INSTANCE.formatInNumerals(distance); <span class="comment">// Optional[III MILLE PASSVS]</span>
+RomanNumerals.INSTANCE.format(exactly(<span class="float">1.25</span>));   <span class="comment">// I∴</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>There are also modern ones, which don&#8217;t belong to a system of units:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">KaktovikNumerals.INSTANCE.format(exactly(<span class="integer">78</span>));        <span class="comment">// 𝋃𝋒</span>
+BalancedTernaryNumerals.INSTANCE.format(exactly(<span class="integer">5</span>));  <span class="comment">// 1TT₍₃₎</span>
+BalancedTernaryNumerals.INSTANCE.format(exactly(-<span class="integer">5</span>)); <span class="comment">// T11₍₃₎</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Kaktovik numerals have base 20, and were devised by Iñupiaq students in Alaska. Balanced ternary has the digits -1 (<code>T</code>), 0 and 1, so it doesn&#8217;t need a minus sign.</p>
+</div>
+<div class="paragraph">
+<p>All of these are also available by name via <code>NumeralsService</code>, e.g. <code>NumeralsService.get("Roman")</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_statistics_2">9. statistics</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-statistics"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-statistics.svg" alt="Maven Central"></a></span>
+<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-statistics"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-statistics.svg?color=blue" alt="javadoc"></a></span></p>
+</div>
+<div class="paragraph">
+<p>Implementations of <code>DoubleElement</code>, which are based on calculating standard deviations on sets of incoming data, and use that as the uncertainty value.</p>
+</div>
+<div class="paragraph">
+<p>Also, it includes some classes to keep track of 'sliding window' values of averages.</p>
+</div>
+<div class="sect2">
+<h3 id="_windowed_events">9.1. Windowed events</h3>
+<div class="listingblock">
+<div class="title">example of WindowedEventRate</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">WindowedEventRate rate = WindowedEventRate.builder()
+            .bucketCount(<span class="integer">50</span>)
+            .window(<span class="predefined-type">Duration</span>.ofMinutes(<span class="integer">50</span>))
+            .build();
+rate.newEvent();
+...
+..
+log.info(<span class="string"><span class="delimiter">&quot;</span><span class="content">Measured rate: {} /s</span><span class="delimiter">&quot;</span></span>, rate.getRate(<span class="predefined-type">TimeUnit</span>.SECONDS));
+
+log.info(<span class="string"><span class="delimiter">&quot;</span><span class="content">Measured rate: {}</span><span class="delimiter">&quot;</span></span>, rate); <span class="comment">// toString</span></code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="title">another example of WindowedEventRate</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.Interval</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.reals.RealNumber</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.theories.abstractalgebra.UncertainDoubleTheory</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.time.TestClock</span>;
+
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.api.Assertions.assertThat</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.data.Percentage.withPercentage</span>;
+<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PARENTHESES</span>;
+
+
+...
+
+ConfigurationService.withAspect(UncertaintyConfiguration.class, e -&gt; e.withNotation(PARENTHESES),
+    () -&gt; {
+        TestClock clock = <span class="keyword">new</span> TestClock();
+        <span class="keyword">try</span> (WindowedEventRate rate = WindowedEventRate.builder()
+            .window(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">100</span>))
+            .bucketCount(<span class="integer">10</span>)
+            .clock(clock)
+            .build()) {
+            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; <span class="integer">100</span>; i++) {
+                rate.accept(<span class="integer">5</span> + (i % <span class="integer">3</span>));
+                clock.tick();
+            }
+            clock.tick(<span class="integer">50</span>);
+            assertThat(rate.isWarmingUp()).isFalse();
+            assertThat(rate.getRate()).isEqualTo(<span class="float">5.930038867295947</span>);
+            assertThat(rate.toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">5.9(1.8) /s</span><span class="delimiter">&quot;</span></span>);
+        }
+    });</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_statisticals">9.2. Statisticals</h3>
+<div class="paragraph">
+<p>Just to keep track of averages and standard deviations of incoming data.</p>
+</div>
+<div class="sect3">
+<h4 id="_statistical_long">9.2.1. Statistical Long</h4>
+<div class="paragraph">
+<p>Allows entering 'longs' and similar objects, like durations.</p>
+</div>
+<div class="listingblock">
+<div class="title">keeps tracks of durations (in nanoseconds)</div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java">StatisticalLong mes = <span class="keyword">new</span> StatisticalLong(DURATION_NS);
+
+mes.enter(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">10</span>), <span class="predefined-type">Duration</span>.ofNanos(<span class="integer">20</span>));
+assertThat(mes.durationValue()).isEqualTo(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">15</span>));
+assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">15</span>));
+
+assertThat(mes.getStandardDeviation()).isEqualTo(<span class="float">5.0d</span>); <span class="comment">// 5 ns</span>
+
+mes.enter(<span class="predefined-type">Duration</span>.ofMinutes(<span class="integer">5</span>));
+
+assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">Duration</span>.parse(<span class="string"><span class="delimiter">&quot;</span><span class="content">PT1M40.00000001S</span><span class="delimiter">&quot;</span></span>));</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_statistical_double">9.2.2. Statistical Double</h4>
+<div class="paragraph">
+<p>The same for doubles. The value is the mean, and the uncertainty is the standard deviation.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">new</span> StatisticalDoubleImpl().enter(-<span class="integer">10</span>, <span class="integer">20</span>); <span class="comment">// 5 ± 15</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_time">10. time</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw/mihxil-time"><img src="https://img.shields.io/maven-central/v/org.meeuw/mihxil-time.svg" alt="Maven Central"></a></span>
 <span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw/mihxil-time"><img src="https://www.javadoc.io/badge/org.meeuw/mihxil-time.svg?color=blue" alt="javadoc"></a></span></p>
 </div>
 <div class="paragraph">
-<p>This collects some utility related to time (actually to Durations and Instants). The main purpose is to provide a way to represent uncertain values of time, but it also provides some utilities for working with <code>Clock</code>, and a utility to parse 'relative' times.</p>
+<p>This collects some utilities related to time (actually to Durations and Instants). The main purpose is to provide a way to represent uncertain values of time, but it also provides some utilities for working with <code>Clock</code>, and a utility to parse 'relative' times.</p>
 </div>
 <div class="sect2">
-<h3 id="_uncertain_java_time_objects">3.1. Uncertain <code>java.time</code> objects</h3>
+<h3 id="_uncertain_java_time_objects">10.1. Uncertain <code>java.time</code> objects</h3>
 <div class="paragraph">
-<p>This module provides things like <code>org.meeuw.time.UcertainInstant</code> and <code>org.meeuw.time.UncertainDuration', which are very similar to their `java.time</code> equivalents, but implement also <code>UncertainNumber</code>, so basically represents temporary objects <em>with an uncertainty</em> in their value.</p>
+<p>This module provides things like <code>org.meeuw.time.UncertainInstant</code> and <code>org.meeuw.time.UncertainDuration</code>, which are very similar to their <code>java.time</code> equivalents, but also implement <code>UncertainNumber</code>, so they represent temporal objects <em>with an uncertainty</em> in their value.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_clocks">3.2. Clocks</h3>
+<h3 id="_clocks">10.2. Clocks</h3>
 <div class="paragraph">
 <p>Because some uncertain values may be related to event rates, you may also need some things related to clocks. Especially, in test cases.</p>
 </div>
 <div class="sect3">
-<h4 id="_testclock">3.2.1. <code>TestClock</code></h4>
+<h4 id="_testclock">10.2.1. <code>TestClock</code></h4>
 <div class="paragraph">
 <p>A clock which must be manually 'ticked'. This  is mainly useful for testing purposes.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_uniqueclock">3.2.2. <code>UniqueClock</code></h4>
+<h4 id="_uniqueclock">10.2.2. <code>UniqueClock</code></h4>
 <div class="paragraph">
-<p>A clock for which each call is guaranteed to result an Instant strictly after all previous calls. This can be used in tests, but also in production code, for example to ensure that events are always uniquely ordered.</p>
+<p>A clock for which each call is guaranteed to result in an Instant strictly after all previous calls. This can be used in tests, but also in production code, for example to ensure that events are always uniquely ordered.</p>
 </div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_dynamic_date_time_parsing">3.3. Dynamic date time parsing</h3>
+<h3 id="_dynamic_date_time_parsing">10.3. Dynamic date time parsing</h3>
 <div class="paragraph">
 <p>Can be found in <code>DynamicDateTime</code>. E.g. parse things like 'tomorrow' to actual time instances. This is based on <a href="https://github.com/mmbase/mmbase/blob/MMBase-1_9/core/src/main/javacc/org/mmbase/util/dateparser/DateParser.jj">old MMBase code</a>. It is a <a href="https://javacc.org">javacc-grammar</a>. I modernized it to be fully based on <code>java.time</code> classes, and also incorporate the 'event searchers' I added to <a href="https://natty-parser.github.io">natty</a>.</p>
 </div>
 <div class="sect3">
-<h4 id="_syntax">3.3.1. syntax</h4>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>This section is work in progress</p>
-</div>
-</td>
-</tr>
-</table>
-</div>
+<h4 id="_syntax">10.3.1. syntax</h4>
 <div class="paragraph">
 <p>The most basic idea is:</p>
 </div>
@@ -1083,21 +1987,21 @@ Your browser does not support the video tag.
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2021-08-05T20:00 + 1 minute - 2 days</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2021-08-03T20:01+02:00[Europe/Amsterdam</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2021-08-03T20:01+02:00[Europe/Amsterdam]</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">next week</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">2021-08-03T20:01+02:00[Europe/Amsterdam</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">now next week</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2020-02-27T20:20+01:00[Europe/Amsterdam]</p></td>
 <td class="tableblock halign-left valign-top"></td>
 </tr>
 </tbody>
 </table>
 <div class="paragraph">
-<p>There are also ways to set offsets which are not implicitly positive or negative. They just jump to some relevant time of some current period.</p>
+<p>There are also offsets which are not explicitly positive or negative. They just jump to some relevant time of the current period.</p>
 </div>
 <div class="paragraph">
-<p>The offset can for example be something like 'this month', 'this day', or 'today', which basically arranges rounding</p>
+<p>The offset can for example be something like 'this month', 'this day', or 'today', which basically means rounding.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1126,7 +2030,7 @@ Your browser does not support the video tag.
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2025-08-30 teatime</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2025-08-30T16:00+02:00[Europe/Amsterdam]</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">some other our indication can be used too</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">some other indications of the hour can be used too</p></td>
 </tr>
 </tbody>
 </table>
@@ -1134,7 +2038,7 @@ Your browser does not support the video tag.
 <div class="sect4">
 <h5 id="_event_searchers">event searchers</h5>
 <div class="paragraph">
-<p>Expression in quotes are 'event searchers'. They are basically a way to jump to occurrence of some registered event. For example, 'next "spring"' jumps to the next occurrence of the 'spring' equinox</p>
+<p>Expressions in quotes are 'event searchers'. They are a way to jump to an occurrence of some registered event. For example, 'next "spring"' jumps to the next occurrence of the spring equinox.</p>
 </div>
 <div class="paragraph">
 <p><code>org.meeuw.time.eventsearchers.EventSearcher</code> is the Service loader interface that is used for that, and currently the following implementations are provided:</p>
@@ -1166,7 +2070,7 @@ Your browser does not support the video tag.
 <div class="sect4">
 <h5 id="_time_zone">Time zone</h5>
 <div class="paragraph">
-<p>Finally, then entire thing can be postfixed and prefixed by an explicit timezone. The timezone defaults to <code>ZoneId#systemDefault</code>.</p>
+<p>Finally, the entire thing can be prefixed or postfixed with an explicit time zone. The timezone defaults to <code>ZoneId#systemDefault</code>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1192,25 +2096,25 @@ Your browser does not support the video tag.
 </div>
 </div>
 <div class="sect3">
-<h4 id="_demo">3.3.2. demo</h4>
+<h4 id="_demo">10.3.2. demo</h4>
 <div class="paragraph">
 <p>See the <a href="#demo_dynamicdate">working demo</a> on this page.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_comparison_to_mmbase">3.3.3. Comparison to MMBase</h4>
+<h4 id="_comparison_to_mmbase">10.3.3. Comparison to MMBase</h4>
 <div class="paragraph">
-<p>The parser in MMBase was actually implemented as an extension of <code>java.util.Date</code> itself (<code>org.mmbase.util.DynamicDate</code>), and was in that aspect simpler. But it was not a very good citizen because of that, because the actually value of the date could be 'dynamic', and sometimes that required some explicit conversion to a normal <code>java.util.Date</code> object. Turns out that date object can&#8217;t be extended very well.</p>
+<p>The parser in MMBase was actually implemented as an extension of <code>java.util.Date</code> itself (<code>org.mmbase.util.DynamicDate</code>), and was in that aspect simpler. But it was not a very good citizen, because the actual value of the date could be 'dynamic', and sometimes that required some explicit conversion to a normal <code>java.util.Date</code> object. Turns out that date object can&#8217;t be extended very well.</p>
 </div>
 <div class="paragraph">
-<p>So, this idea was dropped. The parser was taken as is but, it was converted to parse to <code>java.time.ZonedDateTime</code> instead of <code>java.util.Date</code>, also a wrapper class was added <code>DynamicDateTime</code>, which can contain a bit of configuration for the parsing (like the <code>Clock</code> to use).</p>
+<p>So, this idea was dropped. The parser was taken as is, but it was converted to parse to <code>java.time.ZonedDateTime</code> instead of <code>java.util.Date</code>. Also a wrapper class <code>DynamicDateTime</code> was added, which can contain a bit of configuration for the parsing (like the <code>Clock</code> to use).</p>
 </div>
 <div class="paragraph">
 <p>Also, inspired by natty, the 'event searchers' are added so the parser can also support holidays and other events like 'next spring'.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_comparison_to_natty">3.3.4. Comparison to natty</h4>
+<h4 id="_comparison_to_natty">10.3.4. Comparison to natty</h4>
 <div class="paragraph">
 <p>I always thought that for the use cases I saw natty was not a very good fit, and my own, old, mmbase utility was nicer.</p>
 </div>
@@ -1225,659 +2129,21 @@ Your browser does not support the video tag.
 </ul>
 </div>
 <div class="paragraph">
-<p>The idea is that this can be used in configurations or requests that are dependent on the current time. E.g., 'give me all objects created between 2 weeks ago' and 'now'.  Using the parser, it can support this for you. It&#8217;ll parse ISO dates, but also 'now' and similar things.</p>
-</div>
-<div class="paragraph">
-<p>TODO: add more documentation</p>
+<p>The idea is that this can be used in configurations or requests that depend on the current time. E.g., 'give me all objects created between "now - 2 week" and "now"'.  Using the parser, it can support this for you. It&#8217;ll parse ISO dates, but also 'now' and similar things.</p>
 </div>
 </div>
 </div>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_statistics_2">4. statistics</h2>
+<h2 id="shapes">11. Shapes</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-statistics"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-statistics.svg" alt="Maven Central"></a></span>
-<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-statistics"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-statistics.svg?color=blue" alt="javadoc"></a></span></p>
-</div>
-<div class="paragraph">
-<p>Implementations of <code>DoubleElement</code>, which are based on calculating standard deviations on sets of incoming data, and use that as the uncertainty value.</p>
-</div>
-<div class="paragraph">
-<p>Also, it includes some classes to keep track of 'sliding window' values of averages.</p>
-</div>
-<div class="sect2">
-<h3 id="_windowed_events">4.1. Windowed events</h3>
-<div class="listingblock">
-<div class="title">example of WindowedEventRate</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">WindowedEventRate rate = WindowedEventRate.builder()
-            .bucketCount(<span class="integer">50</span>)
-            .window(<span class="predefined-type">Duration</span>.ofMinutes(<span class="integer">50</span>))
-            .build();
-rate.newEvent();
-...
-..
-log.info(<span class="string"><span class="delimiter">&quot;</span><span class="content">Measured rate: {} /s</span><span class="delimiter">&quot;</span></span>,  rate.getRate(<span class="predefined-type">TimeUnit</span>.SECONDS) + <span class="string"><span class="delimiter">&quot;</span><span class="content"> #/s</span><span class="delimiter">&quot;</span></span>);
-
-log.info(<span class="string"><span class="delimiter">&quot;</span><span class="content">Measured rate: {}</span><span class="delimiter">&quot;</span></span>, rate); <span class="comment">// toString</span></code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">another example of WindowedEventRate</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.Interval</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.reals.RealNumber</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.theories.abstractalgebra.UncertainDoubleTheory</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.time.TestClock</span>;
-
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.api.Assertions.assertThat</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.assertj.core.data.Percentage.withPercentage</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PARENTHESES</span>;
-
-
-...
-
-ConfigurationService.withAspect(UncertaintyConfiguration.class, e -&gt; e.withNotation(PARENTHESES),
-    () -&gt; {
-        TestClock clock = <span class="keyword">new</span> TestClock();
-        <span class="keyword">try</span> (WindowedEventRate rate = WindowedEventRate.builder()
-            .window(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">100</span>))
-            .bucketCount(<span class="integer">10</span>)
-            .clock(clock)
-            .build()) {
-            <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; <span class="integer">100</span>; i++) {
-                rate.accept(<span class="integer">5</span> + (i % <span class="integer">3</span>));
-                clock.tick();
-            }
-            clock.tick(<span class="integer">50</span>);
-            assertThat(rate.isWarmingUp()).isFalse();
-            assertThat(rate.getRate()).isEqualTo(<span class="float">5.930038867295947</span>);
-            assertThat(rate.toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">5.9(1.8) /s</span><span class="delimiter">&quot;</span></span>);
-        }
-    });</code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_statisticals">4.2. Statisticals</h3>
-<div class="paragraph">
-<p>Just to keep track of averages and standard deviations of incoming data.</p>
-</div>
-<div class="sect3">
-<h4 id="_statistical_long">4.2.1. Statistical Long</h4>
-<div class="paragraph">
-<p>Allow to enter 'longs' and similar objects.</p>
-</div>
-<div class="paragraph">
-<p>Like durations</p>
-</div>
-<div class="listingblock">
-<div class="title">keeps tracks of durations (in nanoseconds)</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">StatisticalLong mes = <span class="keyword">new</span> StatisticalLong(DURATION_NS);
-
-mes.enter(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">10</span>), <span class="predefined-type">Duration</span>.ofNanos(<span class="integer">20</span>));
-assertThat(mes.durationValue()).isEqualTo(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">15</span>));
-assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">15</span>));
-
-assertThat(mes.getStandardDeviation()).isEqualTo(<span class="float">5.0d</span>); <span class="comment">// 5 ns</span>
-
-mes.enter(<span class="predefined-type">Duration</span>.ofMinutes(<span class="integer">5</span>));
-
-assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">Duration</span>.parse(<span class="string"><span class="delimiter">&quot;</span><span class="content">PT1M40.00000001S</span><span class="delimiter">&quot;</span></span>));</code></pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_statistical_double">4.2.2. Statistical Double</h4>
-
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_physics">5. physics</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-physics"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-physics.svg" alt="Maven Central"></a></span>
-<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-physics"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-physics.svg?color=blue" alt="javadoc"></a></span></p>
-</div>
-<div class="paragraph">
-<p>This module involves mostly around <code>PhysicalNumber</code> and its derivatives. A <code>PhysicalNumber</code> is a <code>DoubleElement</code>, but the uncertainty is stated (it is a <code>Measurement</code>), and knows how to propagate those uncertainties when doing algebraic operations.</p>
-</div>
-<div class="paragraph">
-<p>Also, a <code>PhysicalNumber</code> can be assigned <code>Units</code>. This can be used for proper displaying the value, and for dimensional analysis.</p>
-</div>
-<div class="listingblock">
-<div class="title">Example code for how measurements work</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.Measurement.measurement</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI.DecimalPrefix.k</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI.DecimalPrefix.none</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SI</span>.*;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SIUnit.kg</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.physics.si.SIUnit.m</span>;
-...
-PhysicalNumber twoLightYear = <span class="keyword">new</span> Measurement(<span class="integer">2</span>, <span class="float">0.1</span>, ly);        <span class="comment">//</span>
-PhysicalNumber oneParsec = measurement(<span class="integer">1</span>, <span class="float">0.1</span>, pc); <span class="comment">// using the static import as a shortcut</span>
-
-assertThat(twoLightYear.plus(oneParsec).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">5.3 ± 0.4 ly</span><span class="delimiter">&quot;</span></span>);
-assertThat(oneParsec.plus(twoLightYear).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">1.61 ± 0.13 pc</span><span class="delimiter">&quot;</span></span>);
-assertThat(oneParsec.plus(twoLightYear).eq(twoLightYear.plus(oneParsec))).isTrue(); <span class="comment">//different toString does not mean that they represent a different value</span>
-log.info(twoLightYear + <span class="string"><span class="delimiter">&quot;</span><span class="content">+</span><span class="delimiter">&quot;</span></span> + oneParsec + <span class="string"><span class="delimiter">&quot;</span><span class="content">=</span><span class="delimiter">&quot;</span></span> + twoLightYear.plus(oneParsec));</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Physical numbers themselves are actually only forming a multiplicative group, because they cannot be added without constraints. In this example they can only be added to each other because both values have the same dimensions (both are about distance).</p>
-</div>
-<div class="paragraph">
-<p>Physical numbers can freely be multiplied and divided by each other.</p>
-</div>
-<div class="paragraph">
-<p>Objects of the statistic module can be converted to 'physical numbers' like so:</p>
-</div>
-<div class="listingblock">
-<div class="title">event rate to measurement</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">WindowedEventRate rate = ...
-
-PhysicalNumber measurement = <span class="keyword">new</span> Measurement(rate);
-PhysicalNumber rateInHours = measurement.toUnits(Units.of(SI.hour).reciprocal());</code></pre>
-</div>
-</div>
-<div class="listingblock">
-<div class="title">statistical number to measurement</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"> StatisticalDouble statisticalDouble = <span class="keyword">new</span> StatisticalDouble();
- statisticalDouble.enter(<span class="float">10d</span>, <span class="float">11d</span>, <span class="float">9d</span>);
-
- PhysicalNumber measurement = <span class="keyword">new</span> Measurement(statisticalDouble, Units.of(SI.min));
-
- assertThat(measurement.toUnits(Units.of(SIUnit.s)).toString()).isEqualTo(<span class="string"><span class="delimiter">&quot;</span><span class="content">600 ± 45 s</span><span class="delimiter">&quot;</span></span>);</code></pre>
-</div>
-</div>
-<div class="sect2">
-<h3 id="_systems_of_measurements">5.1. Systems of measurements</h3>
-<div class="paragraph">
-<p>Units are grouped in a <code>SystemOfMeasurements</code>. SI is just one of them: a system chooses its own base units, and it is
-not required to have the seven SI ones. Internally every unit is mapped onto the seven physical dimensions
-(length, mass, time, current, temperature, amount, luminous intensity), with exact rational (<code>Fraction</code>) exponents, so
-any measurement can be converted from one system to another with <code>toUnits(system)</code>.</p>
-</div>
-<div class="listingblock">
-<div class="title">converting between systems</div>
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber speedOfLight = PhysicalConstant.c;
-PhysicalNumber inPlanck = speedOfLight.toUnits(Planck.INSTANCE);
-PhysicalNumber inCgs = speedOfLight.toUnits(CGS.INSTANCE);
-PhysicalNumber backInSI = inPlanck.toUnits(SI.INSTANCE);</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>The following systems are available:</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 75%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">System</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SI</code>, <code>CGS</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The usual metric systems.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UnitedStatesCustomaryUnits</code>, <code>ImperialUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Customary units. The imperial system is a gravitational one (foot, pound-force, second).</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>TechnicalUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The technical metric system, with the kilogram-force as base unit.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GaussianUnits</code>, <code>EmuUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Electromagnetic CGS variants. They have no separate current dimension, since ε₀ (Gaussian) or μ₀ (EMU) is made dimensionless.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>NaturalUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Particle physics: ħ = c = e = k<sub>B</sub> = 1, everything is expressed in eV.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AtomicUnits</code>, <code>StoneyUnits</code>, <code>GeometrizedUnits</code>, <code>Planck</code>, <code>PlanckSystem</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Systems in which fundamental constants (e.g. mₑ, e, ħ, c, G) are the base units. <code>Planck</code> and <code>PlanckSystem</code> are the same system, but the first one is expressed in the Planck length, mass, time, etc., and the second one in the constants themselves.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>More systems, mostly historical ones, are in the separate module <a href="#_extra"><code>mihxil-extra</code></a>.</p>
-</div>
-<div class="paragraph">
-<p>Not every conversion is possible. A system with fewer than seven independent base units (Gaussian, EMU, natural) cannot
-express every quantity, and then a <code>DimensionRankException</code> is thrown. Converting a quantity that was expressed in such
-a reduced system onward to another non-SI system is not supported either.</p>
-</div>
-<div class="sect3">
-<h4 id="_notation_of_units">5.1.1. Notation of units</h4>
-<div class="paragraph">
-<p>By default, units are written with negative powers: <code>m·s⁻¹</code> or <code>J·mol⁻¹·K⁻¹</code>. This can be configured to be a division: <code>m/s</code> or <code>J/(mol·K)</code>.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">ConfigurationService.withAspect(UnitsConfiguration.class,
-    c -&gt; c.withNotation(UnitsConfiguration.Notation.DIVISION),
-    () -&gt; <span class="predefined-type">System</span>.out.println(PhysicalConstant.c) <span class="comment">// 2.99792458·10⁸ m/s</span>
-);</code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Both notations can be parsed.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_other_numerals">5.1.2. Other numerals</h4>
-<div class="paragraph">
-<p>Values can be written in other <a href="#_numerals">numerals</a>, e.g. hexadecimal ones.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">PhysicalConstant.c.toString(RadixNumerals.HEXADECIMAL); <span class="comment">// 11DE784A₁₆ m·s⁻¹</span></code></pre>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_adding_a_system">5.1.3. Adding a system</h4>
-<div class="paragraph">
-<p>A system implements <code>SystemOfMeasurements</code> and describes its base units with a <code>Dimension</code> enum, which gives for every
-base dimension its vector in terms of the seven physical ones. If the base units are linearly independent, conversions
-are derived automatically.</p>
-</div>
-<div class="paragraph">
-<p>All systems are collected in <code>SystemsOfMeasurements</code>, which finds them through the <code>SystemsOfMeasurementsProvider</code>
-service. A system outside this module is made available by implementing that provider and registering it (with
-<code>provides</code> in <code>module-info.java</code>, or in <code>META-INF/services</code>). Generic tests, like the round trip property tests in
-<code>SystemOfMeasurementsTest</code>, run against every registered system. They are available in the <code>test-jar</code> of this module.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_extra">6. extra</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-extra"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg" alt="Maven Central"></a></span>
-<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-extra"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-extra.svg?color=blue" alt="javadoc"></a></span></p>
-</div>
-<div class="paragraph">
-<p>Extra systems of measurements (<code>org.meeuw.extra.physics</code>): historical and local ones, and jokes. And extra numerals (<code>org.meeuw.extra.numerals</code>), like Roman ones. This is amusing, but not very useful, so it is kept out of the <a href="#_physics">physics</a> and <a href="#_math">math</a> modules.</p>
-</div>
-<div class="paragraph">
-<p>If this module is on the classpath, its systems are automatically found by <code>SystemsOfMeasurements</code>, and their units can be parsed.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 25%;">
-<col style="width: 75%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">System</th>
-<th class="tableblock halign-left valign-top">Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EgyptianUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Egypt (New Kingdom), based on the royal cubit, the deben and the day. The sizes of the first two are only known approximately, so conversions are uncertain. The symbols are hieroglyphs, but the names (like <em>meh</em>) can be parsed too.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>GreekUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Greece (Athens), based on the foot (<em>pous</em>), the drachma and the day. Uncertain too. The symbols are in Greek, and the names (like <em>stadion</em>) can be parsed too.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RomanUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient Rome, based on the foot (<em>pes</em>), the pound (<em>libra</em>) and the day. Uncertain too.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>BabylonianUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Babylon and Sumer, with many steps of 60. The symbols are in cuneiform, and the names (like <em>kush</em>) can be parsed too.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>JapaneseUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The traditional <em>shakkanhō</em>, as defined in 1891. The symbols are in kanji, and the names (like <em>shaku</em>) can be parsed too.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ChineseUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Ancient China, with the sizes of the Han dynasty, based on the <em>chi</em> (foot), the <em>jin</em> (catty) and the day. The symbols are Chinese characters, and the names can be parsed too. Japan uses some of the same characters for units with another size.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>MayaUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The Maya. The calendar (<em>kʼin</em>, <em>winal</em>, <em>tun</em>, <em>kʼatun</em>, <em>bʼakʼtun</em>), and a tentative unit of length, the <em>zapal</em>. There are no units of mass.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AmsterdamUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The units used in Amsterdam around 1800, before the metric system.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DutchMetricUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The metric system with the old names, used in the Netherlands from 1816 to 1869. The <em>el</em> is a metre, the <em>pond</em> a kilogram.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FrenchRevolutionaryUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The first metric system, in use in France from 1793 to 1795, with decimal time: a day has 10 hours of 100 minutes of 100 seconds. The metre was slightly longer than now, and the kilogram was called a <em>grave</em>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SevenCUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system with seven base units, all of them <em>c</em> (see <a href="https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/" class="bare">https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/</a>). It shows that the setup does not depend on SI.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>FFFUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The joke system based on the furlong, the firkin and the fortnight. There are prefixed fortnights too: a microfortnight is 1.2096 seconds. The speed of light is about 1.8·10¹² furlongs per fortnight.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>PotrzebieUnits</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The system that Donald Knuth made up at the age of 19, published in MAD Magazine in 1957 (see <a href="https://en.wikipedia.org/wiki/Potrzebie" class="bare">https://en.wikipedia.org/wiki/Potrzebie</a>). The <em>potrzebie</em> is the thickness of issue 26, the <em>blintz</em> is a mass of halavah, and power is measured in <em>whatmeworries</em>.</p></td>
-</tr>
-</tbody>
-</table>
-<div class="paragraph">
-<p>The sources, and what we had to estimate ourselves, are in the javadoc of the classes.</p>
-</div>
-<div class="sect2">
-<h3 id="extra_numerals">6.1. Numerals</h3>
-<div class="paragraph">
-<p>The Egyptian, Greek, Roman, Babylonian, Japanese, Chinese (counting rods) and Maya systems also have their own numerals.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">PhysicalNumber distance = PhysicalNumbers.INSTANCE.fromString(<span class="string"><span class="delimiter">&quot;</span><span class="content">3 MILLE PASSVS</span><span class="delimiter">&quot;</span></span>);
-RomanUnits.INSTANCE.formatInNumerals(distance); <span class="comment">// Optional[III MILLE PASSVS]</span>
-RomanNumerals.INSTANCE.format(exactly(<span class="float">1.25</span>));   <span class="comment">// I∴</span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>There are also modern ones, which don&#8217;t belong to a system of units:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">KaktovikNumerals.INSTANCE.format(exactly(<span class="integer">78</span>));        <span class="comment">// 𝋃𝋒</span>
-BalancedTernaryNumerals.INSTANCE.format(exactly(<span class="integer">5</span>));  <span class="comment">// 1TT₍₃₎</span>
-BalancedTernaryNumerals.INSTANCE.format(exactly(-<span class="integer">5</span>)); <span class="comment">// T11₍₃₎</span></code></pre>
-</div>
-</div>
-<div class="paragraph">
-<p>Kaktovik numerals have base 20, and were devised by Iñupiaq students in Alaska. Balanced ternary has the digits -1 (<code>T</code>), 0 and 1, so it doesn&#8217;t need a minus sign.</p>
-</div>
-<div class="paragraph">
-<p>All of these are also available by name via <code>NumeralsService</code>, e.g. <code>NumeralsService.get("Roman")</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="_algebra">7. algebra</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/search?q=g:%22org.meeuw.math%22"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-algebra.svg" alt="Maven Central"></a></span>
-<span class="image"><a class="image" href="https://javadoc.io/doc/org.meeuw.math/mihxil-algebra"><img src="https://javadoc.io/badge/org.meeuw.math/mihxil-algebra.svg?color=blue" alt="javadoc"></a></span></p>
-</div>
-<div class="paragraph">
-<p>This contains various implementations of the algebraic structure interfaces of <code>mihxil-math</code>. Like <code>RationalNumber</code> (modelling of rational numbers ℚ), and the rotation group SO(3).</p>
-</div>
-<div class="sect2">
-<h3 id="_features">7.1. Features</h3>
-<div class="sect3">
-<h4 id="_real_numbers">7.1.1. Real numbers</h4>
-<div class="paragraph">
-<p>The field of real numbers. Backed by java primitive <code>double</code>. A <code>RealNumber</code> is also 'uncertain', which is used to keep track of rounding errors.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element  <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/reals/RealNumber.java"><code>RealNumber</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/reals/RealField.java"><code>RealField</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_arbitrary_precision_real_numbers">7.1.2. Arbitrary-precision real numbers</h4>
-<div class="paragraph">
-<p>The field of reals numbers, but backed by java&#8217;s <code>BigDecimal</code>. This means that it supports arbitrary precision, but, since this still
-is not <em>exact</em> this still is uncertain, and rounding errors are propagated.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/reals/BigDecimalElement.java"><code>BigDecimalElement</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/reals/BigDecimalField.java"><code>BigDecimalField</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_rational_numbers">7.1.3. Rational numbers</h4>
-<div class="paragraph">
-<p>The field of rational numbers. Implemented using two arbitrary sized <code>BigIntegers</code>.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumber.java"><code>RationalNumber</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/rationalnumbers/RationalNumbers.java"><code>RationalNumbers</code></a></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>Also, since division is exact in this field, this does <em>not</em> implement <code>UncertainNumber</code>.</p>
-</div>
-<div class="paragraph">
-<p>The cardinality is countable (ℵ<sub>0</sub>) so this <em>does</em> implement <code>Streamable</code>.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_permutations">7.1.4. Permutations</h4>
-<div class="paragraph">
-<p>The permutation group. An example of a non-abelian finite group.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/permutations/Permutation.java"><code>Permutation</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/permutations/PermutationGroup.java"><code>PermutationGroup</code></a></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>This is group is finite, so streamable. This means that the group also contains an implementation of 'all permutations' (this is non-trivial, it&#8217;s using Knuth&#8217;s algorithm).</p>
-</div>
-<div class="paragraph">
-<p>The permutation elements themselves are implemented as a <code>java.util.function.UnaryOperator</code> on <code>Object[]</code> which then performs the actual permutation.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_integers">7.1.5. Integers</h4>
-<div class="paragraph">
-<p>The most basic algebraic structure which can be created from integers are the integers (ℤ) themselves. They form a ring:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/IntegerElement.java"><code>IntegerElement</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/Integers.java"><code>Integers</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_even_integers">7.1.6. Even integers</h4>
-<div class="paragraph">
-<p>As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/EvenIntegerElement.java"><code>EvenIntegerElement</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/EvenIntegers.java"><code>EvenIntegers</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_natural_numbers">7.1.7. Natural numbers</h4>
-<div class="paragraph">
-<p>In the natural numbers ℕ (the non-negative integers), there can be no subtraction. So they only form a 'monoid' (both additive and multiplicative).</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NaturalNumber.java"><code>NaturalNumber</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/NaturalNumbers.java"><code>NaturalNumbers</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_modulo_groups">7.1.8. Modulo groups</h4>
-<div class="paragraph">
-<p>Integers can be simply restricted via modulo arithmetic to form a finite ring:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloRingElement.java"><code>ModuloRingElement</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloRing.java"><code>ModuloRing</code></a></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>If the 'divisor' is a prime, then they even form a field, because the reciprocal can be defined:</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloFieldElement.java"><code>ModuleFieldElement</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/integers/ModuloField.java"><code>ModuloField</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_complex_numbers">7.1.9. Complex numbers</h4>
-<div class="paragraph">
-<p>Another well-known field is the field of complex numbers.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/ComplexNumber.java"><code>ComplexNumber</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/ComplexNumbers.java"><code>ComplexNumbers</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_quaternions">7.1.10. Quaternions</h4>
-<div class="paragraph">
-<p>Quaternions are forming a 'non-commutative' field, a <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisionRing.java">DivisionRing</a></p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/quaternions/Quaternion.java"><code>Quaternion</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/quaternions/Quaternions.java"><code>Quaternions</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_matrix_and_rotation_groups">7.1.11. Matrix and rotation groups</h4>
-<div class="sect4">
-<h5 id="_so3">SO(3)</h5>
-<div class="paragraph">
-<p>Another non-abelian (not-commutative) multiplicative group.</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim3/Rotation.java"><code>Rotation</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/dim3/RotationGroup.java"><code>RotationGroup</code></a></p>
-</li>
-</ul>
-</div>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_strings">7.1.12. Strings</h4>
-<div class="paragraph">
-<p>Actually, one of the simplest algebraic object you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).</p>
-</div>
-<div class="ulist">
-<ul>
-<li>
-<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/strings/StringElement.java"><code>StringElement</code></a></p>
-</li>
-<li>
-<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/strings/StringMonoid.java"><code>StringMonoid</code></a></p>
-</li>
-</ul>
-</div>
-<div class="paragraph">
-<p>Their cardinality is only ℵ<sub>0</sub>, so <code>StringMonoid</code> also contains an implementation to stream all possible strings.</p>
-</div>
-</div>
-<div class="sect3">
-<h4 id="_vector_spaces">7.1.13. Vector spaces</h4>
-<div class="paragraph">
-<p><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/VectorSpace.java">Vector spaces</a>, which manage <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Vector.java"><code>vectors</code></a>, are basically fixed sized sets of  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarFieldElement.java"><code>scalars</code></a>, but combine that with several vector operations like cross and inner products.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="shapes">8. Shapes</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/search?q=g:%22org.meeuw.math%22"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg" alt="Maven Central"></a></span>
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.math/mihxil-shapes"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg" alt="Maven Central"></a></span>
 <span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-shapes"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-shapes.svg?color=blue" alt="javadoc"></a></span></p>
 </div>
 <div class="paragraph">
-<p>The <code>shapes</code> modules contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.</p>
+<p>The <code>shapes</code> module contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2023,76 +2289,10 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect1">
-<h2 id="theories">9. Theory testing</h2>
+<h2 id="configuration_service">12. ConfigurationService</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.math/mihxil-theories"><img src="https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-theories.svg" alt="Maven Central"></a></span>
-<span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.math/mihxil-theories"><img src="https://www.javadoc.io/badge/org.meeuw.math/mihxil-theories.svg?color=blue" alt="javadoc"></a></span></p>
-</div>
-<div class="dlist">
-<dl>
-<dt class="hdlist1">NOTE</dt>
-<dd>
-<p>Package structure was changed in <code>0.12.0</code>.</p>
-</dd>
-</dl>
-</div>
-<div class="paragraph">
-<p>For testing the structures and object of <a href="https://github.com/mihxil/math/">mihxil-math</a>, this provides 'property-based' testing, based on <a href="https://jqwik.net/">jqwik</a>.</p>
-</div>
-<div class="paragraph">
-<p>This is provided as a set of interfaces named <code>&#8230;&#8203;Theory</code>. Tests can implement these interfaces, and all contracts are tested. This normally requires the tests to implement a set of data points or 'elements'.</p>
-</div>
-<div class="sect2">
-<h3 id="_non_math_related_theories">9.1. Non math related theories</h3>
-<div class="paragraph">
-<p>See <a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories"><code>org.meeuw.theories</code></a> for theories not directly related to mathematical structures, but merely to java contracting like e.g.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
-</colgroup>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">class</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">goal</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">(example) methods</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/BasicObjectTheory.java">BasicObjectTheory</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Tests basic properties of any java object, mainly consistency of <code>equals</code> and <code>hashCode</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equalsIsReflexive</code>
-  <code>equalsIsSymmetric</code>
-  <code>equalsIsTransitive</code>
-  <code>equalsIsConsistent</code>
-  <code>equalsReturnFalseOnNull</code>
-  <code>hashCodeIsSelfConsistent</code>
-  <code>hashCodeIsConsistentWithEquals</code>
-  <code>toString</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/ComparableTheory.java">ComparableTheory</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If an object is also <code>Comparable</code> then consistency of <code>compareTo</code> can be tested</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>equalsConsistentWithComparable</code></p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/CharSequenceTheory.java">CharSequenceTheory</a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The <code>CharSequence</code> interface also has a few methods that can be tested generically</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>charAtIsConsistentWithToStringCharAt</code>
-  <code>subSequenceIsConsistent</code></p></td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="configuration_service">10. ConfigurationService</h2>
-<div class="sectionbody">
-<div class="paragraph">
-<p><span class="image"><a class="image" href="https://search.maven.org/artifact/org.meeuw.configuration/mihxil-configuration"><img src="https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg" alt="Maven Central"></a></span>
+<p><span class="image"><a class="image" href="https://central.sonatype.com/artifact/org.meeuw.configuration/mihxil-configuration"><img src="https://img.shields.io/maven-central/v/org.meeuw.configuration/mihxil-configuration.svg" alt="Maven Central"></a></span>
 <span class="image"><a class="image" href="https://www.javadoc.io/doc/org.meeuw.configuration/mihxil-configuration"><img src="https://www.javadoc.io/badge/org.meeuw.configuration/mihxil-configuration.svg?color=blue" alt="javadoc"></a></span></p>
 </div>
 <div class="paragraph">
@@ -2160,7 +2360,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 </div>
 <div class="paragraph">
-<p>There are some utilities in <code>ConfigurationService</code> that makes this process a bit easier.</p>
+<p>There are some utilities in <code>ConfigurationService</code> that make this process a bit easier.</p>
 </div>
 <div class="listingblock">
 <div class="title">temporary overrides utilities</div>
@@ -2194,27 +2394,13 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 </div>
 <div class="sect1">
-<h2 id="demo_section">11. Demos</h2>
+<h2 id="demo_section">13. Demos</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>These are a running <a href="https://webassembly.org/" target="_blank" rel="noopener">webassembly</a>  demos using  <span class="image"><a class="image" href="https://cheerpj.com/docs/getting-started/Java-library" target="_blank" rel="noopener"><img src="resources/images/cheerpj.svg" alt="cheerpj" width="150px"></a></span>.</p>
-</div>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Note</div>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>This section is work in progress</p>
-</div>
-</td>
-</tr>
-</table>
+<p>These are demos running in your browser with <a href="https://webassembly.org/" target="_blank" rel="noopener">webassembly</a>, using  <span class="image"><a class="image" href="https://cheerpj.com/docs/getting-started/Java-library" target="_blank" rel="noopener"><img src="resources/images/cheerpj.svg" alt="cheerpj" width="150px"></a></span>.</p>
 </div>
 <div class="sect2 tips-aside">
-<h3 id="demo_calculator">11.1. Calculator</h3>
+<h3 id="demo_calculator">13.1. Calculator</h3>
 <form id="calculator" class="demo">
   <label for="calculator_field">Field:</label>
   <select id="calculator_field"  >
@@ -3432,7 +3618,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_solver">11.2. Solver</h3>
+<h3 id="demo_solver">13.2. Solver</h3>
 <div class="paragraph">
 <p>The same idea as my <a href="https://meeuw.org/flippo/flippo.html" target="_blank" rel="noopener">very first applet</a>. Solving the '24 flippo game'.</p>
 </div>
@@ -3821,9 +4007,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_dynamicdate">11.3. Dynamic date parsing</h3>
+<h3 id="demo_dynamicdate">13.3. Dynamic date parsing</h3>
 <div class="paragraph">
-<p>The <a href="#_dynamic_date_time_parsing" target="_blank" rel="noopener"><code>mihxil-time</code></a> module contains a 'dynamic date parser. I dusted this off from old <a href="https://www.mmbase.org" target="_blank" rel="noopener">mmbase</a> code.</p>
+<p>The <a href="#_dynamic_date_time_parsing" target="_blank" rel="noopener"><code>mihxil-time</code></a> module contains a 'dynamic' date parser. I dusted this off from old <a href="https://www.mmbase.org" target="_blank" rel="noopener">mmbase</a> code.</p>
 </div>
 <form id="dynamicdate" class="demo">
   <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" />
@@ -3936,7 +4122,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_unitconverter">11.4. Physical value converter</h3>
+<h3 id="demo_unitconverter">13.4. Physical value converter</h3>
 <div class="paragraph">
 <p>Converts a physical value, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>, to the units of all kinds of <a href="#_systems_of_measurements" target="_blank" rel="noopener">systems of measurements</a>.</p>
 </div>
@@ -4664,7 +4850,7 @@ table(rows) {
 </div>
 </div>
 <div class="sect1">
-<h2 id="_compatibility">12. Compatibility</h2>
+<h2 id="_compatibility">14. Compatibility</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>This project is compiled with java 17, and provides JPMS module info,  until version <code>0.16.x</code> it was compatible with java 8.</p>
@@ -4672,7 +4858,7 @@ table(rows) {
 </div>
 </div>
 <div class="sect1">
-<h2 id="_history">13. History</h2>
+<h2 id="_history">15. History</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p>I&#8217;m maintaining this mainly as a hobby project.</p>
@@ -4696,10 +4882,10 @@ table(rows) {
 <td class="tableblock halign-left valign-top"><p class="tableblock">?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">New module <code>mihxil-extra</code>, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), the furlong–firkin–fortnight system (<code>FFFUnits</code>), and the Potrzebie system of Donald Knuth (<code>PotrzebieUnits</code>). <code>AmsterdamUnits</code>, <code>DutchMetricUnits</code> and <code>SevenCUnits</code> moved to it from <code>mihxil-physics</code>. They are now in <code>org.meeuw.extra.physics</code>, and a dependency on the new module is needed to use them.</p>
 <p class="tableblock"> <code>PhysicalConstant</code> has the values of the 2022 CODATA adjustment, and 26 more constants.</p>
-<p class="tableblock"> Units can be written with a division (<code>m/s</code>) in stead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
-<p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> in stead of <code>440.00000000000006</code>). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (<code>2.5</code> in stead of <code>2.50000000000000</code>), and neither are the rounding errors themselves (<code>0.00033</code> in stead of <code>0.0003300000000000001</code>).</p>
+<p class="tableblock"> Units can be written with a division (<code>m/s</code>) instead of with negative powers (<code>m·s⁻¹</code>), see <code>UnitsConfiguration.Notation</code>.</p>
+<p class="tableblock"> Exact doubles are formatted without rounding errors (<code>440</code> instead of <code>440.00000000000006</code>). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (<code>2.5</code> instead of <code>2.50000000000000</code>), and neither are the rounding errors themselves (<code>0.00033</code> instead of <code>0.0003300000000000001</code>).</p>
 <p class="tableblock"> Values can be written with another base than ten, like hexadecimal or binary, see <code>RadixNumerals</code>.</p>
-<p class="tableblock"> <code>UnitContext</code> is an enum now, in stead of a set of strings. Several can be given, the first one with a preference for the quantity wins. <code>UnitContext.of("road")</code> becomes <code>UnitContext.ROAD</code>, and <code>UnitsConfiguration#withContext</code> is <code>withContexts</code>. There are more of them, like <code>ASTRONOMY</code>, <code>FARMING</code> and <code>WEATHER</code>, and <code>body</code> is now <code>PERSON</code>. SI also has preferences (like km/h for <code>ROAD</code>). New units: <code>SI.month</code>, and the acre.</p>
+<p class="tableblock"> <code>UnitContext</code> is an enum now, instead of a set of strings. Several can be given, the first one with a preference for the quantity wins. <code>UnitContext.of("road")</code> becomes <code>UnitContext.ROAD</code>, and <code>UnitsConfiguration#withContext</code> is <code>withContexts</code>. There are more of them, like <code>ASTRONOMY</code>, <code>FARMING</code> and <code>WEATHER</code>, and <code>body</code> is now <code>PERSON</code>. SI also has preferences (like km/h for <code>ROAD</code>). New units: <code>SI.month</code>, and the acre.</p>
 <p class="tableblock"> All numerals are available via <code>NumeralsService</code>, and more can be added with a <code>NumeralsProvider</code>.</p>
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p></td>
 </tr>
@@ -4718,7 +4904,7 @@ table(rows) {
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0.22</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">october, 2026</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Some time related utilities ported from <code>vpro-shared-util</code> to <code>mihxil-time</code>. Fixed: <code>P1M</code> was parsed as one minute in stead of one month.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Some time related utilities ported from <code>vpro-shared-util</code> to <code>mihxil-time</code>. Fixed: <code>P1M</code> was parsed as one minute instead of one month.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0.21</p></td>
