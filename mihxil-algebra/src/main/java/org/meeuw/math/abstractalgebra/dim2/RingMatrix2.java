@@ -33,6 +33,7 @@ import org.meeuw.math.validation.Square;
  * @author Michiel Meeuwissen
  * @since 1.1
  * @param <E> the type of the entries
+ * @see Matrix2 which is a 2x2 matrix of {@code double}s
  */
 public class RingMatrix2<E extends RingElement<E>> implements RingElement<RingMatrix2<E>> {
 
