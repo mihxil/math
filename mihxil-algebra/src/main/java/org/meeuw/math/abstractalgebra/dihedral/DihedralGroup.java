@@ -12,6 +12,7 @@ import org.meeuw.math.Synonym;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 import static org.meeuw.math.text.TextUtils.subscript;
@@ -20,6 +21,7 @@ import static org.meeuw.math.text.TextUtils.subscript;
  * A group of {@link DihedralSymmetry symmetries}
  * @since 0.14
  * @see org.meeuw.math.abstractalgebra.dihedral
+ * @see <a href="https://en.wikipedia.org/wiki/Dihedral_group">Wikipedia: Dihedral group</a>
  */
 public class DihedralGroup implements Group<DihedralSymmetry>, Streamable<DihedralSymmetry> {
 
@@ -111,7 +113,7 @@ public class DihedralGroup implements Group<DihedralSymmetry>, Streamable<Dihedr
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "dihedral symmetry group representing the symmetries of a regular " + n + "-gon",
-            "https://en.wikipedia.org/wiki/Dihedral_group"));
+            JavadocLinks.of(DihedralGroup.class)));
     }
 
     @Override

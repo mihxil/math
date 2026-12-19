@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 
@@ -33,8 +33,9 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 
 /**
  * The customary system of units used in the United States, with the yard and pound as its
- * base units for length and mass. For background, see
- * <a href="https://en.wikipedia.org/wiki/United_States_customary_units">Wikipedia</a>.
+ * base units for length and mass.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/United_States_customary_units">Wikipedia: United States customary units</a>
  */
 public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimension> {
 
@@ -47,7 +48,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
 
     private static final Description DESCRIPTION = Description.of(
         "The customary units of the United States, like the yard, pound and minute.",
-        new Link("Wikipedia: United States customary units", "https://en.wikipedia.org/wiki/United_States_customary_units")
+        JavadocLinks.of(UnitedStatesCustomaryUnits.class)
     );
 
     @Override

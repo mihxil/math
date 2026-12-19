@@ -38,6 +38,7 @@ import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.math.exceptions.InvalidStructureCreationException;
 import org.meeuw.math.operators.AbstractAlgebraicIntOperator;
 import org.meeuw.math.operators.AlgebraicIntOperator;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.validation.Prime;
 
@@ -58,6 +59,7 @@ import static org.meeuw.math.CollectionUtils.navigableSet;
  *
  * @see AdicDigits
  * @since 1.0
+ * @see <a href="https://en.wikipedia.org/wiki/P-adic_number">Wikipedia: P-adic number</a>
  */
 @EqualsAndHashCode
 public class PAdicNumbers implements Field<PAdicNumber>, Randomizable<PAdicNumber> {
@@ -267,6 +269,6 @@ public class PAdicNumbers implements Field<PAdicNumber>, Randomizable<PAdicNumbe
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The %d-adic numbers: numbers with infinitely many digits (in base %d) before the point, and finitely many after it. Supported are those of which the digits eventually repeat, which are exactly the rational numbers. They are close to each other if their difference is divisible by a high power of %d.".formatted(base, base, base),
-            "https://en.wikipedia.org/wiki/P-adic_number"));
+            JavadocLinks.of(PAdicNumbers.class)));
     }
 }

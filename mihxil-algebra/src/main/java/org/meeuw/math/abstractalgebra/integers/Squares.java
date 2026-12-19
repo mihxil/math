@@ -26,6 +26,7 @@ import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 
 import static java.math.BigInteger.ONE;
 import static java.math.BigInteger.valueOf;
@@ -37,6 +38,7 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.SQR;
  *
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Square_number">Wikipedia: Square number</a>
  */
 @Example(MultiplicativeMonoid.class)
 @Singleton
@@ -114,6 +116,6 @@ public class Squares extends AbstractIntegers<Square, Square, Squares>
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The square integers (0, 1, 4, 9, 16, …). The product of two squares is a square again, but their sum in general is not, so only multiplication is supported.",
-            "https://en.wikipedia.org/wiki/Square_number"));
+            JavadocLinks.of(Squares.class)));
     }
 }

@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 
@@ -58,11 +58,7 @@ public final class FrenchRevolutionaryUnits implements SystemOfMeasurements<SIDi
 
     private static final Description DESCRIPTION = Description.of(
         "The first metric system, used in France from 1793 to 1795, with decimal time: a day has 10 hours of 100 minutes of 100 seconds. The metre was slightly larger than now, and the kilogram was called a grave.",
-        new Link("Haüy: Instruction abrégée sur les mesures déduites de la grandeur de la Terre", "https://archive.org/details/instructionabreg00hauy"),
-        new Link("Wikipedia: French units of measurement", "https://en.wikipedia.org/wiki/French_units_of_measurement"),
-        new Link("Wikipedia: Grave (unit)", "https://en.wikipedia.org/wiki/Grave_(unit)"),
-        new Link("Wikipedia: Decimal time", "https://en.wikipedia.org/wiki/Decimal_time"),
-        new Link("Wikipedia: French Republican calendar", "https://en.wikipedia.org/wiki/French_Republican_calendar")
+        JavadocLinks.of(FrenchRevolutionaryUnits.class)
     );
 
     private FrenchRevolutionaryUnits() {

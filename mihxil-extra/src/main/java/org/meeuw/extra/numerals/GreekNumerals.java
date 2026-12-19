@@ -18,7 +18,7 @@ package org.meeuw.extra.numerals;
 import java.math.BigDecimal;
 
 import org.meeuw.math.abstractalgebra.Description;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * Greek (Ionic) numerals. The letters of the alphabet are the digits, with separate ones for the units, the tens and the hundreds. Three
@@ -58,7 +58,7 @@ public final class GreekNumerals extends UnitFractionNumerals {
     private static final String HALF = "∠";
     private static final String TWO_THIRDS = "Γ°";
 
-    private static final Description DESCRIPTION = Description.of("letters", new Link("Wikipedia: Greek numerals", "https://en.wikipedia.org/wiki/Greek_numerals"));
+    private static final Description DESCRIPTION = Description.of("letters", JavadocLinks.of(GreekNumerals.class));
 
     private GreekNumerals() {
     }

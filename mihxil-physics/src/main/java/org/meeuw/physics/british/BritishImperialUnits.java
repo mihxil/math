@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import org.meeuw.physics.*;
@@ -50,7 +50,7 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
 
     private static final Description DESCRIPTION = Description.of(
         "The units used in Britain before metrication, like the yard, pound, stone and the imperial gallon.",
-        new Link("Imperial units", "https://en.wikipedia.org/wiki/Imperial_units")
+        JavadocLinks.of(BritishImperialUnits.class)
     );
 
     private BritishImperialUnits() {

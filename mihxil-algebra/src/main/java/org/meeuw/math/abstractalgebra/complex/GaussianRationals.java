@@ -29,6 +29,7 @@ import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.streams.StreamUtils;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * The {@link Field} of {@link GaussianRational Gaussian Rationals}.
@@ -36,6 +37,7 @@ import org.meeuw.math.streams.StreamUtils;
  * @author Michiel Meeuwissen
  * @since 0.4
  * @see GaussianRational
+ * @see <a href="https://en.wikipedia.org/wiki/Gaussian_rational">Wikipedia: Gaussian rational</a>
  */
 @Example(Field.class)
 @Singleton
@@ -77,6 +79,6 @@ public class GaussianRationals extends AbstractComplexNumbers<GaussianRational, 
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of complex numbers a + bi, with rational numbers for a and b, and i² = -1. Calculations are exact.",
-            "https://en.wikipedia.org/wiki/Gaussian_rational"));
+            JavadocLinks.of(GaussianRationals.class)));
     }
 }

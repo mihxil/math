@@ -26,6 +26,7 @@ import org.meeuw.math.ArrayUtils;
 import org.meeuw.math.Example;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.permutations.text.PermutationConfiguration;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 import static org.meeuw.configuration.ConfigurationService.getConfigurationAspect;
@@ -34,6 +35,7 @@ import static org.meeuw.math.IntegerUtils.factorial;
 /**
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Permutation_group">Wikipedia: Permutation group</a>
  */
 @Example(MultiplicativeGroup.class)
 public class PermutationGroup extends AbstractAlgebraicStructure<Permutation>
@@ -136,7 +138,7 @@ public class PermutationGroup extends AbstractAlgebraicStructure<Permutation>
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "permutation group of degree " + degree,
-            "https://en.wikipedia.org/wiki/Permutation_group"));
+            JavadocLinks.of(PermutationGroup.class)));
     }
 
     @Override

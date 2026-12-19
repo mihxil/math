@@ -16,6 +16,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.exceptions.NotStreamable;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
 import org.meeuw.math.operators.SimpleAlgebraicUnaryOperator;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.configuration.ReflectionUtils.getDeclaredMethod;
 import static org.meeuw.math.CollectionUtils.navigableSet;
@@ -26,6 +27,7 @@ import static org.meeuw.math.CollectionUtils.navigableSet;
  *  For every variable, for every {@link AbelianRing} a polynomial ring object can be {@link #of(AbelianRing, String) acquired}.
  *  After that its elements, the {@link Polynomial polynomials} itself, can be instantiated with {@link #newElement(AbelianRingElement[])}
  * @since 0.19
+ * @see <a href="https://en.wikipedia.org/wiki/Polynomial_ring">Wikipedia: Polynomial ring</a>
  */
 
 public class PolynomialRing<E extends AbelianRingElement<E>>
@@ -159,7 +161,7 @@ public class PolynomialRing<E extends AbelianRingElement<E>>
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The polynomial ring in %s over %s".formatted(variable, coefficientRing.toString()),
-            "https://en.wikipedia.org/wiki/Polynomial_ring"));
+            JavadocLinks.of(PolynomialRing.class)));
     }
 
 

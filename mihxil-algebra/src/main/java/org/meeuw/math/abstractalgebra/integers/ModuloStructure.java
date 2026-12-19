@@ -31,6 +31,7 @@ import org.meeuw.math.Synonym;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.InvalidStructureCreationException;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.CollectionUtils.navigableSet;
 import static org.meeuw.math.abstractalgebra.integers.AbstractIntegers.INTEGER_POWER;
@@ -40,6 +41,7 @@ import static org.meeuw.math.abstractalgebra.integers.AbstractIntegers.INTEGER_P
  *
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Modular_arithmetic">Wikipedia: Modular arithmetic</a>
  */
 public abstract class ModuloStructure<E extends ModuloElement<E, S>, S extends ModuloStructure<E, S>>
     extends AbstractAlgebraicStructure<E>
@@ -140,6 +142,6 @@ public abstract class ModuloStructure<E extends ModuloElement<E, S>, S extends M
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The integers modulo %d: the remainders 0 to %d after division by %d. Addition and multiplication wrap around, e.g. %d + 1 = 0.".formatted(divisor, divisor - 1, divisor, divisor - 1),
-            "https://en.wikipedia.org/wiki/Modular_arithmetic"));
+            JavadocLinks.of(ModuloStructure.class)));
     }
 }

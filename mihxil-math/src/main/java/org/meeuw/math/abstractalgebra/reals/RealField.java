@@ -24,6 +24,7 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.text.FormatService;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.DoubleUtils.uncertaintyForDouble;
 
@@ -45,6 +46,7 @@ import static org.meeuw.math.DoubleUtils.uncertaintyForDouble;
  * @author Michiel Meeuwissen
  * @see DoubleElement
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Real_number">Wikipedia: Real number</a>
  */
 @SuppressWarnings("NonAsciiCharacters")
 @Example(CompleteScalarField.class)
@@ -142,6 +144,6 @@ public class RealField
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of real numbers, approximated by floating point numbers (doubles). The uncertainty of every value is tracked, so it is known how many digits of a result are significant.",
-            "https://en.wikipedia.org/wiki/Real_number"));
+            JavadocLinks.of(RealField.class)));
     }
 }

@@ -36,8 +36,10 @@ import org.meeuw.physics.SystemOfMeasurements;
  * The deliberately playful 7C system. Its seven base units form an alternative
  * basis for the physical dimensional space.
  * <p>
- * The choice of these units (and of which physical dimensions they span) is ours, it is not a published system.
+ * The idea of the system comes from the Reddit post linked below. How its units are expressed here (e.g. the rounding of middle C) is ours.
  * The values of the underlying quantities are sourced at the individual {@link SevenCUnit units}.
+ *
+ * @see <a href="https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/">Reddit: This is the 7C System!</a>
  * @since 1.0
  */
 public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> {

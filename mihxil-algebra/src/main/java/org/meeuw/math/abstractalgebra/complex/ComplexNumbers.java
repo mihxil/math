@@ -25,6 +25,7 @@ import org.meeuw.math.abstractalgebra.CompleteField;
 import org.meeuw.math.abstractalgebra.Field;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 /**
@@ -32,6 +33,7 @@ import org.meeuw.math.text.TextUtils;
  *
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Complex_number">Wikipedia: Complex number</a>
  */
 @Example(CompleteField.class)
 @Singleton
@@ -62,6 +64,6 @@ public class ComplexNumbers extends CompleteComplexNumbers<ComplexNumber, RealNu
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of complex numbers a + bi, with real numbers (doubles) for a and b, and i² = -1. It is complete, so functions like sin, exp and sqrt are supported.",
-            "https://en.wikipedia.org/wiki/Complex_number"));
+            JavadocLinks.of(ComplexNumbers.class)));
     }
 }

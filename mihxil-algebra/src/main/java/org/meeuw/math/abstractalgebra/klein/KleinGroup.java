@@ -22,11 +22,12 @@ import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.product.ProductGroup;
 import org.meeuw.math.exceptions.NotParsable;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * The structure of the {@link org.meeuw.math.abstractalgebra.klein Klein 4 group}, denoted by {@code V}.
- * <p>
- * See also <a href="https://en.wikipedia.org/wiki/Klein_four-group">wikipedia</a>
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Klein_four-group">Wikipedia: Klein four-group</a>
  */
 @Example(Group.class)
 @Singleton
@@ -86,7 +87,7 @@ public class KleinGroup implements Group<KleinElement>, Streamable<KleinElement>
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The Klein four-group is an abelian group with four elements, in which each element is self-inverse (composing it with itself produces the identity) and in which composing any two of the three non-identity elements produces the third one",
-            "https://en.wikipedia.org/wiki/Klein_four-group"));
+            JavadocLinks.of(KleinGroup.class)));
     }
 
     @Override

@@ -26,6 +26,7 @@ import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 
 import static java.math.BigInteger.ONE;
 import static java.math.BigInteger.valueOf;
@@ -37,6 +38,7 @@ import static org.meeuw.math.abstractalgebra.integers.EvenInteger.ZERO;
  *
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Parity_(mathematics)">Wikipedia: Parity (mathematics)</a>
  */
 @Example(Rng.class)
 @Singleton
@@ -111,6 +113,6 @@ public class EvenIntegers extends AbstractIntegers<EvenInteger, EvenInteger, Eve
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The even integers (…, -2, 0, 2, 4, …). They can be added, subtracted and multiplied, but there is no 1, so this is a ring without unity (a rng).",
-            "https://en.wikipedia.org/wiki/Parity_(mathematics)"));
+            JavadocLinks.of(EvenIntegers.class)));
     }
 }

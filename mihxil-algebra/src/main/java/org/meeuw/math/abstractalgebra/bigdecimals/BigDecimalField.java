@@ -24,12 +24,14 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.complex.BigComplexNumbers;
 import org.meeuw.math.numbers.BigDecimalOperations;
 import org.meeuw.math.numbers.MathContextConfiguration;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
 /**
  * The algebra for {@link java.math.BigDecimal} (wrapped in {@link BigDecimalElement}
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic">Wikipedia: Arbitrary-precision arithmetic</a>
  */
 @Example(CompleteScalarField.class)
 @Singleton
@@ -126,6 +128,6 @@ public class BigDecimalField
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of real numbers, approximated by decimal numbers of arbitrary precision (big decimals). The precision of calculations is determined by the configured math context.",
-            "https://en.wikipedia.org/wiki/Arbitrary-precision_arithmetic"));
+            JavadocLinks.of(BigDecimalField.class)));
     }
 }

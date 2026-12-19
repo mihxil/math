@@ -27,7 +27,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.ChineseNumerals;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -64,12 +64,7 @@ public final class ChineseUnits implements SystemOfMeasurements<SIDimension> {
 
     private static final Description DESCRIPTION = Description.of(
         "The units of the Han dynasty (about 200 BC - 200 AD), based on the foot (chi), the catty (jin) and the day (ri). The sizes are only known approximately.",
-        new Link("Wikipedia: Chinese units of measurement", "https://en.wikipedia.org/wiki/Chinese_units_of_measurement"),
-        new Link("Wikipedia: Li", "https://en.wikipedia.org/wiki/Li_(unit)"),
-        new Link("Wikipedia: Mu", "https://en.wikipedia.org/wiki/Mu_(land)"),
-        new Link("Wikipedia: Sheng", "https://en.wikipedia.org/wiki/Sheng_(volume)"),
-        new Link("Wikipedia: Traditional Chinese timekeeping", "https://en.wikipedia.org/wiki/Traditional_Chinese_timekeeping"),
-        new Link("Wikipedia: Chinese calendar", "https://en.wikipedia.org/wiki/Chinese_calendar")
+        JavadocLinks.of(ChineseUnits.class)
     );
 
     private ChineseUnits() {

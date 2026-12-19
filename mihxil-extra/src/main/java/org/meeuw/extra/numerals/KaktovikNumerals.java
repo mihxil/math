@@ -16,7 +16,7 @@
 package org.meeuw.extra.numerals;
 
 import org.meeuw.math.abstractalgebra.Description;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * Kaktovik numerals, devised in 1994 by students in Kaktovik (Alaska), because the Iñupiaq language counts in twenties. This is a
@@ -39,8 +39,7 @@ public final class KaktovikNumerals extends PointNumerals {
 
     private static final Description DESCRIPTION = Description.of(
         "base 20",
-        new Link("Wikipedia: Kaktovik numerals", "https://en.wikipedia.org/wiki/Kaktovik_numerals"),
-        new Link("Unicode: Kaktovik Numerals", "https://www.unicode.org/charts/PDF/U1D2C0.pdf")
+        JavadocLinks.of(KaktovikNumerals.class)
     );
 
     private KaktovikNumerals() {

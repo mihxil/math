@@ -25,12 +25,14 @@ import org.meeuw.math.abstractalgebra.CompleteField;
 import org.meeuw.math.abstractalgebra.Field;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * The {@link Field} of {@link ComplexNumber}s, backed by {@link BigDecimalElement}s.
  *
  * @author Michiel Meeuwissen
  * @since 0.8
+ * @see <a href="https://en.wikipedia.org/wiki/Complex_number">Wikipedia: Complex number</a>
  */
 @Example(CompleteField.class)
 @Singleton
@@ -64,6 +66,6 @@ public class BigComplexNumbers extends CompleteComplexNumbers<BigComplexNumber, 
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of complex numbers a + bi, with decimal numbers of arbitrary precision for a and b, and i² = -1. It is complete, so functions like sin, exp and sqrt are supported.",
-            "https://en.wikipedia.org/wiki/Complex_number"));
+            JavadocLinks.of(BigComplexNumbers.class)));
     }
 }

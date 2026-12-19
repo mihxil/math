@@ -28,6 +28,7 @@ import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.Field;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.validation.Prime;
 
 import static org.meeuw.math.CollectionUtils.navigableSet;
@@ -36,6 +37,7 @@ import static org.meeuw.math.CollectionUtils.navigableSet;
  * The Galois field ℤ/pℤ.
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Finite_field">Wikipedia: Finite field</a>
  */
 @Example(value = Field.class, string = "ℤ/pℤ")
 public class ModuloField extends ModuloStructure<ModuloFieldElement, ModuloField>
@@ -78,6 +80,6 @@ public class ModuloField extends ModuloStructure<ModuloFieldElement, ModuloField
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The integers modulo %d: the remainders 0 to %d after division by %d. Addition and multiplication wrap around, e.g. %d + 1 = 0. Since %d is prime, every element but 0 has a reciprocal, so this is a field.".formatted(divisor, divisor - 1, divisor, divisor - 1, divisor),
-            "https://en.wikipedia.org/wiki/Finite_field"));
+            JavadocLinks.of(ModuloField.class)));
     }
 }

@@ -18,7 +18,7 @@ package org.meeuw.extra.numerals;
 import java.math.*;
 
 import org.meeuw.math.abstractalgebra.Description;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * Japanese numerals, in kanji. The signs for the powers of ten are written: {@code 二百三十} is two hundreds and three tens. From
@@ -42,7 +42,7 @@ public final class JapaneseNumerals extends AbstractNumerals {
 
     private static final Description DESCRIPTION = Description.of(
         "kanji",
-        new Link("Wikipedia: Japanese numerals", "https://en.wikipedia.org/wiki/Japanese_numerals")
+        JavadocLinks.of(JapaneseNumerals.class)
     );
 
     private JapaneseNumerals() {

@@ -34,6 +34,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.exceptions.NotStreamable;
 import org.meeuw.math.streams.StreamUtils;
+import org.meeuw.math.text.JavadocLinks;
 
 import static java.lang.System.Logger.Level.DEBUG;
 
@@ -43,6 +44,7 @@ import static java.lang.System.Logger.Level.DEBUG;
  * @since 0.4
  * @see org.meeuw.math.abstractalgebra.quaternions
  * @see Quaternion
+ * @see <a href="https://en.wikipedia.org/wiki/Quaternion">Wikipedia: Quaternion</a>
  */
 public class Quaternions<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>>
     extends AbstractAlgebraicStructure<Quaternion<E, C>>
@@ -204,6 +206,6 @@ public class Quaternions<E extends ScalarFieldElement<E, C>, C extends CompleteS
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The quaternions over %s: numbers a + bi + cj + dk, where i² = j² = k² = ijk = -1. Multiplication is not commutative (ij = k, but ji = -k), so this is a division ring, not a field.".formatted(elementStructure),
-            "https://en.wikipedia.org/wiki/Quaternion"));
+            JavadocLinks.of(Quaternions.class)));
     }
 }

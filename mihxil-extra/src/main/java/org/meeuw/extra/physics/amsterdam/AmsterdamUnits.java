@@ -22,7 +22,7 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 
@@ -45,8 +45,7 @@ public class AmsterdamUnits implements SystemOfMeasurements<SIDimension> {
 
     private static final Description DESCRIPTION = Description.of(
         "The units used in Amsterdam in the early 1800s, like the voet and the pond, before metrication.",
-        new Link("Dutch units of measurement", "https://en.wikipedia.org/wiki/Dutch_units_of_measurement"),
-        new Link("Amsterdam units of mass", "https://www.sizes.com/units/charts/UTBLAmsterdam_mass.htm")
+        JavadocLinks.of(AmsterdamUnits.class)
     );
 
     private AmsterdamUnits() {

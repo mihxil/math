@@ -27,7 +27,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.SIDimension;
 
@@ -53,8 +53,7 @@ public final class NaturalUnits implements SystemOfMeasurements<NaturalDimension
 
     private static final Description DESCRIPTION = Description.of(
         "Particle physics natural units: ħ = c = e = k = 1, so everything is expressed in powers of the electron-volt.",
-        new Link("Natural units", "https://en.wikipedia.org/wiki/Natural_units#Particle_physics_and_cosmology"),
-        new Link("Heaviside–Lorentz units", "https://en.wikipedia.org/wiki/Heaviside%E2%80%93Lorentz_units")
+        JavadocLinks.of(NaturalUnits.class)
     );
 
     @Override

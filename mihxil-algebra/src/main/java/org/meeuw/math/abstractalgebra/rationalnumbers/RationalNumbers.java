@@ -33,6 +33,7 @@ import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.operators.*;
 import org.meeuw.math.streams.StreamUtils;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 import static java.math.BigInteger.ONE;
@@ -43,6 +44,7 @@ import static java.math.BigInteger.ONE;
  * @author Michiel Meeuwissen
  * @since 0.4
  * @see org.meeuw.math.abstractalgebra.rationalnumbers
+ * @see <a href="https://en.wikipedia.org/wiki/Rational_number">Wikipedia: Rational number</a>
  */
 @Example(ScalarField.class)
 @Singleton
@@ -218,6 +220,6 @@ public class RationalNumbers extends AbstractAlgebraicStructure<RationalNumber>
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of rational numbers: fractions of two integers. Calculations are exact, since numerator and denominator can become arbitrarily big.",
-            "https://en.wikipedia.org/wiki/Rational_number"));
+            JavadocLinks.of(RationalNumbers.class)));
     }
 }

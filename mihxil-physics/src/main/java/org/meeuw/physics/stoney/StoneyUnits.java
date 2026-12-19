@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.PhysicalConstant;
 import org.meeuw.physics.SystemOfMeasurements;
@@ -47,7 +47,7 @@ public final class StoneyUnits implements SystemOfMeasurements<StoneyDimension> 
 
     private static final Description DESCRIPTION = Description.of(
         "Stoney units: c, G, e and 4πε₀ are 1. Historically the first 'natural' units, from before Planck.",
-        new Link("Stoney units", "https://en.wikipedia.org/wiki/Stoney_units")
+        JavadocLinks.of(StoneyUnits.class)
     );
 
     @Override

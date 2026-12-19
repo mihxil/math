@@ -24,6 +24,7 @@ import org.meeuw.math.Singleton;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.CollectionUtils.navigableSet;
 import static org.meeuw.math.abstractalgebra.integers.IntegerElement.ONE;
@@ -34,6 +35,7 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
  * The Ring of integers, commonly referred to as ℤ.
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Integer">Wikipedia: Integer</a>
  */
 @Singleton
 public class Integers extends AbstractIntegers<IntegerElement, IntegerElement, Integers>
@@ -151,6 +153,6 @@ public class Integers extends AbstractIntegers<IntegerElement, IntegerElement, I
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The ring of integers (…, -2, -1, 0, 1, 2, …), of arbitrary size. Division is not possible in general.",
-            "https://en.wikipedia.org/wiki/Integer"));
+            JavadocLinks.of(Integers.class)));
     }
 }

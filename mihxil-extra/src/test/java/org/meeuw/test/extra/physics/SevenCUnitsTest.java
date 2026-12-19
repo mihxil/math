@@ -55,7 +55,8 @@ class SevenCUnitsTest implements SystemOfMeasurementsTheory {
             .contains(
                 "https://en.wikipedia.org/wiki/Speed_of_light",
                 "https://en.wikipedia.org/wiki/Calorie",
-                "https://en.wikipedia.org/wiki/Middle_C"
+                "https://en.wikipedia.org/wiki/Middle_C",
+                "https://www.reddit.com/r/a:t5_5dm7jp/comments/r044cz/this_is_the_7c_system/"
             );
     }
 

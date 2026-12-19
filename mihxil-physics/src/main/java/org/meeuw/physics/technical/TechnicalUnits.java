@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.SystemOfMeasurements;
 
@@ -50,9 +50,7 @@ public final class TechnicalUnits implements SystemOfMeasurements<TechnicalDimen
 
     private static final Description DESCRIPTION = Description.of(
         "The technical metric system: meter, kilogram-force, second. Force is a base unit, and mass is derived from it.",
-        new Link("Gravitational metric systems", "https://en.wikipedia.org/wiki/Metric_system#Gravitational_systems"),
-        new Link("Kilogram-force", "https://en.wikipedia.org/wiki/Kilogram-force"),
-        new Link("Metric slug (hyl, TME)", "https://en.wikipedia.org/wiki/Metric_slug")
+        JavadocLinks.of(TechnicalUnits.class)
     );
 
     @Override

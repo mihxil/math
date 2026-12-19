@@ -23,7 +23,7 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
 
@@ -62,8 +62,7 @@ public final class PotrzebieUnits implements SystemOfMeasurements<SIDimension> {
 
     private static final Description DESCRIPTION = Description.of(
         "The Potrzebie System of Weights and Measures, a joke by the young Donald Knuth in MAD Magazine (1957). The potrzebie is the thickness of issue 26, and the blintz is a mass of halavah.",
-        new Link("Wikipedia: Potrzebie", "https://en.wikipedia.org/wiki/Potrzebie"),
-        new Link("rec.humor: transcription of the table", "https://groups.google.com/g/rec.humor/c/Emh_2wOsDtA")
+        JavadocLinks.of(PotrzebieUnits.class)
     );
 
     private PotrzebieUnits() {

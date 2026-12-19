@@ -26,6 +26,7 @@ import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 import static org.meeuw.math.abstractalgebra.integers.OddInteger.ONE;
@@ -33,6 +34,7 @@ import static org.meeuw.math.abstractalgebra.integers.OddInteger.ONE;
 /**
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Parity_(mathematics)">Wikipedia: Parity (mathematics)</a>
  */
 @Example(MultiplicativeMonoid.class)
 @Example(MultiplicativeAbelianSemiGroup.class)
@@ -111,6 +113,6 @@ public class OddIntegers extends AbstractIntegers<OddInteger, OddInteger, OddInt
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The odd integers (…, -3, -1, 1, 3, …). The product of two odd integers is odd again, but their sum is not, so only multiplication is supported.",
-            "https://en.wikipedia.org/wiki/Parity_(mathematics)"));
+            JavadocLinks.of(OddIntegers.class)));
     }
 }

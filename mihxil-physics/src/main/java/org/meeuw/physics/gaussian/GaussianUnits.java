@@ -27,7 +27,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.*;
 import org.meeuw.physics.cgs.CGS;
 import org.meeuw.physics.si.SIDimension;
@@ -50,8 +50,7 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
 
     private static final Description DESCRIPTION = Description.of(
         "The Gaussian CGS system for electromagnetism, in which ε₀ is dimensionless. It has no independent current dimension.",
-        new Link("Gaussian units", "https://en.wikipedia.org/wiki/Gaussian_units"),
-        new Link("CGS electromagnetic units", "https://en.wikipedia.org/wiki/Centimetre%E2%80%93gram%E2%80%93second_system_of_units#Alternative_derivations_of_CGS_units_in_electromagnetism")
+        JavadocLinks.of(GaussianUnits.class)
     );
 
     @Override

@@ -18,7 +18,7 @@ package org.meeuw.extra.numerals;
 import java.math.*;
 
 import org.meeuw.math.abstractalgebra.Description;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 
 /**
  * Egyptian numerals, in hieroglyphs. There is a sign for every power of ten up to a million, which is repeated as often as
@@ -48,8 +48,7 @@ public final class EgyptianNumerals extends UnitFractionNumerals {
 
     private static final Description DESCRIPTION = Description.of(
         "hieroglyphs",
-        new Link("Wikipedia: Egyptian numerals", "https://en.wikipedia.org/wiki/Egyptian_numerals"),
-        new Link("Wikipedia: Egyptian fraction", "https://en.wikipedia.org/wiki/Egyptian_fraction")
+        JavadocLinks.of(EgyptianNumerals.class)
     );
 
     private EgyptianNumerals() {

@@ -25,7 +25,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.physics.BaseUnit;
 import org.meeuw.physics.PhysicalConstant;
 import org.meeuw.physics.SystemOfMeasurements;
@@ -46,7 +46,7 @@ public final class GeometrizedUnits implements SystemOfMeasurements<GeometrizedD
 
     private static final Description DESCRIPTION = Description.of(
         "The units of general relativity: c = G = 1, so mass, time and length are all lengths.",
-        new Link("Geometrized unit system", "https://en.wikipedia.org/wiki/Geometrized_unit_system")
+        JavadocLinks.of(GeometrizedUnits.class)
     );
 
     @Override

@@ -24,7 +24,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.extra.numerals.GreekNumerals;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.physics.*;
 import org.meeuw.physics.si.*;
@@ -62,12 +62,7 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
 
     private static final Description DESCRIPTION = Description.of(
         "The units of ancient Greece, as used in Athens, based on the foot (pous), the drachma and the day (hemera). The sizes of the first two are only known approximately.",
-        new Link("Wikipedia: Ancient Greek units of measurement", "https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement"),
-        new Link("Wikipedia: Stadion (unit)", "https://en.wikipedia.org/wiki/Stadion_(unit)"),
-        new Link("Wikipedia: Ancient drachma", "https://en.wikipedia.org/wiki/Ancient_drachma"),
-        new Link("Wikipedia: Hour", "https://en.wikipedia.org/wiki/Hour"),
-        new Link("Wikipedia: Callippic cycle", "https://en.wikipedia.org/wiki/Callippic_cycle"),
-        new Link("Wikipedia: Olympiad", "https://en.wikipedia.org/wiki/Olympiad")
+        JavadocLinks.of(GreekUnits.class)
     );
 
     private GreekUnits() {

@@ -24,7 +24,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.text.Link;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import org.meeuw.physics.*;
@@ -45,7 +45,7 @@ public class DutchMetricUnits implements SystemOfMeasurements<SIDimension> {
 
     private static final Description DESCRIPTION = Description.of(
         "The metric system with the old names, used in the Netherlands from 1816 to 1869: the el is a metre, the pond a kilogram.",
-        new Link("Dutch units of measurement", "https://en.wikipedia.org/wiki/Dutch_units_of_measurement#Dutch_metric_system")
+        JavadocLinks.of(DutchMetricUnits.class)
     );
 
     private DutchMetricUnits() {

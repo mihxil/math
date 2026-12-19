@@ -8,13 +8,15 @@ import java.util.stream.Stream;
 import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.configuration.ReflectionUtils.getDeclaredBinaryMethod;
 import static org.meeuw.configuration.ReflectionUtils.getDeclaredMethod;
 
 /**
- * The booleans form a <a href="https://en.wikipedia.org/wiki/Boolean_ring">Ring</a>
+ * The booleans form a Boolean ring.
  * @since 0.20
+ * @see <a href="https://en.wikipedia.org/wiki/Boolean_ring">Wikipedia: Boolean ring</a>
  */
 @Singleton
 @Example(AbelianRing.class)
@@ -27,7 +29,7 @@ public class BooleanRing implements AbelianRing<BooleanElement>, Streamable<Bool
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "A Boolean ring is a ring in which every element is idempotent (x·x = x), such as the truth values with ∧ as multiplication and ⊕ as addition",
-            "https://en.wikipedia.org/wiki/Boolean_ring"));
+            JavadocLinks.of(BooleanRing.class)));
     }
 
     SimpleAlgebraicBinaryOperator AND = new SimpleAlgebraicBinaryOperator(

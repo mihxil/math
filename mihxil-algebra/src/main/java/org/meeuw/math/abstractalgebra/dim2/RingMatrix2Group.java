@@ -30,6 +30,7 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.NotStreamable;
 import org.meeuw.math.streams.StreamUtils;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 /**
@@ -41,6 +42,7 @@ import org.meeuw.math.text.TextUtils;
  * @since 1.1
  * @param <E> the type of the entries
  * @see org.meeuw.math.abstractalgebra.linear.GeneralLinearGroup
+ * @see <a href="https://en.wikipedia.org/wiki/Matrix_ring">Wikipedia: Matrix ring</a>
  */
 public class RingMatrix2Group<E extends RingElement<E>> extends AbstractAlgebraicStructure<RingMatrix2<E>>
     implements Ring<RingMatrix2<E>>, Streamable<RingMatrix2<E>>, CompoundStructure<Ring<E>> {
@@ -137,7 +139,7 @@ public class RingMatrix2Group<E extends RingElement<E>> extends AbstractAlgebrai
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The ring of 2x2 matrices over %s, with the usual matrix addition and multiplication.".formatted(elementStructure),
-            "https://en.wikipedia.org/wiki/Matrix_ring"));
+            JavadocLinks.of(RingMatrix2Group.class)));
     }
 
     @Override

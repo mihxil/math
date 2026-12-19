@@ -26,6 +26,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.NotParsable;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
 /**
@@ -35,6 +36,7 @@ import org.meeuw.math.text.TextUtils;
  * an {@link org.meeuw.math.exceptions.OverflowException}.
  *
  * @since 1.0
+ * @see <a href="https://en.wikipedia.org/wiki/Rational_number">Wikipedia: Rational number</a>
  */
 @Example(ScalarField.class)
 @Singleton
@@ -141,7 +143,7 @@ public class Fractions extends AbstractAlgebraicStructure<Fraction>
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The field of rational numbers, with elements stored as two ints. Exact, but limited in size: operations overflowing an int throw an exception.",
-            "https://en.wikipedia.org/wiki/Rational_number"));
+            JavadocLinks.of(Fractions.class)));
     }
 
     private static int gcd(int a, int b) {

@@ -29,6 +29,7 @@ import org.meeuw.math.Singleton;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.InvalidElementCreationException;
 import org.meeuw.math.operators.*;
+import org.meeuw.math.text.JavadocLinks;
 
 import static org.meeuw.math.CollectionUtils.navigableSet;
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
@@ -41,6 +42,7 @@ import static org.meeuw.math.operators.BasicFunction.ABS;
  *
  * @author Michiel Meeuwissen
  * @since 0.4
+ * @see <a href="https://en.wikipedia.org/wiki/Natural_number">Wikipedia: Natural number</a>
  */
 @Example(AdditiveMonoid.class)
 @Singleton
@@ -152,6 +154,6 @@ public class NaturalNumbers extends AbstractIntegers<NaturalNumber, NaturalNumbe
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The natural numbers 0, 1, 2, …, of arbitrary size. There are no negative numbers, so subtraction is only possible if the result is not negative.",
-            "https://en.wikipedia.org/wiki/Natural_number"));
+            JavadocLinks.of(NaturalNumbers.class)));
     }
 }

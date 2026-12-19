@@ -7,8 +7,14 @@ import org.meeuw.math.Singleton;
 import org.meeuw.math.Synonym;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.NotParsable;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
+/**
+ * The quaternion group Q8, the group of order eight formed by the units of the quaternions.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Quaternion_group">Wikipedia: Quaternion group</a>
+ */
 @Singleton
 public class QuaternionGroup implements Group<QuaternionElement>, Streamable<QuaternionElement> {
     public static final QuaternionGroup INSTANCE = new QuaternionGroup();
@@ -51,7 +57,7 @@ public class QuaternionGroup implements Group<QuaternionElement>, Streamable<Qua
     public Optional<Description> getDescription() {
         return Optional.of(Description.of(
             "The quaternion group is a non-abelian group of order eight, isomorphic to the eight-element subset {1,i,j,k,-1,-i,-j,-k} of the quaternions under multiplication.",
-            "https://en.wikipedia.org/wiki/Quaternion_group"));
+            JavadocLinks.of(QuaternionGroup.class)));
     }
 
     @Override
