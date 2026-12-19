@@ -2805,10 +2805,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * @return a link to more information about the structure (e.g. a wikipedia page), or {@code null}
+     * @return where to read more about the structure (e.g. a wikipedia page), see {@link Description#links()}, as JSON
      */</span>
-    <span class="directive">public</span> <span class="predefined-type">String</span> helpUrl() {
-        <span class="keyword">return</span> field.getDescription().flatMap(Description::getUrl).map(<span class="predefined-type">Object</span>::toString).orElse(<span class="predefined-constant">null</span>);
+    <span class="directive">public</span> <span class="predefined-type">String</span> linksJson() {
+        <span class="keyword">return</span> Json.of(field.getDescription().map(Description::links).orElse(<span class="predefined-type">List</span>.of()));
     }
 }
 
@@ -3399,7 +3399,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
                 <span class="key">finite</span>: await value.finite(),
                 <span class="key">description</span>: await value.description(),
                 <span class="key">help</span>: await value.help(),
-                <span class="key">helpUrl</span>: await value.helpUrl(),
+                <span class="key">links</span>: JSON.parse(await value.linksJson()),
                 <span class="key">settings</span>: await BaseClass.awaitedArray(value.settings()),
                 <span class="key">repeatingDigits</span>: await value.repeatingDigits(),
                 <span class="key">keys</span>: <span class="predefined-constant">null</span>,
@@ -3441,16 +3441,14 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="keyword">if</span> (help) {
             div.appendChild(document.createTextNode(help));
         }
-        <span class="keyword">if</span> (fieldInformation.helpUrl) {
+        <span class="keyword">for</span> (const [i, l] of fieldInformation.links.entries()) {
             const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
-            link.href = fieldInformation.helpUrl;
+            link.href = l.url;
             link.target = <span class="string"><span class="delimiter">'</span><span class="content">_blank</span><span class="delimiter">'</span></span>;
             link.rel = <span class="string"><span class="delimiter">'</span><span class="content">noopener</span><span class="delimiter">'</span></span>;
-            link.textContent = <span class="string"><span class="delimiter">'</span><span class="content">more…</span><span class="delimiter">'</span></span>;
-            link.title = fieldInformation.helpUrl;
-            <span class="keyword">if</span> (help) {
-                div.appendChild(document.createTextNode(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>));
-            }
+            link.textContent = fieldInformation.links.length === <span class="integer">1</span> ? <span class="string"><span class="delimiter">'</span><span class="content">more…</span><span class="delimiter">'</span></span> : l.title;
+            link.title = l.title;
+            div.appendChild(document.createTextNode(i === <span class="integer">0</span> ? (help ? <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="content"> · </span><span class="delimiter">'</span></span>));
             div.appendChild(link);
         }
         <span class="comment">// for infinite structures just a sample, the keypad is for entering them</span>
@@ -4142,6 +4140,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     </div>
   </div>
   <p id="unitconverter_description" class="help"></p>
+  <p id="unitconverter_links" class="help" hidden></p>
   <output id="unitconverter_output" for="unitconverter_value unitconverter_system unitconverter_preferred unitconverter_context"> </output>
   <div class="more">
     <!-- one tab per details, made by unitconverter.js. Only one of them is open -->
@@ -4284,6 +4283,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.Configuration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.Description</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.text.Link</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.numerals.Numerals</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.numerals.NumeralsService</span>;
@@ -4325,13 +4326,15 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
     <span class="comment">/**
      * @param baseUnits for every dimension of the system, the unit that it uses
+     * @param links where to read more about the system
+     * @param numerals the name of the {@link SystemOfMeasurements#getNumerals() numerals} of the system, or {@code null} if it has none
      * @since 1.1
      */</span>
-    <span class="directive">public</span> record SystemInfo(<span class="predefined-type">String</span> name, <span class="predefined-type">String</span> description, <span class="predefined-type">List</span>&lt;BaseUnitInfo&gt; baseUnits) <span class="directive">implements</span> Json.Writable {
+    <span class="directive">public</span> record SystemInfo(<span class="predefined-type">String</span> name, <span class="predefined-type">String</span> description, <span class="predefined-type">List</span>&lt;BaseUnitInfo&gt; baseUnits, <span class="predefined-type">List</span>&lt;Link&gt; links, <span class="predefined-type">String</span> numerals) <span class="directive">implements</span> Json.Writable {
 
         <span class="annotation">@Override</span>
         <span class="directive">public</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">Object</span>&gt; fields() {
-            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">description</span><span class="delimiter">&quot;</span></span>, description, <span class="string"><span class="delimiter">&quot;</span><span class="content">baseUnits</span><span class="delimiter">&quot;</span></span>, baseUnits);
+            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">description</span><span class="delimiter">&quot;</span></span>, description, <span class="string"><span class="delimiter">&quot;</span><span class="content">baseUnits</span><span class="delimiter">&quot;</span></span>, baseUnits, <span class="string"><span class="delimiter">&quot;</span><span class="content">links</span><span class="delimiter">&quot;</span></span>, links, <span class="string"><span class="delimiter">&quot;</span><span class="content">numerals</span><span class="delimiter">&quot;</span></span>, numerals);
         }
     }
 
@@ -4375,13 +4378,14 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
     <span class="comment">/**
      * @param example how ten is written, or {@code null} if that needs characters which many devices have no font for
+     * @param links where to read more about the numerals
      * @since 1.1
      */</span>
-    <span class="directive">public</span> record NumeralsInfo(<span class="predefined-type">String</span> name, <span class="predefined-type">String</span> description, <span class="predefined-type">String</span> example) <span class="directive">implements</span> Json.Writable {
+    <span class="directive">public</span> record NumeralsInfo(<span class="predefined-type">String</span> name, <span class="predefined-type">String</span> description, <span class="predefined-type">String</span> example, <span class="predefined-type">List</span>&lt;Link&gt; links) <span class="directive">implements</span> Json.Writable {
 
         <span class="annotation">@Override</span>
         <span class="directive">public</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">Object</span>&gt; fields() {
-            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">description</span><span class="delimiter">&quot;</span></span>, description, <span class="string"><span class="delimiter">&quot;</span><span class="content">example</span><span class="delimiter">&quot;</span></span>, example);
+            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">description</span><span class="delimiter">&quot;</span></span>, description, <span class="string"><span class="delimiter">&quot;</span><span class="content">example</span><span class="delimiter">&quot;</span></span>, example, <span class="string"><span class="delimiter">&quot;</span><span class="content">links</span><span class="delimiter">&quot;</span></span>, links);
         }
     }
 
@@ -4448,7 +4452,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">List</span>&lt;SystemInfo&gt; systems() {
         <span class="keyword">return</span> systemsByName().entrySet().stream()
-            .map(e -&gt; <span class="keyword">new</span> SystemInfo(e.getKey(), Objects.toString(e.getValue().getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>), baseUnits(e.getValue())))
+            .map(e -&gt; <span class="keyword">new</span> SystemInfo(e.getKey(), e.getValue().getDescription().map(Description::text).orElse(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>), baseUnits(e.getValue()),
+                e.getValue().getDescription().map(Description::links).orElse(<span class="predefined-type">List</span>.of()),
+                e.getValue().getNumerals().map(Numerals::getName).orElse(<span class="predefined-constant">null</span>)))
             .toList();
     }
 
@@ -4619,7 +4625,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             .map(n -&gt; {
                 <span class="predefined-type">String</span> ten = n.format(exactly(<span class="integer">10</span>));
                 <span class="type">boolean</span> common = ten.chars().noneMatch(c -&gt; <span class="predefined-type">Character</span>.isSurrogate((<span class="type">char</span>) c));
-                <span class="keyword">return</span> <span class="keyword">new</span> NumeralsInfo(n.getName(), n.getDescription(), common ? ten : <span class="predefined-constant">null</span>);
+                <span class="keyword">return</span> <span class="keyword">new</span> NumeralsInfo(n.getName(), n.getDescription().text(), common ? ten : <span class="predefined-constant">null</span>, n.getDescription().links());
             })
             .toList();
     }
