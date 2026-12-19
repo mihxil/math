@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.WithDoubleOperations;
 import org.meeuw.math.WithScalarOperations;
-import org.meeuw.math.abstractalgebra.MultiplicativeGroupElement;
+import org.meeuw.math.abstractalgebra.RingElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
@@ -32,7 +32,8 @@ import static org.meeuw.math.ArrayUtils.adjugate2x2;
 import static org.meeuw.math.ArrayUtils.determinant2x2;
 
 /**
- * A square 2x2 matrix of {@code double}s
+ * A square 2x2 matrix of {@code double}s. These form a (non-commutative) {@link org.meeuw.math.abstractalgebra.Ring}.
+ * For a generic version, see {@link RingMatrix2}.
  * <p>
  * Note this does not use {@link UncertainDouble} to back the matrix, but simple 'doubles'
  * This means that rounding errors are not considered, and theory testing may involve some fiddling.
@@ -41,7 +42,7 @@ import static org.meeuw.math.ArrayUtils.determinant2x2;
  * @since 0.14
  */
 public class Matrix2 implements
-    MultiplicativeGroupElement<Matrix2>, WithScalarOperations<Matrix2, RealNumber>, WithDoubleOperations<Matrix2> {
+    RingElement<Matrix2>, WithScalarOperations<Matrix2, RealNumber>, WithDoubleOperations<Matrix2> {
 
 
     final double[][] values;
@@ -66,6 +67,19 @@ public class Matrix2 implements
 
     Matrix2(double[][] values) {
         this.values = values;
+    }
+
+    @Override
+    public Matrix2 plus(Matrix2 summand) {
+        return of(
+            values[0][0] + summand.values[0][0], values[0][1] + summand.values[0][1],
+            values[1][0] + summand.values[1][0], values[1][1] + summand.values[1][1]
+        );
+    }
+
+    @Override
+    public Matrix2 negation() {
+        return times(-1d);
     }
 
     @Override
@@ -138,12 +152,6 @@ public class Matrix2 implements
         double c = values[1][0];
         double d = values[1][1];
         return determinant2x2(a, b, c, d);
-    }
-
-     @Override
-    // https://www.mathsisfun.com/algebra/matrix-inverse-minors-cofactors-adjugate.html
-    public Matrix2 reciprocal() {
-        return adjugate().dividedBy(determinant());
     }
 
     public Matrix2 adjugate() {

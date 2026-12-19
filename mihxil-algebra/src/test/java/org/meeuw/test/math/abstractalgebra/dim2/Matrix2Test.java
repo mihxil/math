@@ -27,7 +27,7 @@ import org.meeuw.math.abstractalgebra.dim2.Matrix2;
 import org.meeuw.math.abstractalgebra.dim2.Matrix2Group;
 
 import org.meeuw.math.abstractalgebra.reals.*;
-import org.meeuw.theories.abstractalgebra.MultiplicativeGroupTheory;
+import org.meeuw.theories.abstractalgebra.RingTheory;
 import org.meeuw.theories.abstractalgebra.WithScalarTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -36,7 +36,7 @@ import static org.meeuw.math.abstractalgebra.dim2.Matrix2.of;
 /**
  * @author Michiel Meeuwissen
  */
-class Matrix2Test implements MultiplicativeGroupTheory<Matrix2>, WithScalarTheory<Matrix2, RealNumber> {
+class Matrix2Test implements RingTheory<Matrix2>, WithScalarTheory<Matrix2, RealNumber> {
 
 
     @BeforeProperty

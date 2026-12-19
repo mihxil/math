@@ -25,12 +25,18 @@ import org.meeuw.math.abstractalgebra.*;
  * @author Michiel Meeuwissen
  * @since 0.14
  * @see org.meeuw.math.abstractalgebra.linear.GeneralLinearGroup
+ * @see RingMatrix2Group
  */
 @Singleton
 public class Matrix2Group extends AbstractAlgebraicStructure<Matrix2>
-    implements MultiplicativeGroup<Matrix2> {
+    implements Ring<Matrix2> {
 
     public static final Matrix2Group INSTANCE = new Matrix2Group();
+
+    private final Matrix2 zero = new Matrix2(new double[][] {
+        {0, 0},
+        {0, 0}
+    });
 
     private final Matrix2 one = new Matrix2(new double[][] {
         {1, 0},
@@ -47,6 +53,11 @@ public class Matrix2Group extends AbstractAlgebraicStructure<Matrix2>
 
     private Matrix2Group() {
         super(Matrix2.class);
+    }
+
+    @Override
+    public Matrix2 zero() {
+        return zero;
     }
 
     @Override
