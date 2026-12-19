@@ -21,20 +21,20 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.ArrayUtils;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
-
-import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.ADDITION;
-import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.MULTIPLICATION;
-
 import org.meeuw.math.validation.Square;
 
 import static org.meeuw.math.ArrayUtils.minor;
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.ADDITION;
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.MULTIPLICATION;
 
 /**
- * A ring is a {@link AdditiveGroup}, but also defines multiplication, though an inverse {@link MultiplicativeGroupElement#reciprocal()} is not defined (That would make it a {@link Field}, or at least a {@link DivisionRing}
+ * A ring is a {@link AdditiveGroup}, but also defines multiplication, though an inverse {@link MultiplicativeGroupElement#reciprocal()} is not defined
+ * (That would make it a {@link Field}, or at least a {@link DivisionRing}
  *
  * @author Michiel Meeuwissen
  * @since 0.4
  * @param <E>
+ * @see AbelianRing which is a commutative ring
  */
 public interface Ring<E extends RingElement<E>> extends Rng<E>, MultiplicativeMonoid<E> {
 
