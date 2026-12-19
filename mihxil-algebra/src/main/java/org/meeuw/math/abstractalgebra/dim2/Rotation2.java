@@ -20,6 +20,7 @@ import java.util.function.UnaryOperator;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.MultiplicativeGroupElement;
+import org.meeuw.math.exceptions.ReciprocalException;
 import org.meeuw.math.validation.Square;
 
 /**
@@ -30,17 +31,17 @@ public class Rotation2<E extends CompleteScalarFieldElement<E>> implements
     MultiplicativeGroupElement<Rotation2<E>>,
     UnaryOperator<FieldVector2<E, E>> {
 
-    final FieldMatrix2<E, E> rot;
+    final RingMatrix2<E> rot;
     final Rotation2Group<E> structure;
 
     private Rotation2(@Square(2) E[][] values) {
-        rot = FieldMatrix2.of(
+        rot = RingMatrix2.of(
             values[0][0], values[0][1],
             values[1][0], values[1][1]
         );
         this.structure = Rotation2Group.of(values[0][0].getStructure());
     }
-    Rotation2(FieldMatrix2<E, E> rot, Rotation2Group<E> rotGroup) {
+    Rotation2(RingMatrix2<E> rot, Rotation2Group<E> rotGroup) {
         this.rot = rot;
         this.structure = rotGroup;
     }
@@ -64,7 +65,7 @@ public class Rotation2<E extends CompleteScalarFieldElement<E>> implements
         return in.times(rot);
     }
 
-    public FieldMatrix2<E, E> asMatrix() {
+    public RingMatrix2<E> asMatrix() {
         return rot;
     }
 
@@ -75,7 +76,11 @@ public class Rotation2<E extends CompleteScalarFieldElement<E>> implements
 
     @Override
     public Rotation2<E> reciprocal() {
-        return new Rotation2<>(rot.reciprocal(), structure);
+        final E determinant = rot.determinant();
+        if (determinant.isZero()) {
+            throw new ReciprocalException("Determinant is zero", "det(" + rot + ")");
+        }
+        return new Rotation2<>(rot.adjugate().times(determinant.reciprocal()), structure);
     }
 
     @Override

@@ -75,7 +75,7 @@ public class FieldVector2<E extends ScalarFieldElement<E, C>, C extends Complete
         this.y = y;
     }
 
-    public FieldVector2<E, C> times(FieldMatrix2<E, C> matrix2) {
+    public FieldVector2<E, C> times(RingMatrix2<E> matrix2) {
         return of(
             matrix2.values[0][0].times(x).plus(matrix2.values[0][1].times(y)),
             matrix2.values[1][0].times(x).plus(matrix2.values[1][1].times(y))

@@ -26,7 +26,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.validation.Square;
 
-import static org.meeuw.math.abstractalgebra.dim2.FieldMatrix2.determinant2x2;
+import static org.meeuw.math.abstractalgebra.dim2.RingMatrix2.determinant2x2;
 
 /**
  * @author Michiel Meeuwissen

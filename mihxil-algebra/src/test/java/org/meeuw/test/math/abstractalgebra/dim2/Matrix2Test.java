@@ -27,10 +27,12 @@ import org.meeuw.math.abstractalgebra.dim2.Matrix2;
 import org.meeuw.math.abstractalgebra.dim2.Matrix2Group;
 
 import org.meeuw.math.abstractalgebra.reals.*;
+import org.meeuw.math.exceptions.ReciprocalException;
 import org.meeuw.theories.abstractalgebra.RingTheory;
 import org.meeuw.theories.abstractalgebra.WithScalarTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.meeuw.math.abstractalgebra.dim2.Matrix2.of;
 
 /**
@@ -82,6 +84,16 @@ class Matrix2Test implements RingTheory<Matrix2>, WithScalarTheory<Matrix2, Real
                 .isEqualTo(example);
     }
 
+
+    @Test
+    void reciprocal() {
+        Matrix2 example = of(
+            1, 2,
+            4, 5
+        );
+        assertThat(example.reciprocal().times(example)).isEqualTo(Matrix2Group.INSTANCE.one());
+        assertThatThrownBy(() -> of(1, 2, 2, 4).reciprocal()).isInstanceOf(ReciprocalException.class);
+    }
 
     @Test
     void pow() {

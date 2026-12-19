@@ -48,7 +48,7 @@ public class Rotation2Group<E extends CompleteScalarFieldElement<E>> extends Abs
     public Rotation2<E> one() {
         if (one == null) {
             one = new Rotation2<>(
-                FieldMatrix2.of(
+                RingMatrix2.of(
                     field.one(), field.zero(),
                     field.zero(), field.one()
                 ), this);
@@ -61,7 +61,7 @@ public class Rotation2Group<E extends CompleteScalarFieldElement<E>> extends Abs
         E sin = angle.sin();
         E cos = angle.cos();
         return new Rotation2<>(
-            FieldMatrix2.of(
+            RingMatrix2.of(
                 cos, sin.negation(),
                 sin, cos
             ), this);

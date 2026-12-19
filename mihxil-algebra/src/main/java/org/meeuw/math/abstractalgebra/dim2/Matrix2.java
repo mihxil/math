@@ -19,11 +19,13 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.WithDoubleOperations;
 import org.meeuw.math.WithScalarOperations;
 import org.meeuw.math.abstractalgebra.RingElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
+import org.meeuw.math.exceptions.ReciprocalException;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
 import org.meeuw.math.validation.NotZero;
 import org.meeuw.math.validation.Square;
@@ -152,6 +154,21 @@ public class Matrix2 implements
         double c = values[1][0];
         double d = values[1][1];
         return determinant2x2(a, b, c, d);
+    }
+
+    /**
+     * The inverse of this matrix. Not every matrix is invertible, so this is not an algebraic operation of the ring of matrices.
+     *
+     * @throws ReciprocalException if the {@link #determinant()} is zero
+     * @see <a href="https://www.mathsisfun.com/algebra/matrix-inverse-minors-cofactors-adjugate.html">Matrix inverse, minors, cofactors and adjugate</a>
+     */
+    @NonAlgebraic
+    public Matrix2 reciprocal() throws ReciprocalException {
+        final double determinant = determinant();
+        if (determinant == 0) {
+            throw new ReciprocalException("Determinant is zero", "det(" + this + ")");
+        }
+        return adjugate().dividedBy(determinant);
     }
 
     public Matrix2 adjugate() {
