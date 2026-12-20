@@ -57,6 +57,8 @@ body #content {
   margin-top: 0;
   padding: 70px 15px 15px;
   width: auto;
+  display: flex;
+  flex-direction: column;
 }
 body #toctitle {
   display: none;
@@ -74,7 +76,12 @@ body .sect1 + .sect1 {
   border-top: none !important;
 }
 body #preamble {
-  display: none;
+  order: 1;
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid #ddd;
+  font-family: sans-serif;
+  font-size: 0.85rem;
 }
 body #footer {
   display: none; /*
