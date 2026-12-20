@@ -2054,12 +2054,13 @@ public class UnitConverter {
     }
 
     /**
-     * The links of the Javadoc of a unit of the system: of its enum constant (for the base units), or else of the public static field of the system itself that holds it.
+     * The links of a unit of the system: those of its {@link Unit#getDescription() description} (the Javadoc of its enum constant, for the base units), and of the public static field of the system itself that holds it.
      *
      * @param fieldLinks see {@link #linksOfStaticFields(Class)}
      */
     private static List<Link> linksOf(Object unit, Map<Object, List<Link>> fieldLinks) {
-        return unit instanceof Enum<?> constant ? JavadocLinks.of(constant) : fieldLinks.getOrDefault(unit, List.of());
+        Description description = unit instanceof Unit<?> u ? u.getDescription() : null;
+        return JavadocLinks.merge(description == null ? List.of() : description.links(), fieldLinks.getOrDefault(unit, List.of()));
     }
 
     /**
