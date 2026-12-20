@@ -1595,7 +1595,7 @@ The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module c
 
 ++++
 <form id="dynamicdate" class="demo">
-  <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" />
+  <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" placeholder="e.g. today + 5 day" autocomplete="off" />
    <datalist id="dynamicdate_toparse-examples">
     <option value="0"></option>
     <option value="10000"></option>
@@ -1677,6 +1677,7 @@ The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module c
    <br />
   <output id="dynamicdate_output" for="dynamicdate_toparse"> </output>
   <br />
+  <!-- only shows the progress of loading -->
   <button name="submit" class="cheerpjprogress">go!</button>
 </form>
 ++++
@@ -1693,9 +1694,11 @@ async onSubmit(DynamicDateTime){
             this.form.querySelector("#dynamicdate_toparse").value
         );
         this.output.value = await parseResult.toString();
+        this.input.classList.remove('invalid');
     } catch (error) {
         console.log(error);
         this.output.value = await (await error.getMessage()).toString();
+        this.input.classList.add('invalid');
     }
 }
 ----
