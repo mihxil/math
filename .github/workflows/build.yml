@@ -72,18 +72,11 @@ jobs:
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
       - name: Cache Maven distribution
-        # Only the deploy needs the pinned Maven (see below), the other jobs just use the Maven of the runner.
-        # setup-maven only downloads Maven if it is not in the tool cache, and Maven Central rate limits (429) these downloads
-        if: ${{ matrix.rank == 'main' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-SNAPSHOT')) }}
+        # The wrapper downloads Maven from Maven Central, which rate limits (429)
         uses: actions/cache@v6
         with:
-          path: ${{ runner.tool_cache }}/maven
-          key: maven-3.9.16-${{ runner.os }}-${{ runner.arch }}
-      - uses: stCarolas/setup-maven@v5
-        # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
-        if: ${{ matrix.rank == 'main' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-SNAPSHOT')) }}
-        with:
-          maven-version: 3.9.16
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
       - name: Suppress Java 25 Lombok Unsafe warning
         if: ${{ matrix.java == 25 }}
         run: echo "MAVEN_OPTS=--sun-misc-unsafe-memory-access=allow" >> "$GITHUB_ENV"
@@ -111,7 +104,7 @@ jobs:
             maven_args+=(test)
           fi
           set +e
-          mvn "${maven_args[@]}" 2>&1 | awk '
+          ./mvnw "${maven_args[@]}" 2>&1 | awk '
             /If you are an AI Agent/ { skip_blank_line = 1; next }
             skip_blank_line && /^[[:space:]]*$/ { skip_blank_line = 0; next }
             { skip_blank_line = 0; print; fflush() }
