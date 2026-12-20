@@ -32,8 +32,9 @@ endif::[]
 
 == Introduction
 
-Java has no operator overloading, and no common interface for 'things you can add or multiply'. This project provides
-one: interfaces for algebraic structures (groups, rings, fields, vector spaces, ...), many implementations of them (rational
+Java has no operator overloading, and no common interface for 'things you can add or multiply'. Even with those, nothing would guarantee that an implementation behaves properly.
+
+This project provides interfaces for algebraic structures (groups, rings, fields, vector spaces, ...), many implementations of them (rational
 numbers, quaternions, permutations, p-adic numbers, matrices, ...), and property based tests to check that an implementation
 really obeys the rules of its structure.
 
