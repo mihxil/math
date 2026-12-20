@@ -49,11 +49,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
  * {@link #kotyle kotyle}. The sizes of the other units follow from these.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement">Wikipedia: Ancient Greek units of measurement</a>
- * @see <a href="https://en.wikipedia.org/wiki/Stadion_(unit)">Wikipedia: Stadion (unit)</a>
- * @see <a href="https://en.wikipedia.org/wiki/Ancient_drachma">Wikipedia: Ancient drachma</a>
- * @see <a href="https://en.wikipedia.org/wiki/Hour">Wikipedia: Hour</a>
- * @see <a href="https://en.wikipedia.org/wiki/Callippic_cycle">Wikipedia: Callippic cycle</a>
- * @see <a href="https://en.wikipedia.org/wiki/Olympiad">Wikipedia: Olympiad</a>
  * @since 1.1
  */
 public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
@@ -137,6 +132,8 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
          * <a href="https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement#Mass">Wikipedia</a>. It was a coin too.
          * <p>
          * Estimated by us: the uncertainty of 0.05 g. Weights that were found vary more than that.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Ancient_drachma">Wikipedia: Ancient drachma</a>
          */
         drachma(SIDimension.M, "ΔΡΑΧΜΗ", "drachma, a weight of about 4.3 gram", uncertain(0.00431, 0.00005)),
         hemera(SIDimension.T, "ΗΜΕΡΑ", "hemera, day", exactly(24 * 60 * 60));
@@ -189,6 +186,9 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("ΠΛΕΘΡΟΝ", "plethron, 100 feet", exactly(100d), Greek.pous)
             .withQuantity(Quantity.LENGTH);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Stadion_(unit)">Wikipedia: Stadion (unit)</a>
+     */
     public static final DerivedUnit<SIDimension> stadion =
         new DerivedUnit<SIDimension>("ΣΤΑΔΙΟΝ", "stadion, the length of a running track, 600 feet", exactly(600d), Greek.pous)
             .withQuantity(Quantity.DISTANCE);
@@ -247,22 +247,38 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("ΤΑΛΑΝΤΟΝ", "talanton, talent, 60 minas", exactly(60d), mna)
             .withQuantity(Quantity.MASS);
 
-    /** The equal hour, probably introduced by Hipparchus (2nd century BC). In daily life there were 12 hours between sunrise and sunset, so their length varied. */
+    /**
+     * The equal hour, probably introduced by Hipparchus (2nd century BC). In daily life there were 12 hours between sunrise and sunset, so their length varied.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Hour">Wikipedia: Hour</a>
+     */
     public static final DerivedUnit<SIDimension> hora =
         new DerivedUnit<SIDimension>("ΩΡΑ", "hora, (equal) hour, 1/24 day", exactly(1d / 24), Greek.hemera)
             .withQuantity(Quantity.TIME);
 
-    /** The average month according to Callippus (4th century BC): 940 months are 27 759 days. In practice months had 29 or 30 days. */
+    /**
+     * The average month according to Callippus (4th century BC): 940 months are 27 759 days. In practice months had 29 or 30 days.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Callippic_cycle">Wikipedia: Callippic cycle</a>
+     */
     public static final DerivedUnit<SIDimension> men =
         new DerivedUnit<SIDimension>("ΜΗΝ", "men, month of about 29.53 days", exactly(27_759d / 940), Greek.hemera)
             .withQuantity(Quantity.TIME);
 
-    /** The average year according to Callippus: 76 years are 27 759 days. In practice years had 12 or 13 months. */
+    /**
+     * The average year according to Callippus: 76 years are 27 759 days. In practice years had 12 or 13 months.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Callippic_cycle">Wikipedia: Callippic cycle</a>
+     */
     public static final DerivedUnit<SIDimension> etos =
         new DerivedUnit<SIDimension>("ΕΤΟΣ", "etos, year of 365.25 days", exactly(365.25), Greek.hemera)
             .withQuantity(Quantity.TIME);
 
-    /** The period between two Olympic Games. */
+    /**
+     * The period between two Olympic Games.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Olympiad">Wikipedia: Olympiad</a>
+     */
     public static final DerivedUnit<SIDimension> olympias =
         new DerivedUnit<SIDimension>("ΟΛΥΜΠΙΑΣ", "olympias, olympiad, 4 years", exactly(4d), etos)
             .withQuantity(Quantity.TIME);

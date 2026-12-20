@@ -37,7 +37,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  * the unit of mass (the 'hyl', 'TME' or 'metric slug') is derived.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Metric_system#Gravitational_systems">Gravitational metric systems</a>
- * @see <a href="https://en.wikipedia.org/wiki/Kilogram-force">Kilogram-force</a>
  * @see <a href="https://en.wikipedia.org/wiki/Metric_slug">Metric slug (hyl, TME)</a>
  * @since 1.0
  */
@@ -85,6 +84,9 @@ public final class TechnicalUnits implements SystemOfMeasurements<TechnicalDimen
     @RequiredArgsConstructor
     public enum TechnicalUnit implements BaseUnit<TechnicalDimension> {
         m(TechnicalDimension.LENGTH, "m", "metre", exactly(1d)),
+        /**
+         * @see <a href="https://en.wikipedia.org/wiki/Kilogram-force">Kilogram-force</a>
+         */
         kgf(TechnicalDimension.FORCE, "kgf", "kilogram-force", exactly(STANDARD_GRAVITY)),
         s(TechnicalDimension.TIME, "s", "second", exactly(1d)),
         A(TechnicalDimension.CURRENT, "A", "ampere", exactly(1d)),

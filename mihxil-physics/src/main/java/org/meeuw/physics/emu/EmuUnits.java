@@ -43,7 +43,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  * {@link org.meeuw.physics.gaussian.GaussianUnits}.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Centimetre%E2%80%93gram%E2%80%93second_system_of_units#Definitions_and_conversion_factors_of_CGS_units_in_electromagnetism">CGS electromagnetic units</a>
- * @see <a href="https://en.wikipedia.org/wiki/Abampere">Abampere</a>
  * @since 1.0
  */
 public final class EmuUnits implements SystemOfMeasurements<EmuDimension> {

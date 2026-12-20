@@ -47,9 +47,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  *
  * @see <a href="https://archive.org/details/instructionabreg00hauy">Haüy: Instruction abrégée sur les mesures déduites de la grandeur de la Terre</a>
  * @see <a href="https://en.wikipedia.org/wiki/French_units_of_measurement">Wikipedia: French units of measurement</a>
- * @see <a href="https://en.wikipedia.org/wiki/Grave_(unit)">Wikipedia: Grave (unit)</a>
- * @see <a href="https://en.wikipedia.org/wiki/Decimal_time">Wikipedia: Decimal time</a>
- * @see <a href="https://en.wikipedia.org/wiki/French_Republican_calendar">Wikipedia: French Republican calendar</a>
  * @since 1.1
  */
 public final class FrenchRevolutionaryUnits implements SystemOfMeasurements<SIDimension> {
@@ -117,9 +114,15 @@ public final class FrenchRevolutionaryUnits implements SystemOfMeasurements<SIDi
          * The mass of a cubic decimetre of water, determined as 18841 <em>grains</em>
          * (<a href="https://en.wikipedia.org/wiki/Grave_(unit)">Wikipedia</a>). The definitive kilogram, of 1799, is 18827.15 grains
          * (<a href="https://en.wikipedia.org/wiki/French_units_of_measurement">Wikipedia</a>).
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Grave_(unit)">Wikipedia: Grave (unit)</a>
          */
         grave(SIDimension.M, "grave", "the later kilogram, 1.0007 kg", exactly(18_841 / 18_827.15)),
-        /** 1/100 000 day */
+        /**
+         * 1/100 000 day
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Decimal_time">Wikipedia: Decimal time</a>
+         */
         seconde(SIDimension.T, "seconde", "decimal second, 0.864 s", exactly(0.864));
 
         private final SIDimension dimension;
@@ -231,6 +234,9 @@ public final class FrenchRevolutionaryUnits implements SystemOfMeasurements<SIDi
         new DerivedUnit<SIDimension>("minute", "decimal minute, 100 secondes, 1/1000 day", exactly(100d), Revolutionary.seconde)
             .withQuantity(Quantity.TIME);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Decimal_time">Wikipedia: Decimal time</a>
+     */
     public static final DerivedUnit<SIDimension> heure =
         new DerivedUnit<SIDimension>("heure", "decimal hour, 100 minutes, 1/10 day", exactly(100d), minute)
             .withQuantity(Quantity.TIME);
@@ -239,16 +245,27 @@ public final class FrenchRevolutionaryUnits implements SystemOfMeasurements<SIDi
         new DerivedUnit<SIDimension>("jour", "day, 10 heures", exactly(10d), heure)
             .withQuantity(Quantity.TIME);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/French_Republican_calendar">Wikipedia: French Republican calendar</a>
+     */
     public static final DerivedUnit<SIDimension> décade =
         new DerivedUnit<SIDimension>("décade", "week of 10 days", exactly(10d), jour)
             .withQuantity(Quantity.TIME);
 
-    /** A year had 12 of these, and five or six extra days. */
+    /**
+     * A year had 12 of these, and five or six extra days.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/French_Republican_calendar">Wikipedia: French Republican calendar</a>
+     */
     public static final DerivedUnit<SIDimension> mois =
         new DerivedUnit<SIDimension>("mois", "month of 30 days", exactly(30d), jour)
             .withQuantity(Quantity.TIME);
 
-    /** Calculated by us, from a leap day once in four years. The calendar did not strictly follow that rule. */
+    /**
+     * Calculated by us, from a leap day once in four years. The calendar did not strictly follow that rule.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/French_Republican_calendar">Wikipedia: French Republican calendar</a>
+     */
     public static final DerivedUnit<SIDimension> an =
         new DerivedUnit<SIDimension>("an", "year, 365.25 days on average", exactly(365.25), jour)
             .withQuantity(Quantity.TIME);

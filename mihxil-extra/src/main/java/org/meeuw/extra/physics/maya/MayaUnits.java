@@ -47,8 +47,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
  * estimated by us.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Mesoamerican_Long_Count_calendar">Wikipedia: Mesoamerican Long Count calendar</a>
- * @see <a href="https://en.wikipedia.org/wiki/Haab%CA%BC">Wikipedia: Haabʼ</a>
- * @see <a href="https://en.wikipedia.org/wiki/Tzolk%CA%BCin">Wikipedia: Tzolkʼin</a>
  * @see <a href="https://doi.org/10.2307/280400">Patricia J. O'Brien and Hanne D. Christiansen, An Ancient Maya Measurement System, American Antiquity 51 (1986)</a>
  * @since 1.1
  */
@@ -178,10 +176,16 @@ public final class MayaUnits implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("bʼakʼtun", "bʼakʼtun, 20 kʼatun", exactly(20d), katun)
             .withQuantity(Quantity.TIME);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Tzolk%CA%BCin">Wikipedia: Tzolkʼin</a>
+     */
     public static final DerivedUnit<SIDimension> tzolkin =
         new DerivedUnit<SIDimension>("tzolkʼin", "tzolkʼin, ritual calendar of 260 days", exactly(260d), Maya.kin)
             .withQuantity(Quantity.TIME);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Haab%CA%BC">Wikipedia: Haabʼ</a>
+     */
     public static final DerivedUnit<SIDimension> haab =
         new DerivedUnit<SIDimension>("haabʼ", "haabʼ, year of 365 days", exactly(365d), Maya.kin)
             .withQuantity(Quantity.TIME);

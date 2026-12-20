@@ -1,5 +1,7 @@
 package org.meeuw.math.demo;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -12,6 +14,7 @@ import java.util.stream.Stream;
 import org.meeuw.configuration.Configuration;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.Link;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.text.numerals.Numerals;
@@ -42,13 +45,14 @@ public class UnitConverter {
      * A physical constant, as example input.
      *
      * @param value  how it can be entered
+     * @param links  where to read more about the constant, e.g. its source
      * @since 1.1
      */
-    public record Example(String value, String symbol, String name) implements Json.Writable {
+    public record Example(String value, String symbol, String name, List<Link> links) implements Json.Writable {
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("value", value, "symbol", symbol, "name", name);
+            return Json.fields("value", value, "symbol", symbol, "name", name, "links", links);
         }
     }
 
@@ -68,13 +72,14 @@ public class UnitConverter {
 
     /**
      * @param own whether it is a base unit of the system itself, and not one from elsewhere that it falls back to (like the kelvin in CGS)
+     * @param links where to read more about the unit
      * @since 1.1
      */
-    public record BaseUnitInfo(String symbol, String name, String dimension, boolean own) implements Json.Writable {
+    public record BaseUnitInfo(String symbol, String name, String dimension, boolean own, List<Link> links) implements Json.Writable {
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("symbol", symbol, "name", name, "dimension", dimension, "own", own);
+            return Json.fields("symbol", symbol, "name", name, "dimension", dimension, "own", own, "links", links);
         }
     }
 
@@ -83,13 +88,14 @@ public class UnitConverter {
      *
      * @param ambiguous whether the first symbol means something else with the current preferred system, so that it is only read as this unit
      *                  if its own system is the preferred one
+     * @param links     where to read more about the unit
      * @since 1.1
      */
-    public record KnownUnit(String system, List<String> symbols, String name, String dimensions, boolean ambiguous) implements Json.Writable {
+    public record KnownUnit(String system, List<String> symbols, String name, String dimensions, boolean ambiguous, List<Link> links) implements Json.Writable {
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("system", system, "symbols", symbols, "name", name, "dimensions", dimensions, "ambiguous", ambiguous);
+            return Json.fields("system", system, "symbols", symbols, "name", name, "dimensions", dimensions, "ambiguous", ambiguous, "links", links);
         }
     }
 
@@ -159,9 +165,40 @@ public class UnitConverter {
      * @since 1.1
      */
     public static List<Example> examples() {
+        Map<Object, List<Link>> links = linksOfStaticFields(PhysicalConstant.class);
         return PhysicalConstant.all().stream()
-            .map(c -> new Example(c.toString(), c.getSymbol(), c.getName()))
+            .map(c -> new Example(c.toString(), c.getSymbol(), c.getName(), links.getOrDefault(c, List.of())))
             .toList();
+    }
+
+    /**
+     * The links of the Javadoc of the public static fields of the given class, by the object they hold. Only the fields that have links are included.
+     * The identity of the objects counts, because units that are equal can still be different things.
+     */
+    private static Map<Object, List<Link>> linksOfStaticFields(Class<?> type) {
+        Map<Object, List<Link>> result = new IdentityHashMap<>();
+        for (Field field : type.getFields()) {
+            if (Modifier.isStatic(field.getModifiers())) {
+                List<Link> links = JavadocLinks.of(field);
+                if (!links.isEmpty()) {
+                    try {
+                        result.put(field.get(null), links);
+                    } catch (IllegalAccessException e) {
+                        // not accessible, so not a constant to show
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The links of the Javadoc of a unit of the system: of its enum constant (for the base units), or else of the public static field of the system itself that holds it.
+     *
+     * @param fieldLinks see {@link #linksOfStaticFields(Class)}
+     */
+    private static List<Link> linksOf(Object unit, Map<Object, List<Link>> fieldLinks) {
+        return unit instanceof Enum<?> constant ? JavadocLinks.of(constant) : fieldLinks.getOrDefault(unit, List.of());
     }
 
     /**
@@ -199,10 +236,11 @@ public class UnitConverter {
         Set<D> own = system.getBaseUnits().stream()
             .map(BaseUnit::getDimension)
             .collect(Collectors.toSet());
+        Map<Object, List<Link>> fieldLinks = linksOfStaticFields(system.getClass());
         return Arrays.stream(system.getDimensionType().getEnumConstants())
             .map(dimension -> {
                 Unit<D> unit = system.forDimension(dimension);
-                return new BaseUnitInfo(unit.getSymbol(), Objects.toString(unit.getDescription(), ""), dimension.getName(), own.contains(dimension));
+                return new BaseUnitInfo(unit.getSymbol(), Objects.toString(unit.getDescription(), ""), dimension.getName(), own.contains(dimension), linksOf(unit, fieldLinks));
             })
             .toList();
     }
@@ -234,6 +272,7 @@ public class UnitConverter {
 
     private static Stream<KnownUnit> units(String name, SystemOfMeasurements<?> system, Map<String, List<Units>> listed) {
         Map<Units, List<String>> symbols = new IdentityHashMap<>();
+        Map<Object, List<Link>> fieldLinks = linksOfStaticFields(system.getClass());
         List<Units> units = new ArrayList<>();
         UnitsParser.symbolsOf(system).forEach((symbol, u) -> {
             if (!symbol.contains(" ")) { // like 'fl oz', cannot be parsed
@@ -255,7 +294,8 @@ public class UnitConverter {
                     unambiguous.isEmpty() ? symbols.get(u) : unambiguous,
                     u instanceof Unit<?> unit ? Objects.toString(unit.getDescription(), "") : "",
                     u.getPhysicalDimensions().toString(),
-                    unambiguous.isEmpty());
+                    unambiguous.isEmpty(),
+                    linksOf(u, fieldLinks));
             });
     }
 

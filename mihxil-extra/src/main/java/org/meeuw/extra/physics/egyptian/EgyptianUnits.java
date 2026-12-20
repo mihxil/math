@@ -58,8 +58,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
  * vowels (like <em>hrw</em>, <em>wnwt</em> and <em>ꜣbd</em>).
  *
  * @see <a href="https://en.wikipedia.org/wiki/Ancient_Egyptian_units_of_measurement">Wikipedia: Ancient Egyptian units of measurement</a>
- * @see <a href="https://en.wikipedia.org/wiki/Deben_(unit)">Wikipedia: Deben (unit)</a>
- * @see <a href="https://en.wikipedia.org/wiki/Hekat">Wikipedia: Hekat</a>
  * @see <a href="https://www.ucl.ac.uk/museums-static/digitalegypt//weights/weight.html">UCL, Digital Egypt: Weights in ancient Egypt</a>
  * @since 1.1
  */
@@ -144,6 +142,8 @@ public final class EgyptianUnits implements SystemOfMeasurements<SIDimension> {
          * <p>
          * Estimated by us: the uncertainty of 1 g. <a href="https://en.wikipedia.org/wiki/Deben_(unit)">Wikipedia</a> gives 90
          * to 95 g, so it may be larger.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Deben_(unit)">Wikipedia: Deben (unit)</a>
          */
         deben(SIDimension.M, "𓂧𓃀𓈖𓄲", "deben, a weight of about 91 gram", uncertain(0.091, 0.001)),
         heru(SIDimension.T, "𓇳", "heru, day", exactly(24 * 60 * 60));
@@ -188,7 +188,11 @@ public final class EgyptianUnits implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("𓋴𓏏𓄝𓏏𓏭", "setat, square khet", exactly(10_000d), Egyptian.meh.pow(2))
             .withQuantity(Quantity.AREA);
 
-    /** The basic measure for grain, bread and beer. There are 30 of them in a cubic cubit. */
+    /**
+     * The basic measure for grain, bread and beer. There are 30 of them in a cubic cubit.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Hekat">Wikipedia: Hekat</a>
+     */
     public static final DerivedUnit<SIDimension> hekat =
         new DerivedUnit<SIDimension>("𓌽", "hekat, barrel, 1/30 cubic cubit", exactly(1d / 30), Egyptian.meh.pow(3))
             .withQuantity(Quantity.VOLUME);

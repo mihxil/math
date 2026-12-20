@@ -15,7 +15,7 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
       <label for="unitconverter_system">System of Measurement</label>
       <select id="unitconverter_system">
        <option value="all">all systems</option>
-       <!-- more filled by unitconverter.js -->
+       <!-- more filled by unitconverter.js, of which one is chosen at random to begin with -->
       </select>
     </div>
   </div>
@@ -60,7 +60,7 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
       <datalist id="unitconverter_value-examples"></datalist>
       <div class="scroll">
         <table>
-          <thead><tr><th>symbol</th><th>name</th><th>value</th></tr></thead>
+          <thead><tr><th>symbol</th><th>name</th><th>value</th><th>more</th></tr></thead>
           <tbody><!-- filled by unitconverter.js --></tbody>
         </table>
       </div>
@@ -70,9 +70,9 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
       <p>Click a unit to convert 1 of it. SI units can have a prefix (<code>mm</code>, <code>GW</code>), and units can be combined: <code>kg·m^2/s^2</code>.</p>
       <div class="scroll">
         <table>
-          <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+          <thead><tr><th>symbol</th><th>name</th><th>dimension</th><th>more</th></tr></thead>
           <!-- replaced by one tbody per system by unitconverter.js -->
-          <tbody><tr><td colspan="3">loading...</td></tr></tbody>
+          <tbody><tr><td colspan="4">loading...</td></tr></tbody>
         </table>
       </div>
     </details>
@@ -81,7 +81,7 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
       <summary>base units</summary>
       <p>Click a unit to convert 1 of it.</p>
       <table>
-        <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+        <thead><tr><th>symbol</th><th>name</th><th>dimension</th><th>more</th></tr></thead>
         <tbody><!-- filled by unitconverter.js --></tbody>
       </table>
       <p class="filler" hidden>Gray: not a base unit of this system itself, but used because it has none for that dimension.</p>

@@ -51,11 +51,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.uncertain;
  * {@link Chinese#chi}, the {@link Chinese#jin} and the {@link #sheng}.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Chinese_units_of_measurement">Wikipedia: Chinese units of measurement</a>
- * @see <a href="https://en.wikipedia.org/wiki/Li_(unit)">Wikipedia: Li</a>
- * @see <a href="https://en.wikipedia.org/wiki/Mu_(land)">Wikipedia: Mu</a>
- * @see <a href="https://en.wikipedia.org/wiki/Sheng_(volume)">Wikipedia: Sheng</a>
- * @see <a href="https://en.wikipedia.org/wiki/Traditional_Chinese_timekeeping">Wikipedia: Traditional Chinese timekeeping</a>
- * @see <a href="https://en.wikipedia.org/wiki/Chinese_calendar">Wikipedia: Chinese calendar</a>
  * @since 1.1
  */
 public final class ChineseUnits implements SystemOfMeasurements<SIDimension> {
@@ -177,10 +172,16 @@ public final class ChineseUnits implements SystemOfMeasurements<SIDimension> {
         new DerivedUnit<SIDimension>("丈", "zhang, 10 feet", exactly(10d), Chinese.chi)
             .withQuantity(Quantity.LENGTH);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Li_(unit)">Wikipedia: Li</a>
+     */
     public static final DerivedUnit<SIDimension> li =
         new DerivedUnit<SIDimension>("里", "li, mile, 300 paces", exactly(300d), bu)
             .withQuantity(Quantity.DISTANCE);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Mu_(land)">Wikipedia: Mu</a>
+     */
     public static final DerivedUnit<SIDimension> mu =
         new DerivedUnit<SIDimension>("畝", "mu, 240 square paces", exactly(240d), bu.pow(2))
             .withQuantity(Quantity.AREA);
@@ -193,6 +194,8 @@ public final class ChineseUnits implements SystemOfMeasurements<SIDimension> {
      * 200 ml in the Han dynasty, according to <a href="https://en.wikipedia.org/wiki/Sheng_(volume)">Wikipedia</a>.
      * <p>
      * Estimated by us: the uncertainty of 2.5%.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Sheng_(volume)">Wikipedia: Sheng</a>
      */
     public static final DerivedUnit<SIDimension> sheng =
         new DerivedUnit<SIDimension>("升", "sheng, pint, about 0.2 litre", uncertain(0.2, 0.005), SI.litre)
@@ -228,11 +231,16 @@ public final class ChineseUnits implements SystemOfMeasurements<SIDimension> {
 
     /**
      * A mark on the water clock. Nowadays it is a quarter of an hour.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Traditional_Chinese_timekeeping">Wikipedia: Traditional Chinese timekeeping</a>
      */
     public static final DerivedUnit<SIDimension> ke =
         new DerivedUnit<SIDimension>("刻", "ke, 1/100 day", exactly(0.01), Chinese.ri)
             .withQuantity(Quantity.TIME);
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Traditional_Chinese_timekeeping">Wikipedia: Traditional Chinese timekeeping</a>
+     */
     public static final DerivedUnit<SIDimension> shi =
         new DerivedUnit<SIDimension>("時", "shi, double hour, 1/12 day", exactly(1d / 12), Chinese.ri)
             .withQuantity(Quantity.TIME);
@@ -240,6 +248,8 @@ public final class ChineseUnits implements SystemOfMeasurements<SIDimension> {
     /**
      * The solar year of 365 385/1539 days of the Taichu calendar, introduced by emperor Wu of Han in 104 BC, according to
      * <a href="https://en.wikipedia.org/wiki/Chinese_calendar">Wikipedia</a>.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Chinese_calendar">Wikipedia: Chinese calendar</a>
      */
     public static final DerivedUnit<SIDimension> sui =
         new DerivedUnit<SIDimension>("歲", "sui, solar year", exactly(365 + 385d / 1539), Chinese.ri)

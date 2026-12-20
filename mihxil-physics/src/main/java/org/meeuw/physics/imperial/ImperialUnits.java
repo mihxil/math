@@ -38,7 +38,6 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  *
  * @see <a href="https://en.wikipedia.org/wiki/Foot%E2%80%93pound%E2%80%93second_system#Pound_as_a_unit_of_force">Foot–pound–second system</a>
  * @see <a href="https://en.wikipedia.org/wiki/Slug_(unit)">Slug</a>
- * @see <a href="https://en.wikipedia.org/wiki/Pound_(force)">Pound (force)</a>
  * @since 1.0
  */
 public final class ImperialUnits implements SystemOfMeasurements<ImperialDimension> {
@@ -87,6 +86,9 @@ public final class ImperialUnits implements SystemOfMeasurements<ImperialDimensi
     @RequiredArgsConstructor
     public enum ImperialUnit implements BaseUnit<ImperialDimension> {
         ft(ImperialDimension.LENGTH, "ft", "foot", exactly(FOOT)),
+        /**
+         * @see <a href="https://en.wikipedia.org/wiki/Pound_(force)">Pound (force)</a>
+         */
         lbf(ImperialDimension.FORCE, "lbf", "pound-force", exactly(POUND_FORCE)),
         s(ImperialDimension.TIME, "s", "second", exactly(1d)),
         A(ImperialDimension.CURRENT, "A", "ampere", exactly(1d)),

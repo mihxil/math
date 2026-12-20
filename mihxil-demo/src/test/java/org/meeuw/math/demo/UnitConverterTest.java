@@ -5,6 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.demo.UnitConverter.*;
+import org.meeuw.math.text.Link;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -23,6 +24,22 @@ class UnitConverterTest {
                 assertThat(s.numerals()).isEqualTo("Greek");
             });
         assertThat(UnitConverter.systemsJson()).contains("\"links\":[{\"title\":\"Wikipedia: Ancient Greek units of measurement\",\"url\":\"https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement\"}");
+    }
+
+    @Test
+    void linksOfConstantsAndUnitsAreNotLinksOfTheSystem() {
+        assertThat(UnitConverter.examples()).filteredOn(e -> e.symbol().equals("c")).singleElement()
+            .satisfies(e -> assertThat(e.links()).extracting(Link::url).containsExactly("https://physics.nist.gov/cgi-bin/cuu/Value?c"));
+        // a base unit (an enum constant)
+        assertThat(baseUnits("Ancient Greek")).filteredOn(u -> u.name().startsWith("drachma")).singleElement()
+            .satisfies(u -> assertThat(u.links()).extracting(Link::url).containsExactly("https://en.wikipedia.org/wiki/Ancient_drachma"));
+        assertThat(baseUnits("Technical")).filteredOn(u -> u.symbol().equals("kgf")).singleElement()
+            .satisfies(u -> assertThat(u.links()).extracting(Link::url).containsExactly("https://en.wikipedia.org/wiki/Kilogram-force"));
+        // another unit (a static field)
+        assertThat(UnitConverter.units("")).filteredOn(u -> u.system().equals("Ancient Greek") && u.symbols().contains("ΣΤΑΔΙΟΝ")).singleElement()
+            .satisfies(u -> assertThat(u.links()).extracting(Link::url).containsExactly("https://en.wikipedia.org/wiki/Stadion_(unit)"));
+        assertThat(UnitConverter.systems()).filteredOn(s -> s.name().equals("Ancient Greek")).singleElement()
+            .satisfies(s -> assertThat(s.links()).extracting(Link::url).containsExactly("https://en.wikipedia.org/wiki/Ancient_Greek_units_of_measurement"));
     }
 
     @Test
@@ -60,20 +77,21 @@ class UnitConverterTest {
 
     @Test
     void listsBaseUnitsOfEverySystem() {
-        assertThat(baseUnits("SI")).contains(new BaseUnitInfo("A", "ampere", "electric current", true));
-        assertThat(baseUnits("7C")).hasSize(7).contains(new BaseUnitInfo("C₄", "middle C", "frequency", true));
+        assertThat(baseUnits("SI")).contains(new BaseUnitInfo("A", "ampere", "electric current", true, List.of()));
+        assertThat(baseUnits("7C")).hasSize(7).contains(new BaseUnitInfo("C₄", "middle C", "frequency", true,
+            List.of(new Link("Middle C", "https://en.wikipedia.org/wiki/Middle_C"))));
     }
 
     @Test
     void indicatesUnitsThatAreJustFillers() {
         assertThat(baseUnits("CGS")).containsExactly(
-            new BaseUnitInfo("cm", "centimeter", "length", true),
-            new BaseUnitInfo("g", "gram", "mass", true),
-            new BaseUnitInfo("s", "second", "time", true),
-            new BaseUnitInfo("A", "ampere", "electric current", false),
-            new BaseUnitInfo("K", "kelvin", "thermodynamic temperature", false),
-            new BaseUnitInfo("mol", "mole", "amount of substance", false),
-            new BaseUnitInfo("cd", "candela", "luminous intensity", false)
+            new BaseUnitInfo("cm", "centimeter", "length", true, List.of()),
+            new BaseUnitInfo("g", "gram", "mass", true, List.of()),
+            new BaseUnitInfo("s", "second", "time", true, List.of()),
+            new BaseUnitInfo("A", "ampere", "electric current", false, List.of()),
+            new BaseUnitInfo("K", "kelvin", "thermodynamic temperature", false, List.of()),
+            new BaseUnitInfo("mol", "mole", "amount of substance", false, List.of()),
+            new BaseUnitInfo("cd", "candela", "luminous intensity", false, List.of())
         );
         // has really no separate dimension for electric current
         assertThat(baseUnits("Gaussian")).hasSize(6).allMatch(BaseUnitInfo::own);
@@ -242,11 +260,11 @@ class UnitConverterTest {
     @Test
     void units() {
         assertThat(UnitConverter.units(""))
-            .contains(new KnownUnit("SI", List.of("m"), "meter", "L", false))
-            .contains(new KnownUnit("British imperial", List.of("gal"), "imperial gallon", "L³", true))
+            .contains(new KnownUnit("SI", List.of("m"), "meter", "L", false, List.of()))
+            .contains(new KnownUnit("British imperial", List.of("gal"), "imperial gallon", "L³", true, List.of()))
             .filteredOn(u -> u.symbols().contains("mol")).hasSize(1);
         assertThat(UnitConverter.units("British imperial"))
-            .contains(new KnownUnit("British imperial", List.of("gal"), "imperial gallon", "L³", false));
+            .contains(new KnownUnit("British imperial", List.of("gal"), "imperial gallon", "L³", false, List.of()));
     }
 
     @Test
