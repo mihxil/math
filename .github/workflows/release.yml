@@ -32,6 +32,12 @@ jobs:
           server-username-env-var: CENTRAL_USERNAME
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
+      - name: Cache Maven distribution
+        # setup-maven only downloads Maven if it is not in the tool cache, and Maven Central rate limits (429) these downloads
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.tool_cache }}/maven
+          key: maven-3.9.16-${{ runner.os }}-${{ runner.arch }}
       - uses: stCarolas/setup-maven@v5
         # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
         with:
