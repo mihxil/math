@@ -4,10 +4,49 @@ export class DynamicDate extends BaseClass {
 
     constructor() {
         super("#dynamicdate", 'org.meeuw.time.parser.DynamicDateTime');
-        this.form.addEventListener('exampleFilled', async (e) => {
-            await this.onSubmit(await this.Class);
-        });
+        this.input = this.form.querySelector("#dynamicdate_toparse");
+        this.listening = false;
+        this.typingTimer = null;
+    }
 
+    async onInView() {
+        await super.onInView();
+        if (!this.listening) {
+            this.listening = true;
+            // parsing is cheap, so there is no need for a button
+            this.input.addEventListener('input', () => {
+                clearTimeout(this.typingTimer);
+                this.typingTimer = setTimeout(() => this.convert(), 250);
+            });
+            await this.convert();
+        }
+    }
+
+    /**
+     * The button only serves to show the progress of loading. Everything is parsed immediately.
+     */
+    readyToGo() {
+        super.readyToGo();
+        this.button.style.display = 'none';
+    }
+
+    async handleSubmit() {
+        await this.convert();
+    }
+
+    /**
+     * Parses what is currently entered. Calls are queued, and every one uses the value that is current when it runs, so the last change wins.
+     */
+    async convert() {
+        clearTimeout(this.typingTimer);
+        await BaseClass.exclusively(async () => {
+            if (this.input.value.trim()) {
+                await this.onSubmit(this.Class);
+            } else {
+                this.output.value = '';
+                this.input.classList.remove('invalid');
+            }
+        });
     }
 
 // tag::dynamicdate[]
@@ -18,9 +57,11 @@ export class DynamicDate extends BaseClass {
                 this.form.querySelector("#dynamicdate_toparse").value
             );
             this.output.value = await parseResult.toString();
+            this.input.classList.remove('invalid');
         } catch (error) {
             console.log(error);
             this.output.value = await (await error.getMessage()).toString();
+            this.input.classList.add('invalid');
         }
     }
 //end::dynamicdate[]
