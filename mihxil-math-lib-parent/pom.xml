@@ -95,11 +95,11 @@
               <artifactId>lombok</artifactId>
               <version>${lombok.version}</version>
             </path>
-            <!-- Not deployed, only used while building. Copies the @see links of the Javadoc to resources (see JavadocLinks) -->
+            <!-- Only used while building. Copies the @see links of the Javadoc to resources (see JavadocLinks) -->
             <path>
-              <groupId>org.meeuw.math</groupId>
-              <artifactId>mihxil-javadoc-links</artifactId>
-              <version>${project.version}</version>
+              <groupId>nl.mmprogrami</groupId>
+              <artifactId>javadoc-links</artifactId>
+              <version>${javadoc-links.version}</version>
             </path>
           </annotationProcessorPaths>
         </configuration>

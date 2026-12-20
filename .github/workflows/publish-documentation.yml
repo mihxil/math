@@ -30,9 +30,6 @@ jobs:
           distribution: 'temurin'
           java-version: 17
           cache: maven
-      - name: Install the javadoc links annotation processor
-        # It is not deployed, but needed to compile the modules that docs/Makefile builds with maven
-        run: mvn -B -q --no-transfer-progress -pl mihxil-javadoc-links -am install -DskipTests=true
       - name: Create html from adoc
         run: |
           cd docs

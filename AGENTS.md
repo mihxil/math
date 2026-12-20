@@ -13,7 +13,7 @@
   estimated or calculated by us, state that too.
 - The sources must also be available at runtime, not only in the Javadoc: the `@see <a href="...">` links
   of a class, field, enum constant or method are copied to resources while building (by the build-time
-  only `mihxil-javadoc-links` annotation processor, which is not deployed), and `JavadocLinks.of(...)`
+  only `nl.mmprogrami:javadoc-links` annotation processor, from https://github.com/mmprogrami/javadoc-links), and `JavadocLinks.of(...)`
   reads them back. Put them in the `Description` that the structure, system, numeral, ... returns from
   `getDescription()` (`Description.of(text, JavadocLinks.of(...))`; `JavadocLinks.merge` combines them
   with explicit `Link`s). A fact that is not in the description is not sourced. Likewise, state in the
@@ -50,9 +50,6 @@
   `mvn -q -pl <module> -am install -DskipTests=true` followed by
   `mvn -pl <module> verify -DskipTests=false -Dmaven.test.skip=false` (add `-Dtest=SomeTest` to
   narrow it further).
-- The `mihxil-javadoc-links` annotation processor is not a dependency, so `-am` does not build it, but
-  the other modules need it to compile. Install it once (and after changing it) with
-  `mvn -q -pl mihxil-javadoc-links install`.
 - Use AssertJ (`assertThat(...).isEqualTo(...)`)
 - Test classes and their methods (including `@Test`, `@BeforeEach`, etc.) are package-scoped, not
   `public`, unless something outside the package needs them (e.g. an abstract base class extended

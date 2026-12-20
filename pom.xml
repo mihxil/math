@@ -11,8 +11,6 @@
 
   <modules>
     <module>mihxil-bom</module>
-    <!-- only used while building, but it must be built before the modules that use it (it is not a dependency, but an annotation processor) -->
-    <module>mihxil-javadoc-links</module>
     <module>mihxil-math-lib-parent</module>
 
     <module>mihxil-math</module>
@@ -46,6 +44,8 @@
     <big-math.version>2.3.2</big-math.version>
     <checkerframework.version>4.5.0</checkerframework.version>
     <jakarta-validation.version>3.1.1</jakarta-validation.version>
+    <!-- build time annotation processor, see https://github.com/mmprogrami/javadoc-links -->
+    <javadoc-links.version>0.1</javadoc-links.version>
 
     <!-- test dependencies -->
     <junit.version>6.1.3</junit.version>
