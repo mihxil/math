@@ -52,10 +52,10 @@
 <div id="content">
 <div id="preamble">
 <div class="sectionbody">
-<div class="paragraph">
-<p>These are demos running in your browser with <a href="https://webassembly.org/" target="_blank" rel="noopener">webassembly</a>, using  <span class="image"><a class="image" href="https://cheerpj.com/docs/getting-started/Java-library" target="_blank" rel="noopener"><img src="resources/images/cheerpj.svg" alt="cheerpj" width="150px"></a></span>.</p>
+<div class="paragraph cheerpj">
+<p><span class="intro">These are demos running in your browser with <a href="https://webassembly.org/" target="_blank" rel="noopener">webassembly</a>, using</span> <span class="image"><a class="image" href="https://cheerpj.com/docs/getting-started/Java-library" target="_blank" rel="noopener"><img src="resources/images/cheerpj.svg" alt="cheerpj" width="150px"></a></span><span class="intro">.</span></p>
 </div>
-<div class="paragraph">
+<div class="paragraph documentation">
 <p>Implemented with <a href="https://mihxil.github.io/math/" target="_blank" rel="noopener">mihxil-math</a>.</p>
 </div>
 </div>
@@ -1676,7 +1676,7 @@
 <p>The <a href="./#_dynamic_date_time_parsing" target="_blank" rel="noopener"><code>mihxil-time</code></a> module contains a 'dynamic' date parser. I dusted this off from old <a href="https://www.mmbase.org" target="_blank" rel="noopener">mmbase</a> code.</p>
 </div>
 <form id="dynamicdate" class="demo">
-  <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" />
+  <label for="dynamicdate_toparse">String to parse:</label> <input type="text" id="dynamicdate_toparse"  list="dynamicdate_toparse-examples" value="" placeholder="e.g. today + 5 day" autocomplete="off" />
    <datalist id="dynamicdate_toparse-examples">
     <option value="0"></option>
     <option value="10000"></option>
@@ -1758,6 +1758,7 @@
    <br />
   <output id="dynamicdate_output" for="dynamicdate_toparse"> </output>
   <br />
+  <!-- only shows the progress of loading -->
   <button name="submit" class="cheerpjprogress">go!</button>
 </form>
 <details>
@@ -1775,9 +1776,11 @@
             <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#dynamicdate_toparse</span><span class="delimiter">&quot;</span></span>).value
         );
         <span class="local-variable">this</span>.output.value = await parseResult.toString();
+        <span class="local-variable">this</span>.input.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
     } <span class="keyword">catch</span> (error) {
         console.log(error);
         <span class="local-variable">this</span>.output.value = await (await error.getMessage()).toString();
+        <span class="local-variable">this</span>.input.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
     }
 }</code></pre>
 </div>
@@ -1803,7 +1806,7 @@
       <label for="unitconverter_system">System of Measurement</label>
       <select id="unitconverter_system">
        <option value="all">all systems</option>
-       <!-- more filled by unitconverter.js -->
+       <!-- more filled by unitconverter.js, of which one is chosen at random to begin with -->
       </select>
     </div>
   </div>
@@ -1848,7 +1851,7 @@
       <datalist id="unitconverter_value-examples"></datalist>
       <div class="scroll">
         <table>
-          <thead><tr><th>symbol</th><th>name</th><th>value</th></tr></thead>
+          <thead><tr><th>symbol</th><th>name</th><th>value</th><th>more</th></tr></thead>
           <tbody><!-- filled by unitconverter.js --></tbody>
         </table>
       </div>
@@ -1858,9 +1861,9 @@
       <p>Click a unit to convert 1 of it. SI units can have a prefix (<code>mm</code>, <code>GW</code>), and units can be combined: <code>kg·m^2/s^2</code>.</p>
       <div class="scroll">
         <table>
-          <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+          <thead><tr><th>symbol</th><th>name</th><th>dimension</th><th>more</th></tr></thead>
           <!-- replaced by one tbody per system by unitconverter.js -->
-          <tbody><tr><td colspan="3">loading...</td></tr></tbody>
+          <tbody><tr><td colspan="4">loading...</td></tr></tbody>
         </table>
       </div>
     </details>
@@ -1869,7 +1872,7 @@
       <summary>base units</summary>
       <p>Click a unit to convert 1 of it.</p>
       <table>
-        <thead><tr><th>symbol</th><th>name</th><th>dimension</th></tr></thead>
+        <thead><tr><th>symbol</th><th>name</th><th>dimension</th><th>more</th></tr></thead>
         <tbody><!-- filled by unitconverter.js --></tbody>
       </table>
       <p class="filler" hidden>Gray: not a base unit of this system itself, but used because it has none for that dimension.</p>
@@ -1940,6 +1943,8 @@
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">org.meeuw.math.demo</span>;
 
+<span class="keyword">import</span> <span class="include">java.lang.reflect.Field</span>;
+<span class="keyword">import</span> <span class="include">java.lang.reflect.Modifier</span>;
 <span class="keyword">import</span> <span class="include">java.math.BigDecimal</span>;
 <span class="keyword">import</span> <span class="include">java.math.MathContext</span>;
 <span class="keyword">import</span> <span class="include">java.math.RoundingMode</span>;
@@ -1952,6 +1957,7 @@
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.Configuration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.Description</span>;
+<span class="keyword">import</span> <span class="include">org.meeuw.math.text.JavadocLinks</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.Link</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
 <span class="keyword">import</span> <span class="include">org.meeuw.math.text.numerals.Numerals</span>;
@@ -1982,13 +1988,14 @@
      * A physical constant, as example input.
      *
      * @param value  how it can be entered
+     * @param links  where to read more about the constant, e.g. its source
      * @since 1.1
      */</span>
-    <span class="directive">public</span> record Example(<span class="predefined-type">String</span> value, <span class="predefined-type">String</span> symbol, <span class="predefined-type">String</span> name) <span class="directive">implements</span> Json.Writable {
+    <span class="directive">public</span> record Example(<span class="predefined-type">String</span> value, <span class="predefined-type">String</span> symbol, <span class="predefined-type">String</span> name, <span class="predefined-type">List</span>&lt;Link&gt; links) <span class="directive">implements</span> Json.Writable {
 
         <span class="annotation">@Override</span>
         <span class="directive">public</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">Object</span>&gt; fields() {
-            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">value</span><span class="delimiter">&quot;</span></span>, value, <span class="string"><span class="delimiter">&quot;</span><span class="content">symbol</span><span class="delimiter">&quot;</span></span>, symbol, <span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name);
+            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">value</span><span class="delimiter">&quot;</span></span>, value, <span class="string"><span class="delimiter">&quot;</span><span class="content">symbol</span><span class="delimiter">&quot;</span></span>, symbol, <span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">links</span><span class="delimiter">&quot;</span></span>, links);
         }
     }
 
@@ -2008,13 +2015,14 @@
 
     <span class="comment">/**
      * @param own whether it is a base unit of the system itself, and not one from elsewhere that it falls back to (like the kelvin in CGS)
+     * @param links where to read more about the unit
      * @since 1.1
      */</span>
-    <span class="directive">public</span> record BaseUnitInfo(<span class="predefined-type">String</span> symbol, <span class="predefined-type">String</span> name, <span class="predefined-type">String</span> dimension, <span class="type">boolean</span> own) <span class="directive">implements</span> Json.Writable {
+    <span class="directive">public</span> record BaseUnitInfo(<span class="predefined-type">String</span> symbol, <span class="predefined-type">String</span> name, <span class="predefined-type">String</span> dimension, <span class="type">boolean</span> own, <span class="predefined-type">List</span>&lt;Link&gt; links) <span class="directive">implements</span> Json.Writable {
 
         <span class="annotation">@Override</span>
         <span class="directive">public</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">Object</span>&gt; fields() {
-            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">symbol</span><span class="delimiter">&quot;</span></span>, symbol, <span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">dimension</span><span class="delimiter">&quot;</span></span>, dimension, <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span>, own);
+            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">symbol</span><span class="delimiter">&quot;</span></span>, symbol, <span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">dimension</span><span class="delimiter">&quot;</span></span>, dimension, <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span>, own, <span class="string"><span class="delimiter">&quot;</span><span class="content">links</span><span class="delimiter">&quot;</span></span>, links);
         }
     }
 
@@ -2023,13 +2031,14 @@
      *
      * @param ambiguous whether the first symbol means something else with the current preferred system, so that it is only read as this unit
      *                  if its own system is the preferred one
+     * @param links     where to read more about the unit
      * @since 1.1
      */</span>
-    <span class="directive">public</span> record KnownUnit(<span class="predefined-type">String</span> system, <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; symbols, <span class="predefined-type">String</span> name, <span class="predefined-type">String</span> dimensions, <span class="type">boolean</span> ambiguous) <span class="directive">implements</span> Json.Writable {
+    <span class="directive">public</span> record KnownUnit(<span class="predefined-type">String</span> system, <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; symbols, <span class="predefined-type">String</span> name, <span class="predefined-type">String</span> dimensions, <span class="type">boolean</span> ambiguous, <span class="predefined-type">List</span>&lt;Link&gt; links) <span class="directive">implements</span> Json.Writable {
 
         <span class="annotation">@Override</span>
         <span class="directive">public</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">Object</span>&gt; fields() {
-            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">system</span><span class="delimiter">&quot;</span></span>, system, <span class="string"><span class="delimiter">&quot;</span><span class="content">symbols</span><span class="delimiter">&quot;</span></span>, symbols, <span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">dimensions</span><span class="delimiter">&quot;</span></span>, dimensions, <span class="string"><span class="delimiter">&quot;</span><span class="content">ambiguous</span><span class="delimiter">&quot;</span></span>, ambiguous);
+            <span class="keyword">return</span> Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">system</span><span class="delimiter">&quot;</span></span>, system, <span class="string"><span class="delimiter">&quot;</span><span class="content">symbols</span><span class="delimiter">&quot;</span></span>, symbols, <span class="string"><span class="delimiter">&quot;</span><span class="content">name</span><span class="delimiter">&quot;</span></span>, name, <span class="string"><span class="delimiter">&quot;</span><span class="content">dimensions</span><span class="delimiter">&quot;</span></span>, dimensions, <span class="string"><span class="delimiter">&quot;</span><span class="content">ambiguous</span><span class="delimiter">&quot;</span></span>, ambiguous, <span class="string"><span class="delimiter">&quot;</span><span class="content">links</span><span class="delimiter">&quot;</span></span>, links);
         }
     }
 
@@ -2099,9 +2108,40 @@
      * @since 1.1
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">List</span>&lt;Example&gt; examples() {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; links = linksOfStaticFields(PhysicalConstant.class);
         <span class="keyword">return</span> PhysicalConstant.all().stream()
-            .map(c -&gt; <span class="keyword">new</span> Example(c.toString(), c.getSymbol(), c.getName()))
+            .map(c -&gt; <span class="keyword">new</span> Example(c.toString(), c.getSymbol(), c.getName(), links.getOrDefault(c, <span class="predefined-type">List</span>.of())))
             .toList();
+    }
+
+    <span class="comment">/**
+     * The links of the Javadoc of the public static fields of the given class, by the object they hold. Only the fields that have links are included.
+     * The identity of the objects counts, because units that are equal can still be different things.
+     */</span>
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; linksOfStaticFields(<span class="predefined-type">Class</span>&lt;?&gt; type) {
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; result = <span class="keyword">new</span> <span class="predefined-type">IdentityHashMap</span>&lt;&gt;();
+        <span class="keyword">for</span> (<span class="predefined-type">Field</span> field : type.getFields()) {
+            <span class="keyword">if</span> (<span class="predefined-type">Modifier</span>.isStatic(field.getModifiers())) {
+                <span class="predefined-type">List</span>&lt;Link&gt; links = JavadocLinks.of(field);
+                <span class="keyword">if</span> (!links.isEmpty()) {
+                    <span class="keyword">try</span> {
+                        result.put(field.get(<span class="predefined-constant">null</span>), links);
+                    } <span class="keyword">catch</span> (<span class="exception">IllegalAccessException</span> e) {
+                        <span class="comment">// not accessible, so not a constant to show</span>
+                    }
+                }
+            }
+        }
+        <span class="keyword">return</span> result;
+    }
+
+    <span class="comment">/**
+     * The links of the Javadoc of a unit of the system: of its enum constant (for the base units), or else of the public static field of the system itself that holds it.
+     *
+     * @param fieldLinks see {@link #linksOfStaticFields(Class)}
+     */</span>
+    <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">List</span>&lt;Link&gt; linksOf(<span class="predefined-type">Object</span> unit, <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; fieldLinks) {
+        <span class="keyword">return</span> unit <span class="keyword">instanceof</span> <span class="predefined-type">Enum</span>&lt;?&gt; constant ? JavadocLinks.of(constant) : fieldLinks.getOrDefault(unit, <span class="predefined-type">List</span>.of());
     }
 
     <span class="comment">/**
@@ -2139,10 +2179,11 @@
         <span class="predefined-type">Set</span>&lt;D&gt; own = system.getBaseUnits().stream()
             .map(BaseUnit::getDimension)
             .collect(Collectors.toSet());
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; fieldLinks = linksOfStaticFields(system.getClass());
         <span class="keyword">return</span> <span class="predefined-type">Arrays</span>.stream(system.getDimensionType().getEnumConstants())
             .map(dimension -&gt; {
                 Unit&lt;D&gt; unit = system.forDimension(dimension);
-                <span class="keyword">return</span> <span class="keyword">new</span> BaseUnitInfo(unit.getSymbol(), Objects.toString(unit.getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>), dimension.getName(), own.contains(dimension));
+                <span class="keyword">return</span> <span class="keyword">new</span> BaseUnitInfo(unit.getSymbol(), Objects.toString(unit.getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>), dimension.getName(), own.contains(dimension), linksOf(unit, fieldLinks));
             })
             .toList();
     }
@@ -2174,6 +2215,7 @@
 
     <span class="directive">private</span> <span class="directive">static</span> Stream&lt;KnownUnit&gt; units(<span class="predefined-type">String</span> name, SystemOfMeasurements&lt;?&gt; system, <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, <span class="predefined-type">List</span>&lt;Units&gt;&gt; listed) {
         <span class="predefined-type">Map</span>&lt;Units, <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt;&gt; symbols = <span class="keyword">new</span> <span class="predefined-type">IdentityHashMap</span>&lt;&gt;();
+        <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; fieldLinks = linksOfStaticFields(system.getClass());
         <span class="predefined-type">List</span>&lt;Units&gt; units = <span class="keyword">new</span> <span class="predefined-type">ArrayList</span>&lt;&gt;();
         UnitsParser.symbolsOf(system).forEach((symbol, u) -&gt; {
             <span class="keyword">if</span> (!symbol.contains(<span class="string"><span class="delimiter">&quot;</span><span class="content"> </span><span class="delimiter">&quot;</span></span>)) { <span class="comment">// like 'fl oz', cannot be parsed</span>
@@ -2195,7 +2237,8 @@
                     unambiguous.isEmpty() ? symbols.get(u) : unambiguous,
                     u <span class="keyword">instanceof</span> Unit&lt;?&gt; unit ? Objects.toString(unit.getDescription(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) : <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>,
                     u.getPhysicalDimensions().toString(),
-                    unambiguous.isEmpty());
+                    unambiguous.isEmpty(),
+                    linksOf(u, fieldLinks));
             });
     }
 
@@ -2525,7 +2568,7 @@ table(rows) {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-19 16:15:37 UTC
+Last updated 2026-12-20 13:03:18 UTC
 </div>
 </div>
 </body>

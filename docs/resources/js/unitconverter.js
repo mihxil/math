@@ -2,6 +2,7 @@
 import { BaseClass } from './base.js';
 
 const SETTINGS_KEY = 'mihxil.unitconverter.settings';
+const ALL = 'all';
 
 /**
  * The examples about 'someone' show a random person: world average plus a normally distributed deviation. Mass is the
@@ -173,6 +174,7 @@ export class UnitConverter extends BaseClass {
             row.insertCell().append(button);
             row.insertCell().textContent = example.name;
             row.insertCell().textContent = example.value;
+            row.insertCell().append(...UnitConverter.anchors(example.links));
         }
         for (const system of await UnitConverter.json(Class.systemsJson())) {
             this.descriptions[system.name] = system.description;
@@ -233,9 +235,13 @@ export class UnitConverter extends BaseClass {
         const system = params.get('system');
         if (system && [...this.system.options].some(o => o.value === system)) {
             this.system.value = system;
-            this.showDescription();
-            this.showBaseUnits();
+        } else {
+            // 'all systems' is noisy, so a specific one to begin with
+            const systems = [...this.system.options].map(o => o.value).filter(name => name !== ALL);
+            this.system.value = systems[Math.floor(Math.random() * systems.length)];
         }
+        this.showDescription();
+        this.showBaseUnits();
         await this.handleSubmit();
     }
 
@@ -245,7 +251,7 @@ export class UnitConverter extends BaseClass {
     updateUrl() {
         const url = new URL(location.href);
         const values = {
-            system: this.system.value === this.system.options[0].value ? '' : this.system.value,
+            system: this.system.value,
             value: this.input.value === this.input.defaultValue ? '' : this.input.value
         };
         for (const [name, value] of Object.entries(values)) {
@@ -437,11 +443,11 @@ export class UnitConverter extends BaseClass {
         }
         const Class = await this.Class;
         const bodies = new Map();
-        for (const {system, symbols, name, dimensions: dimension, ambiguous} of await UnitConverter.json(Class.unitsJson(preferred))) {
+        for (const {system, symbols, name, dimensions: dimension, ambiguous, links} of await UnitConverter.json(Class.unitsJson(preferred))) {
             if (!bodies.has(system)) {
                 const body = document.createElement("tbody");
                 const header = document.createElement("th");
-                header.colSpan = 3;
+                header.colSpan = 4;
                 header.textContent = system;
                 body.insertRow().appendChild(header);
                 bodies.set(system, body);
@@ -462,6 +468,7 @@ export class UnitConverter extends BaseClass {
             }
             row.insertCell().textContent = name;
             row.insertCell().textContent = dimension;
+            row.insertCell().append(...UnitConverter.anchors(links));
         }
         const table = this.unitsElement.querySelector("table");
         table.querySelectorAll("tbody").forEach(body => body.remove());
@@ -490,18 +497,27 @@ export class UnitConverter extends BaseClass {
         this.linksElement.replaceChildren();
         this.linksElement.hidden = links.size === 0;
         if (links.size > 0) {
-            this.linksElement.append("More: ");
+            this.linksElement.append("More: ", ...UnitConverter.anchors([...links.values()]));
         }
-        let separator = "";
-        for (const link of links.values()) {
+    }
+
+    /**
+     * Links, separated by dots. They open in a new tab.
+     */
+    static anchors(links) {
+        const result = [];
+        for (const link of links || []) {
             const a = document.createElement("a");
             a.href = link.url;
             a.textContent = link.title;
             a.target = "_blank";
             a.rel = "noopener";
-            this.linksElement.append(separator, a);
-            separator = " · ";
+            if (result.length) {
+                result.push(" · ");
+            }
+            result.push(a);
         }
+        return result;
     }
 
     /**
@@ -545,7 +561,7 @@ export class UnitConverter extends BaseClass {
 
     showBaseUnits() {
         const units = this.baseUnits[this.system.value] || [];
-        this.baseUnitsElement.querySelector("tbody").replaceChildren(...units.map(({symbol, name, dimension, own}) => {
+        this.baseUnitsElement.querySelector("tbody").replaceChildren(...units.map(({symbol, name, dimension, own, links}) => {
             const row = document.createElement("tr");
             row.classList.toggle("filler", !own);
             const button = document.createElement("button");
@@ -555,6 +571,7 @@ export class UnitConverter extends BaseClass {
             row.insertCell().append(button);
             row.insertCell().textContent = name;
             row.insertCell().textContent = dimension;
+            row.insertCell().append(...UnitConverter.anchors(links));
             return row;
         }));
         this.highlightExample();
