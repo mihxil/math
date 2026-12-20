@@ -83,6 +83,17 @@ body #preamble {
   font-family: sans-serif;
   font-size: 0.85rem;
 }
+body #preamble .intro {
+  display: none;
+}
+body #preamble .paragraph {
+  display: inline-block;
+  margin-right: 1.5em;
+  vertical-align: middle;
+}
+body #preamble .paragraph p {
+  margin-bottom: 0.5em;
+}
 body #footer {
   display: none; /*
     width: 100%;

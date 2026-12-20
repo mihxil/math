@@ -1,0 +1,128 @@
+// DO NOT EDIT
+body {
+  margin: 0;
+  padding: 0;
+
+  .note {
+    display: none;
+  }
+
+  #toc {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin-top: 0px !important;
+    border-top: none !important;
+    background: #f4f4f4;
+    border-bottom: 1px solid #ddd;
+    padding: 10px;
+    max-height: 60px;
+    overflow-y: auto;
+    z-index: 1000;
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    li {
+      display: inline-block;
+    }
+
+    a {
+      font-size: 0.85rem;
+      padding: 2px 4px;
+      display: inline-block;
+
+      &.active {
+        font-weight: bold;
+        background: #ddd;
+        border-radius: 3px;
+      }
+    }
+  }
+
+  #header {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding-left: 15px;
+    padding-right: 15px;
+    border-right: none;
+    background: transparent;
+
+    h1 {
+      display: none;
+    }
+  }
+
+  #content {
+    margin-left: 0;
+    margin-top: 0;
+    padding: 70px 15px 15px;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #toctitle {
+    display: none;
+  }
+
+  .sect1 {
+    display: none;
+
+    &:has(>h2:target) {
+      display: block;
+    }
+
+    h2 {
+      display: none;
+    }
+
+    + .sect1 {
+      border-top: none !important;
+    }
+  }
+
+  // the links to cheerpj and mihxil-math: no room for them at the top, so at the bottom
+  #preamble {
+    order: 1;
+    margin-top: 2em;
+    padding-top: 1em;
+    border-top: 1px solid #ddd;
+    font-family: sans-serif;
+    font-size: 0.85rem;
+
+    // the explanation is not needed, the logo and the link to the documentation are enough
+    .intro {
+      display: none;
+    }
+
+    .paragraph {
+      display: inline-block;
+      margin-right: 1.5em;
+      vertical-align: middle;
+
+      p {
+        margin-bottom: 0.5em;
+      }
+    }
+  }
+
+  #footer {
+    display: none;/*
+    width: 100%;
+    background: #a0a0a0;
+    padding: 15px;
+*/  }
+  // too long for a small screen
+  #dynamicdate_toparse-examples {
+    display: none !important;
+  }
+}
