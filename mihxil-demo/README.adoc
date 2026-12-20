@@ -6,10 +6,14 @@
 :source-highlighter: coderay
 :toc:
 
-These are demos running in your browser with https://webassembly.org/[webassembly,window=_blank], using  image:resources/images/cheerpj.svg[width=150px, link=https://cheerpj.com/docs/getting-started/Java-library,window=_blank].
+[.cheerpj]
+[.intro]#These are demos running in your browser with https://webassembly.org/[webassembly,window=_blank], using# image:resources/images/cheerpj.svg[width=150px, link=https://cheerpj.com/docs/getting-started/Java-library,window=_blank][.intro]#.#
 
 // not if this is included in the full documentation itself
+[.documentation]
 Implemented with link:https://mihxil.github.io/math/[mihxil-math,window=_blank].
+
+// only if this is included in the full documentation itself
 
 :leveloffset: +1
 
