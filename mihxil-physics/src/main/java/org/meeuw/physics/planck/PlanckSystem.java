@@ -98,7 +98,7 @@ public final class PlanckSystem implements SystemOfMeasurements<PlanckSystemDime
         @Getter
         private final String symbol;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

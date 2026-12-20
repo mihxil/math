@@ -142,7 +142,7 @@ public final class GreekUnits implements SystemOfMeasurements<SIDimension> {
 
         private final String symbol;
 
-        private final String description;
+        private final String descriptionText;
 
         private final RealNumber SIFactor;
 

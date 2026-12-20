@@ -56,6 +56,6 @@ public interface BaseUnit<D extends Dimension> extends Unit<D> {
     @Override
     default Unit<D> withQuantity(Quantity... quantity) {
         return
-            new DerivedUnit<D>(this, this.getSymbol(), this.getDescription()).withQuantity(quantity);
+            new DerivedUnit<D>(this, this.getSymbol(), this.getDescriptionText()).withQuantity(quantity);
     }
 }

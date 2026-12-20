@@ -103,7 +103,7 @@ public final class StoneyUnits implements SystemOfMeasurements<StoneyDimension> 
         @Getter
         private final String symbol;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

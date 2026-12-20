@@ -144,7 +144,7 @@ public final class NaturalUnits implements SystemOfMeasurements<NaturalDimension
         @Getter
         private final NaturalDimension dimension;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

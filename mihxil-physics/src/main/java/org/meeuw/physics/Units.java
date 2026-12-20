@@ -19,6 +19,7 @@ import java.util.List;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.MultiplicativeGroupElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
@@ -73,9 +74,9 @@ public interface Units extends
     /**
      * A description for this {@link Units}
      *
-     * @return A description or {@code null} (which would be common for composite units)
+     * @return A description (with {@link Description#links() links} to more information, if known) or {@code null} (which would be common for composite units)
      */
-    default @Nullable String getDescription() {
+    default @Nullable Description getDescription() {
         return null;
     }
     /**

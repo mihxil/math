@@ -101,7 +101,7 @@ public final class ImperialUnits implements SystemOfMeasurements<ImperialDimensi
         @Getter
         private final String symbol;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

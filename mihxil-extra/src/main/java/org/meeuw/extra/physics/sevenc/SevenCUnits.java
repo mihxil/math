@@ -145,7 +145,7 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
 
         private final SevenCDimension dimension;
         private final String symbol;
-        private final String description;
+        private final String descriptionText;
         private final RealNumber siFactor;
 
         @Getter
@@ -170,7 +170,7 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
             this.SIOffset = siOffset;
             this.dimension = dimension;
             this.symbol = symbol;
-            this.description = description;
+            this.descriptionText = description;
             this.siFactor = siFactor;
         }
 
@@ -185,8 +185,8 @@ public final class SevenCUnits implements SystemOfMeasurements<SevenCDimension> 
         }
 
         @Override
-        public String getDescription() {
-            return description;
+        public String getDescriptionText() {
+            return descriptionText;
         }
 
         @Override

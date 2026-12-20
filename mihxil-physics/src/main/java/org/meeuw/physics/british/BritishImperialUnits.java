@@ -111,7 +111,7 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
         Imperial(SIDimension dimension, String symbol, String description, RealNumber siFactor) {
             this.dimension = dimension;
             this.symbol = symbol;
-            this.description = description;
+            this.descriptionText = description;
             this.SIFactor = siFactor;
         }
 
@@ -122,7 +122,7 @@ public class BritishImperialUnits implements SystemOfMeasurements<SIDimension> {
         private final String symbol;
 
         @Getter
-        private final String description;
+        private final String descriptionText;
 
         @Getter
         private final RealNumber SIFactor;

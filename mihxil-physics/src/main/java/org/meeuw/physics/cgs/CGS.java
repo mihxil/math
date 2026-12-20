@@ -90,7 +90,7 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
         private final String name;
 
         @Getter
-        private final String description;
+        private final String descriptionText;
 
         @Getter
         private final SIDimension dimension;
@@ -100,7 +100,7 @@ public class CGS implements SystemOfMeasurements<SIDimension> {
 
         private CGSUnit(String name, String description, SIDimension dimension, RealNumber siFactor) {
             this.name = name;
-            this.description = description;
+            this.descriptionText = description;
             this.dimension = dimension;
             SIFactor = siFactor;
         }

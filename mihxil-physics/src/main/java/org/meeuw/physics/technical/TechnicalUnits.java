@@ -99,7 +99,7 @@ public final class TechnicalUnits implements SystemOfMeasurements<TechnicalDimen
         @Getter
         private final String symbol;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

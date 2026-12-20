@@ -124,7 +124,7 @@ public final class GaussianUnits implements SystemOfMeasurements<GaussianDimensi
         @Getter
         private final GaussianDimension dimension;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

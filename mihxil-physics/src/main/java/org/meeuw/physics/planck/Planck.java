@@ -135,12 +135,12 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
         private final String symbol;
 
         @Getter
-        private final String description;
+        private final String descriptionText;
 
         PlanckUnit(SIDimension dimension, String symbol, String description, RealNumber siFactor) {
             this.dimension = dimension;
             this.symbol = symbol;
-            this.description = description;
+            this.descriptionText = description;
             this.SIFactor = siFactor;
         }
 

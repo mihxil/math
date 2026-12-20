@@ -63,7 +63,7 @@ public enum SIUnit implements BaseUnit<SIDimension> {
     private final SIDimension dimension;
 
     @Getter
-    private final String description;
+    private final String descriptionText;
 
     private final BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit<SIDimension>> withPrefixImpl;
 
@@ -73,7 +73,7 @@ public enum SIUnit implements BaseUnit<SIDimension> {
 
     SIUnit(SIDimension dimension, String description, BiFunction<org.meeuw.physics.Prefix, SIUnit, Unit<SIDimension>> withPrefixImpl) {
         this.dimension = dimension;
-        this.description = description;
+        this.descriptionText = description;
         this.withPrefixImpl = withPrefixImpl;
     }
 

@@ -125,7 +125,7 @@ public final class EmuUnits implements SystemOfMeasurements<EmuDimension> {
         @Getter
         private final EmuDimension dimension;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

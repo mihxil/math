@@ -96,7 +96,7 @@ public final class GeometrizedUnits implements SystemOfMeasurements<GeometrizedD
         @Getter
         private final String symbol;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

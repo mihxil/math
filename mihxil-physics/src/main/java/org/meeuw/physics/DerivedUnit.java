@@ -49,7 +49,6 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
     @With
     final String name;
 
-    @Getter
     @With
     final String description;
 
@@ -191,6 +190,11 @@ public class DerivedUnit<D extends Dimension> implements Unit<D> {
     @Override
     public String name() {
         return name;
+    }
+
+    @Override
+    public String getDescriptionText() {
+        return description;
     }
 
     public PhysicalConstant asSIConstant() {

@@ -20,6 +20,11 @@ import lombok.NonNull;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.text.JavadocLinks;
+import org.meeuw.math.text.Link;
+
 /**
  * The representation of a singular 'unit'. This can be {@link BaseUnit} or a {@link DerivedUnit}
  *
@@ -38,8 +43,26 @@ public interface Unit<D extends Dimension> extends Units {
     @Override
     DimensionalAnalysis<D> getDimensions();
 
+    /**
+     * The plain text of the {@link #getDescription() description}.
+     *
+     * @since 1.1
+     */
+    @Nullable String getDescriptionText();
+
+    /**
+     * The {@link #getDescriptionText() text} of this unit, together with the {@code @see} links of the Javadoc of the enum constant
+     * defining it (see {@link JavadocLinks}), if it is one.
+     */
     @Override
-    String getDescription();
+    default @Nullable Description getDescription() {
+        String text = getDescriptionText();
+        if (text == null) {
+            return null;
+        }
+        List<Link> links = this instanceof Enum<?> constant ? JavadocLinks.of(constant) : List.of();
+        return Description.of(text, links);
+    }
 
 
     @Override

@@ -96,7 +96,7 @@ class PotrzebieUnitsTest implements SystemOfMeasurementsTheory {
 
     @Test
     void prefixes() {
-        assertThat(PotrzebieUnits.Fp.getDescription()).isEqualTo("furshlugginer potrzebie");
+        assertThat(PotrzebieUnits.Fp.getDescription()).hasToString("furshlugginer potrzebie");
         assertThat(PotrzebiePrefix.furshlugginer.reciprocal()).contains(PotrzebiePrefix.farshimmelt);
         assertThat(PotrzebiePrefix.kilo.times(PotrzebiePrefix.kilo)).contains(PotrzebiePrefix.furshlugginer);
         assertThat(PotrzebiePrefix.kilo.reciprocal()).isEmpty();

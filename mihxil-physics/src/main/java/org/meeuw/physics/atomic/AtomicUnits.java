@@ -103,7 +103,7 @@ public final class AtomicUnits implements SystemOfMeasurements<AtomicDimension> 
         @Getter
         private final String symbol;
         @Getter
-        private final String description;
+        private final String descriptionText;
         @Getter
         private final RealNumber SIFactor;
 

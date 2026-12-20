@@ -129,7 +129,7 @@ public final class FrenchRevolutionaryUnits implements SystemOfMeasurements<SIDi
 
         private final String symbol;
 
-        private final String description;
+        private final String descriptionText;
 
         private final RealNumber SIFactor;
 

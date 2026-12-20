@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 /**
@@ -44,11 +45,17 @@ public class PrefixedUnit<D extends Dimension> implements Unit<D> {
     }
 
     @Override
-    public String getDescription() {
-        if (wrapped.getDescription() == null) {
+    public String getDescriptionText() {
+        if (wrapped.getDescriptionText() == null) {
             return null;
         }
-        return (prefix.get().equals(BigDecimal.ONE) ? "" : prefix.getPrefixName()) +  wrapped.getDescription();
+        return (prefix.get().equals(BigDecimal.ONE) ? "" : prefix.getPrefixName()) +  wrapped.getDescriptionText();
+    }
+
+    @Override
+    public Description getDescription() {
+        Description description = wrapped.getDescription();
+        return description == null ? null : Description.of(getDescriptionText(), description.links());
     }
 
     @Override

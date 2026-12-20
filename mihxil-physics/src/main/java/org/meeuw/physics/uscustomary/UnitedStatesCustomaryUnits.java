@@ -101,7 +101,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
         ;
         US(SIDimension dimension, String description, RealNumber siFactor) {
             this.dimension = dimension;
-            this.description = description;
+            this.descriptionText = description;
             this.SIFactor = siFactor;
         }
         @Override
@@ -116,7 +116,7 @@ public class UnitedStatesCustomaryUnits implements SystemOfMeasurements<SIDimens
         private final RealNumber SIFactor;
 
         @Getter
-        private final String description;
+        private final String descriptionText;
 
         @Override
         public Units reciprocal() {

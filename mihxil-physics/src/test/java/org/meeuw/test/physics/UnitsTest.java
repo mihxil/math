@@ -58,14 +58,14 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
     @Test
     void N() {
         assertThat(SI.N.toString()).isEqualTo("N");
-        assertThat(SI.N.getDescription()).isEqualTo("Newton");
+        assertThat(SI.N.getDescription()).hasToString("Newton");
         assertThat(SI.N.getDimensions().toString()).isEqualTo("LMT⁻²");
     }
 
     @Test
     void eV() {
         assertThat(SI.eV.toString()).isEqualTo("eV");
-        assertThat(SI.eV.getDescription()).isEqualTo("electron-volt");
+        assertThat(SI.eV.getDescription()).hasToString("electron-volt");
         assertThat(SI.eV.getDimensions().toString()).isEqualTo("L²MT⁻²");
         assertThat(SI.eV.getSIFactor().doubleValue()).isEqualTo(1.602176634E-19);
     }
