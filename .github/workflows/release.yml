@@ -38,6 +38,15 @@ jobs:
         with:
           path: ~/.m2/wrapper
           key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      - name: Download Maven
+        # Maven Central rate limits (429) now and then. The retries are only for the download of Maven itself.
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw --version && exit 0
+            sleep $((attempt * 30))
+          done
+          exit 1
       - name: Release
         run: |
           git config --global user.name 'github actions'
