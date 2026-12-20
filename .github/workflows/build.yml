@@ -72,13 +72,16 @@ jobs:
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
       - name: Cache Maven distribution
+        # Only the deploy needs the pinned Maven (see below), the other jobs just use the Maven of the runner.
         # setup-maven only downloads Maven if it is not in the tool cache, and Maven Central rate limits (429) these downloads
+        if: ${{ matrix.rank == 'main' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-SNAPSHOT')) }}
         uses: actions/cache@v6
         with:
           path: ${{ runner.tool_cache }}/maven
           key: maven-3.9.16-${{ runner.os }}-${{ runner.arch }}
       - uses: stCarolas/setup-maven@v5
         # https://github.com/mavenplugins/central-publishing-maven-plugin/issues/78
+        if: ${{ matrix.rank == 'main' && (github.ref == 'refs/heads/main' || endsWith(github.ref, '-SNAPSHOT')) }}
         with:
           maven-version: 3.9.16
       - name: Suppress Java 25 Lombok Unsafe warning
