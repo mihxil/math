@@ -65,6 +65,8 @@ body {
     margin-top: 0;
     padding: 70px 15px 15px;
     width: auto;
+    display: flex;
+    flex-direction: column;
   }
 
   #toctitle {
@@ -87,8 +89,14 @@ body {
     }
   }
 
+  // the links to webassembly, cheerpj and mihxil-math: no room for them at the top, so at the bottom
   #preamble {
-    display: none;
+    order: 1;
+    margin-top: 2em;
+    padding-top: 1em;
+    border-top: 1px solid #ddd;
+    font-family: sans-serif;
+    font-size: 0.85rem;
   }
 
   #footer {
