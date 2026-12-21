@@ -66,17 +66,21 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ matrix.java }}
-          cache: maven
           server-id: central
           server-username-env-var: CENTRAL_USERNAME
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_SECRET_KEY }}
-      - name: Cache Maven distribution
-        # The wrapper downloads Maven from Maven Central, which rate limits (429)
+      - name: Cache Maven repository and distribution
+        # Not the cache of setup-java: that has no restore-keys, so any pom change starts cold, and
+        # all jobs then download from Maven Central at once, which rate limits (429).
+        # The wrapper also downloads Maven itself from Maven Central.
         uses: actions/cache@v6
         with:
-          path: ~/.m2/wrapper
-          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: maven-${{ runner.os }}-
       - name: Download Maven
         # Maven Central rate limits (429) now and then. The retries are only for the download of Maven itself.
         shell: bash
