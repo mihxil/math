@@ -125,7 +125,7 @@ public class StatisticalLong extends AbstractStatisticalLong<StatisticalLong> im
             return plus(uncertainDuration.durationValue());
         }
         long result = instantValue().until(endExclusive, ChronoUnit.MILLIS);
-        return new BasicUncertainDuration<>((double) result, getUncertainty());
+        return BasicUncertainDuration.ofMillis(result, getUncertainty());
 
     }
 
