@@ -60,7 +60,7 @@ public class DocumentationTest {
     @Test
     void dot() throws IOException {
         File dest = new File(System.getProperty("user.dir"), "../docs/algebras.dot.m4");
-        log.warning("Generating dot file " + dest);
+        log.info("Generating dot file " + dest);
         try (OutputStream outputStream = new FileOutputStream(dest)) {
             dot(outputStream);
         }
@@ -135,25 +135,32 @@ public class DocumentationTest {
                     )
             );
     }
-    protected <C> Stream<C> getExamplesConstants(Class<C> interfac) {
+    protected <C> Stream<ExampleConstant<C>> getExamplesConstants(Class<C> interfac) {
         return sortedSubTypesOf(interfac).stream()
             .flatMap(
                 c -> Arrays.stream(c.getDeclaredFields())
-                    .filter(f -> Arrays.stream(f.getAnnotationsByType(Example.class)).anyMatch(e -> e.value().equals(interfac)))
                     .filter(f -> Modifier.isStatic(f.getModifiers()))
                     .filter(f -> f.getAnnotation(Synonym.class) == null)
-                    .map(f -> {
-                        try {
-                            return (C) f.get(null);
-                        } catch (IllegalAccessException e) {
-                            log.severe(e.getMessage());
-                            return null;
-                        }
-                    })
+                    .flatMap(f -> Arrays.stream(f.getAnnotationsByType(Example.class))
+                        .filter(e -> e.value().equals(interfac))
+                        .map(e -> {
+                            try {
+                                return new ExampleConstant<>((C) f.get(null), e);
+                            } catch (IllegalAccessException iae) {
+                                log.severe(iae.getMessage());
+                                return null;
+                            }
+                        }))
                     .filter(Objects::nonNull)
+                    .filter(e -> e.value() != null)
             );
     }
 
+    /**
+     * An example constant together with the {@link Example} annotation that marked it.
+     */
+    protected record ExampleConstant<C>(C value, Example example) {
+    }
 
     protected <C extends AlgebraicStructure<?>> void writeLabel(PrintWriter writer, Class<C> c, int colspan, Consumer<PrintWriter> body) {
         if (colspan == 0) {
@@ -179,13 +186,14 @@ public class DocumentationTest {
                     t.getSimpleName())
             );
 
-        getExamplesConstants(target).forEach(s ->
-            writeCaption(writer, p -> p.write(s.toString()), cols,
+        getExamplesConstants(target).forEach(e -> {
+            C s = e.value();
+            writeCaption(writer, p -> p.write(label(e.example(), s.toString())), cols,
                 href(s.getClass()),
                 javadocRef(s.getClass()),
                 s.getDescription().map(Description::text).orElse(s.getClass().getSimpleName())
-            )
-        );
+            );
+        });
 
     }
 
@@ -214,6 +222,14 @@ public class DocumentationTest {
 
         writer.write("</td></tr>");
 
+    }
+
+    /**
+     * The label for an example: its {@link Example#prefix()}, followed by its {@link Example#string()}, or by the
+     * given default if that is empty.
+     */
+    protected String label(Example example, String defaultString) {
+        return example.prefix() + (example.string().isEmpty() ? defaultString : example.string());
     }
 
     protected <C extends AlgebraicStructure<?>> String toString(Class<C> structureClass) {

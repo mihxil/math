@@ -39,5 +39,11 @@ public @interface Example {
      */
     String string() default "";
 
+    /**
+     * Text that is put in front of the label of the annotated entity when used as an example, for example to
+     * make clear which structure a constant belongs to if its {@link #toString()} alone doesn't tell
+     * (e.g. {@code "GeneralLinearGroup "}). It is not separated from the label, so include a trailing space if
+     * wanted. It is prepended to {@link #string()}, or if that is empty, to the default label.
+     */
     String prefix() default "";
 }

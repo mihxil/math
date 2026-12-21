@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import org.meeuw.math.Equivalence;
+import org.meeuw.math.Example;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -52,6 +53,7 @@ public class RingMatrix2Group<E extends RingElement<E>> extends AbstractAlgebrai
     /**
      * The 2x2 matrices of real numbers
      */
+    @Example(value = Ring.class)
     public static final RingMatrix2Group<RealNumber> REAL = of(RealField.INSTANCE);
 
     @Getter
