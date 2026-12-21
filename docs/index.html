@@ -1823,21 +1823,20 @@ ConfigurationService.withAspect(UncertaintyConfiguration.class, e -&gt; e.withNo
 <div class="sect3">
 <h4 id="_statistical_long">9.2.1. Statistical Long</h4>
 <div class="paragraph">
-<p>Allows entering 'longs' and similar objects, like durations.</p>
+<p>Allows entering 'longs'. For instants and durations there are <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>,
+which also are <code>UncertainInstant</code> and <code>UncertainDuration</code> respectively.</p>
 </div>
 <div class="listingblock">
 <div class="title">keeps tracks of durations (in nanoseconds)</div>
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java">StatisticalLong mes = <span class="keyword">new</span> StatisticalLong(DURATION_NS);
+<pre class="CodeRay highlight"><code data-lang="java">StatisticalDurationImpl mes = <span class="keyword">new</span> StatisticalDurationImpl(ChronoUnit.NANOS);
 
 mes.enter(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">10</span>), <span class="predefined-type">Duration</span>.ofNanos(<span class="integer">20</span>));
 assertThat(mes.durationValue()).isEqualTo(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">15</span>));
-assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">15</span>));
-
 assertThat(mes.getStandardDeviation()).isEqualTo(<span class="float">5.0d</span>); <span class="comment">// 5 ns</span>
+assertThat(mes.durationUncertainty()).isEqualTo(<span class="predefined-type">Duration</span>.ofNanos(<span class="integer">5</span>));
 
 mes.enter(<span class="predefined-type">Duration</span>.ofMinutes(<span class="integer">5</span>));
-
 assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">Duration</span>.parse(<span class="string"><span class="delimiter">&quot;</span><span class="content">PT1M40.00000001S</span><span class="delimiter">&quot;</span></span>));</code></pre>
 </div>
 </div>
