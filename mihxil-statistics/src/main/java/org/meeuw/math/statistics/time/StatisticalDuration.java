@@ -16,7 +16,6 @@
 package org.meeuw.math.statistics.time;
 
 import java.time.Duration;
-import java.time.temporal.Temporal;
 import java.util.Optional;
 import java.util.function.IntConsumer;
 import java.util.function.LongConsumer;
@@ -31,12 +30,12 @@ import org.meeuw.time.UncertainDuration;
  */
 public interface StatisticalDuration<SELF extends StatisticalDuration<SELF, N, E>, N extends Number, E>
     extends
-    UncertainDuration<N>, StatisticalNumber<SELF, N, E>, LongConsumer, IntConsumer, Temporal {
+    UncertainDuration<N>, StatisticalNumber<SELF, N, E>, LongConsumer, IntConsumer {
 
     @Override
     default Duration durationValue() {
         return optionalDurationValue()
-            .orElseThrow(() -> new NoValues("no values entered", this + ".duration"));
+            .orElseThrow(() -> new NoValues("no values entered", getClass().getSimpleName() + ".duration"));
     }
 
     Optional<Duration> optionalDurationValue();

@@ -27,8 +27,7 @@ import java.util.Optional;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.DoubleUtils;
-import org.meeuw.math.statistics.time.StatisticalDuration;
-import org.meeuw.math.statistics.time.StatisticalInstant;
+import org.meeuw.math.statistics.time.*;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.time.*;
 
@@ -39,7 +38,8 @@ import static org.meeuw.time.UncertainJavaTime.Mode.LONG;
  * <p>
  * It can work in different {@link Mode}s, which indicates how the long value itself must be interpreted.
  * Therefore, this implements {@link TemporalAmount} and {@link Temporal}, but related methods only work in the corresponding mode.
- * This may get deprecated, though. And in preparation this is now implementing {@link StatisticalInstant}, {@link StatisticalDuration} if the value must be interpreted as such.
+ * These modes are deprecated: for instants and durations use {@link StatisticalInstantImpl} and {@link StatisticalDurationImpl}, which
+ * only are what they say.
  * <p>
  *
  *
@@ -61,7 +61,12 @@ public class StatisticalLong extends AbstractStatisticalLong<StatisticalLong> im
 
     }
 
-    //@Deprecated
+    /**
+     * @param mode How the long values must be interpreted
+     * @deprecated For instants and durations use {@link StatisticalInstantImpl} and {@link StatisticalDurationImpl}, a
+     * plain {@link StatisticalLong} is created by {@link #StatisticalLong()}.
+     */
+    @Deprecated
     public StatisticalLong(@Nullable Mode mode) {
         this.mode = mode == null ? LONG : mode;
     }
@@ -79,9 +84,17 @@ public class StatisticalLong extends AbstractStatisticalLong<StatisticalLong> im
         return result;
     }
 
+    /**
+     * The standard deviation, as a {@link Duration}, in the {@link Mode} {@link Mode#DURATION} or {@link Mode#DURATION_NS}
+     */
     @Override
     public Duration durationUncertainty() {
-        return null;
+        double uncertainty = getUncertainty();
+        return switch (mode) {
+            case DURATION -> Duration.ofNanos(Math.round(uncertainty * NANOS_IN_MILLIS));
+            case DURATION_NS -> Duration.ofNanos(Math.round(uncertainty));
+            default -> throw new IllegalStateException();
+        };
     }
 
     @Override
@@ -114,16 +127,19 @@ public class StatisticalLong extends AbstractStatisticalLong<StatisticalLong> im
         return instantValue().plus(amountToAdd, unit);
     }
 
+    /**
+     * The standard deviation, as a {@link Duration}, in the {@link Mode} {@link Mode#INSTANT}
+     */
     @Override
     public Duration instantUncertainty() {
-        return null;
+        if (mode != Mode.INSTANT) {
+            throw new IllegalStateException();
+        }
+        return Duration.ofNanos(Math.round(getUncertainty() * NANOS_IN_MILLIS));
     }
 
     @Override
     public UncertainDuration<Double> until(Temporal endExclusive) {
-        if (endExclusive instanceof UncertainDuration<?> uncertainDuration) {
-            return plus(uncertainDuration.durationValue());
-        }
         long result = instantValue().until(endExclusive, ChronoUnit.MILLIS);
         return BasicUncertainDuration.ofMillis(result, getUncertainty());
 

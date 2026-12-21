@@ -41,7 +41,7 @@ public interface StatisticalInstant<
     @Override
     default Instant instantValue() {
         return optionalInstantValue()
-            .orElseThrow(() -> new NoValues("no values entered", this + ".instant"));
+            .orElseThrow(() -> new NoValues("no values entered", getClass().getSimpleName() + ".instant"));
     }
 
     Optional<Instant> optionalInstantValue();

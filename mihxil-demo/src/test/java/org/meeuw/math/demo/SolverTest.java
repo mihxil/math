@@ -12,8 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
-import org.meeuw.math.statistics.StatisticalLong;
-import org.meeuw.time.UncertainJavaTime;
+import org.meeuw.math.statistics.time.StatisticalDurationImpl;
 
 @Log4j2
 class SolverTest {
@@ -30,7 +29,7 @@ class SolverTest {
     @Test
     @Disabled("no assertions, takes a bit long")
     void solve2() {
-        StatisticalLong duration = new StatisticalLong(UncertainJavaTime.Mode.DURATION);
+        StatisticalDurationImpl duration = new StatisticalDurationImpl();
         for (int i = 0; i < 5; i++) {
             Instant start = Instant.now();
             Solver.SolverResult solve = solver.solve("120", "4 7 7 7 8");

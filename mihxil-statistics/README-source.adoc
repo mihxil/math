@@ -43,13 +43,14 @@ Just to keep track of averages and standard deviations of incoming data.
 
 === Statistical Long
 
-Allows entering 'longs' and similar objects, like durations.
+Allows entering 'longs'. For instants and durations there are `StatisticalInstantImpl` and `StatisticalDurationImpl`,
+which also are `UncertainInstant` and `UncertainDuration` respectively.
 
 
 .keeps tracks of durations (in nanoseconds)
 [source,java]
 ----
-include::src/test/java/org/meeuw/math/statistics/StatisticalLongTest.java[tags=nanoduration,indent=0]
+include::src/test/java/org/meeuw/math/statistics/time/StatisticalDurationImplTest.java[tags=nanoduration,indent=0]
 ----
 
 === Statistical Double
