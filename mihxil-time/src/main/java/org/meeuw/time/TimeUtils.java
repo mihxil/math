@@ -139,11 +139,7 @@ public final class TimeUtils {
         } catch (DateTimeParseException ignored) {
 
         }
-        Instant instant = parse(parse).orElse(null);
-        if (instant == null) {
-            return Optional.empty();
-        }
-        return Optional.of(instant.atZone(zoneId()));
+        return parse(parse).map(instant -> instant.atZone(zoneId()));
     }
 
     public static ZoneId zoneId() {
@@ -182,13 +178,9 @@ public final class TimeUtils {
         }
         //return Instant.parse(dateValue);
 
-        try {
-            return Optional.of(ZonedDateTime.parse(dateValue).toInstant());
-        } catch (DateTimeParseException ignored) {
-        }
         DateTimeParseException dtp;
         try {
-            return Optional.of(Instant.parse(dateValue));
+            return Optional.of(ZonedDateTime.parse(dateValue).toInstant());
         } catch (DateTimeParseException e) {
             dtp = e;
         }

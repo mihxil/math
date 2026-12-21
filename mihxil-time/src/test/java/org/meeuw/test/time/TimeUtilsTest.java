@@ -214,5 +214,115 @@ class TimeUtilsTest {
 
     }
 
+    @Test
+    void parseZonedWithRegion() {
+        assertThat(TimeUtils.parseZoned("2000-01-01T10:00+01:00[Europe/Amsterdam]"))
+            .contains(ZonedDateTime.of(LocalDate.of(2000, 1, 1), LocalTime.of(10, 0), id));
+        assertThat(TimeUtils.parseZoned(" ")).isEmpty();
+        assertThat(TimeUtils.parseZoned(null)).isEmpty();
+    }
 
+    @Test
+    void parseWithRegion() {
+        assertThat(TimeUtils.parse("2000-01-01T10:00+01:00[Europe/Amsterdam]"))
+            .contains(Instant.parse("2000-01-01T09:00:00Z"));
+        assertThat(TimeUtils.parse("")).isEmpty();
+    }
+
+    @Test
+    void parseUnparsable() {
+        assertThatThrownBy(() -> TimeUtils.parse("yesterday"))
+            .isInstanceOf(DateTimeParseException.class);
+        assertThatThrownBy(() -> TimeUtils.parseZoned("yesterday"))
+            .isInstanceOf(DateTimeParseException.class);
+    }
+
+    @Test
+    void parseDurationOfUnresolvedVariable() {
+        assertThat(TimeUtils.parseDuration("${duration}")).isEmpty();
+    }
+
+    @Test
+    void parseDurationWithoutT() {
+        assertThat(TimeUtils.parseDuration("P5S")).contains(Duration.ofSeconds(5));
+    }
+
+    @Test
+    void parseDurationOrThrow() {
+        assertThat(TimeUtils.parseDurationOrThrow(null)).isNull();
+        assertThat(TimeUtils.parseDurationOrThrow("PT5S")).isEqualTo(Duration.ofSeconds(5));
+        assertThatThrownBy(() -> TimeUtils.parseDurationOrThrow(""))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void parseTemporalAmountOfNull() {
+        assertThat(TimeUtils.parseTemporalAmount(null)).isEmpty();
+    }
+
+    @Test
+    void parseLocalDateTimeEdgeCases() {
+        assertThat(TimeUtils.parseLocalDateTime(null)).isEmpty();
+        assertThat(TimeUtils.parseLocalDateTime("${date}")).isEmpty();
+        assertThatThrownBy(() -> TimeUtils.parseLocalDateTime("yesterday"))
+            .isInstanceOf(DateTimeParseException.class)
+            .hasMessageStartingWith("yesterday:");
+    }
+
+    @Test
+    void parseLocalDate() {
+        assertThat(TimeUtils.parseLocalDate("2019-02-13")).contains(LocalDate.of(2019, 2, 13));
+        assertThat(TimeUtils.parseLocalDate("2019-02-13T09:16")).contains(LocalDate.of(2019, 2, 13));
+        assertThat(TimeUtils.parseLocalDate("")).isEmpty();
+        assertThat(TimeUtils.parseLocalDate("${date}")).isEmpty();
+        assertThatThrownBy(() -> TimeUtils.parseLocalDate("yesterday"))
+            .isInstanceOf(DateTimeParseException.class)
+            .hasMessageStartingWith("yesterday:");
+    }
+
+    @Test
+    void parseLocalTime() {
+        assertThat(TimeUtils.parseLocalTime("09:30")).isEqualTo(LocalTime.of(9, 30));
+        assertThat(TimeUtils.parseLocalTime("9:30")).isEqualTo(LocalTime.of(9, 30));
+    }
+
+    @Test
+    void conversions() {
+        assertThat(TimeUtils.durationOf(1500)).contains(Duration.ofMillis(1500));
+        assertThat(TimeUtils.durationOf(null)).isEmpty();
+        assertThat(TimeUtils.toSecondsInteger(Duration.ofMillis(2500))).hasValue(2);
+        assertThat(TimeUtils.toSecondsInteger(null)).isEmpty();
+        assertThat(TimeUtils.toSeconds(Duration.ofMillis(2500))).contains(2.5f);
+        assertThat(TimeUtils.toSeconds(null)).isEmpty();
+        assertThat(TimeUtils.toMillis(Duration.ofSeconds(2))).hasValue(2000);
+        assertThat(TimeUtils.toMillis(null)).isEmpty();
+    }
+
+    @Test
+    void between() {
+        Instant instant = Instant.parse("2021-08-22T20:00:14Z");
+        assertThat(TimeUtils.between(instant, instant.plusSeconds(5))).isEqualTo(Duration.ofSeconds(5));
+        assertThat(TimeUtils.between(null, instant)).isNull();
+        assertThat(TimeUtils.between(instant, null)).isNull();
+    }
+
+    @Test
+    void largerWithNull() {
+        assertThat(TimeUtils.isLarger(null, Duration.ZERO)).isFalse();
+        assertThat(TimeUtils.isLarger(Duration.ZERO, null)).isFalse();
+        assertThat(TimeUtils.isLarger(Duration.ZERO, Duration.ofSeconds(1))).isFalse();
+    }
+
+    @Test
+    void roundMillisOfNull() {
+        assertThat(TimeUtils.roundToMillis(null)).isNull();
+    }
+
+    @Test
+    void truncated() {
+        Instant instant = Instant.parse("2021-08-22T20:00:14.123456Z");
+        assertThat(TimeUtils.truncated(instant)).isEqualTo(Instant.parse("2021-08-22T20:00:14.123Z"));
+        assertThat(TimeUtils.truncatedTo(instant, ChronoUnit.SECONDS)).isEqualTo(Instant.parse("2021-08-22T20:00:14Z"));
+        assertThat(TimeUtils.truncated(null)).isNull();
+    }
 }
