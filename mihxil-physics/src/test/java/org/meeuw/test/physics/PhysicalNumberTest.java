@@ -160,6 +160,18 @@ class PhysicalNumberTest implements
         assertThat(PhysicalConstant.NA.toString(RadixNumerals.HEXADECIMAL)).startsWith("(7.F86").contains("·10¹³)₁₆ ");
     }
 
+    @Test
+    void round() {
+        PhysicalNumber precise = measurement(1.23456789, 0.000000001, m);
+        assertThat(precise.round(3).doubleValue()).isEqualTo(1.23);
+        assertThat(precise.round(3).isExact()).isTrue();
+        assertThat(precise.round(3).getUnits()).isEqualTo(m);
+
+        PhysicalNumber imprecise = measurement(1.23456789, 0.1, m);
+        assertThat(imprecise.round(5)).isSameAs(imprecise);
+        assertThat(imprecise.round(0)).isSameAs(imprecise);
+    }
+
     @Override
     public Arbitrary<PhysicalNumber> numbers() {
         return elements();

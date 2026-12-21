@@ -19,6 +19,8 @@ import lombok.Getter;
 import lombok.NonNull;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -35,6 +37,7 @@ import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.math.text.numerals.Numerals;
 import org.meeuw.math.uncertainnumbers.*;
+import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 /**
@@ -312,6 +315,26 @@ public abstract class PhysicalNumber
     @Override
     public PhysicalNumber plus(double summand) {
         return copy(get().plus(summand), units);
+    }
+
+    /**
+     * Rounds the value to the given number of significant digits, unless the uncertainty already leaves fewer. The
+     * result is then an exact {@link Measurement}, so that its digits are shown as they are.
+     *
+     * @param digits the number of significant digits. If not positive, this number is returned unchanged.
+     * @return this number if it is already less precise than that (or zero, or not finite), otherwise a rounded exact measurement.
+     * @since 1.1
+     */
+    public PhysicalNumber round(int digits) {
+        double value = doubleValue();
+        if (digits <= 0 || value == 0 || !Double.isFinite(value)) {
+            return this;
+        }
+        if (doubleUncertainty() >= Math.abs(value) * Math.pow(10, 1 - digits)) {
+            return this;
+        }
+        double rounded = new BigDecimal(value).round(new MathContext(digits, RoundingMode.HALF_EVEN)).doubleValue();
+        return new Measurement(DoubleElement.exactly(rounded), units);
     }
 
     protected abstract PhysicalNumber copy(RealNumber wrapped, Units units);

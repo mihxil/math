@@ -2,9 +2,6 @@ package org.meeuw.math.demo;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -522,7 +519,7 @@ public class UnitConverter {
 
     private static Row row(String name, SystemOfMeasurements<?> system, Function<SystemOfMeasurements<?>, Optional<Numerals>> inNumerals, int digits, Supplier<PhysicalNumber> number) {
         try {
-            PhysicalNumber result = round(number.get(), digits);
+            PhysicalNumber result = number.get().round(digits);
             String units = result.getUnitsAsString();
             // strip, because without units there may be a space at the end
             String all = result.toString().strip();
@@ -531,22 +528,6 @@ public class UnitConverter {
         } catch (RuntimeException e) {
             return new Row(name, null, null, null, String.valueOf(e.getMessage()));
         }
-    }
-
-    /**
-     * Rounds to the given number of significant digits, unless the uncertainty already leaves fewer. The result is then exact, so that its
-     * digits are shown as they are.
-     */
-    static PhysicalNumber round(PhysicalNumber number, int digits) {
-        double value = number.doubleValue();
-        if (digits <= 0 || value == 0 || !Double.isFinite(value)) {
-            return number;
-        }
-        if (number.doubleUncertainty() >= Math.abs(value) * Math.pow(10, 1 - digits)) {
-            return number;
-        }
-        double rounded = new BigDecimal(value).round(new MathContext(digits, RoundingMode.HALF_EVEN)).doubleValue();
-        return new Measurement(exactly(rounded), number.getUnits());
     }
 
     private static Map<String, SystemOfMeasurements<?>> systemsByName() {
