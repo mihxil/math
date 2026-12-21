@@ -234,15 +234,18 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
     protected UncertainNumber<BigDecimal> uncertain(BigDecimal newValue, BigDecimal propagatedUncertainty) {
         return ImmutableUncertainNumber.of(
             newValue,
-            () -> withUncertaintyContext(() -> {
+            () -> {
+                // the rounding uncertainty of the value itself, so in the context of the value, not of the uncertainty
                 BigDecimal rounding = uncertaintyForBigDecimal(newValue, context());
-                BigDecimal sumSquares = rounding.multiply(rounding, uncertaintyContext())
-                    .add(
-                        propagatedUncertainty.abs().multiply(propagatedUncertainty.abs(), uncertaintyContext()),
-                        uncertaintyContext()
-                    );
-                return BigDecimalMath.sqrt(sumSquares, uncertaintyContext());
-            })
+                return withUncertaintyContext(() -> {
+                    BigDecimal sumSquares = rounding.multiply(rounding, uncertaintyContext())
+                        .add(
+                            propagatedUncertainty.abs().multiply(propagatedUncertainty.abs(), uncertaintyContext()),
+                            uncertaintyContext()
+                        );
+                    return BigDecimalMath.sqrt(sumSquares, uncertaintyContext());
+                });
+            }
         );
     }
 
