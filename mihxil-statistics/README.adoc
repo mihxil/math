@@ -71,24 +71,22 @@ Just to keep track of averages and standard deviations of incoming data.
 
 === Statistical Long
 
-Allows entering 'longs' and similar objects, like durations.
+Allows entering 'longs'. For instants and durations there are `StatisticalInstantImpl` and `StatisticalDurationImpl`,
+which also are `UncertainInstant` and `UncertainDuration` respectively.
 
 
 .keeps tracks of durations (in nanoseconds)
 [source,java]
 ----
-StatisticalLong mes = new StatisticalLong(DURATION_NS);
+StatisticalDurationImpl mes = new StatisticalDurationImpl(ChronoUnit.NANOS);
 
 mes.enter(Duration.ofNanos(10), Duration.ofNanos(20));
 assertThat(mes.durationValue()).isEqualTo(Duration.ofNanos(15));
-assertThat(mes.optionalDurationValue()).contains(Duration.ofNanos(15));
-
 assertThat(mes.getStandardDeviation()).isEqualTo(5.0d); // 5 ns
+assertThat(mes.durationUncertainty()).isEqualTo(Duration.ofNanos(5));
 
 mes.enter(Duration.ofMinutes(5));
-
 assertThat(mes.optionalDurationValue()).contains(Duration.parse("PT1M40.00000001S"));
-
 ----
 
 === Statistical Double
