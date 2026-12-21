@@ -4282,9 +4282,6 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
 <span class="keyword">import</span> <span class="include">java.lang.reflect.Field</span>;
 <span class="keyword">import</span> <span class="include">java.lang.reflect.Modifier</span>;
-<span class="keyword">import</span> <span class="include">java.math.BigDecimal</span>;
-<span class="keyword">import</span> <span class="include">java.math.MathContext</span>;
-<span class="keyword">import</span> <span class="include">java.math.RoundingMode</span>;
 <span class="keyword">import</span> <span class="include">java.util</span>.*;
 <span class="keyword">import</span> <span class="include">java.util.function.Function</span>;
 <span class="keyword">import</span> <span class="include">java.util.function.Supplier</span>;
@@ -4473,12 +4470,13 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * The links of the Javadoc of a unit of the system: of its enum constant (for the base units), or else of the public static field of the system itself that holds it.
+     * The links of a unit of the system: those of its {@link Unit#getDescription() description} (the Javadoc of its enum constant, for the base units), and of the public static field of the system itself that holds it.
      *
      * @param fieldLinks see {@link #linksOfStaticFields(Class)}
      */</span>
     <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">List</span>&lt;Link&gt; linksOf(<span class="predefined-type">Object</span> unit, <span class="predefined-type">Map</span>&lt;<span class="predefined-type">Object</span>, <span class="predefined-type">List</span>&lt;Link&gt;&gt; fieldLinks) {
-        <span class="keyword">return</span> unit <span class="keyword">instanceof</span> <span class="predefined-type">Enum</span>&lt;?&gt; constant ? JavadocLinks.of(constant) : fieldLinks.getOrDefault(unit, <span class="predefined-type">List</span>.of());
+        Description description = unit <span class="keyword">instanceof</span> Unit&lt;?&gt; u ? u.getDescription() : <span class="predefined-constant">null</span>;
+        <span class="keyword">return</span> JavadocLinks.merge(description == <span class="predefined-constant">null</span> ? <span class="predefined-type">List</span>.of() : description.links(), fieldLinks.getOrDefault(unit, <span class="predefined-type">List</span>.of()));
     }
 
     <span class="comment">/**
@@ -4801,7 +4799,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
     <span class="directive">private</span> <span class="directive">static</span> Row row(<span class="predefined-type">String</span> name, SystemOfMeasurements&lt;?&gt; system, Function&lt;SystemOfMeasurements&lt;?&gt;, Optional&lt;Numerals&gt;&gt; inNumerals, <span class="type">int</span> digits, Supplier&lt;PhysicalNumber&gt; number) {
         <span class="keyword">try</span> {
-            PhysicalNumber result = round(number.get(), digits);
+            PhysicalNumber result = number.get().round(digits);
             <span class="predefined-type">String</span> units = result.getUnitsAsString();
             <span class="comment">// strip, because without units there may be a space at the end</span>
             <span class="predefined-type">String</span> all = result.toString().strip();
@@ -4810,22 +4808,6 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         } <span class="keyword">catch</span> (<span class="exception">RuntimeException</span> e) {
             <span class="keyword">return</span> <span class="keyword">new</span> Row(name, <span class="predefined-constant">null</span>, <span class="predefined-constant">null</span>, <span class="predefined-constant">null</span>, <span class="predefined-type">String</span>.valueOf(e.getMessage()));
         }
-    }
-
-    <span class="comment">/**
-     * Rounds to the given number of significant digits, unless the uncertainty already leaves fewer. The result is then exact, so that its
-     * digits are shown as they are.
-     */</span>
-    <span class="directive">static</span> PhysicalNumber round(PhysicalNumber number, <span class="type">int</span> digits) {
-        <span class="type">double</span> value = number.doubleValue();
-        <span class="keyword">if</span> (digits &lt;= <span class="integer">0</span> || value == <span class="integer">0</span> || !<span class="predefined-type">Double</span>.isFinite(value)) {
-            <span class="keyword">return</span> number;
-        }
-        <span class="keyword">if</span> (number.doubleUncertainty() &gt;= <span class="predefined-type">Math</span>.abs(value) * <span class="predefined-type">Math</span>.pow(<span class="integer">10</span>, <span class="integer">1</span> - digits)) {
-            <span class="keyword">return</span> number;
-        }
-        <span class="type">double</span> rounded = <span class="keyword">new</span> <span class="predefined-type">BigDecimal</span>(value).round(<span class="keyword">new</span> <span class="predefined-type">MathContext</span>(digits, <span class="predefined-type">RoundingMode</span>.HALF_EVEN)).doubleValue();
-        <span class="keyword">return</span> <span class="keyword">new</span> Measurement(exactly(rounded), number.getUnits());
     }
 
     <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systemsByName() {
