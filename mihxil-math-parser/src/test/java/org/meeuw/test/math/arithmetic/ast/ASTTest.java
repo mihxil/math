@@ -158,6 +158,15 @@ class ASTTest {
         assertThat(nested.eval().doubleValue()).isEqualTo(-6d);
     }
 
+    /**
+     * {@code ⋅} is multiplication, {@code *} the (group) operation.
+     */
+    @Test
+    void operatorSymbols() {
+        assertThat(AST.toInfix(AST.parse("2 ⋅ 3", INSTANCE))).isEqualTo("2 ⋅ 3");
+        assertThat(AST.toInfix(AST.parse("2 * 3", INSTANCE))).isEqualTo("2 * 3");
+    }
+
     @Test
     void constants() {
         assertThat(AST.parse("2 * pi", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
