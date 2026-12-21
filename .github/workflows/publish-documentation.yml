@@ -9,6 +9,7 @@ on:
       - '**-source-docinfo.html'
       - 'docs/Makefile'
       - 'docs/shapes/*.svg'
+      - 'docs/algebras.dot.m4'
       - 'mihxil-demo/sass/*'
       - 'mihxil-demo/resources/**'
       - '.github/workflows/publish-documentation.yml'
