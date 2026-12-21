@@ -119,6 +119,26 @@ class UnitsTest implements MultiplicativeAbelianGroupTheory<Units> {
 
     }
 
+    /**
+     * {@code S·Ω} is exactly one, so multiplying {@code °F} by it, in any order, must keep the offset of {@code °F}.
+     */
+    @Test
+    void affineUnitTimesOneIsAssociative() {
+        Units left = SI.degF.times(SI.S).times(SI.Ω);
+        Units right = SI.degF.times(SI.S.times(SI.Ω));
+
+        assertThat(left.getSIOffset().doubleValue()).isEqualTo(SI.degF.getSIOffset().doubleValue());
+        assertThat(left).isEqualTo(right);
+        assertThat(left).isEqualTo(SI.degF);
+    }
+
+    /** Two affine units in one product: the offset has no meaning there. */
+    @Test
+    void twoAffineUnitsHaveNoOffset() {
+        Units product = SI.degF.times(SI.S).times(SI.degF);
+        assertThat(product.getSIOffset().isZero()).isTrue();
+    }
+
     @Test
     void forDivision() {
         assertThat(Units.forDivision(DISTANCE, TIME).toString()).isEqualTo("m·s⁻¹");

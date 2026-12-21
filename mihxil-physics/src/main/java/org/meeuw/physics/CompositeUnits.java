@@ -87,12 +87,37 @@ public class CompositeUnits implements Units  {
     }
 
 
+    /**
+     * The offset of the one affine unit (like {@code °F}) in this product, if the other parts together are exactly one
+     * (like {@code S·Ω} in {@code °F·S·Ω}). Otherwise, there is no offset. This makes {@code (°F·S)·Ω} equal to
+     * {@code °F·(S·Ω)}, which is just {@code °F}.
+     */
     @Override
     public RealNumber getSIOffset() {
         if (exponents.length == 1 && exponents[0].exponent.equals(Fraction.ONE)) {
             return exponents[0].unit.getSIOffset();
         }
+        UnitExponent<?> affine = null;
+        for (UnitExponent<?> unitExponent : exponents) {
+            if (!unitExponent.unit.getSIOffset().isZero()) {
+                if (affine != null) {
+                    // more than one affine unit, the offset has no meaning
+                    return Units.super.getSIOffset();
+                }
+                affine = unitExponent;
+            }
+        }
+        if (affine != null
+            && affine.exponent.equals(Fraction.ONE)
+            && getPhysicalDimensions().equals(affine.unit.getPhysicalDimensions())
+            && approximatelyEqual(getSIFactor().doubleValue(), affine.unit.getSIFactor().doubleValue())) {
+            return affine.unit.getSIOffset();
+        }
         return Units.super.getSIOffset();
+    }
+
+    private static boolean approximatelyEqual(double d1, double d2) {
+        return Math.abs(d1 - d2) <= 1e-12 * Math.max(Math.abs(d1), Math.abs(d2));
     }
 
     @Override
