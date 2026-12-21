@@ -49,7 +49,7 @@ public class UncertainFormatUtils {
             try {
                 format.format(error, appendable, position);
             } catch (IllegalArgumentException iae) {
-                throw new IllegalArgumentException(error + ":" + iae.getMessage(), iae.getCause());
+                throw new IllegalArgumentException(error + ":" + iae.getMessage(), iae);
             }
         }
          // remove error indication again if it contains only zeros
@@ -88,7 +88,7 @@ public class UncertainFormatUtils {
             try {
                 format.format(error, appendable, pos);
             } catch (IllegalArgumentException illegalArgumentException) {
-                throw new IllegalArgumentException(error + ":" + illegalArgumentException.getMessage(), illegalArgumentException.getCause());
+                throw new IllegalArgumentException(error + ":" + illegalArgumentException.getMessage(), illegalArgumentException);
             }
         }
         // remove error indication again if it contains only zeros
