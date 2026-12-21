@@ -2,15 +2,23 @@ package org.meeuw.test.math.arithmetic.ast;
 
 import lombok.extern.java.Log;
 
+import java.math.BigInteger;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.math.abstractalgebra.integers.NaturalNumber;
+import org.meeuw.math.abstractalgebra.integers.NaturalNumbers;
+import org.meeuw.math.abstractalgebra.permutations.Permutation;
+import org.meeuw.math.abstractalgebra.permutations.PermutationGroup;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
 import static org.meeuw.math.abstractalgebra.reals.RealField.INSTANCE;
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
@@ -136,5 +144,63 @@ class ASTTest {
         // a quoted literal must not be rewritten, also if it contains a mixed number or scientific notation
         assertThat(AST.parse("\"1.5·10³\" + 1", INSTANCE).eval().doubleValue()).isEqualTo(1501.0);
         assertThat(AST.parse("1.5·10³ + 1", INSTANCE).eval().doubleValue()).isEqualTo(1501.0);
+    }
+
+    @Test
+    void unaryOperationToInfix() {
+        Expression<RealNumber> negated = AST.parse("-(1 + 2)", INSTANCE);
+        assertThat(negated).isInstanceOf(UnaryOperation.class);
+        assertThat(AST.toInfix(negated)).isEqualTo("-(1 + 2)");
+        assertThat(negated.eval().doubleValue()).isEqualTo(-3d);
+
+        Expression<RealNumber> nested = AST.parse("2 * -(1 + 2)", INSTANCE);
+        assertThat(AST.toInfix(nested)).isEqualTo("2 * (-(1 + 2))");
+        assertThat(nested.eval().doubleValue()).isEqualTo(-6d);
+    }
+
+    @Test
+    void constants() {
+        assertThat(AST.parse("2 * pi", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
+        assertThat(AST.parse("-pi", INSTANCE).eval().doubleValue()).isCloseTo(-Math.PI, within(1e-12));
+        assertThat(AST.parse("+e", INSTANCE).eval().doubleValue()).isCloseTo(Math.E, within(1e-12));
+    }
+
+    @Test
+    void withSignInMultiplicativeGroup() {
+        PermutationGroup group = PermutationGroup.ofDegree(3);
+        Permutation cycle = group.stream().filter(p -> !p.inverse().equals(p)).findFirst().orElseThrow();
+
+        assertThat(AST.withSign("-", cycle, group)).isEqualTo(cycle.inverse());
+        assertThat(AST.withSign("+", cycle, group)).isSameAs(cycle);
+        assertThat(AST.withSign(null, cycle, group)).isSameAs(cycle);
+    }
+
+    @Test
+    void withSignWithoutNegationOrInverse() {
+        NaturalNumber three = NaturalNumbers.INSTANCE.newElement(BigInteger.valueOf(3));
+
+        assertThat(AST.withSign(null, three, NaturalNumbers.INSTANCE)).isSameAs(three);
+        assertThat(AST.withSign("+", three, NaturalNumbers.INSTANCE)).isEqualTo(three);
+    }
+
+    @Test
+    void parseWithLiterals() {
+        Expression<RealNumber> parsed = AST.parse("2 + 1", INSTANCE,
+            literal -> "2".equals(literal) ? Optional.of(exactly(5)) : Optional.empty());
+        assertThat(parsed.eval().doubleValue()).isEqualTo(6d);
+    }
+
+    @Test
+    void parseAsOneLiteral() {
+        // the parser doesn't understand ±, but the structure itself does
+        Expression<RealNumber> parsed = AST.parse("1.5 ± 0.1", INSTANCE);
+        assertThat(parsed).isInstanceOf(Value.class);
+        assertThat(parsed.eval().doubleValue()).isEqualTo(1.5);
+    }
+
+    @Test
+    void parseUnparsable() {
+        assertThatThrownBy(() -> AST.parse("1 + + )", INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 }
