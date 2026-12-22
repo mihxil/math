@@ -558,3 +558,20 @@ void cylindersAndCones(String file, Consumer<SVGSolidOfRevolution.Builder<Ration
 image:{docs}/shapes/cylinders-and-cones.svg[width=200,title="cylinders and cones", link="{docs}/shapes/cylinders-and-cones.svg"]
 image:{docs}/shapes/cylinders-and-cones-filled.svg[width=200,title="filled cylinders and cones", link="{docs}/shapes/cylinders-and-cones-filled.svg"]
 image:{docs}/shapes/cylinders-and-cones-turning.svg[width=200,title="turning cylinders and cones", link="{docs}/shapes/cylinders-and-cones-turning.svg"]
+
+=== Metadata
+
+Every document starts with a comment that says it was made with `mihxil-shapes`, with links to this repository and to
+the demo. A title, an author, a license and a source can be added with `withMetadata`; they are written in a `<metadata>`
+block (Dublin Core and Creative Commons terms, like Inkscape writes them).
+
+[source,java]
+----
+var document = SVGDocument.default3DDocument()
+    .withSize(RectangularCuboid.of(100, 100, 100))
+    .withMetadata(SVGMetadata.EMPTY
+        .withTitle("A cube")
+        .withAuthor("Someone")
+        .withLicense("https://creativecommons.org/licenses/by-sa/4.0/")
+        .withSource("https://example.org/cube?a=1&b=2"));
+----

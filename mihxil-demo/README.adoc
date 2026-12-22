@@ -2563,11 +2563,13 @@ public static String svg(String type, String height, String sides, String angle,
     String color = blank(fill) ? null : fill.trim();
     Duration turn = blank(period) || Double.parseDouble(period.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(period.trim()) * 1000));
 
+    var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), n);
     var document = default3DDocument(RealField.INSTANCE)
         .withSize(SIZE)
+        .withMetadata(metadata(unit.getDescription()))
         .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
     // the size that fills the drawing: as large as the unit solid fits
-    double scale = fittingRadius() / reach(solid(type, RealNumber.of(1), RealNumber.of(proportion), n).circumscribedSphere());
+    double scale = fittingRadius() / reach(unit.circumscribedSphere());
     RealNumber s = RealNumber.of(scale);
     RealNumber h = RealNumber.of(scale * proportion);
     switch (type) {
@@ -2612,6 +2614,7 @@ public static String figure(String type, String height, String sides, String ang
     boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
     var document = default2DDocument(RealField.INSTANCE)
         .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+        .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).getDescription()))
         .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))))
         .addInfo();
     switch (type) {
@@ -2974,7 +2977,8 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now.
+     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
+     * the address of this page, which leads back to the same drawing.
      */
     download() {
         const shown = this.svg.querySelector('svg');
@@ -2993,7 +2997,12 @@ export class ShapesClass extends BaseClass {
                 animate.setAttribute('begin', `-${now.toFixed(3)}s`);
             }
         }
-        const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'});
+        this.updateUrl();
+        for (const source of svg.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'source')) {
+            source.textContent = location.href;
+        }
+        const generator = this.generator ? `<!--${this.generator}-->\n` : '';
+        const blob = new Blob([generator + new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'});
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = this.type.value.toLowerCase().replaceAll('_', '-') + '.svg';
@@ -3061,7 +3070,10 @@ export class ShapesClass extends BaseClass {
         if (previous) {
             this.moment = previous.getCurrentTime();
         }
-        this.svg.innerHTML = svg;
+        // as XML, so that the namespaces of the metadata stay
+        const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        this.generator = [...parsed.childNodes].find(node => node.nodeType === Node.COMMENT_NODE)?.data;
+        this.svg.replaceChildren(document.importNode(parsed.documentElement, true));
         // scale it to the width of the page
         const element = this.svg.querySelector('svg');
         element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
