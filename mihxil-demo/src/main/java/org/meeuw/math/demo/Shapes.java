@@ -121,6 +121,7 @@ public class Shapes {
         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
+    // tag::svg[]
     /**
      * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
      * of the drawing, also when it is turned.
@@ -222,6 +223,7 @@ public class Shapes {
         double target = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2;
         return target * EYE / Math.sqrt(EYE * EYE + target * target);
     }
+    // end::svg[]
 
     static Solid<RealNumber, RealNumber> solid(String type, RealNumber size, RealNumber height, int sides) {
         return switch (type) {

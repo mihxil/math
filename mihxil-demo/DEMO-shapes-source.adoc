@@ -57,3 +57,20 @@ Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle o
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++
+
+[%collapsible, title=java]
+====
+This is the source code for the above.
+[source,java]
+----
+include::src/main/java/org/meeuw/math/demo/Shapes.java[indent=-,tag=svg]
+----
+====
+[%collapsible, title=javascript]
+====
+This is the source code for the above.
+[source,javascript]
+----
+include::resources/js/shapes.js[indent=-,tag=shapes]
+----
+====
