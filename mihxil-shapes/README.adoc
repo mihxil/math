@@ -280,6 +280,37 @@ void archimedeanSolids() throws Exception {
 
 image:{docs}/shapes/archimedean-solids.svg[width=420,title="archimedean solids", link="{docs}/shapes/archimedean-solids.svg"]
 
+=== The Catalan solids
+
+Their duals: a vertex for every face of an Archimedean solid, and a face for every vertex. Among them the rhombic
+dodecahedron and the rhombic triacontahedron, of which all faces are rhombi.
+
+[source,java]
+----
+@Test
+void catalanSolids() throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(420, 260, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+    CatalanSolidEnum[] types = CatalanSolidEnum.values();
+    for (int i = 0; i < types.length; i++) {
+        // the shortest edge that gives a circumradius of about 32. The vertices are not all equally far away.
+        double circumradius = new CatalanSolid<>(types[i], RealNumber.of(1.0)).vertices().mapToDouble(v -> v.abs().doubleValue()).max().orElseThrow();
+        document.addPolyhedron(new LocatedSolid<>(
+            new CatalanSolid<>(types[i], RationalNumber.of(Math.round(320 / circumradius), 10)),
+            FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO)), s -> s
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+            .startAngle(30)
+        );
+    }
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "catalan-solids.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/catalan-solids.svg[width=420,title="catalan solids", link="{docs}/shapes/catalan-solids.svg"]
+
 === Prisms, antiprisms, pyramids and convex hulls
 
 The convex hull of any points (`ConvexPolyhedron`) is a polyhedron too. What is behind can also be dotted (`DOTTED`),
@@ -326,6 +357,46 @@ static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, lon
 ----
 
 image:{docs}/shapes/solids-turning.svg[width=420,title="prism, antiprism, pyramids and a convex hull", link="{docs}/shapes/solids-turning.svg"]
+
+=== Bipyramids, trapezohedra and frusta
+
+A bipyramid is two pyramids on one polygon, a trapezohedron the dual of an antiprism (with five sides it is a ten-sided
+die), and a frustum a pyramid or a cone with its top cut off.
+
+[source,java]
+----
+@Test
+void bipyramidsAndFrusta() throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(340, 120, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+    List<Polyhedron<RationalNumber, BigDecimalElement>> polyhedra = List.of(
+        new Bipyramid<>(5, RationalNumber.of(30), RationalNumber.of(60)),
+        // the shape of a ten-sided die
+        new Trapezohedron<>(5, RationalNumber.of(20)),
+        new Frustum<>(6, RationalNumber.of(30), RationalNumber.of(15), RationalNumber.of(40))
+    );
+    for (int i = 0; i < polyhedra.size(); i++) {
+        document.addPolyhedron(new LocatedSolid<>(polyhedra.get(i), point(-120 + 80 * i, 0, 0)), s -> s
+            .period(Duration.ofSeconds(20))
+            .frames(36)
+            .fill("#cc9966")
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO)));
+    }
+    document.addConicalFrustum(new LocatedSolid<>(
+        new ConicalFrustum<>(RationalNumber.of(30), RationalNumber.of(15), RationalNumber.of(40)), point(120, 0, 0)), s -> s
+        .period(Duration.ofSeconds(20))
+        .frames(36)
+        .fill("#cc9966")
+        .rulings(12)
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO)));
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "bipyramids-and-frusta.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/bipyramids-and-frusta.svg[width=340,title="bipyramid, trapezohedron and frusta", link="{docs}/shapes/bipyramids-and-frusta.svg"]
 
 === Filled faces
 

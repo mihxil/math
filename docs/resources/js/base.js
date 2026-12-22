@@ -244,6 +244,25 @@ export class BaseClass {
         }
     }
 
+    /**
+     * Links, separated by dots. They open in a new tab.
+     */
+    static anchors(links) {
+        const result = [];
+        for (const link of links || []) {
+            const a = document.createElement("a");
+            a.href = link.url;
+            a.textContent = link.title;
+            a.target = "_blank";
+            a.rel = "noopener";
+            if (result.length) {
+                result.push(" · ");
+            }
+            result.push(a);
+        }
+        return result;
+    }
+
     async onSubmit(Class) {
         console.log("No override, this is abstract");
     }

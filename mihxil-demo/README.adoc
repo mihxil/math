@@ -2529,6 +2529,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
     </div>
   </div>
+  <p id="shapes_links" class="help" hidden></p>
   <button name="submit" class="cheerpjprogress">draw</button>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button></div>
@@ -2547,7 +2548,7 @@ This is the source code for the above.
  *
  * @param type        the {@link Type#name() name} of a type
  * @param height      for the types that have a height, how high they are relative to their edge or radius
- * @param sides       the number of sides, for prisms, antiprisms and pyramids
+ * @param sides       the number of sides, for the polyhedra that have one, like prisms
  * @param angle       how far (in degrees) it is turned around a tilted axis
  * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
  * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
@@ -2574,6 +2575,7 @@ public static String svg(String type, String height, String sides, String angle,
             .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(startAngle, hidden, color, turn));
         case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(startAngle, hidden, color, turn));
+        case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(startAngle, hidden, color, turn));
         default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
             .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
@@ -2767,6 +2769,13 @@ export class ShapesClass extends BaseClass {
         }
         this.form.querySelector('.shapes_height').hidden = !type.height;
         this.form.querySelector('.shapes_sides').hidden = !type.sides;
+        // where to read more about it
+        const links = this.form.querySelector('#shapes_links');
+        links.replaceChildren();
+        links.hidden = !type.links?.length;
+        if (!links.hidden) {
+            links.append("More: ", ...BaseClass.anchors(type.links));
+        }
         if (type.heightLabel) {
             this.form.querySelector('label[for=shapes_height]').textContent = type.heightLabel;
         }

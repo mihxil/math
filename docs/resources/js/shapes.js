@@ -120,6 +120,13 @@ export class ShapesClass extends BaseClass {
         }
         this.form.querySelector('.shapes_height').hidden = !type.height;
         this.form.querySelector('.shapes_sides').hidden = !type.sides;
+        // where to read more about it
+        const links = this.form.querySelector('#shapes_links');
+        links.replaceChildren();
+        links.hidden = !type.links?.length;
+        if (!links.hidden) {
+            links.append("More: ", ...BaseClass.anchors(type.links));
+        }
         if (type.heightLabel) {
             this.form.querySelector('label[for=shapes_height]').textContent = type.heightLabel;
         }

@@ -2617,6 +2617,7 @@ table(rows) {
       <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
     </div>
   </div>
+  <p id="shapes_links" class="help" hidden></p>
   <button name="submit" class="cheerpjprogress">draw</button>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button></div>
@@ -2636,7 +2637,7 @@ table(rows) {
  *
  * @param type        the {@link Type#name() name} of a type
  * @param height      for the types that have a height, how high they are relative to their edge or radius
- * @param sides       the number of sides, for prisms, antiprisms and pyramids
+ * @param sides       the number of sides, for the polyhedra that have one, like prisms
  * @param angle       how far (in degrees) it is turned around a tilted axis
  * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
  * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
@@ -2663,6 +2664,7 @@ table(rows) {
             .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(startAngle, hidden, color, turn));
         <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -&gt; b
             .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
@@ -2861,6 +2863,13 @@ const PARAMETERS = {
         }
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_height</span><span class="delimiter">'</span></span>).hidden = !type.height;
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_sides</span><span class="delimiter">'</span></span>).hidden = !type.sides;
+        <span class="comment">// where to read more about it</span>
+        const links = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_links</span><span class="delimiter">'</span></span>);
+        links.replaceChildren();
+        links.hidden = !type.links?.length;
+        <span class="keyword">if</span> (!links.hidden) {
+            links.append(<span class="string"><span class="delimiter">&quot;</span><span class="content">More: </span><span class="delimiter">&quot;</span></span>, ...BaseClass.anchors(type.links));
+        }
         <span class="keyword">if</span> (type.heightLabel) {
             <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_height]</span><span class="delimiter">'</span></span>).textContent = type.heightLabel;
         }
@@ -3172,7 +3181,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 22:32:38 UTC
+Last updated 2026-12-22 22:56:11 UTC
 </div>
 </div>
 </body>
