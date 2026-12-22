@@ -1564,6 +1564,31 @@ void spheres(String file,
 }
 
 @Test
+void cylindersAndCones() throws Exception {
+    cylindersAndCones("cylinders-and-cones.svg", s -> {});
+    cylindersAndCones("cylinders-and-cones-filled.svg", s -> s.fill("#6699cc"));
+    cylindersAndCones("cylinders-and-cones-turning.svg", s -> s.period(Duration.ofSeconds(20)));
+}
+
+/**
+ * A cylinder and a cone, tilted, with a sphere in front of them.
+ */
+void cylindersAndCones(String file, Consumer<SVGSolidOfRevolution.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    FieldVector3<RationalNumber, BigDecimalElement> axis = FieldVector3.of(RationalNumber.of(1), RationalNumber.ZERO, RationalNumber.of(1));
+    document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20)),
+        s -> how.accept(s.axis(axis).startAngle(25).rulings(12)));
+    document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20)),
+        s -> how.accept(s.axis(axis).startAngle(-30).rulings(12)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(20)), point(-15, 25, 40)), s -> {});
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+
+@Test
 void overlappingSolids() throws Exception {
     overlappingSolids("overlapping-solids.svg", s -> {});
     overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
@@ -1617,6 +1642,13 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
 image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/spheres.svg"]
 image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
 image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
+
+Cylinders and cones are drawn with `addCylinder` and `addCone`: their circles, the outline of the side, and lines along
+the side (`rulings`). Like polyhedra, they can be turned, turn, be filled, and hide other solids.
+
+image:{docs}/shapes/cylinders-and-cones.svg[width=200,title="cylinders and cones", link="{docs}/shapes/cylinders-and-cones.svg"]
+image:{docs}/shapes/cylinders-and-cones-filled.svg[width=200,title="filled cylinders and cones", link="{docs}/shapes/cylinders-and-cones-filled.svg"]
+image:{docs}/shapes/cylinders-and-cones-turning.svg[width=200,title="turning cylinders and cones", link="{docs}/shapes/cylinders-and-cones-turning.svg"]
 
 :leveloffset!:
 
@@ -1759,7 +1791,7 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.
 
- `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. `SVGSolidsDocument` draws them as wire frames, with a grid, projected with its `Projection`. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (`ConvexPolyhedron`); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. Spheres are drawn like a globe (`SVGSphere`).
+ `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. `SVGSolidsDocument` draws them as wire frames, with a grid, projected with its `Projection`. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (`ConvexPolyhedron`); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. Spheres are drawn like a globe (`SVGSphere`), and there are cylinders and cones (`Cylinder`, `Cone`, drawn by `SVGSolidOfRevolution`).
 
  See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
