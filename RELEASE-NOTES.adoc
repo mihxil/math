@@ -125,5 +125,9 @@ milliseconds.
 * `StatisticalLong` in instant or duration mode: `instantUncertainty()` and `durationUncertainty()` return the standard
   deviation instead of `null`, and `until(...)` of a duration no longer adds it. An empty `StatisticalInstant` or
   `StatisticalDuration` throws `NoValues` instead of a `StackOverflowError`.
+* Shapes follow the convention of elements for `equals`: `strictlyEquals` by default, and `eq` with loose equals
+  (see `CompareConfiguration`). The two-dimensional shapes used `eq` always, so shapes of uncertain numbers that were
+  equal may not be any more; use `CompareConfiguration.withLooseEquals` where that is intended. Solids had no `equals`
+  at all. `RegularPolygon#strictlyEquals` now also compares the number of sides, and `Ellipse#eq` the angle.
 * `CompositeUnits#getSIOffset()`: units like `°F·Ω·S` (an affine unit times units that together are exactly one) have
   the offset of the affine unit, instead of none.

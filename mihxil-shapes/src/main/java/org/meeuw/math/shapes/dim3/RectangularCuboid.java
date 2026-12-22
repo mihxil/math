@@ -7,6 +7,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
@@ -111,6 +112,19 @@ public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends Com
         return width.eq(o.width) && height.eq(o.height) && depth.eq(o.depth);
     }
 
+    /**
+     * See {@link Shape#equals(Shape, Object)}.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Shape.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return width.hashCode() + 31 * height.hashCode() + 13 * depth.hashCode();
+    }
+
     @Override
     public boolean strictlyEquals(Object o) {
         return strictlyEqual(this, o, RectangularCuboid::width, RectangularCuboid::height, RectangularCuboid::depth);
@@ -123,7 +137,7 @@ public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends Com
 
     @Override
     public RectangularCuboid<F, C> dividedBy(@NotZero long divisor) {
-        return new RectangularCuboid<>(width.dividedBy(divisor), height.dividedBy(divisor), depth.times(divisor));
+        return new RectangularCuboid<>(width.dividedBy(divisor), height.dividedBy(divisor), depth.dividedBy(divisor));
     }
 
 

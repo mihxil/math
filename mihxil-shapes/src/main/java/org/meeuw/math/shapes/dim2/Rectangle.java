@@ -12,6 +12,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
 import org.meeuw.math.shapes.Angle;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
@@ -239,12 +240,7 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
     @SuppressWarnings("unchecked")
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Rectangle<?, ?> rectangle)) return false;
-        if (!rectangle.field.equals(field)) {
-            return false;
-        }
-        return eq((Rectangle<E, C>) rectangle);
+        return Shape.equals(this, o);
     }
 
     @Override

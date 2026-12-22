@@ -11,6 +11,7 @@ import org.meeuw.math.NonExact;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.Uncertain;
 import org.meeuw.math.validation.NotZero;
 
@@ -173,19 +174,13 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
         if (!(other instanceof Ellipse<E, C> ellipse)) {
             return false;
         }
-        return  this.radiusx.eq(ellipse.radiusx) && this.radiusy.eq(ellipse.radiusy);
+        return  this.radiusx.eq(ellipse.radiusx) && this.radiusy.eq(ellipse.radiusy) && this.angle.eq(ellipse.angle);
     }
 
     @SuppressWarnings({"unchecked"})
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Ellipse)) return false;
-        Ellipse<?, ?> ellipse = (Ellipse<?, ?>) o;
-        if (!ellipse.field.equals(field)) {
-            return false;
-        }
-        return eq((Ellipse<E, C>) ellipse);
+        return Shape.equals(this, o);
     }
 
     @Override

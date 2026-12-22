@@ -15,6 +15,7 @@ import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.theories.BasicObjectTheory;
 
 import static org.meeuw.assertj.Assertions.assertThat;
+import static org.meeuw.math.uncertainnumbers.CompareConfiguration.withLooseEquals;
 
 
 public interface FigureTheory<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>,  F extends Figure<E, C>> extends BasicObjectTheory<F> {
@@ -35,7 +36,8 @@ public interface FigureTheory<E extends ScalarFieldElement<E, C>, C extends Comp
         E multiplier = x.field().nextRandom(random).abs();
         Figure<E, C> multiplied = x.times(multiplier);
         info("%s x %s = %s", x, multiplier, multiplied);
-        assertThat(multiplied.times(multiplier.inverse())).isEqualTo(x);
+        // only approximately the same for uncertain numbers
+        withLooseEquals(() -> assertThat(multiplied.times(multiplier.inverse())).isEqualTo(x));
     }
 
 

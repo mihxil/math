@@ -11,6 +11,7 @@ import org.meeuw.math.abstractalgebra.dihedral.DihedralGroup;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 
 import org.meeuw.math.shapes.Angle;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
@@ -177,12 +178,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
     @SuppressWarnings("unchecked")
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RegularPolygon<?, ?> ngon)) return false;
-        if (!ngon.field.equals(field)) {
-            return false;
-        }
-        return eq((RegularPolygon<E, C>) ngon);
+        return Shape.equals(this, o);
     }
 
     @Override
@@ -225,7 +221,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
 
     @Override
     public boolean strictlyEquals(Object o) {
-        return strictlyEqual(this, o, RegularPolygon::size);
+        return strictlyEqual(this, o, RegularPolygon::n, RegularPolygon::size);
     }
 
 }

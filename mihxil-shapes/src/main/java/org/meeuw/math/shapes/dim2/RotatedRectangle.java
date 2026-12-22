@@ -11,6 +11,7 @@ import org.meeuw.math.abstractalgebra.dim2.*;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.Angle;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
@@ -165,12 +166,7 @@ public class RotatedRectangle<E extends ScalarFieldElement<E, C>, C extends Comp
     @SuppressWarnings("unchecked")
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof RotatedRectangle<?, ?> rectangle)) return false;
-        if (!rectangle.field.equals(field)) {
-            return false;
-        }
-        return eq((RotatedRectangle<E, C>) rectangle);
+        return Shape.equals(this, o);
     }
 
     @Override

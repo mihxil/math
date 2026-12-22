@@ -9,6 +9,7 @@ import org.meeuw.math.NonExact;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
@@ -158,12 +159,7 @@ public class Circle<
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Circle<?, ?> circle)) return false;
-        if (!circle.field.equals(field)) {
-            return false;
-        }
-        return eq((Circle<E, C>) circle);
+        return Shape.equals(this, o);
     }
 
     @Override

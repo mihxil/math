@@ -3,6 +3,7 @@ package org.meeuw.math.shapes.dim3;
 import lombok.Getter;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
 import org.meeuw.math.validation.NotZero;
 
@@ -75,6 +76,19 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
     @Override
     public String parametersString() {
         return radius.toString();
+    }
+
+    /**
+     * See {@link Shape#equals(Shape, Object)}.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Shape.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return radius.hashCode();
     }
 
     @Override
