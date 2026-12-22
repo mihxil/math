@@ -173,7 +173,7 @@ export class UnitConverter extends BaseClass {
             row.insertCell().append(button);
             row.insertCell().textContent = example.name;
             row.insertCell().textContent = example.value;
-            row.insertCell().append(...UnitConverter.anchors(example.links));
+            row.insertCell().append(...BaseClass.anchors(example.links));
         }
         for (const system of await UnitConverter.json(Class.systemsJson())) {
             this.descriptions[system.name] = system.description;
@@ -467,7 +467,7 @@ export class UnitConverter extends BaseClass {
             }
             row.insertCell().textContent = name;
             row.insertCell().textContent = dimension;
-            row.insertCell().append(...UnitConverter.anchors(links));
+            row.insertCell().append(...BaseClass.anchors(links));
         }
         const table = this.unitsElement.querySelector("table");
         table.querySelectorAll("tbody").forEach(body => body.remove());
@@ -496,27 +496,8 @@ export class UnitConverter extends BaseClass {
         this.linksElement.replaceChildren();
         this.linksElement.hidden = links.size === 0;
         if (links.size > 0) {
-            this.linksElement.append("More: ", ...UnitConverter.anchors([...links.values()]));
+            this.linksElement.append("More: ", ...BaseClass.anchors([...links.values()]));
         }
-    }
-
-    /**
-     * Links, separated by dots. They open in a new tab.
-     */
-    static anchors(links) {
-        const result = [];
-        for (const link of links || []) {
-            const a = document.createElement("a");
-            a.href = link.url;
-            a.textContent = link.title;
-            a.target = "_blank";
-            a.rel = "noopener";
-            if (result.length) {
-                result.push(" · ");
-            }
-            result.push(a);
-        }
-        return result;
     }
 
     /**
@@ -570,7 +551,7 @@ export class UnitConverter extends BaseClass {
             row.insertCell().append(button);
             row.insertCell().textContent = name;
             row.insertCell().textContent = dimension;
-            row.insertCell().append(...UnitConverter.anchors(links));
+            row.insertCell().append(...BaseClass.anchors(links));
             return row;
         }));
         this.highlightExample();

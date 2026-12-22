@@ -399,12 +399,43 @@ final class Polyhedra {
      * at {@code y}: {@code (y + h/2)² = r² + (h/2 - y)²}, so {@code y = r² / 2h} (calculated by us).
      */
     static <C extends CompleteScalarFieldElement<C>> LocatedSolid<C, C, Sphere<C, C>> sphereAroundApexAndBase(C radius, C height) {
+        return sphereAroundTwoCircles(radius, radius.getStructure().zero(), height);
+    }
+
+    /**
+     * The smallest sphere around two horizontal circles (or regular polygons) on one axis, standing upright like
+     * {@link Frustum} and {@link ConicalFrustum}: the bottom one with the given radius at {@code y = height/2}, the top
+     * one at {@code y = -height/2}. Its center is on the axis at the {@code y} that is as far from both: {@code r₁² +
+     * (h/2 - y)² = r₂² + (h/2 + y)²}, so {@code y = (r₁² - r₂²) / 2h}. If that is beyond one of the circles, the sphere
+     * around that circle contains the other (calculated by us). With a top radius of 0 the top is an apex.
+     */
+    static <C extends CompleteScalarFieldElement<C>> LocatedSolid<C, C, Sphere<C, C>> sphereAroundTwoCircles(C radius, C topRadius, C height) {
         C zero = radius.getStructure().zero();
         C halfHeight = height.dividedBy(2);
-        if (radius.doubleValue() >= height.doubleValue()) {
+        C difference = radius.sqr().minus(topRadius.sqr());
+        if (difference.doubleValue() >= height.sqr().doubleValue()) {
             return new LocatedSolid<>(new Sphere<>(radius), FieldVector3.of(zero, halfHeight, zero));
         }
-        C y = radius.sqr().dividedBy(height.times(2));
-        return new LocatedSolid<>(new Sphere<>(y.plus(halfHeight)), FieldVector3.of(zero, y, zero));
+        if (-difference.doubleValue() >= height.sqr().doubleValue()) {
+            return new LocatedSolid<>(new Sphere<>(topRadius), FieldVector3.of(zero, halfHeight.negation(), zero));
+        }
+        C y = difference.dividedBy(height.times(2));
+        return new LocatedSolid<>(new Sphere<>(radius.sqr().plus(halfHeight.minus(y).sqr()).sqrt()), FieldVector3.of(zero, y, zero));
+    }
+
+    /**
+     * The dual of a polyhedron around the origin: a vertex for every face, the reciprocal of its plane in a sphere
+     * around the origin. A plane {@code n · x = d} has as reciprocal {@code n / d}. The convex hull of those is scaled
+     * so that its shortest edges have the given length.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Dual_polyhedron#Polar_reciprocation">Wikipedia: Polar reciprocation</a>
+     */
+    static <C extends CompleteScalarFieldElement<C>> ConvexPolyhedron<C, C> dual(Polyhedron<?, C> polyhedron, C shortestEdge) {
+        List<FieldVector3<C, C>> points = polyhedron.faces()
+            .map(face -> face.normal().dividedBy(face.normal().dot(face.vertices().get(0))))
+            .toList();
+        ConvexPolyhedron<C, C> hull = new ConvexPolyhedron<>(points);
+        C shortest = hull.edges().map(Edge::length).reduce((a, b) -> a.compareTo(b) <= 0 ? a : b).orElseThrow();
+        return hull.times(shortestEdge.dividedBy(shortest));
     }
 }

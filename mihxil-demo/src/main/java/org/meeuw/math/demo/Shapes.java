@@ -32,6 +32,7 @@ import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.svg.dim3.*;
+import org.meeuw.math.text.Link;
 
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 import static org.meeuw.math.svg.SVGDocument.default3DDocument;
@@ -85,12 +86,25 @@ public class Shapes {
      * @param sides      whether it uses the number of sides
      * @param height     whether it uses the height
      * @param heightLabel what the height is relative to: e.g. the edge, or the radius
+     * @param links      more about it, from its {@link org.meeuw.math.shapes.Shape#getDescription() description}
      */
-    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) implements Json.Writable {
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, List<Link> links) implements Json.Writable {
+
+        Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) {
+            this(name, label, group, dimensions, sides, height, heightLabel, links(name, dimensions));
+        }
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel);
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "links", links);
+        }
+
+        /**
+         * The links of the description of a shape of this type.
+         */
+        private static List<Link> links(String name, int dimensions) {
+            RealNumber one = RealNumber.of(1.0);
+            return (dimensions == 2 ? figure(name, one, one, 5, Angle.degrees(0)) : solid(name, one, one, 5)).getDescription().links();
         }
     }
 
@@ -113,12 +127,19 @@ public class Shapes {
         for (ArchimedeanSolidEnum type : ArchimedeanSolidEnum.values()) {
             result.add(new Type(type.name(), label(type.name()), "Archimedean solids", 3, false, false, null));
         }
+        for (CatalanSolidEnum type : CatalanSolidEnum.values()) {
+            result.add(new Type(type.name(), label(type.name()), "Catalan solids", 3, false, false, null));
+        }
         result.add(new Type("PRISM", "Prism", "Other polyhedra", 3, true, true, "Height / edge"));
         result.add(new Type("ANTIPRISM", "Antiprism", "Other polyhedra", 3, true, false, null));
         result.add(new Type("PYRAMID", "Pyramid", "Other polyhedra", 3, true, true, "Height / edge"));
+        result.add(new Type("BIPYRAMID", "Bipyramid", "Other polyhedra", 3, true, true, "Height / edge"));
+        result.add(new Type("TRAPEZOHEDRON", "Trapezohedron", "Other polyhedra", 3, true, false, null));
+        result.add(new Type("FRUSTUM", "Frustum (top half the base)", "Other polyhedra", 3, true, true, "Height / edge"));
         result.add(new Type("SPHERE", "Sphere", "Round solids", 3, false, false, null));
         result.add(new Type("CYLINDER", "Cylinder", "Round solids", 3, false, true, "Height / radius"));
         result.add(new Type("CONE", "Cone", "Round solids", 3, false, true, "Height / radius"));
+        result.add(new Type("CONICAL_FRUSTUM", "Frustum of a cone (top half the base)", "Round solids", 3, false, true, "Height / radius"));
         return result;
     }
 
@@ -134,7 +155,7 @@ public class Shapes {
      *
      * @param type        the {@link Type#name() name} of a type
      * @param height      for the types that have a height, how high they are relative to their edge or radius
-     * @param sides       the number of sides, for prisms, antiprisms and pyramids
+     * @param sides       the number of sides, for the polyhedra that have one, like prisms
      * @param angle       how far (in degrees) it is turned around a tilted axis
      * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
      * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
@@ -161,6 +182,7 @@ public class Shapes {
                 .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
             case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(startAngle, hidden, color, turn));
             case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(startAngle, hidden, color, turn));
+            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(startAngle, hidden, color, turn));
             default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
                 .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         }
@@ -236,8 +258,16 @@ public class Shapes {
             case "SPHERE" -> new Sphere<>(size);
             case "CYLINDER" -> new Cylinder<>(size, height);
             case "CONE" -> new Cone<>(size, height);
+            case "CONICAL_FRUSTUM" -> conicalFrustum(size, height);
             default -> polyhedron(type, size, height, sides);
         };
+    }
+
+    /**
+     * A frustum of a cone, of which the top is half as wide as the base.
+     */
+    static ConicalFrustum<RealNumber, RealNumber> conicalFrustum(RealNumber radius, RealNumber height) {
+        return new ConicalFrustum<>(radius, radius.dividedBy(2), height);
     }
 
     static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, int sides, Angle angle) {
@@ -260,13 +290,21 @@ public class Shapes {
             case "PRISM" -> new Prism<>(sides, size, height);
             case "ANTIPRISM" -> new Antiprism<>(sides, size);
             case "PYRAMID" -> new Pyramid<>(sides, size, height);
+            case "BIPYRAMID" -> new Bipyramid<>(sides, size, height);
+            case "TRAPEZOHEDRON" -> new Trapezohedron<>(sides, size);
+            case "FRUSTUM" -> new Frustum<>(sides, size, size.dividedBy(2), height);
             default -> {
                 for (PlatonicSolidEnum platonic : PlatonicSolidEnum.values()) {
                     if (platonic.name().equals(type)) {
                         yield new PlatonicSolid<>(platonic, size);
                     }
                 }
-                yield new ArchimedeanSolid<>(ArchimedeanSolidEnum.valueOf(type), size);
+                for (ArchimedeanSolidEnum archimedean : ArchimedeanSolidEnum.values()) {
+                    if (archimedean.name().equals(type)) {
+                        yield new ArchimedeanSolid<>(archimedean, size);
+                    }
+                }
+                yield new CatalanSolid<>(CatalanSolidEnum.valueOf(type), size);
             }
         };
     }

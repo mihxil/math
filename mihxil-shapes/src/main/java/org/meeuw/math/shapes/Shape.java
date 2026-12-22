@@ -1,9 +1,11 @@
 package org.meeuw.math.shapes;
 
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.uncertainnumbers.CompareConfiguration;
 import org.meeuw.math.uncertainnumbers.Uncertain;
 import org.meeuw.math.validation.NotZero;
@@ -28,6 +30,30 @@ public interface Shape<
      * A completion of the shape itself.
      */
     CSELF complete();
+
+    /**
+     * What kind of shape this is: its name, and links to more about it. The links are those of the Javadoc of its
+     * class (see {@link JavadocLinks}).
+     *
+     * @since 1.1
+     */
+    default Description getDescription() {
+        return Description.of(name(getClass().getSimpleName()), JavadocLinks.of(getClass()));
+    }
+
+    /**
+     * The words of a name in camel case ({@code RegularPolygon}) or in capitals ({@code REGULAR_POLYGON}), as a name
+     * in a sentence: {@code Regular polygon}.
+     *
+     * @since 1.1
+     */
+    static String name(String name) {
+        String words = name.contains("_") || name.equals(name.toUpperCase(Locale.ROOT)) ?
+            name.replace('_', ' ') :
+            name.replaceAll("(?<=[a-z])(?=[A-Z])", " ");
+        String lower = words.toLowerCase(Locale.ROOT);
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+    }
 
     ScalarField<E, C> field();
 

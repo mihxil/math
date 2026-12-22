@@ -22,6 +22,8 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 
 /**
  *  An ellipse in a two-dimensional shape, defined by 2 radii, and an angle.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Ellipse">Wikipedia: Ellipse</a>
  */
 @Getter
 public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> implements Figure<E, C>, Uncertain {

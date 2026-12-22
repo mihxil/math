@@ -23,6 +23,7 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  * This class provides methods to perform various geometric calculations such as rotation, area, perimeter,
  * diagonal length, and aspect ratio.
  *
+ * @see <a href="https://en.wikipedia.org/wiki/Rectangle">Wikipedia: Rectangle</a>
  * @since 0.15
  */
 public class RotatedRectangle<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>>

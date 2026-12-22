@@ -6,10 +6,25 @@ package org.meeuw.math.shapes.dim3;
  * @see PlatonicSolid
  */
 public enum PlatonicSolidEnum {
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Tetrahedron">Wikipedia: Tetrahedron</a>
+     */
     TETRAHEDRON(3, 3),
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Cube">Wikipedia: Cube</a>
+     */
     CUBE(4, 3),
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Octahedron">Wikipedia: Octahedron</a>
+     */
     OCTAHEDRON(3, 4),
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Regular_dodecahedron">Wikipedia: Regular dodecahedron</a>
+     */
     DODECAHEDRON(5, 3),
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Regular_icosahedron">Wikipedia: Regular icosahedron</a>
+     */
     ICOSAHEDRON(3, 5);
 
     private final int faces;

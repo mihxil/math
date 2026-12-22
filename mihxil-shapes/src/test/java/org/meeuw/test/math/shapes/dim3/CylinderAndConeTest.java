@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.dim3.Cone;
+import org.meeuw.math.shapes.dim3.ConicalFrustum;
 import org.meeuw.math.shapes.dim3.Cylinder;
 import org.meeuw.math.shapes.dim3.Sphere;
 
@@ -61,6 +62,34 @@ class CylinderAndConeTest {
         Sphere<RationalNumber, BigDecimalElement> sphere = new Sphere<>(RationalNumber.of(2));
         assertThat(sphere.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(2, within(1e-10));
         assertThat(sphere.circumscribedCuboid().shape().height().doubleValue()).isCloseTo(4, within(1e-10));
+    }
+
+    /**
+     * Without a top it is the cone, with the top as wide as the base the cylinder.
+     */
+    @Test
+    void conicalFrustum() {
+        ConicalFrustum<RationalNumber, BigDecimalElement> asCone = new ConicalFrustum<>(RationalNumber.of(3), RationalNumber.of(0), RationalNumber.of(4));
+        assertThat(asCone.volume().doubleValue()).isCloseTo(cone.volume().doubleValue(), within(1e-10));
+        assertThat(asCone.surfaceArea().doubleValue()).isCloseTo(cone.surfaceArea().doubleValue(), within(1e-10));
+        assertThat(asCone.circumscribedSphere().shape().radius().doubleValue())
+            .isCloseTo(cone.circumscribedSphere().shape().radius().doubleValue(), within(1e-10));
+
+        ConicalFrustum<RationalNumber, BigDecimalElement> asCylinder = new ConicalFrustum<>(RationalNumber.of(2), RationalNumber.of(2), RationalNumber.of(5));
+        assertThat(asCylinder.volume().doubleValue()).isCloseTo(cylinder.volume().doubleValue(), within(1e-10));
+        assertThat(asCylinder.surfaceArea().doubleValue()).isCloseTo(cylinder.surfaceArea().doubleValue(), within(1e-10));
+        assertThat(asCylinder.circumscribedSphere().shape().radius().doubleValue())
+            .isCloseTo(cylinder.circumscribedSphere().shape().radius().doubleValue(), within(1e-10));
+
+        // the other way up: the top wider, and far wider than it is high, so the sphere is around the top
+        ConicalFrustum<RationalNumber, BigDecimalElement> bowl = new ConicalFrustum<>(RationalNumber.of(1), RationalNumber.of(4), RationalNumber.of(1));
+        assertThat(bowl.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(4, within(1e-10));
+        assertThat(bowl.circumscribedSphere().location().getY().doubleValue()).isCloseTo(-0.5, within(1e-10));
+        assertThat(bowl.circumscribedCuboid().shape().width().doubleValue()).isCloseTo(8, within(1e-10));
+        assertThat(bowl.slantHeight().doubleValue()).isCloseTo(Math.sqrt(10), within(1e-10));
+        assertThat(bowl.toString()).isEqualTo("ConicalFrustum{radius: 1, top radius: 4, height: 1}");
+        assertThat(bowl.times(2).dividedBy(2)).isEqualTo(bowl);
+        assertThat(bowl).isNotEqualTo(asCone);
     }
 
     @Test

@@ -29,9 +29,10 @@ class ShapesTest {
         assertThat(Shapes.types())
             .contains("\"name\":\"CUBE\"")
             .contains("\"name\":\"TRUNCATED_ICOSAHEDRON\"")
+            .contains("\"name\":\"RHOMBIC_DODECAHEDRON\"")
             .contains("\"label\":\"Truncated icosahedron\"")
             .contains("\"name\":\"CONE\"");
-        assertThat(Shapes.typeList()).hasSize(4 + 5 + 13 + 3 + 3);
+        assertThat(Shapes.typeList()).hasSize(4 + 5 + 13 + 13 + 6 + 4);
     }
 
     @Test

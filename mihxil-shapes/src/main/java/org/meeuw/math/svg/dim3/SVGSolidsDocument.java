@@ -220,6 +220,16 @@ public class SVGSolidsDocument<
         return addSolidOfRevolution(cone, consumer);
     }
 
+    /**
+     * Adds a frustum of a cone, see {@link SVGSolidOfRevolution}.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addConicalFrustum(
+        LocatedSolid<E, C, ConicalFrustum<E, C>> frustum,
+        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
+        return addSolidOfRevolution(frustum, consumer);
+    }
+
     private SVGSolidsDocument<E, C> addSolidOfRevolution(
         LocatedSolid<E, C, ? extends Solid<E, C>> solid,
         Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {

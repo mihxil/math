@@ -264,6 +264,29 @@ public class SVGTest {
     }
     // end::archimedeanSolids[]
 
+    // tag::catalanSolids[]
+    @Test
+    void catalanSolids() throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(420, 260, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+        CatalanSolidEnum[] types = CatalanSolidEnum.values();
+        for (int i = 0; i < types.length; i++) {
+            // the shortest edge that gives a circumradius of about 32. The vertices are not all equally far away.
+            double circumradius = new CatalanSolid<>(types[i], RealNumber.of(1.0)).vertices().mapToDouble(v -> v.abs().doubleValue()).max().orElseThrow();
+            document.addPolyhedron(new LocatedSolid<>(
+                new CatalanSolid<>(types[i], RationalNumber.of(Math.round(320 / circumradius), 10)),
+                FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO)), s -> s
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+                .startAngle(30)
+            );
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "catalan-solids.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+    // end::catalanSolids[]
+
     // tag::turningSolids[]
     @Test
     void turningSolids() throws Exception {
@@ -299,6 +322,38 @@ public class SVGTest {
         }
     }
     // end::turningSolids[]
+
+    // tag::bipyramidsAndFrusta[]
+    @Test
+    void bipyramidsAndFrusta() throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(340, 120, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+        List<Polyhedron<RationalNumber, BigDecimalElement>> polyhedra = List.of(
+            new Bipyramid<>(5, RationalNumber.of(30), RationalNumber.of(60)),
+            // the shape of a ten-sided die
+            new Trapezohedron<>(5, RationalNumber.of(20)),
+            new Frustum<>(6, RationalNumber.of(30), RationalNumber.of(15), RationalNumber.of(40))
+        );
+        for (int i = 0; i < polyhedra.size(); i++) {
+            document.addPolyhedron(new LocatedSolid<>(polyhedra.get(i), point(-120 + 80 * i, 0, 0)), s -> s
+                .period(Duration.ofSeconds(20))
+                .frames(36)
+                .fill("#cc9966")
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO)));
+        }
+        document.addConicalFrustum(new LocatedSolid<>(
+            new ConicalFrustum<>(RationalNumber.of(30), RationalNumber.of(15), RationalNumber.of(40)), point(120, 0, 0)), s -> s
+            .period(Duration.ofSeconds(20))
+            .frames(36)
+            .fill("#cc9966")
+            .rulings(12)
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO)));
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "bipyramids-and-frusta.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+    // end::bipyramidsAndFrusta[]
 
     // tag::filledSolids[]
     @Test

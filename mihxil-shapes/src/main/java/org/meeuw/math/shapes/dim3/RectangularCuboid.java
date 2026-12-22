@@ -21,6 +21,7 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  * This class provides methods to perform various geometric calculations such as rotation, area, perimeter,
  * diagonal length, and aspect ratio.
  *
+ * @see <a href="https://en.wikipedia.org/wiki/Rectangular_cuboid">Wikipedia: Rectangular cuboid</a>
  * @since 0.15
  */
 @Getter

@@ -7,6 +7,11 @@ import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
 import org.meeuw.math.validation.NotZero;
 
+/**
+ * A sphere, defined by its radius.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Sphere">Wikipedia: Sphere</a>
+ */
 @Getter
 public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalarFieldElement<C>> implements Solid<F, C> {
 

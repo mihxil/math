@@ -30,10 +30,11 @@ import static org.meeuw.math.svg.SVG.createElement;
 import static org.meeuw.math.svg.dim3.Drawing.*;
 
 /**
- * Draws a {@link Cylinder} or a {@link Cone}: solids made by turning a line around an axis. Like the
- * {@link SVGPolyhedron polyhedra} they stand upright, and can be turned around an {@link #axis}, or slowly turn.
+ * Draws a {@link Cylinder}, a {@link Cone} or a {@link ConicalFrustum}: solids made by turning a line around an axis.
+ * Like the {@link SVGPolyhedron polyhedra} they stand upright, and can be turned around an {@link #axis}, or slowly
+ * turn.
  * <p>
- * Drawn are the circles of the base (and of the top of a cylinder), the outline of the side (the two lines along it
+ * Drawn are the circles of the base (and of the top, unless it is a cone), the outline of the side (the two lines along it
  * that the lines of sight touch), and a number of {@link #rulings}: lines along the side. The part of a circle that is
  * seen is where the side turns to the viewer, and if the circle's flat face turns to the viewer, the rest of it too.
  * What is behind the solid is drawn as {@link #hiddenEdges} says, and everything fades with depth like the edges of a
@@ -56,7 +57,7 @@ public class SVGSolidOfRevolution<
     private static final int OCCLUDER_SIDES = 72;
 
     /**
-     * A {@link Cylinder} or a {@link Cone}, located in space.
+     * A {@link Cylinder}, a {@link Cone} or a {@link ConicalFrustum}, located in space.
      */
     private final LocatedSolid<E, C, ? extends Solid<E, C>> solid;
 
@@ -503,8 +504,12 @@ public class SVGSolidOfRevolution<
             bottomRadius = cone.radius().doubleValue();
             topRadius = 0;
             height = cone.height().doubleValue();
+        } else if (solid.shape() instanceof ConicalFrustum<E, C> frustum) {
+            bottomRadius = frustum.radius().doubleValue();
+            topRadius = frustum.topRadius().doubleValue();
+            height = frustum.height().doubleValue();
         } else {
-            throw new IllegalArgumentException("Only cylinders and cones can be drawn, not " + solid.shape());
+            throw new IllegalArgumentException("Only cylinders, cones and their frusta can be drawn, not " + solid.shape());
         }
         double[] k = normalize(axis == null ? new double[]{0, 1, 0} : doubles(axis));
         double cos = Math.cos(angle);
@@ -534,7 +539,8 @@ public class SVGSolidOfRevolution<
     private double opacity(List<double[]> points3) {
         Placed placed = placed(0);
         double[] center = doubles(solid.location().complete());
-        double reach = Math.sqrt(placed.bottomRadius() * placed.bottomRadius() + placed.height() * placed.height() / 4);
+        double radius = Math.max(placed.bottomRadius(), placed.topRadius());
+        double reach = Math.sqrt(radius * radius + placed.height() * placed.height() / 4);
         double sum = 0;
         for (double[] p : points3) {
             double fraction = (center[2] + reach - p[2]) / (2 * reach);

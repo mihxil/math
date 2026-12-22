@@ -1,0 +1,168 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.shapes.dim3;
+
+import lombok.Getter;
+
+import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.validation.NotZero;
+
+import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
+
+/**
+ * A frustum of a right circular {@link Cone}: a cone of which the top is cut off, parallel to the base. The base is a
+ * circle with {@link #radius()}, the top one with {@link #topRadius()}, {@link #height()} above it. Like the cone it
+ * stands upright: the base at {@code y = height/2}, the top at {@code y = -height/2} (y points down). With a top radius
+ * equal to the radius it is a {@link Cylinder}.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Frustum">Wikipedia: Frustum</a>
+ * @since 1.1
+ */
+@Getter
+public class ConicalFrustum<
+    E extends ScalarFieldElement<E, C>,
+    C extends CompleteScalarFieldElement<C>> implements Solid<E, C> {
+
+    private final E radius;
+    private final E topRadius;
+    private final E height;
+
+    /**
+     * @param radius    the radius of the base
+     * @param topRadius the radius of the top
+     * @param height    the distance between the base and the top
+     */
+    public ConicalFrustum(E radius, E topRadius, E height) {
+        this.radius = radius;
+        this.topRadius = topRadius;
+        this.height = height;
+    }
+
+    /**
+     * The distance between the circles, along the side: {@code √(h² + (r₁ - r₂)²)}.
+     */
+    public C slantHeight() {
+        return height.sqr().plus(radius.minus(topRadius).sqr()).complete().sqrt();
+    }
+
+    /**
+     * As wide and deep as the widest circle, and as high as the solid.
+     */
+    @Override
+    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+        C r = radius.complete();
+        C t = topRadius.complete();
+        C diameter = (r.compareTo(t) >= 0 ? r : t).times(2);
+        return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, height.complete(), diameter));
+    }
+
+    /**
+     * Through both circles, or, if one of them is far wider, around that one.
+     */
+    @Override
+    public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
+        return Polyhedra.sphereAroundTwoCircles(radius.complete(), topRadius.complete(), height.complete());
+    }
+
+    /**
+     * {@code π h (r₁² + r₁ r₂ + r₂²) / 3}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Frustum#Volume">Wikipedia: Frustum, Volume</a>
+     */
+    @Override
+    public C volume() {
+        C r = radius.complete();
+        C t = topRadius.complete();
+        return r.sqr().plus(r.times(t)).plus(t.sqr()).times(height.complete()).times(field().pi()).dividedBy(3);
+    }
+
+    /**
+     * {@code π (r₁² + r₂² + (r₁ + r₂) s)}, with {@code s} the {@link #slantHeight() slant height}: the circles and the
+     * side.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Frustum#Surface_area">Wikipedia: Frustum, Surface area</a>
+     */
+    @Override
+    public C surfaceArea() {
+        C r = radius.complete();
+        C t = topRadius.complete();
+        return r.sqr().plus(t.sqr()).plus(r.plus(t).times(slantHeight())).times(field().pi());
+    }
+
+    @Override
+    public ConicalFrustum<C, C> complete() {
+        return new ConicalFrustum<>(radius.complete(), topRadius.complete(), height.complete());
+    }
+
+    @Override
+    public ScalarField<E, C> field() {
+        return radius.getStructure();
+    }
+
+    @Override
+    public boolean eq(Solid<E, C> other) {
+        return other instanceof ConicalFrustum<E, C> o && radius.eq(o.radius) && topRadius.eq(o.topRadius) && height.eq(o.height);
+    }
+
+    /**
+     * See {@link Shape#equals(Shape, Object)}.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Shape.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return ConicalFrustum.class.hashCode();
+    }
+
+    @Override
+    public boolean strictlyEquals(Object o) {
+        return strictlyEqual(this, o, ConicalFrustum::radius, ConicalFrustum::topRadius, ConicalFrustum::height);
+    }
+
+    @Override
+    public ConicalFrustum<E, C> times(E multiplier) {
+        return new ConicalFrustum<>(radius.times(multiplier), topRadius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public ConicalFrustum<E, C> dividedBy(@NotZero long divisor) {
+        return new ConicalFrustum<>(radius.dividedBy(divisor), topRadius.dividedBy(divisor), height.dividedBy(divisor));
+    }
+
+    @Override
+    public ConicalFrustum<E, C> times(long multiplier) {
+        return new ConicalFrustum<>(radius.times(multiplier), topRadius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public ConicalFrustum<E, C> times(double multiplier) {
+        return new ConicalFrustum<>(radius.times(multiplier), topRadius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public String toString() {
+        return "ConicalFrustum{" + parametersString() + "}";
+    }
+
+    @Override
+    public String parametersString() {
+        return "radius: " + radius + ", top radius: " + topRadius + ", height: " + height;
+    }
+}

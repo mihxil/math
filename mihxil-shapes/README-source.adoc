@@ -102,6 +102,18 @@ include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=archimedeanSoli
 
 image:{docs}/shapes/archimedean-solids.svg[width=420,title="archimedean solids", link="{docs}/shapes/archimedean-solids.svg"]
 
+=== The Catalan solids
+
+Their duals: a vertex for every face of an Archimedean solid, and a face for every vertex. Among them the rhombic
+dodecahedron and the rhombic triacontahedron, of which all faces are rhombi.
+
+[source,java]
+----
+include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=catalanSolids,indent=0]
+----
+
+image:{docs}/shapes/catalan-solids.svg[width=420,title="catalan solids", link="{docs}/shapes/catalan-solids.svg"]
+
 === Prisms, antiprisms, pyramids and convex hulls
 
 The convex hull of any points (`ConvexPolyhedron`) is a polyhedron too. What is behind can also be dotted (`DOTTED`),
@@ -113,6 +125,18 @@ include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=turningSolids;p
 ----
 
 image:{docs}/shapes/solids-turning.svg[width=420,title="prism, antiprism, pyramids and a convex hull", link="{docs}/shapes/solids-turning.svg"]
+
+=== Bipyramids, trapezohedra and frusta
+
+A bipyramid is two pyramids on one polygon, a trapezohedron the dual of an antiprism (with five sides it is a ten-sided
+die), and a frustum a pyramid or a cone with its top cut off.
+
+[source,java]
+----
+include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=bipyramidsAndFrusta,indent=0]
+----
+
+image:{docs}/shapes/bipyramids-and-frusta.svg[width=340,title="bipyramid, trapezohedron and frusta", link="{docs}/shapes/bipyramids-and-frusta.svg"]
 
 === Filled faces
 

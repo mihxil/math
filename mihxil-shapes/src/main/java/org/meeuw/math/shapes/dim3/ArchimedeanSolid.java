@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.validation.NotZero;
 
 import static org.meeuw.math.shapes.dim3.Polyhedra.Permutations.*;
@@ -33,6 +34,7 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  * An {@link ArchimedeanSolidEnum Archimedean solid}, with a given edge length ({@link #size()}). Its volume and surface
  * area are calculated from its faces.
  *
+ * @see <a href="https://en.wikipedia.org/wiki/Archimedean_solid">Wikipedia: Archimedean solid</a>
  * @since 1.1
  */
 @Getter
@@ -229,6 +231,14 @@ public class ArchimedeanSolid<
     @Override
     public String toString() {
         return String.format("%s, edge size: %s", type.name(), size);
+    }
+
+    /**
+     * Its name, and the links about this one, and about all of its kind.
+     */
+    @Override
+    public Description getDescription() {
+        return Description.of(Shape.name(type.name()), JavadocLinks.merge(JavadocLinks.of(type), JavadocLinks.of(getClass())));
     }
 
     @Override

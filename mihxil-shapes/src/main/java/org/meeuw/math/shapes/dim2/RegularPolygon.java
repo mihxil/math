@@ -20,6 +20,8 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 
 /**
  * Regular polygon with n sides, all of equal length.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon">Wikipedia: Regular polygon</a>
  */
 public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> implements Polygon<E, C> {
 

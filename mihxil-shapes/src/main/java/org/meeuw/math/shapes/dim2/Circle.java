@@ -18,6 +18,8 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 
 /**
  * A circle as a two-dimensional shape, defined by its radius only.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Circle">Wikipedia: Circle</a>
  * @since 0.15
  */
 

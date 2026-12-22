@@ -9,9 +9,15 @@ import java.util.stream.Stream;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
 import org.meeuw.math.validation.NotZero;
 
+/**
+ * A {@link PlatonicSolidEnum Platonic solid}, with a given edge length.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Platonic_solid">Wikipedia: Platonic solid</a>
+ */
 @Getter
 public class PlatonicSolid<
     E extends ScalarFieldElement<E, C>,
@@ -201,6 +207,14 @@ public class PlatonicSolid<
     @Override
     public String toString() {
         return String.format("%s, edge size: %s", type.name(), size);
+    }
+
+    /**
+     * Its name, and the links about this one, and about all of its kind.
+     */
+    @Override
+    public Description getDescription() {
+        return Description.of(Shape.name(type.name()), JavadocLinks.merge(JavadocLinks.of(type), JavadocLinks.of(getClass())));
     }
 
     @Override

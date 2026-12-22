@@ -47,10 +47,20 @@ class PolyhedronTest {
                 new Antiprism<>(5, RationalNumber.of(1)),
                 new Pyramid<>(4, RationalNumber.of(2), RationalNumber.of(3)),
                 new Pyramid<>(7, RealNumber.of(1.0), RealNumber.of(1.0)),
+                new Bipyramid<>(3, RealNumber.of(2.0), RealNumber.of(3.0)),
+                new Bipyramid<>(5, RationalNumber.of(1), RationalNumber.of(1)),
+                new Trapezohedron<>(3, RealNumber.of(2.0)),
+                new Trapezohedron<>(5, RealNumber.of(2.0)),
+                new Trapezohedron<>(8, RealNumber.of(1.0)),
+                new Frustum<>(4, RealNumber.of(2.0), RealNumber.of(1.0), RealNumber.of(1.5)),
+                new Frustum<>(6, RationalNumber.of(1), RationalNumber.of(3), RationalNumber.of(1)),
+                // a top much smaller than the base, and low: the sphere around the base contains the top
+                new Frustum<>(5, RealNumber.of(4.0), RealNumber.of(1.0), RealNumber.of(0.5)),
                 cubeWithExtraPoints()
             ),
             Stream.of(PlatonicSolidEnum.values()).map(type -> new PlatonicSolid<>(type, RealNumber.of(2.0))),
-            Stream.of(ArchimedeanSolidEnum.values()).map(type -> new ArchimedeanSolid<>(type, RealNumber.of(2.0)))
+            Stream.of(ArchimedeanSolidEnum.values()).map(type -> new ArchimedeanSolid<>(type, RealNumber.of(2.0))),
+            Stream.of(CatalanSolidEnum.values()).map(type -> new CatalanSolid<>(type, RealNumber.of(2.0)))
         ).flatMap(s -> s);
     }
 
@@ -133,6 +143,75 @@ class PolyhedronTest {
                 .toList();
             assertThat(around).isEqualTo(configuration);
         }
+    }
+
+    /**
+     * The Catalan solids: the shortest edges as long as asked, the faces as the face configuration says and all of the
+     * same area, and all edges touching one sphere around the origin (the midsphere, which they share with their duals).
+     */
+    @ParameterizedTest
+    @EnumSource(CatalanSolidEnum.class)
+    void catalan(CatalanSolidEnum type) {
+        CatalanSolid<RealNumber, RealNumber> solid = new CatalanSolid<>(type, RealNumber.of(2.0));
+        assertThat(solid.edges().mapToDouble(e -> e.length().doubleValue()).min().orElseThrow()).isCloseTo(2.0, within(1e-9));
+
+        int sides = type.faceConfiguration().split("\\.").length;
+        List<Face<RealNumber, RealNumber>> faces = solid.faces().toList();
+        assertThat(faces).allSatisfy(face -> assertThat(face.vertices()).hasSize(sides));
+        double area = area(faces.get(0)).doubleValue();
+        assertThat(faces).allSatisfy(face -> assertThat(area(face).doubleValue()).isCloseTo(area, within(1e-9)));
+
+        List<Double> distances = solid.edges().map(edge -> {
+            FieldVector3<RealNumber, RealNumber> direction = edge.asVector();
+            return edge.from().cross(direction).abs().doubleValue() / direction.abs().doubleValue();
+        }).toList();
+        assertThat(distances).allSatisfy(d -> assertThat(d).isCloseTo(distances.get(0), within(1e-9)));
+    }
+
+    /**
+     * The two Catalan solids with rhombi as faces, of which all edges are equally long, and the volume is known.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Rhombic_dodecahedron">Wikipedia: Rhombic dodecahedron</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Rhombic_triacontahedron">Wikipedia: Rhombic triacontahedron</a>
+     */
+    @Test
+    void rhombic() {
+        CatalanSolid<RealNumber, RealNumber> dodecahedron = new CatalanSolid<>(CatalanSolidEnum.RHOMBIC_DODECAHEDRON, RealNumber.of(2.0));
+        assertThat(dodecahedron.edges()).allSatisfy(e -> assertThat(e.length().doubleValue()).isCloseTo(2.0, within(1e-9)));
+        assertThat(dodecahedron.volume().doubleValue()).isCloseTo(16 * Math.sqrt(3) / 9 * 8, within(1e-9));
+
+        CatalanSolid<RealNumber, RealNumber> triacontahedron = new CatalanSolid<>(CatalanSolidEnum.RHOMBIC_TRIACONTAHEDRON, RealNumber.of(2.0));
+        assertThat(triacontahedron.edges()).allSatisfy(e -> assertThat(e.length().doubleValue()).isCloseTo(2.0, within(1e-9)));
+        assertThat(triacontahedron.volume().doubleValue()).isCloseTo(4 * Math.sqrt(5 + 2 * Math.sqrt(5)) * 8, within(1e-9));
+    }
+
+    /**
+     * A bipyramid on a square with a height of {@code edge √2} is the octahedron, and a trapezohedron with 3 sides is
+     * the cube. The volume of a frustum is that of the convex hull of its vertices, and with equal polygons it is a
+     * prism.
+     */
+    @Test
+    void bipyramidTrapezohedronAndFrustum() {
+        RealNumber two = RealNumber.of(2.0);
+        Bipyramid<RealNumber, RealNumber> bipyramid = new Bipyramid<>(4, two, RealNumber.of(2 * Math.sqrt(2)));
+        assertThat(bipyramid.edges()).allSatisfy(e -> assertThat(e.length().doubleValue()).isCloseTo(2.0, within(1e-9)));
+        assertThat(bipyramid.volume().doubleValue())
+            .isCloseTo(new PlatonicSolid<>(PlatonicSolidEnum.OCTAHEDRON, two).volume().doubleValue(), within(1e-9));
+
+        Trapezohedron<RealNumber, RealNumber> cube = new Trapezohedron<>(3, two);
+        assertThat(cube.edges()).allSatisfy(e -> assertThat(e.length().doubleValue()).isCloseTo(2.0, within(1e-9)));
+        assertThat(cube.volume().doubleValue()).isCloseTo(8, within(1e-9));
+        Trapezohedron<RealNumber, RealNumber> d10 = new Trapezohedron<>(5, two);
+        assertThat(d10.faces()).allSatisfy(face -> assertThat(face.vertices()).hasSize(4));
+        assertThat(d10.edges().mapToDouble(e -> e.length().doubleValue()).min().orElseThrow()).isCloseTo(2.0, within(1e-9));
+
+        Frustum<RealNumber, RealNumber> frustum = new Frustum<>(5, two, RealNumber.of(1.0), RealNumber.of(1.5));
+        assertThat(frustum.volume().doubleValue())
+            .isCloseTo(new ConvexPolyhedron<>(frustum.vertices().toList()).volume().doubleValue(), within(1e-9));
+        assertThat(new Frustum<>(6, two, two, RealNumber.of(3.0)).volume().doubleValue())
+            .isCloseTo(new Prism<>(6, two, RealNumber.of(3.0)).volume().doubleValue(), within(1e-9));
+        assertThat(frustum.toString()).isEqualTo("Frustum{5-gon, edge: 2, top edge: 1, height: 1.5}");
+        assertThat(frustum.times(2).dividedBy(2)).isEqualTo(frustum);
     }
 
     /**
@@ -342,6 +421,18 @@ class PolyhedronTest {
 
     static FieldVector3<RationalNumber, BigDecimalElement> p(long x, long y, long z) {
         return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
+    }
+
+    /**
+     * Half the length of the sum of the cross products of consecutive vertices.
+     */
+    static RealNumber area(Face<RealNumber, RealNumber> face) {
+        List<FieldVector3<RealNumber, RealNumber>> v = face.vertices();
+        FieldVector3<RealNumber, RealNumber> sum = v.get(v.size() - 1).cross(v.get(0));
+        for (int i = 0; i + 1 < v.size(); i++) {
+            sum = sum.plus(v.get(i).cross(v.get(i + 1)));
+        }
+        return sum.abs().dividedBy(2);
     }
 
     static boolean close(FieldVector3<?, ?> a, FieldVector3<?, ?> b) {
