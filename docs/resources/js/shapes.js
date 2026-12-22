@@ -16,9 +16,11 @@ export class ShapesClass extends BaseClass {
             this.draw();
         });
         // drawing again on every change, once java is ready
-        for (const input of this.form.querySelectorAll('input, select:not(#shapes_type)')) {
+        for (const input of this.form.querySelectorAll('input:not(#shapes_fill), select:not(#shapes_type)')) {
             input.addEventListener('change', () => this.draw());
         }
+        // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
+        this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
     }
 
     async onInView() {
@@ -80,6 +82,16 @@ export class ShapesClass extends BaseClass {
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
+    }
+
+    /**
+     * Gives the drawn solid the chosen color.
+     */
+    color() {
+        const color = this.form.querySelector('#shapes_fill').value;
+        for (const solid of this.svg.querySelectorAll('g[fill]')) {
+            solid.setAttribute('fill', color);
+        }
     }
 
     async draw() {
