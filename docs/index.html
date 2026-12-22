@@ -2294,7 +2294,8 @@ assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">D
 <div class="paragraph">
 <p>Solids are drawn by projecting them on the paper. The projection is pluggable: a <code>CentralProjection</code> is what an eye at
 a given point sees, a <code>ParallelProjection</code> drops the depth. Without one, the document uses a central projection from
-an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed.</p>
+an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed. With a
+<code>period</code>, a polyhedron slowly turns around an axis, using SVG animation.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2321,7 +2322,7 @@ an eye in front of the middle. Edges fade out with depth, and edges hidden behin
 <span class="type">void</span> platonicSolids() <span class="directive">throws</span> <span class="exception">Exception</span> {
     <span class="type">var</span> document = default3DDocument()
         .withSize(RectangularCuboid.of(<span class="integer">420</span>, <span class="integer">120</span>, <span class="integer">100</span>))
-        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, -<span class="integer">150</span>, <span class="integer">400</span>)));
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">1000</span>)));
     <span class="comment">// edge lengths chosen so that they all have about the same circumradius</span>
     <span class="type">int</span><span class="type">[]</span> edges = {<span class="integer">50</span>, <span class="integer">40</span>, <span class="integer">45</span>, <span class="integer">25</span>, <span class="integer">35</span>};
     PlatonicSolidEnum<span class="type">[]</span> types = PlatonicSolidEnum.values();
@@ -2333,12 +2334,36 @@ an eye in front of the middle. Edges fade out with depth, and edges hidden behin
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">platonic-solids.svg</span><span class="delimiter">&quot;</span></span>))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
+}
+
+<span class="annotation">@Test</span>
+<span class="type">void</span> turningPlatonicSolids() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    <span class="type">var</span> document = default3DDocument()
+        .withSize(RectangularCuboid.of(<span class="integer">420</span>, <span class="integer">120</span>, <span class="integer">100</span>))
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">1000</span>)));
+    <span class="type">int</span><span class="type">[]</span> edges = {<span class="integer">50</span>, <span class="integer">40</span>, <span class="integer">45</span>, <span class="integer">25</span>, <span class="integer">35</span>};
+    PlatonicSolidEnum<span class="type">[]</span> types = PlatonicSolidEnum.values();
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; types.length; i++) {
+        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+            <span class="keyword">new</span> PlatonicSolid&lt;&gt;(types[i], RationalNumber.of(edges[i])),
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -&gt; s
+            <span class="comment">// once around in 20 seconds, around a slightly tilted axis</span>
+            .period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>))
+            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">5</span>), RationalNumber.ZERO))
+        );
+    }
+    <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">platonic-solids-turning.svg</span><span class="delimiter">&quot;</span></span>))) {
+        SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
+    }
 }</code></pre>
 </div>
 </div>
 <div class="paragraph">
 <p><span class="image"><a class="image" href="./shapes/cuboid.svg"><img src="./shapes/cuboid.svg" alt="cuboid" width="200" title="cuboid"></a></span>
 <span class="image"><a class="image" href="./shapes/platonic-solids.svg"><img src="./shapes/platonic-solids.svg" alt="platonic solids" width="420" title="platonic solids"></a></span></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><a class="image" href="./shapes/platonic-solids-turning.svg"><img src="./shapes/platonic-solids-turning.svg" alt="platonic solids turning" width="420" title="turning platonic solids"></a></span></p>
 </div>
 </div>
 </div>
@@ -4982,7 +5007,7 @@ table(rows) {
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p>
 <p class="tableblock"> Descriptions of units and systems have links to their sources.</p>
 <p class="tableblock"> <code>BasicUncertainInstant</code> and <code>BasicUncertainDuration</code> hold an <code>Instant</code> and a <code>Duration</code>. Statistics of instants and durations have their own classes, <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>, which are also uncertain instants and durations. Their windowed versions are <code>WindowedStatisticalInstant</code> and <code>WindowedStatisticalDuration</code>. The modes of <code>StatisticalLong</code> are deprecated.</p>
-<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). For that, polyhedra also have their faces, and vectors in space a cross product.</p>
+<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product.</p>
 <p class="tableblock"> See the <a href="https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1">release notes</a> for upgrading.</p></td>
 </tr>
 <tr>
