@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
+import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -54,6 +55,28 @@ public abstract class SVGDocument<
 
     public static SVGSolidsDocument<RationalNumber, BigDecimalElement> default3DDocument() {
         return SVGSolidsDocument.<RationalNumber, BigDecimalElement>builder().build();
+    }
+
+    /**
+     * A document of figures in the plane, for figures with elements of the given field, like
+     * {@link #default2DDocument()} for rational numbers.
+     *
+     * @param field the field of the elements, e.g. {@code RealField.INSTANCE} to calculate with doubles
+     * @since 1.1
+     */
+    public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFiguresDocument<E, C> default2DDocument(ScalarField<E, C> field) {
+        return SVGFiguresDocument.<E, C>builder().build();
+    }
+
+    /**
+     * A document of solids, for solids with elements of the given field, like {@link #default3DDocument()} for
+     * rational numbers.
+     *
+     * @param field the field of the elements, e.g. {@code RealField.INSTANCE} to calculate with doubles
+     * @since 1.1
+     */
+    public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidsDocument<E, C> default3DDocument(ScalarField<E, C> field) {
+        return SVGSolidsDocument.<E, C>builder().build();
     }
 
 

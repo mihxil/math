@@ -1,0 +1,215 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.demo;
+
+import java.io.StringWriter;
+import java.time.Duration;
+import java.util.*;
+import java.util.function.Consumer;
+
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.stream.StreamResult;
+
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.shapes.Angle;
+import org.meeuw.math.shapes.dim2.*;
+import org.meeuw.math.shapes.dim3.*;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
+import org.meeuw.math.svg.SVG;
+import org.meeuw.math.svg.dim3.*;
+
+import static org.meeuw.math.svg.SVGDocument.default2DDocument;
+import static org.meeuw.math.svg.SVGDocument.default3DDocument;
+
+/**
+ * Draws a figure in the plane, or a solid in space, as SVG, for the shapes demo: a type, chosen from {@link #types()},
+ * and its parameters, all as strings, so that they can be passed straight from the form. It calculates with {@link RealNumber}s: exact numbers, like
+ * rational numbers with big decimals, are many times slower, which matters in the browser.
+ *
+ * @since 1.1
+ */
+public class Shapes {
+
+    /**
+     * The size of the drawing.
+     */
+    static final RectangularCuboid<RealNumber, RealNumber> SIZE = new RectangularCuboid<>(RealNumber.of(200), RealNumber.of(160), RealNumber.of(100));
+
+    /**
+     * The axis the solid is turned around: tilted, so that more of it is seen than straight on.
+     */
+    static final FieldVector3<RealNumber, RealNumber> AXIS =
+        FieldVector3.of(RealNumber.of(1), RealNumber.of(2), RealNumber.ZERO);
+
+    private Shapes() {
+    }
+
+    /**
+     * A type of solid, and which parameters it uses.
+     *
+     * @param name       the value to pass to {@link #svg} (or, for a figure in the plane, to {@link #figure})
+     * @param label      how to show it
+     * @param group      which kind of shape it is
+     * @param dimensions 2 for a figure in the plane, 3 for a solid
+     * @param sides      whether it uses the number of sides
+     * @param height     whether it uses the height
+     * @param sizeLabel  what the size is: e.g. the edge, or the radius
+     */
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String sizeLabel) implements Json.Writable {
+
+        @Override
+        public Map<String, Object> fields() {
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "sizeLabel", sizeLabel);
+        }
+    }
+
+    /**
+     * All types of shapes that can be drawn, as JSON.
+     */
+    public static String types() {
+        return Json.of(typeList());
+    }
+
+    static List<Type> typeList() {
+        List<Type> result = new ArrayList<>();
+        result.add(new Type("CIRCLE", "Circle", "Figures in the plane", 2, false, false, "radius"));
+        result.add(new Type("ELLIPSE", "Ellipse", "Figures in the plane", 2, false, true, "radius"));
+        result.add(new Type("RECTANGLE", "Rectangle", "Figures in the plane", 2, false, true, "width"));
+        result.add(new Type("REGULAR_POLYGON", "Regular polygon", "Figures in the plane", 2, true, false, "edge"));
+        for (PlatonicSolidEnum type : PlatonicSolidEnum.values()) {
+            result.add(new Type(type.name(), label(type.name()), "Platonic solids", 3, false, false, "edge"));
+        }
+        for (ArchimedeanSolidEnum type : ArchimedeanSolidEnum.values()) {
+            result.add(new Type(type.name(), label(type.name()), "Archimedean solids", 3, false, false, "edge"));
+        }
+        result.add(new Type("PRISM", "Prism", "Other polyhedra", 3, true, true, "edge"));
+        result.add(new Type("ANTIPRISM", "Antiprism", "Other polyhedra", 3, true, false, "edge"));
+        result.add(new Type("PYRAMID", "Pyramid", "Other polyhedra", 3, true, true, "edge"));
+        result.add(new Type("SPHERE", "Sphere", "Round solids", 3, false, false, "radius"));
+        result.add(new Type("CYLINDER", "Cylinder", "Round solids", 3, false, true, "radius"));
+        result.add(new Type("CONE", "Cone", "Round solids", 3, false, true, "radius"));
+        return result;
+    }
+
+    private static String label(String name) {
+        String lower = name.toLowerCase(Locale.ROOT).replace('_', ' ');
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+    }
+
+    /**
+     * Draws the solid.
+     *
+     * @param type        the {@link Type#name() name} of a type
+     * @param size        the edge (of a polyhedron) or the radius (of a round solid)
+     * @param height      the height, for the types that have one
+     * @param sides       the number of sides, for prisms, antiprisms and pyramids
+     * @param angle       how far (in degrees) it is turned around a tilted axis
+     * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
+     * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
+     * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
+     * @return the SVG document, as a string
+     */
+    public static String svg(String type, String size, String height, String sides, String angle, String hiddenEdges, String fill, String period) throws TransformerException {
+        RealNumber s = RealNumber.of(Double.parseDouble(size.trim()));
+        RealNumber h = blank(height) ? s : RealNumber.of(Double.parseDouble(height.trim()));
+        int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
+        double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
+        SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
+        String color = blank(fill) ? null : fill.trim();
+        Duration turn = blank(period) || Double.parseDouble(period.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(period.trim()) * 1000));
+
+        var document = default3DDocument(RealField.INSTANCE)
+            .withSize(SIZE)
+            .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(600))));
+        switch (type) {
+            case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s)), b -> b
+                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+            case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(startAngle, hidden, color, turn));
+            case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(startAngle, hidden, color, turn));
+            default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
+                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+        }
+        StringWriter writer = new StringWriter();
+        SVG.marshal(document.buildDocument(), new StreamResult(writer));
+        return writer.toString();
+    }
+
+    /**
+     * Draws a figure in the plane, on a grid, with what is known about it.
+     *
+     * @param type                   the {@link Type#name() name} of a type with 2 {@link Type#dimensions()}
+     * @param size                   the radius (of a circle or ellipse), the width (of a rectangle) or the edge (of a
+     *                               regular polygon)
+     * @param height                 the second radius of an ellipse, or the height of a rectangle
+     * @param sides                  the number of sides of a regular polygon
+     * @param angle                  how far (in whole degrees) it is turned
+     * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
+     * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
+     * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+     * @return the SVG document, as a string
+     */
+    public static String figure(String type, String size, String height, String sides, String angle,
+                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle) throws TransformerException {
+        RealNumber s = RealNumber.of(Double.parseDouble(size.trim()));
+        RealNumber h = blank(height) ? s : RealNumber.of(Double.parseDouble(height.trim()));
+        int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
+        Angle turned = Angle.degrees(blank(angle) ? 0 : (int) Math.round(Double.parseDouble(angle.trim())));
+        boolean circle = Boolean.parseBoolean(circumscribedCircle);
+        boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
+        var document = default2DDocument(RealField.INSTANCE)
+            .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+            .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))))
+            .addInfo();
+        switch (type) {
+            case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
+            case "ELLIPSE" -> document.addEllipse(new Ellipse<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+            case "RECTANGLE" -> document.addPolygon(new RotatedRectangle<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+            case "REGULAR_POLYGON" -> document.addRegularPolygon(new RegularPolygon<>(n, s, turned), b -> b
+                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)));
+            default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
+        }
+        StringWriter writer = new StringWriter();
+        SVG.marshal(document.buildDocument(), new StreamResult(writer));
+        return writer.toString();
+    }
+
+    private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(
+        double startAngle, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn) {
+        return b -> b.axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).rulings(12);
+    }
+
+    static Polyhedron<RealNumber, RealNumber> polyhedron(String type, RealNumber size, RealNumber height, int sides) {
+        return switch (type) {
+            case "PRISM" -> new Prism<>(sides, size, height);
+            case "ANTIPRISM" -> new Antiprism<>(sides, size);
+            case "PYRAMID" -> new Pyramid<>(sides, size, height);
+            default -> {
+                for (PlatonicSolidEnum platonic : PlatonicSolidEnum.values()) {
+                    if (platonic.name().equals(type)) {
+                        yield new PlatonicSolid<>(platonic, size);
+                    }
+                }
+                yield new ArchimedeanSolid<>(ArchimedeanSolidEnum.valueOf(type), size);
+            }
+        };
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
+    }
+}

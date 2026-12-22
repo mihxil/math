@@ -25,6 +25,8 @@ import org.junit.jupiter.api.Test;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.Cone;
@@ -570,6 +572,23 @@ class SVGSolidsDocumentTest {
         assertThat(attributes).contains("points", "visibility", "stroke-opacity", "x1", "offset", "stop-color");
         assertThat(elements(document.getDocumentElement(), "animate"))
             .allSatisfy(a -> assertThat(a.getAttribute("dur")).isEqualTo("4.0s"));
+    }
+
+    /**
+     * Solids can also be calculated with doubles, in a document for real numbers.
+     */
+    @Test
+    void realNumbers() {
+        Document document = default3DDocument(RealField.INSTANCE)
+            .withSize(new RectangularCuboid<>(RealNumber.of(100), RealNumber.of(100), RealNumber.of(100)))
+            .withProjection(new ParallelProjection<>())
+            .addPolyhedron(new RectangularCuboid<>(RealNumber.of(20), RealNumber.of(20), RealNumber.of(20)))
+            .buildDocument();
+        List<Element> lines = elements(document.getDocumentElement(), "line");
+        assertThat(lines).hasSize(12);
+        assertThat(lines).anySatisfy(l ->
+            assertThat(List.of(l.getAttribute("x1"), l.getAttribute("y1"))).containsExactly("-10", "-10"));
+        assertThat(default2DDocument(RealField.INSTANCE)).isNotNull();
     }
 
     private static String comment(Element group) {
