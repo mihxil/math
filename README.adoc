@@ -1519,7 +1519,7 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.
 
- `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`.
+ `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges.
 
  See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
