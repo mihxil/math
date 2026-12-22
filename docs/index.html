@@ -5276,7 +5276,7 @@ table(rows) {
 <div class="sect2">
 <h3 id="demo_shapes">13.5. Shapes</h3>
 <div class="paragraph">
-<p>Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle or a regular polygon), with what is known about it, or a solid in space: polyhedra (the Platonic and Archimedean solids, prisms, antiprisms and pyramids), spheres, cylinders and cones. A solid is projected as seen by an eye in front of the paper, with what is behind it dashed or dotted, and it can be filled, and slowly turn. It is made as large as fits: its circumscribed circle or sphere fills the height of the picture. See <a href="#shapes" target="_blank" rel="noopener">shapes</a> for how they are drawn.</p>
+<p>Figures and solids drawn as SVG by <a href="#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning solid sideways to turn it, click it to stop it.</p>
 </div>
 <form id="shapes" class="demo">
   <div class="fields">
@@ -5471,6 +5471,11 @@ table(rows) {
         }
         <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
+        <span class="comment">// a turning solid can be turned by dragging it: that moves the clock of its animation</span>
+        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.startDragging(event));
+        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.dragging(event));
+        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
+        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointercancel</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
     }
 
     async onInView() {
@@ -5544,6 +5549,55 @@ table(rows) {
         }
     }
 
+    <span class="comment">/**
+     * The drawn svg, if it is of a turning solid, which can be dragged.
+     */</span>
+    turnable() {
+        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg.turnable</span><span class="delimiter">'</span></span>);
+        <span class="keyword">return</span> svg &amp;&amp; <span class="local-variable">this</span>.period &gt; <span class="integer">0</span> ? svg : <span class="predefined-constant">null</span>;
+    }
+
+    startDragging(event) {
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (!svg) {
+            <span class="keyword">return</span>;
+        }
+        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">paused</span>: svg.animationsPaused(), <span class="key">moved</span>: <span class="predefined-constant">false</span>};
+        svg.pauseAnimations();
+        <span class="local-variable">this</span>.svg.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    }
+
+    <span class="comment">/**
+     * Dragging over the whole width of the drawing turns the solid once around.
+     */</span>
+    dragging(event) {
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.drag) {
+            <span class="keyword">return</span>;
+        }
+        const dx = event.clientX - <span class="local-variable">this</span>.drag.x;
+        <span class="keyword">if</span> (Math.abs(dx) &gt; <span class="integer">3</span>) {
+            <span class="local-variable">this</span>.drag.moved = <span class="predefined-constant">true</span>;
+        }
+        const time = <span class="local-variable">this</span>.drag.time + dx / svg.getBoundingClientRect().width * <span class="local-variable">this</span>.period;
+        svg.setCurrentTime(((time % <span class="local-variable">this</span>.period) + <span class="local-variable">this</span>.period) % <span class="local-variable">this</span>.period);
+    }
+
+    <span class="comment">/**
+     * After dragging it turns on as before, if it did. A click without dragging stops it, or lets it turn again.
+     */</span>
+    stopDragging(event) {
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.drag) {
+            <span class="keyword">return</span>;
+        }
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.drag.moved ? !<span class="local-variable">this</span>.drag.paused : <span class="local-variable">this</span>.drag.paused) {
+            svg.unpauseAnimations();
+        }
+        <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
+    }
+
     async draw() {
         <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running) {
             await <span class="local-variable">this</span>.handleSubmit();
@@ -5554,6 +5608,7 @@ table(rows) {
         const value = id =&gt; <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).value;
         const checked = id =&gt; String(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).checked);
         const flat = <span class="local-variable">this</span>.types.get(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>))?.dimensions === <span class="integer">2</span>;
+        const period = flat ? <span class="integer">0</span> : Number(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>));
         const svg = await BaseClass.exclusively(async () =&gt; flat ?
             await Shapes.figure(
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
@@ -5570,6 +5625,9 @@ table(rows) {
         element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>, <span class="error">`</span><span class="integer">0</span> <span class="integer">0</span> <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>)} <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>)}<span class="error">`</span>);
         element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>);
         element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.period = period;
+        <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
+        element.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">turnable</span><span class="delimiter">'</span></span>, period &gt; <span class="integer">0</span>);
     }
 }</code></pre>
 </div>
