@@ -96,6 +96,34 @@ final class Drawing {
     }
 
     /**
+     * Animates an attribute in steps, that has one value while some value is positive, and another while it isn't. It
+     * switches at the moment that value changes sign, also between frames: found by interpolating it.
+     *
+     * @param values   the value at every frame of a turn
+     * @param positive the attribute while the value is positive
+     * @param other    the attribute while it isn't
+     */
+    static void discreteBySign(Element element, String attribute, List<Double> values, String positive, String other, Duration period) {
+        int count = values.size();
+        List<String> result = new ArrayList<>();
+        List<Double> times = new ArrayList<>();
+        result.add(values.get(0) > 0 ? positive : other);
+        times.add(0d);
+        for (int k = 0; k < count; k++) {
+            double now = values.get(k);
+            double next = values.get((k + 1) % count);
+            if ((now > 0) != (next > 0)) {
+                double at = (k + now / (now - next)) / count;
+                if (at > 0 && at < 1) {
+                    result.add(next > 0 ? positive : other);
+                    times.add(at);
+                }
+            }
+        }
+        discrete(element, attribute, result, times, period);
+    }
+
+    /**
      * Sets the first value, and animates the values in steps if they change, each from its own moment on.
      *
      * @param times the moments the values start, as fractions of the period, the first one 0

@@ -615,6 +615,35 @@ class SVGSolidsDocumentTest {
     /**
      * A turning cylinder animates its lines, and which of them are behind.
      */
+    /**
+     * Like {@link #hiddenBetweenFrames()}: the lines of a turning cylinder, and its caps, switch at the moment they
+     * turn, also between frames.
+     */
+    @Test
+    void cylinderHiddenBetweenFrames() {
+        List<List<Double>> few = cylinderMoments(12);
+        List<List<Double>> many = cylinderMoments(360);
+        assertThat(few).hasSameSizeAs(many);
+        for (int i = 0; i < few.size(); i++) {
+            assertThat(few.get(i)).hasSameSizeAs(many.get(i));
+            for (int j = 0; j < few.get(i).size(); j++) {
+                assertThat(few.get(i).get(j)).isCloseTo(many.get(i).get(j), within(0.005));
+            }
+        }
+        assertThat(few.stream().flatMap(List::stream).filter(t -> Math.abs(t * 12 - Math.round(t * 12)) > 0.01)).isNotEmpty();
+    }
+
+    private List<List<Double>> cylinderMoments(int frames) {
+        Document document = straightOn()
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
+                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(frames).startAngle(10).rulings(6).fill("#336699"))
+            .buildDocument();
+        return elements(document.getDocumentElement(), "animate").stream()
+            .filter(a -> "visibility".equals(a.getAttribute("attributeName")))
+            .map(a -> Arrays.stream(a.getAttribute("keyTimes").split(";")).map(Double::valueOf).toList())
+            .toList();
+    }
+
     @Test
     void turningCylinder() {
         Document document = straightOn()

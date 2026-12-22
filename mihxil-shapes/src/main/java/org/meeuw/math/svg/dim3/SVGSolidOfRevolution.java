@@ -125,16 +125,28 @@ public class SVGSolidOfRevolution<
     private final int frames = 72;
 
     /**
-     * A line to draw, in space. {@code hidden} is whether it is behind the solid.
+     * A line to draw, in space.
+     *
+     * @param seen positive if it is not behind the solid. While turning, it is hidden from the moment this changes
+     *             sign on, also between frames.
      */
-    private record Line(List<double[]> points, boolean hidden) {
+    private record Line(List<double[]> points, double seen) {
+        boolean hidden() {
+            return !(seen > 0);
+        }
     }
 
     /**
      * A face to fill: its outline in space, and the brightness at each point of it. For the side, the gradient goes
      * from {@code from} to {@code to}, with the {@code stops} (offset, brightness) along it.
      */
-    private record Face(List<double[]> outline, double[] from, double[] to, List<double[]> stops, boolean front) {
+    private record Face(List<double[]> outline, double[] from, double[] to, List<double[]> stops, double facing) {
+        /**
+         * Whether it is turned towards the viewer: {@code facing} is positive.
+         */
+        boolean front() {
+            return facing > 0;
+        }
     }
 
     /**
@@ -224,14 +236,15 @@ public class SVGSolidOfRevolution<
                 }
                 continue;
             }
-            List<String> visibility = lines.stream().map(line -> line.hidden() == back ? "visible" : "hidden").toList();
-            if (!visibility.contains("visible")) {
+            if (lines.stream().noneMatch(line -> line.hidden() == back)) {
                 continue;
             }
             Element polyline = polyline(g, lines.get(0).points(), projection, stroke, opacity(lines.get(0).points()), back);
             animate(polyline, "points", lines.stream().map(line -> points(line.points(), projection, one())).toList());
             animate(polyline, "stroke-opacity", lines.stream().map(line -> format(opacity(line.points()), 2)).toList());
-            discrete(polyline, "visibility", visibility, period);
+            // behind the solid while 'seen' is not positive
+            discreteBySign(polyline, "visibility", lines.stream().map(Line::seen).toList(),
+                back ? "hidden" : "visible", back ? "visible" : "hidden", period);
         }
     }
 
@@ -273,8 +286,7 @@ public class SVGSolidOfRevolution<
         for (int i = 0; i < faceCount; i++) {
             int index = i;
             List<Face> faces = frameList.stream().map(f -> f.faces().get(index)).toList();
-            List<String> visibility = faces.stream().map(face -> face.front() == front ? "visible" : "hidden").toList();
-            if (!visibility.contains("visible")) {
+            if (faces.stream().noneMatch(face -> face.front() == front)) {
                 continue;
             }
             // the face in the color of the solid, inherited from its group, and the shading over it
@@ -284,7 +296,8 @@ public class SVGSolidOfRevolution<
             polygon.setAttribute("stroke", "none");
             if (frameList.size() > 1) {
                 animate(polygon, "points", faces.stream().map(face -> points(face.outline(), projection, one())).toList());
-                discrete(group, "visibility", visibility, period);
+                discreteBySign(group, "visibility", faces.stream().map(Face::facing).toList(),
+                    front ? "visible" : "hidden", front ? "hidden" : "visible", period);
             }
             group.appendChild(polygon);
             if (shaded) {
@@ -360,36 +373,37 @@ public class SVGSolidOfRevolution<
         double frontTo = phase + halfWidth;
         double backTo = phase + 2 * Math.PI - halfWidth;
 
-        boolean bottomFacing = -dot(placed.up(), eye != null ? minus(eye, placed.bottom()) : w) > 0;
-        boolean topFacing = dot(placed.up(), eye != null ? minus(eye, placed.top()) : w) > 0;
+        // positive if the base, or the top, is turned to the viewer
+        double bottomFacing = -dot(placed.up(), eye != null ? minus(eye, placed.bottom()) : w);
+        double topFacing = dot(placed.up(), eye != null ? minus(eye, placed.top()) : w);
         boolean cone = placed.topRadius() == 0;
 
         List<Line> lines = new ArrayList<>();
         List<Face> faces = new ArrayList<>();
-        lines.add(new Line(arc(placed, placed.bottom(), placed.bottomRadius(), frontFrom, frontTo), false));
-        lines.add(new Line(arc(placed, placed.bottom(), placed.bottomRadius(), frontTo, backTo), !bottomFacing));
+        // the arcs at the front are always seen, those at the back only when their circle is turned to the viewer
+        lines.add(new Line(arc(placed, placed.bottom(), placed.bottomRadius(), frontFrom, frontTo), 1));
+        lines.add(new Line(arc(placed, placed.bottom(), placed.bottomRadius(), frontTo, backTo), bottomFacing));
         if (!cone) {
-            lines.add(new Line(arc(placed, placed.top(), placed.topRadius(), frontFrom, frontTo), false));
-            lines.add(new Line(arc(placed, placed.top(), placed.topRadius(), frontTo, backTo), !topFacing));
+            lines.add(new Line(arc(placed, placed.top(), placed.topRadius(), frontFrom, frontTo), 1));
+            lines.add(new Line(arc(placed, placed.top(), placed.topRadius(), frontTo, backTo), topFacing));
         }
         // the outline of the side; if there is none, the lines have no length
         boolean outline = halfWidth > 0 && halfWidth < Math.PI;
         for (double theta : new double[]{frontFrom, frontTo}) {
             double[] from = placed.at(placed.bottom(), placed.bottomRadius(), theta);
-            lines.add(new Line(List.of(from, outline ? placed.at(placed.top(), placed.topRadius(), theta) : from), false));
+            lines.add(new Line(List.of(from, outline ? placed.at(placed.top(), placed.topRadius(), theta) : from), 1));
         }
         for (int r = 0; r < rulings; r++) {
             double theta = 2 * Math.PI * r / rulings;
             double[] foot = placed.at(placed.bottom(), placed.bottomRadius(), theta);
-            boolean seen = dot(placed.sideNormal(theta), eye != null ? minus(eye, foot) : w) > 0;
             lines.add(new Line(List.of(
                 foot,
-                placed.at(placed.top(), placed.topRadius(), theta)), !seen));
+                placed.at(placed.top(), placed.topRadius(), theta)), dot(placed.sideNormal(theta), eye != null ? minus(eye, foot) : w)));
         }
 
         if (fill != null) {
-            faces.add(side(placed, frontTo, backTo, false, projection));
-            faces.add(side(placed, frontFrom, frontTo, true, projection));
+            faces.add(side(placed, frontTo, backTo, -1, projection));
+            faces.add(side(placed, frontFrom, frontTo, 1, projection));
             faces.add(cap(placed, placed.bottom(), placed.bottomRadius(), new double[]{-placed.up()[0], -placed.up()[1], -placed.up()[2]}, bottomFacing));
             if (!cone) {
                 faces.add(cap(placed, placed.top(), placed.topRadius(), placed.up(), topFacing));
@@ -402,7 +416,7 @@ public class SVGSolidOfRevolution<
      * The part of the side between the angles: the arc of the base, and back along the arc of the top (or the apex).
      * It is shaded by a gradient from where the arc of the base starts to where it ends.
      */
-    private Face side(Placed placed, double from, double to, boolean front, Projection<C, C> projection) {
+    private Face side(Placed placed, double from, double to, double front, Projection<C, C> projection) {
         List<double[]> bottomArc = arc(placed, placed.bottom(), placed.bottomRadius(), from, to);
         List<double[]> outline = new ArrayList<>(bottomArc);
         if (placed.topRadius() == 0) {
@@ -435,7 +449,7 @@ public class SVGSolidOfRevolution<
     /**
      * A flat face: a circle, of one brightness.
      */
-    private Face cap(Placed placed, double[] center, double radius, double[] normal, boolean front) {
+    private Face cap(Placed placed, double[] center, double radius, double[] normal, double front) {
         List<double[]> outline = arc(placed, center, radius, 0, 2 * Math.PI);
         double brightness = brightness(normal);
         List<double[]> stops = new ArrayList<>();
