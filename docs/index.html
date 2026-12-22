@@ -1827,7 +1827,7 @@ ConfigurationService.withAspect(UncertaintyConfiguration.class, e -&gt; e.withNo
 which also are <code>UncertainInstant</code> and <code>UncertainDuration</code> respectively.</p>
 </div>
 <div class="listingblock">
-<div class="title">keeps tracks of durations (in nanoseconds)</div>
+<div class="title">keeps track of durations (in nanoseconds)</div>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java">StatisticalDurationImpl mes = <span class="keyword">new</span> StatisticalDurationImpl(ChronoUnit.NANOS);
 
@@ -3772,14 +3772,14 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         PermutationGroup permutations = PermutationGroup.ofDegree(set.length);
         <span class="type">long</span> streamSize = permutations.getCardinality().getValue().longValue() * AST.streamSize(set.length, OPERATORS.size()).longValue();
 
-        <span class="type">long</span> dividor = <span class="predefined-type">Arrays</span>.stream(set)
+        <span class="type">long</span> divisor = <span class="predefined-type">Arrays</span>.stream(set)
             .collect(Collectors.groupingBy(
                 Function.identity(),
                 Collectors.counting()
             )).values().stream()
              .map(count -&gt; IntegerUtils.factorial(count.intValue()))
             .reduce(<span class="integer">1L</span>, (a, b) -&gt; a * b);
-        <span class="type">long</span> total = streamSize / dividor;
+        <span class="type">long</span> total = streamSize / divisor;
 
         <span class="keyword">return</span> permutations.stream()
             .map(permutation -&gt; permutation.permute(set))
