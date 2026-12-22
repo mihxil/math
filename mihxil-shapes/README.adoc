@@ -340,6 +340,31 @@ void spheres(String file,
 }
 
 @Test
+void cylindersAndCones() throws Exception {
+    cylindersAndCones("cylinders-and-cones.svg", s -> {});
+    cylindersAndCones("cylinders-and-cones-filled.svg", s -> s.fill("#6699cc"));
+    cylindersAndCones("cylinders-and-cones-turning.svg", s -> s.period(Duration.ofSeconds(20)));
+}
+
+/**
+ * A cylinder and a cone, tilted, with a sphere in front of them.
+ */
+void cylindersAndCones(String file, Consumer<SVGSolidOfRevolution.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    FieldVector3<RationalNumber, BigDecimalElement> axis = FieldVector3.of(RationalNumber.of(1), RationalNumber.ZERO, RationalNumber.of(1));
+    document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20)),
+        s -> how.accept(s.axis(axis).startAngle(25).rulings(12)));
+    document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20)),
+        s -> how.accept(s.axis(axis).startAngle(-30).rulings(12)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(20)), point(-15, 25, 40)), s -> {});
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+
+@Test
 void overlappingSolids() throws Exception {
     overlappingSolids("overlapping-solids.svg", s -> {});
     overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
@@ -393,3 +418,10 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
 image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/spheres.svg"]
 image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
 image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
+
+Cylinders and cones are drawn with `addCylinder` and `addCone`: their circles, the outline of the side, and lines along
+the side (`rulings`). Like polyhedra, they can be turned, turn, be filled, and hide other solids.
+
+image:{docs}/shapes/cylinders-and-cones.svg[width=200,title="cylinders and cones", link="{docs}/shapes/cylinders-and-cones.svg"]
+image:{docs}/shapes/cylinders-and-cones-filled.svg[width=200,title="filled cylinders and cones", link="{docs}/shapes/cylinders-and-cones-filled.svg"]
+image:{docs}/shapes/cylinders-and-cones-turning.svg[width=200,title="turning cylinders and cones", link="{docs}/shapes/cylinders-and-cones-turning.svg"]
