@@ -1,6 +1,7 @@
 /* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
 import { BaseClass } from './base.js';
 
+// tag::shapes[]
 /**
  * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
  */
@@ -122,6 +123,7 @@ export class ShapesClass extends BaseClass {
         element.removeAttribute('height');
     }
 }
+// end::shapes[]
 
 document.addEventListener("DOMContentLoaded", function() {
     new ShapesClass().setup();
