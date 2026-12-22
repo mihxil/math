@@ -120,6 +120,10 @@ milliseconds.
 * `NumberOperations#orderOfMagnitude` has no default implementation any more.
 * `StackElement` and `BinaryOperation` (of the RPN parser in `mihxil-math-parser`) have a type parameter for the
   elements.
+* `Solid` has `circumscribedSphere()` and `circumscribedCuboid()`, like `Figure` has `circumscribedCircle()` and
+  `circumscribedRectangle()`. `Polyhedron` implements them from its vertices; other solids have to implement them.
+  `PlatonicSolid#circumscribedSphere()` returns a `LocatedSolid` of a `Sphere` now, instead of throwing an
+  `UnsupportedOperationException`.
 
 === Deprecated
 

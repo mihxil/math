@@ -32,6 +32,23 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
         return radius.sqr().complete().times(field.pi()).times(4);
     }
 
+    /**
+     * The sphere itself.
+     */
+    @Override
+    public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
+        return LocatedSolid.atOrigin(complete());
+    }
+
+    /**
+     * The cube with edges of twice the radius.
+     */
+    @Override
+    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+        C diameter = radius.complete().times(2);
+        return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, diameter, diameter));
+    }
+
     @Override
     public Sphere<C, C> complete() {
         return new Sphere<>(radius.complete());

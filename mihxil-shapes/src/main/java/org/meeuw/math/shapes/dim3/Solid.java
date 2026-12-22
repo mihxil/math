@@ -32,5 +32,25 @@ public interface Solid<
     }
 
 
+    @Override
     boolean eq(Solid<F, C> other);
+
+    /**
+     * The smallest sphere that contains the solid, located relative to the solid's own origin. For a polyhedron of
+     * which all vertices lie on a sphere around its center, it goes through all of them. For some solids (see
+     * {@link ConvexPolyhedron#circumscribedSphere()}) it is a sphere that contains it, but not necessarily the smallest.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Circumscribed_sphere">Wikipedia: Circumscribed sphere</a>
+     * @since 1.1
+     */
+    LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere();
+
+    /**
+     * The smallest rectangular cuboid with its faces parallel to the axes that contains the solid, located relative to
+     * the solid's own origin. Like {@link org.meeuw.math.shapes.dim2.Figure#circumscribedRectangle()} in the plane.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Minimum_bounding_box">Wikipedia: Minimum bounding box</a>
+     * @since 1.1
+     */
+    LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid();
 }

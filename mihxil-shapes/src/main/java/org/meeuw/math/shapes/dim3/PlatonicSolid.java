@@ -198,10 +198,6 @@ public class PlatonicSolid<
         return new PlatonicSolid<>(type, size.times(multiplier));
     }
 
-    public Sphere<E, C> circumscribedSphere() {
-        throw new UnsupportedOperationException("Circumscribed sphere not implemented for " + type);
-    }
-
     @Override
     public String toString() {
         return String.format("%s, edge size: %s", type.name(), size);

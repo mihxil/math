@@ -49,6 +49,25 @@ public class Cylinder<
     }
 
     /**
+     * Through both circles: its radius is {@code √(r² + (h/2)²)}.
+     */
+    /**
+     * As wide and deep as the circle, and as high as the solid.
+     */
+    @Override
+    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+        C diameter = radius.complete().times(2);
+        return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, height.complete(), diameter));
+    }
+
+    @Override
+    public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
+        C r = radius.complete();
+        C halfHeight = height.complete().dividedBy(2);
+        return LocatedSolid.atOrigin(new Sphere<>(r.sqr().plus(halfHeight.sqr()).sqrt()));
+    }
+
+    /**
      * {@code π r² h}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cylinder#Volume">Wikipedia: Cylinder, Volume</a>

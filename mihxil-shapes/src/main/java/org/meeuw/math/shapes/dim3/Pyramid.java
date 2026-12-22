@@ -82,6 +82,14 @@ public class Pyramid<
     }
 
     /**
+     * Through the apex and the vertices of the base, or, for a flat pyramid, around the base.
+     */
+    @Override
+    public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
+        return Polyhedra.sphereAroundApexAndBase(circumradius(), height.complete());
+    }
+
+    /**
      * The distance of the vertices of the base to its center.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Circumradius">Wikipedia: Regular polygon, Circumradius</a>

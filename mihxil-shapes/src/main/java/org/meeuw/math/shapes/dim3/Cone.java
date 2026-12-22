@@ -58,6 +58,23 @@ public class Cone<
     }
 
     /**
+     * Through the apex and the circle of the base, or, for a flat cone, around the base.
+     */
+    /**
+     * As wide and deep as the circle, and as high as the solid.
+     */
+    @Override
+    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+        C diameter = radius.complete().times(2);
+        return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, height.complete(), diameter));
+    }
+
+    @Override
+    public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
+        return Polyhedra.sphereAroundApexAndBase(radius.complete(), height.complete());
+    }
+
+    /**
      * {@code π r² h / 3}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cone#Volume">Wikipedia: Cone, Volume</a>

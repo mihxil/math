@@ -141,6 +141,62 @@ class PolyhedronTest {
      * @see <a href="https://en.wikipedia.org/wiki/Cuboctahedron#Mensuration_and_other_metric_properties">Cuboctahedron</a>
      * @see <a href="https://en.wikipedia.org/wiki/Truncated_octahedron#As_an_Archimedean_solid">Truncated octahedron</a>
      */
+    /**
+     * The circumscribed sphere contains all vertices, and touches at least one; the circumscribed cuboid too, touching
+     * every face of it.
+     */
+    @ParameterizedTest
+    @MethodSource("polyhedra")
+    void circumscribed(Polyhedron<?, ?> polyhedron) {
+        checkCircumscribed(polyhedron);
+    }
+
+    private <C extends CompleteScalarFieldElement<C>> void checkCircumscribed(Polyhedron<?, C> polyhedron) {
+        LocatedSolid<C, C, Sphere<C, C>> sphere = polyhedron.circumscribedSphere();
+        double radius = sphere.shape().radius().doubleValue();
+        List<Double> distances = polyhedron.vertices()
+            .map(v -> v.minus(sphere.location()).abs().doubleValue())
+            .toList();
+        assertThat(distances).allSatisfy(d -> assertThat(d).isLessThanOrEqualTo(radius + 1e-9));
+        assertThat(Collections.max(distances)).isCloseTo(radius, within(1e-9));
+
+        LocatedSolid<C, C, RectangularCuboid<C, C>> cuboid = polyhedron.circumscribedCuboid();
+        double[] center = {cuboid.location().getX().doubleValue(), cuboid.location().getY().doubleValue(), cuboid.location().getZ().doubleValue()};
+        double[] half = {cuboid.shape().width().doubleValue() / 2, cuboid.shape().height().doubleValue() / 2, cuboid.shape().depth().doubleValue() / 2};
+        List<double[]> vertices = polyhedron.vertices()
+            .map(v -> new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()})
+            .toList();
+        for (int axis = 0; axis < 3; axis++) {
+            int a = axis;
+            assertThat(vertices.stream().mapToDouble(v -> v[a]).min().orElseThrow()).isCloseTo(center[a] - half[a], within(1e-9));
+            assertThat(vertices.stream().mapToDouble(v -> v[a]).max().orElseThrow()).isCloseTo(center[a] + half[a], within(1e-9));
+        }
+    }
+
+    @Test
+    void circumscribedSpheres() {
+        // all vertices on it
+        PlatonicSolid<RealNumber, RealNumber> cube = new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RealNumber.of(2.0));
+        assertThat(cube.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(Math.sqrt(3), within(1e-9));
+        assertThat(cube.circumscribedSphere().location().isZero()).isTrue();
+
+        // a high pyramid: through the apex and the base, centered below the middle (y points down)
+        Pyramid<RationalNumber, BigDecimalElement> high = new Pyramid<>(4, RationalNumber.of(2), RationalNumber.of(4));
+        double r2 = 2; // the vertices of the base are √2 from its center
+        assertThat(high.circumscribedSphere().location().getY().doubleValue()).isCloseTo(r2 / 8, within(1e-9));
+        assertThat(high.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(r2 / 8 + 2, within(1e-9));
+
+        // a flat one: around the base
+        Pyramid<RationalNumber, BigDecimalElement> flat = new Pyramid<>(4, RationalNumber.of(4), RationalNumber.of(1));
+        assertThat(flat.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(Math.sqrt(8), within(1e-9));
+        assertThat(flat.circumscribedSphere().location().getY().doubleValue()).isCloseTo(0.5, within(1e-9));
+
+        // the convex hull of the cube with extra points, around the average of its vertices
+        ConvexPolyhedron<RationalNumber, BigDecimalElement> hull = ConvexPolyhedron.of(
+            p(0, 0, 0), p(2, 0, 0), p(0, 2, 0), p(0, 0, 2));
+        assertThat(hull.circumscribedSphere().location().getX().doubleValue()).isCloseTo(0.5, within(1e-9));
+    }
+
     @Test
     void volumesAndAreas() {
         RealNumber two = RealNumber.of(2.0);

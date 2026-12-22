@@ -17,7 +17,10 @@ package org.meeuw.math.demo;
 
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class ShapesTest {
 
@@ -35,20 +38,35 @@ class ShapesTest {
     void everyType() throws Exception {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
-                String svg = Shapes.figure(type.name(), "40", "25", "6", "20", "true", "true", "true");
+                String svg = Shapes.figure(type.name(), "0.6", "6", "20", "true", "true", "true");
                 assertThat(svg).as(type.name()).startsWith("<svg").containsAnyOf("<circle ", "<ellipse ", "<polygon ");
                 continue;
             }
-            String svg = Shapes.svg(type.name(), "40", "60", "6", "30", "dashed", "", "");
+            String svg = Shapes.svg(type.name(), "1.5", "6", "30", "dashed", "", "");
             assertThat(svg).as(type.name()).startsWith("<svg").containsAnyOf("<line ", "<polyline ");
         }
     }
 
+    /**
+     * Whatever its proportions, the circumscribed sphere fills the height.
+     */
+    @Test
+    void fills() {
+        double radius = Shapes.fittingRadius();
+        // the drawing is 160 high, of which 96% is filled, by a circle of radius 76.8
+        assertThat(radius * Shapes.EYE / Math.sqrt(Shapes.EYE * Shapes.EYE - radius * radius)).isCloseTo(76.8, within(1e-9));
+        assertThat(Shapes.reach(Shapes.solid("CUBE", RealNumber.of(2), RealNumber.of(2), 4).circumscribedSphere()))
+            .isCloseTo(Math.sqrt(3), within(1e-9));
+        // a high pyramid's sphere is lower than its middle
+        assertThat(Shapes.reach(Shapes.solid("PYRAMID", RealNumber.of(2), RealNumber.of(4), 4).circumscribedSphere()))
+            .isCloseTo(0.25 + 2.25, within(1e-9));
+    }
+
     @Test
     void filledAndTurning() throws Exception {
-        String svg = Shapes.svg("CUBE", "60", "", "", "0", "dotted", "#6699cc", "10");
+        String svg = Shapes.svg("CUBE", "", "", "0", "dotted", "#6699cc", "10");
         assertThat(svg).contains("<polygon").contains("<animate").contains("dur=\"10.0s\"");
-        String still = Shapes.svg("CYLINDER", "30", "70", "", "20", "hidden", "#cc6644", "0");
+        String still = Shapes.svg("CYLINDER", "2", "", "20", "hidden", "#cc6644", "0");
         assertThat(still).contains("<polygon").doesNotContain("<animate").doesNotContain("stroke-dasharray");
     }
 }

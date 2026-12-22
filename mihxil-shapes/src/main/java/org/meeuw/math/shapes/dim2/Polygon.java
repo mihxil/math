@@ -23,6 +23,7 @@ public interface Polygon<
         return numberOfEdges();
     }
 
+    @Override
     default Stream<Info> info() {
         return Stream.concat(
             Figure.super.info(),

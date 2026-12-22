@@ -1,6 +1,9 @@
 package org.meeuw.math.shapes.dim3;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -84,6 +87,40 @@ public interface Polyhedron<
     @Override
     default C surfaceArea() {
         return Polyhedra.surfaceArea(faces().toList());
+    }
+
+    /**
+     * The default implementation is the smallest sphere around the center (the origin) that contains all vertices.
+     * That is the smallest sphere containing the polyhedron for the ones of which all vertices lie on one sphere
+     * around the center, like the Platonic and Archimedean solids, prisms, antiprisms and cuboids.
+     */
+    @Override
+    default LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
+        C radius = vertices().map(FieldVector3::abs)
+            .max(Comparator.comparingDouble(C::doubleValue))
+            .orElseThrow();
+        return LocatedSolid.atOrigin(new Sphere<>(radius));
+    }
+
+    /**
+     * The default implementation takes the smallest and largest coordinates of the vertices.
+     */
+    @Override
+    default LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+        List<FieldVector3<C, C>> vertices = vertices().toList();
+        Comparator<C> order = Comparator.comparingDouble(C::doubleValue);
+        List<Function<FieldVector3<C, C>, C>> axes = List.of(FieldVector3::getX, FieldVector3::getY, FieldVector3::getZ);
+        List<C> sizes = new ArrayList<>();
+        List<C> centers = new ArrayList<>();
+        for (var axis : axes) {
+            C min = vertices.stream().map(axis).min(order).orElseThrow();
+            C max = vertices.stream().map(axis).max(order).orElseThrow();
+            sizes.add(max.minus(min));
+            centers.add(min.plus(max).dividedBy(2));
+        }
+        return new LocatedSolid<>(
+            new RectangularCuboid<>(sizes.get(0), sizes.get(1), sizes.get(2)),
+            FieldVector3.of(centers.get(0), centers.get(1), centers.get(2)));
     }
 
     @Override

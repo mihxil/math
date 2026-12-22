@@ -56,6 +56,16 @@ public class Shapes {
     static final FieldVector3<RealNumber, RealNumber> AXIS =
         FieldVector3.of(RealNumber.of(1), RealNumber.of(2), RealNumber.ZERO);
 
+    /**
+     * The distance of the eye to the paper.
+     */
+    static final double EYE = 600;
+
+    /**
+     * Which part of the height the shape fills, leaving room for its lines.
+     */
+    static final double MARGIN = 0.96;
+
     private Shapes() {
     }
 
@@ -68,13 +78,13 @@ public class Shapes {
      * @param dimensions 2 for a figure in the plane, 3 for a solid
      * @param sides      whether it uses the number of sides
      * @param height     whether it uses the height
-     * @param sizeLabel  what the size is: e.g. the edge, or the radius
+     * @param heightLabel what the height is relative to: e.g. the edge, or the radius
      */
-    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String sizeLabel) implements Json.Writable {
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) implements Json.Writable {
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "sizeLabel", sizeLabel);
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel);
         }
     }
 
@@ -87,22 +97,22 @@ public class Shapes {
 
     static List<Type> typeList() {
         List<Type> result = new ArrayList<>();
-        result.add(new Type("CIRCLE", "Circle", "Figures in the plane", 2, false, false, "radius"));
-        result.add(new Type("ELLIPSE", "Ellipse", "Figures in the plane", 2, false, true, "radius"));
-        result.add(new Type("RECTANGLE", "Rectangle", "Figures in the plane", 2, false, true, "width"));
-        result.add(new Type("REGULAR_POLYGON", "Regular polygon", "Figures in the plane", 2, true, false, "edge"));
+        result.add(new Type("CIRCLE", "Circle", "Figures in the plane", 2, false, false, null));
+        result.add(new Type("ELLIPSE", "Ellipse", "Figures in the plane", 2, false, true, "Other radius / radius"));
+        result.add(new Type("RECTANGLE", "Rectangle", "Figures in the plane", 2, false, true, "Height / width"));
+        result.add(new Type("REGULAR_POLYGON", "Regular polygon", "Figures in the plane", 2, true, false, null));
         for (PlatonicSolidEnum type : PlatonicSolidEnum.values()) {
-            result.add(new Type(type.name(), label(type.name()), "Platonic solids", 3, false, false, "edge"));
+            result.add(new Type(type.name(), label(type.name()), "Platonic solids", 3, false, false, null));
         }
         for (ArchimedeanSolidEnum type : ArchimedeanSolidEnum.values()) {
-            result.add(new Type(type.name(), label(type.name()), "Archimedean solids", 3, false, false, "edge"));
+            result.add(new Type(type.name(), label(type.name()), "Archimedean solids", 3, false, false, null));
         }
-        result.add(new Type("PRISM", "Prism", "Other polyhedra", 3, true, true, "edge"));
-        result.add(new Type("ANTIPRISM", "Antiprism", "Other polyhedra", 3, true, false, "edge"));
-        result.add(new Type("PYRAMID", "Pyramid", "Other polyhedra", 3, true, true, "edge"));
-        result.add(new Type("SPHERE", "Sphere", "Round solids", 3, false, false, "radius"));
-        result.add(new Type("CYLINDER", "Cylinder", "Round solids", 3, false, true, "radius"));
-        result.add(new Type("CONE", "Cone", "Round solids", 3, false, true, "radius"));
+        result.add(new Type("PRISM", "Prism", "Other polyhedra", 3, true, true, "Height / edge"));
+        result.add(new Type("ANTIPRISM", "Antiprism", "Other polyhedra", 3, true, false, null));
+        result.add(new Type("PYRAMID", "Pyramid", "Other polyhedra", 3, true, true, "Height / edge"));
+        result.add(new Type("SPHERE", "Sphere", "Round solids", 3, false, false, null));
+        result.add(new Type("CYLINDER", "Cylinder", "Round solids", 3, false, true, "Height / radius"));
+        result.add(new Type("CONE", "Cone", "Round solids", 3, false, true, "Height / radius"));
         return result;
     }
 
@@ -112,11 +122,11 @@ public class Shapes {
     }
 
     /**
-     * Draws the solid.
+     * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
+     * of the drawing, also when it is turned.
      *
      * @param type        the {@link Type#name() name} of a type
-     * @param size        the edge (of a polyhedron) or the radius (of a round solid)
-     * @param height      the height, for the types that have one
+     * @param height      for the types that have a height, how high they are relative to their edge or radius
      * @param sides       the number of sides, for prisms, antiprisms and pyramids
      * @param angle       how far (in degrees) it is turned around a tilted axis
      * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
@@ -124,9 +134,8 @@ public class Shapes {
      * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
      * @return the SVG document, as a string
      */
-    public static String svg(String type, String size, String height, String sides, String angle, String hiddenEdges, String fill, String period) throws TransformerException {
-        RealNumber s = RealNumber.of(Double.parseDouble(size.trim()));
-        RealNumber h = blank(height) ? s : RealNumber.of(Double.parseDouble(height.trim()));
+    public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period) throws TransformerException {
+        double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
         SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
@@ -135,7 +144,11 @@ public class Shapes {
 
         var document = default3DDocument(RealField.INSTANCE)
             .withSize(SIZE)
-            .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(600))));
+            .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
+        // the size that fills the drawing: as large as the unit solid fits
+        double scale = fittingRadius() / reach(solid(type, RealNumber.of(1), RealNumber.of(proportion), n).circumscribedSphere());
+        RealNumber s = RealNumber.of(scale);
+        RealNumber h = RealNumber.of(scale * proportion);
         switch (type) {
             case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s)), b -> b
                 .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
@@ -150,12 +163,12 @@ public class Shapes {
     }
 
     /**
-     * Draws a figure in the plane, on a grid, with what is known about it.
+     * Draws a figure in the plane, on a grid, with what is known about it. It is as large as fits: its
+     * {@link Figure#circumscribedCircle() circumscribed circle} fills the height of the drawing.
      *
      * @param type                   the {@link Type#name() name} of a type with 2 {@link Type#dimensions()}
-     * @param size                   the radius (of a circle or ellipse), the width (of a rectangle) or the edge (of a
-     *                               regular polygon)
-     * @param height                 the second radius of an ellipse, or the height of a rectangle
+     * @param height                 the second radius of an ellipse relative to the first, or the height of a
+     *                               rectangle relative to its width
      * @param sides                  the number of sides of a regular polygon
      * @param angle                  how far (in whole degrees) it is turned
      * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
@@ -163,12 +176,16 @@ public class Shapes {
      * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
      * @return the SVG document, as a string
      */
-    public static String figure(String type, String size, String height, String sides, String angle,
+    public static String figure(String type, String height, String sides, String angle,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle) throws TransformerException {
-        RealNumber s = RealNumber.of(Double.parseDouble(size.trim()));
-        RealNumber h = blank(height) ? s : RealNumber.of(Double.parseDouble(height.trim()));
+        double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         Angle turned = Angle.degrees(blank(angle) ? 0 : (int) Math.round(Double.parseDouble(angle.trim())));
+        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).circumscribedCircle();
+        double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
+            / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
+        RealNumber s = RealNumber.of(scale);
+        RealNumber h = RealNumber.of(scale * proportion);
         boolean circle = Boolean.parseBoolean(circumscribedCircle);
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
@@ -186,6 +203,43 @@ public class Shapes {
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
         return writer.toString();
+    }
+
+    /**
+     * How far the solid can reach from the origin, around which it is turned: the distance of the center of its
+     * circumscribed sphere, plus its radius.
+     */
+    static double reach(LocatedSolid<RealNumber, RealNumber, Sphere<RealNumber, RealNumber>> sphere) {
+        return sphere.location().abs().doubleValue() + sphere.shape().radius().doubleValue();
+    }
+
+    /**
+     * The radius of a sphere at the origin of which the projection fills the height of the drawing (less a margin for
+     * the lines): seen from the eye at distance {@code D}, a sphere with radius {@code r} looks like a circle with
+     * radius {@code r D / √(D² - r²)}. Calculated by us.
+     */
+    static double fittingRadius() {
+        double target = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2;
+        return target * EYE / Math.sqrt(EYE * EYE + target * target);
+    }
+
+    static Solid<RealNumber, RealNumber> solid(String type, RealNumber size, RealNumber height, int sides) {
+        return switch (type) {
+            case "SPHERE" -> new Sphere<>(size);
+            case "CYLINDER" -> new Cylinder<>(size, height);
+            case "CONE" -> new Cone<>(size, height);
+            default -> polyhedron(type, size, height, sides);
+        };
+    }
+
+    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, int sides, Angle angle) {
+        return switch (type) {
+            case "CIRCLE" -> new Circle<>(size);
+            case "ELLIPSE" -> new Ellipse<>(size, height, angle);
+            case "RECTANGLE" -> new RotatedRectangle<>(size, height, angle);
+            case "REGULAR_POLYGON" -> new RegularPolygon<>(sides, size, angle);
+            default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
+        };
     }
 
     private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(

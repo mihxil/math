@@ -66,10 +66,9 @@ export class ShapesClass extends BaseClass {
         }
         this.form.querySelector('.shapes_height').hidden = !type.height;
         this.form.querySelector('.shapes_sides').hidden = !type.sides;
-        const sizeLabel = type.sizeLabel.charAt(0).toUpperCase() + type.sizeLabel.substring(1);
-        this.form.querySelector('#shapes_size_label').textContent = sizeLabel;
-        // an ellipse has two radii
-        this.form.querySelector('label[for=shapes_height]').textContent = type.name === 'ELLIPSE' ? 'Other radius' : 'Height';
+        if (type.heightLabel) {
+            this.form.querySelector('label[for=shapes_height]').textContent = type.heightLabel;
+        }
         const flat = type.dimensions === 2;
         for (const element of this.form.querySelectorAll('.shapes_3d')) {
             element.hidden = flat;
@@ -94,11 +93,11 @@ export class ShapesClass extends BaseClass {
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
-                value('shapes_type'), value('shapes_size'), value('shapes_height'), value('shapes_sides'),
+                value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 value('shapes_angle'),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle')) :
             await Shapes.svg(
-                value('shapes_type'), value('shapes_size'), value('shapes_height'), value('shapes_sides'),
+                value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 value('shapes_period')));

@@ -21,6 +21,7 @@ import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.dim3.Cone;
 import org.meeuw.math.shapes.dim3.Cylinder;
+import org.meeuw.math.shapes.dim3.Sphere;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -45,6 +46,21 @@ class CylinderAndConeTest {
         assertThat(cylinder.toString()).isEqualTo("Cylinder{radius: 2, height: 5}");
         assertThat(cylinder.strictlyEquals(new Cylinder<>(RationalNumber.of(2), RationalNumber.of(5)))).isTrue();
         assertThat(cylinder).hasSameHashCodeAs(new Cylinder<>(RationalNumber.of(2), RationalNumber.of(5)));
+    }
+
+    @Test
+    void circumscribed() {
+        // √(2² + 2.5²)
+        assertThat(cylinder.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(Math.sqrt(4 + 6.25), within(1e-10));
+        assertThat(cylinder.circumscribedCuboid().shape().width().doubleValue()).isCloseTo(4, within(1e-10));
+        assertThat(cylinder.circumscribedCuboid().shape().height().doubleValue()).isCloseTo(5, within(1e-10));
+        // r = 3 < h = 4: through apex and base, its center 9/8 below the middle
+        assertThat(cone.circumscribedSphere().location().getY().doubleValue()).isCloseTo(9.0 / 8, within(1e-10));
+        assertThat(cone.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(9.0 / 8 + 2, within(1e-10));
+        assertThat(cone.circumscribedCuboid().shape().depth().doubleValue()).isCloseTo(6, within(1e-10));
+        Sphere<RationalNumber, BigDecimalElement> sphere = new Sphere<>(RationalNumber.of(2));
+        assertThat(sphere.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(2, within(1e-10));
+        assertThat(sphere.circumscribedCuboid().shape().height().doubleValue()).isCloseTo(4, within(1e-10));
     }
 
     @Test

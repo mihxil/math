@@ -390,4 +390,21 @@ final class Polyhedra {
         double[] d = minus(a, b);
         return Math.sqrt(dot(d, d));
     }
+
+    /**
+     * The smallest sphere around a solid with a circular (or regular polygonal) base with the given radius, and an apex
+     * the given height above its center, standing upright like {@link Pyramid} and {@link Cone}: the base at
+     * {@code y = height/2}, the apex at {@code y = -height/2}. If the base is wide enough, that is the sphere around
+     * the base, which contains the apex. Otherwise it goes through the apex and the base, with its center on the axis
+     * at {@code y}: {@code (y + h/2)² = r² + (h/2 - y)²}, so {@code y = r² / 2h} (calculated by us).
+     */
+    static <C extends CompleteScalarFieldElement<C>> LocatedSolid<C, C, Sphere<C, C>> sphereAroundApexAndBase(C radius, C height) {
+        C zero = radius.getStructure().zero();
+        C halfHeight = height.dividedBy(2);
+        if (radius.doubleValue() >= height.doubleValue()) {
+            return new LocatedSolid<>(new Sphere<>(radius), FieldVector3.of(zero, halfHeight, zero));
+        }
+        C y = radius.sqr().dividedBy(height.times(2));
+        return new LocatedSolid<>(new Sphere<>(y.plus(halfHeight)), FieldVector3.of(zero, y, zero));
+    }
 }

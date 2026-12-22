@@ -20,6 +20,7 @@ public interface Figure<
 
     C area();
 
+    @Override
     default Stream<Info> info() {
         return Stream.of(
             new Info(Info.Key.AREA, Suppliers.wrap(this::area)),
