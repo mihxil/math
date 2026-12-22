@@ -691,6 +691,11 @@ form#unitconverter output.outdated {
     }
   }
 
+  .shapes_download {
+    text-align: right;
+    margin-top: 0.3em;
+  }
+
   .shapes_svg {
     background-color: white;
     border: 1px solid $field-border;
