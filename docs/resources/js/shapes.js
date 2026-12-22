@@ -3,6 +3,24 @@ import { BaseClass } from './base.js';
 
 // tag::shapes[]
 /**
+ * The parameters in the query of the URL, so that a shape can be bookmarked, and the fields they are of. All demos share
+ * the query, so they all start with 'shape'.
+ */
+const PARAMETERS = {
+    shape: 'shapes_type',
+    shape_height: 'shapes_height',
+    shape_sides: 'shapes_sides',
+    shape_angle: 'shapes_angle',
+    shape_behind: 'shapes_hidden',
+    shape_filled: 'shapes_filled',
+    shape_fill: 'shapes_fill',
+    shape_turn: 'shapes_period',
+    shape_circle: 'shapes_circumscribed_circle',
+    shape_rectangle: 'shapes_circumscribed_rectangle',
+    shape_inscribed: 'shapes_inscribed_circle'
+};
+
+/**
  * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
  */
 export class ShapesClass extends BaseClass {
@@ -12,6 +30,9 @@ export class ShapesClass extends BaseClass {
         this.type = this.form.querySelector("#shapes_type");
         this.svg = this.form.querySelector("#shapes_svg");
         this.types = new Map();
+        // the type of the first option, before the others are added
+        this.defaultType = this.type.value;
+        this.loadFromUrl();
         this.type.addEventListener('change', () => {
             this.showParameters();
             this.draw();
@@ -33,7 +54,7 @@ export class ShapesClass extends BaseClass {
         await super.onInView();
         if (this.types.size === 0) {
             const types = JSON.parse(await this.Class.types());
-            const selected = this.type.value;
+            const selected = this.typeFromUrl && types.some(t => t.name === this.typeFromUrl) ? this.typeFromUrl : this.type.value;
             this.type.innerHTML = '';
             let optgroup = null;
             for (const type of types) {
@@ -50,6 +71,8 @@ export class ShapesClass extends BaseClass {
             }
             this.type.value = selected;
             this.showParameters();
+            // the type of the URL can be drawn now
+            await this.draw();
         }
     }
 
@@ -97,6 +120,56 @@ export class ShapesClass extends BaseClass {
         const color = this.form.querySelector('#shapes_fill').value;
         for (const solid of this.svg.querySelectorAll('g[fill]')) {
             solid.setAttribute('fill', color);
+        }
+        this.updateUrl();
+    }
+
+    /**
+     * Sets the fields from the query of the URL. The types are not there yet, so the type is chosen when they are.
+     */
+    loadFromUrl() {
+        const params = new URLSearchParams(location.search);
+        for (const [name, id] of Object.entries(PARAMETERS)) {
+            const value = params.get(name);
+            if (value === null) {
+                continue;
+            }
+            const field = this.form.querySelector('#' + id);
+            if (field === this.type) {
+                this.typeFromUrl = value;
+            } else if (field.type === 'checkbox') {
+                field.checked = value === 'true';
+            } else {
+                field.value = value;
+            }
+        }
+    }
+
+    /**
+     * Puts the fields in the query of the URL, only those that differ from their default. Other parameters and the
+     * hash are left alone.
+     */
+    updateUrl() {
+        const url = new URL(location.href);
+        for (const [name, id] of Object.entries(PARAMETERS)) {
+            const field = this.form.querySelector('#' + id);
+            const [value, defaultValue] =
+                field === this.type ? [field.value, this.defaultType] :
+                field.type === 'checkbox' ? [String(field.checked), String(field.defaultChecked)] :
+                field.tagName === 'SELECT' ? [field.value, ([...field.options].find(o => o.defaultSelected) ?? field.options[0]).value] :
+                [field.value, field.defaultValue];
+            if (value !== defaultValue) {
+                url.searchParams.set(name, value);
+            } else {
+                url.searchParams.delete(name);
+            }
+        }
+        if (url.href !== location.href) {
+            try {
+                history.replaceState(history.state, '', url);
+            } catch (e) { // some browsers limit how often this can be done
+                console.log("Could not update URL", e);
+            }
         }
     }
 
@@ -149,8 +222,11 @@ export class ShapesClass extends BaseClass {
         this.drag = null;
     }
 
+    /**
+     * Draws again, once java is ready, and the types are known (they may be in the URL).
+     */
     async draw() {
-        if (this.ready && !this.running) {
+        if (this.ready && !this.running && this.types.size > 0) {
             await this.handleSubmit();
         }
     }
@@ -179,6 +255,7 @@ export class ShapesClass extends BaseClass {
         this.period = period;
         this.drag = null;
         element.classList.toggle('turnable', period > 0);
+        this.updateUrl();
     }
 }
 // end::shapes[]
