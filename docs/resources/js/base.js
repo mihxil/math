@@ -336,13 +336,29 @@ export class BaseClass {
         });
         observer.observe(this.form);
 
-        const activateIfTarget = async () => {
+        const activateIfTarget = async (event) => {
             if (this.isTarget()) {
+                if (event) {
+                    // switched to this demo: the query of the URL is of the one before
+                    this.clearUrl();
+                }
                 await this.activate();
             }
         };
         window.addEventListener('hashchange', activateIfTarget);
         await activateIfTarget();
+    }
+
+    /**
+     * Removes the query of the URL, and lets this demo put its own values in it, if it does that ({@code updateUrl}).
+     */
+    clearUrl() {
+        const url = new URL(location.href);
+        if (url.search !== '') {
+            url.search = '';
+            history.replaceState(history.state, '', url);
+        }
+        this.updateUrl?.();
     }
 
 

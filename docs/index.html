@@ -3757,6 +3757,16 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
+     * Called when switching to this demo, see BaseClass#clearUrl
+     */</span>
+    updateUrl() {
+        <span class="comment">// the fields may not be loaded yet</span>
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.field.value) {
+            <span class="local-variable">this</span>.fieldToUrl();
+        }
+    }
+
+    <span class="comment">/**
      * Puts the selected field in the URL (replacing the current history entry), so it can be bookmarked
      */</span>
     fieldToUrl() {
@@ -5314,7 +5324,7 @@ table(rows) {
     </div>
     <div class="shapes_3d">
       <label for="shapes_period">Turn in (s)</label>
-      <input type="number" id="shapes_period" value="0" min="0" max="120" title="0 to stand still" />
+      <input type="number" id="shapes_period" value="10" min="0" max="120" title="0 to stand still" />
     </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>
@@ -5368,11 +5378,11 @@ table(rows) {
     RealNumber h = RealNumber.of(scale * proportion);
     <span class="keyword">switch</span> (type) {
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(LocatedSolid.atOrigin(<span class="keyword">new</span> Sphere&lt;&gt;(s)), b -&gt; b
-            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
         <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -&gt; b
-            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -5452,6 +5462,24 @@ table(rows) {
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">/**
+ * The parameters in the query of the URL, so that a shape can be bookmarked, and the fields they are of. All demos share
+ * the query, so they all start with 'shape'.
+ */</span>
+const PARAMETERS = {
+    <span class="key">shape</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_height</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_sides</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_angle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_behind</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_filled</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_filled</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_fill</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_turn</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>
+};
+
+<span class="comment">/**
  * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
  */</span>
 <span class="reserved">export</span> <span class="reserved">class</span> ShapesClass <span class="reserved">extends</span> BaseClass {
@@ -5461,6 +5489,9 @@ table(rows) {
         <span class="local-variable">this</span>.type = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes_type</span><span class="delimiter">&quot;</span></span>);
         <span class="local-variable">this</span>.svg = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes_svg</span><span class="delimiter">&quot;</span></span>);
         <span class="local-variable">this</span>.types = <span class="keyword">new</span> Map();
+        <span class="comment">// the type of the first option, before the others are added</span>
+        <span class="local-variable">this</span>.defaultType = <span class="local-variable">this</span>.type.value;
+        <span class="local-variable">this</span>.loadFromUrl();
         <span class="local-variable">this</span>.type.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; {
             <span class="local-variable">this</span>.showParameters();
             <span class="local-variable">this</span>.draw();
@@ -5482,7 +5513,7 @@ table(rows) {
         await <span class="reserved">super</span>.onInView();
         <span class="keyword">if</span> (<span class="local-variable">this</span>.types.size === <span class="integer">0</span>) {
             const types = JSON.parse(await <span class="local-variable">this</span>.Class.types());
-            const selected = <span class="local-variable">this</span>.type.value;
+            const selected = <span class="local-variable">this</span>.typeFromUrl &amp;&amp; types.some(t =&gt; t.name === <span class="local-variable">this</span>.typeFromUrl) ? <span class="local-variable">this</span>.typeFromUrl : <span class="local-variable">this</span>.type.value;
             <span class="local-variable">this</span>.type.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
             let optgroup = <span class="predefined-constant">null</span>;
             <span class="keyword">for</span> (const type of types) {
@@ -5499,6 +5530,8 @@ table(rows) {
             }
             <span class="local-variable">this</span>.type.value = selected;
             <span class="local-variable">this</span>.showParameters();
+            <span class="comment">// the type of the URL can be drawn now</span>
+            await <span class="local-variable">this</span>.draw();
         }
     }
 
@@ -5546,6 +5579,56 @@ table(rows) {
         const color = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value;
         <span class="keyword">for</span> (const solid of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">g[fill]</span><span class="delimiter">'</span></span>)) {
             solid.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, color);
+        }
+        <span class="local-variable">this</span>.updateUrl();
+    }
+
+    <span class="comment">/**
+     * Sets the fields from the query of the URL. The types are not there yet, so the type is chosen when they are.
+     */</span>
+    loadFromUrl() {
+        const params = <span class="keyword">new</span> URLSearchParams(location.search);
+        <span class="keyword">for</span> (const [name, id] of Object.entries(PARAMETERS)) {
+            const value = params.get(name);
+            <span class="keyword">if</span> (value === <span class="predefined-constant">null</span>) {
+                <span class="keyword">continue</span>;
+            }
+            const field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id);
+            <span class="keyword">if</span> (field === <span class="local-variable">this</span>.type) {
+                <span class="local-variable">this</span>.typeFromUrl = value;
+            } <span class="keyword">else</span> <span class="keyword">if</span> (field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span>) {
+                field.checked = value === <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>;
+            } <span class="keyword">else</span> {
+                field.value = value;
+            }
+        }
+    }
+
+    <span class="comment">/**
+     * Puts the fields in the query of the URL, only those that differ from their default. Other parameters and the
+     * hash are left alone.
+     */</span>
+    updateUrl() {
+        const url = <span class="keyword">new</span> URL(location.href);
+        <span class="keyword">for</span> (const [name, id] of Object.entries(PARAMETERS)) {
+            const field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id);
+            const [value, defaultValue] =
+                field === <span class="local-variable">this</span>.type ? [field.value, <span class="local-variable">this</span>.defaultType] :
+                field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span> ? [String(field.checked), String(field.defaultChecked)] :
+                field.tagName === <span class="string"><span class="delimiter">'</span><span class="content">SELECT</span><span class="delimiter">'</span></span> ? [field.value, ([...field.options].find(o =&gt; o.defaultSelected) ?? field.options[<span class="integer">0</span>]).value] :
+                [field.value, field.defaultValue];
+            <span class="keyword">if</span> (value !== defaultValue) {
+                url.searchParams.set(name, value);
+            } <span class="keyword">else</span> {
+                url.searchParams.<span class="keyword">delete</span>(name);
+            }
+        }
+        <span class="keyword">if</span> (url.href !== location.href) {
+            <span class="keyword">try</span> {
+                history.replaceState(history.state, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, url);
+            } <span class="keyword">catch</span> (e) { <span class="comment">// some browsers limit how often this can be done</span>
+                console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not update URL</span><span class="delimiter">&quot;</span></span>, e);
+            }
         }
     }
 
@@ -5598,8 +5681,11 @@ table(rows) {
         <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
     }
 
+    <span class="comment">/**
+     * Draws again, once java is ready, and the types are known (they may be in the URL).
+     */</span>
     async draw() {
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running) {
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running &amp;&amp; <span class="local-variable">this</span>.types.size &gt; <span class="integer">0</span>) {
             await <span class="local-variable">this</span>.handleSubmit();
         }
     }
@@ -5628,6 +5714,7 @@ table(rows) {
         <span class="local-variable">this</span>.period = period;
         <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
         element.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">turnable</span><span class="delimiter">'</span></span>, period &gt; <span class="integer">0</span>);
+        <span class="local-variable">this</span>.updateUrl();
     }
 }</code></pre>
 </div>
