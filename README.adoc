@@ -1063,7 +1063,7 @@ Allows entering 'longs'. For instants and durations there are `StatisticalInstan
 which also are `UncertainInstant` and `UncertainDuration` respectively.
 
 
-.keeps tracks of durations (in nanoseconds)
+.keeps track of durations (in nanoseconds)
 [source,java]
 ----
 StatisticalDurationImpl mes = new StatisticalDurationImpl(ChronoUnit.NANOS);
