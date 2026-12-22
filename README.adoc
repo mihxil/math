@@ -1504,6 +1504,37 @@ void archimedeanSolids() throws Exception {
 
 image:{docs}/shapes/archimedean-solids.svg[width=420,title="archimedean solids", link="{docs}/shapes/archimedean-solids.svg"]
 
+=== The Catalan solids
+
+Their duals: a vertex for every face of an Archimedean solid, and a face for every vertex. Among them the rhombic
+dodecahedron and the rhombic triacontahedron, of which all faces are rhombi.
+
+[source,java]
+----
+@Test
+void catalanSolids() throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(420, 260, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+    CatalanSolidEnum[] types = CatalanSolidEnum.values();
+    for (int i = 0; i < types.length; i++) {
+        // the shortest edge that gives a circumradius of about 32. The vertices are not all equally far away.
+        double circumradius = new CatalanSolid<>(types[i], RealNumber.of(1.0)).vertices().mapToDouble(v -> v.abs().doubleValue()).max().orElseThrow();
+        document.addPolyhedron(new LocatedSolid<>(
+            new CatalanSolid<>(types[i], RationalNumber.of(Math.round(320 / circumradius), 10)),
+            FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO)), s -> s
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+            .startAngle(30)
+        );
+    }
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "catalan-solids.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/catalan-solids.svg[width=420,title="catalan solids", link="{docs}/shapes/catalan-solids.svg"]
+
 === Prisms, antiprisms, pyramids and convex hulls
 
 The convex hull of any points (`ConvexPolyhedron`) is a polyhedron too. What is behind can also be dotted (`DOTTED`),
@@ -1550,6 +1581,46 @@ static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, lon
 ----
 
 image:{docs}/shapes/solids-turning.svg[width=420,title="prism, antiprism, pyramids and a convex hull", link="{docs}/shapes/solids-turning.svg"]
+
+=== Bipyramids, trapezohedra and frusta
+
+A bipyramid is two pyramids on one polygon, a trapezohedron the dual of an antiprism (with five sides it is a ten-sided
+die), and a frustum a pyramid or a cone with its top cut off.
+
+[source,java]
+----
+@Test
+void bipyramidsAndFrusta() throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(340, 120, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+    List<Polyhedron<RationalNumber, BigDecimalElement>> polyhedra = List.of(
+        new Bipyramid<>(5, RationalNumber.of(30), RationalNumber.of(60)),
+        // the shape of a ten-sided die
+        new Trapezohedron<>(5, RationalNumber.of(20)),
+        new Frustum<>(6, RationalNumber.of(30), RationalNumber.of(15), RationalNumber.of(40))
+    );
+    for (int i = 0; i < polyhedra.size(); i++) {
+        document.addPolyhedron(new LocatedSolid<>(polyhedra.get(i), point(-120 + 80 * i, 0, 0)), s -> s
+            .period(Duration.ofSeconds(20))
+            .frames(36)
+            .fill("#cc9966")
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO)));
+    }
+    document.addConicalFrustum(new LocatedSolid<>(
+        new ConicalFrustum<>(RationalNumber.of(30), RationalNumber.of(15), RationalNumber.of(40)), point(120, 0, 0)), s -> s
+        .period(Duration.ofSeconds(20))
+        .frames(36)
+        .fill("#cc9966")
+        .rulings(12)
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO)));
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "bipyramids-and-frusta.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/bipyramids-and-frusta.svg[width=340,title="bipyramid, trapezohedron and frusta", link="{docs}/shapes/bipyramids-and-frusta.svg"]
 
 === Filled faces
 
@@ -1853,7 +1924,7 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.
 
- `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. `SVGSolidsDocument` draws them as wire frames, with a grid, projected with its `Projection`. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (`ConvexPolyhedron`); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. The color of a solid is set only once, on its group, and its shading is a layer of black over it, so the color can be changed afterwards, e.g. with CSS, without drawing it again. Spheres are drawn like a globe (`SVGSphere`), and there are cylinders and cones (`Cylinder`, `Cone`, drawn by `SVGSolidOfRevolution`). Solids have a `circumscribedSphere()` and a `circumscribedCuboid()`. `SVGDocument.default2DDocument(field)` and `default3DDocument(field)` make documents for other fields, like the real numbers.
+ `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. `SVGSolidsDocument` draws them as wire frames, with a grid, projected with its `Projection`. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids and their duals, the 13 Catalan solids (among them the rhombic dodecahedron and triacontahedron), prisms, antiprisms, pyramids, bipyramids, trapezohedra, frusta (also of cones, `ConicalFrustum`) and the convex hull of any points (`ConvexPolyhedron`); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. The color of a solid is set only once, on its group, and its shading is a layer of black over it, so the color can be changed afterwards, e.g. with CSS, without drawing it again. Spheres are drawn like a globe (`SVGSphere`), and there are cylinders and cones (`Cylinder`, `Cone`, drawn by `SVGSolidOfRevolution`). Solids have a `circumscribedSphere()` and a `circumscribedCuboid()`. Every shape has a `getDescription()`, with links to more about it (Wikipedia), which the demo shows. `SVGDocument.default2DDocument(field)` and `default3DDocument(field)` make documents for other fields, like the real numbers.
 
  A new demo draws shapes, as large as fits: figures in the plane and solids in space.
 
