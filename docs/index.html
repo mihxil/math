@@ -5342,6 +5342,7 @@ table(rows) {
   </div>
   <button name="submit" class="cheerpjprogress">draw</button>
   <div id="shapes_svg" class="shapes_svg"></div>
+  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button></div>
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
@@ -5507,6 +5508,8 @@ const PARAMETERS = {
         }
         <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
+        <span class="local-variable">this</span>.downloadButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_download</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download());
         <span class="comment">// pausing needs no drawing either</span>
         <span class="local-variable">this</span>.paused = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.paused.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.pause());
@@ -5724,6 +5727,34 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
+     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now.
+     */</span>
+    download() {
+        const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (!shown) {
+            <span class="keyword">return</span>;
+        }
+        const svg = shown.cloneNode(<span class="predefined-constant">true</span>);
+        const [, , width, height] = svg.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>).split(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>);
+        svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>, width);
+        svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, height);
+        svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">class</span><span class="delimiter">'</span></span>);
+        svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">xmlns</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">http://www.w3.org/2000/svg</span><span class="delimiter">'</span></span>);
+        const now = <span class="local-variable">this</span>.turnable()?.getCurrentTime() ?? <span class="integer">0</span>;
+        <span class="keyword">if</span> (now &gt; <span class="integer">0</span>) {
+            <span class="keyword">for</span> (const animate of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)) {
+                animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{now.toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
+            }
+        }
+        const blob = <span class="keyword">new</span> Blob([<span class="keyword">new</span> XMLSerializer().serializeToString(svg)], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>});
+        const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
+        link.href = URL.createObjectURL(blob);
+        link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
+        link.click();
+        setTimeout(() =&gt; URL.revokeObjectURL(link.href), <span class="integer">1000</span>);
+    }
+
+    <span class="comment">/**
      * Draws again, once java is ready, and the types are known (they may be in the URL).
      */</span>
     async draw() {
@@ -5761,6 +5792,7 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.period = period;
         <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
         element.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">turnable</span><span class="delimiter">'</span></span>, period &gt; <span class="integer">0</span>);
+        <span class="local-variable">this</span>.downloadButton.disabled = <span class="predefined-constant">false</span>;
         <span class="keyword">if</span> (period &gt; <span class="integer">0</span> &amp;&amp; <span class="local-variable">this</span>.paused.checked) {
             element.pauseAnimations();
             element.setCurrentTime(<span class="local-variable">this</span>.moment % period);
