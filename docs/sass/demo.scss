@@ -652,3 +652,62 @@ form#unitconverter {
 form#unitconverter output.outdated {
   opacity: 0.4;
 }
+
+// The solids. Like the unit converter, only #shapes.
+#demo_section div:is(.sect1, .sect2) form#shapes.demo {
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
+    gap: 0.4em 1em;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    label {
+      font-size: 0.85em;
+      color: $muted;
+    }
+
+    input, select {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+
+      input[type=checkbox] {
+        width: auto;
+      }
+    }
+  }
+
+  .shapes_svg {
+    background-color: white;
+    border: 1px solid $field-border;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // only for errors
+  output:empty {
+    display: none;
+  }
+}

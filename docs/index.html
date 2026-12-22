@@ -20,6 +20,7 @@
 <script src="resources/js/dynamicdate.js" type="module" ></script>
 <script src="resources/js/solver.js" type="module" ></script>
 <script src="resources/js/unitconverter.js" type="module" ></script>
+<script src="resources/js/shapes.js" type="module" ></script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-V685KPE92S"></script>
 <script>
@@ -159,6 +160,7 @@
 <li><a href="#demo_solver">13.2. Solver</a></li>
 <li><a href="#demo_dynamicdate">13.3. Dynamic date parsing</a></li>
 <li><a href="#demo_unitconverter">13.4. Physical value converter</a></li>
+<li><a href="#demo_shapes">13.5. Shapes</a></li>
 </ul>
 </li>
 <li><a href="#_compatibility">14. Compatibility</a></li>
@@ -5164,6 +5166,68 @@ table(rows) {
 </div>
 </details>
 </div>
+<div class="sect2">
+<h3 id="demo_shapes">13.5. Shapes</h3>
+<div class="paragraph">
+<p>Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle or a regular polygon), with what is known about it, or a solid in space: polyhedra (the Platonic and Archimedean solids, prisms, antiprisms and pyramids), spheres, cylinders and cones. A solid is projected as seen by an eye in front of the paper, with what is behind it dashed or dotted, and it can be filled, and slowly turn. See <a href="#shapes" target="_blank" rel="noopener">shapes</a> for how they are drawn.</p>
+</div>
+<form id="shapes" class="demo">
+  <div class="fields">
+    <div>
+      <label for="shapes_type">Shape</label>
+      <select id="shapes_type">
+        <option value="CUBE">Cube</option>
+        <!-- filled by shapes.js -->
+      </select>
+    </div>
+    <div>
+      <label for="shapes_size" id="shapes_size_label">Edge</label>
+      <input type="number" id="shapes_size" value="50" min="1" max="200" />
+    </div>
+    <div class="shapes_height">
+      <label for="shapes_height">Height</label>
+      <input type="number" id="shapes_height" value="60" min="1" max="200" />
+    </div>
+    <div class="shapes_sides">
+      <label for="shapes_sides">Sides</label>
+      <input type="number" id="shapes_sides" value="5" min="3" max="20" />
+    </div>
+    <div>
+      <label for="shapes_angle">Turned (°)</label>
+      <input type="number" id="shapes_angle" value="30" min="-360" max="360" />
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_hidden">Behind</label>
+      <select id="shapes_hidden">
+        <option value="dashed">dashed</option>
+        <option value="dotted">dotted</option>
+        <option value="hidden">hidden</option>
+        <option value="visible">visible</option>
+      </select>
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_fill">Fill</label>
+      <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#6699cc" /></span>
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_period">Turn in (s)</label>
+      <input type="number" id="shapes_period" value="0" min="0" max="120" title="0 to stand still" />
+    </div>
+    <div class="shapes_2d" hidden>
+      <label>Around it</label>
+      <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
+        <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> rectangle</label></span>
+    </div>
+    <div class="shapes_2d shapes_inscribed" hidden>
+      <label>In it</label>
+      <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
+    </div>
+  </div>
+  <button name="submit" class="cheerpjprogress">draw</button>
+  <div id="shapes_svg" class="shapes_svg"></div>
+  <output id="shapes_output" for="shapes_type shapes_size shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+</form>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -5211,7 +5275,8 @@ table(rows) {
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p>
 <p class="tableblock"> Descriptions of units and systems have links to their sources.</p>
 <p class="tableblock"> <code>BasicUncertainInstant</code> and <code>BasicUncertainDuration</code> hold an <code>Instant</code> and a <code>Duration</code>. Statistics of instants and durations have their own classes, <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>, which are also uncertain instants and durations. Their windowed versions are <code>WindowedStatisticalInstant</code> and <code>WindowedStatisticalDuration</code>. The modes of <code>StatisticalLong</code> are deprecated.</p>
-<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. Spheres are drawn like a globe (<code>SVGSphere</code>), and there are cylinders and cones (<code>Cylinder</code>, <code>Cone</code>, drawn by <code>SVGSolidOfRevolution</code>).</p>
+<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. Spheres are drawn like a globe (<code>SVGSphere</code>), and there are cylinders and cones (<code>Cylinder</code>, <code>Cone</code>, drawn by <code>SVGSolidOfRevolution</code>). <code>SVGDocument.default2DDocument(field)</code> and <code>default3DDocument(field)</code> make documents for other fields, like the real numbers.</p>
+<p class="tableblock"> A new demo draws shapes: figures in the plane and solids in space.</p>
 <p class="tableblock"> See the <a href="https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1">release notes</a> for upgrading.</p></td>
 </tr>
 <tr>

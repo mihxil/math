@@ -1,0 +1,117 @@
+/* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
+import { BaseClass } from './base.js';
+
+/**
+ * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
+ */
+export class ShapesClass extends BaseClass {
+
+    constructor() {
+        super("#shapes", 'org.meeuw.math.demo.Shapes');
+        this.type = this.form.querySelector("#shapes_type");
+        this.svg = this.form.querySelector("#shapes_svg");
+        this.types = new Map();
+        this.type.addEventListener('change', () => {
+            this.showParameters();
+            this.draw();
+        });
+        // drawing again on every change, once java is ready
+        for (const input of this.form.querySelectorAll('input, select:not(#shapes_type)')) {
+            input.addEventListener('change', () => this.draw());
+        }
+    }
+
+    async onInView() {
+        await super.onInView();
+        if (this.types.size === 0) {
+            const types = JSON.parse(await this.Class.types());
+            const selected = this.type.value;
+            this.type.innerHTML = '';
+            let optgroup = null;
+            for (const type of types) {
+                this.types.set(type.name, type);
+                if (optgroup === null || optgroup.label !== type.group) {
+                    optgroup = document.createElement('optgroup');
+                    optgroup.label = type.group;
+                    this.type.appendChild(optgroup);
+                }
+                const option = document.createElement('option');
+                option.value = type.name;
+                option.textContent = type.label;
+                optgroup.appendChild(option);
+            }
+            this.type.value = selected;
+            this.showParameters();
+        }
+    }
+
+    /**
+     * Draws the first solid as soon as java is ready.
+     */
+    readyToGo() {
+        super.readyToGo();
+        if (!this.drawn) {
+            this.drawn = true;
+            // after the activation that calls this is done
+            setTimeout(() => this.draw(), 0);
+        }
+    }
+
+    /**
+     * Shows only the parameters that the chosen type uses.
+     */
+    showParameters() {
+        const type = this.types.get(this.type.value);
+        if (!type) {
+            return;
+        }
+        this.form.querySelector('.shapes_height').hidden = !type.height;
+        this.form.querySelector('.shapes_sides').hidden = !type.sides;
+        const sizeLabel = type.sizeLabel.charAt(0).toUpperCase() + type.sizeLabel.substring(1);
+        this.form.querySelector('#shapes_size_label').textContent = sizeLabel;
+        // an ellipse has two radii
+        this.form.querySelector('label[for=shapes_height]').textContent = type.name === 'ELLIPSE' ? 'Other radius' : 'Height';
+        const flat = type.dimensions === 2;
+        for (const element of this.form.querySelectorAll('.shapes_3d')) {
+            element.hidden = flat;
+        }
+        for (const element of this.form.querySelectorAll('.shapes_2d')) {
+            element.hidden = !flat;
+        }
+        // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
+        this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
+        this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
+    }
+
+    async draw() {
+        if (this.ready && !this.running) {
+            await this.handleSubmit();
+        }
+    }
+
+    async onSubmit(Shapes) {
+        const value = id => this.form.querySelector('#' + id).value;
+        const checked = id => String(this.form.querySelector('#' + id).checked);
+        const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
+        const svg = await BaseClass.exclusively(async () => flat ?
+            await Shapes.figure(
+                value('shapes_type'), value('shapes_size'), value('shapes_height'), value('shapes_sides'),
+                value('shapes_angle'),
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle')) :
+            await Shapes.svg(
+                value('shapes_type'), value('shapes_size'), value('shapes_height'), value('shapes_sides'),
+                value('shapes_angle'), value('shapes_hidden'),
+                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
+                value('shapes_period')));
+        this.svg.innerHTML = svg;
+        // scale it to the width of the page
+        const element = this.svg.querySelector('svg');
+        element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
+        element.removeAttribute('width');
+        element.removeAttribute('height');
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    new ShapesClass().setup();
+});

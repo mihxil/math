@@ -20,6 +20,7 @@
 <script src="resources/js/dynamicdate.js" type="module" ></script>
 <script src="resources/js/solver.js" type="module" ></script>
 <script src="resources/js/unitconverter.js" type="module" ></script>
+<script src="resources/js/shapes.js" type="module" ></script>
 
 <link rel="stylesheet" href="resources/css/demo-standalone.css" media="(min-width: 768px)" />
 <link rel="stylesheet" href="resources/css/demo-standalone-mobile.css" media="(max-width: 768px)" />
@@ -46,6 +47,7 @@
 <li><a href="#demo_solver">Solver</a></li>
 <li><a href="#demo_dynamicdate">Dynamic date parsing</a></li>
 <li><a href="#demo_unitconverter">Physical value converter</a></li>
+<li><a href="#demo_shapes">Shapes</a></li>
 </ul>
 </div>
 </div>
@@ -2547,10 +2549,74 @@ table(rows) {
 </details>
 </div>
 </div>
+<div class="sect1">
+<h2 id="demo_shapes">Shapes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle or a regular polygon), with what is known about it, or a solid in space: polyhedra (the Platonic and Archimedean solids, prisms, antiprisms and pyramids), spheres, cylinders and cones. A solid is projected as seen by an eye in front of the paper, with what is behind it dashed or dotted, and it can be filled, and slowly turn. See <a href="./#shapes" target="_blank" rel="noopener">shapes</a> for how they are drawn.</p>
+</div>
+<form id="shapes" class="demo">
+  <div class="fields">
+    <div>
+      <label for="shapes_type">Shape</label>
+      <select id="shapes_type">
+        <option value="CUBE">Cube</option>
+        <!-- filled by shapes.js -->
+      </select>
+    </div>
+    <div>
+      <label for="shapes_size" id="shapes_size_label">Edge</label>
+      <input type="number" id="shapes_size" value="50" min="1" max="200" />
+    </div>
+    <div class="shapes_height">
+      <label for="shapes_height">Height</label>
+      <input type="number" id="shapes_height" value="60" min="1" max="200" />
+    </div>
+    <div class="shapes_sides">
+      <label for="shapes_sides">Sides</label>
+      <input type="number" id="shapes_sides" value="5" min="3" max="20" />
+    </div>
+    <div>
+      <label for="shapes_angle">Turned (°)</label>
+      <input type="number" id="shapes_angle" value="30" min="-360" max="360" />
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_hidden">Behind</label>
+      <select id="shapes_hidden">
+        <option value="dashed">dashed</option>
+        <option value="dotted">dotted</option>
+        <option value="hidden">hidden</option>
+        <option value="visible">visible</option>
+      </select>
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_fill">Fill</label>
+      <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#6699cc" /></span>
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_period">Turn in (s)</label>
+      <input type="number" id="shapes_period" value="0" min="0" max="120" title="0 to stand still" />
+    </div>
+    <div class="shapes_2d" hidden>
+      <label>Around it</label>
+      <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
+        <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> rectangle</label></span>
+    </div>
+    <div class="shapes_2d shapes_inscribed" hidden>
+      <label>In it</label>
+      <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
+    </div>
+  </div>
+  <button name="submit" class="cheerpjprogress">draw</button>
+  <div id="shapes_svg" class="shapes_svg"></div>
+  <output id="shapes_output" for="shapes_type shapes_size shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+</form>
+</div>
+</div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 13:01:15 UTC
+Last updated 2026-12-22 13:15:55 UTC
 </div>
 </div>
 </body>
