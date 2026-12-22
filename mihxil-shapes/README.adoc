@@ -20,14 +20,18 @@ The `shapes` module contains implementations for several 2 and 3-dimensional sha
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
+import org.meeuw.math.shapes.dim3.*;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
+import static org.meeuw.math.svg.SVGDocument.default3DDocument;
 
 
 
@@ -153,3 +157,50 @@ void ellipse() throws Exception {
 image:{docs}/shapes/rectangle.svg[width={iwidth},title="rectangle", link="{docs}/shapes/rectangle.svg"]
 image:{docs}/shapes/circle.svg[width={iwidth},title="circle", link="{docs}/shapes/circle.svg"]
 image:{docs}/shapes/ellipse.svg[width={iwidth},title="ellipse", link="{docs}/shapes/ellipse.svg"]
+
+Solids are drawn by projecting them on the paper. The projection is pluggable: a `CentralProjection` is what an eye at
+a given point sees, a `ParallelProjection` drops the depth. Without one, the document uses a central projection from
+an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed.
+
+[source,java]
+----
+@Test
+void cuboid() throws Exception {
+    var cuboid = new LocatedSolid<>(
+        RectangularCuboid.of(60, 40, 30),
+        FieldVector3.of(RationalNumber.of(30), RationalNumber.of(-20), RationalNumber.ZERO));
+
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(206, 206, 100))
+        // an eye above and to the left
+        .withProjection(new CentralProjection<>(eye(-120, -120, 220)))
+        .addGrid(b -> b.spacing(RectangularCuboid.of(20, 20, 20)))
+        .addInfo()
+        .addPolyhedron(cuboid, s -> s.vertices(true));
+
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "cuboid.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+
+@Test
+void platonicSolids() throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(420, 120, 100))
+        .withProjection(new CentralProjection<>(eye(0, -150, 400)));
+    // edge lengths chosen so that they all have about the same circumradius
+    int[] edges = {50, 40, 45, 25, 35};
+    PlatonicSolidEnum[] types = PlatonicSolidEnum.values();
+    for (int i = 0; i < types.length; i++) {
+        document.addPolyhedron(new LocatedSolid<>(
+            new PlatonicSolid<>(types[i], RationalNumber.of(edges[i])),
+            FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> {});
+    }
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shapes/cuboid.svg"]
+image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]
