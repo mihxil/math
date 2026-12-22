@@ -35,6 +35,14 @@ public class FieldVector3<E extends ScalarFieldElement<E,C>, C extends CompleteS
         return new FieldVector3<>(x, y, z);
     }
 
+    /**
+     * The origin, the vector with all coordinates zero.
+     * @since 1.1
+     */
+    public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> FieldVector3<E, C> origin(ScalarField<E, C> field) {
+        return new FieldVector3<>(field.zero(), field.zero(), field.zero());
+    }
+
     public static FieldVector3<RealNumber, RealNumber> of(double x, double y, double z) {
         return new FieldVector3<>(RealNumber.of(x), RealNumber.of(y), RealNumber.of(z));
     }
@@ -56,5 +64,11 @@ public class FieldVector3<E extends ScalarFieldElement<E,C>, C extends CompleteS
         return of(x, y, z);
     }
 
-
+    /**
+     * @return this vector, with all coordinates {@link ScalarFieldElement#complete() completed}
+     * @since 1.1
+     */
+    public FieldVector3<C, C> complete() {
+        return new FieldVector3<>(x.complete(), y.complete(), z.complete());
+    }
 }

@@ -34,6 +34,7 @@ module org.meeuw.math.shapes {
 
     exports org.meeuw.math.shapes.dim2;
     exports org.meeuw.math.shapes.dim3;
+    exports org.meeuw.math.shapes.dim3.projection;
     exports org.meeuw.math.svg;
     exports org.meeuw.math.shapes;
     exports org.meeuw.math.svg.dim3;
