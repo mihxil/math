@@ -160,7 +160,8 @@ image:{docs}/shapes/ellipse.svg[width={iwidth},title="ellipse", link="{docs}/sha
 
 Solids are drawn by projecting them on the paper. The projection is pluggable: a `CentralProjection` is what an eye at
 a given point sees, a `ParallelProjection` drops the depth. Without one, the document uses a central projection from
-an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed.
+an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed. With a
+`period`, a polyhedron slowly turns around an axis, using SVG animation.
 
 [source,java]
 ----
@@ -187,7 +188,7 @@ void cuboid() throws Exception {
 void platonicSolids() throws Exception {
     var document = default3DDocument()
         .withSize(RectangularCuboid.of(420, 120, 100))
-        .withProjection(new CentralProjection<>(eye(0, -150, 400)));
+        .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
     // edge lengths chosen so that they all have about the same circumradius
     int[] edges = {50, 40, 45, 25, 35};
     PlatonicSolidEnum[] types = PlatonicSolidEnum.values();
@@ -200,7 +201,30 @@ void platonicSolids() throws Exception {
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+
+@Test
+void turningPlatonicSolids() throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(420, 120, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+    int[] edges = {50, 40, 45, 25, 35};
+    PlatonicSolidEnum[] types = PlatonicSolidEnum.values();
+    for (int i = 0; i < types.length; i++) {
+        document.addPolyhedron(new LocatedSolid<>(
+            new PlatonicSolid<>(types[i], RationalNumber.of(edges[i])),
+            FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> s
+            // once around in 20 seconds, around a slightly tilted axis
+            .period(Duration.ofSeconds(20))
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO))
+        );
+    }
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids-turning.svg"))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
 ----
 
 image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shapes/cuboid.svg"]
 image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]
+
+image:{docs}/shapes/platonic-solids-turning.svg[width=420,title="turning platonic solids", link="{docs}/shapes/platonic-solids-turning.svg"]
