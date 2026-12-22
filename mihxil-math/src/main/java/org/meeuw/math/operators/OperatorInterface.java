@@ -64,7 +64,7 @@ public interface OperatorInterface {
     }
 
     /**
-     * With every operator is assocaited a {@link Method} in the {@link AlgebraicElement}
+     * With every operator is associated a {@link Method} in the {@link AlgebraicElement}
      */
     @SneakyThrows
     default <E extends AlgebraicElement<E>> Method getMethodFor(E e) {

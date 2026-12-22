@@ -199,7 +199,7 @@ public final class TimeUtils {
     }
 
     /**
-     * Parses a {@link CharSequence} to a duration. This begins for checking emptyness (and returns then an empty {@link Optional} .
+     * Parses a {@link CharSequence} to a duration. This begins by checking emptiness (and returns then an empty {@link Optional} .
      * Then it basically calls {@link Duration#parse(CharSequence)}, but if that fails it has several fall backs:
      * <ul>
      *     <li>Also a week notation like <code>PT2W</code> as defined by ISO-8601 is supported</li>
@@ -332,7 +332,7 @@ public final class TimeUtils {
             return Optional.empty();
         }
         if (d.toString().startsWith("${")) {// unresolved spring setting;
-            log.warning(() -> "Found %s as localdatetime, returing empty".formatted(d));
+            log.warning(() -> "Found %s as localdatetime, returning empty".formatted(d));
             return Optional.empty();
         }
 
@@ -356,7 +356,7 @@ public final class TimeUtils {
             return Optional.empty();
         }
         if (d.toString().startsWith("${")) {// unresolved spring setting;
-            log.warning(() -> "Found %s as localdatetime, returing empty".formatted(d));
+            log.warning(() -> "Found %s as localdatetime, returning empty".formatted(d));
             return Optional.empty();
         }
 

@@ -420,7 +420,7 @@ public abstract class PhysicalNumber
 
     /**
      * Represents the mean value in a scientific notation (using unicode characters).
-     * The value of the standard deviation is used to determin how many digits can sensibly be shown.
+     * The value of the standard deviation is used to determine how many digits can sensibly be shown.
      */
     @Override
     public String toString() {

@@ -20,7 +20,7 @@ import org.meeuw.math.abstractalgebra.MetricSpaceElement;
 /**
  * Sizeable objects have {@link #abs()}
  * <p>
- * The extension {@link org.meeuw.math.abstractalgebra.MetricSpaceElement} adds more structure and als {@link org.meeuw.math.abstractalgebra.MetricSpaceElement#distanceTo(MetricSpaceElement)}.
+ * The extension {@link org.meeuw.math.abstractalgebra.MetricSpaceElement} adds more structure and also {@link org.meeuw.math.abstractalgebra.MetricSpaceElement#distanceTo(MetricSpaceElement)}.
  *
  * @author Michiel Meeuwissen
  * @since 0.4

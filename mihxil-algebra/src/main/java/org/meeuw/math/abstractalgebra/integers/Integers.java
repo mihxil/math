@@ -60,7 +60,7 @@ public class Integers extends AbstractIntegers<IntegerElement, IntegerElement, I
 
 
     /**
-     * The set of {@link AlgebraicIntOperator int operators}, which are definied on 'integer like elmenents'. These currently are {@link BasicAlgebraicIntOperator#POWER} and {@link BasicAlgebraicIntOperator#TETRATION} the tetration operator.
+     * The set of {@link AlgebraicIntOperator int operators}, which are defined on 'integer like elements'. These currently are {@link BasicAlgebraicIntOperator#POWER} and {@link BasicAlgebraicIntOperator#TETRATION} the tetration operator.
      */
     static final NavigableSet<AlgebraicIntOperator> INT_OPERATORS = navigableSet(BasicAlgebraicIntOperator.POWER, BasicAlgebraicIntOperator.TETRATION);
 

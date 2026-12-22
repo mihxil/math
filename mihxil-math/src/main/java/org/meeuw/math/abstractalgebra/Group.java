@@ -26,7 +26,7 @@ import static org.meeuw.math.CollectionUtils.navigableSet;
 /**
  * A general group , with one operation, and a 'unity' element, for this operation.
  *
- * @see MultiplicativeGroup For a group where the operation is explicitely called 'multiplication'
+ * @see MultiplicativeGroup For a group where the operation is explicitly called 'multiplication'
  * @see AdditiveGroup       For a group where the operation is 'addition'.
  * @since 0.8
  * @param <E> type of the elements. (Extensions of) {@link GroupElement}

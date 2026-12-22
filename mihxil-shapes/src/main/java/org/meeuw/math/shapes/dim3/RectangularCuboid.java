@@ -12,7 +12,7 @@ import org.meeuw.math.validation.NotZero;
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 
 /**
- * Represents a cuboid  defined by its width and height and depth, both of which must be non-negative scalara.
+ * Represents a cuboid  defined by its width and height and depth, both of which must be non-negative scalars.
  * This class provides methods to perform various geometric calculations such as rotation, area, perimeter,
  * diagonal length, and aspect ratio.
  *

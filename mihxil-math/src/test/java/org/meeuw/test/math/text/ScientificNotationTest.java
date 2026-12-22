@@ -30,7 +30,7 @@ public class ScientificNotationTest {
     );
 
     /**
-     * An exact value just rounds to uncertaintiy in double.
+     * An exact value just rounds to uncertainty in double.
      * @see UncertaintyConfiguration#withStripZerosPredicate() To strip trailing zero's.
      *
      */

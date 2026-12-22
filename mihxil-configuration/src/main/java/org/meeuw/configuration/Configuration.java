@@ -74,7 +74,7 @@ public class Configuration implements Iterable<ConfigurationAspect> {
      * @return a new {@link Configuration} with a changed {@link ConfigurationAspect}
      * @param clazz The configuration aspect class
      * @param <E> the type of the class
-     * @param config The operator that given the exising value for the aspect, produces a new one
+     * @param config The operator that given the existing value for the aspect, produces a new one
      */
     public <E extends ConfigurationAspect> Configuration with(Class<E> clazz, UnaryOperator<E> config) {
         return toBuilder()

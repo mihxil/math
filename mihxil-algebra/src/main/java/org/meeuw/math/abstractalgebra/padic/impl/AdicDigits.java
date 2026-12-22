@@ -49,8 +49,8 @@ public class AdicDigits {
     /**
      * Normalize and create
      *
-     * @param repetitive The repetitive digits (in internal (inversed) format)
-     * @param digits     The normal digits (in internal (inversed) format)
+     * @param repetitive The repetitive digits (in internal (reversed) format)
+     * @param digits     The normal digits (in internal (reversed) format)
      */
     public static AdicDigits create(byte[] repetitive, byte[] digits) {
         if (ArrayUtils.allEqualTo(repetitive, (byte) 0)) {

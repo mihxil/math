@@ -47,7 +47,7 @@ class DateParser implements Supplier<ZonedDateTime> {
 
     /**
     * A copy of the cal object. Can be set e.g. when setting using 'previous' and 'next'.
-    * The current cal is set to e.g. 'monday', but before that prev is set, so that it can easily be checked if a week or so must be added or substracted.
+    * The current cal is set to e.g. 'monday', but before that prev is set, so that it can easily be checked if a week or so must be added or subtracted.
     */
     private ZonedDateTime prev = null;
     private int amount = 0;

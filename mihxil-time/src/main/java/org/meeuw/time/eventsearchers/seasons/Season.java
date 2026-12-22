@@ -191,7 +191,7 @@ public enum Season implements Event, Function<Year, Instant> {
 
         if (year < 1000 || year > 3000) {
             // Meeus algorithm does not support years before 1000 or after 3000
-            log.log(DEBUG, () -> "Year (%d) must be between 1000 and 3000. Result may be unprecise".formatted(year));
+            log.log(DEBUG, () -> "Year (%d) must be between 1000 and 3000. Result may be imprecise".formatted(year));
         }
 
 

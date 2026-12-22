@@ -77,7 +77,7 @@ public class ScientificNotation<N extends Number> {
      * Represents the mean value in a scientific notation (using Unicode characters), if sensible.
      * The value of the standard deviation is used to determine how many digits can sensibly be shown.
      * <p>
-     * If the string will not be less concise without using scientific notation, it may do that. E.g. if the value is very precise, you can just as wel just state all known digits, and the string-notation will not be less consise or suggesting more precision than it has.
+     * If the string will not be less concise without using scientific notation, it may do that. E.g. if the value is very precise, you can just as well just state all known digits, and the string-notation will not be less concise or suggesting more precision than it has.
      *
      * @since 0.19
      * @param mean The value to represent
@@ -332,11 +332,11 @@ public class ScientificNotation<N extends Number> {
      * Format the number without any error indication.
      * Wrapper for {@link #formatWithoutError(Number, Number, StringBuffer, FieldPosition)}
      */
-    public String format(N mean, N uncertainity) {
+    public String format(N mean, N uncertainty) {
         StringBuffer  result = new StringBuffer();
         formatWithoutError(
             mean,
-            uncertainity,
+            uncertainty,
             result,
             new FieldPosition(VALUE_FIELD)
         );

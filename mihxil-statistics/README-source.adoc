@@ -47,7 +47,7 @@ Allows entering 'longs'. For instants and durations there are `StatisticalInstan
 which also are `UncertainInstant` and `UncertainDuration` respectively.
 
 
-.keeps tracks of durations (in nanoseconds)
+.keeps track of durations (in nanoseconds)
 [source,java]
 ----
 include::src/test/java/org/meeuw/math/statistics/time/StatisticalDurationImplTest.java[tags=nanoduration,indent=0]

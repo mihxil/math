@@ -1,0 +1,7 @@
+# Configuration for codespell (https://github.com/codespell-project/codespell): run `codespell` in this directory.
+[codespell]
+# generated, binary or third-party files
+skip = ./.git,*/target/*,./docs/*,*/node_modules/*,README.adoc,*/README.adoc,*.svg,*.png,*.jpg,*.gif,*.ico,*.jar,*.map,*.css,./jqwik-database,*/jqwik-database,./mvnw,./mvnw.cmd,./report.txt,./report.xt,./job.env,./mihxil-demo/index.html
+# not typos: unit names (bu), the date parser's 'oclock', identifiers (interfac, afe, amountIn, testOf, AfterAll),
+# Dutch (lood, ons), French (mesures), a NIST id (alph), 'wither' methods, deliberately unparseable input, and implementor
+ignore-words-list = bu,oclock,lood,ons,interfac,afe,amountin,testof,afterall,alph,wither,mesures,unparseable,implementor,te

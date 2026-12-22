@@ -50,7 +50,7 @@ public interface BasicObjectTheory<E> {
      */
     @Property
     default void equalsIsSymmetric(@ForAll(DATAPOINTS) E x, @ForAll(DATAPOINTS) E y) {
-        //System.out.println("symetric = " + x + " " + y);
+        //System.out.println("symmetric = " + x + " " + y);
         assertThat(x.equals(y)).isEqualTo(y.equals(x));
     }
 

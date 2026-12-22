@@ -378,7 +378,7 @@ public final class TextUtils {
 
     /**
      * Parses  a^b (probably 10^b), or e&lt;number&gt; at the given parse position.
-     * Allowing for some introductionary whitespace.
+     * Allowing for some introductory whitespace.
      *
      */
     public static Factor parsePower(String value, ParsePosition parsePosition) {

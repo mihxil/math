@@ -439,7 +439,7 @@ public interface AlgebraicStructureTheory<E extends AlgebraicElement<E>>  extend
     }
 
     /**
-     * Checks if the element is an instance of {@link Uncertain} if the structure sais that {@link AlgebraicStructure#elementsAreUncertain()}.
+     * Checks if the element is an instance of {@link Uncertain} if the structure says that {@link AlgebraicStructure#elementsAreUncertain()}.
      */
     @Property
     default void uncertain(@ForAll(ELEMENTS) E element) {

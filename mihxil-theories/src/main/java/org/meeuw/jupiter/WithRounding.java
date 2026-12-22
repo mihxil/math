@@ -11,7 +11,7 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
  * the {@link org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation#ROUND_VALUE} notation, and to explicitly strip zeros.
  * Also,  the {@link NumberConfiguration#getMaximalPrecision()  maximal precision} will be set to
  * <p>
- * This is convenient for testing, as it makes the output more compact, and more resistent to rounding errors (which should be tested separately)
+ * This is convenient for testing, as it makes the output more compact, and more resistant to rounding errors (which should be tested separately)
  * @since 0.19
  */
 @Retention(RetentionPolicy.RUNTIME)

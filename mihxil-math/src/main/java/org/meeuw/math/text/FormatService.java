@@ -136,7 +136,7 @@ public final class FormatService {
     }
 
     /**
-     * @param object the element to creaate an string representation for
+     * @param object the element to create a string representation for
      * @return string representation of the given algebraic element.
      */
     public static String toString(AlgebraicElement<?> object) {

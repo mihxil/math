@@ -146,7 +146,7 @@ class TimeUtilsTest {
             .hasMessage("can'tbeparsed:Text cannot be parsed to a Duration")
             .matches((dtm) -> {
                 return ((DateTimeParseException) dtm).getParsedString().equals("can'tbeparsed");
-            }, "doest match");
+            }, "doesn't match");
     }
 
     @Test

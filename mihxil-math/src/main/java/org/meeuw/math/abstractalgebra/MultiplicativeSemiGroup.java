@@ -24,7 +24,7 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.MULTIPLICATI
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.SQR;
 
 /**
- * The algebraic structure that only defines multiplication. There might be no multiplicatie identity {@link MultiplicativeMonoid#one()}
+ * The algebraic structure that only defines multiplication. There might be no multiplicative identity {@link MultiplicativeMonoid#one()}
  *
  * @author Michiel Meeuwissen
  * @since 0.4

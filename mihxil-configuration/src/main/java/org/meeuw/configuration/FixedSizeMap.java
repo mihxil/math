@@ -51,7 +51,7 @@ public class FixedSizeMap<K, V> extends AbstractMap<K, V> {
     }
 
     /**
-     * Creates a {@link FixedSizeMap} and intializes all values.
+     * Creates a {@link FixedSizeMap} and initializes all values.
      *
      * @param keysAndValues And even list of objects. Even entries are keys, odd entries are values.
      * @throws ClassCastException If one of the objects it not of the correct type

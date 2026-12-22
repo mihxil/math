@@ -35,7 +35,7 @@ import static org.meeuw.math.CollectionUtils.navigableSet;
  * @author Michiel Meeuwissen
  * @since 0.4
  * @param <E> The type of the elements of this field
- * @param <C> The type of the 'values in the 'completed' field (i.e. the result of some of the {@link org.meeuw.math.numbers.TranscendentalFunctionsNumber transedental functions}).
+ * @param <C> The type of the 'values in the 'completed' field (i.e. the result of some of the {@link org.meeuw.math.numbers.TranscendentalFunctionsNumber transcendental functions}).
  */
 public interface ScalarField<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> extends Field<E> {
 

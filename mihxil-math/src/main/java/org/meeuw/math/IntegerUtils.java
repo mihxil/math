@@ -116,7 +116,7 @@ public final class IntegerUtils {
         // it's hard to improve performance of Math.log.
         return (int) Math.log10(Math.abs(l));
 
-        // this brancheless version would just be 'approximately' correct, and it is only just a bit faster.
+        // this branchless version would just be 'approximately' correct, and it is only just a bit faster.
 
         //return (63 - Long.numberOfLeadingZeros(l)) >> 2;
     }
