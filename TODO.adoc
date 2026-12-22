@@ -1,9 +1,9 @@
 = todo
 
-- `WindowedStatisticalLong` still creates its buckets with the deprecated `new StatisticalLong(Mode)`. Move it to
-  `StatisticalInstantImpl` and `StatisticalDurationImpl` (this changes the type of its window values).
-- After that, remove the deprecated `StatisticalLong(Mode)` constructor. `StatisticalLong` can then stop implementing
-  `StatisticalInstant`, `StatisticalDuration` and `UncertainJavaTime`, and `UncertainTimeFormat` no longer needs to
-  format by `Mode`. `StatisticalLongTest` still tests the modes on purpose.
+- Remove the deprecated `StatisticalLong(Mode)` constructor, and the deprecated `mode` of `WindowedStatisticalLong` (with
+  its `accept(Instant...)`, `accept(Duration...)`, `measure()` and `getRunningDurations()`). `StatisticalLong` can then
+  stop implementing `StatisticalInstant`, `StatisticalDuration` and `UncertainJavaTime`, and `UncertainTimeFormat` no
+  longer needs to format by `Mode`. `StatisticalLongTest` and `WindowedStatisticalLongTest` still test the modes on
+  purpose.
 - 3D SVG: `SVGCuboidGrid.fill` draws nothing yet, and `SVGSolidsDocument.add(Solid, SVGGroup)` is not used (its
   `addGrid` is commented out).

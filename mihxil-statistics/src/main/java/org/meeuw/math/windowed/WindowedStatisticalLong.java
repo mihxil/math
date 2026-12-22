@@ -32,6 +32,9 @@ import org.meeuw.time.UncertainJavaTime;
 
 /**
  * {@link StatisticalLong}s can be aggregated, and therefore {@link Windowed}.
+ * <p>
+ * The {@code mode} of the builder, and with it the methods for instants and durations, are deprecated. Use
+ * {@link WindowedStatisticalInstant} and {@link WindowedStatisticalDuration} instead.
  *
  * @see WindowedLongSummaryStatistics
  * @author Michiel Meeuwissen
@@ -83,7 +86,11 @@ public class WindowedStatisticalLong
         }
     }
 
+    /**
+     * @param mode Deprecated, see {@link WindowedStatisticalInstant} and {@link WindowedStatisticalDuration}
+     */
     @lombok.Builder
+    @SuppressWarnings("deprecation")
     protected WindowedStatisticalLong(
         @Nullable Duration window,
         @Nullable Duration bucketDuration,
@@ -98,6 +105,7 @@ public class WindowedStatisticalLong
     }
 
     @Override
+    @SuppressWarnings("deprecation")
     protected StatisticalLong initialValue() {
         return new StatisticalLong(mode);
     }
@@ -126,11 +134,19 @@ public class WindowedStatisticalLong
         currentBucket.enter(value);
     }
 
+    /**
+     * @deprecated Use {@link WindowedStatisticalInstant#accept(Instant...)}
+     */
+    @Deprecated
     public void accept(Instant... instant) {
         StatisticalLong currentBucket = currentBucket();
         currentBucket.enter(instant);
     }
 
+    /**
+     * @deprecated Use {@link WindowedStatisticalDuration#accept(Duration...)}
+     */
+    @Deprecated
     public void accept(Duration... duration) {
         StatisticalLong currentBucket = currentBucket();
         currentBucket.enter(duration);
@@ -141,7 +157,9 @@ public class WindowedStatisticalLong
      * <p>
      * During this time the current duration is entered in {@link #getWindowValue()}
      * This is certainly an underestimate, but entering nothing at all may be even worse.
+     * @deprecated Use {@link WindowedStatisticalDuration#measure()}
      */
+    @Deprecated
     public RunningDuration measure() {
         if (mode != UncertainJavaTime.Mode.DURATION) {
             throw new IllegalStateException();
@@ -149,6 +167,10 @@ public class WindowedStatisticalLong
         return new RunningDuration();
     }
 
+    /**
+     * @deprecated Use {@link WindowedStatisticalDuration#getRunningDurations()}
+     */
+    @Deprecated
     public Collection<RunningDuration> getRunningDurations() {
         if (mode != UncertainJavaTime.Mode.DURATION) {
             throw new IllegalStateException();
@@ -157,6 +179,16 @@ public class WindowedStatisticalLong
     }
 
     public static class Builder {
+
+        /**
+         * @deprecated Use {@link WindowedStatisticalInstant} or {@link WindowedStatisticalDuration} instead
+         */
+        @Deprecated
+        public Builder mode(UncertainJavaTime.Mode mode) {
+            this.mode = mode;
+            return this;
+        }
+
         @SafeVarargs
         public final Builder eventListeners(BiConsumer<Event, Windowed<StatisticalLong>>... eventListeners) {
             return eventListenersArray(eventListeners);
