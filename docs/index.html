@@ -5502,6 +5502,9 @@ const PARAMETERS = {
             <span class="local-variable">this</span>.showParameters();
             <span class="local-variable">this</span>.draw();
         });
+        <span class="comment">// a turning solid has no angle of its own, the field shows how far it has turned</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
+        <span class="local-variable">this</span>.showAngle();
         <span class="comment">// drawing again on every change, once java is ready</span>
         <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
             input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.draw());
@@ -5588,9 +5591,37 @@ const PARAMETERS = {
         <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_2d</span><span class="delimiter">'</span></span>)) {
             element.hidden = !flat;
         }
+        <span class="comment">// How far a turning solid is turned depends only on the moment, which is set by pausing and dragging. So the</span>
+        <span class="comment">// angle only shows how far it is turned. Disabled, it stays out of the URL too.</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>).disabled = <span class="local-variable">this</span>.turning();
         <span class="comment">// a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_circumscribed_circle</span><span class="delimiter">'</span></span>).hidden = type.name === <span class="string"><span class="delimiter">'</span><span class="content">CIRCLE</span><span class="delimiter">'</span></span>;
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_inscribed</span><span class="delimiter">'</span></span>).hidden = type.name !== <span class="string"><span class="delimiter">'</span><span class="content">REGULAR_POLYGON</span><span class="delimiter">'</span></span>;
+    }
+
+    <span class="comment">/**
+     * Keeps showing how far a turning solid has turned, on every frame of the browser. Set to stand still, it stays
+     * at that angle.
+     */</span>
+    showAngle() {
+        const angle = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>);
+        <span class="comment">// the solid as it is drawn, the period in the field may have changed already</span>
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (angle.disabled &amp;&amp; svg) {
+            const degrees = String(Math.round(svg.getCurrentTime() / <span class="local-variable">this</span>.period * <span class="integer">360</span>) % <span class="integer">360</span>);
+            <span class="keyword">if</span> (angle.value !== degrees) {
+                angle.value = degrees;
+            }
+        }
+        requestAnimationFrame(() =&gt; <span class="local-variable">this</span>.showAngle());
+    }
+
+    <span class="comment">/**
+     * Whether the chosen type is a solid, and it is set to turn.
+     */</span>
+    turning() {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value)?.dimensions === <span class="integer">3</span>
+            &amp;&amp; Number(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).value) &gt; <span class="integer">0</span>;
     }
 
     <span class="comment">/**
@@ -5640,7 +5671,7 @@ const PARAMETERS = {
                 field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span> ? [String(field.checked), String(field.defaultChecked)] :
                 field.tagName === <span class="string"><span class="delimiter">'</span><span class="content">SELECT</span><span class="delimiter">'</span></span> ? [field.value, ([...field.options].find(o =&gt; o.defaultSelected) ?? field.options[<span class="integer">0</span>]).value] :
                 [field.value, field.defaultValue];
-            <span class="keyword">if</span> (value !== defaultValue) {
+            <span class="keyword">if</span> (value !== defaultValue &amp;&amp; !field.disabled) {
                 url.searchParams.set(name, value);
             } <span class="keyword">else</span> {
                 url.searchParams.<span class="keyword">delete</span>(name);
@@ -5763,11 +5794,34 @@ const PARAMETERS = {
         }
     }
 
+    busyText() {
+        <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">generating new SVG..</span><span class="delimiter">&quot;</span></span>;
+    }
+
     async onSubmit(Shapes) {
         const value = id =&gt; <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).value;
         const checked = id =&gt; String(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).checked);
         const flat = <span class="local-variable">this</span>.types.get(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>))?.dimensions === <span class="integer">2</span>;
         const period = flat ? <span class="integer">0</span> : Number(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>));
+        <span class="comment">// the picture there is no longer what the fields say: it stands still, and grey, until the next one is there</span>
+        const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
+        shown?.pauseAnimations();
+        <span class="local-variable">this</span>.svg.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>);
+        <span class="keyword">try</span> {
+            await <span class="local-variable">this</span>.show(Shapes, value, checked, flat, period);
+        } <span class="keyword">finally</span> {
+            <span class="local-variable">this</span>.svg.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>);
+            <span class="comment">// still there if that failed</span>
+            <span class="keyword">if</span> (<span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>) === shown &amp;&amp; !<span class="local-variable">this</span>.paused.checked) {
+                shown?.unpauseAnimations();
+            }
+        }
+    }
+
+    <span class="comment">/**
+     * Draws the shape the fields describe, and shows it.
+     */</span>
+    async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () =&gt; flat ?
             await Shapes.figure(
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
@@ -5775,7 +5829,7 @@ const PARAMETERS = {
                 checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>)) :
             await Shapes.svg(
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
+                <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>)));
         <span class="comment">// a paused solid stays at the same moment when it is drawn again</span>
