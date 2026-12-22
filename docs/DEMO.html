@@ -2553,7 +2553,7 @@ table(rows) {
 <h2 id="demo_shapes">Shapes</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle or a regular polygon), with what is known about it, or a solid in space: polyhedra (the Platonic and Archimedean solids, prisms, antiprisms and pyramids), spheres, cylinders and cones. A solid is projected as seen by an eye in front of the paper, with what is behind it dashed or dotted, and it can be filled, and slowly turn. See <a href="./#shapes" target="_blank" rel="noopener">shapes</a> for how they are drawn.</p>
+<p>Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle or a regular polygon), with what is known about it, or a solid in space: polyhedra (the Platonic and Archimedean solids, prisms, antiprisms and pyramids), spheres, cylinders and cones. A solid is projected as seen by an eye in front of the paper, with what is behind it dashed or dotted, and it can be filled, and slowly turn. It is made as large as fits: its circumscribed circle or sphere fills the height of the picture. See <a href="./#shapes" target="_blank" rel="noopener">shapes</a> for how they are drawn.</p>
 </div>
 <form id="shapes" class="demo">
   <div class="fields">
@@ -2564,13 +2564,9 @@ table(rows) {
         <!-- filled by shapes.js -->
       </select>
     </div>
-    <div>
-      <label for="shapes_size" id="shapes_size_label">Edge</label>
-      <input type="number" id="shapes_size" value="50" min="1" max="200" />
-    </div>
-    <div class="shapes_height">
-      <label for="shapes_height">Height</label>
-      <input type="number" id="shapes_height" value="60" min="1" max="200" />
+    <div class="shapes_height" hidden>
+      <label for="shapes_height">Height / edge</label>
+      <input type="number" id="shapes_height" value="1" min="0.1" max="10" step="0.1" />
     </div>
     <div class="shapes_sides">
       <label for="shapes_sides">Sides</label>
@@ -2609,14 +2605,14 @@ table(rows) {
   </div>
   <button name="submit" class="cheerpjprogress">draw</button>
   <div id="shapes_svg" class="shapes_svg"></div>
-  <output id="shapes_output" for="shapes_type shapes_size shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 13:15:55 UTC
+Last updated 2026-12-22 18:18:52 UTC
 </div>
 </div>
 </body>
