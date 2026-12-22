@@ -5,6 +5,7 @@ import lombok.extern.java.Log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.math.BigDecimal;
+import java.time.Duration;
 
 import javax.xml.transform.stream.StreamResult;
 
@@ -188,7 +189,7 @@ public class SVGTest {
     void platonicSolids() throws Exception {
         var document = default3DDocument()
             .withSize(RectangularCuboid.of(420, 120, 100))
-            .withProjection(new CentralProjection<>(eye(0, -150, 400)));
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
         // edge lengths chosen so that they all have about the same circumradius
         int[] edges = {50, 40, 45, 25, 35};
         PlatonicSolidEnum[] types = PlatonicSolidEnum.values();
@@ -198,6 +199,27 @@ public class SVGTest {
                 FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> {});
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    @Test
+    void turningPlatonicSolids() throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(420, 120, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+        int[] edges = {50, 40, 45, 25, 35};
+        PlatonicSolidEnum[] types = PlatonicSolidEnum.values();
+        for (int i = 0; i < types.length; i++) {
+            document.addPolyhedron(new LocatedSolid<>(
+                new PlatonicSolid<>(types[i], RationalNumber.of(edges[i])),
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> s
+                // once around in 20 seconds, around a slightly tilted axis
+                .period(Duration.ofSeconds(20))
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO))
+            );
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids-turning.svg"))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }

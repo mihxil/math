@@ -44,7 +44,8 @@ image:{docs}/shapes/ellipse.svg[width={iwidth},title="ellipse", link="{docs}/sha
 
 Solids are drawn by projecting them on the paper. The projection is pluggable: a `CentralProjection` is what an eye at
 a given point sees, a `ParallelProjection` drops the depth. Without one, the document uses a central projection from
-an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed.
+an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed. With a
+`period`, a polyhedron slowly turns around an axis, using SVG animation.
 
 [source,java]
 ----
@@ -53,3 +54,5 @@ include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=solids,indent=0
 
 image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shapes/cuboid.svg"]
 image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]
+
+image:{docs}/shapes/platonic-solids-turning.svg[width=420,title="turning platonic solids", link="{docs}/shapes/platonic-solids-turning.svg"]

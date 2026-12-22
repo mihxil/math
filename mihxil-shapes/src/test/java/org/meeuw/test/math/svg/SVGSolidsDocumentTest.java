@@ -15,6 +15,7 @@
  */
 package org.meeuw.test.math.svg;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -207,6 +208,40 @@ class SVGSolidsDocumentTest {
         assertThat(lines.stream().filter(l -> "0.40".equals(l.getAttribute("stroke-opacity")))).hasSize(4);
 
         assertThat(lines(b -> b.farthestOpacity(1), "linearGradient")).isEmpty();
+    }
+
+    /**
+     * A turning cube: its lines are animated, with a frame every 90°, and its edges switch between dashed and solid.
+     */
+    @Test
+    void turning() {
+        Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> turning = b -> b
+            .period(Duration.ofSeconds(8))
+            .frames(4)
+            .vertices(true);
+        List<Element> animations = lines(turning, "animate");
+        assertThat(animations).isNotEmpty().allSatisfy(a -> {
+            assertThat(a.getAttribute("dur")).isEqualTo("8.0s");
+            assertThat(a.getAttribute("repeatCount")).isEqualTo("indefinite");
+        });
+        Element x1 = animations.stream().filter(a -> "x1".equals(a.getAttribute("attributeName"))).findFirst().orElseThrow();
+        // 4 frames, and back to the first
+        assertThat(x1.getAttribute("values").split(";")).hasSize(5);
+
+        List<Element> dashes = animations.stream().filter(a -> "stroke-dasharray".equals(a.getAttribute("attributeName"))).toList();
+        assertThat(dashes).isNotEmpty().allSatisfy(a -> {
+            assertThat(a.getAttribute("calcMode")).isEqualTo("discrete");
+            assertThat(a.getAttribute("values")).doesNotContain("none");
+            assertThat(a.getAttribute("keyTimes").split(";")).hasSize(4);
+        });
+        // without animation, the first frame is shown: like the cube that doesn't turn
+        assertThat(lines(turning, "line").stream().filter(l -> "3,2".equals(l.getAttribute("stroke-dasharray")))).hasSize(8);
+        assertThat(lines(turning, "circle")).hasSize(8);
+
+        assertThat(lines(b -> turning.andThen(t -> t.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN)).accept(b), "animate"))
+            .anyMatch(a -> "visibility".equals(a.getAttribute("attributeName")));
+        assertThatThrownBy(() -> lines(b -> b.period(Duration.ofSeconds(1)).frames(0), "line"))
+            .isInstanceOf(IllegalArgumentException.class);
     }
 
     private List<Element> lines(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
