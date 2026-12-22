@@ -28,6 +28,7 @@ import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.svg.dim3.SVGPolyhedron;
+import org.meeuw.math.svg.dim3.SVGSolidOfRevolution;
 import org.meeuw.math.svg.dim3.SVGSphere;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
@@ -351,6 +352,31 @@ public class SVGTest {
             .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
             .startAngle(30)));
         document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(45, 5, 40)), sphere);
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    @Test
+    void cylindersAndCones() throws Exception {
+        cylindersAndCones("cylinders-and-cones.svg", s -> {});
+        cylindersAndCones("cylinders-and-cones-filled.svg", s -> s.fill("#6699cc"));
+        cylindersAndCones("cylinders-and-cones-turning.svg", s -> s.period(Duration.ofSeconds(20)));
+    }
+
+    /**
+     * A cylinder and a cone, tilted, with a sphere in front of them.
+     */
+    void cylindersAndCones(String file, Consumer<SVGSolidOfRevolution.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(200, 140, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+        FieldVector3<RationalNumber, BigDecimalElement> axis = FieldVector3.of(RationalNumber.of(1), RationalNumber.ZERO, RationalNumber.of(1));
+        document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20)),
+            s -> how.accept(s.axis(axis).startAngle(25).rulings(12)));
+        document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20)),
+            s -> how.accept(s.axis(axis).startAngle(-30).rulings(12)));
+        document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(20)), point(-15, 25, 40)), s -> {});
         try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }

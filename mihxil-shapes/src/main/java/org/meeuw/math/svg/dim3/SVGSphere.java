@@ -20,11 +20,9 @@ import java.util.*;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
-import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.Sphere;
-import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.w3c.dom.Element;
 
@@ -193,8 +191,8 @@ public class SVGSphere<
             draw(g, frameArcs, 1, projection, occluders, stroke);
         }
         draw(g, frameArcs, 0, projection, occluders, stroke);
-        for (List<double[]> part : split(outlinePoints, occluders, false)) {
-            polyline(g, part, projection, stroke, opacity(part), occluders.stream().anyMatch(o -> o.hides(middle(part))));
+        for (List<double[]> part : Drawing.split(outlinePoints, occluders, false)) {
+            polyline(g, part, projection, stroke, opacity(part), occluders.stream().anyMatch(o -> o.hides(Drawing.middle(part))));
         }
     }
 
@@ -207,8 +205,8 @@ public class SVGSphere<
             Arc arc = frameArcs.get(0).get(c)[which];
             if (frameArcs.size() == 1) {
                 // standing still: split where other solids hide it
-                for (List<double[]> part : split(arc.points(), occluders, arc.hidden())) {
-                    boolean hidden = arc.hidden() || occluders.stream().anyMatch(o -> o.hides(middle(part)));
+                for (List<double[]> part : Drawing.split(arc.points(), occluders, arc.hidden())) {
+                    boolean hidden = arc.hidden() || occluders.stream().anyMatch(o -> o.hides(Drawing.middle(part)));
                     if (hidden && hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN) {
                         continue;
                     }
@@ -217,7 +215,7 @@ public class SVGSphere<
             } else {
                 Element line = polyline(g, arc.points(), projection, stroke, opacity(arc.points()), arc.hidden());
                 int circle = c;
-                List<String> points = frameArcs.stream().map(f -> points(f.get(circle)[which].points(), projection)).toList();
+                List<String> points = frameArcs.stream().map(f -> Drawing.points(f.get(circle)[which].points(), projection, one())).toList();
                 if (points.stream().distinct().count() > 1) {
                     Duration step = period.dividedBy(2L * meridians);
                     Drawing.animate(line, "points", points, step, false, false);
@@ -230,7 +228,7 @@ public class SVGSphere<
 
     private Element polyline(Element g, List<double[]> points3, Projection<C, C> projection, String stroke, double opacity, boolean hidden) {
         Element polyline = createElement(g.getOwnerDocument(), "polyline");
-        polyline.setAttribute("points", points(points3, projection));
+        polyline.setAttribute("points", Drawing.points(points3, projection, one()));
         polyline.setAttribute("fill", "none");
         polyline.setAttribute("stroke", stroke);
         polyline.setAttribute("stroke-width", "1");
@@ -248,7 +246,7 @@ public class SVGSphere<
 
     private void fill(Element g, List<double[]> outline, Projection<C, C> projection) {
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
-        polygon.setAttribute("points", points(outline, projection));
+        polygon.setAttribute("points", Drawing.points(outline, projection, one()));
         polygon.setAttribute("stroke", "none");
         polygon.setAttribute("fill-opacity", Drawing.format(fillOpacity, 2));
         if (shaded) {
@@ -278,42 +276,6 @@ public class SVGSphere<
         stop.setAttribute("stop-color", color);
         return stop;
     }
-
-    /**
-     * Splits the points in runs that are, and runs that aren't, hidden by other solids. Neighbouring runs share a point.
-     */
-    private static List<List<double[]>> split(List<double[]> points, List<Occluder> occluders, boolean alreadyHidden) {
-        if (occluders.isEmpty() || alreadyHidden) {
-            return List.of(points);
-        }
-        List<List<double[]>> result = new ArrayList<>();
-        List<double[]> current = new ArrayList<>();
-        Boolean hidden = null;
-        for (double[] point : points) {
-            boolean h = occluders.stream().anyMatch(o -> o.hides(point));
-            if (hidden != null && h != hidden) {
-                current.add(point);
-                result.add(current);
-                current = new ArrayList<>();
-            }
-            current.add(point);
-            hidden = h;
-        }
-        if (current.size() > 1) {
-            result.add(current);
-        }
-        return result;
-    }
-
-    private static double[] middle(List<double[]> points) {
-        if (points.size() == 2) {
-            double[] a = points.get(0);
-            double[] b = points.get(1);
-            return new double[]{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2};
-        }
-        return points.get(points.size() / 2);
-    }
-
     /**
      * The visible and the hidden arc of the circle, each with {@link #points} points. An arc that is empty has all its
      * points at the same place.
@@ -323,17 +285,17 @@ public class SVGSphere<
         double r = radius();
         double[] w;
         double constant;
-        double[] eye = eye(projection);
+        double[] eye = Drawing.eye(projection);
         if (eye != null) {
             // (p - c)·(e - p) = (p - c)·(e - c) - r²
-            w = minus(eye, c);
-            constant = dot(minus(circle.center(), c), w) - r * r;
+            w = Drawing.minus(eye, c);
+            constant = Drawing.dot(Drawing.minus(circle.center(), c), w) - r * r;
         } else {
             w = towardsViewer(projection);
-            constant = dot(minus(circle.center(), c), w);
+            constant = Drawing.dot(Drawing.minus(circle.center(), c), w);
         }
-        double a = circle.radius() * dot(circle.u(), w);
-        double b = circle.radius() * dot(circle.v(), w);
+        double a = circle.radius() * Drawing.dot(circle.u(), w);
+        double b = circle.radius() * Drawing.dot(circle.v(), w);
         double amplitude = Math.sqrt(a * a + b * b);
         double phase = Math.atan2(b, a);
         double halfWidth;
@@ -381,11 +343,11 @@ public class SVGSphere<
     private Circle outline(Projection<C, C> projection) {
         double[] c = center();
         double r = radius();
-        double[] eye = eye(projection);
-        double[] w = eye != null ? minus(eye, c) : towardsViewer(projection);
-        double distance = Math.sqrt(dot(w, w));
+        double[] eye = Drawing.eye(projection);
+        double[] w = eye != null ? Drawing.minus(eye, c) : towardsViewer(projection);
+        double distance = Math.sqrt(Drawing.dot(w, w));
         double[] unit = {w[0] / distance, w[1] / distance, w[2] / distance};
-        double[][] perpendicular = perpendicular(unit);
+        double[][] perpendicular = Drawing.perpendicular(unit);
         if (eye == null) {
             return new Circle(c, r, perpendicular[0], perpendicular[1]);
         }
@@ -400,19 +362,11 @@ public class SVGSphere<
      * The axis through the poles, and two directions perpendicular to it (and to each other).
      */
     private double[][] basis() {
-        double[] k = axis == null ? new double[]{0, 1, 0} : doubles(axis);
-        double length = Math.sqrt(dot(k, k));
+        double[] k = axis == null ? new double[]{0, 1, 0} : Drawing.doubles(axis);
+        double length = Math.sqrt(Drawing.dot(k, k));
         k = new double[]{k[0] / length, k[1] / length, k[2] / length};
-        double[][] perpendicular = perpendicular(k);
+        double[][] perpendicular = Drawing.perpendicular(k);
         return new double[][]{k, perpendicular[0], perpendicular[1]};
-    }
-
-    private static double[][] perpendicular(double[] k) {
-        double[] other = Math.abs(k[2]) < 0.9 ? new double[]{0, 0, 1} : new double[]{1, 0, 0};
-        double[] u = cross(k, other);
-        double length = Math.sqrt(dot(u, u));
-        u = new double[]{u[0] / length, u[1] / length, u[2] / length};
-        return new double[][]{u, cross(k, u)};
     }
 
     private double opacity(List<double[]> points3) {
@@ -427,40 +381,16 @@ public class SVGSphere<
         return sum / points3.size();
     }
 
-    private String points(List<double[]> points3, Projection<C, C> projection) {
-        StringJoiner result = new StringJoiner(" ");
-        for (double[] p : points3) {
-            double[] projected = project(p, projection);
-            result.add(SVG3DGroup.coordinate(projected[0]) + "," + SVG3DGroup.coordinate(projected[1]));
-        }
-        return result.toString();
-    }
-
-    /**
-     * Projects a point given in doubles. A {@link CentralProjection} is calculated in doubles; other projections in
-     * the field.
-     */
-    private double[] project(double[] p, Projection<C, C> projection) {
-        double[] eye = eye(projection);
-        if (eye != null) {
-            double factor = eye[2] / (eye[2] - p[2]);
-            return new double[]{eye[0] + (p[0] - eye[0]) * factor, eye[1] + (p[1] - eye[1]) * factor};
-        }
-        C one = sphere.shape().radius().complete().getStructure().one();
-        FieldVector2<C, C> projected = projection.project(FieldVector3.of(one.times(p[0]), one.times(p[1]), one.times(p[2])));
-        return new double[]{projected.getX().doubleValue(), projected.getY().doubleValue()};
-    }
-
-    private static double[] eye(Projection<?, ?> projection) {
-        return projection instanceof CentralProjection<?, ?> central ? doubles(central.eye()) : null;
+    private C one() {
+        return sphere.shape().radius().complete().getStructure().one();
     }
 
     private double[] towardsViewer(Projection<C, C> projection) {
-        return doubles(projection.towardsViewer(sphere.location().complete()));
+        return Drawing.doubles(projection.towardsViewer(sphere.location().complete()));
     }
 
     private double[] center() {
-        return doubles(sphere.location().complete());
+        return Drawing.doubles(sphere.location().complete());
     }
 
     private double radius() {
@@ -469,9 +399,9 @@ public class SVGSphere<
 
     @Override
     public double distance(Projection<C, C> projection) {
-        double[] eye = eye(projection);
+        double[] eye = Drawing.eye(projection);
         double[] c = center();
-        return eye != null ? Math.sqrt(dot(minus(eye, c), minus(eye, c))) : -c[2];
+        return eye != null ? Math.sqrt(Drawing.dot(Drawing.minus(eye, c), Drawing.minus(eye, c))) : -c[2];
     }
 
     /**
@@ -479,22 +409,7 @@ public class SVGSphere<
      */
     @Override
     public Occluder occluder(Projection<C, C> projection) {
-        return new SphereOccluder(center(), radius(), eye(projection), eye(projection) == null ? towardsViewer(projection) : null);
+        return new SphereOccluder(center(), radius(), Drawing.eye(projection), Drawing.eye(projection) == null ? towardsViewer(projection) : null);
     }
 
-    private static double[] doubles(FieldVector3<?, ?> v) {
-        return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
-    }
-
-    private static double[] minus(double[] a, double[] b) {
-        return new double[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-    }
-
-    private static double[] cross(double[] a, double[] b) {
-        return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
-    }
-
-    private static double dot(double[] a, double[] b) {
-        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    }
 }

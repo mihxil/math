@@ -80,3 +80,10 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
 image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/spheres.svg"]
 image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
 image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
+
+Cylinders and cones are drawn with `addCylinder` and `addCone`: their circles, the outline of the side, and lines along
+the side (`rulings`). Like polyhedra, they can be turned, turn, be filled, and hide other solids.
+
+image:{docs}/shapes/cylinders-and-cones.svg[width=200,title="cylinders and cones", link="{docs}/shapes/cylinders-and-cones.svg"]
+image:{docs}/shapes/cylinders-and-cones-filled.svg[width=200,title="filled cylinders and cones", link="{docs}/shapes/cylinders-and-cones-filled.svg"]
+image:{docs}/shapes/cylinders-and-cones-turning.svg[width=200,title="turning cylinders and cones", link="{docs}/shapes/cylinders-and-cones-turning.svg"]

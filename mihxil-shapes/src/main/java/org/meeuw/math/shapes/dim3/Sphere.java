@@ -18,10 +18,14 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
         this.field = radius.getStructure();
     }
 
+    /**
+     * {@code 4/3 π r³}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Sphere#Enclosed_volume">Wikipedia: Sphere, Enclosed volume</a>
+     */
     @Override
     public C volume() {
-        return radius.pow(3).complete().times(field.pi().times(4));
-
+        return radius.pow(3).complete().times(field.pi().times(4)).dividedBy(3);
     }
     @Override
     public C surfaceArea() {

@@ -9,6 +9,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.dim3.Sphere;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 @Log
 public class SphereTest {
@@ -25,8 +26,8 @@ public class SphereTest {
     @Test
     void volume() {
         log.info("Volume of %s: %s".formatted(sphere, sphere.volume()));
-        // Implementation computes r^3 * pi * 4 (note: standard sphere volume is 4/3 * pi * r^3)
-        assertThat(sphere.volume().doubleValue()).isEqualTo(4 * Math.PI * 8);
+        // 4/3 * pi * r^3
+        assertThat(sphere.volume().doubleValue()).isCloseTo(4 * Math.PI * 8 / 3, within(1e-10));
     }
 
     @Test

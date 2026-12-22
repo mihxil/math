@@ -27,6 +27,8 @@ import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
+import org.meeuw.math.shapes.dim3.Cone;
+import org.meeuw.math.shapes.dim3.Cylinder;
 import org.meeuw.math.shapes.dim3.RectangularCuboid;
 import org.meeuw.math.shapes.dim3.Sphere;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
@@ -484,6 +486,90 @@ class SVGSolidsDocumentTest {
             // 6 positions, and the next meridian
             assertThat(a.getAttribute("values").split(";")).hasSize(6 + 1);
         });
+    }
+
+    /**
+     * An upright cylinder, seen straight on: the near half of both circles, the far half dashed, and the outline at the
+     * sides.
+     */
+    @Test
+    void cylinder() {
+        Document document = straightOn()
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))), b -> {})
+            .buildDocument();
+        List<Element> polylines = elements(document.getDocumentElement(), "polyline");
+        assertThat(polylines).hasSize(6);
+        assertThat(polylines).filteredOn(l -> l.hasAttribute("stroke-dasharray")).hasSize(2);
+        // the outline: straight down at x = ±10
+        assertThat(polylines).anySatisfy(l -> assertThat(l.getAttribute("points")).isEqualTo("10,15 10,-15"));
+        assertThat(polylines).anySatisfy(l -> assertThat(l.getAttribute("points")).isEqualTo("-10,15 -10,-15"));
+
+        Document filled = straightOn()
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
+                b -> b.fill("#336699").rulings(4).startAngle(10).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN))
+            .buildDocument();
+        // the back of the side and the two circles (seen edge on, so from behind), and the front of the side
+        assertThat(filled.getElementsByTagName("polygon").getLength()).isEqualTo(4);
+        assertThat(filled.getElementsByTagName("linearGradient").getLength()).isEqualTo(4);
+        // no dashes: the near halves, the outline, and the two of the four rulings that are in front
+        List<Element> lines = elements(filled.getDocumentElement(), "polyline");
+        assertThat(lines).noneMatch(l -> l.hasAttribute("stroke-dasharray"));
+        assertThat(lines).hasSize(2 + 2 + 2);
+    }
+
+    /**
+     * An upright cone, seen from the front and a bit from above: all of its base is behind the side, only the near
+     * half is drawn as seen.
+     */
+    @Test
+    void cone() {
+        Document document = default3DDocument().withSize(size)
+            .withProjection(new CentralProjection<>(FieldVector3.of(BigDecimalElement.of(0), BigDecimalElement.of(-200), BigDecimalElement.of(1000))))
+            .addCone(LocatedSolid.atOrigin(new Cone<>(RationalNumber.of(10), RationalNumber.of(30))), b -> b.rulings(6))
+            .buildDocument();
+        List<Element> polylines = elements(document.getDocumentElement(), "polyline");
+        assertThat(polylines).hasSize(2 + 2 + 6);
+        // the far half of the base, and the rulings at the back
+        assertThat(polylines).filteredOn(l -> l.hasAttribute("stroke-dasharray")).hasSizeBetween(3, 4);
+    }
+
+    /**
+     * A cylinder in front of a cube hides the middle of its edges; a cone behind the cube is partly hidden by it.
+     */
+    @Test
+    void solidsOfRevolutionHideAndAreHidden() {
+        Document document = straightOn()
+            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(40, 20, 20), at(0, 0, -40)), b -> {})
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(5), RationalNumber.of(60))), b -> {})
+            .addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(10), RationalNumber.of(20)), at(20, 0, -80)), b -> {})
+            .buildDocument();
+        List<Element> lines = elements(document.getDocumentElement(), "line");
+        // the top edge of the cube's front face, from -20 to 20 at y = -10: hidden from -5 to 5
+        assertThat(lines).anySatisfy(l -> {
+            assertThat(l.getAttribute("stroke-dasharray")).isEqualTo(DASHES);
+            assertThat(List.of(l.getAttribute("y1"), l.getAttribute("y2"))).containsExactly("-10", "-10");
+            assertThat(List.of(l.getAttribute("x1"), l.getAttribute("x2"))).containsExactlyInAnyOrder("-5", "5");
+        });
+        // the cone's outline on the left, at x = 10 to 20, is behind the cube, which reaches x = 20
+        Element cone = (Element) ((Element) document.getDocumentElement().getFirstChild()).getChildNodes().item(0);
+        assertThat(comment(cone)).startsWith("Cone");
+        assertThat(elements(cone, "polyline")).anySatisfy(l -> assertThat(l.getAttribute("stroke-dasharray")).isEqualTo(DASHES));
+    }
+
+    /**
+     * A turning cylinder animates its lines, and which of them are behind.
+     */
+    @Test
+    void turningCylinder() {
+        Document document = straightOn()
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
+                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(8).rulings(4).fill("#336699"))
+            .buildDocument();
+        List<String> attributes = elements(document.getDocumentElement(), "animate").stream()
+            .map(a -> a.getAttribute("attributeName")).distinct().toList();
+        assertThat(attributes).contains("points", "visibility", "stroke-opacity", "x1", "offset", "stop-color");
+        assertThat(elements(document.getDocumentElement(), "animate"))
+            .allSatisfy(a -> assertThat(a.getAttribute("dur")).isEqualTo("4.0s"));
     }
 
     private static String comment(Element group) {

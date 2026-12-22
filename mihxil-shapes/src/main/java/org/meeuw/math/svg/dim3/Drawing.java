@@ -16,17 +16,21 @@
 package org.meeuw.math.svg.dim3;
 
 import java.time.Duration;
-import java.util.List;
-import java.util.Locale;
-import java.util.StringJoiner;
+import java.util.*;
 
+import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
+import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 import static org.meeuw.math.svg.SVG.createElement;
 
 /**
- * What drawing solids in SVG shares: animations, colors and light, and the {@code <defs>} of a group.
+ * What drawing solids in SVG shares: animations, colors and light, the {@code <defs>} of a group, and geometry in
+ * doubles.
  *
  * @see <a href="https://www.w3.org/TR/SVG11/animate.html">SVG 1.1: Animation</a>
  * @since 1.1
@@ -133,5 +137,105 @@ final class Drawing {
         Element defs = createElement(g.getOwnerDocument(), "defs");
         g.insertBefore(defs, g.getFirstChild());
         return defs;
+    }
+    /**
+     * Projects a point given in doubles. A {@link CentralProjection} is calculated in doubles; other projections in
+     * the field of {@code one}.
+     */
+    static <C extends CompleteScalarFieldElement<C>> double[] project(double[] p, Projection<C, C> projection, C one) {
+        double[] eye = eye(projection);
+        if (eye != null) {
+            double factor = eye[2] / (eye[2] - p[2]);
+            return new double[]{eye[0] + (p[0] - eye[0]) * factor, eye[1] + (p[1] - eye[1]) * factor};
+        }
+        FieldVector2<C, C> projected = projection.project(FieldVector3.of(one.times(p[0]), one.times(p[1]), one.times(p[2])));
+        return new double[]{projected.getX().doubleValue(), projected.getY().doubleValue()};
+    }
+
+    /**
+     * The projected points, as the value of a {@code points} attribute.
+     */
+    static <C extends CompleteScalarFieldElement<C>> String points(List<double[]> points3, Projection<C, C> projection, C one) {
+        StringJoiner result = new StringJoiner(" ");
+        for (double[] p : points3) {
+            double[] projected = project(p, projection, one);
+            result.add(SVG3DGroup.coordinate(projected[0]) + "," + SVG3DGroup.coordinate(projected[1]));
+        }
+        return result.toString();
+    }
+
+    /**
+     * The eye of a {@link CentralProjection}, or {@code null}.
+     */
+    static double[] eye(Projection<?, ?> projection) {
+        return projection instanceof CentralProjection<?, ?> central ? doubles(central.eye()) : null;
+    }
+
+    /**
+     * Splits the points in runs that are, and runs that aren't, hidden by other solids. Neighbouring runs share a point.
+     */
+    static List<List<double[]>> split(List<double[]> points, List<Occluder> occluders, boolean alreadyHidden) {
+        if (occluders.isEmpty() || alreadyHidden) {
+            return List.of(points);
+        }
+        List<List<double[]>> result = new ArrayList<>();
+        List<double[]> current = new ArrayList<>();
+        Boolean hidden = null;
+        for (double[] point : points) {
+            boolean h = occluders.stream().anyMatch(o -> o.hides(point));
+            if (hidden != null && h != hidden) {
+                current.add(point);
+                result.add(current);
+                current = new ArrayList<>();
+            }
+            current.add(point);
+            hidden = h;
+        }
+        if (current.size() > 1) {
+            result.add(current);
+        }
+        return result;
+    }
+
+    /**
+     * A point in the middle of the run of points, to see whether it is hidden.
+     */
+    static double[] middle(List<double[]> points) {
+        if (points.size() == 2) {
+            double[] a = points.get(0);
+            double[] b = points.get(1);
+            return new double[]{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2};
+        }
+        return points.get(points.size() / 2);
+    }
+
+    /**
+     * Two directions of length 1, perpendicular to {@code k} (of length 1) and to each other.
+     */
+    static double[][] perpendicular(double[] k) {
+        double[] other = Math.abs(k[2]) < 0.9 ? new double[]{0, 0, 1} : new double[]{1, 0, 0};
+        double[] u = normalize(cross(k, other));
+        return new double[][]{u, cross(k, u)};
+    }
+
+    static double[] normalize(double[] v) {
+        double length = Math.sqrt(dot(v, v));
+        return new double[]{v[0] / length, v[1] / length, v[2] / length};
+    }
+
+    static double[] doubles(FieldVector3<?, ?> v) {
+        return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
+    }
+
+    static double[] minus(double[] a, double[] b) {
+        return new double[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+    }
+
+    static double[] cross(double[] a, double[] b) {
+        return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+    }
+
+    static double dot(double[] a, double[] b) {
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     }
 }

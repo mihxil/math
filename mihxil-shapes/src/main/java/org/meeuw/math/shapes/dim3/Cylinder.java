@@ -1,0 +1,133 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.shapes.dim3;
+
+import lombok.Getter;
+
+import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.validation.NotZero;
+
+import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
+
+/**
+ * A right circular cylinder: two circles of the same {@link #radius()}, one {@link #height()} above the other, joined
+ * by a curved side. It stands upright: the circles are horizontal, and the y-axis (pointing down) is its axis, so the
+ * top circle is at {@code y = -height/2}, and the bottom one at {@code y = height/2}.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Cylinder">Wikipedia: Cylinder</a>
+ * @since 1.1
+ */
+@Getter
+public class Cylinder<
+    E extends ScalarFieldElement<E, C>,
+    C extends CompleteScalarFieldElement<C>> implements Solid<E, C> {
+
+    private final E radius;
+    private final E height;
+
+    /**
+     * @param radius the radius of the circles
+     * @param height the distance between the circles
+     */
+    public Cylinder(E radius, E height) {
+        this.radius = radius;
+        this.height = height;
+    }
+
+    /**
+     * {@code π r² h}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cylinder#Volume">Wikipedia: Cylinder, Volume</a>
+     */
+    @Override
+    public C volume() {
+        return radius.sqr().times(height).complete().times(field().pi());
+    }
+
+    /**
+     * {@code 2 π r (r + h)}: the two circles and the side.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cylinder#Surface_area">Wikipedia: Cylinder, Surface area</a>
+     */
+    @Override
+    public C surfaceArea() {
+        return radius.times(radius.plus(height)).complete().times(field().pi()).times(2);
+    }
+
+    @Override
+    public Cylinder<C, C> complete() {
+        return new Cylinder<>(radius.complete(), height.complete());
+    }
+
+    @Override
+    public ScalarField<E, C> field() {
+        return radius.getStructure();
+    }
+
+    @Override
+    public boolean eq(Solid<E, C> other) {
+        return other instanceof Cylinder<E, C> o && radius.eq(o.radius) && height.eq(o.height);
+    }
+
+    /**
+     * See {@link Shape#equals(Shape, Object)}.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Shape.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return Cylinder.class.hashCode();
+    }
+
+    @Override
+    public boolean strictlyEquals(Object o) {
+        return strictlyEqual(this, o, Cylinder::radius, Cylinder::height);
+    }
+
+    @Override
+    public Cylinder<E, C> times(E multiplier) {
+        return new Cylinder<>(radius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public Cylinder<E, C> dividedBy(@NotZero long divisor) {
+        return new Cylinder<>(radius.dividedBy(divisor), height.dividedBy(divisor));
+    }
+
+    @Override
+    public Cylinder<E, C> times(long multiplier) {
+        return new Cylinder<>(radius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public Cylinder<E, C> times(double multiplier) {
+        return new Cylinder<>(radius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public String toString() {
+        return "Cylinder{" + parametersString() + "}";
+    }
+
+    @Override
+    public String parametersString() {
+        return "radius: " + radius + ", height: " + height;
+    }
+}

@@ -144,3 +144,4 @@ milliseconds.
   at all. `RegularPolygon#strictlyEquals` now also compares the number of sides, and `Ellipse#eq` the angle.
 * `CompositeUnits#getSIOffset()`: units like `°F·Ω·S` (an affine unit times units that together are exactly one) have
   the offset of the affine unit, instead of none.
+* `Sphere#volume()` is `4/3 π r³`; it was three times too large (`4 π r³`).

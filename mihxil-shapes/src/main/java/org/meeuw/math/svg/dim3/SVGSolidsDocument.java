@@ -201,6 +201,36 @@ public class SVGSolidsDocument<
     }
 
     /**
+     * Adds a cylinder, see {@link SVGSolidOfRevolution}.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addCylinder(
+        LocatedSolid<E, C, Cylinder<E, C>> cylinder,
+        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
+        return addSolidOfRevolution(cylinder, consumer);
+    }
+
+    /**
+     * Adds a cone, see {@link SVGSolidOfRevolution}.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addCone(
+        LocatedSolid<E, C, Cone<E, C>> cone,
+        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
+        return addSolidOfRevolution(cone, consumer);
+    }
+
+    private SVGSolidsDocument<E, C> addSolidOfRevolution(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid,
+        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
+        SVGSolidOfRevolution.Builder<E, C> builder = SVGSolidOfRevolution.<E, C>builder()
+            .solid(solid);
+        consumer.accept(builder);
+        add(solid.shape(), builder.build());
+        return this;
+    }
+
+    /**
      * Adds a polyhedron at the origin.
      * @since 1.1
      */

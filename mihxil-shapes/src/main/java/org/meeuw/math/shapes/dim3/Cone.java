@@ -1,0 +1,142 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.shapes.dim3;
+
+import lombok.Getter;
+
+import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.validation.NotZero;
+
+import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
+
+/**
+ * A right circular cone: a circle with {@link #radius()}, and an apex {@link #height()} above its center. Like
+ * {@link Pyramid}, it stands upright: the base is horizontal at {@code y = height/2}, and the apex is above it at
+ * {@code y = -height/2} (the y-axis points down).
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Cone">Wikipedia: Cone</a>
+ * @since 1.1
+ */
+@Getter
+public class Cone<
+    E extends ScalarFieldElement<E, C>,
+    C extends CompleteScalarFieldElement<C>> implements Solid<E, C> {
+
+    private final E radius;
+    private final E height;
+
+    /**
+     * @param radius the radius of the base
+     * @param height the distance of the apex to the base
+     */
+    public Cone(E radius, E height) {
+        this.radius = radius;
+        this.height = height;
+    }
+
+    /**
+     * The distance of the apex to the circle of the base: {@code √(r² + h²)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cone#Slant_height">Wikipedia: Cone, Slant height</a>
+     */
+    public C slantHeight() {
+        return radius.sqr().plus(height.sqr()).complete().sqrt();
+    }
+
+    /**
+     * {@code π r² h / 3}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cone#Volume">Wikipedia: Cone, Volume</a>
+     */
+    @Override
+    public C volume() {
+        return radius.sqr().times(height).complete().times(field().pi()).dividedBy(3);
+    }
+
+    /**
+     * {@code π r (r + s)}, with {@code s} the {@link #slantHeight() slant height}: the base and the side.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cone#Surface_area">Wikipedia: Cone, Surface area</a>
+     */
+    @Override
+    public C surfaceArea() {
+        return radius.complete().times(radius.complete().plus(slantHeight())).times(field().pi());
+    }
+
+    @Override
+    public Cone<C, C> complete() {
+        return new Cone<>(radius.complete(), height.complete());
+    }
+
+    @Override
+    public ScalarField<E, C> field() {
+        return radius.getStructure();
+    }
+
+    @Override
+    public boolean eq(Solid<E, C> other) {
+        return other instanceof Cone<E, C> o && radius.eq(o.radius) && height.eq(o.height);
+    }
+
+    /**
+     * See {@link Shape#equals(Shape, Object)}.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Shape.equals(this, o);
+    }
+
+    @Override
+    public int hashCode() {
+        return Cone.class.hashCode();
+    }
+
+    @Override
+    public boolean strictlyEquals(Object o) {
+        return strictlyEqual(this, o, Cone::radius, Cone::height);
+    }
+
+    @Override
+    public Cone<E, C> times(E multiplier) {
+        return new Cone<>(radius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public Cone<E, C> dividedBy(@NotZero long divisor) {
+        return new Cone<>(radius.dividedBy(divisor), height.dividedBy(divisor));
+    }
+
+    @Override
+    public Cone<E, C> times(long multiplier) {
+        return new Cone<>(radius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public Cone<E, C> times(double multiplier) {
+        return new Cone<>(radius.times(multiplier), height.times(multiplier));
+    }
+
+    @Override
+    public String toString() {
+        return "Cone{" + parametersString() + "}";
+    }
+
+    @Override
+    public String parametersString() {
+        return "radius: " + radius + ", height: " + height;
+    }
+}
