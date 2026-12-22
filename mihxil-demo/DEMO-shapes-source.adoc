@@ -59,7 +59,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
   <p id="shapes_links" class="help" hidden></p>
   <button name="submit" class="cheerpjprogress">draw</button>
   <div id="shapes_svg" class="shapes_svg"></div>
-  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button></div>
+  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++

@@ -50,7 +50,9 @@ export class ShapesClass extends BaseClass {
         // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
         this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
         this.downloadButton = this.form.querySelector('#shapes_download');
-        this.downloadButton.addEventListener('click', () => this.download());
+        this.downloadButton.addEventListener('click', () => this.download(false));
+        this.snapshotButton = this.form.querySelector('#shapes_snapshot');
+        this.snapshotButton.addEventListener('click', () => this.download(true));
         // pausing needs no drawing either
         this.paused = this.form.querySelector('#shapes_paused');
         this.paused.addEventListener('change', () => this.pause());
@@ -279,6 +281,7 @@ export class ShapesClass extends BaseClass {
             }
         }
         this.updateUrl();
+        this.updateSizes();
     }
 
     startDragging(event) {
@@ -326,11 +329,28 @@ export class ShapesClass extends BaseClass {
     /**
      * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
+     * @param snapshot whether to freeze the turning solid at the moment it is paused, so that the file does not move
      */
-    download() {
+    download(snapshot) {
+        const source = this.source(snapshot);
+        if (source === null) {
+            return;
+        }
+        this.updateUrl();
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([source], {type: 'image/svg+xml'}));
+        link.download = this.type.value.toLowerCase().replaceAll('_', '-') + (snapshot ? '-snapshot' : '') + '.svg';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    /**
+     * The text of the file {@link download} would give, or null if nothing is drawn.
+     */
+    source(snapshot) {
         const shown = this.svg.querySelector('svg');
         if (!shown) {
-            return;
+            return null;
         }
         const svg = shown.cloneNode(true);
         const [, , width, height] = svg.getAttribute('viewBox').split(' ');
@@ -339,22 +359,38 @@ export class ShapesClass extends BaseClass {
         svg.removeAttribute('class');
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         const now = this.turnable()?.getCurrentTime() ?? 0;
-        if (now > 0) {
+        if (now > 0 || snapshot) {
             for (const animate of svg.querySelectorAll('animate')) {
-                animate.setAttribute('begin', `-${now.toFixed(3)}s`);
+                animate.setAttribute('begin', `-${Math.max(now, 0.001).toFixed(3)}s`);
+                if (snapshot) {
+                    // ends right now, and keeps the value it has then
+                    animate.setAttribute('end', '0s');
+                    animate.setAttribute('fill', 'freeze');
+                }
             }
         }
-        this.updateUrl();
         for (const source of svg.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'source')) {
             source.textContent = location.href;
         }
         const generator = this.generator ? `<!--${this.generator}-->\n` : '';
-        const blob = new Blob([generator + new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'});
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = this.type.value.toLowerCase().replaceAll('_', '-') + '.svg';
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        return generator + new XMLSerializer().serializeToString(svg);
+    }
+
+    /**
+     * Shows the size of the files in the buttons, and offers the snapshot only for a paused turning solid.
+     */
+    updateSizes() {
+        const label = (button, text, snapshot) => {
+            const source = this.source(snapshot);
+            button.textContent = source === null ? text
+                : `${text} (${(new TextEncoder().encode(source).length / 1000).toFixed(1)} kB)`;
+        };
+        label(this.downloadButton, 'download svg', false);
+        const snapshot = this.turnable() !== null && this.paused.checked;
+        this.snapshotButton.hidden = !snapshot;
+        if (snapshot) {
+            label(this.snapshotButton, 'download snapshot svg', true);
+        }
     }
 
     /**
@@ -435,6 +471,7 @@ export class ShapesClass extends BaseClass {
             element.setCurrentTime(this.moment % period);
         }
         this.updateUrl();
+        this.updateSizes();
     }
 }
 // end::shapes[]
