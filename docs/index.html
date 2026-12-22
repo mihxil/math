@@ -5286,7 +5286,7 @@ table(rows) {
 <div class="sect2">
 <h3 id="demo_shapes">13.5. Shapes</h3>
 <div class="paragraph">
-<p>Figures and solids drawn as SVG by <a href="#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning solid sideways to turn it, click it to stop it.</p>
+<p>Figures and solids drawn as SVG by <a href="#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning solid sideways to turn it, click it (or press space) to pause it.</p>
 </div>
 <form id="shapes" class="demo">
   <div class="fields">
@@ -5325,6 +5325,10 @@ table(rows) {
     <div class="shapes_3d">
       <label for="shapes_period">Turn in (s)</label>
       <input type="number" id="shapes_period" value="10" min="0" max="120" title="0 to stand still" />
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_paused">Paused</label>
+      <span><input type="checkbox" id="shapes_paused" title="also by clicking the solid" /></span>
     </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>
@@ -5474,6 +5478,7 @@ const PARAMETERS = {
     <span class="key">shape_filled</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_filled</span><span class="delimiter">'</span></span>,
     <span class="key">shape_fill</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>,
     <span class="key">shape_turn</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_paused</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_paused</span><span class="delimiter">'</span></span>,
     <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>
@@ -5497,11 +5502,24 @@ const PARAMETERS = {
             <span class="local-variable">this</span>.draw();
         });
         <span class="comment">// drawing again on every change, once java is ready</span>
-        <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
+        <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
             input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.draw());
         }
         <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
+        <span class="comment">// pausing needs no drawing either</span>
+        <span class="local-variable">this</span>.paused = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.paused.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.pause());
+        <span class="comment">// and so does the space bar, like in a video player, unless it is typed in a field</span>
+        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
+            <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span> || event.repeat || !<span class="local-variable">this</span>.isTarget() || !<span class="local-variable">this</span>.turnable()
+                || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, button, [contenteditable]</span><span class="delimiter">'</span></span>)) {
+                <span class="keyword">return</span>;
+            }
+            event.preventDefault();
+            <span class="local-variable">this</span>.paused.checked = !<span class="local-variable">this</span>.paused.checked;
+            <span class="local-variable">this</span>.pause();
+        });
         <span class="comment">// a turning solid can be turned by dragging it: that moves the clock of its animation</span>
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.startDragging(event));
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.dragging(event));
@@ -5588,6 +5606,8 @@ const PARAMETERS = {
      */</span>
     loadFromUrl() {
         const params = <span class="keyword">new</span> URLSearchParams(location.search);
+        <span class="comment">// the moment in the turn, in seconds, at which it is paused</span>
+        <span class="local-variable">this</span>.moment = Number(params.get(<span class="string"><span class="delimiter">'</span><span class="content">shape_moment</span><span class="delimiter">'</span></span>)) || <span class="integer">0</span>;
         <span class="keyword">for</span> (const [name, id] of Object.entries(PARAMETERS)) {
             const value = params.get(name);
             <span class="keyword">if</span> (value === <span class="predefined-constant">null</span>) {
@@ -5623,6 +5643,12 @@ const PARAMETERS = {
                 url.searchParams.<span class="keyword">delete</span>(name);
             }
         }
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (svg &amp;&amp; <span class="local-variable">this</span>.paused.checked) {
+            url.searchParams.set(<span class="string"><span class="delimiter">'</span><span class="content">shape_moment</span><span class="delimiter">'</span></span>, svg.getCurrentTime().toFixed(<span class="integer">2</span>));
+        } <span class="keyword">else</span> {
+            url.searchParams.<span class="keyword">delete</span>(<span class="string"><span class="delimiter">'</span><span class="content">shape_moment</span><span class="delimiter">'</span></span>);
+        }
         <span class="keyword">if</span> (url.href !== location.href) {
             <span class="keyword">try</span> {
                 history.replaceState(history.state, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, url);
@@ -5640,12 +5666,27 @@ const PARAMETERS = {
         <span class="keyword">return</span> svg &amp;&amp; <span class="local-variable">this</span>.period &gt; <span class="integer">0</span> ? svg : <span class="predefined-constant">null</span>;
     }
 
+    <span class="comment">/**
+     * Pauses the turning solid, or lets it turn again, as the checkbox says.
+     */</span>
+    pause() {
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (svg) {
+            <span class="keyword">if</span> (<span class="local-variable">this</span>.paused.checked) {
+                svg.pauseAnimations();
+            } <span class="keyword">else</span> {
+                svg.unpauseAnimations();
+            }
+        }
+        <span class="local-variable">this</span>.updateUrl();
+    }
+
     startDragging(event) {
         const svg = <span class="local-variable">this</span>.turnable();
         <span class="keyword">if</span> (!svg) {
             <span class="keyword">return</span>;
         }
-        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">paused</span>: svg.animationsPaused(), <span class="key">moved</span>: <span class="predefined-constant">false</span>};
+        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">moved</span>: <span class="predefined-constant">false</span>};
         svg.pauseAnimations();
         <span class="local-variable">this</span>.svg.setPointerCapture(event.pointerId);
         event.preventDefault();
@@ -5668,17 +5709,18 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * After dragging it turns on as before, if it did. A click without dragging stops it, or lets it turn again.
+     * After dragging it turns on, unless it is paused. A click without dragging pauses it, or lets it turn again.
      */</span>
     stopDragging(event) {
         const svg = <span class="local-variable">this</span>.turnable();
         <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.drag) {
             <span class="keyword">return</span>;
         }
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.drag.moved ? !<span class="local-variable">this</span>.drag.paused : <span class="local-variable">this</span>.drag.paused) {
-            svg.unpauseAnimations();
+        <span class="keyword">if</span> (!<span class="local-variable">this</span>.drag.moved) {
+            <span class="local-variable">this</span>.paused.checked = !<span class="local-variable">this</span>.paused.checked;
         }
         <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
+        <span class="local-variable">this</span>.pause();
     }
 
     <span class="comment">/**
@@ -5705,6 +5747,11 @@ const PARAMETERS = {
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>)));
+        <span class="comment">// a paused solid stays at the same moment when it is drawn again</span>
+        const previous = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (previous) {
+            <span class="local-variable">this</span>.moment = previous.getCurrentTime();
+        }
         <span class="local-variable">this</span>.svg.innerHTML = svg;
         <span class="comment">// scale it to the width of the page</span>
         const element = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
@@ -5714,6 +5761,10 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.period = period;
         <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
         element.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">turnable</span><span class="delimiter">'</span></span>, period &gt; <span class="integer">0</span>);
+        <span class="keyword">if</span> (period &gt; <span class="integer">0</span> &amp;&amp; <span class="local-variable">this</span>.paused.checked) {
+            element.pauseAnimations();
+            element.setCurrentTime(<span class="local-variable">this</span>.moment % period);
+        }
         <span class="local-variable">this</span>.updateUrl();
     }
 }</code></pre>
