@@ -2607,12 +2607,258 @@ table(rows) {
   <div id="shapes_svg" class="shapes_svg"></div>
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
+<details>
+<summary class="title">java</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the source code for the above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="comment">/**
+ * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
+ * of the drawing, also when it is turned.
+ *
+ * @param type        the {@link Type#name() name} of a type
+ * @param height      for the types that have a height, how high they are relative to their edge or radius
+ * @param sides       the number of sides, for prisms, antiprisms and pyramids
+ * @param angle       how far (in degrees) it is turned around a tilted axis
+ * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
+ * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
+ * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
+ * @return the SVG document, as a string
+ */</span>
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+    <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
+    <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
+    <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
+    SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(<span class="predefined-type">Locale</span>.ROOT));
+    <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
+    <span class="predefined-type">Duration</span> turn = blank(period) || <span class="predefined-type">Double</span>.parseDouble(period.trim()) &lt;= <span class="integer">0</span> ? <span class="predefined-constant">null</span> : <span class="predefined-type">Duration</span>.ofMillis(<span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(period.trim()) * <span class="integer">1000</span>));
+
+    <span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
+        .withSize(SIZE)
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
+    <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
+    <span class="type">double</span> scale = fittingRadius() / reach(solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n).circumscribedSphere());
+    RealNumber s = RealNumber.of(scale);
+    RealNumber h = RealNumber.of(scale * proportion);
+    <span class="keyword">switch</span> (type) {
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(LocatedSolid.atOrigin(<span class="keyword">new</span> Sphere&lt;&gt;(s)), b -&gt; b
+            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
+        <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -&gt; b
+            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+    }
+    <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
+    SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
+    <span class="keyword">return</span> writer.toString();
+}
+
+<span class="comment">/**
+ * Draws a figure in the plane, on a grid, with what is known about it. It is as large as fits: its
+ * {@link Figure#circumscribedCircle() circumscribed circle} fills the height of the drawing.
+ *
+ * @param type                   the {@link Type#name() name} of a type with 2 {@link Type#dimensions()}
+ * @param height                 the second radius of an ellipse relative to the first, or the height of a
+ *                               rectangle relative to its width
+ * @param sides                  the number of sides of a regular polygon
+ * @param angle                  how far (in whole degrees) it is turned
+ * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
+ * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
+ * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+ * @return the SVG document, as a string
+ */</span>
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle,
+                            <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+    <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
+    <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
+    Angle turned = Angle.degrees(blank(angle) ? <span class="integer">0</span> : (<span class="type">int</span>) <span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(angle.trim())));
+    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).circumscribedCircle();
+    <span class="type">double</span> scale = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>
+        / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
+    RealNumber s = RealNumber.of(scale);
+    RealNumber h = RealNumber.of(scale * proportion);
+    <span class="type">boolean</span> circle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedCircle);
+    <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
+    <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
+        .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+        .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))))
+        .addInfo();
+    <span class="keyword">switch</span> (type) {
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CIRCLE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCircle(<span class="keyword">new</span> Circle&lt;&gt;(s), b -&gt; b.circumscribedRectangle(rectangle));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">ELLIPSE</span><span class="delimiter">&quot;</span></span> -&gt; document.addEllipse(<span class="keyword">new</span> Ellipse&lt;&gt;(s, h, turned), b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">RECTANGLE</span><span class="delimiter">&quot;</span></span> -&gt; document.addPolygon(<span class="keyword">new</span> RotatedRectangle&lt;&gt;(s, h, turned), b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">REGULAR_POLYGON</span><span class="delimiter">&quot;</span></span> -&gt; document.addRegularPolygon(<span class="keyword">new</span> RegularPolygon&lt;&gt;(n, s, turned), b -&gt; b
+            .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)));
+        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Not a figure in the plane: </span><span class="delimiter">&quot;</span></span> + type);
+    }
+    <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
+    SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
+    <span class="keyword">return</span> writer.toString();
+}
+
+<span class="comment">/**
+ * How far the solid can reach from the origin, around which it is turned: the distance of the center of its
+ * circumscribed sphere, plus its radius.
+ */</span>
+<span class="directive">static</span> <span class="type">double</span> reach(LocatedSolid&lt;RealNumber, RealNumber, Sphere&lt;RealNumber, RealNumber&gt;&gt; sphere) {
+    <span class="keyword">return</span> sphere.location().abs().doubleValue() + sphere.shape().radius().doubleValue();
+}
+
+<span class="comment">/**
+ * The radius of a sphere at the origin of which the projection fills the height of the drawing (less a margin for
+ * the lines): seen from the eye at distance {@code D}, a sphere with radius {@code r} looks like a circle with
+ * radius {@code r D / √(D² - r²)}. Calculated by us.
+ */</span>
+<span class="directive">static</span> <span class="type">double</span> fittingRadius() {
+    <span class="type">double</span> target = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>;
+    <span class="keyword">return</span> target * EYE / <span class="predefined-type">Math</span>.sqrt(EYE * EYE + target * target);
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+<details>
+<summary class="title">javascript</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the source code for the above.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">/**
+ * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
+ */</span>
+<span class="reserved">export</span> <span class="reserved">class</span> ShapesClass <span class="reserved">extends</span> BaseClass {
+
+    constructor() {
+        <span class="reserved">super</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">org.meeuw.math.demo.Shapes</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.type = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes_type</span><span class="delimiter">&quot;</span></span>);
+        <span class="local-variable">this</span>.svg = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes_svg</span><span class="delimiter">&quot;</span></span>);
+        <span class="local-variable">this</span>.types = <span class="keyword">new</span> Map();
+        <span class="local-variable">this</span>.type.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; {
+            <span class="local-variable">this</span>.showParameters();
+            <span class="local-variable">this</span>.draw();
+        });
+        <span class="comment">// drawing again on every change, once java is ready</span>
+        <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
+            input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.draw());
+        }
+        <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
+    }
+
+    async onInView() {
+        await <span class="reserved">super</span>.onInView();
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.types.size === <span class="integer">0</span>) {
+            const types = JSON.parse(await <span class="local-variable">this</span>.Class.types());
+            const selected = <span class="local-variable">this</span>.type.value;
+            <span class="local-variable">this</span>.type.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+            let optgroup = <span class="predefined-constant">null</span>;
+            <span class="keyword">for</span> (const type of types) {
+                <span class="local-variable">this</span>.types.set(type.name, type);
+                <span class="keyword">if</span> (optgroup === <span class="predefined-constant">null</span> || optgroup.label !== type.group) {
+                    optgroup = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">optgroup</span><span class="delimiter">'</span></span>);
+                    optgroup.label = type.group;
+                    <span class="local-variable">this</span>.type.appendChild(optgroup);
+                }
+                const option = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">option</span><span class="delimiter">'</span></span>);
+                option.value = type.name;
+                option.textContent = type.label;
+                optgroup.appendChild(option);
+            }
+            <span class="local-variable">this</span>.type.value = selected;
+            <span class="local-variable">this</span>.showParameters();
+        }
+    }
+
+    <span class="comment">/**
+     * Draws the first solid as soon as java is ready.
+     */</span>
+    readyToGo() {
+        <span class="reserved">super</span>.readyToGo();
+        <span class="keyword">if</span> (!<span class="local-variable">this</span>.drawn) {
+            <span class="local-variable">this</span>.drawn = <span class="predefined-constant">true</span>;
+            <span class="comment">// after the activation that calls this is done</span>
+            setTimeout(() =&gt; <span class="local-variable">this</span>.draw(), <span class="integer">0</span>);
+        }
+    }
+
+    <span class="comment">/**
+     * Shows only the parameters that the chosen type uses.
+     */</span>
+    showParameters() {
+        const type = <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value);
+        <span class="keyword">if</span> (!type) {
+            <span class="keyword">return</span>;
+        }
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_height</span><span class="delimiter">'</span></span>).hidden = !type.height;
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_sides</span><span class="delimiter">'</span></span>).hidden = !type.sides;
+        <span class="keyword">if</span> (type.heightLabel) {
+            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_height]</span><span class="delimiter">'</span></span>).textContent = type.heightLabel;
+        }
+        const flat = type.dimensions === <span class="integer">2</span>;
+        <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_3d</span><span class="delimiter">'</span></span>)) {
+            element.hidden = flat;
+        }
+        <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_2d</span><span class="delimiter">'</span></span>)) {
+            element.hidden = !flat;
+        }
+        <span class="comment">// a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_circumscribed_circle</span><span class="delimiter">'</span></span>).hidden = type.name === <span class="string"><span class="delimiter">'</span><span class="content">CIRCLE</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_inscribed</span><span class="delimiter">'</span></span>).hidden = type.name !== <span class="string"><span class="delimiter">'</span><span class="content">REGULAR_POLYGON</span><span class="delimiter">'</span></span>;
+    }
+
+    <span class="comment">/**
+     * Gives the drawn solid the chosen color.
+     */</span>
+    color() {
+        const color = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value;
+        <span class="keyword">for</span> (const solid of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">g[fill]</span><span class="delimiter">'</span></span>)) {
+            solid.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, color);
+        }
+    }
+
+    async draw() {
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running) {
+            await <span class="local-variable">this</span>.handleSubmit();
+        }
+    }
+
+    async onSubmit(Shapes) {
+        const value = id =&gt; <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).value;
+        const checked = id =&gt; String(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).checked);
+        const flat = <span class="local-variable">this</span>.types.get(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>))?.dimensions === <span class="integer">2</span>;
+        const svg = await BaseClass.exclusively(async () =&gt; flat ?
+            await Shapes.figure(
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
+                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>)) :
+            await Shapes.svg(
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
+                <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>)));
+        <span class="local-variable">this</span>.svg.innerHTML = svg;
+        <span class="comment">// scale it to the width of the page</span>
+        const element = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
+        element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>, <span class="error">`</span><span class="integer">0</span> <span class="integer">0</span> <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>)} <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>)}<span class="error">`</span>);
+        element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>);
+        element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>);
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 18:25:04 UTC
+Last updated 2026-12-22 18:27:48 UTC
 </div>
 </div>
 </body>

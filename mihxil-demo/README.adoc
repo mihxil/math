@@ -2521,4 +2521,241 @@ Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle o
 </form>
 ++++
 
+[%collapsible, title=java]
+====
+This is the source code for the above.
+[source,java]
+----
+/**
+ * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
+ * of the drawing, also when it is turned.
+ *
+ * @param type        the {@link Type#name() name} of a type
+ * @param height      for the types that have a height, how high they are relative to their edge or radius
+ * @param sides       the number of sides, for prisms, antiprisms and pyramids
+ * @param angle       how far (in degrees) it is turned around a tilted axis
+ * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
+ * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
+ * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
+ * @return the SVG document, as a string
+ */
+public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period) throws TransformerException {
+    double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
+    int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
+    double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
+    SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
+    String color = blank(fill) ? null : fill.trim();
+    Duration turn = blank(period) || Double.parseDouble(period.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(period.trim()) * 1000));
+
+    var document = default3DDocument(RealField.INSTANCE)
+        .withSize(SIZE)
+        .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
+    // the size that fills the drawing: as large as the unit solid fits
+    double scale = fittingRadius() / reach(solid(type, RealNumber.of(1), RealNumber.of(proportion), n).circumscribedSphere());
+    RealNumber s = RealNumber.of(scale);
+    RealNumber h = RealNumber.of(scale * proportion);
+    switch (type) {
+        case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s)), b -> b
+            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+        case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(startAngle, hidden, color, turn));
+        case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(startAngle, hidden, color, turn));
+        default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
+            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+    }
+    StringWriter writer = new StringWriter();
+    SVG.marshal(document.buildDocument(), new StreamResult(writer));
+    return writer.toString();
+}
+
+/**
+ * Draws a figure in the plane, on a grid, with what is known about it. It is as large as fits: its
+ * {@link Figure#circumscribedCircle() circumscribed circle} fills the height of the drawing.
+ *
+ * @param type                   the {@link Type#name() name} of a type with 2 {@link Type#dimensions()}
+ * @param height                 the second radius of an ellipse relative to the first, or the height of a
+ *                               rectangle relative to its width
+ * @param sides                  the number of sides of a regular polygon
+ * @param angle                  how far (in whole degrees) it is turned
+ * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
+ * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
+ * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+ * @return the SVG document, as a string
+ */
+public static String figure(String type, String height, String sides, String angle,
+                            String circumscribedCircle, String circumscribedRectangle, String inscribedCircle) throws TransformerException {
+    double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
+    int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
+    Angle turned = Angle.degrees(blank(angle) ? 0 : (int) Math.round(Double.parseDouble(angle.trim())));
+    LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).circumscribedCircle();
+    double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
+        / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
+    RealNumber s = RealNumber.of(scale);
+    RealNumber h = RealNumber.of(scale * proportion);
+    boolean circle = Boolean.parseBoolean(circumscribedCircle);
+    boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
+    var document = default2DDocument(RealField.INSTANCE)
+        .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+        .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))))
+        .addInfo();
+    switch (type) {
+        case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
+        case "ELLIPSE" -> document.addEllipse(new Ellipse<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        case "RECTANGLE" -> document.addPolygon(new RotatedRectangle<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        case "REGULAR_POLYGON" -> document.addRegularPolygon(new RegularPolygon<>(n, s, turned), b -> b
+            .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)));
+        default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
+    }
+    StringWriter writer = new StringWriter();
+    SVG.marshal(document.buildDocument(), new StreamResult(writer));
+    return writer.toString();
+}
+
+/**
+ * How far the solid can reach from the origin, around which it is turned: the distance of the center of its
+ * circumscribed sphere, plus its radius.
+ */
+static double reach(LocatedSolid<RealNumber, RealNumber, Sphere<RealNumber, RealNumber>> sphere) {
+    return sphere.location().abs().doubleValue() + sphere.shape().radius().doubleValue();
+}
+
+/**
+ * The radius of a sphere at the origin of which the projection fills the height of the drawing (less a margin for
+ * the lines): seen from the eye at distance {@code D}, a sphere with radius {@code r} looks like a circle with
+ * radius {@code r D / √(D² - r²)}. Calculated by us.
+ */
+static double fittingRadius() {
+    double target = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2;
+    return target * EYE / Math.sqrt(EYE * EYE + target * target);
+}
+----
+====
+[%collapsible, title=javascript]
+====
+This is the source code for the above.
+[source,javascript]
+----
+/**
+ * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
+ */
+export class ShapesClass extends BaseClass {
+
+    constructor() {
+        super("#shapes", 'org.meeuw.math.demo.Shapes');
+        this.type = this.form.querySelector("#shapes_type");
+        this.svg = this.form.querySelector("#shapes_svg");
+        this.types = new Map();
+        this.type.addEventListener('change', () => {
+            this.showParameters();
+            this.draw();
+        });
+        // drawing again on every change, once java is ready
+        for (const input of this.form.querySelectorAll('input:not(#shapes_fill), select:not(#shapes_type)')) {
+            input.addEventListener('change', () => this.draw());
+        }
+        // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
+        this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
+    }
+
+    async onInView() {
+        await super.onInView();
+        if (this.types.size === 0) {
+            const types = JSON.parse(await this.Class.types());
+            const selected = this.type.value;
+            this.type.innerHTML = '';
+            let optgroup = null;
+            for (const type of types) {
+                this.types.set(type.name, type);
+                if (optgroup === null || optgroup.label !== type.group) {
+                    optgroup = document.createElement('optgroup');
+                    optgroup.label = type.group;
+                    this.type.appendChild(optgroup);
+                }
+                const option = document.createElement('option');
+                option.value = type.name;
+                option.textContent = type.label;
+                optgroup.appendChild(option);
+            }
+            this.type.value = selected;
+            this.showParameters();
+        }
+    }
+
+    /**
+     * Draws the first solid as soon as java is ready.
+     */
+    readyToGo() {
+        super.readyToGo();
+        if (!this.drawn) {
+            this.drawn = true;
+            // after the activation that calls this is done
+            setTimeout(() => this.draw(), 0);
+        }
+    }
+
+    /**
+     * Shows only the parameters that the chosen type uses.
+     */
+    showParameters() {
+        const type = this.types.get(this.type.value);
+        if (!type) {
+            return;
+        }
+        this.form.querySelector('.shapes_height').hidden = !type.height;
+        this.form.querySelector('.shapes_sides').hidden = !type.sides;
+        if (type.heightLabel) {
+            this.form.querySelector('label[for=shapes_height]').textContent = type.heightLabel;
+        }
+        const flat = type.dimensions === 2;
+        for (const element of this.form.querySelectorAll('.shapes_3d')) {
+            element.hidden = flat;
+        }
+        for (const element of this.form.querySelectorAll('.shapes_2d')) {
+            element.hidden = !flat;
+        }
+        // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
+        this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
+        this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
+    }
+
+    /**
+     * Gives the drawn solid the chosen color.
+     */
+    color() {
+        const color = this.form.querySelector('#shapes_fill').value;
+        for (const solid of this.svg.querySelectorAll('g[fill]')) {
+            solid.setAttribute('fill', color);
+        }
+    }
+
+    async draw() {
+        if (this.ready && !this.running) {
+            await this.handleSubmit();
+        }
+    }
+
+    async onSubmit(Shapes) {
+        const value = id => this.form.querySelector('#' + id).value;
+        const checked = id => String(this.form.querySelector('#' + id).checked);
+        const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
+        const svg = await BaseClass.exclusively(async () => flat ?
+            await Shapes.figure(
+                value('shapes_type'), value('shapes_height'), value('shapes_sides'),
+                value('shapes_angle'),
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle')) :
+            await Shapes.svg(
+                value('shapes_type'), value('shapes_height'), value('shapes_sides'),
+                value('shapes_angle'), value('shapes_hidden'),
+                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
+                value('shapes_period')));
+        this.svg.innerHTML = svg;
+        // scale it to the width of the page
+        const element = this.svg.querySelector('svg');
+        element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
+        element.removeAttribute('width');
+        element.removeAttribute('height');
+    }
+}
+----
+====
+
 :leveloffset!:
