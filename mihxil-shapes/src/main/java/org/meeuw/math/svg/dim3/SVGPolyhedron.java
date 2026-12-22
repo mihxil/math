@@ -171,7 +171,22 @@ public class SVGPolyhedron<
     private record FaceState(List<FieldVector2<?, ?>> points, boolean front, double brightness) {
     }
 
-    private record Frame(List<EdgeState> edges, List<VertexState> vertices, List<FaceState> faces) {
+    /**
+     * @param facing     for every face, how much it faces the viewer: the cosine of the angle between its normal and the
+     *                   direction towards the viewer. It faces the viewer if that is not negative.
+     * @param edgeFaces  for every edge, the faces it belongs to
+     * @param vertexFaces for every vertex, the faces it belongs to
+     */
+    private record Frame(List<EdgeState> edges, List<VertexState> vertices, List<FaceState> faces,
+                         double[] facing, List<List<Integer>> edgeFaces, List<List<Integer>> vertexFaces) {
+    }
+
+    /**
+     * What is visible from a moment of a turn on.
+     *
+     * @param at the moment, as a fraction of the {@link #period}
+     */
+    private record Moment(double at, boolean[] front, boolean[] edgeHidden, boolean[] vertexHidden) {
     }
 
     @Override
@@ -207,10 +222,12 @@ public class SVGPolyhedron<
             UnaryOperator<FieldVector3<C, C>> rotate = rotation(shape, f, count);
             Function<FieldVector3<C, C>, FieldVector3<C, C>> place = v -> rotate.apply(v).plus(location);
 
+            double[] facingValues = new double[faces.size()];
             boolean[] facing = new boolean[faces.size()];
             for (int i = 0; i < faces.size(); i++) {
                 Face<C, C> face = faces.get(i);
-                facing[i] = facesViewer(projection, place.apply(face.vertices().get(0)), rotate.apply(face.normal()));
+                facingValues[i] = facing(projection, place.apply(face.vertices().get(0)), rotate.apply(face.normal()));
+                facing[i] = facesViewer(facingValues[i]);
             }
             List<FieldVector3<C, C>> placed = vertexList.stream().map(place).toList();
             double nearest = placed.stream().mapToDouble(SVGPolyhedron::depth).min().orElse(0);
@@ -246,7 +263,7 @@ public class SVGPolyhedron<
                         shaded ? Drawing.brightness(doubles(rotate.apply(face.normal()))) : 1));
                 }
             }
-            result.add(new Frame(edgeStates, vertexStates, faceStates));
+            result.add(new Frame(edgeStates, vertexStates, faceStates, facingValues, edgeFaces, vertexFaces));
         }
         return result;
     }
@@ -451,25 +468,26 @@ public class SVGPolyhedron<
      * Draws a turning polyhedron: every line (and its gradient) gets animations of its coordinates and opacities.
      */
     private void animate(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList) {
+        List<Moment> timeline = timeline(frameList);
         if (fill == null) {
-            animateEdges(svgDocument, g, frameList);
+            animateEdges(svgDocument, g, frameList, timeline);
         } else {
-            animateFilled(svgDocument, g, frameList);
+            animateFilled(svgDocument, g, frameList, timeline);
         }
-        animateVertices(g, frameList);
+        animateVertices(g, frameList, timeline);
     }
 
     /**
      * The edges of a turning polyhedron that is not filled: hidden edges are dashed or hidden only while they are.
      */
-    private void animateEdges(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList) {
+    private void animateEdges(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList, List<Moment> timeline) {
         for (int i = 0; i < frameList.get(0).edges().size(); i++) {
             int edge = i;
             Element line = animatedLine(svgDocument, g, frameList, edge);
             switch (hiddenEdges) {
                 // browsers don't animate from or to 'none', so a solid line is one long dash
-                case DASHED, DOTTED -> discrete(line, "stroke-dasharray", frameList, f -> f.edges().get(edge).hidden() ? dashes() : "1,0");
-                case HIDDEN -> discrete(line, "visibility", frameList, f -> f.edges().get(edge).hidden() ? "hidden" : "visible");
+                case DASHED, DOTTED -> discrete(line, "stroke-dasharray", timeline, m -> m.edgeHidden()[edge] ? dashes() : "1,0");
+                case HIDDEN -> discrete(line, "visibility", timeline, m -> m.edgeHidden()[edge] ? "hidden" : "visible");
                 default -> { }
             }
         }
@@ -480,7 +498,7 @@ public class SVGPolyhedron<
      * edges are drawn twice, in the order of {@link #draw}, and only shown where they belong at each moment. Each is
      * defined (and moved) only once: the two copies {@code <use>} it.
      */
-    private void animateFilled(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList) {
+    private void animateFilled(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList, List<Moment> timeline) {
         int faces = frameList.get(0).faces().size();
         int edges = frameList.get(0).edges().size();
         String[] faceIds = new String[faces];
@@ -488,7 +506,7 @@ public class SVGPolyhedron<
         for (int i = 0; i < faces; i++) {
             int face = i;
             faceIds[i] = defineGroup(g, animatedFace(g, frameList, face));
-            discrete(use(g, faceIds[i]), "visibility", frameList, f -> f.faces().get(face).front() ? "hidden" : "visible");
+            discrete(use(g, faceIds[i]), "visibility", timeline, m -> m.front()[face] ? "hidden" : "visible");
         }
         for (int i = 0; i < edges; i++) {
             int edge = i;
@@ -496,18 +514,18 @@ public class SVGPolyhedron<
             if (dashes() != null) {
                 Element line = use(g, edgeIds[i]);
                 line.setAttribute("stroke-dasharray", dashes());
-                discrete(line, "visibility", frameList, f -> f.edges().get(edge).hidden() ? "visible" : "hidden");
+                discrete(line, "visibility", timeline, m -> m.edgeHidden()[edge] ? "visible" : "hidden");
             }
         }
         for (int i = 0; i < faces; i++) {
             int face = i;
-            discrete(use(g, faceIds[i]), "visibility", frameList, f -> f.faces().get(face).front() ? "visible" : "hidden");
+            discrete(use(g, faceIds[i]), "visibility", timeline, m -> m.front()[face] ? "visible" : "hidden");
         }
         for (int i = 0; i < edges; i++) {
             int edge = i;
             Element line = use(g, edgeIds[i]);
             if (hiddenEdges != HiddenEdges.VISIBLE) {
-                discrete(line, "visibility", frameList, f -> f.edges().get(edge).hidden() ? "hidden" : "visible");
+                discrete(line, "visibility", timeline, m -> m.edgeHidden()[edge] ? "hidden" : "visible");
             }
         }
     }
@@ -604,7 +622,7 @@ public class SVGPolyhedron<
         return line;
     }
 
-    private void animateVertices(Element g, List<Frame> frameList) {
+    private void animateVertices(Element g, List<Frame> frameList, List<Moment> timeline) {
         Frame first = frameList.get(0);
         if (vertices) {
             for (int i = 0; i < first.vertices().size(); i++) {
@@ -614,7 +632,7 @@ public class SVGPolyhedron<
                 animate(dot, "cy", frameList, f -> SVG3DGroup.coordinate(f.vertices().get(vertex).at().getY().doubleValue()), false);
                 animate(dot, "fill-opacity", frameList, f -> format(f.vertices().get(vertex).opacity()), false);
                 if (hiddenEdges == HiddenEdges.HIDDEN) {
-                    discrete(dot, "visibility", frameList, f -> f.vertices().get(vertex).hidden() ? "hidden" : "visible");
+                    discrete(dot, "visibility", timeline, m -> m.vertexHidden()[vertex] ? "hidden" : "visible");
                 }
             }
         }
@@ -642,8 +660,25 @@ public class SVGPolyhedron<
         return (edge.fromOpacity() + edge.toOpacity()) / 2;
     }
 
-    private void discrete(Element element, String attribute, List<Frame> frameList, Function<Frame, String> value) {
-        Drawing.discrete(element, attribute, frameList.stream().map(value).toList(), period);
+    /**
+     * Sets the value of the first moment, and animates it to the value of each moment where it changes.
+     */
+    private void discrete(Element element, String attribute, List<Moment> timeline, Function<Moment, String> value) {
+        List<String> values = new ArrayList<>();
+        List<Double> times = new ArrayList<>();
+        for (Moment moment : timeline) {
+            String v = value.apply(moment);
+            if (!times.isEmpty() && moment.at() - times.get(times.size() - 1) < 1e-9) {
+                // at the same moment as the one before: that one doesn't last
+                values.remove(values.size() - 1);
+                times.remove(times.size() - 1);
+            }
+            if (values.isEmpty() || !values.get(values.size() - 1).equals(v)) {
+                values.add(v);
+                times.add(moment.at());
+            }
+        }
+        Drawing.discrete(element, attribute, values, times, period);
     }
 
     /**
@@ -731,11 +766,72 @@ public class SVGPolyhedron<
     }
 
 
-    private static <C extends CompleteScalarFieldElement<C>> boolean facesViewer(Projection<C, C> projection, FieldVector3<C, C> pointOnFace, FieldVector3<C, C> normal) {
+    /**
+     * How much a face faces the viewer: the cosine of the angle between its normal and the direction towards the viewer.
+     */
+    private static <C extends CompleteScalarFieldElement<C>> double facing(Projection<C, C> projection, FieldVector3<C, C> pointOnFace, FieldVector3<C, C> normal) {
         FieldVector3<C, C> towardsViewer = projection.towardsViewer(pointOnFace);
-        double tolerance = 1e-9 * towardsViewer.abs().doubleValue() * normal.abs().doubleValue();
-        // a face seen exactly edge-on counts as facing the viewer: its edges are on the outline
-        return towardsViewer.dot(normal).doubleValue() >= -tolerance;
+        return towardsViewer.dot(normal).doubleValue() / (towardsViewer.abs().doubleValue() * normal.abs().doubleValue());
+    }
+
+    /**
+     * A face seen exactly edge-on counts as facing the viewer: its edges are on the outline.
+     */
+    private static boolean facesViewer(double facing) {
+        return facing >= -FACING_TOLERANCE;
+    }
+
+    private static final double FACING_TOLERANCE = 1e-9;
+
+    /**
+     * When what is visible changes during a turn. Faces turn towards or away from the viewer between two frames, at
+     * the moment that is found by interpolating how much they face it. Switching only at the frames would show edges
+     * that are already on the outline as hidden, for up to a frame.
+     */
+    private static List<Moment> timeline(List<Frame> frameList) {
+        int count = frameList.size();
+        Frame first = frameList.get(0);
+        int faces = first.facing().length;
+        record Turn(double at, int face) { }
+        List<Turn> turns = new ArrayList<>();
+        for (int k = 0; k < count; k++) {
+            double[] now = frameList.get(k).facing();
+            double[] next = frameList.get((k + 1) % count).facing();
+            for (int i = 0; i < faces; i++) {
+                if (facesViewer(now[i]) != facesViewer(next[i])) {
+                    double a = now[i] + FACING_TOLERANCE;
+                    double b = next[i] + FACING_TOLERANCE;
+                    double at = (k + a / (a - b)) / count;
+                    if (at < 1) {
+                        turns.add(new Turn(at, i));
+                    }
+                }
+            }
+        }
+        turns.sort(Comparator.comparingDouble(Turn::at));
+        boolean[] facing = new boolean[faces];
+        for (int i = 0; i < faces; i++) {
+            facing[i] = facesViewer(first.facing()[i]);
+        }
+        List<Moment> result = new ArrayList<>();
+        result.add(moment(0, facing, first));
+        for (Turn turn : turns) {
+            facing[turn.face()] = !facing[turn.face()];
+            result.add(moment(turn.at(), facing, first));
+        }
+        return result;
+    }
+
+    private static Moment moment(double at, boolean[] facing, Frame frame) {
+        boolean[] edgeHidden = new boolean[frame.edgeFaces().size()];
+        for (int i = 0; i < edgeHidden.length; i++) {
+            edgeHidden[i] = hidden(frame.edgeFaces().get(i), facing);
+        }
+        boolean[] vertexHidden = new boolean[frame.vertexFaces().size()];
+        for (int i = 0; i < vertexHidden.length; i++) {
+            vertexHidden[i] = hidden(frame.vertexFaces().get(i), facing);
+        }
+        return new Moment(at, facing.clone(), edgeHidden, vertexHidden);
     }
 
     /**

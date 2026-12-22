@@ -17,6 +17,7 @@ package org.meeuw.test.math.svg;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -219,6 +220,40 @@ class SVGSolidsDocumentTest {
     /**
      * A turning cube: its lines are animated, with a frame every 90°, and its edges switch between dashed and solid.
      */
+    /**
+     * Edges become hidden at the moment their faces turn away, also between frames: with a few frames almost at the
+     * same moments as with many.
+     */
+    @Test
+    void hiddenBetweenFrames() {
+        List<List<Double>> few = dashMoments(12);
+        List<List<Double>> many = dashMoments(360);
+        assertThat(few).hasSameSizeAs(many);
+        for (int i = 0; i < few.size(); i++) {
+            assertThat(few.get(i)).hasSameSizeAs(many.get(i));
+            for (int j = 0; j < few.get(i).size(); j++) {
+                assertThat(few.get(i).get(j)).isCloseTo(many.get(i).get(j), within(0.005));
+            }
+        }
+        // and not only at the frames
+        assertThat(few.stream().flatMap(List::stream).filter(t -> Math.abs(t * 12 - Math.round(t * 12)) > 0.01)).isNotEmpty();
+    }
+
+    private List<List<Double>> dashMoments(int frames) {
+        return lines(b -> b.period(Duration.ofSeconds(8)).frames(frames).startAngle(10), "line").stream()
+            .map(line -> {
+                NodeList animations = line.getElementsByTagName("animate");
+                for (int i = 0; i < animations.getLength(); i++) {
+                    Element a = (Element) animations.item(i);
+                    if ("stroke-dasharray".equals(a.getAttribute("attributeName"))) {
+                        return Arrays.stream(a.getAttribute("keyTimes").split(";")).map(Double::valueOf).toList();
+                    }
+                }
+                return List.<Double>of();
+            })
+            .toList();
+    }
+
     @Test
     void turning() {
         Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> turning = b -> b
@@ -238,7 +273,11 @@ class SVGSolidsDocumentTest {
         assertThat(dashes).isNotEmpty().allSatisfy(a -> {
             assertThat(a.getAttribute("calcMode")).isEqualTo("discrete");
             assertThat(a.getAttribute("values")).doesNotContain("none");
-            assertThat(a.getAttribute("keyTimes").split(";")).hasSize(4);
+            // a value from every moment it changes on
+            String[] keyTimes = a.getAttribute("keyTimes").split(";");
+            assertThat(keyTimes).hasSameSizeAs(a.getAttribute("values").split(";"));
+            assertThat(keyTimes[0]).isEqualTo("0.0000");
+            assertThat(Arrays.stream(keyTimes).map(Double::valueOf).toList()).isSorted();
         });
         // without animation, the first frame is shown: like the cube that doesn't turn
         assertThat(lines(turning, "line").stream().filter(l -> "3,2".equals(l.getAttribute("stroke-dasharray")))).hasSize(8);

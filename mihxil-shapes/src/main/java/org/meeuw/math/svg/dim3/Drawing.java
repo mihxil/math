@@ -95,6 +95,27 @@ final class Drawing {
         }
     }
 
+    /**
+     * Sets the first value, and animates the values in steps if they change, each from its own moment on.
+     *
+     * @param times the moments the values start, as fractions of the period, the first one 0
+     */
+    static void discrete(Element element, String attribute, List<String> values, List<Double> times, Duration period) {
+        element.setAttribute(attribute, values.get(0));
+        if (values.stream().distinct().count() > 1) {
+            Element animate = createElement(element.getOwnerDocument(), "animate");
+            animate.setAttribute("attributeName", attribute);
+            animate.setAttribute("dur", period.toMillis() / 1000d + "s");
+            animate.setAttribute("repeatCount", "indefinite");
+            animate.setAttribute("calcMode", "discrete");
+            animate.setAttribute("values", String.join(";", values));
+            StringJoiner keyTimes = new StringJoiner(";");
+            times.forEach(t -> keyTimes.add(format(t, 4)));
+            animate.setAttribute("keyTimes", keyTimes.toString());
+            element.appendChild(animate);
+        }
+    }
+
     static String format(double value, int decimals) {
         return String.format(Locale.ROOT, "%." + decimals + "f", value);
     }
