@@ -2444,6 +2444,34 @@ volume and surface area.</p>
 }
 
 <span class="annotation">@Test</span>
+<span class="type">void</span> spheres() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    spheres(<span class="string"><span class="delimiter">&quot;</span><span class="content">spheres.svg</span><span class="delimiter">&quot;</span></span>, s -&gt; {}, p -&gt; {});
+    spheres(<span class="string"><span class="delimiter">&quot;</span><span class="content">spheres-filled.svg</span><span class="delimiter">&quot;</span></span>, s -&gt; s.fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#cc6644</span><span class="delimiter">&quot;</span></span>), p -&gt; p.fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#6699cc</span><span class="delimiter">&quot;</span></span>));
+    spheres(<span class="string"><span class="delimiter">&quot;</span><span class="content">spheres-turning.svg</span><span class="delimiter">&quot;</span></span>, s -&gt; s.period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>)), p -&gt; {});
+}
+
+<span class="comment">/**
+ * A sphere, with a tilted axis, in front of a cube and partly behind it.
+ */</span>
+<span class="type">void</span> spheres(<span class="predefined-type">String</span> file,
+             Consumer&lt;SVGSphere.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; sphere,
+             Consumer&lt;SVGPolyhedron.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; polyhedron) <span class="directive">throws</span> <span class="exception">Exception</span> {
+    <span class="type">var</span> document = default3DDocument()
+        .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
+    document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">40</span>)), point(-<span class="integer">30</span>, <span class="integer">0</span>, <span class="integer">0</span>)), s -&gt; sphere.accept(s
+        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(-<span class="integer">3</span>), RationalNumber.of(<span class="integer">1</span>)))));
+    document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(<span class="integer">35</span>, <span class="integer">10</span>, -<span class="integer">40</span>)), p -&gt; polyhedron.accept(p
+        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))
+        .startAngle(<span class="integer">30</span>)));
+    document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">15</span>)), point(<span class="integer">45</span>, <span class="integer">5</span>, <span class="integer">40</span>)), sphere);
+    <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
+        SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
+    }
+}
+
+<span class="annotation">@Test</span>
 <span class="type">void</span> overlappingSolids() <span class="directive">throws</span> <span class="exception">Exception</span> {
     overlappingSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">overlapping-solids.svg</span><span class="delimiter">&quot;</span></span>, s -&gt; {});
     overlappingSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">overlapping-solids-filled.svg</span><span class="delimiter">&quot;</span></span>, s -&gt; s.fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#6699cc</span><span class="delimiter">&quot;</span></span>));
@@ -2497,6 +2525,15 @@ volume and surface area.</p>
 <div class="paragraph">
 <p><span class="image"><a class="image" href="./shapes/overlapping-solids.svg"><img src="./shapes/overlapping-solids.svg" alt="overlapping solids" width="200" title="overlapping solids"></a></span>
 <span class="image"><a class="image" href="./shapes/overlapping-solids-filled.svg"><img src="./shapes/overlapping-solids-filled.svg" alt="overlapping solids filled" width="200" title="overlapping filled solids"></a></span></p>
+</div>
+<div class="paragraph">
+<p>Spheres are drawn like a globe, with meridians and parallels around an axis, with <code>addSphere</code>. They hide, and are
+hidden by, other solids too. A turning sphere still hides others, but only the order of drawing hides it.</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><a class="image" href="./shapes/spheres.svg"><img src="./shapes/spheres.svg" alt="spheres" width="200" title="spheres"></a></span>
+<span class="image"><a class="image" href="./shapes/spheres-filled.svg"><img src="./shapes/spheres-filled.svg" alt="spheres filled" width="200" title="filled spheres"></a></span>
+<span class="image"><a class="image" href="./shapes/spheres-turning.svg"><img src="./shapes/spheres-turning.svg" alt="spheres turning" width="200" title="turning sphere"></a></span></p>
 </div>
 </div>
 </div>
@@ -5140,7 +5177,7 @@ table(rows) {
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p>
 <p class="tableblock"> Descriptions of units and systems have links to their sources.</p>
 <p class="tableblock"> <code>BasicUncertainInstant</code> and <code>BasicUncertainDuration</code> hold an <code>Instant</code> and a <code>Duration</code>. Statistics of instants and durations have their own classes, <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>, which are also uncertain instants and durations. Their windowed versions are <code>WindowedStatisticalInstant</code> and <code>WindowedStatisticalDuration</code>. The modes of <code>StatisticalLong</code> are deprecated.</p>
-<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other.</p>
+<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. Spheres are drawn like a globe (<code>SVGSphere</code>).</p>
 <p class="tableblock"> See the <a href="https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1">release notes</a> for upgrading.</p></td>
 </tr>
 <tr>
