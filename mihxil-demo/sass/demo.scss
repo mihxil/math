@@ -698,6 +698,16 @@ form#unitconverter output.outdated {
       display: block;
       width: 100%;
       height: auto;
+
+      // a turning solid can be dragged
+      &.turnable {
+        cursor: grab;
+        touch-action: none;
+
+        &:active {
+          cursor: grabbing;
+        }
+      }
     }
 
     &:empty {

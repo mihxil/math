@@ -21,6 +21,11 @@ export class ShapesClass extends BaseClass {
         }
         // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
         this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
+        // a turning solid can be turned by dragging it: that moves the clock of its animation
+        this.svg.addEventListener('pointerdown', event => this.startDragging(event));
+        this.svg.addEventListener('pointermove', event => this.dragging(event));
+        this.svg.addEventListener('pointerup', event => this.stopDragging(event));
+        this.svg.addEventListener('pointercancel', event => this.stopDragging(event));
     }
 
     async onInView() {
@@ -94,6 +99,55 @@ export class ShapesClass extends BaseClass {
         }
     }
 
+    /**
+     * The drawn svg, if it is of a turning solid, which can be dragged.
+     */
+    turnable() {
+        const svg = this.svg.querySelector('svg.turnable');
+        return svg && this.period > 0 ? svg : null;
+    }
+
+    startDragging(event) {
+        const svg = this.turnable();
+        if (!svg) {
+            return;
+        }
+        this.drag = {x: event.clientX, time: svg.getCurrentTime(), paused: svg.animationsPaused(), moved: false};
+        svg.pauseAnimations();
+        this.svg.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    }
+
+    /**
+     * Dragging over the whole width of the drawing turns the solid once around.
+     */
+    dragging(event) {
+        const svg = this.turnable();
+        if (!svg || !this.drag) {
+            return;
+        }
+        const dx = event.clientX - this.drag.x;
+        if (Math.abs(dx) > 3) {
+            this.drag.moved = true;
+        }
+        const time = this.drag.time + dx / svg.getBoundingClientRect().width * this.period;
+        svg.setCurrentTime(((time % this.period) + this.period) % this.period);
+    }
+
+    /**
+     * After dragging it turns on as before, if it did. A click without dragging stops it, or lets it turn again.
+     */
+    stopDragging(event) {
+        const svg = this.turnable();
+        if (!svg || !this.drag) {
+            return;
+        }
+        if (this.drag.moved ? !this.drag.paused : this.drag.paused) {
+            svg.unpauseAnimations();
+        }
+        this.drag = null;
+    }
+
     async draw() {
         if (this.ready && !this.running) {
             await this.handleSubmit();
@@ -104,6 +158,7 @@ export class ShapesClass extends BaseClass {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
+        const period = flat ? 0 : Number(value('shapes_period'));
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
@@ -120,6 +175,9 @@ export class ShapesClass extends BaseClass {
         element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
         element.removeAttribute('width');
         element.removeAttribute('height');
+        this.period = period;
+        this.drag = null;
+        element.classList.toggle('turnable', period > 0);
     }
 }
 // end::shapes[]

@@ -1,7 +1,7 @@
 [#demo_shapes]
 = Shapes
 
-Draws a shape as SVG: a figure in the plane (a circle, an ellipse, a rectangle or a regular polygon), with what is known about it, or a solid in space: polyhedra (the Platonic and Archimedean solids, prisms, antiprisms and pyramids), spheres, cylinders and cones. A solid is projected as seen by an eye in front of the paper, with what is behind it dashed or dotted, and it can be filled, and slowly turn. It is made as large as fits: its circumscribed circle or sphere fills the height of the picture. See link:{site}#shapes[shapes,window=_blank] for how they are drawn.
+Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_blank] itself, running in your browser. Drag a turning solid sideways to turn it, click it to stop it.
 
 ++++
 <form id="shapes" class="demo">
