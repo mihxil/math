@@ -4,17 +4,24 @@ import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 
 import java.util.List;
+import java.util.function.Consumer;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
-import org.meeuw.math.shapes.dim3.RectangularCuboid;
-import org.meeuw.math.shapes.dim3.Solid;
+import org.meeuw.math.shapes.dim3.*;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
+import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.meeuw.math.svg.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+/**
+ * An SVG document with solids. Points in space are {@link #projection() projected} on the paper (the plane
+ * {@code z = 0}), relative to the {@link #origin()}, which is translated to the given place in the image.
+ */
 @SuperBuilder
 public class SVGSolidsDocument<
     E extends ScalarFieldElement<E, C>,
@@ -27,6 +34,8 @@ public class SVGSolidsDocument<
     @Getter
     private final FieldVector3<E, C> origin;
 
+    private final @Nullable Projection<C, C> projection;
+
 
     private SVGSolidsDocument(
         String stroke,
@@ -34,21 +43,50 @@ public class SVGSolidsDocument<
         List<? extends SVGGroup<E, C>> groups,
         List<? extends Shape<E, C, ?, ?>> shapes,
         RectangularCuboid<E, C> size,
-        FieldVector3<E, C>  origin
+        FieldVector3<E, C>  origin,
+        @Nullable Projection<C, C> projection
         ) {
         super(stroke, textSize, groups, shapes);
         this.size = size;
         this.origin = origin == null ?  size.asVector().dividedBy(2) :origin;
-
+        this.projection = projection;
     }
 
     public SVGSolidsDocument<E, C> withSize(RectangularCuboid<E, C> size) {
-        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin);
+        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin, projection);
     }
 
     public SVGSolidsDocument<E, C> withOrigin(FieldVector3<E, C> origin) {
-        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin);
+        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin, projection);
     }
+
+    /**
+     * @param projection how to project points in space on the paper
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> withProjection(Projection<C, C> projection) {
+        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin, projection);
+    }
+
+    /**
+     * How points in space (relative to the {@link #origin()}) are projected on the paper. If none was set, this is a
+     * {@link CentralProjection} from an eye right in front of the origin, at a distance of twice the largest of the width
+     * and the height of the {@link #size()}. That distance is our own choice: close enough to see the perspective, and
+     * far enough to not distort it much.
+     *
+     * @since 1.1
+     */
+    public Projection<C, C> projection() {
+        if (projection != null) {
+            return projection;
+        }
+        C width = size.width().complete();
+        C height = size.height().complete();
+        C distance = (width.compareTo(height) >= 0 ? width : height).times(2);
+        C zero = width.getStructure().zero();
+        return new CentralProjection<>(FieldVector3.of(zero, zero, distance));
+    }
+
     /**
      * Creates a DOM Document with the SVG root element and all groups added to this document.
      */
@@ -75,20 +113,50 @@ public class SVGSolidsDocument<
         if (shape != null) {
             shapes.add(shape);
         }
-
     }
-/*
-    public SVGSolidsDocument<E, C> addGrid(Consumer<SVGGrid.Builder> gridConsumer) {
-        SVGGrid.Builder gridBuilder = SVGGrid.builder();
+
+    /**
+     * Adds a polyhedron, of which the projected edges are drawn.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addPolyhedron(
+        LocatedSolid<E, C, ? extends Polyhedron<E, C>> polyhedron,
+        Consumer<SVGPolyhedron.Builder<E, C>> polyhedronConsumer) {
+        SVGPolyhedron.Builder<E, C> builder = SVGPolyhedron.<E, C>builder()
+            .polyhedron(polyhedron);
+        polyhedronConsumer.accept(builder);
+        add(polyhedron.shape(), builder.build());
+        return this;
+    }
+
+    /**
+     * Adds a polyhedron at the origin.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addPolyhedron(Polyhedron<E, C> polyhedron) {
+        return addPolyhedron(LocatedSolid.atOrigin(polyhedron), builder -> {});
+    }
+
+    /**
+     * Adds a grid on the back, the floor and the left side of the {@link #size()}, see {@link SVGCuboidGrid}.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addGrid(Consumer<SVGCuboidGrid.Builder<E, C>> gridConsumer) {
+        SVGCuboidGrid.Builder<E, C> gridBuilder = SVGCuboidGrid.<E, C>builder();
         gridConsumer.accept(gridBuilder);
         add(null, gridBuilder.build());
         return this;
     }
 
-    public SVGSolidsDocument<E, C> addGrid() {
-        return addGrid((builder) -> {});
+    @Override
+    public SVGSolidsDocument<E, C> addInfo(Consumer<SVGInfo.Builder<E, C>> infoConsumer) {
+        super.addInfo(infoConsumer);
+        return this;
     }
 
- */
-
+    @Override
+    public SVGSolidsDocument<E, C> addInfo() {
+        super.addInfo();
+        return this;
+    }
 }

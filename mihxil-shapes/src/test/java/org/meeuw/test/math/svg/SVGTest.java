@@ -17,14 +17,18 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
+import org.meeuw.math.shapes.dim3.*;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
+import static org.meeuw.math.svg.SVGDocument.default3DDocument;
 
 
 // end::imports[]
@@ -160,4 +164,46 @@ public class SVGTest {
     }
     // end::otherShapes[]
 
+    // tag::solids[]
+    @Test
+    void cuboid() throws Exception {
+        var cuboid = new LocatedSolid<>(
+            RectangularCuboid.of(60, 40, 30),
+            FieldVector3.of(RationalNumber.of(30), RationalNumber.of(-20), RationalNumber.ZERO));
+
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(206, 206, 100))
+            // an eye above and to the left
+            .withProjection(new CentralProjection<>(eye(-120, -120, 220)))
+            .addGrid(b -> b.spacing(RectangularCuboid.of(20, 20, 20)))
+            .addInfo()
+            .addPolyhedron(cuboid, s -> s.vertices(true));
+
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "cuboid.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    @Test
+    void platonicSolids() throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(420, 120, 100))
+            .withProjection(new CentralProjection<>(eye(0, -150, 400)));
+        // edge lengths chosen so that they all have about the same circumradius
+        int[] edges = {50, 40, 45, 25, 35};
+        PlatonicSolidEnum[] types = PlatonicSolidEnum.values();
+        for (int i = 0; i < types.length; i++) {
+            document.addPolyhedron(new LocatedSolid<>(
+                new PlatonicSolid<>(types[i], RationalNumber.of(edges[i])),
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> {});
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+    // end::solids[]
+
+    static FieldVector3<BigDecimalElement, BigDecimalElement> eye(long x, long y, long z) {
+        return FieldVector3.of(BigDecimalElement.of(x), BigDecimalElement.of(y), BigDecimalElement.of(z));
+    }
 }

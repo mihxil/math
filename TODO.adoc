@@ -5,9 +5,8 @@
   stop implementing `StatisticalInstant`, `StatisticalDuration` and `UncertainJavaTime`, and `UncertainTimeFormat` no
   longer needs to format by `Mode`. `StatisticalLongTest` and `WindowedStatisticalLongTest` still test the modes on
   purpose.
-- 3D SVG: `SVGCuboidGrid.fill` draws nothing yet, and `SVGSolidsDocument.add(Solid, SVGGroup)` is not used (its
-  `addGrid` is commented out). There is a `Projection` now, and polyhedra have vertices and edges; next: a projection in
-  `SVGSolidsDocument`, which draws the projected edges.
+- 3D SVG: faces could be filled (they are available now, in order). Solids don't hide each other yet, only themselves.
+  A sphere cannot be drawn yet.
 - `Plane.project(point, vantagePoint)` returns the world x and y of the intersection, which is only right for planes
   parallel to the paper. It could become the basis of a projection on a screen at any angle.
 - `RectangularCuboid.dividedBy` multiplies the depth instead of dividing it.

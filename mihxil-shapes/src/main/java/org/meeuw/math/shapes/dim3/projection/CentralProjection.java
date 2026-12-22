@@ -61,4 +61,12 @@ public record CentralProjection<
             eye.getY().plus(point.getY().minus(eye.getY()).times(factor))
         );
     }
+
+    /**
+     * @return the vector from the point to the {@link #eye()}
+     */
+    @Override
+    public FieldVector3<E, C> towardsViewer(FieldVector3<E, C> point) {
+        return eye.minus(point);
+    }
 }

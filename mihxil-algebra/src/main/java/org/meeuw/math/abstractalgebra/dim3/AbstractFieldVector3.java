@@ -97,6 +97,21 @@ public abstract class AbstractFieldVector3<E extends ScalarFieldElement<E,C>, C 
         return (x.times(multiplier.x)).plus(y.times(multiplier.y)).plus(z.times(multiplier.z));
     }
 
+    /**
+     * The cross product: a vector perpendicular to both this one and the other, with the length of the area of the
+     * parallelogram they span, and pointing as the right-hand rule says.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cross_product">Wikipedia: Cross product</a>
+     * @since 1.1
+     */
+    public SELF cross(SELF other) {
+        return _of(
+            y.times(other.z).minus(z.times(other.y)),
+            z.times(other.x).minus(x.times(other.z)),
+            x.times(other.y).minus(y.times(other.x))
+        );
+    }
+
     @Override
     public SELF negation() {
         return _of(x.negation(), y.negation(), z.negation());

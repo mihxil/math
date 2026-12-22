@@ -15,19 +15,31 @@
  */
 package org.meeuw.test.math.svg;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.shapes.dim2.Rectangle;
+import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.RectangularCuboid;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
+import org.meeuw.math.shapes.dim3.projection.ParallelProjection;
 import org.meeuw.math.svg.SVG;
+import org.meeuw.math.svg.dim2.SVGFiguresDocument;
 import org.meeuw.math.svg.dim3.SVGCuboidGrid;
+import org.meeuw.math.svg.dim3.SVGPolyhedron;
 import org.meeuw.math.svg.dim3.SVGSolidsDocument;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
+import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 import static org.meeuw.math.svg.SVGDocument.default3DDocument;
 
 class SVGSolidsDocumentTest {
@@ -102,8 +114,120 @@ class SVGSolidsDocumentTest {
             .build()
             .accept(document, parent);
 
-        // the grid is not drawn yet, but it is a group
         assertThat(parent.getChildNodes().getLength()).isEqualTo(1);
-        assertThat(((Element) parent.getFirstChild()).getTagName()).isEqualTo("g");
+        Element grid = (Element) parent.getFirstChild();
+        assertThat(grid.getTagName()).isEqualTo("g");
+        // 21 x's, 11 y's and 6 z's: back 21 + 11, floor 21 + 6, left side 11 + 6
+        assertThat(grid.getElementsByTagName("line").getLength()).isEqualTo(76);
+    }
+
+    @Test
+    void gridSpacingMustBePositive() {
+        SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
+            .addGrid(b -> b.spacing(RectangularCuboid.of(10, 0, 10)));
+
+        assertThatThrownBy(document::buildDocument).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void defaultProjection() {
+        SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size);
+
+        // in front of the origin, at twice the largest of width (200) and height (100)
+        assertThat(document.projection()).isInstanceOf(CentralProjection.class);
+        assertThat(((CentralProjection<BigDecimalElement, BigDecimalElement>) document.projection()).eye()
+            .eq(FieldVector3.of(BigDecimalElement.ZERO, BigDecimalElement.ZERO, BigDecimalElement.of(400)))).isTrue();
+    }
+
+    @Test
+    void polyhedron() {
+        SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
+            .withProjection(new ParallelProjection<>())
+            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(2, 4, 6), FieldVector3.of(RationalNumber.of(10), RationalNumber.ZERO, RationalNumber.ZERO)), b -> b.vertices(true));
+
+        assertThat(document.shapes()).hasSize(1);
+        Element g = (Element) ((Element) document.buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
+        NodeList lines = g.getElementsByTagName("line");
+        assertThat(lines.getLength()).isEqualTo(12);
+        Element first = (Element) lines.item(0);
+        // from vertex 0 (-1, -2, -3) to vertex 1 (1, -2, -3), moved 10 to the right, and z dropped
+        assertThat(first.getAttribute("x1")).isEqualTo("9.0");
+        assertThat(first.getAttribute("y1")).isEqualTo("-2.0");
+        assertThat(first.getAttribute("x2")).isEqualTo("11.0");
+        assertThat(first.getAttribute("y2")).isEqualTo("-2.0");
+        assertThat(first.getAttribute("stroke")).isEqualTo("black");
+        assertThat(g.getElementsByTagName("circle").getLength()).isEqualTo(8);
+    }
+
+    @Test
+    void perspective() {
+        SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
+            .addPolyhedron(RectangularCuboid.of(20, 20, 20));
+
+        Element g = (Element) ((Element) document.buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
+        // the eye is at z = 400. The front face (z = 10) comes out larger than the back face (z = -10)
+        Element front = (Element) g.getElementsByTagName("line").item(11); // from vertex 6 (-10, 10, 10) to 7 (10, 10, 10)
+        Element back = (Element) g.getElementsByTagName("line").item(0);   // from vertex 0 (-10, -10, -10) to 1 (10, -10, -10)
+        double frontLength = Double.parseDouble(front.getAttribute("x2")) - Double.parseDouble(front.getAttribute("x1"));
+        double backLength = Double.parseDouble(back.getAttribute("x2")) - Double.parseDouble(back.getAttribute("x1"));
+        assertThat(frontLength).isCloseTo(20 * 400 / 390d, within(1e-9));
+        assertThat(backLength).isCloseTo(20 * 400 / 410d, within(1e-9));
+    }
+
+    /**
+     * A cube right in front of the eye: only its front face faces the eye, so the edges of the back face and those
+     * going into the depth are hidden.
+     */
+    @Test
+    void hiddenEdges() {
+        assertThat(lines(b -> {}, "line")).hasSize(12);
+        assertThat(lines(b -> {}, "line").stream().filter(l -> l.hasAttribute("stroke-dasharray"))).hasSize(8);
+        assertThat(lines(b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN), "line")).hasSize(4);
+        assertThat(lines(b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE), "line"))
+            .hasSize(12)
+            .noneMatch(l -> l.hasAttribute("stroke-dasharray"));
+        assertThat(lines(b -> b.vertices(true), "circle")).hasSize(8);
+        assertThat(lines(b -> b.vertices(true).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN), "circle")).hasSize(4);
+    }
+
+    @Test
+    void fading() {
+        List<Element> gradients = lines(b -> {}, "linearGradient");
+        // the 4 edges going into the depth
+        assertThat(gradients).hasSize(4);
+        assertThat(gradients.stream().map(e -> e.getAttribute("id"))).doesNotHaveDuplicates();
+        Element stop = (Element) gradients.get(0).getElementsByTagName("stop").item(1);
+        assertThat(stop.getAttribute("stop-opacity")).isIn("0.40", "1.00");
+
+        List<Element> lines = lines(b -> {}, "line");
+        assertThat(lines.stream().filter(l -> l.getAttribute("stroke").startsWith("url(#fade-"))).hasSize(4);
+        // the front face
+        assertThat(lines.stream().filter(l -> "1.00".equals(l.getAttribute("stroke-opacity")))).hasSize(4);
+        // the back face
+        assertThat(lines.stream().filter(l -> "0.40".equals(l.getAttribute("stroke-opacity")))).hasSize(4);
+
+        assertThat(lines(b -> b.farthestOpacity(1), "linearGradient")).isEmpty();
+    }
+
+    private List<Element> lines(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
+        SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), builder);
+        NodeList nodes = document.buildDocument().getElementsByTagName(tag);
+        List<Element> result = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            result.add((Element) nodes.item(i));
+        }
+        return result;
+    }
+
+    @Test
+    void solidsOnlyInASolidsDocument() {
+        SVGFiguresDocument<RationalNumber, BigDecimalElement> figures = default2DDocument().withSize(Rectangle.of(10, 10));
+        Document dom = figures.buildDocument();
+        SVGPolyhedron<RationalNumber, BigDecimalElement> polyhedron = SVGPolyhedron.<RationalNumber, BigDecimalElement>builder()
+            .polyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(1, 1, 1)))
+            .build();
+
+        assertThatThrownBy(() -> polyhedron.accept(figures, dom.getDocumentElement())).isInstanceOf(IllegalArgumentException.class);
     }
 }

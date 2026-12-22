@@ -41,3 +41,15 @@ include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=otherShapes,ind
 image:{docs}/shapes/rectangle.svg[width={iwidth},title="rectangle", link="{docs}/shapes/rectangle.svg"]
 image:{docs}/shapes/circle.svg[width={iwidth},title="circle", link="{docs}/shapes/circle.svg"]
 image:{docs}/shapes/ellipse.svg[width={iwidth},title="ellipse", link="{docs}/shapes/ellipse.svg"]
+
+Solids are drawn by projecting them on the paper. The projection is pluggable: a `CentralProjection` is what an eye at
+a given point sees, a `ParallelProjection` drops the depth. Without one, the document uses a central projection from
+an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed.
+
+[source,java]
+----
+include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=solids,indent=0]
+----
+
+image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shapes/cuboid.svg"]
+image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]

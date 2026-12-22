@@ -43,6 +43,22 @@ class FieldVector3Test  implements
     ElementTheory<FieldVector3<RealNumber, RealNumber>> {
 
     @Test
+    void cross() {
+        FieldVector3<RationalNumber, BigDecimalElement> x = FieldVector3.of(RationalNumber.ONE, RationalNumber.ZERO, RationalNumber.ZERO);
+        FieldVector3<RationalNumber, BigDecimalElement> y = FieldVector3.of(RationalNumber.ZERO, RationalNumber.ONE, RationalNumber.ZERO);
+        FieldVector3<RationalNumber, BigDecimalElement> z = FieldVector3.of(RationalNumber.ZERO, RationalNumber.ZERO, RationalNumber.ONE);
+        assertThat(x.cross(y)).isEqualTo(z);
+        assertThat(y.cross(z)).isEqualTo(x);
+        assertThat(y.cross(x)).isEqualTo(z.negation());
+
+        FieldVector3<RationalNumber, BigDecimalElement> a = FieldVector3.of(RationalNumber.of(2), RationalNumber.of(3), RationalNumber.of(4));
+        FieldVector3<RationalNumber, BigDecimalElement> b = FieldVector3.of(RationalNumber.of(5), RationalNumber.of(6), RationalNumber.of(7));
+        assertThat(a.cross(b)).isEqualTo(FieldVector3.of(RationalNumber.of(-3), RationalNumber.of(6), RationalNumber.of(-3)));
+        assertThat(a.cross(b).dot(a)).isEqualTo(RationalNumber.ZERO);
+        assertThat(a.cross(a)).isEqualTo(FieldVector3.of(RationalNumber.ZERO, RationalNumber.ZERO, RationalNumber.ZERO));
+    }
+
+    @Test
     void abs() {
         FieldVector3<RealNumber, RealNumber> v = FieldVector3.of(3, -4, 0);
         assertThat(v.abs()).isEqualTo(DoubleElement.of(5, 0));

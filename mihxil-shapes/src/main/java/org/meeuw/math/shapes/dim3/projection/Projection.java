@@ -41,4 +41,18 @@ public interface Projection<
      * @throws IllegalArgumentException if the point cannot be projected, e.g. because it is behind the eye
      */
     FieldVector2<E, C> project(FieldVector3<E, C> point);
+
+    /**
+     * A vector pointing from the given point towards the viewer. This decides which faces of a solid face the viewer,
+     * and so which edges are hidden. The default is straight out of the paper, {@code (0, 0, 1)}, which is right for a
+     * {@link ParallelProjection}.
+     *
+     * @param point a point in space
+     * @return a vector from the point towards the viewer. Its length is not specified.
+     * @since 1.1
+     */
+    default FieldVector3<E, C> towardsViewer(FieldVector3<E, C> point) {
+        E zero = point.getX().getStructure().zero();
+        return FieldVector3.of(zero, zero, point.getX().getStructure().one());
+    }
 }

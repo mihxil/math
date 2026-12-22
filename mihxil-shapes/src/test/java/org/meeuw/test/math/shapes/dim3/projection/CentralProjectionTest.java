@@ -89,6 +89,11 @@ class CentralProjectionTest {
     }
 
     @Test
+    void towardsViewer() {
+        assertThat(projection.towardsViewer(p(1, 2, -3))).isEqualTo(p(-1, -2, 13));
+    }
+
+    @Test
     void doubles() {
         CentralProjection<?, ?> real = new CentralProjection<>(FieldVector3.of(0d, 0d, 4d));
         assertThat(real.toString()).contains("eye");

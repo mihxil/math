@@ -46,6 +46,11 @@ class ParallelProjectionTest {
     }
 
     @Test
+    void towardsViewer() {
+        assertThat(projection.towardsViewer(p(1, 2, -3))).isEqualTo(p(0, 0, 1));
+    }
+
+    @Test
     void equalsEachOther() {
         assertThat(projection).isEqualTo(new ParallelProjection<RationalNumber, BigDecimalElement>());
     }

@@ -1,0 +1,391 @@
+<svg height="120.0" width="420.0" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(210,60)">
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-0" x1="-148.90297440408477" x2="-136.2987210981156" y1="25.430683657305746" y2="-23.27804177863647">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-1" x1="-148.90297440408477" x2="-170.15769095795045" y1="25.430683657305746" y2="10.580928081198396">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-2" x1="-136.2987210981156" x2="-185.89305972380222" y1="-23.27804177863647" y2="-11.559401662411704">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-3" x1="-170.15769095795045" x2="-185.89305972380222" y1="10.580928081198396" y2="-11.559401662411704">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+            </defs>
+            <!--TETRAHEDRON, edge size: 50 at (-160,0,0)-->
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-136.2987210981156" x2="-170.15769095795045" y1="-23.27804177863647" y2="10.580928081198396"/>
+            <line stroke="url(#fade-0)" stroke-width="1" x1="-148.90297440408477" x2="-136.2987210981156" y1="25.430683657305746" y2="-23.27804177863647"/>
+            <line stroke="url(#fade-1)" stroke-width="1" x1="-148.90297440408477" x2="-170.15769095795045" y1="25.430683657305746" y2="10.580928081198396"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-148.90297440408477" x2="-185.89305972380222" y1="25.430683657305746" y2="-11.559401662411704"/>
+            <line stroke="url(#fade-2)" stroke-width="1" x1="-136.2987210981156" x2="-185.89305972380222" y1="-23.27804177863647" y2="-11.559401662411704"/>
+            <line stroke="url(#fade-3)" stroke-width="1" x1="-170.15769095795045" x2="-185.89305972380222" y1="10.580928081198396" y2="-11.559401662411704"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-4" x1="-105.26315789473684" x2="-95.23809523809524" y1="28.94736842105263" y2="11.904761904761905">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-5" x1="-63.1578947368421" x2="-57.142857142857146" y1="28.94736842105263" y2="11.904761904761905">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-6" x1="-63.1578947368421" x2="-57.142857142857146" y1="-13.157894736842104" y2="-26.19047619047619">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-7" x1="-105.26315789473684" x2="-95.23809523809524" y1="-13.157894736842104" y2="-26.19047619047619">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+            </defs>
+            <!--CUBE, edge size: 40 at (-80,0,0)-->
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-57.142857142857146" x2="-95.23809523809524" y1="11.904761904761905" y2="11.904761904761905"/>
+            <line stroke="url(#fade-4)" stroke-dasharray="3,2" stroke-width="1" x1="-105.26315789473684" x2="-95.23809523809524" y1="28.94736842105263" y2="11.904761904761905"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-95.23809523809524" x2="-95.23809523809524" y1="11.904761904761905" y2="-26.19047619047619"/>
+            <line stroke="url(#fade-5)" stroke-width="1" x1="-63.1578947368421" x2="-57.142857142857146" y1="28.94736842105263" y2="11.904761904761905"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-63.1578947368421" x2="-63.1578947368421" y1="28.94736842105263" y2="-13.157894736842104"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-63.1578947368421" x2="-105.26315789473684" y1="28.94736842105263" y2="28.94736842105263"/>
+            <line stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-57.142857142857146" x2="-57.142857142857146" y1="11.904761904761905" y2="-26.19047619047619"/>
+            <line stroke="url(#fade-6)" stroke-width="1" x1="-63.1578947368421" x2="-57.142857142857146" y1="-13.157894736842104" y2="-26.19047619047619"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-63.1578947368421" x2="-105.26315789473684" y1="-13.157894736842104" y2="-13.157894736842104"/>
+            <line stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-57.142857142857146" x2="-95.23809523809524" y1="-26.19047619047619" y2="-26.19047619047619"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-105.26315789473684" x2="-105.26315789473684" y1="28.94736842105263" y2="-13.157894736842104"/>
+            <line stroke="url(#fade-7)" stroke-width="1" x1="-105.26315789473684" x2="-95.23809523809524" y1="-13.157894736842104" y2="-26.19047619047619"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-8" x1="31.81980515339464" x2="0.0" y1="0.0" y2="-11.053153922186828">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-9" x1="-31.81980515339464" x2="0.0" y1="0.0" y2="-11.053153922186828">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-10" x1="0.0" x2="0.0" y1="31.81980515339464" y2="-11.053153922186828">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-11" x1="0.0" x2="0.0" y1="-31.81980515339464" y2="-11.053153922186828">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-12" x1="31.81980515339464" x2="0.0" y1="0.0" y2="12.963681479384721">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-13" x1="-31.81980515339464" x2="0.0" y1="0.0" y2="12.963681479384721">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-14" x1="0.0" x2="0.0" y1="31.81980515339464" y2="12.963681479384721">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-15" x1="0.0" x2="0.0" y1="-31.81980515339464" y2="12.963681479384721">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+            </defs>
+            <!--OCTAHEDRON, edge size: 45-->
+            <line stroke="url(#fade-8)" stroke-dasharray="3,2" stroke-width="1" x1="31.81980515339464" x2="0.0" y1="0.0" y2="-11.053153922186828"/>
+            <line stroke="url(#fade-9)" stroke-dasharray="3,2" stroke-width="1" x1="-31.81980515339464" x2="0.0" y1="0.0" y2="-11.053153922186828"/>
+            <line stroke="url(#fade-10)" stroke-dasharray="3,2" stroke-width="1" x1="0.0" x2="0.0" y1="31.81980515339464" y2="-11.053153922186828"/>
+            <line stroke="url(#fade-11)" stroke-dasharray="3,2" stroke-width="1" x1="0.0" x2="0.0" y1="-31.81980515339464" y2="-11.053153922186828"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="31.81980515339464" x2="0.0" y1="0.0" y2="31.81980515339464"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="31.81980515339464" x2="0.0" y1="0.0" y2="-31.81980515339464"/>
+            <line stroke="url(#fade-12)" stroke-width="1" x1="31.81980515339464" x2="0.0" y1="0.0" y2="12.963681479384721"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="-31.81980515339464" x2="0.0" y1="0.0" y2="31.81980515339464"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="-31.81980515339464" x2="0.0" y1="0.0" y2="-31.81980515339464"/>
+            <line stroke="url(#fade-13)" stroke-width="1" x1="-31.81980515339464" x2="0.0" y1="0.0" y2="12.963681479384721"/>
+            <line stroke="url(#fade-14)" stroke-width="1" x1="0.0" x2="0.0" y1="31.81980515339464" y2="12.963681479384721"/>
+            <line stroke="url(#fade-15)" stroke-width="1" x1="0.0" x2="0.0" y1="-31.81980515339464" y2="12.963681479384721"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-16" x1="95.40158108511746" x2="73.94989561891192" y1="12.032485222748019" y2="0.21072547591484994">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-17" x1="95.40158108511746" x2="92.5" y1="12.032485222748019" y2="32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-18" x1="95.40158108511746" x2="109.30950289393812" y1="12.032485222748019" y2="-4.545454545454546">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.59"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-19" x1="95.40158108511746" x2="73.94989561891192" y1="-26.47146749004564" y2="-22.898616904995126">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-20" x1="95.40158108511746" x2="92.5" y1="-26.47146749004564" y2="-32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-21" x1="95.40158108511746" x2="109.30950289393812" y1="-26.47146749004564" y2="-4.545454545454546">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.59"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-22" x1="56.89762837232381" x2="73.94989561891192" y1="12.032485222748019" y2="0.21072547591484994">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-23" x1="56.89762837232381" x2="67.5" y1="12.032485222748019" y2="32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-24" x1="56.89762837232381" x2="45.84201225757703" y1="12.032485222748019" y2="-4.545454545454546">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.59"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-25" x1="56.89762837232381" x2="73.94989561891192" y1="-26.47146749004564" y2="-22.898616904995126">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-26" x1="116.36172888709542" x2="109.30950289393812" y1="4.838709677419355" y2="-4.545454545454546">
+                    <stop offset="0" stop-color="black" stop-opacity="0.81"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.59"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-27" x1="105.56306969444842" x2="87.12827450075321" y1="29.29101735822215" y2="26.979307579654954">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-28" x1="105.56306969444842" x2="92.5" y1="29.29101735822215" y2="32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-29" x1="105.56306969444842" x2="116.36172888709542" y1="29.29101735822215" y2="4.838709677419355">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.81"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-30" x1="105.56306969444842" x2="87.12827450075321" y1="-13.314098799191886" y2="-0.24827820183042268">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-31" x1="105.56306969444842" x2="92.5" y1="-13.314098799191886" y2="-32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-32" x1="105.56306969444842" x2="116.36172888709542" y1="-13.314098799191886" y2="4.838709677419355">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.81"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-33" x1="62.957953537034385" x2="87.12827450075321" y1="29.29101735822215" y2="26.979307579654954">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-34" x1="62.957953537034385" x2="67.5" y1="29.29101735822215" y2="32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-35" x1="62.957953537034385" x2="48.79956143548523" y1="29.29101735822215" y2="4.838709677419355">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.81"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-36" x1="62.957953537034385" x2="87.12827450075321" y1="-13.314098799191886" y2="-0.24827820183042268">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-37" x1="62.957953537034385" x2="67.5" y1="-13.314098799191886" y2="-32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-38" x1="62.957953537034385" x2="48.79956143548523" y1="-13.314098799191886" y2="4.838709677419355">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.81"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-39" x1="56.89762837232381" x2="67.5" y1="-26.47146749004564" y2="-32.72542485937369">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-40" x1="56.89762837232381" x2="45.84201225757703" y1="-26.47146749004564" y2="-4.545454545454546">
+                    <stop offset="0" stop-color="black" stop-opacity="0.51"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.59"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-41" x1="48.79956143548523" x2="45.84201225757703" y1="4.838709677419355" y2="-4.545454545454546">
+                    <stop offset="0" stop-color="black" stop-opacity="0.81"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.59"/>
+                </linearGradient>
+            </defs>
+            <!--DODECAHEDRON, edge size: 25 at (80,0,0)-->
+            <line stroke="url(#fade-16)" stroke-dasharray="3,2" stroke-width="1" x1="95.40158108511746" x2="73.94989561891192" y1="12.032485222748019" y2="0.21072547591484994"/>
+            <line stroke="url(#fade-17)" stroke-dasharray="3,2" stroke-width="1" x1="95.40158108511746" x2="92.5" y1="12.032485222748019" y2="32.72542485937369"/>
+            <line stroke="url(#fade-18)" stroke-dasharray="3,2" stroke-width="1" x1="95.40158108511746" x2="109.30950289393812" y1="12.032485222748019" y2="-4.545454545454546"/>
+            <line stroke="url(#fade-19)" stroke-dasharray="3,2" stroke-width="1" x1="95.40158108511746" x2="73.94989561891192" y1="-26.47146749004564" y2="-22.898616904995126"/>
+            <line stroke="url(#fade-20)" stroke-dasharray="3,2" stroke-width="1" x1="95.40158108511746" x2="92.5" y1="-26.47146749004564" y2="-32.72542485937369"/>
+            <line stroke="url(#fade-21)" stroke-dasharray="3,2" stroke-width="1" x1="95.40158108511746" x2="109.30950289393812" y1="-26.47146749004564" y2="-4.545454545454546"/>
+            <line stroke="url(#fade-22)" stroke-dasharray="3,2" stroke-width="1" x1="56.89762837232381" x2="73.94989561891192" y1="12.032485222748019" y2="0.21072547591484994"/>
+            <line stroke="url(#fade-23)" stroke-dasharray="3,2" stroke-width="1" x1="56.89762837232381" x2="67.5" y1="12.032485222748019" y2="32.72542485937369"/>
+            <line stroke="url(#fade-24)" stroke-dasharray="3,2" stroke-width="1" x1="56.89762837232381" x2="45.84201225757703" y1="12.032485222748019" y2="-4.545454545454546"/>
+            <line stroke="url(#fade-25)" stroke-dasharray="3,2" stroke-width="1" x1="56.89762837232381" x2="73.94989561891192" y1="-26.47146749004564" y2="-22.898616904995126"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="73.94989561891192" x2="73.94989561891192" y1="0.21072547591484994" y2="-22.898616904995126"/>
+            <line stroke="url(#fade-26)" stroke-dasharray="3,2" stroke-width="1" x1="116.36172888709542" x2="109.30950289393812" y1="4.838709677419355" y2="-4.545454545454546"/>
+            <line stroke="url(#fade-27)" stroke-width="1" x1="105.56306969444842" x2="87.12827450075321" y1="29.29101735822215" y2="26.979307579654954"/>
+            <line stroke="url(#fade-28)" stroke-width="1" x1="105.56306969444842" x2="92.5" y1="29.29101735822215" y2="32.72542485937369"/>
+            <line stroke="url(#fade-29)" stroke-width="1" x1="105.56306969444842" x2="116.36172888709542" y1="29.29101735822215" y2="4.838709677419355"/>
+            <line stroke="url(#fade-30)" stroke-width="1" x1="105.56306969444842" x2="87.12827450075321" y1="-13.314098799191886" y2="-0.24827820183042268"/>
+            <line stroke="url(#fade-31)" stroke-width="1" x1="105.56306969444842" x2="92.5" y1="-13.314098799191886" y2="-32.72542485937369"/>
+            <line stroke="url(#fade-32)" stroke-width="1" x1="105.56306969444842" x2="116.36172888709542" y1="-13.314098799191886" y2="4.838709677419355"/>
+            <line stroke="url(#fade-33)" stroke-width="1" x1="62.957953537034385" x2="87.12827450075321" y1="29.29101735822215" y2="26.979307579654954"/>
+            <line stroke="url(#fade-34)" stroke-width="1" x1="62.957953537034385" x2="67.5" y1="29.29101735822215" y2="32.72542485937369"/>
+            <line stroke="url(#fade-35)" stroke-width="1" x1="62.957953537034385" x2="48.79956143548523" y1="29.29101735822215" y2="4.838709677419355"/>
+            <line stroke="url(#fade-36)" stroke-width="1" x1="62.957953537034385" x2="87.12827450075321" y1="-13.314098799191886" y2="-0.24827820183042268"/>
+            <line stroke="url(#fade-37)" stroke-width="1" x1="62.957953537034385" x2="67.5" y1="-13.314098799191886" y2="-32.72542485937369"/>
+            <line stroke="url(#fade-38)" stroke-width="1" x1="62.957953537034385" x2="48.79956143548523" y1="-13.314098799191886" y2="4.838709677419355"/>
+            <line stroke="url(#fade-39)" stroke-width="1" x1="56.89762837232381" x2="67.5" y1="-26.47146749004564" y2="-32.72542485937369"/>
+            <line stroke="url(#fade-40)" stroke-width="1" x1="56.89762837232381" x2="45.84201225757703" y1="-26.47146749004564" y2="-4.545454545454546"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="87.12827450075321" x2="87.12827450075321" y1="26.979307579654954" y2="-0.24827820183042268"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="92.5" x2="67.5" y1="32.72542485937369" y2="32.72542485937369"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="92.5" x2="67.5" y1="-32.72542485937369" y2="-32.72542485937369"/>
+            <line stroke="url(#fade-41)" stroke-width="1" x1="48.79956143548523" x2="45.84201225757703" y1="4.838709677419355" y2="-4.545454545454546"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-42" x1="149.4225304344051" x2="177.5" y1="6.426711548517855" y2="28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-43" x1="149.4225304344051" x2="142.5" y1="6.426711548517855" y2="28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-44" x1="149.4225304344051" x2="180.42212675748326" y1="6.426711548517855" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-45" x1="149.4225304344051" x2="126.16469958982212" y1="6.426711548517855" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-46" x1="149.4225304344051" x2="177.5" y1="-26.259466984008263" y2="-28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-47" x1="149.4225304344051" x2="142.5" y1="-26.259466984008263" y2="-28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-48" x1="149.4225304344051" x2="180.42212675748326" y1="-26.259466984008263" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-49" x1="149.4225304344051" x2="126.16469958982212" y1="-26.259466984008263" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-50" x1="177.5" x2="180.42212675748326" y1="28.315594803123158" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-51" x1="177.5" x2="180.42212675748326" y1="-28.315594803123158" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-52" x1="196.93134097058632" x2="180.42212675748326" y1="6.862745098039215" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-53" x1="172.18909135049654" x2="177.5" y1="30.260455007551073" y2="28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-54" x1="172.18909135049654" x2="142.5" y1="30.260455007551073" y2="28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-55" x1="172.18909135049654" x2="196.93134097058632" y1="30.260455007551073" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-56" x1="172.18909135049654" x2="137.70918190523068" y1="30.260455007551073" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-57" x1="172.18909135049654" x2="177.5" y1="-7.405908725370047" y2="-28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-58" x1="172.18909135049654" x2="142.5" y1="-7.405908725370047" y2="-28.315594803123158">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.70"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-59" x1="172.18909135049654" x2="196.93134097058632" y1="-7.405908725370047" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-60" x1="172.18909135049654" x2="137.70918190523068" y1="-7.405908725370047" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-61" x1="177.5" x2="196.93134097058632" y1="28.315594803123158" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-62" x1="177.5" x2="196.93134097058632" y1="-28.315594803123158" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-63" x1="142.5" x2="137.70918190523068" y1="28.315594803123158" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-64" x1="142.5" x2="126.16469958982212" y1="28.315594803123158" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-65" x1="142.5" x2="137.70918190523068" y1="-28.315594803123158" y2="6.862745098039215">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.89"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-66" x1="142.5" x2="126.16469958982212" y1="-28.315594803123158" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.70"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-67" x1="137.70918190523068" x2="126.16469958982212" y1="6.862745098039215" y2="-6.287425149700598">
+                    <stop offset="0" stop-color="black" stop-opacity="0.89"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.51"/>
+                </linearGradient>
+            </defs>
+            <!--ICOSAHEDRON, edge size: 35 at (160,0,0)-->
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="149.4225304344051" x2="149.4225304344051" y1="6.426711548517855" y2="-26.259466984008263"/>
+            <line stroke="url(#fade-42)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="177.5" y1="6.426711548517855" y2="28.315594803123158"/>
+            <line stroke="url(#fade-43)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="142.5" y1="6.426711548517855" y2="28.315594803123158"/>
+            <line stroke="url(#fade-44)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="180.42212675748326" y1="6.426711548517855" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-45)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="126.16469958982212" y1="6.426711548517855" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-46)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="177.5" y1="-26.259466984008263" y2="-28.315594803123158"/>
+            <line stroke="url(#fade-47)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="142.5" y1="-26.259466984008263" y2="-28.315594803123158"/>
+            <line stroke="url(#fade-48)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="180.42212675748326" y1="-26.259466984008263" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-49)" stroke-dasharray="3,2" stroke-width="1" x1="149.4225304344051" x2="126.16469958982212" y1="-26.259466984008263" y2="-6.287425149700598"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.70" stroke-width="1" x1="177.5" x2="142.5" y1="28.315594803123158" y2="28.315594803123158"/>
+            <line stroke="url(#fade-50)" stroke-dasharray="3,2" stroke-width="1" x1="177.5" x2="180.42212675748326" y1="28.315594803123158" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-51)" stroke-dasharray="3,2" stroke-width="1" x1="177.5" x2="180.42212675748326" y1="-28.315594803123158" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-52)" stroke-dasharray="3,2" stroke-width="1" x1="196.93134097058632" x2="180.42212675748326" y1="6.862745098039215" y2="-6.287425149700598"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="172.18909135049654" x2="172.18909135049654" y1="30.260455007551073" y2="-7.405908725370047"/>
+            <line stroke="url(#fade-53)" stroke-width="1" x1="172.18909135049654" x2="177.5" y1="30.260455007551073" y2="28.315594803123158"/>
+            <line stroke="url(#fade-54)" stroke-width="1" x1="172.18909135049654" x2="142.5" y1="30.260455007551073" y2="28.315594803123158"/>
+            <line stroke="url(#fade-55)" stroke-width="1" x1="172.18909135049654" x2="196.93134097058632" y1="30.260455007551073" y2="6.862745098039215"/>
+            <line stroke="url(#fade-56)" stroke-width="1" x1="172.18909135049654" x2="137.70918190523068" y1="30.260455007551073" y2="6.862745098039215"/>
+            <line stroke="url(#fade-57)" stroke-width="1" x1="172.18909135049654" x2="177.5" y1="-7.405908725370047" y2="-28.315594803123158"/>
+            <line stroke="url(#fade-58)" stroke-width="1" x1="172.18909135049654" x2="142.5" y1="-7.405908725370047" y2="-28.315594803123158"/>
+            <line stroke="url(#fade-59)" stroke-width="1" x1="172.18909135049654" x2="196.93134097058632" y1="-7.405908725370047" y2="6.862745098039215"/>
+            <line stroke="url(#fade-60)" stroke-width="1" x1="172.18909135049654" x2="137.70918190523068" y1="-7.405908725370047" y2="6.862745098039215"/>
+            <line stroke="url(#fade-61)" stroke-width="1" x1="177.5" x2="196.93134097058632" y1="28.315594803123158" y2="6.862745098039215"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="177.5" x2="142.5" y1="-28.315594803123158" y2="-28.315594803123158"/>
+            <line stroke="url(#fade-62)" stroke-width="1" x1="177.5" x2="196.93134097058632" y1="-28.315594803123158" y2="6.862745098039215"/>
+            <line stroke="url(#fade-63)" stroke-width="1" x1="142.5" x2="137.70918190523068" y1="28.315594803123158" y2="6.862745098039215"/>
+            <line stroke="url(#fade-64)" stroke-width="1" x1="142.5" x2="126.16469958982212" y1="28.315594803123158" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-65)" stroke-width="1" x1="142.5" x2="137.70918190523068" y1="-28.315594803123158" y2="6.862745098039215"/>
+            <line stroke="url(#fade-66)" stroke-width="1" x1="142.5" x2="126.16469958982212" y1="-28.315594803123158" y2="-6.287425149700598"/>
+            <line stroke="url(#fade-67)" stroke-width="1" x1="137.70918190523068" x2="126.16469958982212" y1="6.862745098039215" y2="-6.287425149700598"/>
+        </g>
+    </g>
+</svg>
