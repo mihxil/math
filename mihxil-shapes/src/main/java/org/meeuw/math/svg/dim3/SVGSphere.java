@@ -17,6 +17,8 @@ package org.meeuw.math.svg.dim3;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.function.BiFunction;
+import java.util.function.DoubleFunction;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
@@ -141,9 +143,10 @@ public class SVGSphere<
     }
 
     /**
-     * An arc to draw: its points in space, and whether it is behind the sphere.
+     * An arc to draw: its points in space, and whether it is behind the sphere. It goes from the angle {@code from} to
+     * {@code to} on its circle, of radius {@code radius}.
      */
-    private record Arc(List<double[]> points, boolean hidden) {
+    private record Arc(List<double[]> points, boolean hidden, double from, double to, double radius) {
     }
 
     @Override
@@ -165,6 +168,8 @@ public class SVGSphere<
         }
         // per frame, per circle: the visible and the hidden arc
         List<List<Arc[]>> frameArcs = new ArrayList<>();
+        // the meridian m at frame f, also between frames
+        BiFunction<Integer, Double, Circle> meridianAt = (m, f) -> meridian(Math.PI * m / meridians + (turning ? Math.PI / meridians * f / (count - 1) : 0) + Math.toRadians(startAngle));
         for (int f = 0; f < count; f++) {
             double turn = (turning ? Math.PI / meridians * f / (count - 1) : 0) + Math.toRadians(startAngle);
             List<Arc[]> arcs = new ArrayList<>();
@@ -185,15 +190,15 @@ public class SVGSphere<
 
         // from back to front
         if (hiddenEdges != SVGPolyhedron.HiddenEdges.HIDDEN && hiddenEdges != SVGPolyhedron.HiddenEdges.VISIBLE) {
-            draw(g, frameArcs, 1, projection, occluders, stroke);
+            draw(g, frameArcs, meridianAt, 1, projection, occluders, stroke);
         }
         if (fill != null) {
             fill(g, outlinePoints, projection);
         }
         if (hiddenEdges == SVGPolyhedron.HiddenEdges.VISIBLE) {
-            draw(g, frameArcs, 1, projection, occluders, stroke);
+            draw(g, frameArcs, meridianAt, 1, projection, occluders, stroke);
         }
-        draw(g, frameArcs, 0, projection, occluders, stroke);
+        draw(g, frameArcs, meridianAt, 0, projection, occluders, stroke);
         for (List<double[]> part : Drawing.split(outlinePoints, occluders, false)) {
             polyline(g, part, projection, stroke, opacity(part), occluders.stream().anyMatch(o -> o.hides(Drawing.middle(part))));
         }
@@ -202,7 +207,7 @@ public class SVGSphere<
     /**
      * Draws the visible ({@code which} 0) or hidden (1) arcs of all circles.
      */
-    private void draw(Element g, List<List<Arc[]>> frameArcs, int which, Projection<C, C> projection, List<Occluder> occluders, String stroke) {
+    private void draw(Element g, List<List<Arc[]>> frameArcs, BiFunction<Integer, Double, Circle> meridianAt, int which, Projection<C, C> projection, List<Occluder> occluders, String stroke) {
         int circles = frameArcs.get(0).size();
         for (int c = 0; c < circles; c++) {
             Arc arc = frameArcs.get(0).get(c)[which];
@@ -219,13 +224,70 @@ public class SVGSphere<
                 Element line = polyline(g, arc.points(), projection, stroke, opacity(arc.points()), arc.hidden());
                 int circle = c;
                 List<String> points = frameArcs.stream().map(f -> Drawing.points(f.get(circle)[which].points(), projection, one())).toList();
+                Duration step = period.dividedBy(2L * meridians);
                 if (points.stream().distinct().count() > 1) {
-                    Duration step = period.dividedBy(2L * meridians);
-                    Drawing.animate(line, "points", points, step, false, false);
+                    int m = c - parallels;
+                    animatePoints(line, frameArcs.stream().map(f -> f.get(circle)[which].points()).toList(),
+                        f -> arcs(meridianAt.apply(m, f), projection)[which].points(), projection, step);
                     Drawing.animate(line, "stroke-opacity",
                         frameArcs.stream().map(f -> Drawing.format(opacity(f.get(circle)[which].points()), 2)).toList(), step, false, false);
                 }
+                if (arc.hidden()) {
+                    // the parallels come first. They stay in place, but the surface moves along them.
+                    dashesOnTheSphere(line, frameArcs.stream().map(f -> f.get(circle)[which]).toList(), c < parallels, step);
+                }
             }
+        }
+    }
+
+    /**
+     * Keeps the dashes of a turning hidden arc on the same places of the sphere, so that they turn with it. The arc
+     * starts where its circle crosses the outline, which moves along the circle while the sphere turns. Measured from
+     * there, the dashes would seem to flow along it. So they are measured in space ({@code pathLength}), and from the
+     * same point of the surface ({@code stroke-dashoffset}): for a meridian from the pole, for a parallel from a point
+     * that moves along it as far as the sphere has turned.
+     *
+     * @param parallel whether the circle is a parallel: it stays where it is, while the sphere turns along it
+     */
+    private void dashesOnTheSphere(Element line, List<Arc> arcs, boolean parallel, Duration step) {
+        double pattern = switch (hiddenEdges) {
+            case DASHED -> 5;
+            case DOTTED -> 3;
+            default -> 0;
+        };
+        if (pattern == 0) {
+            return;
+        }
+        // The circle is a whole number of patterns around, so that a full turn gives the same dashes again. The
+        // animation is of the part of the turn after which the next meridian is where this one was, and then repeats:
+        // a multiple of that number of patterns, so that the dashes on a parallel are where they were too.
+        double radius = arcs.get(0).radius();
+        int repeats = 2 * meridians;
+        double perRadian = Math.max(1, Math.round(2 * Math.PI * radius / pattern / repeats)) * repeats * pattern / (2 * Math.PI);
+        int count = arcs.size();
+        List<String> lengths = new ArrayList<>();
+        List<String> offsets = new ArrayList<>();
+        double previous = Double.NaN;
+        for (int f = 0; f < count; f++) {
+            Arc arc = arcs.get(f);
+            lengths.add(Drawing.format(Math.max((arc.to() - arc.from()) * perRadian, 0.01), 2));
+            // where it starts, as near as possible to where it started in the frame before: the angle may have jumped
+            // a full turn, and animating that would run through all dashes
+            double turned = parallel && count > 1 ? Math.PI / meridians * f / (count - 1) : 0;
+            double from = arc.from() - turned;
+            if (!Double.isNaN(previous)) {
+                from += 2 * Math.PI * Math.round((previous - from) / (2 * Math.PI));
+            }
+            offsets.add(Drawing.format(from * perRadian, 2));
+            previous = from;
+        }
+        line.setAttribute("pathLength", lengths.get(0));
+        line.setAttribute("stroke-dashoffset", offsets.get(0));
+        if (lengths.stream().distinct().count() > 1) {
+            Drawing.animate(line, "pathLength", lengths, step, false, false);
+        }
+        if (offsets.stream().distinct().count() > 1) {
+            Drawing.animate(line, "stroke-dashoffset", offsets, step, false, false);
         }
     }
 
@@ -313,10 +375,128 @@ public class SVGSphere<
             double cos = -constant / amplitude;
             halfWidth = cos <= -1 ? Math.PI : cos >= 1 ? 0 : Math.acos(cos);
         }
+        List<double[]> visible = sample(circle, phase - halfWidth, phase + halfWidth);
+        List<double[]> hidden = sample(circle, phase + halfWidth, phase + 2 * Math.PI - halfWidth);
+        // An arc without length is all at one point of the circle, which is not on the outline, but in front of or
+        // behind it. While turning, the arc grows from there, as if out of the middle of the sphere, so it is put on
+        // the outline instead: it grows out of it, like it seems to.
+        if (halfWidth <= 0) {
+            visible = onOutline(visible, projection);
+        }
+        if (halfWidth >= Math.PI) {
+            hidden = onOutline(hidden, projection);
+        }
         return new Arc[]{
-            new Arc(sample(circle, phase - halfWidth, phase + halfWidth), false),
-            new Arc(sample(circle, phase + halfWidth, phase + 2 * Math.PI - halfWidth), true)
+            new Arc(visible, false, phase - halfWidth, phase + halfWidth, circle.radius()),
+            new Arc(hidden, true, phase + halfWidth, phase + 2 * Math.PI - halfWidth, circle.radius())
         };
+    }
+
+    /**
+     * The points (all the same) moved to the nearest point of the outline of the sphere.
+     */
+    private List<double[]> onOutline(List<double[]> points, Projection<C, C> projection) {
+        return onOutline(points.get(0), points.size(), projection);
+    }
+
+    /**
+     * {@code count} times the point of the outline nearest to the given point.
+     */
+    private List<double[]> onOutline(double[] point, int count, Projection<C, C> projection) {
+        Circle outline = outline(projection);
+        double[] d = Drawing.minus(point, outline.center());
+        double[] nearest = outline.at(Math.atan2(Drawing.dot(d, outline.v()), Drawing.dot(d, outline.u())));
+        return java.util.Collections.nCopies(count, nearest);
+    }
+
+    /**
+     * Animates the points of an arc. A circle that turns face-on goes behind the outline on one side, and comes out on
+     * the other. Animating its arc from one frame to the next would draw it right through the sphere. So in such a step
+     * the arc is also calculated just before and after the moment it goes behind the outline, where it is almost a
+     * point on it. And near that moment the ends of the arc move fast along the outline: moving the points in straight
+     * lines from one moment to the next would cut the corner. So more moments are added where that is too far from
+     * the arc.
+     *
+     * @param frames the arc in every frame
+     * @param at the arc at any moment, in frames
+     */
+    private void animatePoints(Element line, List<List<double[]>> frames, DoubleFunction<List<double[]>> at, Projection<C, C> projection, Duration step) {
+        int count = frames.size();
+        List<String> values = new ArrayList<>();
+        List<Double> times = new ArrayList<>();
+        for (int k = 0; k < count; k++) {
+            List<double[]> arc = frames.get(k);
+            values.add(Drawing.points(arc, projection, one()));
+            times.add((double) k / (count - 1));
+            if (k == count - 1) {
+                break;
+            }
+            SortedSet<Double> moments = new TreeSet<>();
+            if (otherSide(arc, frames.get(k + 1))) {
+                double from = k;
+                double to = k + 1;
+                for (int i = 0; i < 40; i++) {
+                    double middle = (from + to) / 2;
+                    if (otherSide(arc, at.apply(middle))) {
+                        to = middle;
+                    } else {
+                        from = middle;
+                    }
+                }
+                moments.addAll(List.of(from, to));
+                refine(moments, at, k, from, 0);
+                refine(moments, at, to, k + 1, 0);
+            } else {
+                refine(moments, at, k, k + 1, 0);
+            }
+            moments.remove((double) k);
+            moments.remove((double) k + 1);
+            for (double f : moments) {
+                values.add(Drawing.points(at.apply(f), projection, one()));
+                times.add(f / (count - 1));
+            }
+        }
+        Drawing.animate(line, "points", values, times, step);
+    }
+
+    /**
+     * Adds moments between {@code from} and {@code to} where the arc is too far from where it would be if its points
+     * moved in straight lines.
+     */
+    private void refine(SortedSet<Double> moments, DoubleFunction<List<double[]>> at, double from, double to, int depth) {
+        if (depth > 10) {
+            return;
+        }
+        double middle = (from + to) / 2;
+        List<double[]> a = at.apply(from);
+        List<double[]> b = at.apply(to);
+        List<double[]> m = at.apply(middle);
+        double tolerance = radius() / 100;
+        boolean far = false;
+        for (int i = 0; i < m.size() && !far; i++) {
+            double[] straight = {(a.get(i)[0] + b.get(i)[0]) / 2, (a.get(i)[1] + b.get(i)[1]) / 2, (a.get(i)[2] + b.get(i)[2]) / 2};
+            double[] d = Drawing.minus(straight, m.get(i));
+            far = Drawing.dot(d, d) > tolerance * tolerance;
+        }
+        if (far) {
+            moments.add(middle);
+            refine(moments, at, from, middle, depth + 1);
+            refine(moments, at, middle, to, depth + 1);
+        }
+    }
+
+    /**
+     * Whether the middle of the arc moved more than a quarter of the way around the sphere.
+     */
+    private boolean otherSide(List<double[]> from, List<double[]> to) {
+        double[] c = center();
+        double[] a = Drawing.minus(middle(from), c);
+        double[] b = Drawing.minus(middle(to), c);
+        return Drawing.dot(a, b) < 0;
+    }
+
+    private static double[] middle(List<double[]> arc) {
+        return arc.get(arc.size() / 2);
     }
 
     private List<double[]> sample(Circle circle, double from, double to) {

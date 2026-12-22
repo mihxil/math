@@ -52,11 +52,11 @@
                 <polygon points="40.89,-9.51 69.63,-22.99 19.78,-27.18 -6.2,-12.83" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.29" points="40.89,-9.51 69.63,-22.99 19.78,-27.18 -6.2,-12.83" stroke="none"/>
             </g>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="44.58" x2="40.89" y1="42.38" y2="-9.51"/>
-            <line stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="69.63" x2="40.89" y1="-22.99" y2="-9.51"/>
-            <line stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="40.89" x2="-6.2" y1="-9.51" y2="-12.83"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.61" stroke-width="1" x1="-3.91" x2="-6.2" y1="30.35" y2="-12.83"/>
-            <line stroke="url(#fade-2)" stroke-dasharray="3,2" stroke-width="1" x1="5.16" x2="-6.2" y1="-19.1" y2="-12.83"/>
+            <line pathLength="60.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="44.58" x2="40.89" y1="42.38" y2="-9.51"/>
+            <line pathLength="60.00" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="69.63" x2="40.89" y1="-22.99" y2="-9.51"/>
+            <line pathLength="60.00" stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="40.89" x2="-6.2" y1="-9.51" y2="-12.83"/>
+            <line pathLength="48.19" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.61" stroke-width="1" x1="-3.91" x2="-6.2" y1="30.35" y2="-12.83"/>
+            <line pathLength="27.44" stroke="url(#fade-2)" stroke-dasharray="3,2" stroke-width="1" x1="5.16" x2="-6.2" y1="-19.1" y2="-12.83"/>
             <g opacity="0.60">
                 <polygon points="23.48,31.2 74.24,32.96 44.58,42.38 -3.34,41.15" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="23.48,31.2 74.24,32.96 44.58,42.38 -3.34,41.15" stroke="none"/>
@@ -69,15 +69,15 @@
                 <polygon points="19.78,-27.18 23.48,31.2 -3.34,41.15 -6.2,-12.83" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.11" points="19.78,-27.18 23.48,31.2 -3.34,41.15 -6.2,-12.83" stroke="none"/>
             </g>
-            <line stroke="url(#fade-3)" stroke-width="1" x1="74.24" x2="44.58" y1="32.96" y2="42.38"/>
-            <line stroke="black" stroke-opacity="0.78" stroke-width="1" x1="74.24" x2="69.63" y1="32.96" y2="-22.99"/>
-            <line stroke="url(#fade-4)" stroke-width="1" x1="74.24" x2="23.48" y1="32.96" y2="31.2"/>
-            <line stroke="url(#fade-5)" stroke-width="1" x1="44.58" x2="-3.34" y1="42.38" y2="41.15"/>
-            <line stroke="url(#fade-6)" stroke-width="1" x1="69.63" x2="19.78" y1="-22.99" y2="-27.18"/>
-            <line stroke="url(#fade-7)" stroke-width="1" x1="23.48" x2="-3.34" y1="31.2" y2="41.15"/>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="23.48" x2="19.78" y1="31.2" y2="-27.18"/>
-            <line stroke="black" stroke-opacity="0.65" stroke-width="1" x1="-3.34" x2="-3.91" y1="41.15" y2="30.35"/>
-            <line stroke="url(#fade-8)" stroke-width="1" x1="19.78" x2="5.16" y1="-27.18" y2="-19.1"/>
+            <line pathLength="60.00" stroke="url(#fade-3)" stroke-width="1" x1="74.24" x2="44.58" y1="32.96" y2="42.38"/>
+            <line pathLength="60.00" stroke="black" stroke-opacity="0.78" stroke-width="1" x1="74.24" x2="69.63" y1="32.96" y2="-22.99"/>
+            <line pathLength="60.00" stroke="url(#fade-4)" stroke-width="1" x1="74.24" x2="23.48" y1="32.96" y2="31.2"/>
+            <line pathLength="60.00" stroke="url(#fade-5)" stroke-width="1" x1="44.58" x2="-3.34" y1="42.38" y2="41.15"/>
+            <line pathLength="60.00" stroke="url(#fade-6)" stroke-width="1" x1="69.63" x2="19.78" y1="-22.99" y2="-27.18"/>
+            <line pathLength="60.00" stroke="url(#fade-7)" stroke-width="1" x1="23.48" x2="-3.34" y1="31.2" y2="41.15"/>
+            <line pathLength="60.00" stroke="black" stroke-opacity="0.96" stroke-width="1" x1="23.48" x2="19.78" y1="31.2" y2="-27.18"/>
+            <line pathLength="11.81" stroke="black" stroke-opacity="0.65" stroke-width="1" x1="-3.34" x2="-3.91" y1="41.15" y2="30.35"/>
+            <line pathLength="32.56" stroke="url(#fade-8)" stroke-width="1" x1="19.78" x2="5.16" y1="-27.18" y2="-19.1"/>
         </g>
         <g fill="#cc6644">
             <defs>

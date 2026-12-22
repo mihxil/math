@@ -221,6 +221,17 @@ class SVGSolidsDocumentTest {
      * A turning cube: its lines are animated, with a frame every 90°, and its edges switch between dashed and solid.
      */
     /**
+     * The dashes of an edge are measured along its length in space, so that they stay in place on it when it turns.
+     */
+    @Test
+    void dashesAlongTheEdge() {
+        assertThat(lines(b -> { }, "line")).hasSize(12)
+            .allSatisfy(l -> assertThat(l.getAttribute("pathLength")).isEqualTo("20.00"));
+        assertThat(lines(b -> b.period(Duration.ofSeconds(8)).frames(4).startAngle(30), "line")).hasSize(12)
+            .allSatisfy(l -> assertThat(l.getAttribute("pathLength")).isEqualTo("20.00"));
+    }
+
+    /**
      * Edges become hidden at the moment their faces turn away, also between frames: with a few frames almost at the
      * same moments as with many.
      */
@@ -535,12 +546,30 @@ class SVGSolidsDocumentTest {
                 b -> b.period(Duration.ofSeconds(12)).meridians(6).parallels(0).frames(72))
             .buildDocument();
         List<Element> animations = elements(document.getDocumentElement(), "animate");
-        assertThat(animations).hasSize(6 * 2 * 2);
+        // the points and the opacity of the visible and the hidden arc of every meridian
+        assertThat(animations).filteredOn(a -> List.of("points", "stroke-opacity").contains(a.getAttribute("attributeName")))
+            .hasSize(6 * 2 * 2);
+        // and the dashes of the hidden ones, so that they turn with the sphere
+        assertThat(animations).filteredOn(a -> !List.of("points", "stroke-opacity").contains(a.getAttribute("attributeName")))
+            .allSatisfy(a -> {
+                assertThat(a.getAttribute("attributeName")).isIn("pathLength", "stroke-dashoffset");
+                assertThat(((Element) a.getParentNode()).getAttribute("stroke-dasharray")).isEqualTo("3,2");
+            });
         assertThat(animations).allSatisfy(a -> {
             assertThat(a.getAttribute("dur")).isEqualTo("1.0s");
-            // 6 positions, and the next meridian
-            assertThat(a.getAttribute("values").split(";")).hasSize(6 + 1);
+            if (a.getAttribute("attributeName").equals("points")) {
+                // and more moments in a step where the meridian goes behind the outline
+                assertThat(a.getAttribute("values").split(";").length).isGreaterThanOrEqualTo(6 + 1);
+                if (a.hasAttribute("keyTimes")) {
+                    assertThat(a.getAttribute("keyTimes").split(";")).hasSameSizeAs(a.getAttribute("values").split(";"));
+                }
+            } else {
+                // 6 positions, and the next meridian
+                assertThat(a.getAttribute("values").split(";")).hasSize(6 + 1);
+            }
         });
+        // a meridian goes behind the outline somewhere in the turn
+        assertThat(animations).anySatisfy(a -> assertThat(a.getAttribute("values").split(";").length).isGreaterThan(6 + 1));
     }
 
     /**

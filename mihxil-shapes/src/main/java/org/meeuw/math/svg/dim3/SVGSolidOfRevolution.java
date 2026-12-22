@@ -264,6 +264,10 @@ public class SVGSolidOfRevolution<
         polyline.setAttribute("stroke", stroke);
         polyline.setAttribute("stroke-width", "1");
         polyline.setAttribute("stroke-opacity", format(opacity, 2));
+        if (points3.size() == 2) {
+            // a straight line on the side, of which the ends stay where they are on the solid
+            pathLength(polyline, points3);
+        }
         if (hidden) {
             switch (hiddenEdges) {
                 case DASHED -> polyline.setAttribute("stroke-dasharray", "3,2");

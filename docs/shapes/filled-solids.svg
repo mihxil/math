@@ -48,9 +48,9 @@
                 <polygon points="-147.62,-13.51 -134.8,-22.95 -173.77,-25.57 -185.49,-15.86" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.29" points="-147.62,-13.51 -134.8,-22.95 -173.77,-25.57 -185.49,-15.86" stroke="none"/>
             </g>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-146.82" x2="-147.62" y1="24.47" y2="-13.51"/>
-            <line stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="-134.8" x2="-147.62" y1="-22.95" y2="-13.51"/>
-            <line stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="-147.62" x2="-185.49" y1="-13.51" y2="-15.86"/>
+            <line pathLength="40.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-146.82" x2="-147.62" y1="24.47" y2="-13.51"/>
+            <line pathLength="40.00" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="-134.8" x2="-147.62" y1="-22.95" y2="-13.51"/>
+            <line pathLength="40.00" stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="-147.62" x2="-185.49" y1="-13.51" y2="-15.86"/>
             <g opacity="0.60">
                 <polygon points="-173.16,14.36 -133.85,16.27 -146.82,24.47 -185.01,22.78" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="-173.16,14.36 -133.85,16.27 -146.82,24.47 -185.01,22.78" stroke="none"/>
@@ -63,15 +63,15 @@
                 <polygon points="-173.77,-25.57 -173.16,14.36 -185.01,22.78 -185.49,-15.86" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.11" points="-173.77,-25.57 -173.16,14.36 -185.01,22.78 -185.49,-15.86" stroke="none"/>
             </g>
-            <line stroke="url(#fade-2)" stroke-width="1" x1="-133.85" x2="-146.82" y1="16.27" y2="24.47"/>
-            <line stroke="black" stroke-opacity="0.78" stroke-width="1" x1="-133.85" x2="-134.8" y1="16.27" y2="-22.95"/>
-            <line stroke="url(#fade-3)" stroke-width="1" x1="-133.85" x2="-173.16" y1="16.27" y2="14.36"/>
-            <line stroke="url(#fade-4)" stroke-width="1" x1="-146.82" x2="-185.01" y1="24.47" y2="22.78"/>
-            <line stroke="url(#fade-5)" stroke-width="1" x1="-134.8" x2="-173.77" y1="-22.95" y2="-25.57"/>
-            <line stroke="url(#fade-6)" stroke-width="1" x1="-173.16" x2="-185.01" y1="14.36" y2="22.78"/>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-173.16" x2="-173.77" y1="14.36" y2="-25.57"/>
-            <line stroke="black" stroke-opacity="0.62" stroke-width="1" x1="-185.01" x2="-185.49" y1="22.78" y2="-15.86"/>
-            <line stroke="url(#fade-7)" stroke-width="1" x1="-173.77" x2="-185.49" y1="-25.57" y2="-15.86"/>
+            <line pathLength="40.00" stroke="url(#fade-2)" stroke-width="1" x1="-133.85" x2="-146.82" y1="16.27" y2="24.47"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.78" stroke-width="1" x1="-133.85" x2="-134.8" y1="16.27" y2="-22.95"/>
+            <line pathLength="40.00" stroke="url(#fade-3)" stroke-width="1" x1="-133.85" x2="-173.16" y1="16.27" y2="14.36"/>
+            <line pathLength="40.00" stroke="url(#fade-4)" stroke-width="1" x1="-146.82" x2="-185.01" y1="24.47" y2="22.78"/>
+            <line pathLength="40.00" stroke="url(#fade-5)" stroke-width="1" x1="-134.8" x2="-173.77" y1="-22.95" y2="-25.57"/>
+            <line pathLength="40.00" stroke="url(#fade-6)" stroke-width="1" x1="-173.16" x2="-185.01" y1="14.36" y2="22.78"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-173.16" x2="-173.77" y1="14.36" y2="-25.57"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.62" stroke-width="1" x1="-185.01" x2="-185.49" y1="22.78" y2="-15.86"/>
+            <line pathLength="40.00" stroke="url(#fade-7)" stroke-width="1" x1="-173.77" x2="-185.49" y1="-25.57" y2="-15.86"/>
         </g>
         <g fill="#990099">
             <defs>
@@ -181,14 +181,14 @@
                 <polygon points="145.24,0.71 162.7,29.39 163.09,-6.52" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="145.24,0.71 162.7,29.39 163.09,-6.52" stroke="none"/>
             </g>
-            <line stroke="url(#fade-8)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="184.37" y1="-6.52" y2="-14.81"/>
-            <line stroke="url(#fade-9)" stroke-dasharray="3,2" stroke-width="1" x1="158.22" x2="163.09" y1="-19.38" y2="-6.52"/>
-            <line stroke="url(#fade-10)" stroke-dasharray="3,2" stroke-width="1" x1="133.87" x2="163.09" y1="-8.53" y2="-6.52"/>
-            <line stroke="url(#fade-11)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="179.84" y1="-6.52" y2="-3.48"/>
-            <line stroke="url(#fade-12)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="162.7" y1="-6.52" y2="29.39"/>
-            <line stroke="url(#fade-13)" stroke-dasharray="3,2" stroke-width="1" x1="133.87" x2="145.24" y1="-8.53" y2="0.71"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="145.24" x2="163.09" y1="0.71" y2="-6.52"/>
-            <line stroke="url(#fade-14)" stroke-dasharray="3,2" stroke-width="1" x1="162.7" x2="145.24" y1="29.39" y2="0.71"/>
+            <line pathLength="36.00" stroke="url(#fade-8)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="184.37" y1="-6.52" y2="-14.81"/>
+            <line pathLength="26.68" stroke="url(#fade-9)" stroke-dasharray="3,2" stroke-width="1" x1="158.22" x2="163.09" y1="-19.38" y2="-6.52"/>
+            <line pathLength="36.00" stroke="url(#fade-10)" stroke-dasharray="3,2" stroke-width="1" x1="133.87" x2="163.09" y1="-8.53" y2="-6.52"/>
+            <line pathLength="20.54" stroke="url(#fade-11)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="179.84" y1="-6.52" y2="-3.48"/>
+            <line pathLength="49.11" stroke="url(#fade-12)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="162.7" y1="-6.52" y2="29.39"/>
+            <line pathLength="20.54" stroke="url(#fade-13)" stroke-dasharray="3,2" stroke-width="1" x1="133.87" x2="145.24" y1="-8.53" y2="0.71"/>
+            <line pathLength="20.54" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="145.24" x2="163.09" y1="0.71" y2="-6.52"/>
+            <line pathLength="43.01" stroke="url(#fade-14)" stroke-dasharray="3,2" stroke-width="1" x1="162.7" x2="145.24" y1="29.39" y2="0.71"/>
             <g opacity="0.60">
                 <polygon points="158.22,-19.38 184.37,-14.81 154.58,-17.02" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.23" points="158.22,-19.38 184.37,-14.81 154.58,-17.02" stroke="none"/>
@@ -225,22 +225,22 @@
                 <polygon points="174.5,-10.68 162.7,29.39 154.58,-17.02" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.32" points="174.5,-10.68 162.7,29.39 154.58,-17.02" stroke="none"/>
             </g>
-            <line stroke="url(#fade-15)" stroke-width="1" x1="184.37" x2="158.22" y1="-14.81" y2="-19.38"/>
-            <line stroke="url(#fade-16)" stroke-width="1" x1="184.37" x2="154.58" y1="-14.81" y2="-17.02"/>
-            <line stroke="url(#fade-17)" stroke-width="1" x1="154.58" x2="158.22" y1="-17.02" y2="-19.38"/>
-            <line stroke="black" stroke-opacity="0.64" stroke-width="1" x1="158.22" x2="133.87" y1="-19.38" y2="-8.53"/>
-            <line stroke="url(#fade-18)" stroke-width="1" x1="154.58" x2="133.87" y1="-17.02" y2="-8.53"/>
-            <line stroke="url(#fade-19)" stroke-width="1" x1="179.84" x2="184.37" y1="-3.48" y2="-14.81"/>
-            <line stroke="url(#fade-20)" stroke-width="1" x1="179.84" x2="162.7" y1="-3.48" y2="29.39"/>
-            <line stroke="black" stroke-opacity="0.81" stroke-width="1" x1="162.7" x2="184.37" y1="29.39" y2="-14.81"/>
-            <line stroke="url(#fade-21)" stroke-width="1" x1="138.81" x2="133.87" y1="-6.27" y2="-8.53"/>
-            <line stroke="url(#fade-22)" stroke-width="1" x1="154.58" x2="138.81" y1="-17.02" y2="-6.27"/>
-            <line stroke="black" stroke-opacity="0.84" stroke-width="1" x1="138.81" x2="162.7" y1="-6.27" y2="29.39"/>
-            <line stroke="url(#fade-23)" stroke-width="1" x1="162.7" x2="133.87" y1="29.39" y2="-8.53"/>
-            <line stroke="url(#fade-24)" stroke-width="1" x1="154.58" x2="162.7" y1="-17.02" y2="29.39"/>
-            <line stroke="url(#fade-25)" stroke-width="1" x1="184.37" x2="174.5" y1="-14.81" y2="-10.68"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="174.5" x2="154.58" y1="-10.68" y2="-17.02"/>
-            <line stroke="url(#fade-26)" stroke-width="1" x1="162.7" x2="174.5" y1="29.39" y2="-10.68"/>
+            <line pathLength="26.68" stroke="url(#fade-15)" stroke-width="1" x1="184.37" x2="158.22" y1="-14.81" y2="-19.38"/>
+            <line pathLength="36.00" stroke="url(#fade-16)" stroke-width="1" x1="184.37" x2="154.58" y1="-14.81" y2="-17.02"/>
+            <line pathLength="26.68" stroke="url(#fade-17)" stroke-width="1" x1="154.58" x2="158.22" y1="-17.02" y2="-19.38"/>
+            <line pathLength="26.68" stroke="black" stroke-opacity="0.64" stroke-width="1" x1="158.22" x2="133.87" y1="-19.38" y2="-8.53"/>
+            <line pathLength="36.00" stroke="url(#fade-18)" stroke-width="1" x1="154.58" x2="133.87" y1="-17.02" y2="-8.53"/>
+            <line pathLength="20.54" stroke="url(#fade-19)" stroke-width="1" x1="179.84" x2="184.37" y1="-3.48" y2="-14.81"/>
+            <line pathLength="43.01" stroke="url(#fade-20)" stroke-width="1" x1="179.84" x2="162.7" y1="-3.48" y2="29.39"/>
+            <line pathLength="49.11" stroke="black" stroke-opacity="0.81" stroke-width="1" x1="162.7" x2="184.37" y1="29.39" y2="-14.81"/>
+            <line pathLength="20.54" stroke="url(#fade-21)" stroke-width="1" x1="138.81" x2="133.87" y1="-6.27" y2="-8.53"/>
+            <line pathLength="20.54" stroke="url(#fade-22)" stroke-width="1" x1="154.58" x2="138.81" y1="-17.02" y2="-6.27"/>
+            <line pathLength="43.01" stroke="black" stroke-opacity="0.84" stroke-width="1" x1="138.81" x2="162.7" y1="-6.27" y2="29.39"/>
+            <line pathLength="49.11" stroke="url(#fade-23)" stroke-width="1" x1="162.7" x2="133.87" y1="29.39" y2="-8.53"/>
+            <line pathLength="49.11" stroke="url(#fade-24)" stroke-width="1" x1="154.58" x2="162.7" y1="-17.02" y2="29.39"/>
+            <line pathLength="20.54" stroke="url(#fade-25)" stroke-width="1" x1="184.37" x2="174.5" y1="-14.81" y2="-10.68"/>
+            <line pathLength="20.54" stroke="black" stroke-opacity="1.00" stroke-width="1" x1="174.5" x2="154.58" y1="-10.68" y2="-17.02"/>
+            <line pathLength="43.01" stroke="url(#fade-26)" stroke-width="1" x1="162.7" x2="174.5" y1="29.39" y2="-10.68"/>
         </g>
         <g fill="#dc3912">
             <defs>
@@ -374,18 +374,18 @@
                 <polygon points="-60.85,5.28 -47.01,-2.4 -64.97,-26.25" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="-60.85,5.28 -47.01,-2.4 -64.97,-26.25" stroke="none"/>
             </g>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-89.87" x2="-91.01" y1="22.89" y2="-10.4"/>
-            <line stroke="url(#fade-27)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-62.76" y1="22.89" y2="28.45"/>
-            <line stroke="url(#fade-28)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-95.46" y1="22.89" y2="27"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-89.87" x2="-60.85" y1="22.89" y2="5.28"/>
-            <line stroke="url(#fade-29)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-112.83" y1="22.89" y2="2.39"/>
-            <line stroke="url(#fade-30)" stroke-dasharray="3,2" stroke-width="1" x1="-91.01" x2="-64.97" y1="-10.4" y2="-26.25"/>
-            <line stroke="url(#fade-31)" stroke-dasharray="3,2" stroke-width="1" x1="-91.01" x2="-97.29" y1="-10.4" y2="-28.54"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-91.01" x2="-60.85" y1="-10.4" y2="5.28"/>
-            <line stroke="url(#fade-32)" stroke-dasharray="3,2" stroke-width="1" x1="-91.01" x2="-112.83" y1="-10.4" y2="2.39"/>
-            <line stroke="url(#fade-33)" stroke-dasharray="3,2" stroke-width="1" x1="-62.76" x2="-60.85" y1="28.45" y2="5.28"/>
-            <line stroke="url(#fade-34)" stroke-dasharray="3,2" stroke-width="1" x1="-64.97" x2="-60.85" y1="-26.25" y2="5.28"/>
-            <line stroke="url(#fade-35)" stroke-dasharray="3,2" stroke-width="1" x1="-47.01" x2="-60.85" y1="-2.4" y2="5.28"/>
+            <line pathLength="35.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-89.87" x2="-91.01" y1="22.89" y2="-10.4"/>
+            <line pathLength="35.00" stroke="url(#fade-27)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-62.76" y1="22.89" y2="28.45"/>
+            <line pathLength="35.00" stroke="url(#fade-28)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-95.46" y1="22.89" y2="27"/>
+            <line pathLength="35.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-89.87" x2="-60.85" y1="22.89" y2="5.28"/>
+            <line pathLength="35.00" stroke="url(#fade-29)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-112.83" y1="22.89" y2="2.39"/>
+            <line pathLength="35.00" stroke="url(#fade-30)" stroke-dasharray="3,2" stroke-width="1" x1="-91.01" x2="-64.97" y1="-10.4" y2="-26.25"/>
+            <line pathLength="35.00" stroke="url(#fade-31)" stroke-dasharray="3,2" stroke-width="1" x1="-91.01" x2="-97.29" y1="-10.4" y2="-28.54"/>
+            <line pathLength="35.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-91.01" x2="-60.85" y1="-10.4" y2="5.28"/>
+            <line pathLength="35.00" stroke="url(#fade-32)" stroke-dasharray="3,2" stroke-width="1" x1="-91.01" x2="-112.83" y1="-10.4" y2="2.39"/>
+            <line pathLength="35.00" stroke="url(#fade-33)" stroke-dasharray="3,2" stroke-width="1" x1="-62.76" x2="-60.85" y1="28.45" y2="5.28"/>
+            <line pathLength="35.00" stroke="url(#fade-34)" stroke-dasharray="3,2" stroke-width="1" x1="-64.97" x2="-60.85" y1="-26.25" y2="5.28"/>
+            <line pathLength="35.00" stroke="url(#fade-35)" stroke-dasharray="3,2" stroke-width="1" x1="-47.01" x2="-60.85" y1="-2.4" y2="5.28"/>
             <g opacity="0.60">
                 <polygon points="-47.01,-2.4 -68.34,11.01 -69.71,-23.85" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.52" points="-47.01,-2.4 -68.34,11.01 -69.71,-23.85" stroke="none"/>
@@ -426,24 +426,24 @@
                 <polygon points="-97.29,-28.54 -100.24,-5.59 -112.83,2.39" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.05" points="-97.29,-28.54 -100.24,-5.59 -112.83,2.39" stroke="none"/>
             </g>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-68.34" x2="-69.71" y1="11.01" y2="-23.85"/>
-            <line stroke="url(#fade-36)" stroke-width="1" x1="-68.34" x2="-62.76" y1="11.01" y2="28.45"/>
-            <line stroke="url(#fade-37)" stroke-width="1" x1="-68.34" x2="-95.46" y1="11.01" y2="27"/>
-            <line stroke="url(#fade-38)" stroke-width="1" x1="-68.34" x2="-47.01" y1="11.01" y2="-2.4"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-68.34" x2="-100.24" y1="11.01" y2="-5.59"/>
-            <line stroke="url(#fade-39)" stroke-width="1" x1="-69.71" x2="-64.97" y1="-23.85" y2="-26.25"/>
-            <line stroke="url(#fade-40)" stroke-width="1" x1="-69.71" x2="-97.29" y1="-23.85" y2="-28.54"/>
-            <line stroke="url(#fade-41)" stroke-width="1" x1="-69.71" x2="-47.01" y1="-23.85" y2="-2.4"/>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-69.71" x2="-100.24" y1="-23.85" y2="-5.59"/>
-            <line stroke="url(#fade-42)" stroke-width="1" x1="-62.76" x2="-95.46" y1="28.45" y2="27"/>
-            <line stroke="black" stroke-opacity="0.71" stroke-width="1" x1="-62.76" x2="-47.01" y1="28.45" y2="-2.4"/>
-            <line stroke="url(#fade-43)" stroke-width="1" x1="-64.97" x2="-97.29" y1="-26.25" y2="-28.54"/>
-            <line stroke="url(#fade-44)" stroke-width="1" x1="-64.97" x2="-47.01" y1="-26.25" y2="-2.4"/>
-            <line stroke="url(#fade-45)" stroke-width="1" x1="-95.46" x2="-100.24" y1="27" y2="-5.59"/>
-            <line stroke="url(#fade-46)" stroke-width="1" x1="-95.46" x2="-112.83" y1="27" y2="2.39"/>
-            <line stroke="url(#fade-47)" stroke-width="1" x1="-97.29" x2="-100.24" y1="-28.54" y2="-5.59"/>
-            <line stroke="black" stroke-opacity="0.69" stroke-width="1" x1="-97.29" x2="-112.83" y1="-28.54" y2="2.39"/>
-            <line stroke="url(#fade-48)" stroke-width="1" x1="-100.24" x2="-112.83" y1="-5.59" y2="2.39"/>
+            <line pathLength="35.00" stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-68.34" x2="-69.71" y1="11.01" y2="-23.85"/>
+            <line pathLength="35.00" stroke="url(#fade-36)" stroke-width="1" x1="-68.34" x2="-62.76" y1="11.01" y2="28.45"/>
+            <line pathLength="35.00" stroke="url(#fade-37)" stroke-width="1" x1="-68.34" x2="-95.46" y1="11.01" y2="27"/>
+            <line pathLength="35.00" stroke="url(#fade-38)" stroke-width="1" x1="-68.34" x2="-47.01" y1="11.01" y2="-2.4"/>
+            <line pathLength="35.00" stroke="black" stroke-opacity="1.00" stroke-width="1" x1="-68.34" x2="-100.24" y1="11.01" y2="-5.59"/>
+            <line pathLength="35.00" stroke="url(#fade-39)" stroke-width="1" x1="-69.71" x2="-64.97" y1="-23.85" y2="-26.25"/>
+            <line pathLength="35.00" stroke="url(#fade-40)" stroke-width="1" x1="-69.71" x2="-97.29" y1="-23.85" y2="-28.54"/>
+            <line pathLength="35.00" stroke="url(#fade-41)" stroke-width="1" x1="-69.71" x2="-47.01" y1="-23.85" y2="-2.4"/>
+            <line pathLength="35.00" stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-69.71" x2="-100.24" y1="-23.85" y2="-5.59"/>
+            <line pathLength="35.00" stroke="url(#fade-42)" stroke-width="1" x1="-62.76" x2="-95.46" y1="28.45" y2="27"/>
+            <line pathLength="35.00" stroke="black" stroke-opacity="0.71" stroke-width="1" x1="-62.76" x2="-47.01" y1="28.45" y2="-2.4"/>
+            <line pathLength="35.00" stroke="url(#fade-43)" stroke-width="1" x1="-64.97" x2="-97.29" y1="-26.25" y2="-28.54"/>
+            <line pathLength="35.00" stroke="url(#fade-44)" stroke-width="1" x1="-64.97" x2="-47.01" y1="-26.25" y2="-2.4"/>
+            <line pathLength="35.00" stroke="url(#fade-45)" stroke-width="1" x1="-95.46" x2="-100.24" y1="27" y2="-5.59"/>
+            <line pathLength="35.00" stroke="url(#fade-46)" stroke-width="1" x1="-95.46" x2="-112.83" y1="27" y2="2.39"/>
+            <line pathLength="35.00" stroke="url(#fade-47)" stroke-width="1" x1="-97.29" x2="-100.24" y1="-28.54" y2="-5.59"/>
+            <line pathLength="35.00" stroke="black" stroke-opacity="0.69" stroke-width="1" x1="-97.29" x2="-112.83" y1="-28.54" y2="2.39"/>
+            <line pathLength="35.00" stroke="url(#fade-48)" stroke-width="1" x1="-100.24" x2="-112.83" y1="-5.59" y2="2.39"/>
         </g>
         <g fill="#109618">
             <defs>
@@ -513,11 +513,11 @@
                 <polygon points="78.15,-13.56 57.08,-15.03 59.71,23.43 80.94,24.49" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="78.15,-13.56 57.08,-15.03 59.71,23.43 80.94,24.49" stroke="none"/>
             </g>
-            <line stroke="url(#fade-49)" stroke-dasharray="3,2" stroke-width="1" x1="99.69" x2="100.65" y1="-17.85" y2="-23.84"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="99.69" x2="102.7" y1="-17.85" y2="20.67"/>
-            <line stroke="url(#fade-50)" stroke-dasharray="3,2" stroke-width="1" x1="57.08" x2="78.15" y1="-15.03" y2="-13.56"/>
-            <line stroke="url(#fade-51)" stroke-dasharray="3,2" stroke-width="1" x1="78.15" x2="99.69" y1="-13.56" y2="-17.85"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="78.15" x2="80.94" y1="-13.56" y2="24.49"/>
+            <line pathLength="25.00" stroke="url(#fade-49)" stroke-dasharray="3,2" stroke-width="1" x1="99.69" x2="100.65" y1="-17.85" y2="-23.84"/>
+            <line pathLength="40.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="99.69" x2="102.7" y1="-17.85" y2="20.67"/>
+            <line pathLength="25.00" stroke="url(#fade-50)" stroke-dasharray="3,2" stroke-width="1" x1="57.08" x2="78.15" y1="-15.03" y2="-13.56"/>
+            <line pathLength="25.00" stroke="url(#fade-51)" stroke-dasharray="3,2" stroke-width="1" x1="78.15" x2="99.69" y1="-13.56" y2="-17.85"/>
+            <line pathLength="40.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="78.15" x2="80.94" y1="-13.56" y2="24.49"/>
             <g opacity="0.60">
                 <polygon points="79.02,-25.48 100.65,-23.84 103.74,15.57 81.96,14.37" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.35" points="79.02,-25.48 100.65,-23.84 103.74,15.57 81.96,14.37" stroke="none"/>
@@ -534,19 +534,19 @@
                 <polygon points="81.96,14.37 103.74,15.57 102.7,20.67 80.94,24.49 59.71,23.43 59.69,18.41" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="81.96,14.37 103.74,15.57 102.7,20.67 80.94,24.49 59.71,23.43 59.69,18.41" stroke="none"/>
             </g>
-            <line stroke="url(#fade-52)" stroke-width="1" x1="102.7" x2="103.74" y1="20.67" y2="15.57"/>
-            <line stroke="url(#fade-53)" stroke-width="1" x1="100.65" x2="79.02" y1="-23.84" y2="-25.48"/>
-            <line stroke="url(#fade-54)" stroke-width="1" x1="103.74" x2="81.96" y1="15.57" y2="14.37"/>
-            <line stroke="black" stroke-opacity="0.84" stroke-width="1" x1="100.65" x2="103.74" y1="-23.84" y2="15.57"/>
-            <line stroke="url(#fade-55)" stroke-width="1" x1="79.02" x2="56.99" y1="-25.48" y2="-20.94"/>
-            <line stroke="url(#fade-56)" stroke-width="1" x1="81.96" x2="59.69" y1="14.37" y2="18.41"/>
-            <line stroke="black" stroke-opacity="0.95" stroke-width="1" x1="79.02" x2="81.96" y1="-25.48" y2="14.37"/>
-            <line stroke="url(#fade-57)" stroke-width="1" x1="56.99" x2="57.08" y1="-20.94" y2="-15.03"/>
-            <line stroke="url(#fade-58)" stroke-width="1" x1="59.69" x2="59.71" y1="18.41" y2="23.43"/>
-            <line stroke="black" stroke-opacity="0.82" stroke-width="1" x1="56.99" x2="59.69" y1="-20.94" y2="18.41"/>
-            <line stroke="url(#fade-59)" stroke-width="1" x1="59.71" x2="80.94" y1="23.43" y2="24.49"/>
-            <line stroke="black" stroke-opacity="0.56" stroke-width="1" x1="57.08" x2="59.71" y1="-15.03" y2="23.43"/>
-            <line stroke="url(#fade-60)" stroke-width="1" x1="80.94" x2="102.7" y1="24.49" y2="20.67"/>
+            <line pathLength="25.00" stroke="url(#fade-52)" stroke-width="1" x1="102.7" x2="103.74" y1="20.67" y2="15.57"/>
+            <line pathLength="25.00" stroke="url(#fade-53)" stroke-width="1" x1="100.65" x2="79.02" y1="-23.84" y2="-25.48"/>
+            <line pathLength="25.00" stroke="url(#fade-54)" stroke-width="1" x1="103.74" x2="81.96" y1="15.57" y2="14.37"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.84" stroke-width="1" x1="100.65" x2="103.74" y1="-23.84" y2="15.57"/>
+            <line pathLength="25.00" stroke="url(#fade-55)" stroke-width="1" x1="79.02" x2="56.99" y1="-25.48" y2="-20.94"/>
+            <line pathLength="25.00" stroke="url(#fade-56)" stroke-width="1" x1="81.96" x2="59.69" y1="14.37" y2="18.41"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.95" stroke-width="1" x1="79.02" x2="81.96" y1="-25.48" y2="14.37"/>
+            <line pathLength="25.00" stroke="url(#fade-57)" stroke-width="1" x1="56.99" x2="57.08" y1="-20.94" y2="-15.03"/>
+            <line pathLength="25.00" stroke="url(#fade-58)" stroke-width="1" x1="59.69" x2="59.71" y1="18.41" y2="23.43"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.82" stroke-width="1" x1="56.99" x2="59.69" y1="-20.94" y2="18.41"/>
+            <line pathLength="25.00" stroke="url(#fade-59)" stroke-width="1" x1="59.71" x2="80.94" y1="23.43" y2="24.49"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.56" stroke-width="1" x1="57.08" x2="59.71" y1="-15.03" y2="23.43"/>
+            <line pathLength="25.00" stroke="url(#fade-60)" stroke-width="1" x1="80.94" x2="102.7" y1="24.49" y2="20.67"/>
         </g>
         <g fill="#ff9900">
             <defs>
@@ -688,42 +688,42 @@
                 <polygon points="30.82,0.24 29.73,-11.63 22.56,-20.47 16.62,-17.39 17.75,-5.71 24.77,3.08" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="30.82,0.24 29.73,-11.63 22.56,-20.47 16.62,-17.39 17.75,-5.71 24.77,3.08" stroke="none"/>
             </g>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-13.41" x2="-14.05" y1="13.04" y2="0.71"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="-13.41" x2="-2.17" y1="13.04" y2="18.89"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-13.41" x2="-20.67" y1="13.04" y2="17.95"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.41" stroke-width="1" x1="-14.05" x2="-3.51" y1="0.71" y2="-5.75"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.46" stroke-width="1" x1="-14.05" x2="-21.92" y1="0.71" y2="-6.91"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="-2.31" x2="8.31" y1="27.5" y2="29.59"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="-2.31" x2="-13.81" y1="27.5" y2="26.97"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-2.31" x2="-2.17" y1="27.5" y2="18.89"/>
-            <line stroke="url(#fade-61)" stroke-dasharray="3,2" stroke-width="1" x1="8.31" x2="7.53" y1="29.59" y2="31.18"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.60" stroke-width="1" x1="8.31" x2="19" y1="29.59" y2="22.92"/>
-            <line stroke="url(#fade-62)" stroke-dasharray="3,2" stroke-width="1" x1="-13.81" x2="-14.88" y1="26.97" y2="28.53"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.57" stroke-width="1" x1="-13.81" x2="-20.67" y1="26.97" y2="17.95"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-2.17" x2="8.37" y1="18.89" y2="12.36"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="8.37" x2="7.67" y1="12.36" y2="0.06"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.46" stroke-width="1" x1="8.37" x2="18.93" y1="12.36" y2="14.31"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="-20.67" x2="-28.68" y1="17.95" y2="10.36"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.60" stroke-width="1" x1="-28.68" x2="-29.28" y1="10.36" y2="-2.17"/>
-            <line stroke="url(#fade-63)" stroke-dasharray="3,2" stroke-width="1" x1="-28.68" x2="-29.94" y1="10.36" y2="11.71"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.47" stroke-width="1" x1="-4.74" x2="5.32" y1="-17.38" y2="-23.26"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="-4.74" x2="-16.14" y1="-17.38" y2="-18.16"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="-4.74" x2="-3.51" y1="-17.38" y2="-5.75"/>
-            <line stroke="url(#fade-64)" stroke-dasharray="3,2" stroke-width="1" x1="5.32" x2="4.07" y1="-23.26" y2="-30.06"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="5.32" x2="16.62" y1="-23.26" y2="-17.39"/>
-            <line stroke="url(#fade-65)" stroke-dasharray="3,2" stroke-width="1" x1="-16.14" x2="-17.62" y1="-18.16" y2="-24.91"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-16.14" x2="-21.92" y1="-18.16" y2="-6.91"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-3.51" x2="7.67" y1="-5.75" y2="0.06"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.43" stroke-width="1" x1="7.67" x2="17.75" y1="0.06" y2="-5.71"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.54" stroke-width="1" x1="-21.92" x2="-29.28" y1="-6.91" y2="-2.17"/>
-            <line stroke="url(#fade-66)" stroke-dasharray="3,2" stroke-width="1" x1="-29.28" x2="-30.92" y1="-2.17" y2="-8.79"/>
-            <line stroke="url(#fade-67)" stroke-dasharray="3,2" stroke-width="1" x1="25.03" x2="19" y1="20.27" y2="22.92"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.54" stroke-width="1" x1="19" x2="18.93" y1="22.92" y2="14.31"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="18.93" x2="24.77" y1="14.31" y2="3.08"/>
-            <line stroke="url(#fade-68)" stroke-dasharray="3,2" stroke-width="1" x1="22.56" x2="16.62" y1="-20.47" y2="-17.39"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="16.62" x2="17.75" y1="-17.39" y2="-5.71"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="17.75" x2="24.77" y1="-5.71" y2="3.08"/>
-            <line stroke="url(#fade-69)" stroke-dasharray="3,2" stroke-width="1" x1="30.82" x2="24.77" y1="0.24" y2="3.08"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-13.41" x2="-14.05" y1="13.04" y2="0.71"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="-13.41" x2="-2.17" y1="13.04" y2="18.89"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-13.41" x2="-20.67" y1="13.04" y2="17.95"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.41" stroke-width="1" x1="-14.05" x2="-3.51" y1="0.71" y2="-5.75"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.46" stroke-width="1" x1="-14.05" x2="-21.92" y1="0.71" y2="-6.91"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="-2.31" x2="8.31" y1="27.5" y2="29.59"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="-2.31" x2="-13.81" y1="27.5" y2="26.97"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-2.31" x2="-2.17" y1="27.5" y2="18.89"/>
+            <line pathLength="13.00" stroke="url(#fade-61)" stroke-dasharray="3,2" stroke-width="1" x1="8.31" x2="7.53" y1="29.59" y2="31.18"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.60" stroke-width="1" x1="8.31" x2="19" y1="29.59" y2="22.92"/>
+            <line pathLength="13.00" stroke="url(#fade-62)" stroke-dasharray="3,2" stroke-width="1" x1="-13.81" x2="-14.88" y1="26.97" y2="28.53"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.57" stroke-width="1" x1="-13.81" x2="-20.67" y1="26.97" y2="17.95"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-2.17" x2="8.37" y1="18.89" y2="12.36"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="8.37" x2="7.67" y1="12.36" y2="0.06"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.46" stroke-width="1" x1="8.37" x2="18.93" y1="12.36" y2="14.31"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="-20.67" x2="-28.68" y1="17.95" y2="10.36"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.60" stroke-width="1" x1="-28.68" x2="-29.28" y1="10.36" y2="-2.17"/>
+            <line pathLength="13.00" stroke="url(#fade-63)" stroke-dasharray="3,2" stroke-width="1" x1="-28.68" x2="-29.94" y1="10.36" y2="11.71"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.47" stroke-width="1" x1="-4.74" x2="5.32" y1="-17.38" y2="-23.26"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="-4.74" x2="-16.14" y1="-17.38" y2="-18.16"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="-4.74" x2="-3.51" y1="-17.38" y2="-5.75"/>
+            <line pathLength="13.00" stroke="url(#fade-64)" stroke-dasharray="3,2" stroke-width="1" x1="5.32" x2="4.07" y1="-23.26" y2="-30.06"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="5.32" x2="16.62" y1="-23.26" y2="-17.39"/>
+            <line pathLength="13.00" stroke="url(#fade-65)" stroke-dasharray="3,2" stroke-width="1" x1="-16.14" x2="-17.62" y1="-18.16" y2="-24.91"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-16.14" x2="-21.92" y1="-18.16" y2="-6.91"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-3.51" x2="7.67" y1="-5.75" y2="0.06"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.43" stroke-width="1" x1="7.67" x2="17.75" y1="0.06" y2="-5.71"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.54" stroke-width="1" x1="-21.92" x2="-29.28" y1="-6.91" y2="-2.17"/>
+            <line pathLength="13.00" stroke="url(#fade-66)" stroke-dasharray="3,2" stroke-width="1" x1="-29.28" x2="-30.92" y1="-2.17" y2="-8.79"/>
+            <line pathLength="13.00" stroke="url(#fade-67)" stroke-dasharray="3,2" stroke-width="1" x1="25.03" x2="19" y1="20.27" y2="22.92"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.54" stroke-width="1" x1="19" x2="18.93" y1="22.92" y2="14.31"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="18.93" x2="24.77" y1="14.31" y2="3.08"/>
+            <line pathLength="13.00" stroke="url(#fade-68)" stroke-dasharray="3,2" stroke-width="1" x1="22.56" x2="16.62" y1="-20.47" y2="-17.39"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="16.62" x2="17.75" y1="-17.39" y2="-5.71"/>
+            <line pathLength="13.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="17.75" x2="24.77" y1="-5.71" y2="3.08"/>
+            <line pathLength="13.00" stroke="url(#fade-69)" stroke-dasharray="3,2" stroke-width="1" x1="30.82" x2="24.77" y1="0.24" y2="3.08"/>
             <g opacity="0.60">
                 <polygon points="29.23,-10.56 30.02,2.22 22.91,7.22 14.89,-0.75 14.13,-13.74 21.35,-18.55" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.52" points="29.23,-10.56 30.02,2.22 22.91,7.22 14.89,-0.75 14.13,-13.74 21.35,-18.55" stroke="none"/>
@@ -788,60 +788,60 @@
                 <polygon points="-30.92,-8.79 -25.04,-20.28 -19.44,-23.45 -19.75,-14.93 -25.77,-3.21 -31.34,-0.24" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.05" points="-30.92,-8.79 -25.04,-20.28 -19.44,-23.45 -19.75,-14.93 -25.77,-3.21 -31.34,-0.24" stroke="none"/>
             </g>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="14.89" x2="14.13" y1="-0.75" y2="-13.74"/>
-            <line stroke="black" stroke-opacity="0.94" stroke-width="1" x1="14.89" x2="22.91" y1="-0.75" y2="7.22"/>
-            <line stroke="black" stroke-opacity="0.99" stroke-width="1" x1="14.89" x2="3.74" y1="-0.75" y2="6.12"/>
-            <line stroke="black" stroke-opacity="0.90" stroke-width="1" x1="14.13" x2="21.35" y1="-13.74" y2="-18.55"/>
-            <line stroke="black" stroke-opacity="0.95" stroke-width="1" x1="14.13" x2="2.29" y1="-13.74" y2="-19.88"/>
-            <line stroke="url(#fade-70)" stroke-width="1" x1="16.82" x2="17.96" y1="18.92" y2="25.38"/>
-            <line stroke="black" stroke-opacity="0.92" stroke-width="1" x1="16.82" x2="5" y1="18.92" y2="18.32"/>
-            <line stroke="black" stroke-opacity="0.90" stroke-width="1" x1="16.82" x2="22.91" y1="18.92" y2="7.22"/>
-            <line stroke="black" stroke-opacity="0.76" stroke-width="1" x1="17.96" x2="7.53" y1="25.38" y2="31.18"/>
-            <line stroke="black" stroke-opacity="0.74" stroke-width="1" x1="17.96" x2="25.03" y1="25.38" y2="20.27"/>
-            <line stroke="black" stroke-opacity="0.93" stroke-width="1" x1="5" x2="-5.54" y1="18.32" y2="24.26"/>
-            <line stroke="black" stroke-opacity="0.98" stroke-width="1" x1="5" x2="3.74" y1="18.32" y2="6.12"/>
-            <line stroke="url(#fade-71)" stroke-width="1" x1="-5.54" x2="-4.15" y1="24.26" y2="30.66"/>
-            <line stroke="black" stroke-opacity="0.90" stroke-width="1" x1="-5.54" x2="-17.32" y1="24.26" y2="18.14"/>
-            <line stroke="black" stroke-opacity="0.86" stroke-width="1" x1="22.91" x2="30.02" y1="7.22" y2="2.22"/>
-            <line stroke="black" stroke-opacity="0.80" stroke-width="1" x1="30.02" x2="29.23" y1="2.22" y2="-10.56"/>
-            <line stroke="url(#fade-72)" stroke-width="1" x1="30.02" x2="31" y1="2.22" y2="8.82"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="3.74" x2="-8.17" y1="6.12" y2="-0.06"/>
-            <line stroke="black" stroke-opacity="0.98" stroke-width="1" x1="-8.17" x2="-8.86" y1="-0.06" y2="-13.08"/>
-            <line stroke="black" stroke-opacity="0.97" stroke-width="1" x1="-8.17" x2="-18.69" y1="-0.06" y2="6.01"/>
-            <line stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-14.88" x2="-4.15" y1="28.53" y2="30.66"/>
-            <line stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-14.88" x2="-23" y1="28.53" y2="20.86"/>
-            <line stroke="url(#fade-73)" stroke-width="1" x1="14.09" x2="14.79" y1="-27.52" y2="-28.37"/>
-            <line stroke="black" stroke-opacity="0.82" stroke-width="1" x1="14.09" x2="2.38" y1="-27.52" y2="-28.39"/>
-            <line stroke="black" stroke-opacity="0.83" stroke-width="1" x1="14.09" x2="21.35" y1="-27.52" y2="-18.55"/>
-            <line stroke="black" stroke-opacity="0.64" stroke-width="1" x1="14.79" x2="4.07" y1="-28.37" y2="-30.06"/>
-            <line stroke="black" stroke-opacity="0.64" stroke-width="1" x1="14.79" x2="22.56" y1="-28.37" y2="-20.47"/>
-            <line stroke="black" stroke-opacity="0.82" stroke-width="1" x1="2.38" x2="-8.45" y1="-28.39" y2="-30.11"/>
-            <line stroke="black" stroke-opacity="0.90" stroke-width="1" x1="2.38" x2="2.29" y1="-28.39" y2="-19.88"/>
-            <line stroke="url(#fade-74)" stroke-width="1" x1="-8.45" x2="-7.46" y1="-30.11" y2="-30.93"/>
-            <line stroke="black" stroke-opacity="0.80" stroke-width="1" x1="-8.45" x2="-19.44" y1="-30.11" y2="-23.45"/>
-            <line stroke="black" stroke-opacity="0.82" stroke-width="1" x1="21.35" x2="29.23" y1="-18.55" y2="-10.56"/>
-            <line stroke="url(#fade-75)" stroke-width="1" x1="29.23" x2="29.73" y1="-10.56" y2="-11.63"/>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="2.29" x2="-8.86" y1="-19.88" y2="-13.08"/>
-            <line stroke="black" stroke-opacity="0.94" stroke-width="1" x1="-8.86" x2="-19.75" y1="-13.08" y2="-14.93"/>
-            <line stroke="black" stroke-opacity="0.64" stroke-width="1" x1="-17.62" x2="-7.46" y1="-24.91" y2="-30.93"/>
-            <line stroke="black" stroke-opacity="0.66" stroke-width="1" x1="-17.62" x2="-25.04" y1="-24.91" y2="-20.28"/>
-            <line stroke="black" stroke-opacity="0.77" stroke-width="1" x1="7.53" x2="-4.15" y1="31.18" y2="30.66"/>
-            <line stroke="black" stroke-opacity="0.71" stroke-width="1" x1="25.03" x2="31" y1="20.27" y2="8.82"/>
-            <line stroke="black" stroke-opacity="0.67" stroke-width="1" x1="31" x2="30.82" y1="8.82" y2="0.24"/>
-            <line stroke="black" stroke-opacity="0.63" stroke-width="1" x1="4.07" x2="-7.46" y1="-30.06" y2="-30.93"/>
-            <line stroke="black" stroke-opacity="0.64" stroke-width="1" x1="22.56" x2="29.73" y1="-20.47" y2="-11.63"/>
-            <line stroke="black" stroke-opacity="0.64" stroke-width="1" x1="29.73" x2="30.82" y1="-11.63" y2="0.24"/>
-            <line stroke="black" stroke-opacity="0.92" stroke-width="1" x1="-17.32" x2="-18.69" y1="18.14" y2="6.01"/>
-            <line stroke="url(#fade-76)" stroke-width="1" x1="-17.32" x2="-23" y1="18.14" y2="20.86"/>
-            <line stroke="black" stroke-opacity="0.92" stroke-width="1" x1="-18.69" x2="-25.77" y1="6.01" y2="-3.21"/>
-            <line stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-23" x2="-29.94" y1="20.86" y2="11.71"/>
-            <line stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-29.94" x2="-31.34" y1="11.71" y2="-0.24"/>
-            <line stroke="black" stroke-opacity="0.86" stroke-width="1" x1="-19.44" x2="-19.75" y1="-23.45" y2="-14.93"/>
-            <line stroke="url(#fade-77)" stroke-width="1" x1="-19.44" x2="-25.04" y1="-23.45" y2="-20.28"/>
-            <line stroke="black" stroke-opacity="0.90" stroke-width="1" x1="-19.75" x2="-25.77" y1="-14.93" y2="-3.21"/>
-            <line stroke="black" stroke-opacity="0.69" stroke-width="1" x1="-25.04" x2="-30.92" y1="-20.28" y2="-8.79"/>
-            <line stroke="black" stroke-opacity="0.73" stroke-width="1" x1="-30.92" x2="-31.34" y1="-8.79" y2="-0.24"/>
-            <line stroke="url(#fade-78)" stroke-width="1" x1="-25.77" x2="-31.34" y1="-3.21" y2="-0.24"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.96" stroke-width="1" x1="14.89" x2="14.13" y1="-0.75" y2="-13.74"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.94" stroke-width="1" x1="14.89" x2="22.91" y1="-0.75" y2="7.22"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.99" stroke-width="1" x1="14.89" x2="3.74" y1="-0.75" y2="6.12"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.90" stroke-width="1" x1="14.13" x2="21.35" y1="-13.74" y2="-18.55"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.95" stroke-width="1" x1="14.13" x2="2.29" y1="-13.74" y2="-19.88"/>
+            <line pathLength="13.00" stroke="url(#fade-70)" stroke-width="1" x1="16.82" x2="17.96" y1="18.92" y2="25.38"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.92" stroke-width="1" x1="16.82" x2="5" y1="18.92" y2="18.32"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.90" stroke-width="1" x1="16.82" x2="22.91" y1="18.92" y2="7.22"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.76" stroke-width="1" x1="17.96" x2="7.53" y1="25.38" y2="31.18"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.74" stroke-width="1" x1="17.96" x2="25.03" y1="25.38" y2="20.27"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.93" stroke-width="1" x1="5" x2="-5.54" y1="18.32" y2="24.26"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.98" stroke-width="1" x1="5" x2="3.74" y1="18.32" y2="6.12"/>
+            <line pathLength="13.00" stroke="url(#fade-71)" stroke-width="1" x1="-5.54" x2="-4.15" y1="24.26" y2="30.66"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.90" stroke-width="1" x1="-5.54" x2="-17.32" y1="24.26" y2="18.14"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.86" stroke-width="1" x1="22.91" x2="30.02" y1="7.22" y2="2.22"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.80" stroke-width="1" x1="30.02" x2="29.23" y1="2.22" y2="-10.56"/>
+            <line pathLength="13.00" stroke="url(#fade-72)" stroke-width="1" x1="30.02" x2="31" y1="2.22" y2="8.82"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="1.00" stroke-width="1" x1="3.74" x2="-8.17" y1="6.12" y2="-0.06"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.98" stroke-width="1" x1="-8.17" x2="-8.86" y1="-0.06" y2="-13.08"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.97" stroke-width="1" x1="-8.17" x2="-18.69" y1="-0.06" y2="6.01"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-14.88" x2="-4.15" y1="28.53" y2="30.66"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-14.88" x2="-23" y1="28.53" y2="20.86"/>
+            <line pathLength="13.00" stroke="url(#fade-73)" stroke-width="1" x1="14.09" x2="14.79" y1="-27.52" y2="-28.37"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.82" stroke-width="1" x1="14.09" x2="2.38" y1="-27.52" y2="-28.39"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.83" stroke-width="1" x1="14.09" x2="21.35" y1="-27.52" y2="-18.55"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.64" stroke-width="1" x1="14.79" x2="4.07" y1="-28.37" y2="-30.06"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.64" stroke-width="1" x1="14.79" x2="22.56" y1="-28.37" y2="-20.47"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.82" stroke-width="1" x1="2.38" x2="-8.45" y1="-28.39" y2="-30.11"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.90" stroke-width="1" x1="2.38" x2="2.29" y1="-28.39" y2="-19.88"/>
+            <line pathLength="13.00" stroke="url(#fade-74)" stroke-width="1" x1="-8.45" x2="-7.46" y1="-30.11" y2="-30.93"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.80" stroke-width="1" x1="-8.45" x2="-19.44" y1="-30.11" y2="-23.45"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.82" stroke-width="1" x1="21.35" x2="29.23" y1="-18.55" y2="-10.56"/>
+            <line pathLength="13.00" stroke="url(#fade-75)" stroke-width="1" x1="29.23" x2="29.73" y1="-10.56" y2="-11.63"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.96" stroke-width="1" x1="2.29" x2="-8.86" y1="-19.88" y2="-13.08"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.94" stroke-width="1" x1="-8.86" x2="-19.75" y1="-13.08" y2="-14.93"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.64" stroke-width="1" x1="-17.62" x2="-7.46" y1="-24.91" y2="-30.93"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.66" stroke-width="1" x1="-17.62" x2="-25.04" y1="-24.91" y2="-20.28"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.77" stroke-width="1" x1="7.53" x2="-4.15" y1="31.18" y2="30.66"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.71" stroke-width="1" x1="25.03" x2="31" y1="20.27" y2="8.82"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.67" stroke-width="1" x1="31" x2="30.82" y1="8.82" y2="0.24"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.63" stroke-width="1" x1="4.07" x2="-7.46" y1="-30.06" y2="-30.93"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.64" stroke-width="1" x1="22.56" x2="29.73" y1="-20.47" y2="-11.63"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.64" stroke-width="1" x1="29.73" x2="30.82" y1="-11.63" y2="0.24"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.92" stroke-width="1" x1="-17.32" x2="-18.69" y1="18.14" y2="6.01"/>
+            <line pathLength="13.00" stroke="url(#fade-76)" stroke-width="1" x1="-17.32" x2="-23" y1="18.14" y2="20.86"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.92" stroke-width="1" x1="-18.69" x2="-25.77" y1="6.01" y2="-3.21"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-23" x2="-29.94" y1="20.86" y2="11.71"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.76" stroke-width="1" x1="-29.94" x2="-31.34" y1="11.71" y2="-0.24"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.86" stroke-width="1" x1="-19.44" x2="-19.75" y1="-23.45" y2="-14.93"/>
+            <line pathLength="13.00" stroke="url(#fade-77)" stroke-width="1" x1="-19.44" x2="-25.04" y1="-23.45" y2="-20.28"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.90" stroke-width="1" x1="-19.75" x2="-25.77" y1="-14.93" y2="-3.21"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.69" stroke-width="1" x1="-25.04" x2="-30.92" y1="-20.28" y2="-8.79"/>
+            <line pathLength="13.00" stroke="black" stroke-opacity="0.73" stroke-width="1" x1="-30.92" x2="-31.34" y1="-8.79" y2="-0.24"/>
+            <line pathLength="13.00" stroke="url(#fade-78)" stroke-width="1" x1="-25.77" x2="-31.34" y1="-3.21" y2="-0.24"/>
         </g>
     </g>
 </svg>

@@ -696,6 +696,7 @@ public class SVGPolyhedron<
         line.setAttribute("x2", SVG3DGroup.coordinate(edge.to().getX().doubleValue()));
         line.setAttribute("y2", SVG3DGroup.coordinate(edge.to().getY().doubleValue()));
         line.setAttribute("stroke-width", "1");
+        Drawing.pathLength(line, List.of(edge.from3(), edge.to3()));
         g.appendChild(line);
         return line;
     }

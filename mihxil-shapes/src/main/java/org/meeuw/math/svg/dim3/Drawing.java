@@ -86,6 +86,23 @@ final class Drawing {
     }
 
     /**
+     * Adds an {@code <animate>} of values that are interpolated, each at its own moment.
+     *
+     * @param times the moments of the values, as fractions of the period, from 0 to 1
+     */
+    static void animate(Element element, String attribute, List<String> values, List<Double> times, Duration period) {
+        Element animate = createElement(element.getOwnerDocument(), "animate");
+        animate.setAttribute("attributeName", attribute);
+        animate.setAttribute("dur", period.toMillis() / 1000d + "s");
+        animate.setAttribute("repeatCount", "indefinite");
+        animate.setAttribute("values", String.join(";", values));
+        StringJoiner keyTimes = new StringJoiner(";");
+        times.forEach(t -> keyTimes.add(format(t, 4)));
+        animate.setAttribute("keyTimes", keyTimes.toString());
+        element.appendChild(animate);
+    }
+
+    /**
      * Sets the first value, also for renderers that don't animate, and animates the values in steps if they change.
      */
     static void discrete(Element element, String attribute, List<String> values, Duration period) {
@@ -121,6 +138,24 @@ final class Drawing {
             }
         }
         discrete(element, attribute, result, times, period);
+    }
+
+    /**
+     * Sets the {@code pathLength} of a line to its length in space. Its dashes are measured along that, so they stay
+     * on the same places of the line when it turns, and look shorter when it is turned away, like the line. Otherwise
+     * they are measured on the paper, and as the line gets longer or shorter there, dashes seem to come out of, or
+     * disappear in, one end.
+     */
+    static void pathLength(Element line, List<double[]> points) {
+        double length = 0;
+        for (int i = 1; i < points.size(); i++) {
+            double[] a = points.get(i - 1);
+            double[] b = points.get(i);
+            length += Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2]));
+        }
+        if (length > 1e-9) {
+            line.setAttribute("pathLength", format(length, 2));
+        }
     }
 
     /**

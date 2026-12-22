@@ -693,6 +693,11 @@ form#unitconverter output.outdated {
   .shapes_download {
     text-align: right;
     margin-top: 0.3em;
+
+    // not the whole width, like the other buttons
+    button {
+      width: auto;
+    }
   }
 
   .shapes_svg {
