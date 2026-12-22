@@ -43,6 +43,8 @@ export class ShapesClass extends BaseClass {
         }
         // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
         this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
+        this.downloadButton = this.form.querySelector('#shapes_download');
+        this.downloadButton.addEventListener('click', () => this.download());
         // pausing needs no drawing either
         this.paused = this.form.querySelector('#shapes_paused');
         this.paused.addEventListener('change', () => this.pause());
@@ -260,6 +262,34 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
+     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now.
+     */
+    download() {
+        const shown = this.svg.querySelector('svg');
+        if (!shown) {
+            return;
+        }
+        const svg = shown.cloneNode(true);
+        const [, , width, height] = svg.getAttribute('viewBox').split(' ');
+        svg.setAttribute('width', width);
+        svg.setAttribute('height', height);
+        svg.removeAttribute('class');
+        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        const now = this.turnable()?.getCurrentTime() ?? 0;
+        if (now > 0) {
+            for (const animate of svg.querySelectorAll('animate')) {
+                animate.setAttribute('begin', `-${now.toFixed(3)}s`);
+            }
+        }
+        const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = this.type.value.toLowerCase().replaceAll('_', '-') + '.svg';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    /**
      * Draws again, once java is ready, and the types are known (they may be in the URL).
      */
     async draw() {
@@ -297,6 +327,7 @@ export class ShapesClass extends BaseClass {
         this.period = period;
         this.drag = null;
         element.classList.toggle('turnable', period > 0);
+        this.downloadButton.disabled = false;
         if (period > 0 && this.paused.checked) {
             element.pauseAnimations();
             element.setCurrentTime(this.moment % period);
