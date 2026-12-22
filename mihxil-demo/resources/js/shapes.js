@@ -37,6 +37,9 @@ export class ShapesClass extends BaseClass {
             this.showParameters();
             this.draw();
         });
+        // drawing again only makes sense if something changed
+        this.form.addEventListener('input', () => this.updateButton());
+        this.form.addEventListener('change', () => this.updateButton());
         // a turning solid has no angle of its own, the field shows how far it has turned
         this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
         this.showAngle();
@@ -129,6 +132,8 @@ export class ShapesClass extends BaseClass {
         // How far a turning solid is turned depends only on the moment, which is set by pausing and dragging. So the
         // angle only shows how far it is turned. Disabled, it stays out of the URL too.
         this.form.querySelector('#shapes_angle').disabled = this.turning();
+        // and only a turning solid can be paused
+        this.form.querySelector('#shapes_paused').closest('div').hidden = !this.turning();
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
@@ -149,6 +154,25 @@ export class ShapesClass extends BaseClass {
             }
         }
         requestAnimationFrame(() => this.showAngle());
+    }
+
+    /**
+     * The values of the fields that the drawing depends on. Not the color, which is set without drawing, and not the
+     * angle of a turning solid, which only shows how far it has turned.
+     */
+    parameters() {
+        return JSON.stringify([...this.form.querySelectorAll('input, select')]
+            .filter(field => !['shapes_fill', 'shapes_paused'].includes(field.id) && !field.disabled)
+            .map(field => field.type === 'checkbox' ? field.checked : field.value));
+    }
+
+    /**
+     * Greys the draw button if the shown picture is already what the fields say.
+     */
+    updateButton() {
+        if (this.ready && !this.running) {
+            this.button.disabled = this.parameters() === this.drawnParameters;
+        }
     }
 
     /**
@@ -329,6 +353,12 @@ export class ShapesClass extends BaseClass {
         }
     }
 
+    async handleSubmit() {
+        await super.handleSubmit();
+        // only now it is no longer running
+        this.updateButton();
+    }
+
     busyText() {
         return "generating new SVG..";
     }
@@ -342,8 +372,10 @@ export class ShapesClass extends BaseClass {
         const shown = this.svg.querySelector('svg');
         shown?.pauseAnimations();
         this.svg.classList.add('busy');
+        const parameters = this.parameters();
         try {
             await this.show(Shapes, value, checked, flat, period);
+            this.drawnParameters = parameters;
         } finally {
             this.svg.classList.remove('busy');
             // still there if that failed
