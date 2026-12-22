@@ -15,6 +15,9 @@
  */
 package org.meeuw.math.svg.dim3;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
@@ -54,11 +57,20 @@ public interface SVG3DGroup<
         FieldVector2<C, C> projectedFrom = svgDocument.projection().project(from);
         FieldVector2<C, C> projectedTo = svgDocument.projection().project(to);
         Element line = createElement(g.getOwnerDocument(), "line");
-        line.setAttribute("x1", String.valueOf(projectedFrom.getX().doubleValue()));
-        line.setAttribute("y1", String.valueOf(projectedFrom.getY().doubleValue()));
-        line.setAttribute("x2", String.valueOf(projectedTo.getX().doubleValue()));
-        line.setAttribute("y2", String.valueOf(projectedTo.getY().doubleValue()));
+        line.setAttribute("x1", coordinate(projectedFrom.getX().doubleValue()));
+        line.setAttribute("y1", coordinate(projectedFrom.getY().doubleValue()));
+        line.setAttribute("x2", coordinate(projectedTo.getX().doubleValue()));
+        line.setAttribute("y2", coordinate(projectedTo.getY().doubleValue()));
         g.appendChild(line);
         return line;
+    }
+
+    /**
+     * Formats a coordinate for SVG: rounded to 2 decimals, which is plenty for a drawing, and keeps the documents small.
+     *
+     * @since 1.1
+     */
+    static String coordinate(double value) {
+        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 }

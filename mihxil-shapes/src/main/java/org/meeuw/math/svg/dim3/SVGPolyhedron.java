@@ -36,7 +36,8 @@ import static org.meeuw.math.svg.SVG.createElement;
  * {@link SVGSolidsDocument#projection() projection} of the document.
  * <p>
  * Edges fade out with depth: from fully opaque at the nearest vertex of the polyhedron to {@link #farthestOpacity} at
- * the farthest one, using a gradient along edges that go into the depth. Edges of which both
+ * the farthest one, using a gradient along edges that go far enough into the depth (along the others the opacity
+ * changes less than 0.1, and they get their average opacity). Edges of which both
  * {@link Polyhedron#faces() faces} turn away from the viewer are hidden behind the polyhedron itself, and are drawn
  * as {@link #hiddenEdges} says. Other solids don't hide anything.
  * <p>
@@ -71,6 +72,8 @@ public class SVGPolyhedron<
 
     private static final String DASHES = "3,2";
 
+    private static final double GRADIENT_THRESHOLD = 0.1;
+
     private final LocatedSolid<E, C, ? extends Polyhedron<E, C>> polyhedron;
 
     /**
@@ -99,6 +102,11 @@ public class SVGPolyhedron<
      * The axis to turn around, through the center of the polyhedron. Defaults to the y-axis, i.e. vertical.
      */
     private final FieldVector3<E, C> axis;
+
+    /**
+     * The angle (in degrees) the polyhedron is turned around the {@link #axis} before drawing (or turning). Defaults to 0.
+     */
+    private final double startAngle;
 
     /**
      * The number of positions per turn that are calculated. Defaults to 72, i.e. every 5°.
@@ -178,16 +186,17 @@ public class SVGPolyhedron<
     }
 
     /**
-     * The rotation of frame {@code f}, around the {@link #axis}, using Rodrigues' rotation formula. Frame 0 is not
-     * rotated at all, so that a polyhedron that doesn't turn stays exact.
+     * The rotation of frame {@code f}, around the {@link #axis}, using Rodrigues' rotation formula. Without a
+     * {@link #startAngle}, frame 0 is not rotated at all, so that a polyhedron that doesn't turn stays exact.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula">Wikipedia: Rodrigues' rotation formula</a>
      */
     private UnaryOperator<FieldVector3<C, C>> rotation(Polyhedron<E, C> shape, int f, int count) {
-        if (f == 0) {
+        if (f == 0 && startAngle == 0) {
             return v -> v;
         }
-        C angle = shape.field().pi().times(2 * f).dividedBy(count);
+        C angle = shape.field().pi().times(2 * f).dividedBy(count)
+            .plus(shape.field().pi().times(startAngle).dividedBy(180));
         C cos = angle.cos();
         C sin = angle.sin();
         C one = cos.getStructure().one();
@@ -210,13 +219,11 @@ public class SVGPolyhedron<
                 continue;
             }
             Element line = line(g, edge);
-            String fromOpacity = format(edge.fromOpacity());
-            String toOpacity = format(edge.toOpacity());
-            if (fromOpacity.equals(toOpacity)) {
-                line.setAttribute("stroke", svgDocument.stroke());
-                line.setAttribute("stroke-opacity", fromOpacity);
+            if (needsGradient(edge)) {
+                gradient(svgDocument, g, line, format(edge.fromOpacity()), format(edge.toOpacity()));
             } else {
-                gradient(svgDocument, g, line, fromOpacity, toOpacity);
+                line.setAttribute("stroke", svgDocument.stroke());
+                line.setAttribute("stroke-opacity", format(averageOpacity(edge)));
             }
             if (edge.hidden() && hiddenEdges == HiddenEdges.DASHED) {
                 line.setAttribute("stroke-dasharray", DASHES);
@@ -240,14 +247,21 @@ public class SVGPolyhedron<
         for (int i = 0; i < first.edges().size(); i++) {
             int edge = i;
             Element line = line(g, first.edges().get(edge));
-            List<Element> stops = gradient(svgDocument, g, line, format(first.edges().get(edge).fromOpacity()), format(first.edges().get(edge).toOpacity()));
-            Element gradient = (Element) stops.get(0).getParentNode();
+            Element gradient = null;
+            if (frameList.stream().anyMatch(f -> needsGradient(f.edges().get(edge)))) {
+                List<Element> stops = gradient(svgDocument, g, line, format(first.edges().get(edge).fromOpacity()), format(first.edges().get(edge).toOpacity()));
+                gradient = (Element) stops.get(0).getParentNode();
+                animate(stops.get(0), "stop-opacity", frameList, f -> format(f.edges().get(edge).fromOpacity()), false);
+                animate(stops.get(1), "stop-opacity", frameList, f -> format(f.edges().get(edge).toOpacity()), false);
+            } else {
+                line.setAttribute("stroke", svgDocument.stroke());
+                line.setAttribute("stroke-opacity", format(averageOpacity(first.edges().get(edge))));
+                animate(line, "stroke-opacity", frameList, f -> format(averageOpacity(f.edges().get(edge))), false);
+            }
             animate(line, gradient, "x1", frameList, f -> f.edges().get(edge).from().getX().doubleValue());
             animate(line, gradient, "y1", frameList, f -> f.edges().get(edge).from().getY().doubleValue());
             animate(line, gradient, "x2", frameList, f -> f.edges().get(edge).to().getX().doubleValue());
             animate(line, gradient, "y2", frameList, f -> f.edges().get(edge).to().getY().doubleValue());
-            animate(stops.get(0), "stop-opacity", frameList, f -> format(f.edges().get(edge).fromOpacity()), false);
-            animate(stops.get(1), "stop-opacity", frameList, f -> format(f.edges().get(edge).toOpacity()), false);
             switch (hiddenEdges) {
                 // browsers don't animate from or to 'none', so a solid line is one long dash
                 case DASHED -> discrete(line, "stroke-dasharray", frameList, f -> f.edges().get(edge).hidden() ? DASHES : "1,0");
@@ -259,8 +273,8 @@ public class SVGPolyhedron<
             for (int i = 0; i < first.vertices().size(); i++) {
                 int vertex = i;
                 Element dot = dot(g, first.vertices().get(vertex));
-                animate(dot, "cx", frameList, f -> format(f.vertices().get(vertex).at().getX().doubleValue()), false);
-                animate(dot, "cy", frameList, f -> format(f.vertices().get(vertex).at().getY().doubleValue()), false);
+                animate(dot, "cx", frameList, f -> SVG3DGroup.coordinate(f.vertices().get(vertex).at().getX().doubleValue()), false);
+                animate(dot, "cy", frameList, f -> SVG3DGroup.coordinate(f.vertices().get(vertex).at().getY().doubleValue()), false);
                 animate(dot, "fill-opacity", frameList, f -> format(f.vertices().get(vertex).opacity()), false);
                 if (hiddenEdges == HiddenEdges.HIDDEN) {
                     discrete(dot, "visibility", frameList, f -> f.vertices().get(vertex).hidden() ? "hidden" : "visible");
@@ -270,11 +284,25 @@ public class SVGPolyhedron<
     }
 
     /**
-     * Animates a coordinate of a line, and the same coordinate of its gradient.
+     * Animates a coordinate of a line, and the same coordinate of its gradient, if it has one.
      */
     private void animate(Element line, Element gradient, String attribute, List<Frame> frameList, Function<Frame, Double> value) {
-        animate(line, attribute, frameList, f -> format(value.apply(f)), false);
-        animate(gradient, attribute, frameList, f -> format(value.apply(f)), false);
+        animate(line, attribute, frameList, f -> SVG3DGroup.coordinate(value.apply(f)), false);
+        if (gradient != null) {
+            animate(gradient, attribute, frameList, f -> SVG3DGroup.coordinate(value.apply(f)), false);
+        }
+    }
+
+    /**
+     * Whether the opacity changes enough along the edge to be worth a gradient. Otherwise the edge gets its average
+     * opacity, which keeps the document much smaller: most edges of a polyhedron with many faces are short.
+     */
+    private static boolean needsGradient(EdgeState edge) {
+        return Math.abs(edge.fromOpacity() - edge.toOpacity()) >= GRADIENT_THRESHOLD;
+    }
+
+    private static double averageOpacity(EdgeState edge) {
+        return (edge.fromOpacity() + edge.toOpacity()) / 2;
     }
 
     private void discrete(Element element, String attribute, List<Frame> frameList, Function<Frame, String> value) {
@@ -312,10 +340,10 @@ public class SVGPolyhedron<
 
     private static Element line(Element g, EdgeState edge) {
         Element line = createElement(g.getOwnerDocument(), "line");
-        line.setAttribute("x1", String.valueOf(edge.from().getX().doubleValue()));
-        line.setAttribute("y1", String.valueOf(edge.from().getY().doubleValue()));
-        line.setAttribute("x2", String.valueOf(edge.to().getX().doubleValue()));
-        line.setAttribute("y2", String.valueOf(edge.to().getY().doubleValue()));
+        line.setAttribute("x1", SVG3DGroup.coordinate(edge.from().getX().doubleValue()));
+        line.setAttribute("y1", SVG3DGroup.coordinate(edge.from().getY().doubleValue()));
+        line.setAttribute("x2", SVG3DGroup.coordinate(edge.to().getX().doubleValue()));
+        line.setAttribute("y2", SVG3DGroup.coordinate(edge.to().getY().doubleValue()));
         line.setAttribute("stroke-width", "1");
         g.appendChild(line);
         return line;
@@ -323,8 +351,8 @@ public class SVGPolyhedron<
 
     private static Element dot(Element g, VertexState vertex) {
         Element dot = createElement(g.getOwnerDocument(), "circle");
-        dot.setAttribute("cx", String.valueOf(vertex.at().getX().doubleValue()));
-        dot.setAttribute("cy", String.valueOf(vertex.at().getY().doubleValue()));
+        dot.setAttribute("cx", SVG3DGroup.coordinate(vertex.at().getX().doubleValue()));
+        dot.setAttribute("cy", SVG3DGroup.coordinate(vertex.at().getY().doubleValue()));
         dot.setAttribute("r", "1.1");
         dot.setAttribute("fill", "#ff0000");
         dot.setAttribute("fill-opacity", format(vertex.opacity()));

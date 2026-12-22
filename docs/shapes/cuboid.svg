@@ -2,107 +2,107 @@
     <g transform="translate(103,103)">
         <g id="grid">
             <!--Grid-->
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-106.14814814814815" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-89.85185185185185" x2="-89.85185185185185" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-73.55555555555556" x2="-73.55555555555556" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-57.25925925925926" x2="-57.25925925925926" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-40.96296296296296" x2="-40.96296296296296" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-24.666666666666668" x2="-24.666666666666668" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-8.37037037037037" x2="-8.37037037037037" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="7.925925925925926" x2="7.925925925925926" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="24.22222222222222" x2="24.22222222222222" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="40.51851851851852" x2="40.51851851851852" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="56.81481481481482" x2="56.81481481481482" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="61.7037037037037" x2="61.7037037037037" y1="-106.14814814814815" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-106.14814814814815" y2="-106.14814814814815"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-89.85185185185185" y2="-89.85185185185185"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-73.55555555555556" y2="-73.55555555555556"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-57.25925925925926" y2="-57.25925925925926"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-40.96296296296296" y2="-40.96296296296296"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-24.666666666666668" y2="-24.666666666666668"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="-8.37037037037037" y2="-8.37037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="7.925925925925926" y2="7.925925925925926"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="24.22222222222222" y2="24.22222222222222"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="40.51851851851852" y2="40.51851851851852"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="56.81481481481482" y2="56.81481481481482"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="61.7037037037037" y2="61.7037037037037"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-89.85185185185185" x2="-72.11764705882354" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-73.55555555555556" x2="-46.23529411764706" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-57.25925925925926" x2="-20.352941176470587" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-40.96296296296296" x2="5.529411764705882" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-24.666666666666668" x2="31.41176470588235" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-8.37037037037037" x2="57.294117647058826" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="7.925925925925926" x2="83.17647058823529" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="24.22222222222222" x2="109.05882352941177" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="40.51851851851852" x2="134.94117647058823" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="56.81481481481482" x2="160.8235294117647" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="61.7037037037037" x2="168.58823529411765" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="61.7037037037037" y1="61.7037037037037" y2="61.7037037037037"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-106.15" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-89.85" x2="-89.85" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-73.56" x2="-73.56" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-57.26" x2="-57.26" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-40.96" x2="-40.96" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-24.67" x2="-24.67" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-8.37" x2="-8.37" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="7.93" x2="7.93" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="24.22" x2="24.22" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="40.52" x2="40.52" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="56.81" x2="56.81" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="61.7" x2="61.7" y1="-106.15" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-106.15" y2="-106.15"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-89.85" y2="-89.85"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-73.56" y2="-73.56"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-57.26" y2="-57.26"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-40.96" y2="-40.96"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-24.67" y2="-24.67"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="-8.37" y2="-8.37"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="7.93" y2="7.93"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="24.22" y2="24.22"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="40.52" y2="40.52"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="56.81" y2="56.81"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="61.7" y2="61.7"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-89.85" x2="-72.12" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-73.56" x2="-46.24" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-57.26" x2="-20.35" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-40.96" x2="5.53" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-24.67" x2="31.41" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-8.37" x2="57.29" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="7.93" x2="83.18" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="24.22" x2="109.06" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="40.52" x2="134.94" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="56.81" x2="160.82" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="61.7" x2="168.59" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="61.7" y1="61.7" y2="61.7"/>
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-105.04" x2="76.24" y1="76.24" y2="76.24"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.73913043478261" x2="93.30434782608695" y1="93.30434782608695" y2="93.30434782608695"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-102.19047619047619" x2="113.61904761904762" y1="113.61904761904762" y2="113.61904761904762"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-100.3157894736842" x2="138.21052631578948" y1="138.21052631578948" y2="138.21052631578948"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-98.0" x2="168.58823529411765" y1="168.58823529411765" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-106.14814814814815" y2="-98.0"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-89.85185185185185" y2="-72.11764705882354"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-73.55555555555556" y2="-46.23529411764706"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-57.25925925925926" y2="-20.352941176470587"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-40.96296296296296" y2="5.529411764705882"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-24.666666666666668" y2="31.41176470588235"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="-8.37037037037037" y2="57.294117647058826"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="7.925925925925926" y2="83.17647058823529"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="24.22222222222222" y2="109.05882352941177"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="40.51851851851852" y2="134.94117647058823"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="56.81481481481482" y2="160.8235294117647"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-98.0" y1="61.7037037037037" y2="168.58823529411765"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.14814814814815" x2="-106.14814814814815" y1="-106.14814814814815" y2="61.7037037037037"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.74" x2="93.3" y1="93.3" y2="93.3"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-102.19" x2="113.62" y1="113.62" y2="113.62"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-100.32" x2="138.21" y1="138.21" y2="138.21"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-98" x2="168.59" y1="168.59" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-106.15" y2="-98"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-89.85" y2="-72.12"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-73.56" y2="-46.24"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-57.26" y2="-20.35"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-40.96" y2="5.53"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-24.67" y2="31.41"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="-8.37" y2="57.29"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="7.93" y2="83.18"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="24.22" y2="109.06"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="40.52" y2="134.94"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="56.81" y2="160.82"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-98" y1="61.7" y2="168.59"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-106.15" x2="-106.15" y1="-106.15" y2="61.7"/>
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-105.04" x2="-105.04" y1="-105.04" y2="76.24"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.73913043478261" x2="-103.73913043478261" y1="-103.73913043478261" y2="93.30434782608695"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-102.19047619047619" x2="-102.19047619047619" y1="-102.19047619047619" y2="113.61904761904762"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-100.3157894736842" x2="-100.3157894736842" y1="-100.3157894736842" y2="138.21052631578948"/>
-            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-98.0" x2="-98.0" y1="-98.0" y2="168.58823529411765"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.74" x2="-103.74" y1="-103.74" y2="93.3"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-102.19" x2="-102.19" y1="-102.19" y2="113.62"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-100.32" x2="-100.32" y1="-100.32" y2="138.21"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-98" x2="-98" y1="-98" y2="168.59"/>
         </g>
         <g>
             <defs>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-0" x1="48.51063829787234" x2="73.17073170731707" y1="-7.659574468085107" y2="8.78048780487805">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-0" x1="48.51" x2="73.17" y1="-7.66" y2="8.78">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-1" x1="-7.659574468085107" x2="8.78048780487805" y1="-45.1063829787234" y2="-34.146341463414636">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-1" x1="-7.66" x2="8.78" y1="-45.11" y2="-34.15">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-2" x1="48.51063829787234" x2="73.17073170731707" y1="-45.1063829787234" y2="-34.146341463414636">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-2" x1="48.51" x2="73.17" y1="-45.11" y2="-34.15">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-3" x1="-7.659574468085107" x2="8.78048780487805" y1="-7.659574468085107" y2="8.78048780487805">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-3" x1="-7.66" x2="8.78" y1="-7.66" y2="8.78">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
             </defs>
             <!--RectangularCuboid{60x40x30} at (30,-20,0)-->
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="48.51063829787234" x2="48.51063829787234" y1="-45.1063829787234" y2="-7.659574468085107"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-7.659574468085107" x2="48.51063829787234" y1="-7.659574468085107" y2="-7.659574468085107"/>
-            <line stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="48.51063829787234" x2="73.17073170731707" y1="-7.659574468085107" y2="8.78048780487805"/>
-            <line stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-7.659574468085107" x2="48.51063829787234" y1="-45.1063829787234" y2="-45.1063829787234"/>
-            <line stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-7.659574468085107" x2="-7.659574468085107" y1="-45.1063829787234" y2="-7.659574468085107"/>
-            <line stroke="url(#fade-1)" stroke-width="1" x1="-7.659574468085107" x2="8.78048780487805" y1="-45.1063829787234" y2="-34.146341463414636"/>
-            <line stroke="url(#fade-2)" stroke-width="1" x1="48.51063829787234" x2="73.17073170731707" y1="-45.1063829787234" y2="-34.146341463414636"/>
-            <line stroke="url(#fade-3)" stroke-width="1" x1="-7.659574468085107" x2="8.78048780487805" y1="-7.659574468085107" y2="8.78048780487805"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78048780487805" x2="73.17073170731707" y1="-34.146341463414636" y2="-34.146341463414636"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78048780487805" x2="8.78048780487805" y1="-34.146341463414636" y2="8.78048780487805"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="73.17073170731707" x2="73.17073170731707" y1="-34.146341463414636" y2="8.78048780487805"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78048780487805" x2="73.17073170731707" y1="8.78048780487805" y2="8.78048780487805"/>
-            <circle cx="-7.659574468085107" cy="-45.1063829787234" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="48.51063829787234" cy="-45.1063829787234" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="-7.659574468085107" cy="-7.659574468085107" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="48.51063829787234" cy="-7.659574468085107" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="8.78048780487805" cy="-34.146341463414636" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
-            <circle cx="73.17073170731707" cy="-34.146341463414636" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
-            <circle cx="8.78048780487805" cy="8.78048780487805" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
-            <circle cx="73.17073170731707" cy="8.78048780487805" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="48.51" x2="48.51" y1="-45.11" y2="-7.66"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-7.66" x2="48.51" y1="-7.66" y2="-7.66"/>
+            <line stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="48.51" x2="73.17" y1="-7.66" y2="8.78"/>
+            <line stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-7.66" x2="48.51" y1="-45.11" y2="-45.11"/>
+            <line stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-7.66" x2="-7.66" y1="-45.11" y2="-7.66"/>
+            <line stroke="url(#fade-1)" stroke-width="1" x1="-7.66" x2="8.78" y1="-45.11" y2="-34.15"/>
+            <line stroke="url(#fade-2)" stroke-width="1" x1="48.51" x2="73.17" y1="-45.11" y2="-34.15"/>
+            <line stroke="url(#fade-3)" stroke-width="1" x1="-7.66" x2="8.78" y1="-7.66" y2="8.78"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78" x2="73.17" y1="-34.15" y2="-34.15"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78" x2="8.78" y1="-34.15" y2="8.78"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="73.17" x2="73.17" y1="-34.15" y2="8.78"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78" x2="73.17" y1="8.78" y2="8.78"/>
+            <circle cx="-7.66" cy="-45.11" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
+            <circle cx="48.51" cy="-45.11" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
+            <circle cx="-7.66" cy="-7.66" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
+            <circle cx="48.51" cy="-7.66" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
+            <circle cx="8.78" cy="-34.15" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
+            <circle cx="73.17" cy="-34.15" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
+            <circle cx="8.78" cy="8.78" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
+            <circle cx="73.17" cy="8.78" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
         </g>
     </g>
     <g>

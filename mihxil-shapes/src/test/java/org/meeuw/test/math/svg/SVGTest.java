@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.List;
 
 import javax.xml.transform.stream.StreamResult;
 
@@ -20,6 +21,7 @@ import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.shapes.dim3.*;
@@ -196,7 +198,11 @@ public class SVGTest {
         for (int i = 0; i < types.length; i++) {
             document.addPolyhedron(new LocatedSolid<>(
                 new PlatonicSolid<>(types[i], RationalNumber.of(edges[i])),
-                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> {});
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> s
+                // turned a bit, to show some depth
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+                .startAngle(30)
+            );
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids.svg"))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
@@ -222,6 +228,62 @@ public class SVGTest {
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids-turning.svg"))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
+    }
+
+    @Test
+    void archimedeanSolids() throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(420, 260, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+        ArchimedeanSolidEnum[] types = ArchimedeanSolidEnum.values();
+        for (int i = 0; i < types.length; i++) {
+            // the edge length that gives a circumradius of about 32
+            double circumradius = new ArchimedeanSolid<>(types[i], RealNumber.of(1.0)).vertices().findFirst().orElseThrow().abs().doubleValue();
+            document.addPolyhedron(new LocatedSolid<>(
+                new ArchimedeanSolid<>(types[i], RationalNumber.of(Math.round(320 / circumradius), 10)),
+                FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO)), s -> s
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+                .startAngle(30)
+            );
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "archimedean-solids.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    @Test
+    void turningSolids() throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(420, 120, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+        RationalNumber thirty = RationalNumber.of(30);
+        List<Polyhedron<RationalNumber, BigDecimalElement>> solids = List.of(
+            new Prism<>(6, RationalNumber.of(25), RationalNumber.of(40)),
+            new Antiprism<>(5, thirty),
+            new Pyramid<>(4, RationalNumber.of(45), RationalNumber.of(45)),
+            new Pyramid<>(8, RationalNumber.of(20), RationalNumber.of(50)),
+            // a gem: the convex hull of some points
+            ConvexPolyhedron.of(
+                point(0, -20, 0), point(25, -5, 0), point(-25, -5, 0), point(0, -5, 25), point(0, -5, -25),
+                point(18, -12, 18), point(-18, -12, -18), point(18, -12, -18), point(-18, -12, 18),
+                point(0, 30, 0))
+        );
+        for (int i = 0; i < solids.size(); i++) {
+            document.addPolyhedron(new LocatedSolid<>(
+                solids.get(i),
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> s
+                .period(Duration.ofSeconds(20))
+                .frames(36)
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO))
+            );
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "solids-turning.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
+        return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
     }
     // end::solids[]
 

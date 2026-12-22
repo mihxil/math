@@ -152,10 +152,10 @@ class SVGSolidsDocumentTest {
         assertThat(lines.getLength()).isEqualTo(12);
         Element first = (Element) lines.item(0);
         // from vertex 0 (-1, -2, -3) to vertex 1 (1, -2, -3), moved 10 to the right, and z dropped
-        assertThat(first.getAttribute("x1")).isEqualTo("9.0");
-        assertThat(first.getAttribute("y1")).isEqualTo("-2.0");
-        assertThat(first.getAttribute("x2")).isEqualTo("11.0");
-        assertThat(first.getAttribute("y2")).isEqualTo("-2.0");
+        assertThat(first.getAttribute("x1")).isEqualTo("9");
+        assertThat(first.getAttribute("y1")).isEqualTo("-2");
+        assertThat(first.getAttribute("x2")).isEqualTo("11");
+        assertThat(first.getAttribute("y2")).isEqualTo("-2");
         assertThat(first.getAttribute("stroke")).isEqualTo("black");
         assertThat(g.getElementsByTagName("circle").getLength()).isEqualTo(8);
     }
@@ -171,8 +171,8 @@ class SVGSolidsDocumentTest {
         Element back = (Element) g.getElementsByTagName("line").item(0);   // from vertex 0 (-10, -10, -10) to 1 (10, -10, -10)
         double frontLength = Double.parseDouble(front.getAttribute("x2")) - Double.parseDouble(front.getAttribute("x1"));
         double backLength = Double.parseDouble(back.getAttribute("x2")) - Double.parseDouble(back.getAttribute("x1"));
-        assertThat(frontLength).isCloseTo(20 * 400 / 390d, within(1e-9));
-        assertThat(backLength).isCloseTo(20 * 400 / 410d, within(1e-9));
+        assertThat(frontLength).isCloseTo(20 * 400 / 390d, within(0.02));
+        assertThat(backLength).isCloseTo(20 * 400 / 410d, within(0.02));
     }
 
     /**
@@ -242,6 +242,16 @@ class SVGSolidsDocumentTest {
             .anyMatch(a -> "visibility".equals(a.getAttribute("attributeName")));
         assertThatThrownBy(() -> lines(b -> b.period(Duration.ofSeconds(1)).frames(0), "line"))
             .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void startAngle() {
+        // a cube turned 45° around the vertical axis, with the eye level with its middle: two side faces face the eye.
+        // Hidden are the vertical edge at the back, and the 4 edges of the top and bottom at the back.
+        List<Element> turned = lines(b -> b.startAngle(45), "line");
+        assertThat(turned).hasSize(12);
+        assertThat(turned.stream().filter(l -> "3,2".equals(l.getAttribute("stroke-dasharray")))).hasSize(5);
+        assertThat(lines(b -> b.startAngle(45), "animate")).isEmpty();
     }
 
     private List<Element> lines(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
