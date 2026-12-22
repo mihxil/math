@@ -147,7 +147,8 @@ Solids are drawn by projecting them on the paper. The projection is pluggable: a
 a given point sees, a `ParallelProjection` drops the depth. Without one, the document uses a central projection from
 an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed. With a
 `period`, a polyhedron slowly turns around an axis, using SVG animation, and with a `startAngle` it is drawn turned.
-With a `fill` color its faces are filled, shaded by a light from the upper left.
+With a `fill` color its faces are filled, shaded by a light from the upper left. Solids standing still hide each other:
+the parts of edges behind another solid are drawn like hidden edges. Turning solids are only drawn from far to near.
 
 The polyhedra are the rectangular cuboid, the platonic and the 13 Archimedean solids, prisms, antiprisms, pyramids, and
 the convex hull of any points (`ConvexPolyhedron`). They all have their vertices, edges and faces, and from those their
@@ -310,6 +311,33 @@ void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> mid
     }
 }
 
+@Test
+void overlappingSolids() throws Exception {
+    overlappingSolids("overlapping-solids.svg", s -> {});
+    overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
+}
+
+/**
+ * Solids standing still hide each other.
+ */
+void overlappingSolids(String file, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> turned = s -> how.accept(s
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+        .startAngle(30));
+    document.addPolyhedron(new LocatedSolid<>(
+        new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(-35, -10, -60)), turned);
+    document.addPolyhedron(new LocatedSolid<>(
+        new PlatonicSolid<>(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(35)), point(10, 15, 20)), turned);
+    document.addPolyhedron(new LocatedSolid<>(
+        new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(20)), point(50, -25, -30)), turned);
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+
 static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
     return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
 }
@@ -327,3 +355,6 @@ image:{docs}/shapes/solids-turning.svg[width=420,title="prism, antiprism, pyrami
 image:{docs}/shapes/filled-solids.svg[width=420,title="filled solids", link="{docs}/shapes/filled-solids.svg"]
 
 image:{docs}/shapes/filled-solids-turning.svg[width=420,title="turning filled solids", link="{docs}/shapes/filled-solids-turning.svg"]
+
+image:{docs}/shapes/overlapping-solids.svg[width=200,title="overlapping solids", link="{docs}/shapes/overlapping-solids.svg"]
+image:{docs}/shapes/overlapping-solids-filled.svg[width=200,title="overlapping filled solids", link="{docs}/shapes/overlapping-solids-filled.svg"]
