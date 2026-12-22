@@ -499,6 +499,16 @@ export class CalculatorClass extends BaseClass {
     }
 
     /**
+     * Called when switching to this demo, see BaseClass#clearUrl
+     */
+    updateUrl() {
+        // the fields may not be loaded yet
+        if (this.field.value) {
+            this.fieldToUrl();
+        }
+    }
+
+    /**
      * Puts the selected field in the URL (replacing the current history entry), so it can be bookmarked
      */
     fieldToUrl() {

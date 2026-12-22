@@ -40,7 +40,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     </div>
     <div class="shapes_3d">
       <label for="shapes_period">Turn in (s)</label>
-      <input type="number" id="shapes_period" value="0" min="0" max="120" title="0 to stand still" />
+      <input type="number" id="shapes_period" value="10" min="0" max="120" title="0 to stand still" />
     </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>

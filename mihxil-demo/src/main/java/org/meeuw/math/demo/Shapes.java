@@ -66,6 +66,12 @@ public class Shapes {
      */
     static final double MARGIN = 0.96;
 
+    /**
+     * The number of frames of a turn. Half the default, since drawing in the browser is slow, and the animation
+     * interpolates between them.
+     */
+    static final int FRAMES = 36;
+
     private Shapes() {
     }
 
@@ -152,11 +158,11 @@ public class Shapes {
         RealNumber h = RealNumber.of(scale * proportion);
         switch (type) {
             case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s)), b -> b
-                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
             case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(startAngle, hidden, color, turn));
             case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(startAngle, hidden, color, turn));
             default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
-                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn));
+                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -246,7 +252,7 @@ public class Shapes {
 
     private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(
         double startAngle, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn) {
-        return b -> b.axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).rulings(12);
+        return b -> b.axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).rulings(12);
     }
 
     static Polyhedron<RealNumber, RealNumber> polyhedron(String type, RealNumber size, RealNumber height, int sides) {
