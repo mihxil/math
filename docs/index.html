@@ -2148,26 +2148,7 @@ assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">D
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">org.meeuw.configuration.ConfigurationService</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.jupiter.WithNumberConfiguration</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.dim3.FieldVector3</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.abstractalgebra.reals.RealNumber</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.shapes.Angle</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.shapes.dim2</span>.*;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.shapes.dim3</span>.*;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.shapes.dim3.projection.CentralProjection</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.svg.SVG</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.NumberConfiguration</span>;
-<span class="keyword">import</span> <span class="include">org.meeuw.math.text.configuration.UncertaintyConfiguration</span>;
-
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.math.svg.SVGDocument.default2DDocument</span>;
-<span class="keyword">import</span> <span class="include">static</span> <span class="include">org.meeuw.math.svg.SVGDocument.default3DDocument</span>;
-
-
-
-....
+<pre class="CodeRay highlight"><code data-lang="java">....
 
 
 <span class="annotation">@ParameterizedTest</span>
@@ -2296,7 +2277,8 @@ assertThat(mes.optionalDurationValue()).contains(<span class="predefined-type">D
 <p>Solids are drawn by projecting them on the paper. The projection is pluggable: a <code>CentralProjection</code> is what an eye at
 a given point sees, a <code>ParallelProjection</code> drops the depth. Without one, the document uses a central projection from
 an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed. With a
-<code>period</code>, a polyhedron slowly turns around an axis, using SVG animation, and with a <code>startAngle</code> it is drawn turned.</p>
+<code>period</code>, a polyhedron slowly turns around an axis, using SVG animation, and with a <code>startAngle</code> it is drawn turned.
+With a <code>fill</code> color its faces are filled, shaded by a light from the upper left.</p>
 </div>
 <div class="paragraph">
 <p>The polyhedra are the rectangular cuboid, the platonic and the 13 Archimedean solids, prisms, antiprisms, pyramids, and
@@ -2408,13 +2390,54 @@ volume and surface area.</p>
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; solids.size(); i++) {
         document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             solids.get(i),
-            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -&gt; s
-            .period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>))
-            .frames(<span class="integer">36</span>)
-            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">5</span>), RationalNumber.ZERO))
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)),
+            s -&gt; s
+                .period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>))
+                .frames(<span class="integer">36</span>)
+                .hiddenEdges(DOTTED)
+                .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">5</span>), RationalNumber.ZERO))
+
         );
     }
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">solids-turning.svg</span><span class="delimiter">&quot;</span></span>))) {
+        SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
+    }
+}
+
+<span class="annotation">@Test</span>
+<span class="type">void</span> filledSolids() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    filledSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">filled-solids.svg</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(<span class="integer">13</span>)), s -&gt; s.startAngle(<span class="integer">30</span>));
+}
+
+<span class="annotation">@Test</span>
+<span class="type">void</span> filledSolidsTurning() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    filledSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">filled-solids-turning.svg</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(<span class="integer">13</span>)), s -&gt; s.period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>)).frames(<span class="integer">36</span>));
+}
+
+<span class="type">void</span> filledSolids(<span class="predefined-type">String</span> file, Polyhedron&lt;RationalNumber, BigDecimalElement&gt; middle, Consumer&lt;SVGPolyhedron.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; how) <span class="directive">throws</span> <span class="exception">Exception</span> {
+    <span class="type">var</span> document = default3DDocument()
+        .withSize(RectangularCuboid.of(<span class="integer">420</span>, <span class="integer">120</span>, <span class="integer">100</span>))
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">1000</span>)));
+    <span class="predefined-type">List</span>&lt;Polyhedron&lt;RationalNumber, BigDecimalElement&gt;&gt; solids = <span class="predefined-type">List</span>.of(
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">40</span>)),
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(<span class="integer">35</span>)),
+        middle,
+        <span class="keyword">new</span> Prism&lt;&gt;(<span class="integer">6</span>, RationalNumber.of(<span class="integer">25</span>), RationalNumber.of(<span class="integer">40</span>)),
+        ConvexPolyhedron.of(
+            point(<span class="integer">0</span>, -<span class="integer">20</span>, <span class="integer">0</span>), point(<span class="integer">25</span>, -<span class="integer">5</span>, <span class="integer">0</span>), point(-<span class="integer">25</span>, -<span class="integer">5</span>, <span class="integer">0</span>), point(<span class="integer">0</span>, -<span class="integer">5</span>, <span class="integer">25</span>), point(<span class="integer">0</span>, -<span class="integer">5</span>, -<span class="integer">25</span>),
+            point(<span class="integer">18</span>, -<span class="integer">12</span>, <span class="integer">18</span>), point(-<span class="integer">18</span>, -<span class="integer">12</span>, -<span class="integer">18</span>), point(<span class="integer">18</span>, -<span class="integer">12</span>, -<span class="integer">18</span>), point(-<span class="integer">18</span>, -<span class="integer">12</span>, <span class="integer">18</span>),
+            point(<span class="integer">0</span>, <span class="integer">30</span>, <span class="integer">0</span>))
+    );
+    <span class="predefined-type">String</span><span class="type">[]</span> colors = {<span class="string"><span class="delimiter">&quot;</span><span class="content">#3366cc</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#dc3912</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#ff9900</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#109618</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#990099</span><span class="delimiter">&quot;</span></span>};
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; solids.size(); i++) {
+        <span class="predefined-type">String</span> color = colors[i];
+        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+            solids.get(i),
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -&gt; how.accept(s
+            .fill(color)
+            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))));
+    }
+    <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
 }
@@ -2436,6 +2459,12 @@ volume and surface area.</p>
 </div>
 <div class="paragraph">
 <p><span class="image"><a class="image" href="./shapes/solids-turning.svg"><img src="./shapes/solids-turning.svg" alt="solids turning" width="420" title="prism, antiprism, pyramids and a convex hull"></a></span></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><a class="image" href="./shapes/filled-solids.svg"><img src="./shapes/filled-solids.svg" alt="filled solids" width="420" title="filled solids"></a></span></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><a class="image" href="./shapes/filled-solids-turning.svg"><img src="./shapes/filled-solids-turning.svg" alt="filled solids turning" width="420" title="turning filled solids"></a></span></p>
 </div>
 </div>
 </div>
@@ -5079,7 +5108,7 @@ table(rows) {
 <p class="tableblock"> <code>UnitsParser.symbolsOf</code> lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as <code>floz</code>.</p>
 <p class="tableblock"> Descriptions of units and systems have links to their sources.</p>
 <p class="tableblock"> <code>BasicUncertainInstant</code> and <code>BasicUncertainDuration</code> hold an <code>Instant</code> and a <code>Duration</code>. Statistics of instants and durations have their own classes, <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>, which are also uncertain instants and durations. Their windowed versions are <code>WindowedStatisticalInstant</code> and <code>WindowedStatisticalDuration</code>. The modes of <code>StatisticalLong</code> are deprecated.</p>
-<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces.</p>
+<p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids, prisms, antiprisms, pyramids and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded.</p>
 <p class="tableblock"> See the <a href="https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1">release notes</a> for upgrading.</p></td>
 </tr>
 <tr>
