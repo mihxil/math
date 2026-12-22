@@ -6,9 +6,14 @@ on:
     branches:
       - 'main'
       - '**-SNAPSHOT'
+    # only documentation, and the page of the demo (its javascript and css): the maven build doesn't use those
     paths-ignore:
-      - '**/README.adoc'
+      - '**/*.adoc'
+      - '**/*-docinfo.html'
+      - '**/*.md'
       - 'docs/**'
+      - 'mihxil-demo/resources/**'
+      - 'mihxil-demo/sass/**'
       - '.github/workflows/publish-documentation.yml'
   workflow_dispatch:
     inputs:
