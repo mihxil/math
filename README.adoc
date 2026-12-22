@@ -1238,15 +1238,17 @@ image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-shapes.svg[Ma
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-shapes.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-shapes]
 
 The `shapes` module contains implementations for several 2 and 3-dimensional shapes, like circles, spheres, and polygons.
+They know their properties, like their area or volume, and they can be drawn as SVG.
+
+== Figures in the plane
+
+=== Regular polygons
+
+A regular polygon is made from its number of sides and its size. A `default2DDocument()` draws it, here with a grid,
+the information about it (`addInfo()`), and the circles and the rectangle around and in it. A figure can be rotated.
 
 [source,java]
 ----
-
-
-
-....
-
-
 @ParameterizedTest
 @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20})
 void regularPolygons(int n ) throws Exception {
@@ -1289,8 +1291,9 @@ void rotatedPolygon() throws Exception {
 }
 
 ----
+
 image:{docs}/shapes/3-gon.svg[width={iwidth},title="triangle", link="{docs}/shapes/3-gon.svg"]
-image:{docs}/shapes/rotated-3-gon.svg[width={iwidth},title="triangle", link="{docs}/shapes/rotated-3-gon.svg"]
+image:{docs}/shapes/rotated-3-gon.svg[width={iwidth},title="rotated triangle", link="{docs}/shapes/rotated-3-gon.svg"]
 image:{docs}/shapes/4-gon.svg[width={iwidth},title="square", link="{docs}/shapes/4-gon.svg"]
 image:{docs}/shapes/5-gon.svg[width={iwidth},title="pentagon", link="{docs}/shapes/5-gon.svg"]
 image:{docs}/shapes/6-gon.svg[width={iwidth},title="hexagon", link="{docs}/shapes/6-gon.svg"]
@@ -1298,6 +1301,11 @@ image:{docs}/shapes/7-gon.svg[width={iwidth},title="heptagon", link="{docs}/shap
 image:{docs}/shapes/8-gon.svg[width={iwidth},title="octagon", link="{docs}/shapes/8-gon.svg"]
 image:{docs}/shapes/9-gon.svg[width={iwidth},title="nonagon", link="{docs}/shapes/9-gon.svg"]
 image:{docs}/shapes/10-gon.svg[width={iwidth},title="decagon", link="{docs}/shapes/10-gon.svg"]
+
+=== Rectangles, circles and ellipses
+
+Other figures are drawn the same way. The circumscribed circle and rectangle are those of every figure, and the
+attributes of what is drawn can be changed, like the color of the rectangle around the circle.
 
 [source,java]
 ----
@@ -1367,16 +1375,14 @@ image:{docs}/shapes/rectangle.svg[width={iwidth},title="rectangle", link="{docs}
 image:{docs}/shapes/circle.svg[width={iwidth},title="circle", link="{docs}/shapes/circle.svg"]
 image:{docs}/shapes/ellipse.svg[width={iwidth},title="ellipse", link="{docs}/shapes/ellipse.svg"]
 
+== Solids in space
+
+=== Projection
+
 Solids are drawn by projecting them on the paper. The projection is pluggable: a `CentralProjection` is what an eye at
 a given point sees, a `ParallelProjection` drops the depth. Without one, the document uses a central projection from
-an eye in front of the middle. Edges fade out with depth, and edges hidden behind the solid itself are dashed. With a
-`period`, a polyhedron slowly turns around an axis, using SVG animation, and with a `startAngle` it is drawn turned.
-With a `fill` color its faces are filled, shaded by a light from the upper left. Solids standing still hide each other:
-the parts of edges behind another solid are drawn like hidden edges. Turning solids are only drawn from far to near.
-
-The polyhedra are the rectangular cuboid, the platonic and the 13 Archimedean solids, prisms, antiprisms, pyramids, and
-the convex hull of any points (`ConvexPolyhedron`). They all have their vertices, edges and faces, and from those their
-volume and surface area.
+an eye in front of the middle. A solid is placed in space with a `LocatedSolid`. Edges fade out with depth, and edges
+hidden behind the solid itself are dashed.
 
 [source,java]
 ----
@@ -1398,7 +1404,21 @@ void cuboid() throws Exception {
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+static FieldVector3<BigDecimalElement, BigDecimalElement> eye(long x, long y, long z) {
+    return FieldVector3.of(BigDecimalElement.of(x), BigDecimalElement.of(y), BigDecimalElement.of(z));
+}
+----
 
+image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shapes/cuboid.svg"]
+
+=== The Platonic solids
+
+The polyhedra all have their vertices, edges and faces, and from those their volume and surface area. Like all solids,
+they also have the sphere and the cuboid around them (`circumscribedSphere()`, `circumscribedCuboid()`). With an `axis`
+and a `startAngle`, a solid is drawn turned.
+
+[source,java]
+----
 @Test
 void platonicSolids() throws Exception {
     var document = default3DDocument()
@@ -1420,7 +1440,16 @@ void platonicSolids() throws Exception {
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+----
 
+image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]
+
+=== Turning
+
+With a `period`, a solid slowly turns around its axis, using SVG animation.
+
+[source,java]
+----
 @Test
 void turningPlatonicSolids() throws Exception {
     var document = default3DDocument()
@@ -1441,7 +1470,16 @@ void turningPlatonicSolids() throws Exception {
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+----
 
+image:{docs}/shapes/platonic-solids-turning.svg[width=420,title="turning platonic solids", link="{docs}/shapes/platonic-solids-turning.svg"]
+
+=== The Archimedean solids
+
+All 13 of them.
+
+[source,java]
+----
 @Test
 void archimedeanSolids() throws Exception {
     var document = default3DDocument()
@@ -1462,7 +1500,17 @@ void archimedeanSolids() throws Exception {
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+----
 
+image:{docs}/shapes/archimedean-solids.svg[width=420,title="archimedean solids", link="{docs}/shapes/archimedean-solids.svg"]
+
+=== Prisms, antiprisms, pyramids and convex hulls
+
+The convex hull of any points (`ConvexPolyhedron`) is a polyhedron too. What is behind can also be dotted (`DOTTED`),
+or left out (`HIDDEN`).
+
+[source,java]
+----
 @Test
 void turningSolids() throws Exception {
     var document = default3DDocument()
@@ -1496,17 +1544,29 @@ void turningSolids() throws Exception {
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
+    return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
+}
+----
 
+image:{docs}/shapes/solids-turning.svg[width=420,title="prism, antiprism, pyramids and a convex hull", link="{docs}/shapes/solids-turning.svg"]
+
+=== Filled faces
+
+With a `fill` color the faces are filled, shaded by a light from the upper left. The color is set only once, on the
+group of the solid, and the faces inherit it, with their shading as a layer of black over them. So the color can be
+changed afterwards, e.g. with CSS, without drawing the solid again.
+
+[source,java]
+----
 @Test
 void filledSolids() throws Exception {
     filledSolids("filled-solids.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.startAngle(30));
 }
-
 @Test
 void filledSolidsTurning() throws Exception {
     filledSolids("filled-solids-turning.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.period(Duration.ofSeconds(20)).frames(36));
 }
-
 void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> middle, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
     var document = default3DDocument()
         .withSize(RectangularCuboid.of(420, 120, 100))
@@ -1534,66 +1594,24 @@ void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> mid
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
+----
 
-@Test
-void spheres() throws Exception {
-    spheres("spheres.svg", s -> {}, p -> {});
-    spheres("spheres-filled.svg", s -> s.fill("#cc6644"), p -> p.fill("#6699cc"));
-    spheres("spheres-turning.svg", s -> s.period(Duration.ofSeconds(20)), p -> {});
-}
+image:{docs}/shapes/filled-solids.svg[width=420,title="filled solids", link="{docs}/shapes/filled-solids.svg"]
 
-/**
- * A sphere, with a tilted axis, in front of a cube and partly behind it.
- */
-void spheres(String file,
-             Consumer<SVGSphere.Builder<RationalNumber, BigDecimalElement>> sphere,
-             Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> polyhedron) throws Exception {
-    var document = default3DDocument()
-        .withSize(RectangularCuboid.of(200, 140, 100))
-        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
-    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(40)), point(-30, 0, 0)), s -> sphere.accept(s
-        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(-3), RationalNumber.of(1)))));
-    document.addPolyhedron(new LocatedSolid<>(
-        new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(35, 10, -40)), p -> polyhedron.accept(p
-        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
-        .startAngle(30)));
-    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(45, 5, 40)), sphere);
-    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
-        SVG.marshal(document.buildDocument(), new StreamResult(fos));
-    }
-}
+image:{docs}/shapes/filled-solids-turning.svg[width=420,title="turning filled solids", link="{docs}/shapes/filled-solids-turning.svg"]
 
-@Test
-void cylindersAndCones() throws Exception {
-    cylindersAndCones("cylinders-and-cones.svg", s -> {});
-    cylindersAndCones("cylinders-and-cones-filled.svg", s -> s.fill("#6699cc"));
-    cylindersAndCones("cylinders-and-cones-turning.svg", s -> s.period(Duration.ofSeconds(20)));
-}
+=== Hiding each other
 
-/**
- * A cylinder and a cone, tilted, with a sphere in front of them.
- */
-void cylindersAndCones(String file, Consumer<SVGSolidOfRevolution.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
-    var document = default3DDocument()
-        .withSize(RectangularCuboid.of(200, 140, 100))
-        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
-    FieldVector3<RationalNumber, BigDecimalElement> axis = FieldVector3.of(RationalNumber.of(1), RationalNumber.ZERO, RationalNumber.of(1));
-    document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20)),
-        s -> how.accept(s.axis(axis).startAngle(25).rulings(12)));
-    document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20)),
-        s -> how.accept(s.axis(axis).startAngle(-30).rulings(12)));
-    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(20)), point(-15, 25, 40)), s -> {});
-    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
-        SVG.marshal(document.buildDocument(), new StreamResult(fos));
-    }
-}
+Solids standing still hide each other: the parts of edges behind another solid are drawn like hidden edges. Turning
+solids are only drawn from far to near.
 
+[source,java]
+----
 @Test
 void overlappingSolids() throws Exception {
     overlappingSolids("overlapping-solids.svg", s -> {});
     overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
 }
-
 /**
  * Solids standing still hide each other.
  */
@@ -1614,37 +1632,81 @@ void overlappingSolids(String file, Consumer<SVGPolyhedron.Builder<RationalNumbe
         SVG.marshal(document.buildDocument(), new StreamResult(fos));
     }
 }
-
-static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
-    return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
-}
 ----
-
-image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shapes/cuboid.svg"]
-image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]
-
-image:{docs}/shapes/platonic-solids-turning.svg[width=420,title="turning platonic solids", link="{docs}/shapes/platonic-solids-turning.svg"]
-
-image:{docs}/shapes/archimedean-solids.svg[width=420,title="archimedean solids", link="{docs}/shapes/archimedean-solids.svg"]
-
-image:{docs}/shapes/solids-turning.svg[width=420,title="prism, antiprism, pyramids and a convex hull", link="{docs}/shapes/solids-turning.svg"]
-
-image:{docs}/shapes/filled-solids.svg[width=420,title="filled solids", link="{docs}/shapes/filled-solids.svg"]
-
-image:{docs}/shapes/filled-solids-turning.svg[width=420,title="turning filled solids", link="{docs}/shapes/filled-solids-turning.svg"]
 
 image:{docs}/shapes/overlapping-solids.svg[width=200,title="overlapping solids", link="{docs}/shapes/overlapping-solids.svg"]
 image:{docs}/shapes/overlapping-solids-filled.svg[width=200,title="overlapping filled solids", link="{docs}/shapes/overlapping-solids-filled.svg"]
 
+=== Spheres
+
 Spheres are drawn like a globe, with meridians and parallels around an axis, with `addSphere`. They hide, and are
 hidden by, other solids too. A turning sphere still hides others, but only the order of drawing hides it.
+
+[source,java]
+----
+@Test
+void spheres() throws Exception {
+    spheres("spheres.svg", s -> {}, p -> {});
+    spheres("spheres-filled.svg", s -> s.fill("#cc6644"), p -> p.fill("#6699cc"));
+    spheres("spheres-turning.svg", s -> s.period(Duration.ofSeconds(20)), p -> {});
+}
+/**
+ * A sphere, with a tilted axis, in front of a cube and partly behind it.
+ */
+void spheres(String file,
+             Consumer<SVGSphere.Builder<RationalNumber, BigDecimalElement>> sphere,
+             Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> polyhedron) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(40)), point(-30, 0, 0)), s -> sphere.accept(s
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(-3), RationalNumber.of(1)))));
+    document.addPolyhedron(new LocatedSolid<>(
+        new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(35, 10, -40)), p -> polyhedron.accept(p
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+        .startAngle(30)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(45, 5, 40)), sphere);
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
 
 image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/spheres.svg"]
 image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
 image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
 
+=== Cylinders and cones
+
 Cylinders and cones are drawn with `addCylinder` and `addCone`: their circles, the outline of the side, and lines along
 the side (`rulings`). Like polyhedra, they can be turned, turn, be filled, and hide other solids.
+
+[source,java]
+----
+@Test
+void cylindersAndCones() throws Exception {
+    cylindersAndCones("cylinders-and-cones.svg", s -> {});
+    cylindersAndCones("cylinders-and-cones-filled.svg", s -> s.fill("#6699cc"));
+    cylindersAndCones("cylinders-and-cones-turning.svg", s -> s.period(Duration.ofSeconds(20)));
+}
+/**
+ * A cylinder and a cone, tilted, with a sphere in front of them.
+ */
+void cylindersAndCones(String file, Consumer<SVGSolidOfRevolution.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    FieldVector3<RationalNumber, BigDecimalElement> axis = FieldVector3.of(RationalNumber.of(1), RationalNumber.ZERO, RationalNumber.of(1));
+    document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20)),
+        s -> how.accept(s.axis(axis).startAngle(25).rulings(12)));
+    document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20)),
+        s -> how.accept(s.axis(axis).startAngle(-30).rulings(12)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(20)), point(-15, 25, 40)), s -> {});
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
 
 image:{docs}/shapes/cylinders-and-cones.svg[width=200,title="cylinders and cones", link="{docs}/shapes/cylinders-and-cones.svg"]
 image:{docs}/shapes/cylinders-and-cones-filled.svg[width=200,title="filled cylinders and cones", link="{docs}/shapes/cylinders-and-cones-filled.svg"]
