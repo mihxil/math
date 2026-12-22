@@ -1489,6 +1489,9 @@ This project is compiled with java 17, and provides JPMS module info,  until ver
 
 I'm maintaining this mainly as a hobby project.
 
+These are the main new features of each version. What to change when upgrading is in the
+link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
+
 
 |===
 |Version |Date  |Remarks
@@ -1496,7 +1499,7 @@ I'm maintaining this mainly as a hobby project.
 | 1.1
 | ?
 |
- New module `mihxil-extra`, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), the furlong–firkin–fortnight system (`FFFUnits`), and the Potrzebie system of Donald Knuth (`PotrzebieUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`. They are now in `org.meeuw.extra.physics`, and a dependency on the new module is needed to use them.
+ New module `mihxil-extra`, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), the furlong–firkin–fortnight system (`FFFUnits`), and the Potrzebie system of Donald Knuth (`PotrzebieUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`.
 
  `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
 
@@ -1506,11 +1509,17 @@ I'm maintaining this mainly as a hobby project.
 
  Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
 
- `UnitContext` is an enum now, instead of a set of strings. Several can be given, the first one with a preference for the quantity wins. `UnitContext.of("road")` becomes `UnitContext.ROAD`, and `UnitsConfiguration#withContext` is `withContexts`. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`, and `body` is now `PERSON`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
+ `UnitContext` is an enum now, instead of a set of strings. Several can be given, the first one with a preference for the quantity wins. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
 
  All numerals are available via `NumeralsService`, and more can be added with a `NumeralsProvider`.
 
  `UnitsParser.symbolsOf` lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as `floz`.
+
+ Descriptions of units and systems have links to their sources.
+
+ `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.
+
+ See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
 | 1.0
 | ?
