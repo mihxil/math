@@ -312,6 +312,34 @@ void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> mid
 }
 
 @Test
+void spheres() throws Exception {
+    spheres("spheres.svg", s -> {}, p -> {});
+    spheres("spheres-filled.svg", s -> s.fill("#cc6644"), p -> p.fill("#6699cc"));
+    spheres("spheres-turning.svg", s -> s.period(Duration.ofSeconds(20)), p -> {});
+}
+
+/**
+ * A sphere, with a tilted axis, in front of a cube and partly behind it.
+ */
+void spheres(String file,
+             Consumer<SVGSphere.Builder<RationalNumber, BigDecimalElement>> sphere,
+             Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> polyhedron) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(40)), point(-30, 0, 0)), s -> sphere.accept(s
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(-3), RationalNumber.of(1)))));
+    document.addPolyhedron(new LocatedSolid<>(
+        new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(35, 10, -40)), p -> polyhedron.accept(p
+        .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+        .startAngle(30)));
+    document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(45, 5, 40)), sphere);
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+
+@Test
 void overlappingSolids() throws Exception {
     overlappingSolids("overlapping-solids.svg", s -> {});
     overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
@@ -358,3 +386,10 @@ image:{docs}/shapes/filled-solids-turning.svg[width=420,title="turning filled so
 
 image:{docs}/shapes/overlapping-solids.svg[width=200,title="overlapping solids", link="{docs}/shapes/overlapping-solids.svg"]
 image:{docs}/shapes/overlapping-solids-filled.svg[width=200,title="overlapping filled solids", link="{docs}/shapes/overlapping-solids-filled.svg"]
+
+Spheres are drawn like a globe, with meridians and parallels around an axis, with `addSphere`. They hide, and are
+hidden by, other solids too. A turning sphere still hides others, but only the order of drawing hides it.
+
+image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/spheres.svg"]
+image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
+image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
