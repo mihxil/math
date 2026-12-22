@@ -1,0 +1,129 @@
+= Release notes
+:toc:
+:toclevels: 2
+
+What to change when upgrading: incompatible changes, deprecations, and changes in behaviour. The new features of
+each version are in link:HISTORY.adoc[].
+
+== 1.1
+
+=== Upgrading from 1.0
+
+==== Units moved to `mihxil-extra`
+
+`AmsterdamUnits`, `DutchMetricUnits`, `SevenCUnits` and `SevenCDimension` moved from `mihxil-physics` to the new
+module `mihxil-extra`, and from the package `org.meeuw.physics.<system>` to `org.meeuw.extra.physics.<system>`.
+To keep using them, add the dependency and change the imports:
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.meeuw.math</groupId>
+  <artifactId>mihxil-extra</artifactId>
+</dependency>
+----
+
+[source,java]
+----
+import org.meeuw.physics.amsterdam.AmsterdamUnits;        // 1.0
+import org.meeuw.extra.physics.amsterdam.AmsterdamUnits;  // 1.1
+----
+
+==== `UnitContext` is an enum
+
+`UnitContext` was a record with a set of free strings; it is now an enum. Several contexts can be given wherever there
+was one context.
+
+[cols="1,1"]
+|===
+|1.0 |1.1
+
+|`UnitContext.of("road")`
+|`UnitContext.ROAD`. Likewise for `air`, `cloth`, `cooking`, `fuel`, `land`, `nutrition`, `pharmacy`, `pub`, `sea`,
+`shoes`, `tires` and `trade`.
+
+|`UnitContext.of("body")`
+|`UnitContext.PERSON`
+
+|`UnitsConfiguration#withContext(UnitContext)`, `getContext()`
+|`withContexts(UnitContext...)`, `getContexts()`
+
+|`UnitPreferences#getTags()`
+|`getContexts()`
+
+|`UnitPreferences.Builder#prefer(quantity, units, String... requiredTags)`, and likewise `preferOneOf`
+|`prefer(quantity, units, UnitContext... contexts)`
+
+|`UnitPreferences.Rule(quantity, Set<String> requiredTags, units)`
+|`Rule(quantity, Set<UnitContext> contexts, units)`
+|===
+
+`PhysicalNumber#toUnits(..., UnitContext)` and `UnitPreferences#unitFor(..., UnitContext)` now take
+`UnitContext...`, so calls with one context still compile.
+
+==== Descriptions have links
+
+`Description` was a record of a text and one URL; it is now a text and a list of `Link` s (the sources of what it
+says). `Description.of(text)` and `Description.of(text, url)` still exist.
+
+* `Description#url()` and `getUrl()` are replaced by `links()`.
+* `Units#getDescription()` returns a `Description` instead of a `String`. Use `getDescription().text()`, or
+  `getDescriptionText()` of `DerivedUnit` and `PrefixedUnit`.
+* `SystemOfMeasurements#getDescription()` returns an `Optional<Description>` instead of a `String`.
+
+==== `FieldMatrix2` is `RingMatrix2`
+
+`FieldMatrix2` and `FieldMatrix2Group` are replaced by `RingMatrix2` and `RingMatrix2Group`. `Rotation2#asMatrix()` and
+`DihedralSymmetry#asFieldMatrix2(...)` return a `RingMatrix2`, and `FieldVector2#times(...)` takes one.
+
+==== Uncertain instants and durations
+
+`BasicUncertainInstant` and `BasicUncertainDuration` are records of an `Instant` or a `Duration` and its uncertainty,
+instead of classes with a type parameter holding numbers of milliseconds.
+
+[source,java]
+----
+new BasicUncertainInstant<>(epochMillis, uncertaintyMillis)   // 1.0
+BasicUncertainInstant.ofEpochMillis(epochMillis, uncertaintyMillis)
+new BasicUncertainInstant(instant, Duration.ofMillis(200))   // or exactly
+
+new BasicUncertainDuration<>(millis, uncertaintyMillis)       // 1.0
+BasicUncertainDuration.ofMillis(millis, uncertaintyMillis)
+new BasicUncertainDuration(duration, Duration.ofMillis(200))
+----
+
+Both are now `UncertainInstant<Double>` and `UncertainDuration<Double>`: `getValue()` and `getUncertainty()` are in
+milliseconds.
+
+`StatisticalDuration` no longer extends `Temporal`. A duration is a `TemporalAmount`, which it still is.
+
+==== Operators
+
+`BasicAlgebraicBinaryOperator.MODULUS` and `ScalarField.OPERATORS` are removed: no structure offered the operator.
+`ScalarFieldElement#mod` is still there, and the integers have `EUCLIDEAN_MODULO` (`%`).
+
+==== For implementers
+
+* `NumberOperations#orderOfMagnitude` has no default implementation any more.
+* `StackElement` and `BinaryOperation` (of the RPN parser in `mihxil-math-parser`) have a type parameter for the
+  elements.
+
+=== Deprecated
+
+* `new StatisticalLong(Mode)`. Use `StatisticalInstantImpl` for instants and `StatisticalDurationImpl` for durations
+  (with `ChronoUnit.NANOS` instead of `Mode.DURATION_NS`), and `new StatisticalLong()` for plain longs. The new classes
+  are also an `UncertainInstant` and an `UncertainDuration`.
+* `WindowedStatisticalLong.builder().mode(...)`, with its `accept(Instant...)`, `accept(Duration...)`, `measure()` and
+  `getRunningDurations()`. Use `WindowedStatisticalInstant` and `WindowedStatisticalDuration`.
+
+=== Changes in behaviour
+
+* Doubles are formatted differently: exact values without rounding errors (`440` instead of `440.00000000000006`), and
+  without trailing zeros if the uncertainty consists of rounding errors only (`2.5` instead of `2.50000000000000`).
+  Tests that compare strings may need new expected values.
+* `asin`, `acos`, `tan` and `atan2` of uncertain doubles return a value instead of `null`.
+* `StatisticalLong` in instant or duration mode: `instantUncertainty()` and `durationUncertainty()` return the standard
+  deviation instead of `null`, and `until(...)` of a duration no longer adds it. An empty `StatisticalInstant` or
+  `StatisticalDuration` throws `NoValues` instead of a `StackOverflowError`.
+* `CompositeUnits#getSIOffset()`: units like `°F·Ω·S` (an affine unit times units that together are exactly one) have
+  the offset of the affine unit, instead of none.

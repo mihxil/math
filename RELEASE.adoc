@@ -6,7 +6,7 @@ The examples release `1.1.0`, when the version on `main` is `1.1-SNAPSHOT`.
 
 == New (minor) version
 
-. Check that the https://github.com/mihxil/math/actions/workflows/build.yml[build] of `main` is OK. The release itself skips the tests. Also check that link:HISTORY.adoc[] is up to date.
+. Check that the https://github.com/mihxil/math/actions/workflows/build.yml[build] of `main` is OK. The release itself skips the tests. Also check that link:HISTORY.adoc[] and link:RELEASE-NOTES.adoc[] are up to date.
 
 . Run https://github.com/mihxil/math/actions/workflows/branch.yml['create release branch'] on `main`.
 +
