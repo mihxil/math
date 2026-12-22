@@ -40,11 +40,11 @@ class ShapesTest {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
                 String svg = Shapes.figure(type.name(), "0.6", "6", "20", "true", "true", "true");
-                assertThat(svg).as(type.name()).startsWith("<svg").containsAnyOf("<circle ", "<ellipse ", "<polygon ");
+                assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ");
                 continue;
             }
             String svg = Shapes.svg(type.name(), "1.5", "6", "30", "dashed", "", "");
-            assertThat(svg).as(type.name()).startsWith("<svg").containsAnyOf("<line ", "<polyline ");
+            assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<line ", "<polyline ");
         }
     }
 

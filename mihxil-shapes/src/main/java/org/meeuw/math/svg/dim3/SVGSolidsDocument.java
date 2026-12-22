@@ -45,24 +45,33 @@ public class SVGSolidsDocument<
     private SVGSolidsDocument(
         String stroke,
         float textSize,
+        SVGMetadata metadata,
         List<? extends SVGGroup<E, C>> groups,
         List<? extends Shape<E, C, ?, ?>> shapes,
         RectangularCuboid<E, C> size,
         FieldVector3<E, C>  origin,
         @Nullable Projection<C, C> projection
         ) {
-        super(stroke, textSize, groups, shapes);
+        super(stroke, textSize, metadata, groups, shapes);
         this.size = size;
         this.origin = origin == null ?  size.asVector().dividedBy(2) :origin;
         this.projection = projection;
     }
 
     public SVGSolidsDocument<E, C> withSize(RectangularCuboid<E, C> size) {
-        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
     }
 
     public SVGSolidsDocument<E, C> withOrigin(FieldVector3<E, C> origin) {
-        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
+    }
+
+    /**
+     * @param metadata what the document says about itself
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> withMetadata(SVGMetadata metadata) {
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
     }
 
     /**
@@ -70,7 +79,7 @@ public class SVGSolidsDocument<
      * @since 1.1
      */
     public SVGSolidsDocument<E, C> withProjection(Projection<C, C> projection) {
-        return new SVGSolidsDocument<>(stroke, textSize, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
     }
 
     /**
@@ -98,11 +107,9 @@ public class SVGSolidsDocument<
     @Override
     public Document buildDocument() {
         Document document = SVG.DOCUMENT_BUILDER.newDocument();
-        Element root = document.createElementNS(SVG.SVG_NAMESPACE, "svg");
-
+        Element root = root(document);
         root.setAttribute("width", String.valueOf(size.width().doubleValue()));
         root.setAttribute("height", String.valueOf(size.height().doubleValue()));
-        document.appendChild(root);
         Element parentG = SVG.createElement(document, "g");
         parentG.setAttribute("transform",  "translate(" + origin().getX() + "," + origin().getY() + ")");
         document.getDocumentElement().appendChild(parentG);

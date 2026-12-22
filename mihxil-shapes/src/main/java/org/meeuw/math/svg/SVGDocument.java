@@ -16,6 +16,7 @@ import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.svg.dim2.SVGFiguresDocument;
 import org.meeuw.math.svg.dim3.SVGSolidsDocument;
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 @SuperBuilder
 public abstract class SVGDocument<
@@ -30,6 +31,15 @@ public abstract class SVGDocument<
     @lombok.Builder.Default
     protected final float textSize = 4;
 
+    /**
+     * What the document says about itself, see {@link SVGMetadata}.
+     *
+     * @since 1.1
+     */
+    @Getter
+    @lombok.Builder.Default
+    protected final SVGMetadata metadata = SVGMetadata.EMPTY;
+
     @Getter
     protected final List<SVGGroup<E, C>> groups = new ArrayList<>();
 
@@ -40,11 +50,13 @@ public abstract class SVGDocument<
     protected SVGDocument(
         String stroke,
         float textSize,
+        SVGMetadata metadata,
         List<? extends SVGGroup<E, C>> groups,
         List<? extends Shape<E, C, ?, ?>> shapes
         ) {
         this.stroke = stroke;
         this.textSize = textSize;
+        this.metadata = metadata == null ? SVGMetadata.EMPTY : metadata;
         this.groups.addAll(groups);
         this.shapes.addAll(shapes);
     }
@@ -81,6 +93,16 @@ public abstract class SVGDocument<
 
 
     abstract public Document buildDocument();
+
+    /**
+     * The root element of a new document, with the {@link #metadata()} in it.
+     */
+    protected Element root(Document document) {
+        Element root = document.createElementNS(SVG.SVG_NAMESPACE, "svg");
+        document.appendChild(root);
+        metadata.write(document, root);
+        return root;
+    }
 
 
     protected void add(Shape<E, C, ?, ?> shape, SVGGroup<E, C> svgGroup) {

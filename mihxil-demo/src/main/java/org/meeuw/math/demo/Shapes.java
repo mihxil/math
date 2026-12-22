@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
 
+import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -31,6 +32,7 @@ import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
+import org.meeuw.math.svg.SVGMetadata;
 import org.meeuw.math.svg.dim3.*;
 import org.meeuw.math.text.Link;
 
@@ -170,11 +172,13 @@ public class Shapes {
         String color = blank(fill) ? null : fill.trim();
         Duration turn = blank(period) || Double.parseDouble(period.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(period.trim()) * 1000));
 
+        var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), n);
         var document = default3DDocument(RealField.INSTANCE)
             .withSize(SIZE)
+            .withMetadata(metadata(unit.getDescription()))
             .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
         // the size that fills the drawing: as large as the unit solid fits
-        double scale = fittingRadius() / reach(solid(type, RealNumber.of(1), RealNumber.of(proportion), n).circumscribedSphere());
+        double scale = fittingRadius() / reach(unit.circumscribedSphere());
         RealNumber s = RealNumber.of(scale);
         RealNumber h = RealNumber.of(scale * proportion);
         switch (type) {
@@ -219,6 +223,7 @@ public class Shapes {
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+            .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).getDescription()))
             .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))))
             .addInfo();
         switch (type) {
@@ -261,6 +266,14 @@ public class Shapes {
             case "CONICAL_FRUSTUM" -> conicalFrustum(size, height);
             default -> polyhedron(type, size, height, sides);
         };
+    }
+
+    /**
+     * What the drawing says about itself: its title, and that it comes from this demo. The page replaces the source by
+     * its own address when the drawing is downloaded, so that it leads back to this very shape.
+     */
+    static SVGMetadata metadata(Description description) {
+        return SVGMetadata.EMPTY.withTitle(description.text()).withSource(SVGMetadata.DEMO);
     }
 
     /**

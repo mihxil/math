@@ -29,22 +29,31 @@ public class SVGFiguresDocument <
     private SVGFiguresDocument(
         String stroke,
         float textSize,
+        SVGMetadata metadata,
         Rectangle<E, C> size,
         FieldVector2<E, C> origin,
         List<? extends SVGGroup<E, C>> groups,
         List<? extends Shape<E, C, ?, ?>> shapes
         ) {
-        super(stroke, textSize, groups, shapes);
+        super(stroke, textSize, metadata, groups, shapes);
         this.size = size;
         this.origin = origin == null ? size.asVector().dividedBy(2L) : origin;
     }
 
     public SVGFiguresDocument<E, C> withSize(Rectangle<E, C> size) {
-        return new SVGFiguresDocument<>(stroke, textSize, size, origin, groups, shapes);
+        return new SVGFiguresDocument<>(stroke, textSize, metadata, size, origin, groups, shapes);
     }
 
     public SVGFiguresDocument<E, C> withOrigin(FieldVector2<E, C> origin) {
-        return new SVGFiguresDocument<>(stroke, textSize, size, origin, groups, shapes);
+        return new SVGFiguresDocument<>(stroke, textSize, metadata, size, origin, groups, shapes);
+    }
+
+    /**
+     * @param metadata what the document says about itself
+     * @since 1.1
+     */
+    public SVGFiguresDocument<E, C> withMetadata(SVGMetadata metadata) {
+        return new SVGFiguresDocument<>(stroke, textSize, metadata, size, origin, groups, shapes);
     }
 
     /**
@@ -53,10 +62,9 @@ public class SVGFiguresDocument <
     @Override
     public Document buildDocument() {
         Document document = SVG.DOCUMENT_BUILDER.newDocument();
-        Element root = document.createElementNS(SVG.SVG_NAMESPACE, "svg");
+        Element root = root(document);
         root.setAttribute("width", String.valueOf(size.width().longValue()));
         root.setAttribute("height", size.height().toString());
-        document.appendChild(root);
         Element parentG = SVG.createElement(document, "g");
         if (origin != null) {
             parentG.setAttribute("transform", "translate(" + origin.getX() + "," + origin.getY() + ")");
