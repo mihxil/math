@@ -37,339 +37,339 @@
         </g>
         <g>
             <defs>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-6" x1="-54.48" x2="-70.01" y1="-22.95" y2="-13.51">
-                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-7" x1="-70.01" x2="-106.5" y1="-13.51" y2="-15.86">
-                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.57"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-8" x1="-52.81" x2="-68.52" y1="16.27" y2="24.47">
-                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.49"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-9" x1="-52.81" x2="-90.63" y1="16.27" y2="14.36">
-                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
-                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-10" x1="-68.52" x2="-105.32" y1="24.47" y2="22.78">
-                    <stop offset="0" stop-color="black" stop-opacity="0.49"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.66"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-11" x1="-54.48" x2="-91.99" y1="-22.95" y2="-25.57">
-                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.91"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-12" x1="-90.63" x2="-105.32" y1="14.36" y2="22.78">
-                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.66"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-13" x1="-91.99" x2="-106.5" y1="-25.57" y2="-15.86">
-                    <stop offset="0" stop-color="black" stop-opacity="0.91"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.57"/>
-                </linearGradient>
-            </defs>
-            <!--CUBE, edge size: 40 at (-80,0,0)-->
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-68.52" x2="-70.01" y1="24.47" y2="-13.51"/>
-            <line stroke="url(#fade-6)" stroke-dasharray="3,2" stroke-width="1" x1="-54.48" x2="-70.01" y1="-22.95" y2="-13.51"/>
-            <line stroke="url(#fade-7)" stroke-dasharray="3,2" stroke-width="1" x1="-70.01" x2="-106.5" y1="-13.51" y2="-15.86"/>
-            <line stroke="url(#fade-8)" stroke-width="1" x1="-52.81" x2="-68.52" y1="16.27" y2="24.47"/>
-            <line stroke="black" stroke-opacity="0.78" stroke-width="1" x1="-52.81" x2="-54.48" y1="16.27" y2="-22.95"/>
-            <line stroke="url(#fade-9)" stroke-width="1" x1="-52.81" x2="-90.63" y1="16.27" y2="14.36"/>
-            <line stroke="url(#fade-10)" stroke-width="1" x1="-68.52" x2="-105.32" y1="24.47" y2="22.78"/>
-            <line stroke="url(#fade-11)" stroke-width="1" x1="-54.48" x2="-91.99" y1="-22.95" y2="-25.57"/>
-            <line stroke="url(#fade-12)" stroke-width="1" x1="-90.63" x2="-105.32" y1="14.36" y2="22.78"/>
-            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-90.63" x2="-91.99" y1="14.36" y2="-25.57"/>
-            <line stroke="black" stroke-opacity="0.62" stroke-width="1" x1="-105.32" x2="-106.5" y1="22.78" y2="-15.86"/>
-            <line stroke="url(#fade-13)" stroke-width="1" x1="-91.99" x2="-106.5" y1="-25.57" y2="-15.86"/>
-        </g>
-        <g>
-            <defs>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-14" x1="28.01" x2="-13.85" y1="1.68" y2="6.92">
-                    <stop offset="0" stop-color="black" stop-opacity="0.55"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-15" x1="-28.82" x2="-13.85" y1="-1.73" y2="6.92">
-                    <stop offset="0" stop-color="black" stop-opacity="0.85"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-16" x1="1.72" x2="-13.85" y1="31.19" y2="6.92">
-                    <stop offset="0" stop-color="black" stop-opacity="0.78"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-17" x1="-1.69" x2="-13.85" y1="-30.75" y2="6.92">
-                    <stop offset="0" stop-color="black" stop-opacity="0.62"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-18" x1="28.01" x2="1.72" y1="1.68" y2="31.19">
-                    <stop offset="0" stop-color="black" stop-opacity="0.55"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.78"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-19" x1="28.01" x2="14.63" y1="1.68" y2="-7.32">
-                    <stop offset="0" stop-color="black" stop-opacity="0.55"/>
-                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-20" x1="-28.82" x2="-1.69" y1="-1.73" y2="-30.75">
-                    <stop offset="0" stop-color="black" stop-opacity="0.85"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.62"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-21" x1="-28.82" x2="14.63" y1="-1.73" y2="-7.32">
-                    <stop offset="0" stop-color="black" stop-opacity="0.85"/>
-                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-22" x1="1.72" x2="14.63" y1="31.19" y2="-7.32">
-                    <stop offset="0" stop-color="black" stop-opacity="0.78"/>
-                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-23" x1="-1.69" x2="14.63" y1="-30.75" y2="-7.32">
-                    <stop offset="0" stop-color="black" stop-opacity="0.62"/>
-                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
-                </linearGradient>
-            </defs>
-            <!--OCTAHEDRON, edge size: 45-->
-            <line stroke="url(#fade-14)" stroke-dasharray="3,2" stroke-width="1" x1="28.01" x2="-13.85" y1="1.68" y2="6.92"/>
-            <line stroke="url(#fade-15)" stroke-dasharray="3,2" stroke-width="1" x1="-28.82" x2="-13.85" y1="-1.73" y2="6.92"/>
-            <line stroke="url(#fade-16)" stroke-dasharray="3,2" stroke-width="1" x1="1.72" x2="-13.85" y1="31.19" y2="6.92"/>
-            <line stroke="url(#fade-17)" stroke-dasharray="3,2" stroke-width="1" x1="-1.69" x2="-13.85" y1="-30.75" y2="6.92"/>
-            <line stroke="url(#fade-18)" stroke-width="1" x1="28.01" x2="1.72" y1="1.68" y2="31.19"/>
-            <line stroke="black" stroke-opacity="0.58" stroke-width="1" x1="28.01" x2="-1.69" y1="1.68" y2="-30.75"/>
-            <line stroke="url(#fade-19)" stroke-width="1" x1="28.01" x2="14.63" y1="1.68" y2="-7.32"/>
-            <line stroke="black" stroke-opacity="0.82" stroke-width="1" x1="-28.82" x2="1.72" y1="-1.73" y2="31.19"/>
-            <line stroke="url(#fade-20)" stroke-width="1" x1="-28.82" x2="-1.69" y1="-1.73" y2="-30.75"/>
-            <line stroke="url(#fade-21)" stroke-width="1" x1="-28.82" x2="14.63" y1="-1.73" y2="-7.32"/>
-            <line stroke="url(#fade-22)" stroke-width="1" x1="1.72" x2="14.63" y1="31.19" y2="-7.32"/>
-            <line stroke="url(#fade-23)" stroke-width="1" x1="-1.69" x2="14.63" y1="-30.75" y2="-7.32"/>
-        </g>
-        <g>
-            <defs>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-24" x1="88.15" x2="93.07" y1="24.74" y2="32.57">
-                    <stop offset="0" stop-color="black" stop-opacity="0.49"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.72"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-25" x1="85.28" x2="88.27" y1="-13.65" y2="-30.78">
-                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.58"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-26" x1="53.77" x2="64.39" y1="23.03" y2="19">
-                    <stop offset="0" stop-color="black" stop-opacity="0.66"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.45"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-27" x1="51.15" x2="62.74" y1="-16.04" y2="-4.7">
-                    <stop offset="0" stop-color="black" stop-opacity="0.57"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-28" x1="114.37" x2="101.05" y1="-1.04" y2="4.44">
-                    <stop offset="0" stop-color="black" stop-opacity="0.66"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.45"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-29" x1="109.61" x2="98.37" y1="16.46" y2="5">
-                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
-                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-30" x1="109.61" x2="93.07" y1="16.46" y2="32.57">
-                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.72"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-31" x1="109.61" x2="114.37" y1="16.46" y2="-1.04">
-                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.66"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-32" x1="106.44" x2="96.43" y1="-23.21" y2="-19.99">
-                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.95"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-33" x1="106.44" x2="88.27" y1="-23.21" y2="-30.78">
-                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.58"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-34" x1="74.38" x2="71.52" y1="14.53" y2="31.59">
-                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.82"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-35" x1="53.77" x2="71.52" y1="23.03" y2="31.59">
-                    <stop offset="0" stop-color="black" stop-opacity="0.66"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.82"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-36" x1="71.48" x2="66.97" y1="-25.86" y2="-32.46">
-                    <stop offset="0" stop-color="black" stop-opacity="0.91"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.68"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-37" x1="51.15" x2="66.97" y1="-16.04" y2="-32.46">
-                    <stop offset="0" stop-color="black" stop-opacity="0.57"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.68"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-38" x1="51.15" x2="45.36" y1="-16.04" y2="1.05">
-                    <stop offset="0" stop-color="black" stop-opacity="0.57"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.74"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-39" x1="93.07" x2="71.52" y1="32.57" y2="31.59">
-                    <stop offset="0" stop-color="black" stop-opacity="0.72"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.82"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-40" x1="88.27" x2="66.97" y1="-30.78" y2="-32.46">
-                    <stop offset="0" stop-color="black" stop-opacity="0.58"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.68"/>
-                </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-41" x1="57.85" x2="45.36" y1="-4.67" y2="1.05">
-                    <stop offset="0" stop-color="black" stop-opacity="0.95"/>
-                    <stop offset="1" stop-color="black" stop-opacity="0.74"/>
-                </linearGradient>
-            </defs>
-            <!--DODECAHEDRON, edge size: 25 at (80,0,0)-->
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.47" stroke-width="1" x1="88.15" x2="64.39" y1="24.74" y2="19"/>
-            <line stroke="url(#fade-24)" stroke-dasharray="3,2" stroke-width="1" x1="88.15" x2="93.07" y1="24.74" y2="32.57"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.47" stroke-width="1" x1="88.15" x2="101.05" y1="24.74" y2="4.44"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="85.28" x2="62.74" y1="-13.65" y2="-4.7"/>
-            <line stroke="url(#fade-25)" stroke-dasharray="3,2" stroke-width="1" x1="85.28" x2="88.27" y1="-13.65" y2="-30.78"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.43" stroke-width="1" x1="85.28" x2="101.05" y1="-13.65" y2="4.44"/>
-            <line stroke="url(#fade-26)" stroke-dasharray="3,2" stroke-width="1" x1="53.77" x2="64.39" y1="23.03" y2="19"/>
-            <line stroke="url(#fade-27)" stroke-dasharray="3,2" stroke-width="1" x1="51.15" x2="62.74" y1="-16.04" y2="-4.7"/>
-            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.43" stroke-width="1" x1="64.39" x2="62.74" y1="19" y2="-4.7"/>
-            <line stroke="url(#fade-28)" stroke-dasharray="3,2" stroke-width="1" x1="114.37" x2="101.05" y1="-1.04" y2="4.44"/>
-            <line stroke="url(#fade-29)" stroke-width="1" x1="109.61" x2="98.37" y1="16.46" y2="5"/>
-            <line stroke="url(#fade-30)" stroke-width="1" x1="109.61" x2="93.07" y1="16.46" y2="32.57"/>
-            <line stroke="url(#fade-31)" stroke-width="1" x1="109.61" x2="114.37" y1="16.46" y2="-1.04"/>
-            <line stroke="url(#fade-32)" stroke-width="1" x1="106.44" x2="96.43" y1="-23.21" y2="-19.99"/>
-            <line stroke="url(#fade-33)" stroke-width="1" x1="106.44" x2="88.27" y1="-23.21" y2="-30.78"/>
-            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="106.44" x2="114.37" y1="-23.21" y2="-1.04"/>
-            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="74.38" x2="98.37" y1="14.53" y2="5"/>
-            <line stroke="url(#fade-34)" stroke-width="1" x1="74.38" x2="71.52" y1="14.53" y2="31.59"/>
-            <line stroke="black" stroke-opacity="0.97" stroke-width="1" x1="74.38" x2="57.85" y1="14.53" y2="-4.67"/>
-            <line stroke="url(#fade-35)" stroke-width="1" x1="53.77" x2="71.52" y1="23.03" y2="31.59"/>
-            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="53.77" x2="45.36" y1="23.03" y2="1.05"/>
-            <line stroke="black" stroke-opacity="0.93" stroke-width="1" x1="71.48" x2="96.43" y1="-25.86" y2="-19.99"/>
-            <line stroke="url(#fade-36)" stroke-width="1" x1="71.48" x2="66.97" y1="-25.86" y2="-32.46"/>
-            <line stroke="black" stroke-opacity="0.93" stroke-width="1" x1="71.48" x2="57.85" y1="-25.86" y2="-4.67"/>
-            <line stroke="url(#fade-37)" stroke-width="1" x1="51.15" x2="66.97" y1="-16.04" y2="-32.46"/>
-            <line stroke="url(#fade-38)" stroke-width="1" x1="51.15" x2="45.36" y1="-16.04" y2="1.05"/>
-            <line stroke="black" stroke-opacity="0.97" stroke-width="1" x1="98.37" x2="96.43" y1="5" y2="-19.99"/>
-            <line stroke="url(#fade-39)" stroke-width="1" x1="93.07" x2="71.52" y1="32.57" y2="31.59"/>
-            <line stroke="url(#fade-40)" stroke-width="1" x1="88.27" x2="66.97" y1="-30.78" y2="-32.46"/>
-            <line stroke="url(#fade-41)" stroke-width="1" x1="57.85" x2="45.36" y1="-4.67" y2="1.05"/>
-        </g>
-        <g>
-            <defs>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-42" x1="145.28" x2="176.88" y1="22.89" y2="28.45">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-6" x1="145.28" x2="176.88" y1="22.89" y2="28.45">
                     <stop offset="0" stop-color="black" stop-opacity="0.48"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.68"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-43" x1="145.28" x2="147.99" y1="22.89" y2="27">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-7" x1="145.28" x2="147.99" y1="22.89" y2="27">
                     <stop offset="0" stop-color="black" stop-opacity="0.48"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.85"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-44" x1="145.28" x2="126.58" y1="22.89" y2="2.39">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-8" x1="145.28" x2="126.58" y1="22.89" y2="2.39">
                     <stop offset="0" stop-color="black" stop-opacity="0.48"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.67"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-45" x1="142.35" x2="171.68" y1="-10.4" y2="-26.25">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-9" x1="142.35" x2="171.68" y1="-10.4" y2="-26.25">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.55"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-46" x1="142.35" x2="143.07" y1="-10.4" y2="-28.54">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-10" x1="142.35" x2="143.07" y1="-10.4" y2="-28.54">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.72"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-47" x1="142.35" x2="126.58" y1="-10.4" y2="2.39">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-11" x1="142.35" x2="126.58" y1="-10.4" y2="2.39">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.67"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-48" x1="176.88" x2="172.65" y1="28.45" y2="5.28">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-12" x1="176.88" x2="172.65" y1="28.45" y2="5.28">
                     <stop offset="0" stop-color="black" stop-opacity="0.68"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.41"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-49" x1="171.68" x2="193.59" y1="-26.25" y2="-2.4">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-13" x1="171.68" x2="193.59" y1="-26.25" y2="-2.4">
                     <stop offset="0" stop-color="black" stop-opacity="0.55"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.73"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-50" x1="171.68" x2="172.65" y1="-26.25" y2="5.28">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-14" x1="171.68" x2="172.65" y1="-26.25" y2="5.28">
                     <stop offset="0" stop-color="black" stop-opacity="0.55"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.41"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-51" x1="193.59" x2="172.65" y1="-2.4" y2="5.28">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-15" x1="193.59" x2="172.65" y1="-2.4" y2="5.28">
                     <stop offset="0" stop-color="black" stop-opacity="0.73"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.41"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-52" x1="178.68" x2="176.88" y1="11.01" y2="28.45">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-16" x1="178.68" x2="176.88" y1="11.01" y2="28.45">
                     <stop offset="0" stop-color="black" stop-opacity="1.00"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.68"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-53" x1="178.68" x2="147.99" y1="11.01" y2="27">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-17" x1="178.68" x2="147.99" y1="11.01" y2="27">
                     <stop offset="0" stop-color="black" stop-opacity="1.00"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.85"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-54" x1="178.68" x2="193.59" y1="11.01" y2="-2.4">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-18" x1="178.68" x2="193.59" y1="11.01" y2="-2.4">
                     <stop offset="0" stop-color="black" stop-opacity="1.00"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.73"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-55" x1="175.34" x2="171.68" y1="-23.85" y2="-26.25">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-19" x1="175.34" x2="171.68" y1="-23.85" y2="-26.25">
                     <stop offset="0" stop-color="black" stop-opacity="0.92"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.55"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-56" x1="175.34" x2="143.07" y1="-23.85" y2="-28.54">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-20" x1="175.34" x2="143.07" y1="-23.85" y2="-28.54">
                     <stop offset="0" stop-color="black" stop-opacity="0.92"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.72"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-57" x1="175.34" x2="193.59" y1="-23.85" y2="-2.4">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-21" x1="175.34" x2="193.59" y1="-23.85" y2="-2.4">
                     <stop offset="0" stop-color="black" stop-opacity="0.92"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.73"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-58" x1="176.88" x2="147.99" y1="28.45" y2="27">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-22" x1="176.88" x2="147.99" y1="28.45" y2="27">
                     <stop offset="0" stop-color="black" stop-opacity="0.68"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.85"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-59" x1="171.68" x2="143.07" y1="-26.25" y2="-28.54">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-23" x1="171.68" x2="143.07" y1="-26.25" y2="-28.54">
                     <stop offset="0" stop-color="black" stop-opacity="0.55"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.72"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-60" x1="147.99" x2="146.62" y1="27" y2="-5.59">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-24" x1="147.99" x2="146.62" y1="27" y2="-5.59">
                     <stop offset="0" stop-color="black" stop-opacity="0.85"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.99"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-61" x1="147.99" x2="126.58" y1="27" y2="2.39">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-25" x1="147.99" x2="126.58" y1="27" y2="2.39">
                     <stop offset="0" stop-color="black" stop-opacity="0.85"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.67"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-62" x1="143.07" x2="146.62" y1="-28.54" y2="-5.59">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-26" x1="143.07" x2="146.62" y1="-28.54" y2="-5.59">
                     <stop offset="0" stop-color="black" stop-opacity="0.72"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.99"/>
                 </linearGradient>
-                <linearGradient gradientUnits="userSpaceOnUse" id="fade-63" x1="146.62" x2="126.58" y1="-5.59" y2="2.39">
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-27" x1="146.62" x2="126.58" y1="-5.59" y2="2.39">
                     <stop offset="0" stop-color="black" stop-opacity="0.99"/>
                     <stop offset="1" stop-color="black" stop-opacity="0.67"/>
                 </linearGradient>
             </defs>
             <!--ICOSAHEDRON, edge size: 35 at (160,0,0)-->
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="145.28" x2="142.35" y1="22.89" y2="-10.4"/>
-            <line stroke="url(#fade-42)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="176.88" y1="22.89" y2="28.45"/>
-            <line stroke="url(#fade-43)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="147.99" y1="22.89" y2="27"/>
+            <line stroke="url(#fade-6)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="176.88" y1="22.89" y2="28.45"/>
+            <line stroke="url(#fade-7)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="147.99" y1="22.89" y2="27"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="145.28" x2="172.65" y1="22.89" y2="5.28"/>
-            <line stroke="url(#fade-44)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="126.58" y1="22.89" y2="2.39"/>
-            <line stroke="url(#fade-45)" stroke-dasharray="3,2" stroke-width="1" x1="142.35" x2="171.68" y1="-10.4" y2="-26.25"/>
-            <line stroke="url(#fade-46)" stroke-dasharray="3,2" stroke-width="1" x1="142.35" x2="143.07" y1="-10.4" y2="-28.54"/>
+            <line stroke="url(#fade-8)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="126.58" y1="22.89" y2="2.39"/>
+            <line stroke="url(#fade-9)" stroke-dasharray="3,2" stroke-width="1" x1="142.35" x2="171.68" y1="-10.4" y2="-26.25"/>
+            <line stroke="url(#fade-10)" stroke-dasharray="3,2" stroke-width="1" x1="142.35" x2="143.07" y1="-10.4" y2="-28.54"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="142.35" x2="172.65" y1="-10.4" y2="5.28"/>
-            <line stroke="url(#fade-47)" stroke-dasharray="3,2" stroke-width="1" x1="142.35" x2="126.58" y1="-10.4" y2="2.39"/>
-            <line stroke="url(#fade-48)" stroke-dasharray="3,2" stroke-width="1" x1="176.88" x2="172.65" y1="28.45" y2="5.28"/>
-            <line stroke="url(#fade-49)" stroke-dasharray="3,2" stroke-width="1" x1="171.68" x2="193.59" y1="-26.25" y2="-2.4"/>
-            <line stroke="url(#fade-50)" stroke-dasharray="3,2" stroke-width="1" x1="171.68" x2="172.65" y1="-26.25" y2="5.28"/>
-            <line stroke="url(#fade-51)" stroke-dasharray="3,2" stroke-width="1" x1="193.59" x2="172.65" y1="-2.4" y2="5.28"/>
+            <line stroke="url(#fade-11)" stroke-dasharray="3,2" stroke-width="1" x1="142.35" x2="126.58" y1="-10.4" y2="2.39"/>
+            <line stroke="url(#fade-12)" stroke-dasharray="3,2" stroke-width="1" x1="176.88" x2="172.65" y1="28.45" y2="5.28"/>
+            <line stroke="url(#fade-13)" stroke-dasharray="3,2" stroke-width="1" x1="171.68" x2="193.59" y1="-26.25" y2="-2.4"/>
+            <line stroke="url(#fade-14)" stroke-dasharray="3,2" stroke-width="1" x1="171.68" x2="172.65" y1="-26.25" y2="5.28"/>
+            <line stroke="url(#fade-15)" stroke-dasharray="3,2" stroke-width="1" x1="193.59" x2="172.65" y1="-2.4" y2="5.28"/>
             <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="178.68" x2="175.34" y1="11.01" y2="-23.85"/>
-            <line stroke="url(#fade-52)" stroke-width="1" x1="178.68" x2="176.88" y1="11.01" y2="28.45"/>
-            <line stroke="url(#fade-53)" stroke-width="1" x1="178.68" x2="147.99" y1="11.01" y2="27"/>
-            <line stroke="url(#fade-54)" stroke-width="1" x1="178.68" x2="193.59" y1="11.01" y2="-2.4"/>
+            <line stroke="url(#fade-16)" stroke-width="1" x1="178.68" x2="176.88" y1="11.01" y2="28.45"/>
+            <line stroke="url(#fade-17)" stroke-width="1" x1="178.68" x2="147.99" y1="11.01" y2="27"/>
+            <line stroke="url(#fade-18)" stroke-width="1" x1="178.68" x2="193.59" y1="11.01" y2="-2.4"/>
             <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="178.68" x2="146.62" y1="11.01" y2="-5.59"/>
-            <line stroke="url(#fade-55)" stroke-width="1" x1="175.34" x2="171.68" y1="-23.85" y2="-26.25"/>
-            <line stroke="url(#fade-56)" stroke-width="1" x1="175.34" x2="143.07" y1="-23.85" y2="-28.54"/>
-            <line stroke="url(#fade-57)" stroke-width="1" x1="175.34" x2="193.59" y1="-23.85" y2="-2.4"/>
+            <line stroke="url(#fade-19)" stroke-width="1" x1="175.34" x2="171.68" y1="-23.85" y2="-26.25"/>
+            <line stroke="url(#fade-20)" stroke-width="1" x1="175.34" x2="143.07" y1="-23.85" y2="-28.54"/>
+            <line stroke="url(#fade-21)" stroke-width="1" x1="175.34" x2="193.59" y1="-23.85" y2="-2.4"/>
             <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="175.34" x2="146.62" y1="-23.85" y2="-5.59"/>
-            <line stroke="url(#fade-58)" stroke-width="1" x1="176.88" x2="147.99" y1="28.45" y2="27"/>
+            <line stroke="url(#fade-22)" stroke-width="1" x1="176.88" x2="147.99" y1="28.45" y2="27"/>
             <line stroke="black" stroke-opacity="0.71" stroke-width="1" x1="176.88" x2="193.59" y1="28.45" y2="-2.4"/>
-            <line stroke="url(#fade-59)" stroke-width="1" x1="171.68" x2="143.07" y1="-26.25" y2="-28.54"/>
-            <line stroke="url(#fade-60)" stroke-width="1" x1="147.99" x2="146.62" y1="27" y2="-5.59"/>
-            <line stroke="url(#fade-61)" stroke-width="1" x1="147.99" x2="126.58" y1="27" y2="2.39"/>
-            <line stroke="url(#fade-62)" stroke-width="1" x1="143.07" x2="146.62" y1="-28.54" y2="-5.59"/>
+            <line stroke="url(#fade-23)" stroke-width="1" x1="171.68" x2="143.07" y1="-26.25" y2="-28.54"/>
+            <line stroke="url(#fade-24)" stroke-width="1" x1="147.99" x2="146.62" y1="27" y2="-5.59"/>
+            <line stroke="url(#fade-25)" stroke-width="1" x1="147.99" x2="126.58" y1="27" y2="2.39"/>
+            <line stroke="url(#fade-26)" stroke-width="1" x1="143.07" x2="146.62" y1="-28.54" y2="-5.59"/>
             <line stroke="black" stroke-opacity="0.69" stroke-width="1" x1="143.07" x2="126.58" y1="-28.54" y2="2.39"/>
-            <line stroke="url(#fade-63)" stroke-width="1" x1="146.62" x2="126.58" y1="-5.59" y2="2.39"/>
+            <line stroke="url(#fade-27)" stroke-width="1" x1="146.62" x2="126.58" y1="-5.59" y2="2.39"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-28" x1="-54.48" x2="-70.01" y1="-22.95" y2="-13.51">
+                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-29" x1="-70.01" x2="-106.5" y1="-13.51" y2="-15.86">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.57"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-30" x1="-52.81" x2="-68.52" y1="16.27" y2="24.47">
+                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.49"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-31" x1="-52.81" x2="-90.63" y1="16.27" y2="14.36">
+                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-32" x1="-68.52" x2="-105.32" y1="24.47" y2="22.78">
+                    <stop offset="0" stop-color="black" stop-opacity="0.49"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.66"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-33" x1="-54.48" x2="-91.99" y1="-22.95" y2="-25.57">
+                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.91"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-34" x1="-90.63" x2="-105.32" y1="14.36" y2="22.78">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.66"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-35" x1="-91.99" x2="-106.5" y1="-25.57" y2="-15.86">
+                    <stop offset="0" stop-color="black" stop-opacity="0.91"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.57"/>
+                </linearGradient>
+            </defs>
+            <!--CUBE, edge size: 40 at (-80,0,0)-->
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-68.52" x2="-70.01" y1="24.47" y2="-13.51"/>
+            <line stroke="url(#fade-28)" stroke-dasharray="3,2" stroke-width="1" x1="-54.48" x2="-70.01" y1="-22.95" y2="-13.51"/>
+            <line stroke="url(#fade-29)" stroke-dasharray="3,2" stroke-width="1" x1="-70.01" x2="-106.5" y1="-13.51" y2="-15.86"/>
+            <line stroke="url(#fade-30)" stroke-width="1" x1="-52.81" x2="-68.52" y1="16.27" y2="24.47"/>
+            <line stroke="black" stroke-opacity="0.78" stroke-width="1" x1="-52.81" x2="-54.48" y1="16.27" y2="-22.95"/>
+            <line stroke="url(#fade-31)" stroke-width="1" x1="-52.81" x2="-90.63" y1="16.27" y2="14.36"/>
+            <line stroke="url(#fade-32)" stroke-width="1" x1="-68.52" x2="-105.32" y1="24.47" y2="22.78"/>
+            <line stroke="url(#fade-33)" stroke-width="1" x1="-54.48" x2="-91.99" y1="-22.95" y2="-25.57"/>
+            <line stroke="url(#fade-34)" stroke-width="1" x1="-90.63" x2="-105.32" y1="14.36" y2="22.78"/>
+            <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-90.63" x2="-91.99" y1="14.36" y2="-25.57"/>
+            <line stroke="black" stroke-opacity="0.62" stroke-width="1" x1="-105.32" x2="-106.5" y1="22.78" y2="-15.86"/>
+            <line stroke="url(#fade-35)" stroke-width="1" x1="-91.99" x2="-106.5" y1="-25.57" y2="-15.86"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-36" x1="88.15" x2="93.07" y1="24.74" y2="32.57">
+                    <stop offset="0" stop-color="black" stop-opacity="0.49"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.72"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-37" x1="85.28" x2="88.27" y1="-13.65" y2="-30.78">
+                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.58"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-38" x1="53.77" x2="64.39" y1="23.03" y2="19">
+                    <stop offset="0" stop-color="black" stop-opacity="0.66"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-39" x1="51.15" x2="62.74" y1="-16.04" y2="-4.7">
+                    <stop offset="0" stop-color="black" stop-opacity="0.57"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-40" x1="114.37" x2="101.05" y1="-1.04" y2="4.44">
+                    <stop offset="0" stop-color="black" stop-opacity="0.66"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.45"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-41" x1="109.61" x2="98.37" y1="16.46" y2="5">
+                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-42" x1="109.61" x2="93.07" y1="16.46" y2="32.57">
+                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.72"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-43" x1="109.61" x2="114.37" y1="16.46" y2="-1.04">
+                    <stop offset="0" stop-color="black" stop-opacity="0.83"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.66"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-44" x1="106.44" x2="96.43" y1="-23.21" y2="-19.99">
+                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.95"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-45" x1="106.44" x2="88.27" y1="-23.21" y2="-30.78">
+                    <stop offset="0" stop-color="black" stop-opacity="0.74"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.58"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-46" x1="74.38" x2="71.52" y1="14.53" y2="31.59">
+                    <stop offset="0" stop-color="black" stop-opacity="1.00"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.82"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-47" x1="53.77" x2="71.52" y1="23.03" y2="31.59">
+                    <stop offset="0" stop-color="black" stop-opacity="0.66"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.82"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-48" x1="71.48" x2="66.97" y1="-25.86" y2="-32.46">
+                    <stop offset="0" stop-color="black" stop-opacity="0.91"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.68"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-49" x1="51.15" x2="66.97" y1="-16.04" y2="-32.46">
+                    <stop offset="0" stop-color="black" stop-opacity="0.57"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.68"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-50" x1="51.15" x2="45.36" y1="-16.04" y2="1.05">
+                    <stop offset="0" stop-color="black" stop-opacity="0.57"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.74"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-51" x1="93.07" x2="71.52" y1="32.57" y2="31.59">
+                    <stop offset="0" stop-color="black" stop-opacity="0.72"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.82"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-52" x1="88.27" x2="66.97" y1="-30.78" y2="-32.46">
+                    <stop offset="0" stop-color="black" stop-opacity="0.58"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.68"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-53" x1="57.85" x2="45.36" y1="-4.67" y2="1.05">
+                    <stop offset="0" stop-color="black" stop-opacity="0.95"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.74"/>
+                </linearGradient>
+            </defs>
+            <!--DODECAHEDRON, edge size: 25 at (80,0,0)-->
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.47" stroke-width="1" x1="88.15" x2="64.39" y1="24.74" y2="19"/>
+            <line stroke="url(#fade-36)" stroke-dasharray="3,2" stroke-width="1" x1="88.15" x2="93.07" y1="24.74" y2="32.57"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.47" stroke-width="1" x1="88.15" x2="101.05" y1="24.74" y2="4.44"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="85.28" x2="62.74" y1="-13.65" y2="-4.7"/>
+            <line stroke="url(#fade-37)" stroke-dasharray="3,2" stroke-width="1" x1="85.28" x2="88.27" y1="-13.65" y2="-30.78"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.43" stroke-width="1" x1="85.28" x2="101.05" y1="-13.65" y2="4.44"/>
+            <line stroke="url(#fade-38)" stroke-dasharray="3,2" stroke-width="1" x1="53.77" x2="64.39" y1="23.03" y2="19"/>
+            <line stroke="url(#fade-39)" stroke-dasharray="3,2" stroke-width="1" x1="51.15" x2="62.74" y1="-16.04" y2="-4.7"/>
+            <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.43" stroke-width="1" x1="64.39" x2="62.74" y1="19" y2="-4.7"/>
+            <line stroke="url(#fade-40)" stroke-dasharray="3,2" stroke-width="1" x1="114.37" x2="101.05" y1="-1.04" y2="4.44"/>
+            <line stroke="url(#fade-41)" stroke-width="1" x1="109.61" x2="98.37" y1="16.46" y2="5"/>
+            <line stroke="url(#fade-42)" stroke-width="1" x1="109.61" x2="93.07" y1="16.46" y2="32.57"/>
+            <line stroke="url(#fade-43)" stroke-width="1" x1="109.61" x2="114.37" y1="16.46" y2="-1.04"/>
+            <line stroke="url(#fade-44)" stroke-width="1" x1="106.44" x2="96.43" y1="-23.21" y2="-19.99"/>
+            <line stroke="url(#fade-45)" stroke-width="1" x1="106.44" x2="88.27" y1="-23.21" y2="-30.78"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="106.44" x2="114.37" y1="-23.21" y2="-1.04"/>
+            <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="74.38" x2="98.37" y1="14.53" y2="5"/>
+            <line stroke="url(#fade-46)" stroke-width="1" x1="74.38" x2="71.52" y1="14.53" y2="31.59"/>
+            <line stroke="black" stroke-opacity="0.97" stroke-width="1" x1="74.38" x2="57.85" y1="14.53" y2="-4.67"/>
+            <line stroke="url(#fade-47)" stroke-width="1" x1="53.77" x2="71.52" y1="23.03" y2="31.59"/>
+            <line stroke="black" stroke-opacity="0.70" stroke-width="1" x1="53.77" x2="45.36" y1="23.03" y2="1.05"/>
+            <line stroke="black" stroke-opacity="0.93" stroke-width="1" x1="71.48" x2="96.43" y1="-25.86" y2="-19.99"/>
+            <line stroke="url(#fade-48)" stroke-width="1" x1="71.48" x2="66.97" y1="-25.86" y2="-32.46"/>
+            <line stroke="black" stroke-opacity="0.93" stroke-width="1" x1="71.48" x2="57.85" y1="-25.86" y2="-4.67"/>
+            <line stroke="url(#fade-49)" stroke-width="1" x1="51.15" x2="66.97" y1="-16.04" y2="-32.46"/>
+            <line stroke="url(#fade-50)" stroke-width="1" x1="51.15" x2="45.36" y1="-16.04" y2="1.05"/>
+            <line stroke="black" stroke-opacity="0.97" stroke-width="1" x1="98.37" x2="96.43" y1="5" y2="-19.99"/>
+            <line stroke="url(#fade-51)" stroke-width="1" x1="93.07" x2="71.52" y1="32.57" y2="31.59"/>
+            <line stroke="url(#fade-52)" stroke-width="1" x1="88.27" x2="66.97" y1="-30.78" y2="-32.46"/>
+            <line stroke="url(#fade-53)" stroke-width="1" x1="57.85" x2="45.36" y1="-4.67" y2="1.05"/>
+        </g>
+        <g>
+            <defs>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-54" x1="28.01" x2="-13.85" y1="1.68" y2="6.92">
+                    <stop offset="0" stop-color="black" stop-opacity="0.55"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-55" x1="-28.82" x2="-13.85" y1="-1.73" y2="6.92">
+                    <stop offset="0" stop-color="black" stop-opacity="0.85"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-56" x1="1.72" x2="-13.85" y1="31.19" y2="6.92">
+                    <stop offset="0" stop-color="black" stop-opacity="0.78"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-57" x1="-1.69" x2="-13.85" y1="-30.75" y2="6.92">
+                    <stop offset="0" stop-color="black" stop-opacity="0.62"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.40"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-58" x1="28.01" x2="1.72" y1="1.68" y2="31.19">
+                    <stop offset="0" stop-color="black" stop-opacity="0.55"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.78"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-59" x1="28.01" x2="14.63" y1="1.68" y2="-7.32">
+                    <stop offset="0" stop-color="black" stop-opacity="0.55"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-60" x1="-28.82" x2="-1.69" y1="-1.73" y2="-30.75">
+                    <stop offset="0" stop-color="black" stop-opacity="0.85"/>
+                    <stop offset="1" stop-color="black" stop-opacity="0.62"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-61" x1="-28.82" x2="14.63" y1="-1.73" y2="-7.32">
+                    <stop offset="0" stop-color="black" stop-opacity="0.85"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-62" x1="1.72" x2="14.63" y1="31.19" y2="-7.32">
+                    <stop offset="0" stop-color="black" stop-opacity="0.78"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+                <linearGradient gradientUnits="userSpaceOnUse" id="fade-63" x1="-1.69" x2="14.63" y1="-30.75" y2="-7.32">
+                    <stop offset="0" stop-color="black" stop-opacity="0.62"/>
+                    <stop offset="1" stop-color="black" stop-opacity="1.00"/>
+                </linearGradient>
+            </defs>
+            <!--OCTAHEDRON, edge size: 45-->
+            <line stroke="url(#fade-54)" stroke-dasharray="3,2" stroke-width="1" x1="28.01" x2="-13.85" y1="1.68" y2="6.92"/>
+            <line stroke="url(#fade-55)" stroke-dasharray="3,2" stroke-width="1" x1="-28.82" x2="-13.85" y1="-1.73" y2="6.92"/>
+            <line stroke="url(#fade-56)" stroke-dasharray="3,2" stroke-width="1" x1="1.72" x2="-13.85" y1="31.19" y2="6.92"/>
+            <line stroke="url(#fade-57)" stroke-dasharray="3,2" stroke-width="1" x1="-1.69" x2="-13.85" y1="-30.75" y2="6.92"/>
+            <line stroke="url(#fade-58)" stroke-width="1" x1="28.01" x2="1.72" y1="1.68" y2="31.19"/>
+            <line stroke="black" stroke-opacity="0.58" stroke-width="1" x1="28.01" x2="-1.69" y1="1.68" y2="-30.75"/>
+            <line stroke="url(#fade-59)" stroke-width="1" x1="28.01" x2="14.63" y1="1.68" y2="-7.32"/>
+            <line stroke="black" stroke-opacity="0.82" stroke-width="1" x1="-28.82" x2="1.72" y1="-1.73" y2="31.19"/>
+            <line stroke="url(#fade-60)" stroke-width="1" x1="-28.82" x2="-1.69" y1="-1.73" y2="-30.75"/>
+            <line stroke="url(#fade-61)" stroke-width="1" x1="-28.82" x2="14.63" y1="-1.73" y2="-7.32"/>
+            <line stroke="url(#fade-62)" stroke-width="1" x1="1.72" x2="14.63" y1="31.19" y2="-7.32"/>
+            <line stroke="url(#fade-63)" stroke-width="1" x1="-1.69" x2="14.63" y1="-30.75" y2="-7.32"/>
         </g>
     </g>
 </svg>

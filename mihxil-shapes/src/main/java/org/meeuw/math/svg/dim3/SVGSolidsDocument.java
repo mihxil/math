@@ -3,7 +3,7 @@ package org.meeuw.math.svg.dim3;
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 
-import java.util.List;
+import java.util.*;
 import java.util.function.Consumer;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -35,6 +35,11 @@ public class SVGSolidsDocument<
     private final FieldVector3<E, C> origin;
 
     private final @Nullable Projection<C, C> projection;
+
+    /**
+     * While building the document: how each polyhedron that stands still hides others.
+     */
+    private Map<SVGPolyhedron<E, C>, Occluder> occluders;
 
 
     private SVGSolidsDocument(
@@ -101,11 +106,63 @@ public class SVGSolidsDocument<
         Element parentG = SVG.createElement(document, "g");
         parentG.setAttribute("transform",  "translate(" + origin().getX() + "," + origin().getY() + ")");
         document.getDocumentElement().appendChild(parentG);
+        occluders = new IdentityHashMap<>();
+        Projection<C, C> projection = projection();
         for (SVGGroup<E, C> group : groups) {
-            group.accept(this, parentG);
+            if (group instanceof SVGPolyhedron<E, C> polyhedron) {
+                Occluder occluder = polyhedron.occluder(projection);
+                if (occluder != null) {
+                    occluders.put(polyhedron, occluder);
+                }
+            }
+        }
+        try {
+            for (SVGGroup<E, C> group : drawingOrder()) {
+                group.accept(this, parentG);
+            }
+        } finally {
+            occluders = null;
         }
 
         return document;
+    }
+
+    /**
+     * The groups in the order to draw them: as they were added, except that the polyhedra are drawn from far to near,
+     * so that nearer ones are drawn over farther ones.
+     */
+    private List<SVGGroup<E, C>> drawingOrder() {
+        Projection<C, C> projection = projection();
+        List<SVGGroup<E, C>> result = new ArrayList<>(groups);
+        List<Integer> slots = new ArrayList<>();
+        List<SVGPolyhedron<E, C>> polyhedra = new ArrayList<>();
+        for (int i = 0; i < result.size(); i++) {
+            if (result.get(i) instanceof SVGPolyhedron<E, C> polyhedron) {
+                slots.add(i);
+                polyhedra.add(polyhedron);
+            }
+        }
+        polyhedra.sort(Comparator.comparingDouble((SVGPolyhedron<E, C> p) -> p.distance(projection)).reversed());
+        for (int i = 0; i < slots.size(); i++) {
+            result.set(slots.get(i), polyhedra.get(i));
+        }
+        return result;
+    }
+
+    /**
+     * How the other polyhedra that stand still hide what is behind them.
+     */
+    List<Occluder> occluders(SVGPolyhedron<E, C> self) {
+        if (occluders == null) {
+            return List.of();
+        }
+        List<Occluder> result = new ArrayList<>();
+        occluders.forEach((polyhedron, occluder) -> {
+            if (polyhedron != self) {
+                result.add(occluder);
+            }
+        });
+        return result;
     }
 
     protected void add(Solid<E, C> shape, SVGGroup<E, C> svgGroup) {

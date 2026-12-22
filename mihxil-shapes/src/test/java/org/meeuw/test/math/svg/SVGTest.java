@@ -327,6 +327,33 @@ public class SVGTest {
         }
     }
 
+    @Test
+    void overlappingSolids() throws Exception {
+        overlappingSolids("overlapping-solids.svg", s -> {});
+        overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
+    }
+
+    /**
+     * Solids standing still hide each other.
+     */
+    void overlappingSolids(String file, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(200, 140, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+        Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> turned = s -> how.accept(s
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+            .startAngle(30));
+        document.addPolyhedron(new LocatedSolid<>(
+            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(-35, -10, -60)), turned);
+        document.addPolyhedron(new LocatedSolid<>(
+            new PlatonicSolid<>(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(35)), point(10, 15, 20)), turned);
+        document.addPolyhedron(new LocatedSolid<>(
+            new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(20)), point(50, -25, -30)), turned);
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
     static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
         return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
     }

@@ -35,6 +35,7 @@ import org.meeuw.math.svg.dim2.SVGFiguresDocument;
 import org.meeuw.math.svg.dim3.SVGCuboidGrid;
 import org.meeuw.math.svg.dim3.SVGPolyhedron;
 import org.meeuw.math.svg.dim3.SVGSolidsDocument;
+import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -326,6 +327,84 @@ class SVGSolidsDocumentTest {
             .noneMatch(u -> animations(u).contains("visibility"));
         assertThat(lines(b -> turning.andThen(t -> t.shaded(false)).accept(b), "polygon"))
             .noneMatch(p -> animations(p).contains("fill"));
+    }
+
+    /**
+     * Two cubes of 20, seen straight on: one at the origin, and one 40 farther away, 10 to the right and 5 lower. Its
+     * front face's top edge, at y = -5 from x = 0 to 20, is hidden behind the first one up to x = 10.
+     */
+    SVGSolidsDocument<RationalNumber, BigDecimalElement> twoCubes(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) {
+        return default3DDocument().withSize(size)
+            .withProjection(new ParallelProjection<>())
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), how)
+            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20),
+                FieldVector3.of(RationalNumber.of(10), RationalNumber.of(5), RationalNumber.of(-40))), how);
+    }
+
+    @Test
+    void solidsHideEachOther() {
+        Document document = twoCubes(b -> {}).buildDocument();
+        Element parent = (Element) document.getDocumentElement().getFirstChild();
+        Element far = (Element) parent.getChildNodes().item(0);
+        Element near = (Element) parent.getChildNodes().item(1);
+        // the farther cube is drawn first, though it was added last
+        assertThat(comment(far)).contains("at (10,5,-40)");
+        assertThat(comment(near)).doesNotContain("at (10,5,-40)");
+
+        List<Element> farLines = elements(far, "line");
+        assertThat(farLines).anySatisfy(l -> {
+            assertThat(l.getAttribute("stroke-dasharray")).isEqualTo(DASHES);
+            assertThat(List.of(l.getAttribute("x1"), l.getAttribute("y1"), l.getAttribute("x2"), l.getAttribute("y2")))
+                .containsExactly("0", "-5", "10", "-5");
+        });
+        assertThat(farLines).anySatisfy(l -> {
+            assertThat(l.getAttribute("stroke-dasharray")).isEmpty();
+            assertThat(List.of(l.getAttribute("x1"), l.getAttribute("y1"), l.getAttribute("x2"), l.getAttribute("y2")))
+                .containsExactly("10", "-5", "20", "-5");
+        });
+        // the nearer one is not hidden at all
+        assertThat(elements(near, "line")).hasSize(12).noneMatch(l -> l.hasAttribute("stroke-dasharray"));
+
+        // with the hidden parts left out, two of the farther cube's vertices are hidden too
+        Document hidden = twoCubes(b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN).vertices(true)).buildDocument();
+        assertThat(hidden.getElementsByTagName("circle").getLength()).isEqualTo(8 + 6);
+        assertThat(elements(hidden.getDocumentElement(), "line")).noneMatch(l -> l.hasAttribute("stroke-dasharray"));
+    }
+
+    /**
+     * A turning solid neither hides others nor is hidden, except by being drawn before or after them.
+     */
+    @Test
+    void turningSolidsDontHideEachOther() {
+        Document document = twoCubes(b -> b.period(Duration.ofSeconds(1)).frames(2).hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE)).buildDocument();
+        assertThat(document.getElementsByTagName("line").getLength()).isEqualTo(24);
+        Document oneTurning = default3DDocument().withSize(size)
+            .withProjection(new ParallelProjection<>())
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.period(Duration.ofSeconds(1)).frames(2))
+            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20),
+                FieldVector3.of(RationalNumber.of(10), RationalNumber.of(5), RationalNumber.of(-40))), b -> {})
+            .buildDocument();
+        // the standing cube is not split by the turning one
+        assertThat(oneTurning.getElementsByTagName("line").getLength()).isEqualTo(24);
+    }
+
+    private static String comment(Element group) {
+        NodeList children = group.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Comment comment) {
+                return comment.getData();
+            }
+        }
+        return null;
+    }
+
+    private static List<Element> elements(Element parent, String tag) {
+        NodeList nodes = parent.getElementsByTagName(tag);
+        List<Element> result = new ArrayList<>();
+        for (int i = 0; i < nodes.getLength(); i++) {
+            result.add((Element) nodes.item(i));
+        }
+        return result;
     }
 
     private static List<String> animations(Element element) {

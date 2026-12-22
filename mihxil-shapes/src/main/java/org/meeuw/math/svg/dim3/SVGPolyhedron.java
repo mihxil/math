@@ -17,6 +17,7 @@ package org.meeuw.math.svg.dim3;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.function.DoubleFunction;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
@@ -25,6 +26,7 @@ import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.dim3.*;
+import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -39,7 +41,9 @@ import static org.meeuw.math.svg.SVG.createElement;
  * the farthest one, using a gradient along edges that go far enough into the depth (along the others the opacity
  * changes less than 0.1, and they get their average opacity). Edges of which both
  * {@link Polyhedron#faces() faces} turn away from the viewer are hidden behind the polyhedron itself, and are drawn
- * as {@link #hiddenEdges} says. Other solids don't hide anything.
+ * as {@link #hiddenEdges} says. So are the parts of edges hidden behind other polyhedra in the document, when neither
+ * turns: when turning, only the order of drawing (farther polyhedra first) hides them, which is only right when the
+ * faces are {@link #fill filled}.
  * <p>
  * With a {@link #fill} color, the faces are filled (and shaded), and drawn from back to front.
  * <p>
@@ -146,10 +150,31 @@ public class SVGPolyhedron<
     @lombok.Builder.Default
     private final boolean shaded = true;
 
-    private record EdgeState(FieldVector2<?, ?> from, FieldVector2<?, ?> to, double fromOpacity, double toOpacity, boolean hidden) {
+    /**
+     * @param from3 where the edge starts in space, in doubles
+     * @param to3   where it ends
+     * @param along the projection of the point at a fraction of the way along the edge
+     */
+    private record EdgeState(FieldVector2<?, ?> from, FieldVector2<?, ?> to, double fromOpacity, double toOpacity, boolean hidden,
+                             double[] from3, double[] to3, DoubleFunction<FieldVector2<?, ?>> along) {
+
+        /**
+         * The part of the edge between the fractions {@code start} and {@code end} of the way along it.
+         */
+        EdgeState part(double start, double end, boolean hidden) {
+            double[] partFrom = new double[3];
+            double[] partTo = new double[3];
+            for (int i = 0; i < 3; i++) {
+                partFrom[i] = from3[i] + (to3[i] - from3[i]) * start;
+                partTo[i] = from3[i] + (to3[i] - from3[i]) * end;
+            }
+            return new EdgeState(along.apply(start), along.apply(end),
+                fromOpacity + (toOpacity - fromOpacity) * start, fromOpacity + (toOpacity - fromOpacity) * end,
+                hidden, partFrom, partTo, t -> along.apply(start + (end - start) * t));
+        }
     }
 
-    private record VertexState(FieldVector2<?, ?> at, double opacity, boolean hidden) {
+    private record VertexState(FieldVector2<?, ?> at, double opacity, boolean hidden, double[] at3) {
     }
 
     private record FaceState(List<FieldVector2<?, ?>> points, boolean front, double brightness) {
@@ -163,7 +188,7 @@ public class SVGPolyhedron<
         g.appendChild(g.getOwnerDocument().createComment(polyhedron.toString()));
         List<Frame> frameList = frames(svgDocument.projection());
         if (frameList.size() == 1) {
-            draw(svgDocument, g, frameList.get(0));
+            draw(svgDocument, g, frameList.get(0), svgDocument.occluders(this));
         } else {
             animate(svgDocument, g, frameList);
         }
@@ -203,17 +228,21 @@ public class SVGPolyhedron<
             for (int i = 0; i < edges.size(); i++) {
                 FieldVector3<C, C> from = place.apply(edges.get(i).from());
                 FieldVector3<C, C> to = place.apply(edges.get(i).to());
+                FieldVector3<C, C> direction = to.minus(from);
+                C one = from.getX().getStructure().one();
                 edgeStates.add(new EdgeState(
                     projection.project(from), projection.project(to),
                     opacity(depth(from), nearest, farthest), opacity(depth(to), nearest, farthest),
-                    hidden(edgeFaces.get(i), facing)));
+                    hidden(edgeFaces.get(i), facing),
+                    doubles(from), doubles(to), t -> projection.project(from.plus(direction.times(one.times(t))))));
             }
             List<VertexState> vertexStates = new ArrayList<>();
             for (int i = 0; i < placed.size(); i++) {
                 vertexStates.add(new VertexState(
                     projection.project(placed.get(i)),
                     opacity(depth(placed.get(i)), nearest, farthest),
-                    hidden(vertexFaces.get(i), facing)));
+                    hidden(vertexFaces.get(i), facing),
+                    doubles(placed.get(i))));
             }
             List<FaceState> faceStates = new ArrayList<>();
             if (fill != null) {
@@ -260,19 +289,94 @@ public class SVGPolyhedron<
      * Draws a polyhedron that doesn't move, from back to front: the faces turned away, the hidden edges, the faces
      * turned to the viewer, and the other edges. A convex polyhedron's faces on one side don't overlap each other.
      */
-    private void draw(SVGSolidsDocument<E, C> svgDocument, Element g, Frame frame) {
+    private void draw(SVGSolidsDocument<E, C> svgDocument, Element g, Frame frame, List<Occluder> occluders) {
+        List<EdgeState> edges = frame.edges().stream().flatMap(e -> parts(e, occluders).stream()).toList();
         frame.faces().stream().filter(f -> !f.front()).forEach(f -> face(g, f));
-        frame.edges().stream().filter(this::behindFaces).forEach(e -> edge(svgDocument, g, e));
+        edges.stream().filter(this::behindFaces).forEach(e -> edge(svgDocument, g, e));
         frame.faces().stream().filter(FaceState::front).forEach(f -> face(g, f));
-        frame.edges().stream().filter(e -> !behindFaces(e)).forEach(e -> edge(svgDocument, g, e));
+        edges.stream().filter(e -> !behindFaces(e)).forEach(e -> edge(svgDocument, g, e));
         if (vertices) {
             for (VertexState vertex : frame.vertices()) {
-                if (vertex.hidden() && hiddenEdges == HiddenEdges.HIDDEN) {
+                boolean hidden = vertex.hidden() || occluders.stream().anyMatch(o -> o.hides(vertex.at3()));
+                if (hidden && hiddenEdges == HiddenEdges.HIDDEN) {
                     continue;
                 }
                 dot(g, vertex);
             }
         }
+    }
+
+    /**
+     * Splits the edge in the parts that are hidden behind other solids, and those that aren't.
+     */
+    private static List<EdgeState> parts(EdgeState edge, List<Occluder> occluders) {
+        if (edge.hidden() || occluders.isEmpty()) {
+            return List.of(edge);
+        }
+        List<double[]> hidden = new ArrayList<>();
+        for (Occluder occluder : occluders) {
+            double[] interval = occluder.hidden(edge.from3(), edge.to3());
+            if (interval != null) {
+                hidden.add(interval);
+            }
+        }
+        if (hidden.isEmpty()) {
+            return List.of(edge);
+        }
+        // merge the overlapping intervals
+        hidden.sort(Comparator.comparingDouble(i -> i[0]));
+        List<double[]> merged = new ArrayList<>();
+        for (double[] interval : hidden) {
+            double[] last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
+            if (last != null && interval[0] <= last[1]) {
+                last[1] = Math.max(last[1], interval[1]);
+            } else {
+                merged.add(interval.clone());
+            }
+        }
+        List<EdgeState> result = new ArrayList<>();
+        double at = 0;
+        for (double[] interval : merged) {
+            if (interval[0] > at) {
+                result.add(edge.part(at, interval[0], false));
+            }
+            result.add(edge.part(interval[0], interval[1], true));
+            at = interval[1];
+        }
+        if (at < 1) {
+            result.add(edge.part(at, 1, false));
+        }
+        return result;
+    }
+
+    /**
+     * How this polyhedron hides other solids, if it is drawn standing still, or {@code null}.
+     */
+    Occluder occluder(Projection<C, C> projection) {
+        if (period != null) {
+            return null;
+        }
+        Polyhedron<E, C> shape = polyhedron.shape();
+        FieldVector3<C, C> location = polyhedron.location().complete();
+        UnaryOperator<FieldVector3<C, C>> rotate = rotation(shape, 0, 1);
+        List<double[][]> faces = shape.faces()
+            .map(face -> face.vertices().stream().map(v -> doubles(rotate.apply(v).plus(location))).toArray(double[][]::new))
+            .toList();
+        C one = location.getX().getStructure().one();
+        return new Occluder(faces, p -> doubles(projection.towardsViewer(
+            FieldVector3.of(one.times(p[0]), one.times(p[1]), one.times(p[2])))));
+    }
+
+    /**
+     * How far the polyhedron is from the viewer, to draw the farther ones first: the distance of its location to the
+     * eye of a {@link CentralProjection}, or else how far it is behind the paper.
+     */
+    double distance(Projection<C, C> projection) {
+        FieldVector3<C, C> location = polyhedron.location().complete();
+        if (projection instanceof CentralProjection<C, C> central) {
+            return central.eye().minus(location).abs().doubleValue();
+        }
+        return depth(location);
     }
 
     /**
