@@ -7,6 +7,7 @@ import java.io.FileOutputStream;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javax.xml.transform.stream.StreamResult;
 
@@ -15,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-// tag::imports[]
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
@@ -27,11 +27,15 @@ import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
+import org.meeuw.math.svg.dim3.SVGPolyhedron;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 import static org.meeuw.math.svg.SVGDocument.default3DDocument;
+import static org.meeuw.math.svg.dim3.SVGPolyhedron.HiddenEdges.DOTTED;
+
+// tag::imports[]
 
 
 // end::imports[]
@@ -271,13 +275,54 @@ public class SVGTest {
         for (int i = 0; i < solids.size(); i++) {
             document.addPolyhedron(new LocatedSolid<>(
                 solids.get(i),
-                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> s
-                .period(Duration.ofSeconds(20))
-                .frames(36)
-                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO))
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)),
+                s -> s
+                    .period(Duration.ofSeconds(20))
+                    .frames(36)
+                    .hiddenEdges(DOTTED)
+                    .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(5), RationalNumber.ZERO))
+
             );
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "solids-turning.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    @Test
+    void filledSolids() throws Exception {
+        filledSolids("filled-solids.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.startAngle(30));
+    }
+
+    @Test
+    void filledSolidsTurning() throws Exception {
+        filledSolids("filled-solids-turning.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.period(Duration.ofSeconds(20)).frames(36));
+    }
+
+    void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> middle, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(420, 120, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
+        List<Polyhedron<RationalNumber, BigDecimalElement>> solids = List.of(
+            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(40)),
+            new PlatonicSolid<>(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(35)),
+            middle,
+            new Prism<>(6, RationalNumber.of(25), RationalNumber.of(40)),
+            ConvexPolyhedron.of(
+                point(0, -20, 0), point(25, -5, 0), point(-25, -5, 0), point(0, -5, 25), point(0, -5, -25),
+                point(18, -12, 18), point(-18, -12, -18), point(18, -12, -18), point(-18, -12, 18),
+                point(0, 30, 0))
+        );
+        String[] colors = {"#3366cc", "#dc3912", "#ff9900", "#109618", "#990099"};
+        for (int i = 0; i < solids.size(); i++) {
+            String color = colors[i];
+            document.addPolyhedron(new LocatedSolid<>(
+                solids.get(i),
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> how.accept(s
+                .fill(color)
+                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))));
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }

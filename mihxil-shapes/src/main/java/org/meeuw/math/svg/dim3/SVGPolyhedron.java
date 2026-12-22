@@ -41,6 +41,8 @@ import static org.meeuw.math.svg.SVG.createElement;
  * {@link Polyhedron#faces() faces} turn away from the viewer are hidden behind the polyhedron itself, and are drawn
  * as {@link #hiddenEdges} says. Other solids don't hide anything.
  * <p>
+ * With a {@link #fill} color, the faces are filled (and shaded), and drawn from back to front.
+ * <p>
  * With a {@link #period}, the polyhedron turns around its {@link #axis}, using SVG (SMIL) animation. The rotation is
  * calculated for a number of {@link #frames} per turn, and the browser interpolates between them.
  *
@@ -64,6 +66,8 @@ public class SVGPolyhedron<
          * Dashed
          */
         DASHED,
+
+        DOTTED,
         /**
          * Not at all
          */
@@ -71,8 +75,19 @@ public class SVGPolyhedron<
     }
 
     private static final String DASHES = "3,2";
+    private static final String DOTS = "1,2";
 
     private static final double GRADIENT_THRESHOLD = 0.1;
+
+    /**
+     * Where the light comes from: the upper left, in front (y points down).
+     */
+    private static final double[] LIGHT = {-1 / Math.sqrt(3), -1 / Math.sqrt(3), 1 / Math.sqrt(3)};
+
+    /**
+     * How bright faces turned away from the light still are.
+     */
+    private static final double AMBIENT = 0.45;
 
     private final LocatedSolid<E, C, ? extends Polyhedron<E, C>> polyhedron;
 
@@ -114,13 +129,33 @@ public class SVGPolyhedron<
     @lombok.Builder.Default
     private final int frames = 72;
 
+    /**
+     * The color to fill the faces with, as {@code #rrggbb}. If {@code null} (the default), the faces are not filled.
+     */
+    private final String fill;
+
+    /**
+     * The opacity of the filled faces. Defaults to 0.6, so that what is behind them still shows a bit.
+     */
+    @lombok.Builder.Default
+    private final double fillOpacity = 0.6;
+
+    /**
+     * Whether filled faces are shaded, by a light from the upper left, in front. Defaults to {@code true}.
+     */
+    @lombok.Builder.Default
+    private final boolean shaded = true;
+
     private record EdgeState(FieldVector2<?, ?> from, FieldVector2<?, ?> to, double fromOpacity, double toOpacity, boolean hidden) {
     }
 
     private record VertexState(FieldVector2<?, ?> at, double opacity, boolean hidden) {
     }
 
-    private record Frame(List<EdgeState> edges, List<VertexState> vertices) {
+    private record FaceState(List<FieldVector2<?, ?>> points, boolean front, double brightness) {
+    }
+
+    private record Frame(List<EdgeState> edges, List<VertexState> vertices, List<FaceState> faces) {
     }
 
     @Override
@@ -142,7 +177,7 @@ public class SVGPolyhedron<
         FieldVector3<C, C> location = polyhedron.location().complete();
         List<FieldVector3<C, C>> vertexList = shape.vertices().toList();
         List<Edge<C, C>> edges = shape.edges().toList();
-        List<Face<C, C>> faces = hiddenEdges == HiddenEdges.VISIBLE ? List.of() : shape.faces().toList();
+        List<Face<C, C>> faces = hiddenEdges == HiddenEdges.VISIBLE && fill == null ? List.of() : shape.faces().toList();
         List<List<Integer>> edgeFaces = edges.stream().map(e -> containing(faces, e.from(), e.to())).toList();
         List<List<Integer>> vertexFaces = vertexList.stream().map(v -> containing(faces, v)).toList();
 
@@ -180,7 +215,20 @@ public class SVGPolyhedron<
                     opacity(depth(placed.get(i)), nearest, farthest),
                     hidden(vertexFaces.get(i), facing)));
             }
-            result.add(new Frame(edgeStates, vertexStates));
+            List<FaceState> faceStates = new ArrayList<>();
+            if (fill != null) {
+                for (int i = 0; i < faces.size(); i++) {
+                    Face<C, C> face = faces.get(i);
+                    double[] normal = doubles(rotate.apply(face.normal()));
+                    double length = Math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
+                    double lit = Math.max(0, (normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]) / length);
+                    faceStates.add(new FaceState(
+                        face.vertices().stream().<FieldVector2<?, ?>>map(v -> projection.project(place.apply(v))).toList(),
+                        facing[i],
+                        shaded ? AMBIENT + (1 - AMBIENT) * lit : 1));
+                }
+            }
+            result.add(new Frame(edgeStates, vertexStates, faceStates));
         }
         return result;
     }
@@ -209,26 +257,14 @@ public class SVGPolyhedron<
     }
 
     /**
-     * Draws a polyhedron that doesn't move. Hidden edges are drawn first, so that the others are drawn over them.
+     * Draws a polyhedron that doesn't move, from back to front: the faces turned away, the hidden edges, the faces
+     * turned to the viewer, and the other edges. A convex polyhedron's faces on one side don't overlap each other.
      */
     private void draw(SVGSolidsDocument<E, C> svgDocument, Element g, Frame frame) {
-        List<EdgeState> ordered = new ArrayList<>(frame.edges());
-        ordered.sort(Comparator.comparing(e -> !e.hidden()));
-        for (EdgeState edge : ordered) {
-            if (edge.hidden() && hiddenEdges == HiddenEdges.HIDDEN) {
-                continue;
-            }
-            Element line = line(g, edge);
-            if (needsGradient(edge)) {
-                gradient(svgDocument, g, line, format(edge.fromOpacity()), format(edge.toOpacity()));
-            } else {
-                line.setAttribute("stroke", svgDocument.stroke());
-                line.setAttribute("stroke-opacity", format(averageOpacity(edge)));
-            }
-            if (edge.hidden() && hiddenEdges == HiddenEdges.DASHED) {
-                line.setAttribute("stroke-dasharray", DASHES);
-            }
-        }
+        frame.faces().stream().filter(f -> !f.front()).forEach(f -> face(g, f));
+        frame.edges().stream().filter(this::behindFaces).forEach(e -> edge(svgDocument, g, e));
+        frame.faces().stream().filter(FaceState::front).forEach(f -> face(g, f));
+        frame.edges().stream().filter(e -> !behindFaces(e)).forEach(e -> edge(svgDocument, g, e));
         if (vertices) {
             for (VertexState vertex : frame.vertices()) {
                 if (vertex.hidden() && hiddenEdges == HiddenEdges.HIDDEN) {
@@ -240,35 +276,201 @@ public class SVGPolyhedron<
     }
 
     /**
+     * Whether the edge is drawn before the faces that are turned to the viewer: when it is hidden, unless
+     * {@link HiddenEdges#VISIBLE} says to draw it like the others.
+     */
+    private boolean behindFaces(EdgeState edge) {
+        return edge.hidden() && hiddenEdges != HiddenEdges.VISIBLE;
+    }
+
+    private void edge(SVGSolidsDocument<E, C> svgDocument, Element g, EdgeState edge) {
+        if (edge.hidden() && hiddenEdges == HiddenEdges.HIDDEN) {
+            return;
+        }
+        Element line = line(g, edge);
+        if (needsGradient(edge)) {
+            gradient(svgDocument, g, line, format(edge.fromOpacity()), format(edge.toOpacity()));
+        } else {
+            line.setAttribute("stroke", svgDocument.stroke());
+            line.setAttribute("stroke-opacity", format(averageOpacity(edge)));
+        }
+        if (edge.hidden() && hiddenEdges == HiddenEdges.DASHED) {
+            line.setAttribute("stroke-dasharray", DASHES);
+        }
+        if (edge.hidden() && hiddenEdges == HiddenEdges.DOTTED) {
+            line.setAttribute("stroke-dasharray", DOTS);
+        }
+    }
+
+    /**
+     * The dash pattern for hidden edges, if they are dashed or dotted.
+     */
+    private String dashes() {
+        return switch (hiddenEdges) {
+            case DASHED -> DASHES;
+            case DOTTED -> DOTS;
+            default -> null;
+        };
+    }
+
+    private Element face(Element g, FaceState face) {
+        Element polygon = createElement(g.getOwnerDocument(), "polygon");
+        polygon.setAttribute("points", points(face));
+        polygon.setAttribute("fill", color(face.brightness()));
+        polygon.setAttribute("fill-opacity", format(fillOpacity));
+        polygon.setAttribute("stroke", "none");
+        g.appendChild(polygon);
+        return polygon;
+    }
+
+    private static String points(FaceState face) {
+        StringJoiner points = new StringJoiner(" ");
+        face.points().forEach(p -> points.add(SVG3DGroup.coordinate(p.getX().doubleValue()) + "," + SVG3DGroup.coordinate(p.getY().doubleValue())));
+        return points.toString();
+    }
+
+    /**
+     * The {@link #fill} color, darkened to the given brightness.
+     */
+    private String color(double brightness) {
+        if (fill == null || !fill.matches("#[0-9a-fA-F]{6}")) {
+            throw new IllegalArgumentException("The fill color must be like #rrggbb, not " + fill);
+        }
+        int rgb = Integer.parseInt(fill.substring(1), 16);
+        return String.format(Locale.ROOT, "#%02x%02x%02x",
+            Math.round(((rgb >> 16) & 0xff) * brightness),
+            Math.round(((rgb >> 8) & 0xff) * brightness),
+            Math.round((rgb & 0xff) * brightness));
+    }
+
+    /**
      * Draws a turning polyhedron: every line (and its gradient) gets animations of its coordinates and opacities.
      */
     private void animate(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList) {
-        Frame first = frameList.get(0);
-        for (int i = 0; i < first.edges().size(); i++) {
+        if (fill == null) {
+            animateEdges(svgDocument, g, frameList);
+        } else {
+            animateFilled(svgDocument, g, frameList);
+        }
+        animateVertices(g, frameList);
+    }
+
+    /**
+     * The edges of a turning polyhedron that is not filled: hidden edges are dashed or hidden only while they are.
+     */
+    private void animateEdges(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList) {
+        for (int i = 0; i < frameList.get(0).edges().size(); i++) {
             int edge = i;
-            Element line = line(g, first.edges().get(edge));
-            Element gradient = null;
-            if (frameList.stream().anyMatch(f -> needsGradient(f.edges().get(edge)))) {
-                List<Element> stops = gradient(svgDocument, g, line, format(first.edges().get(edge).fromOpacity()), format(first.edges().get(edge).toOpacity()));
-                gradient = (Element) stops.get(0).getParentNode();
-                animate(stops.get(0), "stop-opacity", frameList, f -> format(f.edges().get(edge).fromOpacity()), false);
-                animate(stops.get(1), "stop-opacity", frameList, f -> format(f.edges().get(edge).toOpacity()), false);
-            } else {
-                line.setAttribute("stroke", svgDocument.stroke());
-                line.setAttribute("stroke-opacity", format(averageOpacity(first.edges().get(edge))));
-                animate(line, "stroke-opacity", frameList, f -> format(averageOpacity(f.edges().get(edge))), false);
-            }
-            animate(line, gradient, "x1", frameList, f -> f.edges().get(edge).from().getX().doubleValue());
-            animate(line, gradient, "y1", frameList, f -> f.edges().get(edge).from().getY().doubleValue());
-            animate(line, gradient, "x2", frameList, f -> f.edges().get(edge).to().getX().doubleValue());
-            animate(line, gradient, "y2", frameList, f -> f.edges().get(edge).to().getY().doubleValue());
+            Element line = animatedLine(svgDocument, g, frameList, edge);
             switch (hiddenEdges) {
                 // browsers don't animate from or to 'none', so a solid line is one long dash
-                case DASHED -> discrete(line, "stroke-dasharray", frameList, f -> f.edges().get(edge).hidden() ? DASHES : "1,0");
+                case DASHED, DOTTED -> discrete(line, "stroke-dasharray", frameList, f -> f.edges().get(edge).hidden() ? dashes() : "1,0");
                 case HIDDEN -> discrete(line, "visibility", frameList, f -> f.edges().get(edge).hidden() ? "hidden" : "visible");
                 default -> { }
             }
         }
+    }
+
+    /**
+     * A turning polyhedron with filled faces. What is drawn first can't change during an animation, so all faces and
+     * edges are drawn twice, in the order of {@link #draw}, and only shown where they belong at each moment. Each is
+     * defined (and moved) only once: the two copies {@code <use>} it.
+     */
+    private void animateFilled(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList) {
+        int faces = frameList.get(0).faces().size();
+        int edges = frameList.get(0).edges().size();
+        String[] faceIds = new String[faces];
+        String[] edgeIds = new String[edges];
+        for (int i = 0; i < faces; i++) {
+            int face = i;
+            faceIds[i] = define(g, animatedFace(g, frameList, face));
+            discrete(use(g, faceIds[i]), "visibility", frameList, f -> f.faces().get(face).front() ? "hidden" : "visible");
+        }
+        for (int i = 0; i < edges; i++) {
+            int edge = i;
+            edgeIds[i] = define(g, animatedLine(svgDocument, g, frameList, edge));
+            if (dashes() != null) {
+                Element line = use(g, edgeIds[i]);
+                line.setAttribute("stroke-dasharray", dashes());
+                discrete(line, "visibility", frameList, f -> f.edges().get(edge).hidden() ? "visible" : "hidden");
+            }
+        }
+        for (int i = 0; i < faces; i++) {
+            int face = i;
+            discrete(use(g, faceIds[i]), "visibility", frameList, f -> f.faces().get(face).front() ? "visible" : "hidden");
+        }
+        for (int i = 0; i < edges; i++) {
+            int edge = i;
+            Element line = use(g, edgeIds[i]);
+            if (hiddenEdges != HiddenEdges.VISIBLE) {
+                discrete(line, "visibility", frameList, f -> f.edges().get(edge).hidden() ? "hidden" : "visible");
+            }
+        }
+    }
+
+    /**
+     * Moves the element to the {@code <defs>}, with a unique id.
+     *
+     * @return the id
+     */
+    private static String define(Element g, Element element) {
+        // every face or line gets a different count, since it is defined right after it was created
+        String id = "shape-" + (count(g, "polygon") + count(g, "line"));
+        element.setAttribute("id", id);
+        defs(g).appendChild(element);
+        return id;
+    }
+
+    /**
+     * The number of elements with the tag. The group is only added to the document after it is filled, so this counts
+     * in both.
+     */
+    private static int count(Element g, String tag) {
+        return g.getOwnerDocument().getElementsByTagName(tag).getLength() + g.getElementsByTagName(tag).getLength();
+    }
+
+    private static Element use(Element g, String id) {
+        Element use = createElement(g.getOwnerDocument(), "use");
+        use.setAttribute("href", "#" + id);
+        g.appendChild(use);
+        return use;
+    }
+
+    private Element animatedFace(Element g, List<Frame> frameList, int face) {
+        Element polygon = face(g, frameList.get(0).faces().get(face));
+        animate(polygon, "points", frameList, f -> points(f.faces().get(face)), false);
+        if (shaded) {
+            animate(polygon, "fill", frameList, f -> color(f.faces().get(face).brightness()), false);
+        }
+        return polygon;
+    }
+
+    /**
+     * A line of a turning polyhedron, with its coordinates and opacities animated.
+     */
+    private Element animatedLine(SVGSolidsDocument<E, C> svgDocument, Element g, List<Frame> frameList, int edge) {
+        Frame first = frameList.get(0);
+        Element line = line(g, first.edges().get(edge));
+        Element gradient = null;
+        if (frameList.stream().anyMatch(f -> needsGradient(f.edges().get(edge)))) {
+            List<Element> stops = gradient(svgDocument, g, line, format(first.edges().get(edge).fromOpacity()), format(first.edges().get(edge).toOpacity()));
+            gradient = (Element) stops.get(0).getParentNode();
+            animate(stops.get(0), "stop-opacity", frameList, f -> format(f.edges().get(edge).fromOpacity()), false);
+            animate(stops.get(1), "stop-opacity", frameList, f -> format(f.edges().get(edge).toOpacity()), false);
+        } else {
+            line.setAttribute("stroke", svgDocument.stroke());
+            line.setAttribute("stroke-opacity", format(averageOpacity(first.edges().get(edge))));
+            animate(line, "stroke-opacity", frameList, f -> format(averageOpacity(f.edges().get(edge))), false);
+        }
+        animate(line, gradient, "x1", frameList, f -> f.edges().get(edge).from().getX().doubleValue());
+        animate(line, gradient, "y1", frameList, f -> f.edges().get(edge).from().getY().doubleValue());
+        animate(line, gradient, "x2", frameList, f -> f.edges().get(edge).to().getX().doubleValue());
+        animate(line, gradient, "y2", frameList, f -> f.edges().get(edge).to().getY().doubleValue());
+        return line;
+    }
+
+    private void animateVertices(Element g, List<Frame> frameList) {
+        Frame first = frameList.get(0);
         if (vertices) {
             for (int i = 0; i < first.vertices().size(); i++) {
                 int vertex = i;
@@ -401,6 +603,10 @@ public class SVGPolyhedron<
         Element defs = createElement(g.getOwnerDocument(), "defs");
         g.insertBefore(defs, g.getFirstChild());
         return defs;
+    }
+
+    private static double[] doubles(FieldVector3<?, ?> v) {
+        return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
     }
 
     /**

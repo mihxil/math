@@ -254,6 +254,97 @@ class SVGSolidsDocumentTest {
         assertThat(lines(b -> b.startAngle(45), "animate")).isEmpty();
     }
 
+    /**
+     * A filled cube right in front of the eye: its front face is drawn after the hidden edges, the other faces before.
+     */
+    @Test
+    void filled() {
+        Element g = group(b -> b.fill("#ff0000"));
+        List<Element> drawn = new ArrayList<>();
+        NodeList children = g.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element e && !"defs".equals(e.getTagName())) {
+                drawn.add(e);
+            }
+        }
+        assertThat(drawn.stream().map(Element::getTagName)).containsExactly(
+            "polygon", "polygon", "polygon", "polygon", "polygon",
+            "line", "line", "line", "line", "line", "line", "line", "line",
+            "polygon",
+            "line", "line", "line", "line");
+        assertThat(drawn.subList(5, 13)).allMatch(l -> DASHES.equals(l.getAttribute("stroke-dasharray")));
+        Element front = drawn.get(13);
+        // the front face, lit by a light from (-1, -1, 1): 0.45 + 0.55 / √3 of the red
+        assertThat(front.getAttribute("fill")).isEqualTo("#c40000");
+        assertThat(front.getAttribute("fill-opacity")).isEqualTo("0.60");
+        assertThat(front.getAttribute("points").split(" ")).hasSize(4);
+        // the back face, turned away from the light
+        assertThat(drawn.stream().filter(e -> "#730000".equals(e.getAttribute("fill")))).isNotEmpty();
+
+        assertThat(lines(b -> b.fill("#ff0000").shaded(false).fillOpacity(1), "polygon"))
+            .hasSize(6)
+            .allSatisfy(p -> {
+                assertThat(p.getAttribute("fill")).isEqualTo("#ff0000");
+                assertThat(p.getAttribute("fill-opacity")).isEqualTo("1.00");
+            });
+        assertThat(lines(b -> b.fill("#ff0000").hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN), "line")).hasSize(4);
+        assertThat(lines(b -> b.fill("#ff0000").hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE), "line")).hasSize(12);
+        assertThatThrownBy(() -> lines(b -> b.fill("red"), "polygon")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
+     * A turning filled cube: all faces and edges are drawn twice, and shown in the right layer.
+     */
+    @Test
+    void filledAndTurning() {
+        Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> turning = b -> b
+            .fill("#3366cc")
+            .period(Duration.ofSeconds(8))
+            .frames(4);
+        // every face and edge is defined once, and used twice: in the layer behind, and in the layer in front
+        List<Element> polygons = lines(turning, "polygon");
+        assertThat(polygons).hasSize(6).allSatisfy(p -> {
+            assertThat(p.getAttribute("id")).startsWith("shape-");
+            assertThat(animations(p)).containsExactlyInAnyOrder("points", "fill");
+        });
+        assertThat(lines(turning, "line")).hasSize(12);
+        List<Element> uses = lines(turning, "use");
+        assertThat(uses).hasSize(36);
+        assertThat(uses.stream().map(u -> u.getAttribute("href")).distinct()).hasSize(18);
+        // the top and bottom stay turned away from the eye, which is level with the middle. The side faces change sides.
+        assertThat(uses.subList(0, 6)).allSatisfy(u -> assertThat(u.getAttribute("visibility")).isIn("visible", "hidden"));
+        List<Element> faceUses = new ArrayList<>(uses.subList(0, 6));
+        faceUses.addAll(uses.subList(18, 24));
+        assertThat(faceUses).allMatch(u -> u.getAttribute("href").startsWith("#shape-"));
+        assertThat(faceUses.stream().filter(u -> animations(u).contains("visibility"))).hasSize(8);
+        assertThat(uses.stream().filter(u -> DASHES.equals(u.getAttribute("stroke-dasharray")))).hasSize(12);
+
+        assertThat(lines(b -> turning.andThen(t -> t.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN)).accept(b), "use")).hasSize(24);
+        assertThat(lines(b -> turning.andThen(t -> t.hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE)).accept(b), "use"))
+            .hasSize(24)
+            .filteredOn(u -> u.getAttribute("href").equals("#" + lines(turning, "line").get(0).getAttribute("id")))
+            .noneMatch(u -> animations(u).contains("visibility"));
+        assertThat(lines(b -> turning.andThen(t -> t.shaded(false)).accept(b), "polygon"))
+            .noneMatch(p -> animations(p).contains("fill"));
+    }
+
+    private static List<String> animations(Element element) {
+        NodeList animations = element.getElementsByTagName("animate");
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < animations.getLength(); i++) {
+            result.add(((Element) animations.item(i)).getAttribute("attributeName"));
+        }
+        return result;
+    }
+
+    private Element group(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder) {
+        SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), builder);
+        return (Element) ((Element) document.buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
+    }
+
+    private static final String DASHES = "3,2";
+
     private List<Element> lines(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
             .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), builder);

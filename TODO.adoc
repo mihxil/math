@@ -5,7 +5,7 @@
   stop implementing `StatisticalInstant`, `StatisticalDuration` and `UncertainJavaTime`, and `UncertainTimeFormat` no
   longer needs to format by `Mode`. `StatisticalLongTest` and `WindowedStatisticalLongTest` still test the modes on
   purpose.
-- 3D SVG: faces could be filled (they are available now, in order). Solids don't hide each other yet, only themselves.
+- 3D SVG: solids don't hide each other yet, only themselves.
   A sphere cannot be drawn yet.
 - `Plane.project(point, vantagePoint)` returns the world x and y of the intersection, which is only right for planes
   parallel to the paper. It could become the basis of a projection on a screen at any angle.
