@@ -1355,14 +1355,14 @@ public  class Solver<E extends RingElement<E>> {
         PermutationGroup permutations = PermutationGroup.ofDegree(set.length);
         long streamSize = permutations.getCardinality().getValue().longValue() * AST.streamSize(set.length, OPERATORS.size()).longValue();
 
-        long dividor = Arrays.stream(set)
+        long divisor = Arrays.stream(set)
             .collect(Collectors.groupingBy(
                 Function.identity(),
                 Collectors.counting()
             )).values().stream()
              .map(count -> IntegerUtils.factorial(count.intValue()))
             .reduce(1L, (a, b) -> a * b);
-        long total = streamSize / dividor;
+        long total = streamSize / divisor;
 
         return permutations.stream()
             .map(permutation -> permutation.permute(set))

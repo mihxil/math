@@ -1432,14 +1432,14 @@
         PermutationGroup permutations = PermutationGroup.ofDegree(set.length);
         <span class="type">long</span> streamSize = permutations.getCardinality().getValue().longValue() * AST.streamSize(set.length, OPERATORS.size()).longValue();
 
-        <span class="type">long</span> dividor = <span class="predefined-type">Arrays</span>.stream(set)
+        <span class="type">long</span> divisor = <span class="predefined-type">Arrays</span>.stream(set)
             .collect(Collectors.groupingBy(
                 Function.identity(),
                 Collectors.counting()
             )).values().stream()
              .map(count -&gt; IntegerUtils.factorial(count.intValue()))
             .reduce(<span class="integer">1L</span>, (a, b) -&gt; a * b);
-        <span class="type">long</span> total = streamSize / dividor;
+        <span class="type">long</span> total = streamSize / divisor;
 
         <span class="keyword">return</span> permutations.stream()
             .map(permutation -&gt; permutation.permute(set))
@@ -2550,7 +2550,7 @@ table(rows) {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-21 23:06:47 UTC
+Last updated 2026-12-22 10:09:08 UTC
 </div>
 </div>
 </body>
