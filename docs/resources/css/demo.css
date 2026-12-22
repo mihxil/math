@@ -547,6 +547,9 @@ form#unitconverter output.outdated {
   text-align: right;
   margin-top: 0.3em;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_download button {
+  width: auto;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg {
   background-color: white;
   border: 1px solid #b9c6c6;
