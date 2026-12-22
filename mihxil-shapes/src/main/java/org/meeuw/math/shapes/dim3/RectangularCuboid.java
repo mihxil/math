@@ -3,6 +3,10 @@ package org.meeuw.math.shapes.dim3;
 import jakarta.validation.constraints.Min;
 import lombok.Getter;
 
+import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -77,18 +81,56 @@ public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends Com
             ;
     }
 
+    /**
+     * The vertices, with the cuboid centered at the origin. Vertex {@code i} has a positive x if bit 0 of {@code i} is
+     * set, a positive y if bit 1 is, and a positive z if bit 2 is.
+     * @since 1.1
+     */
+    public Stream<FieldVector3<F, C>> exactVertices() {
+        F halfWidth = width.dividedBy(2);
+        F halfHeight = height.dividedBy(2);
+        F halfDepth = depth.dividedBy(2);
+        return IntStream.range(0, 8).mapToObj(i -> FieldVector3.of(
+            (i & 1) == 0 ? halfWidth.negation() : halfWidth,
+            (i & 2) == 0 ? halfHeight.negation() : halfHeight,
+            (i & 4) == 0 ? halfDepth.negation() : halfDepth
+        ));
+    }
+
+    /**
+     * The edges between the {@link #exactVertices()}: those that differ in one coordinate only.
+     * @since 1.1
+     */
+    public Stream<Edge<F, C>> exactEdges() {
+        List<FieldVector3<F, C>> vertices = exactVertices().toList();
+        return IntStream.range(0, 8).boxed()
+            .flatMap(i -> IntStream.of(1, 2, 4)
+                .filter(bit -> (i & bit) == 0)
+                .mapToObj(bit -> new Edge<>(vertices.get(i), vertices.get(i | bit))));
+    }
+
     @Override
-    public int vertices() {
+    public Stream<FieldVector3<C, C>> vertices() {
+        return exactVertices().map(FieldVector3::complete);
+    }
+
+    @Override
+    public Stream<Edge<C, C>> edges() {
+        return exactEdges().map(Edge::complete);
+    }
+
+    @Override
+    public int numberOfVertices() {
         return 8;
     }
 
     @Override
-    public int edges() {
+    public int numberOfEdges() {
         return 12;
     }
 
     @Override
-    public int faces() {
+    public int numberOfFaces() {
         return 6;
     }
 
@@ -157,6 +199,7 @@ public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends Com
         return "RectangularCuboid{" + parametersString() + '}';
     }
 
+    @Override
     public String parametersString() {
         return width() + "x" +  height() + "x" + depth();
     }

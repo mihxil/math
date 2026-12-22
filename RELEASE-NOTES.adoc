@@ -76,6 +76,19 @@ says). `Description.of(text)` and `Description.of(text, url)` still exist.
 `FieldMatrix2` and `FieldMatrix2Group` are replaced by `RingMatrix2` and `RingMatrix2Group`. `Rotation2#asMatrix()` and
 `DihedralSymmetry#asFieldMatrix2(...)` return a `RingMatrix2`, and `FieldVector2#times(...)` takes one.
 
+==== Polyhedra have coordinates
+
+Like `Polygon`, a `Polyhedron` has methods for its counts and for its coordinates. `vertices()` and `edges()` return
+the coordinates of the vertices and the edges now, with the polyhedron centered at the origin.
+
+[cols="1,1"]
+|===
+|1.0 |1.1
+
+|`Polyhedron#vertices()`, `edges()`, `faces()`
+|`numberOfVertices()`, `numberOfEdges()`, `numberOfFaces()`
+|===
+
 ==== Uncertain instants and durations
 
 `BasicUncertainInstant` and `BasicUncertainDuration` are records of an `Instant` or a `Duration` and its uncertainty,

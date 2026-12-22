@@ -2,7 +2,12 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
 import org.meeuw.math.validation.NotZero;
@@ -23,18 +28,108 @@ public class PlatonicSolid<
         this.field = size.getStructure();
     }
 
+    /**
+     * The vertices, with the solid centered at the origin. These are the usual coordinates (see the links), scaled to the
+     * edge length {@link #size()}. The dodecahedron and the icosahedron need the golden ratio, i.e. a square root, so the
+     * coordinates are in the complete field.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Platonic_solid#Cartesian_coordinates">Wikipedia: Platonic solid, Cartesian coordinates</a>
+     * @since 1.1
+     */
     @Override
-    public int vertices() {
+    public Stream<FieldVector3<C, C>> vertices() {
+        C edge = size.complete();
+        C one = edge.getStructure().one();
+        C zero = edge.getStructure().zero();
+        C phi = one.plus(one.times(5).sqrt()).dividedBy(2);
+        C inversePhi = phi.minus(one);
+        List<FieldVector3<C, C>> unit = new ArrayList<>();
+        C unitEdge;
+        switch (type) {
+            case TETRAHEDRON -> {
+                unit.add(FieldVector3.of(one, one, one));
+                unit.add(FieldVector3.of(one, one.negation(), one.negation()));
+                unit.add(FieldVector3.of(one.negation(), one, one.negation()));
+                unit.add(FieldVector3.of(one.negation(), one.negation(), one));
+                unitEdge = one.times(8).sqrt();
+            }
+            case CUBE -> {
+                unit.addAll(signs(one, one, one));
+                unitEdge = one.times(2);
+            }
+            case OCTAHEDRON -> {
+                unit.addAll(signs(one, zero, zero));
+                unit.addAll(signs(zero, one, zero));
+                unit.addAll(signs(zero, zero, one));
+                unitEdge = one.times(2).sqrt();
+            }
+            case DODECAHEDRON -> {
+                unit.addAll(signs(one, one, one));
+                unit.addAll(signs(zero, inversePhi, phi));
+                unit.addAll(signs(inversePhi, phi, zero));
+                unit.addAll(signs(phi, zero, inversePhi));
+                unitEdge = inversePhi.times(2);
+            }
+            case ICOSAHEDRON -> {
+                unit.addAll(signs(zero, one, phi));
+                unit.addAll(signs(one, phi, zero));
+                unit.addAll(signs(phi, zero, one));
+                unitEdge = one.times(2);
+            }
+            default -> throw new IllegalStateException("Unknown " + type);
+        }
+        C scale = edge.dividedBy(unitEdge);
+        return unit.stream().map(v -> v.times(scale));
+    }
+
+    /**
+     * The edges: the pairs of {@link #vertices()} at a distance of {@link #size()}. That distance is compared as a
+     * double, with a relative tolerance of 1e-9, since the coordinates may be uncertain.
+     * @since 1.1
+     */
+    @Override
+    public Stream<Edge<C, C>> edges() {
+        List<FieldVector3<C, C>> vertices = vertices().toList();
+        double edge = size.doubleValue();
+        List<Edge<C, C>> edges = new ArrayList<>();
+        for (int i = 0; i < vertices.size(); i++) {
+            for (int j = i + 1; j < vertices.size(); j++) {
+                double distance = vertices.get(j).minus(vertices.get(i)).abs().doubleValue();
+                if (Math.abs(distance - edge) <= 1e-9 * edge) {
+                    edges.add(new Edge<>(vertices.get(i), vertices.get(j)));
+                }
+            }
+        }
+        return edges.stream();
+    }
+
+    /**
+     * All vectors with these coordinates and any signs: 8, or fewer if some coordinates are zero.
+     */
+    private static <C extends CompleteScalarFieldElement<C>> List<FieldVector3<C, C>> signs(C x, C y, C z) {
+        List<FieldVector3<C, C>> result = new ArrayList<>();
+        for (C sx : x.isZero() ? List.of(x) : List.of(x, x.negation())) {
+            for (C sy : y.isZero() ? List.of(y) : List.of(y, y.negation())) {
+                for (C sz : z.isZero() ? List.of(z) : List.of(z, z.negation())) {
+                    result.add(FieldVector3.of(sx, sy, sz));
+                }
+            }
+        }
+        return result;
+    }
+
+    @Override
+    public int numberOfVertices() {
         return type.vertices();
     }
 
     @Override
-    public int edges() {
+    public int numberOfEdges() {
         return type.edges();
     }
 
     @Override
-    public int faces() {
+    public int numberOfFaces() {
         return type.faces();
     }
 
@@ -69,7 +164,7 @@ public class PlatonicSolid<
 
     @Override
     public C surfaceArea() {
-        return size().complete().dividedBy(2).sqr().times((long) faces() * type.p())
+        return size().complete().dividedBy(2).sqr().times((long) numberOfFaces() * type.p())
             .dividedBy(field.pi().dividedBy(type.p()).tan());
     }
 

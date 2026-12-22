@@ -2,9 +2,16 @@ package org.meeuw.test.math.shapes.dim3;
 
 import lombok.extern.java.Log;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.shapes.Info;
+import org.meeuw.math.shapes.dim3.Edge;
 import org.meeuw.math.shapes.dim3.RectangularCuboid;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,17 +51,17 @@ public class RectangularCuboidTest {
 
     @Test
     void vertices() {
-        assertThat(cuboid.vertices()).isEqualTo(8);
+        assertThat(cuboid.numberOfVertices()).isEqualTo(8);
     }
 
     @Test
     void edges() {
-        assertThat(cuboid.edges()).isEqualTo(12);
+        assertThat(cuboid.numberOfEdges()).isEqualTo(12);
     }
 
     @Test
     void faces() {
-        assertThat(cuboid.faces()).isEqualTo(6);
+        assertThat(cuboid.numberOfFaces()).isEqualTo(6);
     }
 
     @Test
@@ -80,5 +87,38 @@ public class RectangularCuboidTest {
         assertThat(cuboid.eq(
             new RectangularCuboid<>(element(2.0), element(3.0), element(4.0)))
         ).isTrue();
+    }
+
+    @Test
+    void exactVertices() {
+        RectangularCuboid<RationalNumber, BigDecimalElement> exact = RectangularCuboid.of(2, 3, 4);
+
+        RationalNumber one = RationalNumber.ONE;
+        RationalNumber threeHalves = RationalNumber.of(3, 2);
+        RationalNumber two = RationalNumber.of(2);
+        assertThat(exact.exactVertices()).containsExactly(
+            FieldVector3.of(one.negation(), threeHalves.negation(), two.negation()),
+            FieldVector3.of(one, threeHalves.negation(), two.negation()),
+            FieldVector3.of(one.negation(), threeHalves, two.negation()),
+            FieldVector3.of(one, threeHalves, two.negation()),
+            FieldVector3.of(one.negation(), threeHalves.negation(), two),
+            FieldVector3.of(one, threeHalves.negation(), two),
+            FieldVector3.of(one.negation(), threeHalves, two),
+            FieldVector3.of(one, threeHalves, two));
+        assertThat(exact.vertices()).hasSize(8);
+    }
+
+    @Test
+    void exactEdges() {
+        RectangularCuboid<RationalNumber, BigDecimalElement> exact = RectangularCuboid.of(2, 3, 4);
+        List<Edge<RationalNumber, BigDecimalElement>> edges = exact.exactEdges().toList();
+
+        assertThat(edges).hasSize(12);
+        // four along each axis, as long as the cuboid is in that direction
+        assertThat(edges.stream().map(e -> e.asVector().toString()))
+            .containsOnly("(2,0,0)", "(0,3,0)", "(0,0,4)")
+            .filteredOn("(0,3,0)"::equals).hasSize(4);
+        assertThat(exact.edges()).hasSize(12);
+        assertThat(exact.info().map(Info::key)).contains(Info.Key.VERTICES, Info.Key.EDGES, Info.Key.FACES);
     }
 }

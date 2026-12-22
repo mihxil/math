@@ -25,6 +25,7 @@ public record Info(Key key, Supplier<Object> description) {
         DIAMETER("diameter"),
         EDGES("# edges"),
         VERTICES("# vertices"),
+        FACES("# faces"),
         ANGLE("angle"),
         LINEAR_ECCENTRICITY("linear eccentricity"),
         ECCENTRICITY("eccentricity"),
