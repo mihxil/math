@@ -247,6 +247,13 @@ export class BaseClass {
         console.log("No override, this is abstract");
     }
 
+    /**
+     * What the button says while onSubmit runs.
+     */
+    busyText() {
+        return "executing..";
+    }
+
     async onInView() {
         console.log("in view", await this.className);
         this.button.textContent = "loading...";
@@ -264,7 +271,7 @@ export class BaseClass {
             this.running = true;
             //console.log("submitting for",  this.Class.prototype);
             this.output.value = '';
-            this.button.textContent = "executing..";
+            this.button.textContent = this.busyText();
             await this.onSubmit(this.Class);
         } catch (e) {
             if (! this.cancelled) {

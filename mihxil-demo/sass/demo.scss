@@ -704,6 +704,13 @@ form#unitconverter output.outdated {
     background-color: white;
     border: 1px solid $field-border;
 
+    // while the next one is calculated
+    &.busy svg {
+      opacity: 0.4;
+      filter: grayscale(1);
+      cursor: progress;
+    }
+
     svg {
       display: block;
       width: 100%;

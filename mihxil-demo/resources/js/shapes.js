@@ -37,6 +37,9 @@ export class ShapesClass extends BaseClass {
             this.showParameters();
             this.draw();
         });
+        // a turning solid has no angle of its own, the field shows how far it has turned
+        this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
+        this.showAngle();
         // drawing again on every change, once java is ready
         for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)')) {
             input.addEventListener('change', () => this.draw());
@@ -123,9 +126,37 @@ export class ShapesClass extends BaseClass {
         for (const element of this.form.querySelectorAll('.shapes_2d')) {
             element.hidden = !flat;
         }
+        // How far a turning solid is turned depends only on the moment, which is set by pausing and dragging. So the
+        // angle only shows how far it is turned. Disabled, it stays out of the URL too.
+        this.form.querySelector('#shapes_angle').disabled = this.turning();
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
+    }
+
+    /**
+     * Keeps showing how far a turning solid has turned, on every frame of the browser. Set to stand still, it stays
+     * at that angle.
+     */
+    showAngle() {
+        const angle = this.form.querySelector('#shapes_angle');
+        // the solid as it is drawn, the period in the field may have changed already
+        const svg = this.turnable();
+        if (angle.disabled && svg) {
+            const degrees = String(Math.round(svg.getCurrentTime() / this.period * 360) % 360);
+            if (angle.value !== degrees) {
+                angle.value = degrees;
+            }
+        }
+        requestAnimationFrame(() => this.showAngle());
+    }
+
+    /**
+     * Whether the chosen type is a solid, and it is set to turn.
+     */
+    turning() {
+        return this.types.get(this.type.value)?.dimensions === 3
+            && Number(this.form.querySelector('#shapes_period').value) > 0;
     }
 
     /**
@@ -175,7 +206,7 @@ export class ShapesClass extends BaseClass {
                 field.type === 'checkbox' ? [String(field.checked), String(field.defaultChecked)] :
                 field.tagName === 'SELECT' ? [field.value, ([...field.options].find(o => o.defaultSelected) ?? field.options[0]).value] :
                 [field.value, field.defaultValue];
-            if (value !== defaultValue) {
+            if (value !== defaultValue && !field.disabled) {
                 url.searchParams.set(name, value);
             } else {
                 url.searchParams.delete(name);
@@ -298,11 +329,34 @@ export class ShapesClass extends BaseClass {
         }
     }
 
+    busyText() {
+        return "generating new SVG..";
+    }
+
     async onSubmit(Shapes) {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
         const period = flat ? 0 : Number(value('shapes_period'));
+        // the picture there is no longer what the fields say: it stands still, and grey, until the next one is there
+        const shown = this.svg.querySelector('svg');
+        shown?.pauseAnimations();
+        this.svg.classList.add('busy');
+        try {
+            await this.show(Shapes, value, checked, flat, period);
+        } finally {
+            this.svg.classList.remove('busy');
+            // still there if that failed
+            if (this.svg.querySelector('svg') === shown && !this.paused.checked) {
+                shown?.unpauseAnimations();
+            }
+        }
+    }
+
+    /**
+     * Draws the shape the fields describe, and shows it.
+     */
+    async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
@@ -310,7 +364,7 @@ export class ShapesClass extends BaseClass {
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
-                value('shapes_angle'), value('shapes_hidden'),
+                this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 value('shapes_period')));
         // a paused solid stays at the same moment when it is drawn again
