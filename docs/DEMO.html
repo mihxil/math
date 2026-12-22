@@ -2652,11 +2652,13 @@ table(rows) {
     <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
     <span class="predefined-type">Duration</span> turn = blank(period) || <span class="predefined-type">Double</span>.parseDouble(period.trim()) &lt;= <span class="integer">0</span> ? <span class="predefined-constant">null</span> : <span class="predefined-type">Duration</span>.ofMillis(<span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(period.trim()) * <span class="integer">1000</span>));
 
+    <span class="type">var</span> unit = solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n);
     <span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
         .withSize(SIZE)
+        .withMetadata(metadata(unit.getDescription()))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
     <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
-    <span class="type">double</span> scale = fittingRadius() / reach(solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n).circumscribedSphere());
+    <span class="type">double</span> scale = fittingRadius() / reach(unit.circumscribedSphere());
     RealNumber s = RealNumber.of(scale);
     RealNumber h = RealNumber.of(scale * proportion);
     <span class="keyword">switch</span> (type) {
@@ -2701,6 +2703,7 @@ table(rows) {
     <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
     <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
         .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+        .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).getDescription()))
         .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))))
         .addInfo();
     <span class="keyword">switch</span> (type) {
@@ -3068,7 +3071,8 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now.
+     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
+     * the address of this page, which leads back to the same drawing.
      */</span>
     download() {
         const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
@@ -3087,7 +3091,12 @@ const PARAMETERS = {
                 animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{now.toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
             }
         }
-        const blob = <span class="keyword">new</span> Blob([<span class="keyword">new</span> XMLSerializer().serializeToString(svg)], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>});
+        <span class="local-variable">this</span>.updateUrl();
+        <span class="keyword">for</span> (const source of svg.getElementsByTagNameNS(<span class="string"><span class="delimiter">'</span><span class="content">http://purl.org/dc/elements/1.1/</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
+            source.textContent = location.href;
+        }
+        const generator = <span class="local-variable">this</span>.generator ? <span class="error">`</span>&lt;!--<span class="predefined">$</span>{<span class="local-variable">this</span>.generator}--&gt;<span class="error">\</span>n<span class="error">`</span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        const blob = <span class="keyword">new</span> Blob([generator + <span class="keyword">new</span> XMLSerializer().serializeToString(svg)], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>});
         const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
         link.href = URL.createObjectURL(blob);
         link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
@@ -3155,7 +3164,10 @@ const PARAMETERS = {
         <span class="keyword">if</span> (previous) {
             <span class="local-variable">this</span>.moment = previous.getCurrentTime();
         }
-        <span class="local-variable">this</span>.svg.innerHTML = svg;
+        <span class="comment">// as XML, so that the namespaces of the metadata stay</span>
+        const parsed = <span class="keyword">new</span> DOMParser().parseFromString(svg, <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.generator = [...parsed.childNodes].find(node =&gt; node.nodeType === Node.COMMENT_NODE)?.data;
+        <span class="local-variable">this</span>.svg.replaceChildren(document.importNode(parsed.documentElement, <span class="predefined-constant">true</span>));
         <span class="comment">// scale it to the width of the page</span>
         const element = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
         element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>, <span class="error">`</span><span class="integer">0</span> <span class="integer">0</span> <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>)} <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>)}<span class="error">`</span>);
@@ -3181,7 +3193,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 22:56:11 UTC
+Last updated 2026-12-22 23:07:03 UTC
 </div>
 </div>
 </body>

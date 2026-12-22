@@ -325,7 +325,8 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now.
+     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
+     * the address of this page, which leads back to the same drawing.
      */
     download() {
         const shown = this.svg.querySelector('svg');
@@ -344,7 +345,12 @@ export class ShapesClass extends BaseClass {
                 animate.setAttribute('begin', `-${now.toFixed(3)}s`);
             }
         }
-        const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'});
+        this.updateUrl();
+        for (const source of svg.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'source')) {
+            source.textContent = location.href;
+        }
+        const generator = this.generator ? `<!--${this.generator}-->\n` : '';
+        const blob = new Blob([generator + new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml'});
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
         link.download = this.type.value.toLowerCase().replaceAll('_', '-') + '.svg';
@@ -412,7 +418,10 @@ export class ShapesClass extends BaseClass {
         if (previous) {
             this.moment = previous.getCurrentTime();
         }
-        this.svg.innerHTML = svg;
+        // as XML, so that the namespaces of the metadata stay
+        const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        this.generator = [...parsed.childNodes].find(node => node.nodeType === Node.COMMENT_NODE)?.data;
+        this.svg.replaceChildren(document.importNode(parsed.documentElement, true));
         // scale it to the width of the page
         const element = this.svg.querySelector('svg');
         element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
