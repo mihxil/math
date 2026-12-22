@@ -28,6 +28,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.RectangularCuboid;
+import org.meeuw.math.shapes.dim3.Sphere;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.ParallelProjection;
 import org.meeuw.math.svg.SVG;
@@ -386,6 +387,103 @@ class SVGSolidsDocumentTest {
             .buildDocument();
         // the standing cube is not split by the turning one
         assertThat(oneTurning.getElementsByTagName("line").getLength()).isEqualTo(24);
+    }
+
+    SVGSolidsDocument<RationalNumber, BigDecimalElement> straightOn() {
+        return default3DDocument().withSize(size).withProjection(new ParallelProjection<>());
+    }
+
+    static FieldVector3<RationalNumber, BigDecimalElement> at(long x, long y, long z) {
+        return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
+    }
+
+    /**
+     * A sphere on its own: every parallel and meridian is drawn as a visible and a hidden arc, and the outline.
+     */
+    @Test
+    void sphere() {
+        Document document = straightOn()
+            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))), b -> {})
+            .buildDocument();
+        List<Element> polylines = elements(document.getDocumentElement(), "polyline");
+        assertThat(polylines).hasSize((5 + 6) * 2 + 1);
+        assertThat(polylines).filteredOn(l -> l.hasAttribute("stroke-dasharray")).hasSize(5 + 6);
+
+        Document hidden = straightOn()
+            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))),
+                b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN).meridians(4).parallels(3).fill("#ffffff"))
+            .buildDocument();
+        assertThat(hidden.getElementsByTagName("polyline").getLength()).isEqualTo(4 + 3 + 1);
+        assertThat(hidden.getElementsByTagName("polygon").getLength()).isEqualTo(1);
+        assertThat(hidden.getElementsByTagName("radialGradient").getLength()).isEqualTo(1);
+    }
+
+    /**
+     * A sphere of 10 at (10, -10, 0), in front of a cube of 20 at 40 behind the origin, hides the right half of the
+     * top edge of the cube's front face.
+     */
+    @Test
+    void sphereHidesCube() {
+        Document document = straightOn()
+            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20), at(0, 0, -40)), b -> {})
+            .addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, -10, 0)), b -> {})
+            .buildDocument();
+        List<Element> lines = elements(document.getDocumentElement(), "line");
+        assertThat(lines).anySatisfy(l -> {
+            assertThat(l.getAttribute("stroke-dasharray")).isEqualTo(DASHES);
+            assertThat(List.of(l.getAttribute("y1"), l.getAttribute("y2"))).containsExactly("-10", "-10");
+            assertThat(List.of(l.getAttribute("x1"), l.getAttribute("x2"))).containsExactlyInAnyOrder("0", "10");
+        });
+        assertThat(lines).anySatisfy(l -> {
+            assertThat(l.getAttribute("stroke-dasharray")).isEmpty();
+            assertThat(List.of(l.getAttribute("y1"), l.getAttribute("y2"))).containsExactly("-10", "-10");
+            assertThat(List.of(l.getAttribute("x1"), l.getAttribute("x2"))).containsExactlyInAnyOrder("-10", "0");
+        });
+    }
+
+    /**
+     * A cube in front of a sphere hides parts of its arcs and its outline, which are then split.
+     */
+    @Test
+    void cubeHidesSphere() {
+        Document alone = straightOn()
+            .addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, 0, -40)), b -> {})
+            .buildDocument();
+        Document behind = straightOn()
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> {})
+            .addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, 0, -40)), b -> {})
+            .buildDocument();
+        List<Element> visibleAlone = elements(alone.getDocumentElement(), "polyline").stream()
+            .filter(l -> !l.hasAttribute("stroke-dasharray")).toList();
+        List<Element> visibleBehind = elements(behind.getDocumentElement(), "polyline").stream()
+            .filter(l -> !l.hasAttribute("stroke-dasharray")).toList();
+        assertThat(elements(behind.getDocumentElement(), "polyline")).hasSizeGreaterThan(23);
+        // only the right half of the sphere is still seen: no visible point at the left of the cube's edge at x = 10
+        assertThat(visibleBehind).allSatisfy(l -> {
+            for (String point : l.getAttribute("points").split(" ")) {
+                assertThat(Double.parseDouble(point.split(",")[0])).isGreaterThanOrEqualTo(9.99);
+            }
+        });
+        assertThat(visibleAlone).anySatisfy(l ->
+            assertThat(l.getAttribute("points")).contains("0,"));
+    }
+
+    /**
+     * A turning sphere only animates the part of the turn after which the meridians look the same again.
+     */
+    @Test
+    void turningSphere() {
+        Document document = straightOn()
+            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))),
+                b -> b.period(Duration.ofSeconds(12)).meridians(6).parallels(0).frames(72))
+            .buildDocument();
+        List<Element> animations = elements(document.getDocumentElement(), "animate");
+        assertThat(animations).hasSize(6 * 2 * 2);
+        assertThat(animations).allSatisfy(a -> {
+            assertThat(a.getAttribute("dur")).isEqualTo("1.0s");
+            // 6 positions, and the next meridian
+            assertThat(a.getAttribute("values").split(";")).hasSize(6 + 1);
+        });
     }
 
     private static String comment(Element group) {

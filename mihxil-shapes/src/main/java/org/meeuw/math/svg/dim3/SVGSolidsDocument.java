@@ -39,7 +39,7 @@ public class SVGSolidsDocument<
     /**
      * While building the document: how each polyhedron that stands still hides others.
      */
-    private Map<SVGPolyhedron<E, C>, Occluder> occluders;
+    private Map<SVGSolidGroup<E, C>, Occluder> occluders;
 
 
     private SVGSolidsDocument(
@@ -109,10 +109,10 @@ public class SVGSolidsDocument<
         occluders = new IdentityHashMap<>();
         Projection<C, C> projection = projection();
         for (SVGGroup<E, C> group : groups) {
-            if (group instanceof SVGPolyhedron<E, C> polyhedron) {
-                Occluder occluder = polyhedron.occluder(projection);
+            if (group instanceof SVGSolidGroup<E, C> solid) {
+                Occluder occluder = solid.occluder(projection);
                 if (occluder != null) {
-                    occluders.put(polyhedron, occluder);
+                    occluders.put(solid, occluder);
                 }
             }
         }
@@ -128,37 +128,37 @@ public class SVGSolidsDocument<
     }
 
     /**
-     * The groups in the order to draw them: as they were added, except that the polyhedra are drawn from far to near,
-     * so that nearer ones are drawn over farther ones.
+     * The groups in the order to draw them: as they were added, except that the solids (polyhedra, spheres) are drawn
+     * from far to near, so that nearer ones are drawn over farther ones.
      */
     private List<SVGGroup<E, C>> drawingOrder() {
         Projection<C, C> projection = projection();
         List<SVGGroup<E, C>> result = new ArrayList<>(groups);
         List<Integer> slots = new ArrayList<>();
-        List<SVGPolyhedron<E, C>> polyhedra = new ArrayList<>();
+        List<SVGSolidGroup<E, C>> solids = new ArrayList<>();
         for (int i = 0; i < result.size(); i++) {
-            if (result.get(i) instanceof SVGPolyhedron<E, C> polyhedron) {
+            if (result.get(i) instanceof SVGSolidGroup<E, C> solid) {
                 slots.add(i);
-                polyhedra.add(polyhedron);
+                solids.add(solid);
             }
         }
-        polyhedra.sort(Comparator.comparingDouble((SVGPolyhedron<E, C> p) -> p.distance(projection)).reversed());
+        solids.sort(Comparator.comparingDouble((SVGSolidGroup<E, C> p) -> p.distance(projection)).reversed());
         for (int i = 0; i < slots.size(); i++) {
-            result.set(slots.get(i), polyhedra.get(i));
+            result.set(slots.get(i), solids.get(i));
         }
         return result;
     }
 
     /**
-     * How the other polyhedra that stand still hide what is behind them.
+     * How the other solids hide what is behind them: the spheres, and the polyhedra that stand still.
      */
-    List<Occluder> occluders(SVGPolyhedron<E, C> self) {
+    List<Occluder> occluders(SVGSolidGroup<E, C> self) {
         if (occluders == null) {
             return List.of();
         }
         List<Occluder> result = new ArrayList<>();
-        occluders.forEach((polyhedron, occluder) -> {
-            if (polyhedron != self) {
+        occluders.forEach((solid, occluder) -> {
+            if (solid != self) {
                 result.add(occluder);
             }
         });
@@ -183,6 +183,20 @@ public class SVGSolidsDocument<
             .polyhedron(polyhedron);
         polyhedronConsumer.accept(builder);
         add(polyhedron.shape(), builder.build());
+        return this;
+    }
+
+    /**
+     * Adds a sphere, see {@link SVGSphere}.
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addSphere(
+        LocatedSolid<E, C, Sphere<E, C>> sphere,
+        Consumer<SVGSphere.Builder<E, C>> sphereConsumer) {
+        SVGSphere.Builder<E, C> builder = SVGSphere.<E, C>builder()
+            .sphere(sphere);
+        sphereConsumer.accept(builder);
+        add(sphere.shape(), builder.build());
         return this;
     }
 

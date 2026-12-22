@@ -73,3 +73,10 @@ image:{docs}/shapes/filled-solids-turning.svg[width=420,title="turning filled so
 
 image:{docs}/shapes/overlapping-solids.svg[width=200,title="overlapping solids", link="{docs}/shapes/overlapping-solids.svg"]
 image:{docs}/shapes/overlapping-solids-filled.svg[width=200,title="overlapping filled solids", link="{docs}/shapes/overlapping-solids-filled.svg"]
+
+Spheres are drawn like a globe, with meridians and parallels around an axis, with `addSphere`. They hide, and are
+hidden by, other solids too. A turning sphere still hides others, but only the order of drawing hides it.
+
+image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/spheres.svg"]
+image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
+image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]

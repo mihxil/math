@@ -28,6 +28,7 @@ import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.svg.dim3.SVGPolyhedron;
+import org.meeuw.math.svg.dim3.SVGSphere;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
@@ -322,6 +323,34 @@ public class SVGTest {
                 .fill(color)
                 .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))));
         }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+
+    @Test
+    void spheres() throws Exception {
+        spheres("spheres.svg", s -> {}, p -> {});
+        spheres("spheres-filled.svg", s -> s.fill("#cc6644"), p -> p.fill("#6699cc"));
+        spheres("spheres-turning.svg", s -> s.period(Duration.ofSeconds(20)), p -> {});
+    }
+
+    /**
+     * A sphere, with a tilted axis, in front of a cube and partly behind it.
+     */
+    void spheres(String file,
+                 Consumer<SVGSphere.Builder<RationalNumber, BigDecimalElement>> sphere,
+                 Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> polyhedron) throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(200, 140, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+        document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(40)), point(-30, 0, 0)), s -> sphere.accept(s
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(-3), RationalNumber.of(1)))));
+        document.addPolyhedron(new LocatedSolid<>(
+            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(35, 10, -40)), p -> polyhedron.accept(p
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
+            .startAngle(30)));
+        document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(45, 5, 40)), sphere);
         try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }

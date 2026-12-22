@@ -6,7 +6,8 @@
   longer needs to format by `Mode`. `StatisticalLongTest` and `WindowedStatisticalLongTest` still test the modes on
   purpose.
 - 3D SVG: turning solids don't hide (parts of) edges of other solids; they are only drawn from far to near.
-  A sphere cannot be drawn yet.
+- 3D SVG: cones and cylinders cannot be drawn yet. Like a sphere, their outline would be projected circles, with the
+  lines touching both.
 - `Plane.project(point, vantagePoint)` returns the world x and y of the intersection, which is only right for planes
   parallel to the paper. It could become the basis of a projection on a screen at any angle.
 

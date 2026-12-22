@@ -29,7 +29,6 @@ import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
 
 import static org.meeuw.math.svg.SVG.createElement;
 
@@ -56,7 +55,7 @@ import static org.meeuw.math.svg.SVG.createElement;
 @lombok.Builder
 public class SVGPolyhedron<
     E extends ScalarFieldElement<E, C>,
-    C extends CompleteScalarFieldElement<C>> implements SVG3DGroup<E, C> {
+    C extends CompleteScalarFieldElement<C>> implements SVGSolidGroup<E, C> {
 
     /**
      * How to draw edges that are hidden behind the polyhedron itself.
@@ -82,16 +81,6 @@ public class SVGPolyhedron<
     private static final String DOTS = "1,2";
 
     private static final double GRADIENT_THRESHOLD = 0.1;
-
-    /**
-     * Where the light comes from: the upper left, in front (y points down).
-     */
-    private static final double[] LIGHT = {-1 / Math.sqrt(3), -1 / Math.sqrt(3), 1 / Math.sqrt(3)};
-
-    /**
-     * How bright faces turned away from the light still are.
-     */
-    private static final double AMBIENT = 0.45;
 
     private final LocatedSolid<E, C, ? extends Polyhedron<E, C>> polyhedron;
 
@@ -248,13 +237,10 @@ public class SVGPolyhedron<
             if (fill != null) {
                 for (int i = 0; i < faces.size(); i++) {
                     Face<C, C> face = faces.get(i);
-                    double[] normal = doubles(rotate.apply(face.normal()));
-                    double length = Math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
-                    double lit = Math.max(0, (normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]) / length);
                     faceStates.add(new FaceState(
                         face.vertices().stream().<FieldVector2<?, ?>>map(v -> projection.project(place.apply(v))).toList(),
                         facing[i],
-                        shaded ? AMBIENT + (1 - AMBIENT) * lit : 1));
+                        shaded ? Drawing.brightness(doubles(rotate.apply(face.normal()))) : 1));
                 }
             }
             result.add(new Frame(edgeStates, vertexStates, faceStates));
@@ -352,7 +338,8 @@ public class SVGPolyhedron<
     /**
      * How this polyhedron hides other solids, if it is drawn standing still, or {@code null}.
      */
-    Occluder occluder(Projection<C, C> projection) {
+    @Override
+    public Occluder occluder(Projection<C, C> projection) {
         if (period != null) {
             return null;
         }
@@ -363,7 +350,7 @@ public class SVGPolyhedron<
             .map(face -> face.vertices().stream().map(v -> doubles(rotate.apply(v).plus(location))).toArray(double[][]::new))
             .toList();
         C one = location.getX().getStructure().one();
-        return new Occluder(faces, p -> doubles(projection.towardsViewer(
+        return new ConvexOccluder(faces, p -> doubles(projection.towardsViewer(
             FieldVector3.of(one.times(p[0]), one.times(p[1]), one.times(p[2])))));
     }
 
@@ -371,7 +358,8 @@ public class SVGPolyhedron<
      * How far the polyhedron is from the viewer, to draw the farther ones first: the distance of its location to the
      * eye of a {@link CentralProjection}, or else how far it is behind the paper.
      */
-    double distance(Projection<C, C> projection) {
+    @Override
+    public double distance(Projection<C, C> projection) {
         FieldVector3<C, C> location = polyhedron.location().complete();
         if (projection instanceof CentralProjection<C, C> central) {
             return central.eye().minus(location).abs().doubleValue();
@@ -437,14 +425,7 @@ public class SVGPolyhedron<
      * The {@link #fill} color, darkened to the given brightness.
      */
     private String color(double brightness) {
-        if (fill == null || !fill.matches("#[0-9a-fA-F]{6}")) {
-            throw new IllegalArgumentException("The fill color must be like #rrggbb, not " + fill);
-        }
-        int rgb = Integer.parseInt(fill.substring(1), 16);
-        return String.format(Locale.ROOT, "#%02x%02x%02x",
-            Math.round(((rgb >> 16) & 0xff) * brightness),
-            Math.round(((rgb >> 8) & 0xff) * brightness),
-            Math.round((rgb & 0xff) * brightness));
+        return Drawing.shade(fill, brightness);
     }
 
     /**
@@ -521,7 +502,7 @@ public class SVGPolyhedron<
         // every face or line gets a different count, since it is defined right after it was created
         String id = "shape-" + (count(g, "polygon") + count(g, "line"));
         element.setAttribute("id", id);
-        defs(g).appendChild(element);
+        Drawing.defs(g).appendChild(element);
         return id;
     }
 
@@ -612,11 +593,7 @@ public class SVGPolyhedron<
     }
 
     private void discrete(Element element, String attribute, List<Frame> frameList, Function<Frame, String> value) {
-        // the first frame, also for renderers that don't animate
-        element.setAttribute(attribute, value.apply(frameList.get(0)));
-        if (frameList.stream().map(value).distinct().count() > 1) {
-            animate(element, attribute, frameList, value, true);
-        }
+        Drawing.discrete(element, attribute, frameList.stream().map(value).toList(), period);
     }
 
     /**
@@ -624,24 +601,7 @@ public class SVGPolyhedron<
      * is smooth. Discrete values take each an equal part of the period.
      */
     private void animate(Element element, String attribute, List<Frame> frameList, Function<Frame, String> value, boolean discrete) {
-        Element animate = createElement(element.getOwnerDocument(), "animate");
-        animate.setAttribute("attributeName", attribute);
-        animate.setAttribute("dur", period.toMillis() / 1000d + "s");
-        animate.setAttribute("repeatCount", "indefinite");
-        StringJoiner values = new StringJoiner(";");
-        frameList.forEach(f -> values.add(value.apply(f)));
-        if (discrete) {
-            animate.setAttribute("calcMode", "discrete");
-            StringJoiner keyTimes = new StringJoiner(";");
-            for (int i = 0; i < frameList.size(); i++) {
-                keyTimes.add(format((double) i / frameList.size(), 4));
-            }
-            animate.setAttribute("keyTimes", keyTimes.toString());
-        } else {
-            values.add(value.apply(frameList.get(0)));
-        }
-        animate.setAttribute("values", values.toString());
-        element.appendChild(animate);
+        Drawing.animate(element, attribute, frameList.stream().map(value).toList(), period, discrete);
     }
 
     private static Element line(Element g, EdgeState edge) {
@@ -684,7 +644,7 @@ public class SVGPolyhedron<
         Element toStop = stop(g, "1", svgDocument.stroke(), toOpacity);
         gradient.appendChild(fromStop);
         gradient.appendChild(toStop);
-        defs(g).appendChild(gradient);
+        Drawing.defs(g).appendChild(gradient);
         line.setAttribute("stroke", "url(#" + id + ")");
         return List.of(fromStop, toStop);
     }
@@ -697,17 +657,6 @@ public class SVGPolyhedron<
         return stop;
     }
 
-    private static Element defs(Element g) {
-        NodeList children = g.getChildNodes();
-        for (int i = 0; i < children.getLength(); i++) {
-            if (children.item(i) instanceof Element child && "defs".equals(child.getLocalName())) {
-                return child;
-            }
-        }
-        Element defs = createElement(g.getOwnerDocument(), "defs");
-        g.insertBefore(defs, g.getFirstChild());
-        return defs;
-    }
 
     private static double[] doubles(FieldVector3<?, ?> v) {
         return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
@@ -728,12 +677,9 @@ public class SVGPolyhedron<
     }
 
     private static String format(double value) {
-        return format(value, 2);
+        return Drawing.format(value, 2);
     }
 
-    private static String format(double value, int decimals) {
-        return String.format(Locale.ROOT, "%." + decimals + "f", value);
-    }
 
     private static <C extends CompleteScalarFieldElement<C>> boolean facesViewer(Projection<C, C> projection, FieldVector3<C, C> pointOnFace, FieldVector3<C, C> normal) {
         FieldVector3<C, C> towardsViewer = projection.towardsViewer(pointOnFace);

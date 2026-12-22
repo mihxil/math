@@ -1,0 +1,137 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.svg.dim3;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Locale;
+import java.util.StringJoiner;
+
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+import static org.meeuw.math.svg.SVG.createElement;
+
+/**
+ * What drawing solids in SVG shares: animations, colors and light, and the {@code <defs>} of a group.
+ *
+ * @see <a href="https://www.w3.org/TR/SVG11/animate.html">SVG 1.1: Animation</a>
+ * @since 1.1
+ */
+final class Drawing {
+
+    /**
+     * Where the light comes from: the upper left, in front (y points down).
+     */
+    static final double[] LIGHT = {-1 / Math.sqrt(3), -1 / Math.sqrt(3), 1 / Math.sqrt(3)};
+
+    /**
+     * How bright surfaces turned away from the light still are.
+     */
+    static final double AMBIENT = 0.45;
+
+    private Drawing() {
+    }
+
+    /**
+     * Adds an {@code <animate>} to the element. Continuous values go back to the first one at the end, so that a turn
+     * is smooth. Discrete values take each an equal part of the period.
+     */
+    static void animate(Element element, String attribute, List<String> values, Duration period, boolean discrete) {
+        animate(element, attribute, values, period, discrete, true);
+    }
+
+    /**
+     * Adds an {@code <animate>} to the element.
+     *
+     * @param close for continuous values, whether to go back to the first value at the end. If not, the last value
+     *              must look like the first one, for the animation to repeat smoothly.
+     */
+    static void animate(Element element, String attribute, List<String> values, Duration period, boolean discrete, boolean close) {
+        Element animate = createElement(element.getOwnerDocument(), "animate");
+        animate.setAttribute("attributeName", attribute);
+        animate.setAttribute("dur", period.toMillis() / 1000d + "s");
+        animate.setAttribute("repeatCount", "indefinite");
+        StringJoiner joined = new StringJoiner(";");
+        values.forEach(joined::add);
+        if (discrete) {
+            animate.setAttribute("calcMode", "discrete");
+            StringJoiner keyTimes = new StringJoiner(";");
+            for (int i = 0; i < values.size(); i++) {
+                keyTimes.add(format((double) i / values.size(), 4));
+            }
+            animate.setAttribute("keyTimes", keyTimes.toString());
+        } else if (close) {
+            joined.add(values.get(0));
+        }
+        animate.setAttribute("values", joined.toString());
+        element.appendChild(animate);
+    }
+
+    /**
+     * Sets the first value, also for renderers that don't animate, and animates the values in steps if they change.
+     */
+    static void discrete(Element element, String attribute, List<String> values, Duration period) {
+        element.setAttribute(attribute, values.get(0));
+        if (values.stream().distinct().count() > 1) {
+            animate(element, attribute, values, period, true);
+        }
+    }
+
+    static String format(double value, int decimals) {
+        return String.format(Locale.ROOT, "%." + decimals + "f", value);
+    }
+
+    /**
+     * The color, darkened to the given brightness.
+     *
+     * @param color like {@code #rrggbb}
+     */
+    static String shade(String color, double brightness) {
+        if (color == null || !color.matches("#[0-9a-fA-F]{6}")) {
+            throw new IllegalArgumentException("The fill color must be like #rrggbb, not " + color);
+        }
+        int rgb = Integer.parseInt(color.substring(1), 16);
+        return String.format(Locale.ROOT, "#%02x%02x%02x",
+            Math.round(((rgb >> 16) & 0xff) * brightness),
+            Math.round(((rgb >> 8) & 0xff) * brightness),
+            Math.round((rgb & 0xff) * brightness));
+    }
+
+    /**
+     * How bright a surface with the given normal is: lit from {@link #LIGHT}, but at least {@link #AMBIENT}.
+     */
+    static double brightness(double[] normal) {
+        double length = Math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
+        double lit = Math.max(0, (normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]) / length);
+        return AMBIENT + (1 - AMBIENT) * lit;
+    }
+
+    /**
+     * The {@code <defs>} of the group, created as its first child if there isn't one yet.
+     */
+    static Element defs(Element g) {
+        NodeList children = g.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child && "defs".equals(child.getLocalName())) {
+                return child;
+            }
+        }
+        Element defs = createElement(g.getOwnerDocument(), "defs");
+        g.insertBefore(defs, g.getFirstChild());
+        return defs;
+    }
+}
