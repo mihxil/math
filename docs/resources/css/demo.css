@@ -552,6 +552,13 @@ form#unitconverter output.outdated {
   width: 100%;
   height: auto;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg.turnable {
+  cursor: grab;
+  touch-action: none;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg.turnable:active {
+  cursor: grabbing;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg:empty {
   display: none;
 }
