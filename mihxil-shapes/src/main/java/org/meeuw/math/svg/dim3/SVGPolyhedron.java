@@ -128,7 +128,7 @@ public class SVGPolyhedron<
     private final String fill;
 
     /**
-     * The opacity of the filled faces. Defaults to 0.6, so that what is behind them still shows a bit.
+     * The opacity of the filled faces. Defaults to 0.6, so that what is behind them still shows a bit, except when that is {@link HiddenEdges#HIDDEN}: then the fill is opaque.
      */
     @lombok.Builder.Default
     private final double fillOpacity = 0.6;
@@ -409,7 +409,7 @@ public class SVGPolyhedron<
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
         polygon.setAttribute("points", points(face));
         polygon.setAttribute("fill", color(face.brightness()));
-        polygon.setAttribute("fill-opacity", format(fillOpacity));
+        polygon.setAttribute("fill-opacity", format(hiddenEdges == HiddenEdges.HIDDEN ? 1 : fillOpacity));
         polygon.setAttribute("stroke", "none");
         g.appendChild(polygon);
         return polygon;

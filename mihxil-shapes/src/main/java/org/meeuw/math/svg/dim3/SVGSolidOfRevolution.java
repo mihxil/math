@@ -89,7 +89,7 @@ public class SVGSolidOfRevolution<
     private final String fill;
 
     /**
-     * The opacity of the fill. Defaults to 0.6.
+     * The opacity of the fill. Defaults to 0.6, but the fill is opaque if what is behind is {@link SVGPolyhedron.HiddenEdges#HIDDEN}.
      */
     @lombok.Builder.Default
     private final double fillOpacity = 0.6;
@@ -277,7 +277,7 @@ public class SVGSolidOfRevolution<
             Element polygon = createElement(g.getOwnerDocument(), "polygon");
             polygon.setAttribute("points", points(faces.get(0).outline(), projection, one()));
             polygon.setAttribute("stroke", "none");
-            polygon.setAttribute("fill-opacity", format(fillOpacity, 2));
+            polygon.setAttribute("fill-opacity", format(hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity, 2));
             gradient(g, polygon, faces, projection);
             g.appendChild(polygon);
             if (frameList.size() > 1) {
