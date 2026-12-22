@@ -14,6 +14,7 @@ const PARAMETERS = {
     shape_filled: 'shapes_filled',
     shape_fill: 'shapes_fill',
     shape_turn: 'shapes_period',
+    shape_paused: 'shapes_paused',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -37,11 +38,24 @@ export class ShapesClass extends BaseClass {
             this.draw();
         });
         // drawing again on every change, once java is ready
-        for (const input of this.form.querySelectorAll('input:not(#shapes_fill), select:not(#shapes_type)')) {
+        for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)')) {
             input.addEventListener('change', () => this.draw());
         }
         // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
         this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
+        // pausing needs no drawing either
+        this.paused = this.form.querySelector('#shapes_paused');
+        this.paused.addEventListener('change', () => this.pause());
+        // and so does the space bar, like in a video player, unless it is typed in a field
+        document.addEventListener('keydown', event => {
+            if (event.key !== ' ' || event.repeat || !this.isTarget() || !this.turnable()
+                || event.target.closest?.('input, select, textarea, button, [contenteditable]')) {
+                return;
+            }
+            event.preventDefault();
+            this.paused.checked = !this.paused.checked;
+            this.pause();
+        });
         // a turning solid can be turned by dragging it: that moves the clock of its animation
         this.svg.addEventListener('pointerdown', event => this.startDragging(event));
         this.svg.addEventListener('pointermove', event => this.dragging(event));
@@ -128,6 +142,8 @@ export class ShapesClass extends BaseClass {
      */
     loadFromUrl() {
         const params = new URLSearchParams(location.search);
+        // the moment in the turn, in seconds, at which it is paused
+        this.moment = Number(params.get('shape_moment')) || 0;
         for (const [name, id] of Object.entries(PARAMETERS)) {
             const value = params.get(name);
             if (value === null) {
@@ -163,6 +179,12 @@ export class ShapesClass extends BaseClass {
                 url.searchParams.delete(name);
             }
         }
+        const svg = this.turnable();
+        if (svg && this.paused.checked) {
+            url.searchParams.set('shape_moment', svg.getCurrentTime().toFixed(2));
+        } else {
+            url.searchParams.delete('shape_moment');
+        }
         if (url.href !== location.href) {
             try {
                 history.replaceState(history.state, '', url);
@@ -180,12 +202,27 @@ export class ShapesClass extends BaseClass {
         return svg && this.period > 0 ? svg : null;
     }
 
+    /**
+     * Pauses the turning solid, or lets it turn again, as the checkbox says.
+     */
+    pause() {
+        const svg = this.turnable();
+        if (svg) {
+            if (this.paused.checked) {
+                svg.pauseAnimations();
+            } else {
+                svg.unpauseAnimations();
+            }
+        }
+        this.updateUrl();
+    }
+
     startDragging(event) {
         const svg = this.turnable();
         if (!svg) {
             return;
         }
-        this.drag = {x: event.clientX, time: svg.getCurrentTime(), paused: svg.animationsPaused(), moved: false};
+        this.drag = {x: event.clientX, time: svg.getCurrentTime(), moved: false};
         svg.pauseAnimations();
         this.svg.setPointerCapture(event.pointerId);
         event.preventDefault();
@@ -208,17 +245,18 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * After dragging it turns on as before, if it did. A click without dragging stops it, or lets it turn again.
+     * After dragging it turns on, unless it is paused. A click without dragging pauses it, or lets it turn again.
      */
     stopDragging(event) {
         const svg = this.turnable();
         if (!svg || !this.drag) {
             return;
         }
-        if (this.drag.moved ? !this.drag.paused : this.drag.paused) {
-            svg.unpauseAnimations();
+        if (!this.drag.moved) {
+            this.paused.checked = !this.paused.checked;
         }
         this.drag = null;
+        this.pause();
     }
 
     /**
@@ -245,6 +283,11 @@ export class ShapesClass extends BaseClass {
                 value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 value('shapes_period')));
+        // a paused solid stays at the same moment when it is drawn again
+        const previous = this.turnable();
+        if (previous) {
+            this.moment = previous.getCurrentTime();
+        }
         this.svg.innerHTML = svg;
         // scale it to the width of the page
         const element = this.svg.querySelector('svg');
@@ -254,6 +297,10 @@ export class ShapesClass extends BaseClass {
         this.period = period;
         this.drag = null;
         element.classList.toggle('turnable', period > 0);
+        if (period > 0 && this.paused.checked) {
+            element.pauseAnimations();
+            element.setCurrentTime(this.moment % period);
+        }
         this.updateUrl();
     }
 }
