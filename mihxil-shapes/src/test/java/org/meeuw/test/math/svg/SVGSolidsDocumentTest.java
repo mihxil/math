@@ -273,29 +273,37 @@ class SVGSolidsDocumentTest {
                 drawn.add(e);
             }
         }
+        // the faces (each a group of the face and its shading), the lines behind, the front face, the other lines
         assertThat(drawn.stream().map(Element::getTagName)).containsExactly(
-            "polygon", "polygon", "polygon", "polygon", "polygon",
+            "g", "g", "g", "g", "g",
             "line", "line", "line", "line", "line", "line", "line", "line",
-            "polygon",
+            "g",
             "line", "line", "line", "line");
         assertThat(drawn.subList(5, 13)).allMatch(l -> DASHES.equals(l.getAttribute("stroke-dasharray")));
+        // the color is only on the group of the polyhedron
+        assertThat(g.getAttribute("fill")).isEqualTo("#ff0000");
         Element front = drawn.get(13);
-        // the front face, lit by a light from (-1, -1, 1): 0.45 + 0.55 / √3 of the red
-        assertThat(front.getAttribute("fill")).isEqualTo("#c40000");
-        assertThat(front.getAttribute("fill-opacity")).isEqualTo("0.60");
-        assertThat(front.getAttribute("points").split(" ")).hasSize(4);
-        // the back face, turned away from the light
-        assertThat(drawn.stream().filter(e -> "#730000".equals(e.getAttribute("fill")))).isNotEmpty();
+        assertThat(front.getAttribute("opacity")).isEqualTo("0.60");
+        List<Element> layers = elements(front, "polygon");
+        assertThat(layers).hasSize(2);
+        assertThat(layers.get(0).hasAttribute("fill")).isFalse();
+        assertThat(layers.get(0).getAttribute("points").split(" ")).hasSize(4);
+        // the front face, lit by a light from (-1, -1, 1): 0.45 + 0.55 / √3 bright, so darkened by 0.23
+        assertThat(layers.get(1).getAttribute("fill")).isEqualTo("black");
+        assertThat(layers.get(1).getAttribute("fill-opacity")).isEqualTo("0.23");
+        assertThat(layers.get(1).getAttribute("points")).isEqualTo(layers.get(0).getAttribute("points"));
+        // the back face, turned away from the light: only the ambient 0.45
+        assertThat(elements(g, "polygon").stream().filter(e -> "0.55".equals(e.getAttribute("fill-opacity")))).isNotEmpty();
 
         assertThat(lines(b -> b.fill("#ff0000").shaded(false).fillOpacity(1), "polygon"))
             .hasSize(6)
-            .allSatisfy(p -> {
-                assertThat(p.getAttribute("fill")).isEqualTo("#ff0000");
-                assertThat(p.getAttribute("fill-opacity")).isEqualTo("1.00");
-            });
+            .allSatisfy(p -> assertThat(p.hasAttribute("fill")).isFalse());
+        assertThat(lines(b -> b.fill("#ff0000").shaded(false).fillOpacity(1), "g"))
+            .noneMatch(f -> f.hasAttribute("opacity"));
         assertThat(lines(b -> b.fill("#ff0000").hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN), "line")).hasSize(4);
         assertThat(lines(b -> b.fill("#ff0000").hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE), "line")).hasSize(12);
-        assertThatThrownBy(() -> lines(b -> b.fill("red"), "polygon")).isInstanceOf(IllegalArgumentException.class);
+        // any color can be used
+        assertThat(group(b -> b.fill("red")).getAttribute("fill")).isEqualTo("red");
     }
 
     /**
@@ -307,31 +315,36 @@ class SVGSolidsDocumentTest {
             .fill("#3366cc")
             .period(Duration.ofSeconds(8))
             .frames(4);
-        // every face and edge is defined once, and used twice: in the layer behind, and in the layer in front
+        // every face is defined once, as a group of its polygon and its shading, and that group is used twice: in the
+        // layer behind, and in the layer in front. Likewise every edge.
         List<Element> polygons = lines(turning, "polygon");
         assertThat(polygons).hasSize(6).allSatisfy(p -> {
             assertThat(p.getAttribute("id")).startsWith("shape-");
-            assertThat(animations(p)).containsExactlyInAnyOrder("points", "fill");
+            assertThat(p.hasAttribute("fill")).isFalse();
+            assertThat(animations(p)).containsExactly("points");
         });
         assertThat(lines(turning, "line")).hasSize(12);
         List<Element> uses = lines(turning, "use");
-        assertThat(uses).hasSize(36);
-        assertThat(uses.stream().map(u -> u.getAttribute("href")).distinct()).hasSize(18);
+        // 6 faces and 12 edges, used twice, and in every face its polygon and its shading
+        assertThat(uses).hasSize(6 * 2 + 12 * 2 + 6 * 2);
+        List<Element> faceUses = uses.stream().filter(u -> u.getAttribute("href").startsWith("#face-")).toList();
+        assertThat(faceUses).hasSize(12);
         // the top and bottom stay turned away from the eye, which is level with the middle. The side faces change sides.
-        assertThat(uses.subList(0, 6)).allSatisfy(u -> assertThat(u.getAttribute("visibility")).isIn("visible", "hidden"));
-        List<Element> faceUses = new ArrayList<>(uses.subList(0, 6));
-        faceUses.addAll(uses.subList(18, 24));
-        assertThat(faceUses).allMatch(u -> u.getAttribute("href").startsWith("#shape-"));
+        assertThat(faceUses).allSatisfy(u -> assertThat(u.getAttribute("visibility")).isIn("visible", "hidden"));
         assertThat(faceUses.stream().filter(u -> animations(u).contains("visibility"))).hasSize(8);
+        // the shading of the side faces changes, that of the top and the bottom doesn't
+        List<Element> shadows = uses.stream().filter(u -> "black".equals(u.getAttribute("fill"))).toList();
+        assertThat(shadows).hasSize(6);
+        assertThat(shadows.stream().filter(u -> animations(u).contains("fill-opacity"))).hasSize(4);
         assertThat(uses.stream().filter(u -> DASHES.equals(u.getAttribute("stroke-dasharray")))).hasSize(12);
 
-        assertThat(lines(b -> turning.andThen(t -> t.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN)).accept(b), "use")).hasSize(24);
+        assertThat(lines(b -> turning.andThen(t -> t.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN)).accept(b), "use")).hasSize(24 + 12);
         assertThat(lines(b -> turning.andThen(t -> t.hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE)).accept(b), "use"))
-            .hasSize(24)
+            .hasSize(24 + 12)
             .filteredOn(u -> u.getAttribute("href").equals("#" + lines(turning, "line").get(0).getAttribute("id")))
             .noneMatch(u -> animations(u).contains("visibility"));
-        assertThat(lines(b -> turning.andThen(t -> t.shaded(false)).accept(b), "polygon"))
-            .noneMatch(p -> animations(p).contains("fill"));
+        assertThat(lines(b -> turning.andThen(t -> t.shaded(false)).accept(b), "use"))
+            .noneMatch(u -> "black".equals(u.getAttribute("fill")));
     }
 
     /**
@@ -418,7 +431,8 @@ class SVGSolidsDocumentTest {
                 b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN).meridians(4).parallels(3).fill("#ffffff"))
             .buildDocument();
         assertThat(hidden.getElementsByTagName("polyline").getLength()).isEqualTo(4 + 3 + 1);
-        assertThat(hidden.getElementsByTagName("polygon").getLength()).isEqualTo(1);
+        // the sphere, and its shading
+        assertThat(hidden.getElementsByTagName("polygon").getLength()).isEqualTo(2);
         assertThat(hidden.getElementsByTagName("radialGradient").getLength()).isEqualTo(1);
     }
 
@@ -511,7 +525,8 @@ class SVGSolidsDocumentTest {
                 b -> b.fill("#336699").rulings(4).startAngle(10).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN))
             .buildDocument();
         // the back of the side and the two circles (seen edge on, so from behind), and the front of the side
-        assertThat(filled.getElementsByTagName("polygon").getLength()).isEqualTo(4);
+        // and their shading
+        assertThat(filled.getElementsByTagName("polygon").getLength()).isEqualTo(4 * 2);
         assertThat(filled.getElementsByTagName("linearGradient").getLength()).isEqualTo(4);
         // no dashes: the near halves, the outline, and the two of the four rulings that are in front
         List<Element> lines = elements(filled.getDocumentElement(), "polyline");
@@ -569,7 +584,7 @@ class SVGSolidsDocumentTest {
             .buildDocument();
         List<String> attributes = elements(document.getDocumentElement(), "animate").stream()
             .map(a -> a.getAttribute("attributeName")).distinct().toList();
-        assertThat(attributes).contains("points", "visibility", "stroke-opacity", "x1", "offset", "stop-color");
+        assertThat(attributes).contains("points", "visibility", "stroke-opacity", "x1", "offset", "stop-opacity");
         assertThat(elements(document.getDocumentElement(), "animate"))
             .allSatisfy(a -> assertThat(a.getAttribute("dur")).isEqualTo("4.0s"));
     }

@@ -100,19 +100,42 @@ final class Drawing {
     }
 
     /**
-     * The color, darkened to the given brightness.
-     *
-     * @param color like {@code #rrggbb}
+     * The color of shading: faces get darker by laying this over them, more opaque the darker they are.
      */
-    static String shade(String color, double brightness) {
-        if (color == null || !color.matches("#[0-9a-fA-F]{6}")) {
-            throw new IllegalArgumentException("The fill color must be like #rrggbb, not " + color);
+    static final String SHADOW = "black";
+
+    /**
+     * Sets the color of a solid on its group: its faces have no fill of their own, but inherit this one, and their
+     * shading is a layer of {@link #SHADOW} over them. So the color can be changed afterwards, e.g. by CSS, without
+     * calculating anything again.
+     *
+     * @param color any SVG color, or {@code null} for none
+     */
+    static void color(Element g, String color) {
+        if (color != null) {
+            g.setAttribute("fill", color);
         }
-        int rgb = Integer.parseInt(color.substring(1), 16);
-        return String.format(Locale.ROOT, "#%02x%02x%02x",
-            Math.round(((rgb >> 16) & 0xff) * brightness),
-            Math.round(((rgb >> 8) & 0xff) * brightness),
-            Math.round((rgb & 0xff) * brightness));
+    }
+
+    /**
+     * How opaque the shading of a surface with the given brightness is: {@code 1 - brightness}, so that the color of
+     * the surface is multiplied by its brightness.
+     */
+    static String shadowOpacity(double brightness) {
+        return format(1 - brightness, 2);
+    }
+
+    /**
+     * A group for one face, and its shading, with the opacity of the fill. The opacity is of the group, and not of the
+     * face and the shading separately, so that the shading only darkens the face, and not what shows through it.
+     */
+    static Element faceGroup(Element parent, double opacity) {
+        Element group = createElement(parent.getOwnerDocument(), "g");
+        if (opacity < 1) {
+            group.setAttribute("opacity", format(opacity, 2));
+        }
+        parent.appendChild(group);
+        return group;
     }
 
     /**

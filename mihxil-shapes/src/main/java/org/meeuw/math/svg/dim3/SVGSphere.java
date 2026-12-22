@@ -87,7 +87,9 @@ public class SVGSphere<
     private final double farthestOpacity = 0.4;
 
     /**
-     * The color to fill the sphere with, as {@code #rrggbb}, or {@code null} (the default) not to fill it.
+     * The color to fill the sphere with, any SVG color, like {@code #6699cc}, or {@code null} (the default) not to fill it.
+     * It is set once, on the group of the solid (as its {@code fill}), and the faces inherit it, with their shading
+     * laid over them. So it can be changed afterwards, e.g. with CSS, without calculating anything again.
      */
     private final String fill;
 
@@ -147,6 +149,7 @@ public class SVGSphere<
     @Override
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(sphere.toString()));
+        Drawing.color(g, fill);
         Projection<C, C> projection = svgDocument.projection();
         List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
         if (frames < 1) {
@@ -244,15 +247,20 @@ public class SVGSphere<
         return polyline;
     }
 
+    /**
+     * Fills the outline in the color of the sphere, inherited from its group, and, if {@link #shaded}, lays a radial
+     * gradient of {@link Drawing#SHADOW} over it: transparent where the surface faces the light, at the upper left.
+     */
     private void fill(Element g, List<double[]> outline, Projection<C, C> projection) {
+        Element group = Drawing.faceGroup(g, hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity);
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
         polygon.setAttribute("points", Drawing.points(outline, projection, one()));
         polygon.setAttribute("stroke", "none");
-        polygon.setAttribute("fill-opacity", Drawing.format(hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity, 2));
+        group.appendChild(polygon);
         if (shaded) {
-            // brightest where the surface faces the light: towards the upper left
             Element gradient = createElement(g.getOwnerDocument(), "radialGradient");
-            String id = "shade-" + (g.getOwnerDocument().getElementsByTagName("radialGradient").getLength()
+            // not just "shade-", like the gradients of SVGSolidOfRevolution, which count only linear gradients
+            String id = "sphere-shade-" + (g.getOwnerDocument().getElementsByTagName("radialGradient").getLength()
                 + g.getElementsByTagName("radialGradient").getLength());
             gradient.setAttribute("id", id);
             gradient.setAttribute("cx", "0.5");
@@ -260,20 +268,20 @@ public class SVGSphere<
             gradient.setAttribute("r", "0.5");
             gradient.setAttribute("fx", Drawing.format(0.5 + 0.5 * Drawing.LIGHT[0], 2));
             gradient.setAttribute("fy", Drawing.format(0.5 + 0.5 * Drawing.LIGHT[1], 2));
-            gradient.appendChild(stop(g, "0", Drawing.shade(fill, 1)));
-            gradient.appendChild(stop(g, "1", Drawing.shade(fill, Drawing.AMBIENT)));
+            gradient.appendChild(stop(g, "0", Drawing.shadowOpacity(1)));
+            gradient.appendChild(stop(g, "1", Drawing.shadowOpacity(Drawing.AMBIENT)));
             Drawing.defs(g).appendChild(gradient);
-            polygon.setAttribute("fill", "url(#" + id + ")");
-        } else {
-            polygon.setAttribute("fill", Drawing.shade(fill, 1));
+            Element shadow = (Element) polygon.cloneNode(true);
+            shadow.setAttribute("fill", "url(#" + id + ")");
+            group.appendChild(shadow);
         }
-        g.appendChild(polygon);
     }
 
-    private static Element stop(Element g, String offset, String color) {
+    private static Element stop(Element g, String offset, String opacity) {
         Element stop = createElement(g.getOwnerDocument(), "stop");
         stop.setAttribute("offset", offset);
-        stop.setAttribute("stop-color", color);
+        stop.setAttribute("stop-color", Drawing.SHADOW);
+        stop.setAttribute("stop-opacity", opacity);
         return stop;
     }
     /**

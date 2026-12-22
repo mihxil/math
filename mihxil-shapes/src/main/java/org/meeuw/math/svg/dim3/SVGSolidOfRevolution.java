@@ -84,7 +84,9 @@ public class SVGSolidOfRevolution<
     private final double farthestOpacity = 0.4;
 
     /**
-     * The color to fill the faces with, as {@code #rrggbb}, or {@code null} (the default) not to fill them.
+     * The color to fill the faces with, any SVG color, like {@code #6699cc}, or {@code null} (the default) not to fill them.
+     * It is set once, on the group of the solid (as its {@code fill}), and the faces inherit it, with their shading
+     * laid over them. So it can be changed afterwards, e.g. with CSS, without calculating anything again.
      */
     private final String fill;
 
@@ -176,6 +178,7 @@ public class SVGSolidOfRevolution<
     @Override
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(solid.toString()));
+        color(g, fill);
         if (frames < 1) {
             throw new IllegalArgumentException("The number of frames must be positive, but is " + frames);
         }
@@ -274,21 +277,27 @@ public class SVGSolidOfRevolution<
             if (!visibility.contains("visible")) {
                 continue;
             }
+            // the face in the color of the solid, inherited from its group, and the shading over it
+            Element group = faceGroup(g, hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity);
             Element polygon = createElement(g.getOwnerDocument(), "polygon");
             polygon.setAttribute("points", points(faces.get(0).outline(), projection, one()));
             polygon.setAttribute("stroke", "none");
-            polygon.setAttribute("fill-opacity", format(hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity, 2));
-            gradient(g, polygon, faces, projection);
-            g.appendChild(polygon);
             if (frameList.size() > 1) {
                 animate(polygon, "points", faces.stream().map(face -> points(face.outline(), projection, one())).toList());
-                discrete(polygon, "visibility", visibility, period);
+                discrete(group, "visibility", visibility, period);
+            }
+            group.appendChild(polygon);
+            if (shaded) {
+                Element shadow = (Element) polygon.cloneNode(true);
+                gradient(g, shadow, faces, projection);
+                group.appendChild(shadow);
             }
         }
     }
 
     /**
-     * Fills the polygon with a gradient along the face, from its stops.
+     * Fills the polygon with the shading along the face: a gradient of {@link Drawing#SHADOW}, more opaque where the
+     * face is darker.
      */
     private void gradient(Element g, Element polygon, List<Face> faces, Projection<C, C> projection) {
         Element gradient = createElement(g.getOwnerDocument(), "linearGradient");
@@ -313,12 +322,13 @@ public class SVGSolidOfRevolution<
             int index = s;
             Element stop = createElement(g.getOwnerDocument(), "stop");
             List<String> offsets = faces.stream().map(face -> format(face.stops().get(index)[0], 4)).toList();
-            List<String> colors = faces.stream().map(face -> shade(fill, shaded ? face.stops().get(index)[1] : 1)).toList();
+            List<String> opacities = faces.stream().map(face -> shadowOpacity(face.stops().get(index)[1])).toList();
             stop.setAttribute("offset", offsets.get(0));
-            stop.setAttribute("stop-color", colors.get(0));
+            stop.setAttribute("stop-color", SHADOW);
+            stop.setAttribute("stop-opacity", opacities.get(0));
             if (faces.size() > 1) {
                 animate(stop, "offset", offsets);
-                animate(stop, "stop-color", colors);
+                animate(stop, "stop-opacity", opacities);
             }
             gradient.appendChild(stop);
         }

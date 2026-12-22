@@ -123,7 +123,9 @@ public class SVGPolyhedron<
     private final int frames = 72;
 
     /**
-     * The color to fill the faces with, as {@code #rrggbb}. If {@code null} (the default), the faces are not filled.
+     * The color to fill the faces with, any SVG color, like {@code #6699cc}. If {@code null} (the default), the faces are not filled.
+     * It is set once, on the group of the solid (as its {@code fill}), and the faces inherit it, with their shading
+     * laid over them. So it can be changed afterwards, e.g. with CSS, without calculating anything again.
      */
     private final String fill;
 
@@ -175,6 +177,7 @@ public class SVGPolyhedron<
     @Override
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(polyhedron.toString()));
+        Drawing.color(g, fill);
         List<Frame> frameList = frames(svgDocument.projection());
         if (frameList.size() == 1) {
             draw(svgDocument, g, frameList.get(0), svgDocument.occluders(this));
@@ -405,14 +408,34 @@ public class SVGPolyhedron<
         };
     }
 
+    /**
+     * A filled face: in the color of the polyhedron, which it inherits from its group, and, if {@link #shaded}, with a
+     * layer of {@link Drawing#SHADOW} over it.
+     */
     private Element face(Element g, FaceState face) {
-        Element polygon = createElement(g.getOwnerDocument(), "polygon");
-        polygon.setAttribute("points", points(face));
-        polygon.setAttribute("fill", color(face.brightness()));
-        polygon.setAttribute("fill-opacity", format(hiddenEdges == HiddenEdges.HIDDEN ? 1 : fillOpacity));
-        polygon.setAttribute("stroke", "none");
-        g.appendChild(polygon);
+        Element group = Drawing.faceGroup(g, faceOpacity());
+        Element polygon = polygon(group, face);
+        if (shaded && face.brightness() < 1) {
+            Element shadow = polygon(group, face);
+            shadow.setAttribute("fill", Drawing.SHADOW);
+            shadow.setAttribute("fill-opacity", Drawing.shadowOpacity(face.brightness()));
+        }
         return polygon;
+    }
+
+    private Element polygon(Element parent, FaceState face) {
+        Element polygon = createElement(parent.getOwnerDocument(), "polygon");
+        polygon.setAttribute("points", points(face));
+        polygon.setAttribute("stroke", "none");
+        parent.appendChild(polygon);
+        return polygon;
+    }
+
+    /**
+     * The opacity of the filled faces: {@link #fillOpacity}, but opaque if what is behind is {@link HiddenEdges#HIDDEN}.
+     */
+    private double faceOpacity() {
+        return hiddenEdges == HiddenEdges.HIDDEN ? 1 : fillOpacity;
     }
 
     private static String points(FaceState face) {
@@ -424,10 +447,6 @@ public class SVGPolyhedron<
     /**
      * The {@link #fill} color, darkened to the given brightness.
      */
-    private String color(double brightness) {
-        return Drawing.shade(fill, brightness);
-    }
-
     /**
      * Draws a turning polyhedron: every line (and its gradient) gets animations of its coordinates and opacities.
      */
@@ -468,7 +487,7 @@ public class SVGPolyhedron<
         String[] edgeIds = new String[edges];
         for (int i = 0; i < faces; i++) {
             int face = i;
-            faceIds[i] = define(g, animatedFace(g, frameList, face));
+            faceIds[i] = defineGroup(g, animatedFace(g, frameList, face));
             discrete(use(g, faceIds[i]), "visibility", frameList, f -> f.faces().get(face).front() ? "hidden" : "visible");
         }
         for (int i = 0; i < edges; i++) {
@@ -500,7 +519,17 @@ public class SVGPolyhedron<
      */
     private static String define(Element g, Element element) {
         // every face or line gets a different count, since it is defined right after it was created
-        String id = "shape-" + (count(g, "polygon") + count(g, "line"));
+        return define(g, element, "shape-" + (count(g, "polygon") + count(g, "line")));
+    }
+
+    /**
+     * Defines a group, of a face and its shading.
+     */
+    private static String defineGroup(Element g, Element group) {
+        return define(g, group, "face-" + count(g, "g"));
+    }
+
+    private static String define(Element g, Element element, String id) {
         element.setAttribute("id", id);
         Drawing.defs(g).appendChild(element);
         return id;
@@ -521,13 +550,34 @@ public class SVGPolyhedron<
         return use;
     }
 
+    /**
+     * A turning face, to be defined: a group with its polygon, and the shading over it, a copy of the polygon.
+     */
     private Element animatedFace(Element g, List<Frame> frameList, int face) {
-        Element polygon = face(g, frameList.get(0).faces().get(face));
+        Element polygon = polygon(g, frameList.get(0).faces().get(face));
         animate(polygon, "points", frameList, f -> points(f.faces().get(face)), false);
-        if (shaded) {
-            animate(polygon, "fill", frameList, f -> color(f.faces().get(face).brightness()), false);
+        String polygonId = define(g, polygon);
+        Element group = createElement(g.getOwnerDocument(), "g");
+        if (faceOpacity() < 1) {
+            group.setAttribute("opacity", format(faceOpacity()));
         }
-        return polygon;
+        use(group, polygonId);
+        if (shaded) {
+            Element shadow = use(group, polygonId);
+            shadow.setAttribute("fill", Drawing.SHADOW);
+            discreteOrAnimated(shadow, frameList, f -> Drawing.shadowOpacity(f.faces().get(face).brightness()));
+        }
+        return group;
+    }
+
+    /**
+     * Sets the opacity of the shading of the first frame, and animates it if it changes.
+     */
+    private void discreteOrAnimated(Element shadow, List<Frame> frameList, Function<Frame, String> opacity) {
+        shadow.setAttribute("fill-opacity", opacity.apply(frameList.get(0)));
+        if (frameList.stream().map(opacity).distinct().count() > 1) {
+            animate(shadow, "fill-opacity", frameList, opacity, false);
+        }
     }
 
     /**

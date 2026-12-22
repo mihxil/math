@@ -1,6 +1,6 @@
 <svg height="120.0" width="420.0" xmlns="http://www.w3.org/2000/svg">
     <g transform="translate(210,60)">
-        <g>
+        <g fill="#3366cc">
             <defs>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-0" x1="-134.8" x2="-147.62" y1="-22.95" y2="-13.51">
                     <stop offset="0" stop-color="black" stop-opacity="0.74"/>
@@ -36,15 +36,33 @@
                 </linearGradient>
             </defs>
             <!--CUBE, edge size: 40 at (-160,0,0)-->
-            <polygon fill="#172e5c" fill-opacity="0.60" points="-146.82,24.47 -133.85,16.27 -134.8,-22.95 -147.62,-13.51" stroke="none"/>
-            <polygon fill="#172e5c" fill-opacity="0.60" points="-185.01,22.78 -146.82,24.47 -147.62,-13.51 -185.49,-15.86" stroke="none"/>
-            <polygon fill="#244890" fill-opacity="0.60" points="-147.62,-13.51 -134.8,-22.95 -173.77,-25.57 -185.49,-15.86" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="-146.82,24.47 -133.85,16.27 -134.8,-22.95 -147.62,-13.51" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-146.82,24.47 -133.85,16.27 -134.8,-22.95 -147.62,-13.51" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-185.01,22.78 -146.82,24.47 -147.62,-13.51 -185.49,-15.86" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-185.01,22.78 -146.82,24.47 -147.62,-13.51 -185.49,-15.86" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-147.62,-13.51 -134.8,-22.95 -173.77,-25.57 -185.49,-15.86" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.29" points="-147.62,-13.51 -134.8,-22.95 -173.77,-25.57 -185.49,-15.86" stroke="none"/>
+            </g>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-146.82" x2="-147.62" y1="24.47" y2="-13.51"/>
             <line stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="-134.8" x2="-147.62" y1="-22.95" y2="-13.51"/>
             <line stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="-147.62" x2="-185.49" y1="-13.51" y2="-15.86"/>
-            <polygon fill="#172e5c" fill-opacity="0.60" points="-173.16,14.36 -133.85,16.27 -146.82,24.47 -185.01,22.78" stroke="none"/>
-            <polygon fill="#214385" fill-opacity="0.60" points="-134.8,-22.95 -133.85,16.27 -173.16,14.36 -173.77,-25.57" stroke="none"/>
-            <polygon fill="#2e5bb6" fill-opacity="0.60" points="-173.77,-25.57 -173.16,14.36 -185.01,22.78 -185.49,-15.86" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="-173.16,14.36 -133.85,16.27 -146.82,24.47 -185.01,22.78" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-173.16,14.36 -133.85,16.27 -146.82,24.47 -185.01,22.78" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-134.8,-22.95 -133.85,16.27 -173.16,14.36 -173.77,-25.57" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.35" points="-134.8,-22.95 -133.85,16.27 -173.16,14.36 -173.77,-25.57" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-173.77,-25.57 -173.16,14.36 -185.01,22.78 -185.49,-15.86" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.11" points="-173.77,-25.57 -173.16,14.36 -185.01,22.78 -185.49,-15.86" stroke="none"/>
+            </g>
             <line stroke="url(#fade-2)" stroke-width="1" x1="-133.85" x2="-146.82" y1="16.27" y2="24.47"/>
             <line stroke="black" stroke-opacity="0.78" stroke-width="1" x1="-133.85" x2="-134.8" y1="16.27" y2="-22.95"/>
             <line stroke="url(#fade-3)" stroke-width="1" x1="-133.85" x2="-173.16" y1="16.27" y2="14.36"/>
@@ -55,7 +73,7 @@
             <line stroke="black" stroke-opacity="0.62" stroke-width="1" x1="-185.01" x2="-185.49" y1="22.78" y2="-15.86"/>
             <line stroke="url(#fade-7)" stroke-width="1" x1="-173.77" x2="-185.49" y1="-25.57" y2="-15.86"/>
         </g>
-        <g>
+        <g fill="#990099">
             <defs>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-8" x1="163.09" x2="184.37" y1="-6.52" y2="-14.81">
                     <stop offset="0" stop-color="black" stop-opacity="0.40"/>
@@ -135,13 +153,34 @@
                 </linearGradient>
             </defs>
             <!--ConvexPolyhedron{[(0,-20,0), (25,-5,0), (-25,-5,0), (0,-5,25), (0,-5,-25), (18,-12,18), (-18,-12,-18), (18,-12,-18), (-18,-12,18), (0,30,0)]} at (160,0,0)-->
-            <polygon fill="#4d004d" fill-opacity="0.60" points="163.09,-6.52 184.37,-14.81 158.22,-19.38" stroke="none"/>
-            <polygon fill="#5c005c" fill-opacity="0.60" points="158.22,-19.38 133.87,-8.53 163.09,-6.52" stroke="none"/>
-            <polygon fill="#450045" fill-opacity="0.60" points="179.84,-3.48 184.37,-14.81 163.09,-6.52" stroke="none"/>
-            <polygon fill="#450045" fill-opacity="0.60" points="163.09,-6.52 162.7,29.39 179.84,-3.48" stroke="none"/>
-            <polygon fill="#4a004a" fill-opacity="0.60" points="163.09,-6.52 133.87,-8.53 145.24,0.71" stroke="none"/>
-            <polygon fill="#450045" fill-opacity="0.60" points="133.87,-8.53 162.7,29.39 145.24,0.71" stroke="none"/>
-            <polygon fill="#450045" fill-opacity="0.60" points="145.24,0.71 162.7,29.39 163.09,-6.52" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="163.09,-6.52 184.37,-14.81 158.22,-19.38" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.50" points="163.09,-6.52 184.37,-14.81 158.22,-19.38" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="158.22,-19.38 133.87,-8.53 163.09,-6.52" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.40" points="158.22,-19.38 133.87,-8.53 163.09,-6.52" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="179.84,-3.48 184.37,-14.81 163.09,-6.52" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="179.84,-3.48 184.37,-14.81 163.09,-6.52" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="163.09,-6.52 162.7,29.39 179.84,-3.48" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="163.09,-6.52 162.7,29.39 179.84,-3.48" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="163.09,-6.52 133.87,-8.53 145.24,0.71" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.51" points="163.09,-6.52 133.87,-8.53 145.24,0.71" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="133.87,-8.53 162.7,29.39 145.24,0.71" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="133.87,-8.53 162.7,29.39 145.24,0.71" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="145.24,0.71 162.7,29.39 163.09,-6.52" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="145.24,0.71 162.7,29.39 163.09,-6.52" stroke="none"/>
+            </g>
             <line stroke="url(#fade-8)" stroke-dasharray="3,2" stroke-width="1" x1="163.09" x2="184.37" y1="-6.52" y2="-14.81"/>
             <line stroke="url(#fade-9)" stroke-dasharray="3,2" stroke-width="1" x1="158.22" x2="163.09" y1="-19.38" y2="-6.52"/>
             <line stroke="url(#fade-10)" stroke-dasharray="3,2" stroke-width="1" x1="133.87" x2="163.09" y1="-8.53" y2="-6.52"/>
@@ -150,15 +189,42 @@
             <line stroke="url(#fade-13)" stroke-dasharray="3,2" stroke-width="1" x1="133.87" x2="145.24" y1="-8.53" y2="0.71"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.42" stroke-width="1" x1="145.24" x2="163.09" y1="0.71" y2="-6.52"/>
             <line stroke="url(#fade-14)" stroke-dasharray="3,2" stroke-width="1" x1="162.7" x2="145.24" y1="29.39" y2="0.71"/>
-            <polygon fill="#750075" fill-opacity="0.60" points="158.22,-19.38 184.37,-14.81 154.58,-17.02" stroke="none"/>
-            <polygon fill="#840084" fill-opacity="0.60" points="154.58,-17.02 133.87,-8.53 158.22,-19.38" stroke="none"/>
-            <polygon fill="#450045" fill-opacity="0.60" points="179.84,-3.48 162.7,29.39 184.37,-14.81" stroke="none"/>
-            <polygon fill="#900090" fill-opacity="0.60" points="138.81,-6.27 133.87,-8.53 154.58,-17.02" stroke="none"/>
-            <polygon fill="#520052" fill-opacity="0.60" points="138.81,-6.27 162.7,29.39 133.87,-8.53" stroke="none"/>
-            <polygon fill="#700070" fill-opacity="0.60" points="154.58,-17.02 162.7,29.39 138.81,-6.27" stroke="none"/>
-            <polygon fill="#770077" fill-opacity="0.60" points="154.58,-17.02 184.37,-14.81 174.5,-10.68" stroke="none"/>
-            <polygon fill="#450045" fill-opacity="0.60" points="184.37,-14.81 162.7,29.39 174.5,-10.68" stroke="none"/>
-            <polygon fill="#680068" fill-opacity="0.60" points="174.5,-10.68 162.7,29.39 154.58,-17.02" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="158.22,-19.38 184.37,-14.81 154.58,-17.02" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.23" points="158.22,-19.38 184.37,-14.81 154.58,-17.02" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="154.58,-17.02 133.87,-8.53 158.22,-19.38" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.14" points="154.58,-17.02 133.87,-8.53 158.22,-19.38" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="179.84,-3.48 162.7,29.39 184.37,-14.81" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="179.84,-3.48 162.7,29.39 184.37,-14.81" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="138.81,-6.27 133.87,-8.53 154.58,-17.02" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.06" points="138.81,-6.27 133.87,-8.53 154.58,-17.02" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="138.81,-6.27 162.7,29.39 133.87,-8.53" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.46" points="138.81,-6.27 162.7,29.39 133.87,-8.53" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="154.58,-17.02 162.7,29.39 138.81,-6.27" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.27" points="154.58,-17.02 162.7,29.39 138.81,-6.27" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="154.58,-17.02 184.37,-14.81 174.5,-10.68" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.23" points="154.58,-17.02 184.37,-14.81 174.5,-10.68" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="184.37,-14.81 162.7,29.39 174.5,-10.68" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="184.37,-14.81 162.7,29.39 174.5,-10.68" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="174.5,-10.68 162.7,29.39 154.58,-17.02" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.32" points="174.5,-10.68 162.7,29.39 154.58,-17.02" stroke="none"/>
+            </g>
             <line stroke="url(#fade-15)" stroke-width="1" x1="184.37" x2="158.22" y1="-14.81" y2="-19.38"/>
             <line stroke="url(#fade-16)" stroke-width="1" x1="184.37" x2="154.58" y1="-14.81" y2="-17.02"/>
             <line stroke="url(#fade-17)" stroke-width="1" x1="154.58" x2="158.22" y1="-17.02" y2="-19.38"/>
@@ -176,7 +242,7 @@
             <line stroke="black" stroke-opacity="1.00" stroke-width="1" x1="174.5" x2="154.58" y1="-10.68" y2="-17.02"/>
             <line stroke="url(#fade-26)" stroke-width="1" x1="162.7" x2="174.5" y1="29.39" y2="-10.68"/>
         </g>
-        <g>
+        <g fill="#dc3912">
             <defs>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-27" x1="-89.87" x2="-62.76" y1="22.89" y2="28.45">
                     <stop offset="0" stop-color="black" stop-opacity="0.48"/>
@@ -268,16 +334,46 @@
                 </linearGradient>
             </defs>
             <!--ICOSAHEDRON, edge size: 35 at (-80,0,0)-->
-            <polygon fill="#631a08" fill-opacity="0.60" points="-91.01,-10.4 -89.87,22.89 -60.85,5.28" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-112.83,2.39 -89.87,22.89 -91.01,-10.4" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-95.46,27 -62.76,28.45 -89.87,22.89" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-60.85,5.28 -89.87,22.89 -62.76,28.45" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-95.46,27 -89.87,22.89 -112.83,2.39" stroke="none"/>
-            <polygon fill="#87230b" fill-opacity="0.60" points="-91.01,-10.4 -64.97,-26.25 -97.29,-28.54" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-64.97,-26.25 -91.01,-10.4 -60.85,5.28" stroke="none"/>
-            <polygon fill="#a22a0d" fill-opacity="0.60" points="-112.83,2.39 -91.01,-10.4 -97.29,-28.54" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-62.76,28.45 -47.01,-2.4 -60.85,5.28" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-60.85,5.28 -47.01,-2.4 -64.97,-26.25" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="-91.01,-10.4 -89.87,22.89 -60.85,5.28" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-91.01,-10.4 -89.87,22.89 -60.85,5.28" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-112.83,2.39 -89.87,22.89 -91.01,-10.4" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-112.83,2.39 -89.87,22.89 -91.01,-10.4" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-95.46,27 -62.76,28.45 -89.87,22.89" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-95.46,27 -62.76,28.45 -89.87,22.89" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-60.85,5.28 -89.87,22.89 -62.76,28.45" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-60.85,5.28 -89.87,22.89 -62.76,28.45" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-95.46,27 -89.87,22.89 -112.83,2.39" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-95.46,27 -89.87,22.89 -112.83,2.39" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-91.01,-10.4 -64.97,-26.25 -97.29,-28.54" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.38" points="-91.01,-10.4 -64.97,-26.25 -97.29,-28.54" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-64.97,-26.25 -91.01,-10.4 -60.85,5.28" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-64.97,-26.25 -91.01,-10.4 -60.85,5.28" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-112.83,2.39 -91.01,-10.4 -97.29,-28.54" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.27" points="-112.83,2.39 -91.01,-10.4 -97.29,-28.54" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-62.76,28.45 -47.01,-2.4 -60.85,5.28" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-62.76,28.45 -47.01,-2.4 -60.85,5.28" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-60.85,5.28 -47.01,-2.4 -64.97,-26.25" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-60.85,5.28 -47.01,-2.4 -64.97,-26.25" stroke="none"/>
+            </g>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-89.87" x2="-91.01" y1="22.89" y2="-10.4"/>
             <line stroke="url(#fade-27)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-62.76" y1="22.89" y2="28.45"/>
             <line stroke="url(#fade-28)" stroke-dasharray="3,2" stroke-width="1" x1="-89.87" x2="-95.46" y1="22.89" y2="27"/>
@@ -290,16 +386,46 @@
             <line stroke="url(#fade-33)" stroke-dasharray="3,2" stroke-width="1" x1="-62.76" x2="-60.85" y1="28.45" y2="5.28"/>
             <line stroke="url(#fade-34)" stroke-dasharray="3,2" stroke-width="1" x1="-64.97" x2="-60.85" y1="-26.25" y2="5.28"/>
             <line stroke="url(#fade-35)" stroke-dasharray="3,2" stroke-width="1" x1="-47.01" x2="-60.85" y1="-2.4" y2="5.28"/>
-            <polygon fill="#6a1c09" fill-opacity="0.60" points="-47.01,-2.4 -68.34,11.01 -69.71,-23.85" stroke="none"/>
-            <polygon fill="#b02e0e" fill-opacity="0.60" points="-69.71,-23.85 -68.34,11.01 -100.24,-5.59" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-68.34,11.01 -62.76,28.45 -95.46,27" stroke="none"/>
-            <polygon fill="#631a08" fill-opacity="0.60" points="-62.76,28.45 -68.34,11.01 -47.01,-2.4" stroke="none"/>
-            <polygon fill="#95270c" fill-opacity="0.60" points="-100.24,-5.59 -68.34,11.01 -95.46,27" stroke="none"/>
-            <polygon fill="#a72b0e" fill-opacity="0.60" points="-97.29,-28.54 -64.97,-26.25 -69.71,-23.85" stroke="none"/>
-            <polygon fill="#651a08" fill-opacity="0.60" points="-47.01,-2.4 -69.71,-23.85 -64.97,-26.25" stroke="none"/>
-            <polygon fill="#d63711" fill-opacity="0.60" points="-97.29,-28.54 -69.71,-23.85 -100.24,-5.59" stroke="none"/>
-            <polygon fill="#aa2c0e" fill-opacity="0.60" points="-112.83,2.39 -100.24,-5.59 -95.46,27" stroke="none"/>
-            <polygon fill="#d23611" fill-opacity="0.60" points="-97.29,-28.54 -100.24,-5.59 -112.83,2.39" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="-47.01,-2.4 -68.34,11.01 -69.71,-23.85" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.52" points="-47.01,-2.4 -68.34,11.01 -69.71,-23.85" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-69.71,-23.85 -68.34,11.01 -100.24,-5.59" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.20" points="-69.71,-23.85 -68.34,11.01 -100.24,-5.59" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-68.34,11.01 -62.76,28.45 -95.46,27" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-68.34,11.01 -62.76,28.45 -95.46,27" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-62.76,28.45 -68.34,11.01 -47.01,-2.4" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-62.76,28.45 -68.34,11.01 -47.01,-2.4" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-100.24,-5.59 -68.34,11.01 -95.46,27" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.32" points="-100.24,-5.59 -68.34,11.01 -95.46,27" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-97.29,-28.54 -64.97,-26.25 -69.71,-23.85" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.24" points="-97.29,-28.54 -64.97,-26.25 -69.71,-23.85" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-47.01,-2.4 -69.71,-23.85 -64.97,-26.25" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.54" points="-47.01,-2.4 -69.71,-23.85 -64.97,-26.25" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-97.29,-28.54 -69.71,-23.85 -100.24,-5.59" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.03" points="-97.29,-28.54 -69.71,-23.85 -100.24,-5.59" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-112.83,2.39 -100.24,-5.59 -95.46,27" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.23" points="-112.83,2.39 -100.24,-5.59 -95.46,27" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-97.29,-28.54 -100.24,-5.59 -112.83,2.39" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.05" points="-97.29,-28.54 -100.24,-5.59 -112.83,2.39" stroke="none"/>
+            </g>
             <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="-68.34" x2="-69.71" y1="11.01" y2="-23.85"/>
             <line stroke="url(#fade-36)" stroke-width="1" x1="-68.34" x2="-62.76" y1="11.01" y2="28.45"/>
             <line stroke="url(#fade-37)" stroke-width="1" x1="-68.34" x2="-95.46" y1="11.01" y2="27"/>
@@ -319,7 +445,7 @@
             <line stroke="black" stroke-opacity="0.69" stroke-width="1" x1="-97.29" x2="-112.83" y1="-28.54" y2="2.39"/>
             <line stroke="url(#fade-48)" stroke-width="1" x1="-100.24" x2="-112.83" y1="-5.59" y2="2.39"/>
         </g>
-        <g>
+        <g fill="#109618">
             <defs>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-49" x1="99.69" x2="100.65" y1="-17.85" y2="-23.84">
                     <stop offset="0" stop-color="black" stop-opacity="0.54"/>
@@ -371,19 +497,43 @@
                 </linearGradient>
             </defs>
             <!--Prism{6-gon, edge: 25, height: 40} at (80,0,0)-->
-            <polygon fill="#07440b" fill-opacity="0.60" points="100.65,-23.84 99.69,-17.85 102.7,20.67 103.74,15.57" stroke="none"/>
-            <polygon fill="#0b6a11" fill-opacity="0.60" points="56.99,-20.94 57.08,-15.03 78.15,-13.56 99.69,-17.85 100.65,-23.84 79.02,-25.48" stroke="none"/>
-            <polygon fill="#07440b" fill-opacity="0.60" points="102.7,20.67 99.69,-17.85 78.15,-13.56 80.94,24.49" stroke="none"/>
-            <polygon fill="#07440b" fill-opacity="0.60" points="78.15,-13.56 57.08,-15.03 59.71,23.43 80.94,24.49" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="100.65,-23.84 99.69,-17.85 102.7,20.67 103.74,15.57" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="100.65,-23.84 99.69,-17.85 102.7,20.67 103.74,15.57" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="56.99,-20.94 57.08,-15.03 78.15,-13.56 99.69,-17.85 100.65,-23.84 79.02,-25.48" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.29" points="56.99,-20.94 57.08,-15.03 78.15,-13.56 99.69,-17.85 100.65,-23.84 79.02,-25.48" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="102.7,20.67 99.69,-17.85 78.15,-13.56 80.94,24.49" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="102.7,20.67 99.69,-17.85 78.15,-13.56 80.94,24.49" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="78.15,-13.56 57.08,-15.03 59.71,23.43 80.94,24.49" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="78.15,-13.56 57.08,-15.03 59.71,23.43 80.94,24.49" stroke="none"/>
+            </g>
             <line stroke="url(#fade-49)" stroke-dasharray="3,2" stroke-width="1" x1="99.69" x2="100.65" y1="-17.85" y2="-23.84"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.58" stroke-width="1" x1="99.69" x2="102.7" y1="-17.85" y2="20.67"/>
             <line stroke="url(#fade-50)" stroke-dasharray="3,2" stroke-width="1" x1="57.08" x2="78.15" y1="-15.03" y2="-13.56"/>
             <line stroke="url(#fade-51)" stroke-dasharray="3,2" stroke-width="1" x1="78.15" x2="99.69" y1="-13.56" y2="-17.85"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="78.15" x2="80.94" y1="-13.56" y2="24.49"/>
-            <polygon fill="#0a6210" fill-opacity="0.60" points="79.02,-25.48 100.65,-23.84 103.74,15.57 81.96,14.37" stroke="none"/>
-            <polygon fill="#0f8c16" fill-opacity="0.60" points="56.99,-20.94 79.02,-25.48 81.96,14.37 59.69,18.41" stroke="none"/>
-            <polygon fill="#0c6e12" fill-opacity="0.60" points="57.08,-15.03 56.99,-20.94 59.69,18.41 59.71,23.43" stroke="none"/>
-            <polygon fill="#07440b" fill-opacity="0.60" points="81.96,14.37 103.74,15.57 102.7,20.67 80.94,24.49 59.71,23.43 59.69,18.41" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="79.02,-25.48 100.65,-23.84 103.74,15.57 81.96,14.37" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.35" points="79.02,-25.48 100.65,-23.84 103.74,15.57 81.96,14.37" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="56.99,-20.94 79.02,-25.48 81.96,14.37 59.69,18.41" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.06" points="56.99,-20.94 79.02,-25.48 81.96,14.37 59.69,18.41" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="57.08,-15.03 56.99,-20.94 59.69,18.41 59.71,23.43" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.27" points="57.08,-15.03 56.99,-20.94 59.69,18.41 59.71,23.43" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="81.96,14.37 103.74,15.57 102.7,20.67 80.94,24.49 59.71,23.43 59.69,18.41" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="81.96,14.37 103.74,15.57 102.7,20.67 80.94,24.49 59.71,23.43 59.69,18.41" stroke="none"/>
+            </g>
             <line stroke="url(#fade-52)" stroke-width="1" x1="102.7" x2="103.74" y1="20.67" y2="15.57"/>
             <line stroke="url(#fade-53)" stroke-width="1" x1="100.65" x2="79.02" y1="-23.84" y2="-25.48"/>
             <line stroke="url(#fade-54)" stroke-width="1" x1="103.74" x2="81.96" y1="15.57" y2="14.37"/>
@@ -398,7 +548,7 @@
             <line stroke="black" stroke-opacity="0.56" stroke-width="1" x1="57.08" x2="59.71" y1="-15.03" y2="23.43"/>
             <line stroke="url(#fade-60)" stroke-width="1" x1="80.94" x2="102.7" y1="24.49" y2="20.67"/>
         </g>
-        <g>
+        <g fill="#ff9900">
             <defs>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-61" x1="8.31" x2="7.53" y1="29.59" y2="31.18">
                     <stop offset="0" stop-color="black" stop-opacity="0.62"/>
@@ -474,22 +624,70 @@
                 </linearGradient>
             </defs>
             <!--TRUNCATED_ICOSAHEDRON, edge size: 13-->
-            <polygon fill="#734500" fill-opacity="0.60" points="8.31,29.59 7.53,31.18 17.96,25.38 25.03,20.27 19,22.92" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="-3.51,-5.75 -14.05,0.71 -13.41,13.04 -2.17,18.89 8.37,12.36 7.67,0.06" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="-29.28,-2.17 -28.68,10.36 -20.67,17.95 -13.41,13.04 -14.05,0.71 -21.92,-6.91" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="-2.31,27.5 -2.17,18.89 -13.41,13.04 -20.67,17.95 -13.81,26.97" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="-16.14,-18.16 -21.92,-6.91 -14.05,0.71 -3.51,-5.75 -4.74,-17.38" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="7.53,31.18 8.31,29.59 -2.31,27.5 -13.81,26.97 -14.88,28.53 -4.15,30.66" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="8.37,12.36 -2.17,18.89 -2.31,27.5 8.31,29.59 19,22.92 18.93,14.31" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="-29.94,11.71 -23,20.86 -14.88,28.53 -13.81,26.97 -20.67,17.95 -28.68,10.36" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="8.37,12.36 18.93,14.31 24.77,3.08 17.75,-5.71 7.67,0.06" stroke="none"/>
-            <polygon fill="#b76e00" fill-opacity="0.60" points="-29.28,-2.17 -30.92,-8.79 -31.34,-0.24 -29.94,11.71 -28.68,10.36" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="16.62,-17.39 22.56,-20.47 14.79,-28.37 4.07,-30.06 5.32,-23.26" stroke="none"/>
-            <polygon fill="#9d5e00" fill-opacity="0.60" points="-17.62,-24.91 -16.14,-18.16 -4.74,-17.38 5.32,-23.26 4.07,-30.06 -7.46,-30.93" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="17.75,-5.71 16.62,-17.39 5.32,-23.26 -4.74,-17.38 -3.51,-5.75 7.67,0.06" stroke="none"/>
-            <polygon fill="#bb7000" fill-opacity="0.60" points="-29.28,-2.17 -21.92,-6.91 -16.14,-18.16 -17.62,-24.91 -25.04,-20.28 -30.92,-8.79" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="18.93,14.31 19,22.92 25.03,20.27 31,8.82 30.82,0.24 24.77,3.08" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="30.82,0.24 29.73,-11.63 22.56,-20.47 16.62,-17.39 17.75,-5.71 24.77,3.08" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="8.31,29.59 7.53,31.18 17.96,25.38 25.03,20.27 19,22.92" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="8.31,29.59 7.53,31.18 17.96,25.38 25.03,20.27 19,22.92" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-3.51,-5.75 -14.05,0.71 -13.41,13.04 -2.17,18.89 8.37,12.36 7.67,0.06" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-3.51,-5.75 -14.05,0.71 -13.41,13.04 -2.17,18.89 8.37,12.36 7.67,0.06" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-29.28,-2.17 -28.68,10.36 -20.67,17.95 -13.41,13.04 -14.05,0.71 -21.92,-6.91" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-29.28,-2.17 -28.68,10.36 -20.67,17.95 -13.41,13.04 -14.05,0.71 -21.92,-6.91" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-2.31,27.5 -2.17,18.89 -13.41,13.04 -20.67,17.95 -13.81,26.97" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-2.31,27.5 -2.17,18.89 -13.41,13.04 -20.67,17.95 -13.81,26.97" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-16.14,-18.16 -21.92,-6.91 -14.05,0.71 -3.51,-5.75 -4.74,-17.38" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-16.14,-18.16 -21.92,-6.91 -14.05,0.71 -3.51,-5.75 -4.74,-17.38" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="7.53,31.18 8.31,29.59 -2.31,27.5 -13.81,26.97 -14.88,28.53 -4.15,30.66" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="7.53,31.18 8.31,29.59 -2.31,27.5 -13.81,26.97 -14.88,28.53 -4.15,30.66" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="8.37,12.36 -2.17,18.89 -2.31,27.5 8.31,29.59 19,22.92 18.93,14.31" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="8.37,12.36 -2.17,18.89 -2.31,27.5 8.31,29.59 19,22.92 18.93,14.31" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-29.94,11.71 -23,20.86 -14.88,28.53 -13.81,26.97 -20.67,17.95 -28.68,10.36" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-29.94,11.71 -23,20.86 -14.88,28.53 -13.81,26.97 -20.67,17.95 -28.68,10.36" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="8.37,12.36 18.93,14.31 24.77,3.08 17.75,-5.71 7.67,0.06" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="8.37,12.36 18.93,14.31 24.77,3.08 17.75,-5.71 7.67,0.06" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-29.28,-2.17 -30.92,-8.79 -31.34,-0.24 -29.94,11.71 -28.68,10.36" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.28" points="-29.28,-2.17 -30.92,-8.79 -31.34,-0.24 -29.94,11.71 -28.68,10.36" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="16.62,-17.39 22.56,-20.47 14.79,-28.37 4.07,-30.06 5.32,-23.26" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="16.62,-17.39 22.56,-20.47 14.79,-28.37 4.07,-30.06 5.32,-23.26" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-17.62,-24.91 -16.14,-18.16 -4.74,-17.38 5.32,-23.26 4.07,-30.06 -7.46,-30.93" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.38" points="-17.62,-24.91 -16.14,-18.16 -4.74,-17.38 5.32,-23.26 4.07,-30.06 -7.46,-30.93" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="17.75,-5.71 16.62,-17.39 5.32,-23.26 -4.74,-17.38 -3.51,-5.75 7.67,0.06" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="17.75,-5.71 16.62,-17.39 5.32,-23.26 -4.74,-17.38 -3.51,-5.75 7.67,0.06" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-29.28,-2.17 -21.92,-6.91 -16.14,-18.16 -17.62,-24.91 -25.04,-20.28 -30.92,-8.79" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.27" points="-29.28,-2.17 -21.92,-6.91 -16.14,-18.16 -17.62,-24.91 -25.04,-20.28 -30.92,-8.79" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="18.93,14.31 19,22.92 25.03,20.27 31,8.82 30.82,0.24 24.77,3.08" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="18.93,14.31 19,22.92 25.03,20.27 31,8.82 30.82,0.24 24.77,3.08" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="30.82,0.24 29.73,-11.63 22.56,-20.47 16.62,-17.39 17.75,-5.71 24.77,3.08" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="30.82,0.24 29.73,-11.63 22.56,-20.47 16.62,-17.39 17.75,-5.71 24.77,3.08" stroke="none"/>
+            </g>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.44" stroke-width="1" x1="-13.41" x2="-14.05" y1="13.04" y2="0.71"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="-13.41" x2="-2.17" y1="13.04" y2="18.89"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.50" stroke-width="1" x1="-13.41" x2="-20.67" y1="13.04" y2="17.95"/>
@@ -526,22 +724,70 @@
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="16.62" x2="17.75" y1="-17.39" y2="-5.71"/>
             <line stroke="black" stroke-dasharray="3,2" stroke-opacity="0.48" stroke-width="1" x1="17.75" x2="24.77" y1="-5.71" y2="3.08"/>
             <line stroke="url(#fade-69)" stroke-dasharray="3,2" stroke-width="1" x1="30.82" x2="24.77" y1="0.24" y2="3.08"/>
-            <polygon fill="#7b4a00" fill-opacity="0.60" points="29.23,-10.56 30.02,2.22 22.91,7.22 14.89,-0.75 14.13,-13.74 21.35,-18.55" stroke="none"/>
-            <polygon fill="#cc7a00" fill-opacity="0.60" points="2.29,-19.88 14.13,-13.74 14.89,-0.75 3.74,6.12 -8.17,-0.06 -8.86,-13.08" stroke="none"/>
-            <polygon fill="#7d4b00" fill-opacity="0.60" points="5,18.32 3.74,6.12 14.89,-0.75 22.91,7.22 16.82,18.92" stroke="none"/>
-            <polygon fill="#c17400" fill-opacity="0.60" points="14.09,-27.52 21.35,-18.55 14.13,-13.74 2.29,-19.88 2.38,-28.39" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="-5.54,24.26 5,18.32 16.82,18.92 17.96,25.38 7.53,31.18 -4.15,30.66" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="31,8.82 25.03,20.27 17.96,25.38 16.82,18.92 22.91,7.22 30.02,2.22" stroke="none"/>
-            <polygon fill="#ac6700" fill-opacity="0.60" points="-8.17,-0.06 3.74,6.12 5,18.32 -5.54,24.26 -17.32,18.14 -18.69,6.01" stroke="none"/>
-            <polygon fill="#774700" fill-opacity="0.60" points="-23,20.86 -17.32,18.14 -5.54,24.26 -4.15,30.66 -14.88,28.53" stroke="none"/>
-            <polygon fill="#734500" fill-opacity="0.60" points="29.23,-10.56 29.73,-11.63 30.82,0.24 31,8.82 30.02,2.22" stroke="none"/>
-            <polygon fill="#ee8f00" fill-opacity="0.60" points="-8.17,-0.06 -18.69,6.01 -25.77,-3.21 -19.75,-14.93 -8.86,-13.08" stroke="none"/>
-            <polygon fill="#c27400" fill-opacity="0.60" points="4.07,-30.06 14.79,-28.37 14.09,-27.52 2.38,-28.39 -8.45,-30.11 -7.46,-30.93" stroke="none"/>
-            <polygon fill="#754600" fill-opacity="0.60" points="29.23,-10.56 21.35,-18.55 14.09,-27.52 14.79,-28.37 22.56,-20.47 29.73,-11.63" stroke="none"/>
-            <polygon fill="#f79400" fill-opacity="0.60" points="-19.75,-14.93 -19.44,-23.45 -8.45,-30.11 2.38,-28.39 2.29,-19.88 -8.86,-13.08" stroke="none"/>
-            <polygon fill="#e58a00" fill-opacity="0.60" points="-17.62,-24.91 -7.46,-30.93 -8.45,-30.11 -19.44,-23.45 -25.04,-20.28" stroke="none"/>
-            <polygon fill="#c57600" fill-opacity="0.60" points="-25.77,-3.21 -18.69,6.01 -17.32,18.14 -23,20.86 -29.94,11.71 -31.34,-0.24" stroke="none"/>
-            <polygon fill="#f39200" fill-opacity="0.60" points="-30.92,-8.79 -25.04,-20.28 -19.44,-23.45 -19.75,-14.93 -25.77,-3.21 -31.34,-0.24" stroke="none"/>
+            <g opacity="0.60">
+                <polygon points="29.23,-10.56 30.02,2.22 22.91,7.22 14.89,-0.75 14.13,-13.74 21.35,-18.55" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.52" points="29.23,-10.56 30.02,2.22 22.91,7.22 14.89,-0.75 14.13,-13.74 21.35,-18.55" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="2.29,-19.88 14.13,-13.74 14.89,-0.75 3.74,6.12 -8.17,-0.06 -8.86,-13.08" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.20" points="2.29,-19.88 14.13,-13.74 14.89,-0.75 3.74,6.12 -8.17,-0.06 -8.86,-13.08" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="5,18.32 3.74,6.12 14.89,-0.75 22.91,7.22 16.82,18.92" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.51" points="5,18.32 3.74,6.12 14.89,-0.75 22.91,7.22 16.82,18.92" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="14.09,-27.52 21.35,-18.55 14.13,-13.74 2.29,-19.88 2.38,-28.39" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.24" points="14.09,-27.52 21.35,-18.55 14.13,-13.74 2.29,-19.88 2.38,-28.39" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-5.54,24.26 5,18.32 16.82,18.92 17.96,25.38 7.53,31.18 -4.15,30.66" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="-5.54,24.26 5,18.32 16.82,18.92 17.96,25.38 7.53,31.18 -4.15,30.66" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="31,8.82 25.03,20.27 17.96,25.38 16.82,18.92 22.91,7.22 30.02,2.22" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="31,8.82 25.03,20.27 17.96,25.38 16.82,18.92 22.91,7.22 30.02,2.22" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-8.17,-0.06 3.74,6.12 5,18.32 -5.54,24.26 -17.32,18.14 -18.69,6.01" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.32" points="-8.17,-0.06 3.74,6.12 5,18.32 -5.54,24.26 -17.32,18.14 -18.69,6.01" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-23,20.86 -17.32,18.14 -5.54,24.26 -4.15,30.66 -14.88,28.53" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.53" points="-23,20.86 -17.32,18.14 -5.54,24.26 -4.15,30.66 -14.88,28.53" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="29.23,-10.56 29.73,-11.63 30.82,0.24 31,8.82 30.02,2.22" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.55" points="29.23,-10.56 29.73,-11.63 30.82,0.24 31,8.82 30.02,2.22" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-8.17,-0.06 -18.69,6.01 -25.77,-3.21 -19.75,-14.93 -8.86,-13.08" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.07" points="-8.17,-0.06 -18.69,6.01 -25.77,-3.21 -19.75,-14.93 -8.86,-13.08" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="4.07,-30.06 14.79,-28.37 14.09,-27.52 2.38,-28.39 -8.45,-30.11 -7.46,-30.93" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.24" points="4.07,-30.06 14.79,-28.37 14.09,-27.52 2.38,-28.39 -8.45,-30.11 -7.46,-30.93" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="29.23,-10.56 21.35,-18.55 14.09,-27.52 14.79,-28.37 22.56,-20.47 29.73,-11.63" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.54" points="29.23,-10.56 21.35,-18.55 14.09,-27.52 14.79,-28.37 22.56,-20.47 29.73,-11.63" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-19.75,-14.93 -19.44,-23.45 -8.45,-30.11 2.38,-28.39 2.29,-19.88 -8.86,-13.08" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.03" points="-19.75,-14.93 -19.44,-23.45 -8.45,-30.11 2.38,-28.39 2.29,-19.88 -8.86,-13.08" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-17.62,-24.91 -7.46,-30.93 -8.45,-30.11 -19.44,-23.45 -25.04,-20.28" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.10" points="-17.62,-24.91 -7.46,-30.93 -8.45,-30.11 -19.44,-23.45 -25.04,-20.28" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-25.77,-3.21 -18.69,6.01 -17.32,18.14 -23,20.86 -29.94,11.71 -31.34,-0.24" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.23" points="-25.77,-3.21 -18.69,6.01 -17.32,18.14 -23,20.86 -29.94,11.71 -31.34,-0.24" stroke="none"/>
+            </g>
+            <g opacity="0.60">
+                <polygon points="-30.92,-8.79 -25.04,-20.28 -19.44,-23.45 -19.75,-14.93 -25.77,-3.21 -31.34,-0.24" stroke="none"/>
+                <polygon fill="black" fill-opacity="0.05" points="-30.92,-8.79 -25.04,-20.28 -19.44,-23.45 -19.75,-14.93 -25.77,-3.21 -31.34,-0.24" stroke="none"/>
+            </g>
             <line stroke="black" stroke-opacity="0.96" stroke-width="1" x1="14.89" x2="14.13" y1="-0.75" y2="-13.74"/>
             <line stroke="black" stroke-opacity="0.94" stroke-width="1" x1="14.89" x2="22.91" y1="-0.75" y2="7.22"/>
             <line stroke="black" stroke-opacity="0.99" stroke-width="1" x1="14.89" x2="3.74" y1="-0.75" y2="6.12"/>
