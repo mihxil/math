@@ -173,7 +173,7 @@ public class SVGTest {
     }
     // end::otherShapes[]
 
-    // tag::solids[]
+    // tag::cuboid[]
     @Test
     void cuboid() throws Exception {
         var cuboid = new LocatedSolid<>(
@@ -192,7 +192,9 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::cuboid[]
 
+    // tag::platonicSolids[]
     @Test
     void platonicSolids() throws Exception {
         var document = default3DDocument()
@@ -214,7 +216,9 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::platonicSolids[]
 
+    // tag::turningPlatonicSolids[]
     @Test
     void turningPlatonicSolids() throws Exception {
         var document = default3DDocument()
@@ -235,7 +239,9 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::turningPlatonicSolids[]
 
+    // tag::archimedeanSolids[]
     @Test
     void archimedeanSolids() throws Exception {
         var document = default3DDocument()
@@ -256,7 +262,9 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::archimedeanSolids[]
 
+    // tag::turningSolids[]
     @Test
     void turningSolids() throws Exception {
         var document = default3DDocument()
@@ -290,17 +298,23 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::turningSolids[]
 
+    // tag::filledSolids[]
     @Test
     void filledSolids() throws Exception {
         filledSolids("filled-solids.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.startAngle(30));
     }
+    // end::filledSolids[]
 
+    // tag::filledSolidsTurning[]
     @Test
     void filledSolidsTurning() throws Exception {
         filledSolids("filled-solids-turning.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.period(Duration.ofSeconds(20)).frames(36));
     }
+    // end::filledSolidsTurning[]
 
+    // tag::filledSolidsHelper[]
     void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> middle, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
         var document = default3DDocument()
             .withSize(RectangularCuboid.of(420, 120, 100))
@@ -328,14 +342,18 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::filledSolidsHelper[]
 
+    // tag::spheres[]
     @Test
     void spheres() throws Exception {
         spheres("spheres.svg", s -> {}, p -> {});
         spheres("spheres-filled.svg", s -> s.fill("#cc6644"), p -> p.fill("#6699cc"));
         spheres("spheres-turning.svg", s -> s.period(Duration.ofSeconds(20)), p -> {});
     }
+    // end::spheres[]
 
+    // tag::spheresHelper[]
     /**
      * A sphere, with a tilted axis, in front of a cube and partly behind it.
      */
@@ -356,14 +374,18 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::spheresHelper[]
 
+    // tag::cylindersAndCones[]
     @Test
     void cylindersAndCones() throws Exception {
         cylindersAndCones("cylinders-and-cones.svg", s -> {});
         cylindersAndCones("cylinders-and-cones-filled.svg", s -> s.fill("#6699cc"));
         cylindersAndCones("cylinders-and-cones-turning.svg", s -> s.period(Duration.ofSeconds(20)));
     }
+    // end::cylindersAndCones[]
 
+    // tag::cylindersAndConesHelper[]
     /**
      * A cylinder and a cone, tilted, with a sphere in front of them.
      */
@@ -381,13 +403,17 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::cylindersAndConesHelper[]
 
+    // tag::overlappingSolids[]
     @Test
     void overlappingSolids() throws Exception {
         overlappingSolids("overlapping-solids.svg", s -> {});
         overlappingSolids("overlapping-solids-filled.svg", s -> s.fill("#6699cc"));
     }
+    // end::overlappingSolids[]
 
+    // tag::overlappingSolidsHelper[]
     /**
      * Solids standing still hide each other.
      */
@@ -408,13 +434,17 @@ public class SVGTest {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
     }
+    // end::overlappingSolidsHelper[]
 
+    // tag::point[]
     static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
         return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
     }
-    // end::solids[]
+    // end::point[]
 
+    // tag::eye[]
     static FieldVector3<BigDecimalElement, BigDecimalElement> eye(long x, long y, long z) {
         return FieldVector3.of(BigDecimalElement.of(x), BigDecimalElement.of(y), BigDecimalElement.of(z));
     }
+    // end::eye[]
 }
