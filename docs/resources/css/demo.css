@@ -554,6 +554,11 @@ form#unitconverter output.outdated {
   background-color: white;
   border: 1px solid #b9c6c6;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg.busy svg {
+  opacity: 0.4;
+  filter: grayscale(1);
+  cursor: progress;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg {
   display: block;
   width: 100%;
