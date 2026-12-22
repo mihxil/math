@@ -26,13 +26,13 @@ image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math.svg?color=blue[jav
 ifndef::htmled[]
 [NOTE]
 ====
-See link:https://mihxil.github.io/math/[this file in HTML] for proper display of the (few) mathematical equations and MP4 movies. That also has some working demos, which run java in your browser with webassembly. They are also on a link:https://mihxil.github.io/math/DEMO.html[dedicated page].
+See link:https://mihxil.github.io/math/[this file in HTML] for proper display of the (few) mathematical equations and MP4 movies. That also has some working demos, which run java in your browser with WebAssembly. Those demos are also on a link:https://mihxil.github.io/math/DEMO.html[dedicated page].
 ====
 endif::[]
 
 == Introduction
 
-Java has no operator overloading, and no common interface for 'things you can add or multiply'. Even with those, nothing would guarantee that an implementation behaves properly.
+Java has no operator overloading, and no common interface for 'things you can add or multiply'. And even with those, nothing would guarantee that an implementation behaves properly.
 
 This project provides interfaces for algebraic structures (groups, rings, fields, vector spaces, ...), many implementations of them (rational
 numbers, quaternions, permutations, p-adic numbers, matrices, ...), and property based tests to check that an implementation
@@ -42,7 +42,7 @@ On top of that there are more practical things: numbers that keep track of their
 that can be converted between all kinds of systems of measurements, running statistics, and parsing of dates like
 'tomorrow'.
 
-It is a hobby project. Everything is open source, and available from Maven Central.
+It is mainly a hobby project, though several things are used in production. Everything is open source, and available from Maven Central. I initiated this years ago, and slowly added more and more things to it. Recently, I fixed a bunch of loose ends and added new ideas quickly using AI.
 
 [cols="2,3,5"]
 |===
@@ -74,7 +74,7 @@ It is a hobby project. Everything is open source, and available from Maven Centr
 |Uncertain instants and durations, clocks for testing, and parsing of dates like 'next spring'.
 |<<shapes,shapes>>
 |`org.meeuw.math:mihxil-shapes`
-|Two and three dimensional shapes, which can be drawn as SVG.
+|Two and three-dimensional shapes, which can be drawn as SVG.
 |<<configuration_service,configuration>>
 |`org.meeuw.configuration:mihxil-configuration`
 |Thread local configuration. Not related to math, so it has its own group.
