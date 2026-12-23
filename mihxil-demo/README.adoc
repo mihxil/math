@@ -2509,7 +2509,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     </div>
     <div class="shapes_3d">
       <label for="shapes_fill">Fill</label>
-      <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#6699cc" /></span>
+      <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" /></span>
     </div>
     <div class="shapes_3d">
       <label for="shapes_period">Turn in (s)</label>
@@ -2529,7 +2529,11 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     </div>
     <div class="shapes_3d">
       <label for="shapes_light">Light from (x, y, z)</label>
-      <span><input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" /><input type="color" id="shapes_light_color" value="#ffffff" title="the color of the light: what is turned to it takes its color" /><span class="shapes_direction" data-for="shapes_light" data-kind="light"></span></span>
+      <span><input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" /><span class="shapes_direction" data-for="shapes_light" data-kind="light"></span></span>
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_light_color">Light color</label>
+      <input type="color" id="shapes_light_color" value="#ffffff" title="the color of the light, for filled solids: what is turned to it takes its color" />
     </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>
