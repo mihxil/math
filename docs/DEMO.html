@@ -2563,7 +2563,7 @@ table(rows) {
 <h2 id="demo_shapes">Shapes</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Figures and solids drawn as SVG by <a href="./#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning solid to turn it, click it (or press space) to pause it.</p>
+<p>Figures and solids drawn as SVG by <a href="./#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning shape to turn it, click it (or press space) to pause it.</p>
 </div>
 <form id="shapes" class="demo">
   <div class="fields">
@@ -2581,6 +2581,10 @@ table(rows) {
     <div class="shapes_sides">
       <label for="shapes_sides">Sides</label>
       <input type="number" id="shapes_sides" value="5" min="3" max="20" />
+    </div>
+    <div class="shapes_seed" hidden>
+      <label for="shapes_seed">Seed</label>
+      <input type="number" id="shapes_seed" value="0" min="0" title="which random points: the same seed gives the same points" />
     </div>
     <div>
       <label for="shapes_angle">Turned (°)</label>
@@ -2603,13 +2607,13 @@ table(rows) {
       <label for="shapes_fill">Fill</label>
       <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" /></span>
     </div>
-    <div class="shapes_3d">
+    <div>
       <label for="shapes_period">Turn in (s)</label>
       <input type="number" id="shapes_period" value="10" min="0" max="120" title="0 to stand still" />
     </div>
-    <div class="shapes_3d">
+    <div>
       <label for="shapes_paused">Paused</label>
-      <span><input type="checkbox" id="shapes_paused" title="also by clicking the solid" /></span>
+      <span><input type="checkbox" id="shapes_paused" title="also by clicking the shape" /></span>
     </div>
     <div class="shapes_3d">
       <label for="shapes_axis">Turn axis (x, y, z)</label>
@@ -2643,7 +2647,7 @@ table(rows) {
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -2679,7 +2683,7 @@ table(rows) {
     <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
     SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(<span class="predefined-type">Locale</span>.ROOT));
     <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
-    <span class="predefined-type">Duration</span> turn = blank(period) || <span class="predefined-type">Double</span>.parseDouble(period.trim()) &lt;= <span class="integer">0</span> ? <span class="predefined-constant">null</span> : <span class="predefined-type">Duration</span>.ofMillis(<span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(period.trim()) * <span class="integer">1000</span>));
+    <span class="predefined-type">Duration</span> turn = period(period);
     FieldVector3&lt;RealNumber, RealNumber&gt; turnAxis = direction(axis, AXIS, <span class="string"><span class="delimiter">&quot;</span><span class="content">The axis</span><span class="delimiter">&quot;</span></span>);
     <span class="type">double</span> distance = blank(eye) ? EYE : <span class="predefined-type">Double</span>.parseDouble(eye.trim());
     <span class="keyword">if</span> (!(distance &gt; <span class="integer">0</span>)) {
@@ -2725,20 +2729,24 @@ table(rows) {
  * @param height                 the second radius of an ellipse relative to the first, or the height of a
  *                               rectangle relative to its width
  * @param sides                  the number of sides of a regular polygon
- * @param angle                  how far (in whole degrees) it is turned
+ * @param seed                   the seed of the random points, of a convex hull, or empty for 0
+ * @param angle                  how far (in degrees) it is turned
+ * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
  * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
  * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
  * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
  * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
  * @return the SVG document, as a string
  */</span>
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle,
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
                             <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
                             <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
-    Angle turned = Angle.degrees(blank(angle) ? <span class="integer">0</span> : (<span class="type">int</span>) <span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(angle.trim())));
-    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).circumscribedCircle();
+    <span class="type">long</span> randomSeed = blank(seed) ? <span class="integer">0</span> : <span class="predefined-type">Long</span>.parseLong(seed.trim());
+    <span class="comment">// also parts of degrees, for a snapshot of a turning figure</span>
+    Angle turned = blank(angle) ? Angle.ZERO : Angle.turns(RationalNumber.of(<span class="keyword">new</span> <span class="predefined-type">BigDecimal</span>(angle.trim())).dividedBy(<span class="integer">360</span>));
+    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned).circumscribedCircle();
     <span class="type">double</span> scale = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>
         / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
     RealNumber s = RealNumber.of(scale);
@@ -2746,24 +2754,25 @@ table(rows) {
     <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
     <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
         .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-        .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).getDescription()))
+        .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned).getDescription()))
         .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
         <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned))));
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned))).period(period(period)));
     }
-    Figure&lt;RealNumber, RealNumber&gt; figure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).times(s);
+    Figure&lt;RealNumber, RealNumber&gt; figure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned).times(s);
+    <span class="predefined-type">Duration</span> turn = period(period);
     <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
-        document.addCircle(c, b -&gt; b.circumscribedRectangle(rectangle));
+        document.addCircle(c, b -&gt; b.circumscribedRectangle(rectangle).period(turn));
     } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Ellipse&lt;RealNumber, RealNumber&gt; ellipse) {
-        document.addEllipse(ellipse, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        document.addEllipse(ellipse, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
     } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> RegularPolygon&lt;RealNumber, RealNumber&gt; polygon) {
         document.addRegularPolygon(polygon, b -&gt; b
-            .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)));
+            .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)).period(turn));
     } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> OutlinedFigure&lt;RealNumber, RealNumber&gt; outlined) {
-        document.addOutlinedFigure(outlined, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        document.addOutlinedFigure(outlined, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
     } <span class="keyword">else</span> {
-        document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -2841,6 +2850,7 @@ const PARAMETERS = {
     <span class="key">shape</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>,
     <span class="key">shape_height</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>,
     <span class="key">shape_sides</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_seed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>,
     <span class="key">shape_angle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_behind</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>,
     <span class="key">shape_filled</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_filled</span><span class="delimiter">'</span></span>,
@@ -2877,7 +2887,7 @@ const PARAMETERS = {
         <span class="comment">// drawing again only makes sense if something changed</span>
         <span class="local-variable">this</span>.form.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.updateButton());
         <span class="local-variable">this</span>.form.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.updateButton());
-        <span class="comment">// a turning solid has no angle of its own, the field shows how far it has turned</span>
+        <span class="comment">// a turning shape has no angle of its own, the field shows how far it has turned</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
         <span class="local-variable">this</span>.showAngle();
         <span class="comment">// drawing again on every change, once java is ready</span>
@@ -2903,7 +2913,7 @@ const PARAMETERS = {
             <span class="local-variable">this</span>.paused.checked = !<span class="local-variable">this</span>.paused.checked;
             <span class="local-variable">this</span>.pause();
         });
-        <span class="comment">// a turning solid can be turned by dragging it: that moves the clock of its animation</span>
+        <span class="comment">// a turning shape can be turned by dragging it: that moves the clock of its animation</span>
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.startDragging(event));
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.dragging(event));
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
@@ -2959,6 +2969,9 @@ const PARAMETERS = {
         }
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_height</span><span class="delimiter">'</span></span>).hidden = !type.height;
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_sides</span><span class="delimiter">'</span></span>).hidden = !type.sides;
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_seed</span><span class="delimiter">'</span></span>).hidden = !type.seed;
+        <span class="comment">// of random points, the number of points is chosen, not that of the sides</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_sides]</span><span class="delimiter">'</span></span>).textContent = type.seed ? <span class="string"><span class="delimiter">'</span><span class="content">Points</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">Sides</span><span class="delimiter">'</span></span>;
         <span class="comment">// where to read more about it</span>
         const links = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_links</span><span class="delimiter">'</span></span>);
         links.replaceChildren();
@@ -2976,10 +2989,10 @@ const PARAMETERS = {
         <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_2d</span><span class="delimiter">'</span></span>)) {
             element.hidden = !flat;
         }
-        <span class="comment">// How far a turning solid is turned depends only on the moment, which is set by pausing and dragging. So the</span>
+        <span class="comment">// How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the</span>
         <span class="comment">// angle only shows how far it is turned. Disabled, it stays out of the URL too.</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>).disabled = <span class="local-variable">this</span>.turning();
-        <span class="comment">// and only a turning solid can be paused</span>
+        <span class="comment">// and only a turning shape can be paused</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>).closest(<span class="string"><span class="delimiter">'</span><span class="content">div</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.turning();
         <span class="comment">// a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_circumscribed_circle</span><span class="delimiter">'</span></span>).hidden = type.name === <span class="string"><span class="delimiter">'</span><span class="content">CIRCLE</span><span class="delimiter">'</span></span>;
@@ -2987,12 +3000,12 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Keeps showing how far a turning solid has turned, on every frame of the browser. Set to stand still, it stays
+     * Keeps showing how far a turning shape has turned, on every frame of the browser. Set to stand still, it stays
      * at that angle.
      */</span>
     showAngle() {
         const angle = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>);
-        <span class="comment">// the solid as it is drawn, the period in the field may have changed already</span>
+        <span class="comment">// the shape as it is drawn, the period in the field may have changed already</span>
         const svg = <span class="local-variable">this</span>.turnable();
         <span class="keyword">if</span> (angle.disabled &amp;&amp; svg) {
             const degrees = String(Math.round(svg.getCurrentTime() / <span class="local-variable">this</span>.period * <span class="integer">360</span>) % <span class="integer">360</span>);
@@ -3005,7 +3018,7 @@ const PARAMETERS = {
 
     <span class="comment">/**
      * The values of the fields that the drawing depends on. Not the color, which is set without drawing, and not the
-     * angle of a turning solid, which only shows how far it has turned.
+     * angle of a turning shape, which only shows how far it has turned.
      */</span>
     parameters() {
         <span class="keyword">return</span> JSON.stringify([...<span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input, select</span><span class="delimiter">'</span></span>)]
@@ -3035,10 +3048,10 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Whether the chosen type is a solid, and it is set to turn.
+     * Whether the chosen shape is set to turn.
      */</span>
     turning() {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value)?.dimensions === <span class="integer">3</span>
+        <span class="keyword">return</span> <span class="local-variable">this</span>.types.has(<span class="local-variable">this</span>.type.value)
             &amp;&amp; Number(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).value) &gt; <span class="integer">0</span>;
     }
 
@@ -3112,7 +3125,7 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * The drawn svg, if it is of a turning solid, which can be dragged.
+     * The drawn svg, if it is of a turning shape, which can be dragged.
      */</span>
     turnable() {
         const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg.turnable</span><span class="delimiter">'</span></span>);
@@ -3120,7 +3133,7 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Pauses the turning solid, or lets it turn again, as the checkbox says.
+     * Pauses the turning shape, or lets it turn again, as the checkbox says.
      */</span>
     pause() {
         const svg = <span class="local-variable">this</span>.turnable();
@@ -3140,7 +3153,8 @@ const PARAMETERS = {
         <span class="keyword">if</span> (!svg) {
             <span class="keyword">return</span>;
         }
-        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">direction</span>: <span class="local-variable">this</span>.dragDirection()};
+        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">direction</span>: <span class="local-variable">this</span>.dragDirection(),
+            <span class="key">flat</span>: <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value)?.dimensions === <span class="integer">2</span>, <span class="key">angle</span>: <span class="local-variable">this</span>.pointerAngle(svg, event)};
         svg.pauseAnimations();
         <span class="local-variable">this</span>.svg.setPointerCapture(event.pointerId);
         event.preventDefault();
@@ -3288,8 +3302,9 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Dragging the solid turns it as if it is held at its front: only how far it is dragged in the direction its
-     * front moves counts, and dragging that far over the whole width of the drawing turns it once around.
+     * Dragging a figure turns it as far as the pointer goes around the middle. Dragging a solid turns it as if it is
+     * held at its front: only how far it is dragged in the direction its front moves counts, and dragging that far over
+     * the whole width of the drawing turns it once around.
      */</span>
     dragging(event) {
         const svg = <span class="local-variable">this</span>.turnable();
@@ -3301,9 +3316,27 @@ const PARAMETERS = {
         <span class="keyword">if</span> (Math.hypot(dx, dy) &gt; <span class="integer">3</span>) {
             <span class="local-variable">this</span>.drag.moved = <span class="predefined-constant">true</span>;
         }
-        const [ux, uy] = <span class="local-variable">this</span>.drag.direction;
-        const time = <span class="local-variable">this</span>.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * <span class="local-variable">this</span>.period;
+        let time;
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.drag.flat) {
+            <span class="comment">// a figure turns around the middle of the drawing, as far as the pointer goes round it</span>
+            let turned = <span class="local-variable">this</span>.pointerAngle(svg, event) - <span class="local-variable">this</span>.drag.angle;
+            turned -= Math.round(turned / (<span class="integer">2</span> * Math.PI)) * <span class="integer">2</span> * Math.PI;
+            <span class="local-variable">this</span>.drag.angle += turned;
+            <span class="local-variable">this</span>.drag.time += turned / (<span class="integer">2</span> * Math.PI) * <span class="local-variable">this</span>.period;
+            time = <span class="local-variable">this</span>.drag.time;
+        } <span class="keyword">else</span> {
+            const [ux, uy] = <span class="local-variable">this</span>.drag.direction;
+            time = <span class="local-variable">this</span>.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * <span class="local-variable">this</span>.period;
+        }
         svg.setCurrentTime(((time % <span class="local-variable">this</span>.period) + <span class="local-variable">this</span>.period) % <span class="local-variable">this</span>.period);
+    }
+
+    <span class="comment">/**
+     * The angle of the pointer around the middle of the drawing, in radians, increasing clockwise, as the figures turn.
+     */</span>
+    pointerAngle(svg, event) {
+        const box = svg.getBoundingClientRect();
+        <span class="keyword">return</span> Math.atan2(event.clientY - box.top - box.height / <span class="integer">2</span>, event.clientX - box.left - box.width / <span class="integer">2</span>);
     }
 
     <span class="comment">/**
@@ -3338,7 +3371,7 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
+     * Downloads the shown drawing as an SVG file, in its own size. A turning shape starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
      */</span>
     download() {
@@ -3350,7 +3383,7 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * What a snapshot of a paused turning solid is drawn from: the shape as it was drawn, the angle it has turned to, and
+     * What a snapshot of a paused turning shape is drawn from: the shape as it was drawn, the angle it has turned to, and
      * the color it has now, as a string. Null if no snapshot is offered.
      */</span>
     snapshotKey() {
@@ -3364,7 +3397,7 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Offers the snapshot if the solid is paused, and calculates it in the background, so that its size can be shown,
+     * Offers the snapshot if the shape is paused, and calculates it in the background, so that its size can be shown,
      * and it can be downloaded at once. That starts a moment after the last change, because while it is dragged, or a
      * color is picked, it changes all the time.
      */</span>
@@ -3383,15 +3416,16 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Has java draw the snapshot, once: a turning solid as it stands now, as a new, still drawing at the angle it has
+     * Has java draw the snapshot, once: a turning shape as it stands now, as a new, still drawing at the angle it has
      * turned to. That is not the same as the frame that is shown: the browser shows something in between the
      * calculated frames, and a still drawing is calculated more precisely.
      */</span>
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () =&gt; {
-            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor, info} = JSON.parse(snapshot.key);
+            const {flat, type, height, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             <span class="keyword">try</span> {
-                snapshot.text = await BaseClass.exclusively(async () =&gt;
+                snapshot.text = await BaseClass.exclusively(async () =&gt; flat ?
+                    await <span class="local-variable">this</span>.Class.figure(type, height, sides, seed, angle, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, circle, rectangle, inscribed, info) :
                     await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor, info));
                 <span class="keyword">return</span> snapshot.text;
             } <span class="keyword">catch</span> (e) {
@@ -3495,7 +3529,7 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning solid.
+     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning shape.
      */</span>
     updateSizes() {
         const source = <span class="local-variable">this</span>.source();
@@ -3529,7 +3563,7 @@ const PARAMETERS = {
         const value = id =&gt; <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).value;
         const checked = id =&gt; String(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).checked);
         const flat = <span class="local-variable">this</span>.types.get(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>))?.dimensions === <span class="integer">2</span>;
-        const period = flat ? <span class="integer">0</span> : Number(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>));
+        const period = Number(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>));
         <span class="comment">// the picture there is no longer what the fields say: it stands still, and grey, until the next one is there</span>
         const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
         shown?.pauseAnimations();
@@ -3553,8 +3587,8 @@ const PARAMETERS = {
     async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () =&gt; flat ?
             await Shapes.figure(
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
+                <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>),
                 checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
                 checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)) :
             await Shapes.svg(
@@ -3563,13 +3597,17 @@ const PARAMETERS = {
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)));
         <span class="comment">// what is needed to draw it again, standing still, for a snapshot</span>
-        <span class="local-variable">this</span>.still = flat ? <span class="predefined-constant">null</span> : {
+        <span class="local-variable">this</span>.still = flat ? {
+            <span class="key">flat</span>: <span class="predefined-constant">true</span>, <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), <span class="key">seed</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
+            <span class="key">circle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">rectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>),
+            <span class="key">inscribed</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)
+        } : {
             <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
             <span class="key">hidden</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
             <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>),
             <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)
         };
-        <span class="comment">// a paused solid stays at the same moment when it is drawn again</span>
+        <span class="comment">// a paused shape stays at the same moment when it is drawn again</span>
         const previous = <span class="local-variable">this</span>.turnable();
         <span class="keyword">if</span> (previous) {
             <span class="local-variable">this</span>.moment = previous.getCurrentTime();
@@ -3604,7 +3642,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 23:01:17 UTC
+Last updated 2026-12-23 23:16:53 UTC
 </div>
 </div>
 </body>
