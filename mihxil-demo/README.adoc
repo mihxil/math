@@ -2490,6 +2490,10 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       <label for="shapes_height">Height / edge</label>
       <input type="number" id="shapes_height" value="1" min="0.1" max="10" step="0.1" />
     </div>
+    <div class="shapes_ratio" hidden>
+      <label for="shapes_ratio">Offset / base</label>
+      <input type="number" id="shapes_ratio" value="0.5" min="-10" max="10" step="0.1" />
+    </div>
     <div class="shapes_sides">
       <label for="shapes_sides">Sides</label>
       <input type="number" id="shapes_sides" value="5" min="3" max="20" />
@@ -2559,7 +2563,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++
 
@@ -2648,6 +2652,8 @@ private static String drawSolid(String type, String height, String sides, String
  * @param height                 the second radius of an ellipse relative to the first, or the height of a
  *                               rectangle relative to its width
  * @param sides                  the number of sides of a regular polygon
+ * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
+ *                               side of a parallelogram relative to its base, or empty for {@value #RATIO}
  * @param seed                   the seed of the random points, of a convex hull, or empty for 0
  * @param angle                  how far (in degrees) it is turned
  * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
@@ -2657,23 +2663,24 @@ private static String drawSolid(String type, String height, String sides, String
  * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
  * @return the SVG document, as a string
  */
-public static String figure(String type, String height, String sides, String seed, String angle, String period,
+public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String period,
                             String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                             String info) throws TransformerException {
     try (var reset = inDegrees()) {
-        return drawFigure(type, height, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+        return drawFigure(type, height, ratio, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
     }
 }
 
-private static String drawFigure(String type, String height, String sides, String seed, String angle, String period,
+private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String period,
                             String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                             String info) throws TransformerException {
     double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
+    RealNumber second = RealNumber.of(blank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
     int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
     long randomSeed = blank(seed) ? 0 : Long.parseLong(seed.trim());
     // also parts of degrees, for a snapshot of a turning figure
     Angle turned = blank(angle) ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
-    LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).circumscribedCircle();
+    LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).circumscribedCircle();
     double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
         / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
     RealNumber s = RealNumber.of(scale);
@@ -2681,13 +2688,13 @@ private static String drawFigure(String type, String height, String sides, Strin
     boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
     var document = default2DDocument(RealField.INSTANCE)
         .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-        .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).getDescription()))
+        .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).getDescription()))
         .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
     if (Boolean.parseBoolean(info)) {
         // about the figure of size 1, which the height is relative to, and not about how large it is drawn
-        document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned))).period(period(period)));
+        document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned))).period(period(period)));
     }
-    Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).times(s);
+    Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).times(s);
     Duration turn = period(period);
     if (figure instanceof Circle<RealNumber, RealNumber> c) {
         document.addCircle(c, b -> b.circumscribedRectangle(rectangle).period(turn));
@@ -2773,6 +2780,7 @@ This is the source code for the above.
 const PARAMETERS = {
     shape: 'shapes_type',
     shape_height: 'shapes_height',
+    shape_ratio: 'shapes_ratio',
     shape_sides: 'shapes_sides',
     shape_seed: 'shapes_seed',
     shape_angle: 'shapes_angle',
@@ -2894,6 +2902,11 @@ export class ShapesClass extends BaseClass {
         this.form.querySelector('.shapes_height').hidden = !type.height;
         this.form.querySelector('.shapes_sides').hidden = !type.sides;
         this.form.querySelector('.shapes_seed').hidden = !type.seed;
+        this.form.querySelector('.shapes_ratio').hidden = !type.ratioLabel;
+        if (type.ratioLabel) {
+            this.form.querySelector('label[for=shapes_ratio]').textContent = type.ratioLabel;
+            this.form.querySelector('#shapes_ratio').min = type.ratioMin;
+        }
         // of random points, the number of points is chosen, not that of the sides
         this.form.querySelector('label[for=shapes_sides]').textContent = type.seed ? 'Points' : 'Sides';
         // where to read more about it
@@ -3362,10 +3375,10 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, sides, seed, angle, '0', circle, rectangle, inscribed, info) :
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, '0', circle, rectangle, inscribed, info) :
                     await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
                 return snapshot.text;
             } catch (e) {
@@ -3527,7 +3540,7 @@ export class ShapesClass extends BaseClass {
     async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
-                value('shapes_type'), value('shapes_height'), value('shapes_sides'), value('shapes_seed'),
+                value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_period'),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
                 checked('shapes_info')) :
@@ -3538,7 +3551,7 @@ export class ShapesClass extends BaseClass {
                 value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
-            flat: true, type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'), seed: value('shapes_seed'),
+            flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
             inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info')
         } : {
