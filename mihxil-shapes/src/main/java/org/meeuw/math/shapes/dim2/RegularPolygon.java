@@ -132,11 +132,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
 
     @Override
     public String toString() {
-        if (size.isOne()) {
-            return parametersString();
-        } else {
-            return parametersString() + ", size: %s".formatted(size);
-        }
+        return parametersString() + (size.isOne() ? "" : ", size: %s".formatted(size)) + Angle.parameter(angle);
     }
 
     /**

@@ -211,7 +211,7 @@ public abstract class AbstractFigure<
         return parameters().entrySet().stream()
             .map(e -> e.getKey() + ": " + e.getValue())
             .collect(Collectors.joining(", "))
-            + (angle.isZero() ? "" : ", angle: " + angle);
+            + Angle.parameter(angle);
     }
 
     @Override

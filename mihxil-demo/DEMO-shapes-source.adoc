@@ -17,6 +17,10 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       <label for="shapes_height">Height / edge</label>
       <input type="number" id="shapes_height" value="1" min="0.1" max="10" step="0.1" />
     </div>
+    <div class="shapes_ratio" hidden>
+      <label for="shapes_ratio">Offset / base</label>
+      <input type="number" id="shapes_ratio" value="0.5" min="-10" max="10" step="0.1" />
+    </div>
     <div class="shapes_sides">
       <label for="shapes_sides">Sides</label>
       <input type="number" id="shapes_sides" value="5" min="3" max="20" />
@@ -86,7 +90,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++
 

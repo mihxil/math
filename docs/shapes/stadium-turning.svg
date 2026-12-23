@@ -92,287 +92,287 @@
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0139" repeatCount="indefinite" values="inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 5°}
+                Stadium{radius: 35, length: 80, 5°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0139;0.0278" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 10°}
+                Stadium{radius: 35, length: 80, 10°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0278;0.0417" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 15°}
+                Stadium{radius: 35, length: 80, 15°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0417;0.0556" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 20°}
+                Stadium{radius: 35, length: 80, 20°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0556;0.0694" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 25°}
+                Stadium{radius: 35, length: 80, 25°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0694;0.0833" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 30°}
+                Stadium{radius: 35, length: 80, 30°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0833;0.0972" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 35°}
+                Stadium{radius: 35, length: 80, 35°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0972;0.1111" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 40°}
+                Stadium{radius: 35, length: 80, 40°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1111;0.1250" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 45°}
+                Stadium{radius: 35, length: 80, 45°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1250;0.1389" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 50°}
+                Stadium{radius: 35, length: 80, 50°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1389;0.1528" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 55°}
+                Stadium{radius: 35, length: 80, 55°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1528;0.1667" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 60°}
+                Stadium{radius: 35, length: 80, 60°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1667;0.1806" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 65°}
+                Stadium{radius: 35, length: 80, 65°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1806;0.1944" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 70°}
+                Stadium{radius: 35, length: 80, 70°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1944;0.2083" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 75°}
+                Stadium{radius: 35, length: 80, 75°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2083;0.2222" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 80°}
+                Stadium{radius: 35, length: 80, 80°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2222;0.2361" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 85°}
+                Stadium{radius: 35, length: 80, 85°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2361;0.2500" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 90°}
+                Stadium{radius: 35, length: 80, 90°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2500;0.2639" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 95°}
+                Stadium{radius: 35, length: 80, 95°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2639;0.2778" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 100°}
+                Stadium{radius: 35, length: 80, 100°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2778;0.2917" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 105°}
+                Stadium{radius: 35, length: 80, 105°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2917;0.3056" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 110°}
+                Stadium{radius: 35, length: 80, 110°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3056;0.3194" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 115°}
+                Stadium{radius: 35, length: 80, 115°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3194;0.3333" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 120°}
+                Stadium{radius: 35, length: 80, 120°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3333;0.3472" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 125°}
+                Stadium{radius: 35, length: 80, 125°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3472;0.3611" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 130°}
+                Stadium{radius: 35, length: 80, 130°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3611;0.3750" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 135°}
+                Stadium{radius: 35, length: 80, 135°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3750;0.3889" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 140°}
+                Stadium{radius: 35, length: 80, 140°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3889;0.4028" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 145°}
+                Stadium{radius: 35, length: 80, 145°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4028;0.4167" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 150°}
+                Stadium{radius: 35, length: 80, 150°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4167;0.4306" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 155°}
+                Stadium{radius: 35, length: 80, 155°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4306;0.4444" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 160°}
+                Stadium{radius: 35, length: 80, 160°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4444;0.4583" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 165°}
+                Stadium{radius: 35, length: 80, 165°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4583;0.4722" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 170°}
+                Stadium{radius: 35, length: 80, 170°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4722;0.4861" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 175°}
+                Stadium{radius: 35, length: 80, 175°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4861;0.5000" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 180°}
+                Stadium{radius: 35, length: 80, 180°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5000;0.5139" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 185°}
+                Stadium{radius: 35, length: 80, 185°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5139;0.5278" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 190°}
+                Stadium{radius: 35, length: 80, 190°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5278;0.5417" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 195°}
+                Stadium{radius: 35, length: 80, 195°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5417;0.5556" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 200°}
+                Stadium{radius: 35, length: 80, 200°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5556;0.5694" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 205°}
+                Stadium{radius: 35, length: 80, 205°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5694;0.5833" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 210°}
+                Stadium{radius: 35, length: 80, 210°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5833;0.5972" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 215°}
+                Stadium{radius: 35, length: 80, 215°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5972;0.6111" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 220°}
+                Stadium{radius: 35, length: 80, 220°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6111;0.6250" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 225°}
+                Stadium{radius: 35, length: 80, 225°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6250;0.6389" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 230°}
+                Stadium{radius: 35, length: 80, 230°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6389;0.6528" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 235°}
+                Stadium{radius: 35, length: 80, 235°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6528;0.6667" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 240°}
+                Stadium{radius: 35, length: 80, 240°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6667;0.6806" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 245°}
+                Stadium{radius: 35, length: 80, 245°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6806;0.6944" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 250°}
+                Stadium{radius: 35, length: 80, 250°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6944;0.7083" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 255°}
+                Stadium{radius: 35, length: 80, 255°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7083;0.7222" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 260°}
+                Stadium{radius: 35, length: 80, 260°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7222;0.7361" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 265°}
+                Stadium{radius: 35, length: 80, 265°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7361;0.7500" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 270°}
+                Stadium{radius: 35, length: 80, 270°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7500;0.7639" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 275°}
+                Stadium{radius: 35, length: 80, 275°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7639;0.7778" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 280°}
+                Stadium{radius: 35, length: 80, 280°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7778;0.7917" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 285°}
+                Stadium{radius: 35, length: 80, 285°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7917;0.8056" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 290°}
+                Stadium{radius: 35, length: 80, 290°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8056;0.8194" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 295°}
+                Stadium{radius: 35, length: 80, 295°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8194;0.8333" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 300°}
+                Stadium{radius: 35, length: 80, 300°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8333;0.8472" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 305°}
+                Stadium{radius: 35, length: 80, 305°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8472;0.8611" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 310°}
+                Stadium{radius: 35, length: 80, 310°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8611;0.8750" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 315°}
+                Stadium{radius: 35, length: 80, 315°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8750;0.8889" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 320°}
+                Stadium{radius: 35, length: 80, 320°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8889;0.9028" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 325°}
+                Stadium{radius: 35, length: 80, 325°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9028;0.9167" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 330°}
+                Stadium{radius: 35, length: 80, 330°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9167;0.9306" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 335°}
+                Stadium{radius: 35, length: 80, 335°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9306;0.9444" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 340°}
+                Stadium{radius: 35, length: 80, 340°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9444;0.9583" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 345°}
+                Stadium{radius: 35, length: 80, 345°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9583;0.9722" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 350°}
+                Stadium{radius: 35, length: 80, 350°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9722;0.9861" repeatCount="indefinite" values="none;inline;none"/>
             </text>
             <text display="none" dy="-5.2" x="0" y="100%">
-                Stadium{radius: 35, length: 80, angle: 355°}
+                Stadium{radius: 35, length: 80, 355°}
                 <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9861" repeatCount="indefinite" values="none;inline"/>
             </text>
             <text dy="-1.2000000000000002" x="0" y="100%">

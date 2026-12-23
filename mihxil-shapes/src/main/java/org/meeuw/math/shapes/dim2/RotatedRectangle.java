@@ -103,9 +103,12 @@ public class RotatedRectangle<E extends ScalarFieldElement<E, C>, C extends Comp
 
     @Override
     public String toString() {
-        return "RotatedRectangle{" + width() + "x" +  height() + ' ' +
-            angle.toString() +
-            '}';
+        return "RotatedRectangle{" + parametersString() + '}';
+    }
+
+    @Override
+    public String parametersString() {
+        return width() + "x" + height() + Angle.parameter(angle);
     }
 
 

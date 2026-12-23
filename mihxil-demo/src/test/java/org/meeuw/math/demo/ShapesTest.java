@@ -40,7 +40,7 @@ class ShapesTest {
     void everyType() throws Exception {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
-                String svg = Shapes.figure(type.name(), "0.6", "6", "3", "20", "10", "true", "true", "true", "true");
+                String svg = Shapes.figure(type.name(), "0.6", "", "6", "3", "20", "10", "true", "true", "true", "true");
                 assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ", "<path ")
                     .contains("<animateTransform");
                 assertThat(svg).as(type.name()).contains("id=\"info\"", "area: ", "perimeter: ");
@@ -57,7 +57,7 @@ class ShapesTest {
      */
     @Test
     void figureSnapshot() throws Exception {
-        String svg = Shapes.figure("STAR_POLYGON", "", "5", "", "12.34", "0", "true", "true", "false", "true");
+        String svg = Shapes.figure("STAR_POLYGON", "", "", "5", "", "12.34", "0", "true", "true", "false", "true");
         assertThat(svg).doesNotContain("<animate").contains("<polygon ");
     }
 
@@ -66,7 +66,19 @@ class ShapesTest {
      */
     @Test
     void anglesInDegrees() throws Exception {
-        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "30", "", "false", "false", "false", "true")).contains("30°");
+        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "30", "", "false", "false", "false", "true")).contains("30°");
+    }
+
+    /**
+     * How far the top side of a parallelogram is shifted can be chosen, and by default it is half its base.
+     */
+    @Test
+    void parallelogramOffset() throws Exception {
+        String standard = Shapes.figure("PARALLELOGRAM", "0.5", "", "", "", "0", "", "false", "false", "false", "true");
+        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "0.5", "", "", "0", "", "false", "false", "false", "true")).isEqualTo(standard);
+        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "1", "", "", "0", "", "false", "false", "false", "true"))
+            .isNotEqualTo(standard)
+            .contains("d = 1");
     }
 
     /**
@@ -74,9 +86,9 @@ class ShapesTest {
      */
     @Test
     void convexPolygonSeed() throws Exception {
-        String one = Shapes.figure("CONVEX_POLYGON", "", "8", "1", "0", "", "false", "false", "false", "false");
-        assertThat(Shapes.figure("CONVEX_POLYGON", "", "8", "1", "0", "", "false", "false", "false", "false")).isEqualTo(one);
-        assertThat(Shapes.figure("CONVEX_POLYGON", "", "8", "2", "0", "", "false", "false", "false", "false")).isNotEqualTo(one);
+        String one = Shapes.figure("CONVEX_POLYGON", "", "", "8", "1", "0", "", "false", "false", "false", "false");
+        assertThat(Shapes.figure("CONVEX_POLYGON", "", "", "8", "1", "0", "", "false", "false", "false", "false")).isEqualTo(one);
+        assertThat(Shapes.figure("CONVEX_POLYGON", "", "", "8", "2", "0", "", "false", "false", "false", "false")).isNotEqualTo(one);
     }
 
     /**
@@ -85,11 +97,11 @@ class ShapesTest {
     @Test
     void info() throws Exception {
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false")).doesNotContain("id=\"info\"");
-        assertThat(Shapes.figure("CIRCLE", "", "", "", "0", "", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
+        assertThat(Shapes.figure("CIRCLE", "", "", "", "", "0", "", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
         // about the cube of size 1, not about how large it is drawn, with the formulas
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true"))
             .contains(">a = 1<", ">volume: a³ = 1<", ">surface area: 6 a² = 6<", "# faces: 6");
-        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "", "0", "", "false", "false", "false", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
+        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "", "", "0", "", "false", "false", "false", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
     }
 
     /**

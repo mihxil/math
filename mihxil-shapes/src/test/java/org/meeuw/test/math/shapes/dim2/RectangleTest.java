@@ -126,7 +126,7 @@ public class RectangleTest implements FigureTheory<RealNumber, RealNumber, Rotat
     @Test
     @WithNumberConfiguration(maxPrecision = 0)
     void rotated45() {
-        assertThat(rectangle.rotate(degrees(45)).toString()).isEqualTo("RotatedRectangle{1024x576 45°}");
+        assertThat(rectangle.rotate(degrees(45)).toString()).isEqualTo("RotatedRectangle{1024x576, 45°}");
         assertThat(rectangle.rotate(degrees(50)).circumscribedRectangle().shape().toString()).isEqualTo("Rectangle{1099x1155}");
     }
 

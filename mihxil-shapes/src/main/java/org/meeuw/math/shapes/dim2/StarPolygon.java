@@ -108,7 +108,7 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
      */
     @Override
     public String parametersString() {
-        return "{" + n + "/" + m + "}, radius: " + radius + (angle.isZero() ? "" : ", angle: " + angle);
+        return "{" + n + "/" + m + "}, radius: " + radius + Angle.parameter(angle);
     }
 
     @Override

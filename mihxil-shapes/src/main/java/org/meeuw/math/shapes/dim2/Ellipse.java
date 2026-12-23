@@ -169,7 +169,7 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     @Override
     public String parametersString() {
-            return radiusx + "," + radiusy;
+            return radiusx + "," + radiusy + Angle.parameter(angle);
     }
 
     @Override

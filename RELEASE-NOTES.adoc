@@ -155,4 +155,7 @@ milliseconds.
   `getConstant` of a name that is no constant gives nothing.
 * The info that `SVGInfo` writes in a drawing is dark gray (`SVGInfo.DEFAULT_COLOR`) instead of blue. Set
   `SVGInfo.Builder.color("blue")` to keep it blue.
+* The `toString()` of figures that are turned ends with their angle, in the same way for all of them:
+  `RotatedRectangle{1024x576, 45°}` instead of `RotatedRectangle{1024x576 45°}`; ellipses and regular polygons now write
+  it too. In radians it is preceded by `angle:`.
 * `AngleConfiguration.Unit` has a fourth unit, `GRADIANS`: a `switch` over its values needs a case for it.

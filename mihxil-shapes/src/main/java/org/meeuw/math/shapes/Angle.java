@@ -152,6 +152,23 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
     }
 
     /**
+     * How the angle of a turned shape is written after its other parameters, in the unit of the
+     * {@link AngleConfiguration}: like {@code , 30°}, {@code , 33¹⁄₃ gon} or
+     * {@code , ¹⁄₁₂ turns}. Radians have no unit to recognize them by, so those are written like {@code , angle: 0.52}.
+     * Nothing if the shape isn't turned.
+     *
+     * @param angle how far the shape is turned, or {@code null} for not at all
+     * @since 1.1
+     */
+    public static String parameter(Angle angle) {
+        if (angle == null || angle.isZero()) {
+            return "";
+        }
+        boolean radians = ConfigurationService.getConfigurationAspect(AngleConfiguration.class).getUnit() == AngleConfiguration.Unit.RADIANS;
+        return (radians ? ", angle: " : ", ") + angle;
+    }
+
+    /**
      * Returns this angle as an exact number of gradians: a quarter turn is 100 gradians.
      *
      * @return the normalized turn fraction multiplied by {@code 400}

@@ -101,21 +101,28 @@ public class Shapes {
      * @param height     whether it uses the height
      * @param heightLabel what the height is relative to: e.g. the edge, or the radius
      * @param seed       whether it is made from random points, of which the seed can be chosen
+     * @param ratioLabel what a second ratio is, like the offset of the top side of a parallelogram relative to its base,
+     *                   or {@code null} if it has none
+     * @param ratioMin   the smallest that ratio can be
      * @param links      more about it, from its {@link org.meeuw.math.shapes.Shape#getDescription() description}
      */
-    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, List<Link> links) implements Json.Writable {
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin, List<Link> links) implements Json.Writable {
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) {
             this(name, label, group, dimensions, sides, height, heightLabel, false);
         }
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed) {
-            this(name, label, group, dimensions, sides, height, heightLabel, seed, links(name, dimensions));
+            this(name, label, group, dimensions, sides, height, heightLabel, seed, null, 0);
+        }
+
+        Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin) {
+            this(name, label, group, dimensions, sides, height, heightLabel, seed, ratioLabel, ratioMin, links(name, dimensions));
         }
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "links", links);
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "ratioLabel", ratioLabel, "ratioMin", ratioMin, "links", links);
         }
 
         /**
@@ -123,7 +130,7 @@ public class Shapes {
          */
         private static List<Link> links(String name, int dimensions) {
             RealNumber one = RealNumber.of(1.0);
-            return (dimensions == 2 ? figure(name, one, one, 5, 0, Angle.degrees(0)) : solid(name, one, one, 5)).getDescription().links();
+            return (dimensions == 2 ? figure(name, one, one, RealNumber.of(RATIO), 5, 0, Angle.degrees(0)) : solid(name, one, one, 5)).getDescription().links();
         }
     }
 
@@ -142,9 +149,9 @@ public class Shapes {
         result.add(new Type("REGULAR_POLYGON", "Regular polygon", "Figures in the plane", 2, true, false, null));
         result.add(new Type("STAR_POLYGON", "Regular star polygon", "Figures in the plane", 2, true, false, null));
         result.add(new Type("TRIANGLE", "Right triangle", "Figures in the plane", 2, false, true, "Other leg / leg"));
-        result.add(new Type("PARALLELOGRAM", "Parallelogram", "Figures in the plane", 2, false, true, "Height / base"));
+        result.add(new Type("PARALLELOGRAM", "Parallelogram", "Figures in the plane", 2, false, true, "Height / base", false, "Offset / base", -10));
         result.add(new Type("RHOMBUS", "Rhombus", "Figures in the plane", 2, false, true, "Other diagonal / diagonal"));
-        result.add(new Type("TRAPEZOID", "Isosceles trapezoid", "Figures in the plane", 2, false, true, "Height / base"));
+        result.add(new Type("TRAPEZOID", "Isosceles trapezoid", "Figures in the plane", 2, false, true, "Height / base", false, "Top / base", 0.1));
         result.add(new Type("KITE", "Kite", "Figures in the plane", 2, false, true, "Tail / width"));
         result.add(new Type("CONVEX_POLYGON", "Convex hull of random points", "Figures in the plane", 2, true, false, null, true));
         result.add(new Type("ANNULUS", "Annulus", "Figures in the plane", 2, false, true, "Width / inner radius"));
@@ -260,6 +267,8 @@ public class Shapes {
      * @param height                 the second radius of an ellipse relative to the first, or the height of a
      *                               rectangle relative to its width
      * @param sides                  the number of sides of a regular polygon
+     * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
+     *                               side of a parallelogram relative to its base, or empty for {@value #RATIO}
      * @param seed                   the seed of the random points, of a convex hull, or empty for 0
      * @param angle                  how far (in degrees) it is turned
      * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
@@ -269,23 +278,24 @@ public class Shapes {
      * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
      * @return the SVG document, as a string
      */
-    public static String figure(String type, String height, String sides, String seed, String angle, String period,
+    public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                                 String info) throws TransformerException {
         try (var reset = inDegrees()) {
-            return drawFigure(type, height, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+            return drawFigure(type, height, ratio, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
         }
     }
 
-    private static String drawFigure(String type, String height, String sides, String seed, String angle, String period,
+    private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                                 String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
+        RealNumber second = RealNumber.of(blank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         long randomSeed = blank(seed) ? 0 : Long.parseLong(seed.trim());
         // also parts of degrees, for a snapshot of a turning figure
         Angle turned = blank(angle) ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
-        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).circumscribedCircle();
+        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).circumscribedCircle();
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
             / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
@@ -293,13 +303,13 @@ public class Shapes {
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-            .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).getDescription()))
+            .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).getDescription()))
             .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
         if (Boolean.parseBoolean(info)) {
             // about the figure of size 1, which the height is relative to, and not about how large it is drawn
-            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned))).period(period(period)));
+            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned))).period(period(period)));
         }
-        Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).times(s);
+        Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).times(s);
         Duration turn = period(period);
         if (figure instanceof Circle<RealNumber, RealNumber> c) {
             document.addCircle(c, b -> b.circumscribedRectangle(rectangle).period(turn));
@@ -398,7 +408,13 @@ public class Shapes {
         return new ConicalFrustum<>(radius, radius.dividedBy(2), height);
     }
 
-    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, int sides, long seed, Angle angle) {
+    /**
+     * The default of the second ratio of a figure: e.g. the top side of a parallelogram is shifted half its base. Our
+     * choice.
+     */
+    static final double RATIO = 0.5;
+
+    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, RealNumber ratio, int sides, long seed, Angle angle) {
         return switch (type) {
             case "CIRCLE" -> new Circle<>(size);
             case "ELLIPSE" -> new Ellipse<>(size, height, angle);
@@ -406,9 +422,9 @@ public class Shapes {
             case "REGULAR_POLYGON" -> new RegularPolygon<>(sides, size, angle);
             case "STAR_POLYGON" -> new StarPolygon<>(sides, starStep(sides), size, angle);
             case "TRIANGLE" -> new Triangle<>(height.times(size), size.times(height.sqr().plus(1).sqrt()), size, angle);
-            case "PARALLELOGRAM" -> new Parallelogram<>(size, height.times(size), size.dividedBy(2), angle);
+            case "PARALLELOGRAM" -> new Parallelogram<>(size, height.times(size), ratio.times(size), angle);
             case "RHOMBUS" -> new Rhombus<>(size, height.times(size), angle);
-            case "TRAPEZOID" -> Trapezoid.isosceles(size, size.dividedBy(2), height.times(size)).rotate(angle);
+            case "TRAPEZOID" -> Trapezoid.isosceles(size, ratio.times(size), height.times(size)).rotate(angle);
             case "KITE" -> new Kite<>(size.times(0.4), height.times(size), size, angle);
             case "CONVEX_POLYGON" -> convexPolygon(sides, seed, size).rotate(angle);
             case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size, angle);
