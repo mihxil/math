@@ -1,6 +1,11 @@
 /* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
 import { BaseClass } from './base.js';
 
+/**
+ * The namespace of the Dublin Core terms in the metadata of the drawings, of which the source is set to this page.
+ */
+const DC = 'http://purl.org/dc/elements/1.1/';
+
 // tag::shapes[]
 /**
  * The parameters in the query of the URL, so that a shape can be bookmarked, and the fields they are of. All demos share
@@ -16,6 +21,9 @@ const PARAMETERS = {
     shape_fill: 'shapes_fill',
     shape_turn: 'shapes_period',
     shape_paused: 'shapes_paused',
+    shape_axis: 'shapes_axis',
+    shape_eye: 'shapes_eye',
+    shape_light: 'shapes_light',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -51,9 +59,9 @@ export class ShapesClass extends BaseClass {
         // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
         this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
         this.downloadButton = this.form.querySelector('#shapes_download');
-        this.downloadButton.addEventListener('click', () => this.download(false));
+        this.downloadButton.addEventListener('click', () => this.download());
         this.snapshotButton = this.form.querySelector('#shapes_snapshot');
-        this.snapshotButton.addEventListener('click', () => this.download(true));
+        this.snapshotButton.addEventListener('click', () => this.downloadSnapshot());
         // pausing needs no drawing either
         this.paused = this.form.querySelector('#shapes_paused');
         this.paused.addEventListener('change', () => this.pause());
@@ -125,10 +133,10 @@ export class ShapesClass extends BaseClass {
         // where to read more about it
         const links = this.form.querySelector('#shapes_links');
         links.replaceChildren();
-        links.hidden = !type.links?.length;
-        if (!links.hidden) {
+        if (type.links?.length) {
             links.append("More: ", ...BaseClass.anchors(type.links));
         }
+        links.hidden = !this.button.hidden || !links.hasChildNodes();
         if (type.heightLabel) {
             this.form.querySelector('label[for=shapes_height]').textContent = type.heightLabel;
         }
@@ -177,12 +185,24 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Greys the draw button if the shown picture is already what the fields say.
+     * Hides the draw button if the shown picture is already what the fields say.
      */
     updateButton() {
         if (this.ready && !this.running) {
-            this.button.disabled = this.parameters() === this.drawnParameters;
+            const drawn = this.parameters() === this.drawnParameters;
+            this.button.disabled = drawn;
+            this.showButton(!drawn);
         }
+    }
+
+    /**
+     * The button is only shown when there is something to draw, or while it is drawn. Otherwise the links to more about
+     * the shape are in its place.
+     */
+    showButton(show) {
+        this.button.hidden = !show;
+        const links = this.form.querySelector('#shapes_links');
+        links.hidden = show || !links.hasChildNodes();
     }
 
     /**
@@ -202,6 +222,7 @@ export class ShapesClass extends BaseClass {
             solid.setAttribute('fill', color);
         }
         this.updateUrl();
+        this.prepareSnapshot();
     }
 
     /**
@@ -290,14 +311,94 @@ export class ShapesClass extends BaseClass {
         if (!svg) {
             return;
         }
-        this.drag = {x: event.clientX, time: svg.getCurrentTime(), moved: false};
+        this.drag = {x: event.clientX, y: event.clientY, time: svg.getCurrentTime(), moved: false, direction: this.dragDirection()};
         svg.pauseAnimations();
         this.svg.setPointerCapture(event.pointerId);
         event.preventDefault();
     }
 
     /**
-     * Dragging over the whole width of the drawing turns the solid once around.
+     * Shows, in the corner of the drawing, how the solid is seen: the axis it turns around, and, if it is filled, where
+     * the light comes from. Not in the drawing itself.
+     * @param still what the solid is drawn with, or null for a figure in the plane
+     */
+    showView(still) {
+        const indicator = this.form.querySelector('#shapes_axis_indicator');
+        indicator.hidden = !still;
+        if (!still) {
+            return;
+        }
+        indicator.innerHTML = ShapesClass.axisIndicator(still.axis) + (still.filled ? ShapesClass.lightIndicator(still.light) : '');
+    }
+
+    /**
+     * A direction, as 'x, y, z', with length 1.
+     */
+    static unit(text) {
+        const [ax, ay, az] = text.trim().split(/[\s,;]+/).map(Number);
+        const length = Math.hypot(ax, ay, az) || 1;
+        return [ax / length, ay / length, az / length];
+    }
+
+    /**
+     * How the axis points: an arrow as it is seen, shorter the more it points to or away from the viewer, and then
+     * with a dot (towards the viewer) or a cross (away) at its end.
+     * @param axis the axis, as 'x, y, z' (y points down, z to the viewer)
+     */
+    static axisIndicator(axis) {
+        const [x, y, z] = ShapesClass.unit(axis);
+        const seen = Math.hypot(x, y);
+        const f = n => n.toFixed(3);
+        let drawn = '<circle class="frame" r="1.2"/>';
+        const along = Math.abs(z) > 0.7;
+        if (seen > 0.05 && !along) {
+            // the line, and a head at its end, pointing the same way
+            const [ux, uy] = [x / seen, y / seen];
+            const [bx, by] = [x - ux * 0.35, y - uy * 0.35];
+            drawn += `<line x1="0" y1="0" x2="${f(bx)}" y2="${f(by)}"/>`
+                + `<polygon class="head" points="${f(x)},${f(y)} ${f(bx - uy * 0.2)},${f(by + ux * 0.2)} ${f(bx + uy * 0.2)},${f(by - ux * 0.2)}"/>`;
+        }
+        if (along) {
+            // mostly to or from the viewer: a line to where it comes out, or goes in, marked with a dot or a cross
+            const [ux, uy] = seen > 0.05 ? [x / seen, y / seen] : [0, 0];
+            if (seen > 0.3) {
+                drawn += `<line x1="0" y1="0" x2="${f(x - ux * 0.25)}" y2="${f(y - uy * 0.25)}"/>`;
+            }
+            const [cx, cy] = seen > 0.3 ? [x, y] : [0, 0];
+            drawn += `<circle cx="${f(cx)}" cy="${f(cy)}" r="0.25"/>` + (z > 0
+                ? `<circle class="head" cx="${f(cx)}" cy="${f(cy)}" r="0.07"/>`
+                : `<line x1="${f(cx - 0.16)}" y1="${f(cy - 0.16)}" x2="${f(cx + 0.16)}" y2="${f(cy + 0.16)}"/>`
+                + `<line x1="${f(cx - 0.16)}" y1="${f(cy + 0.16)}" x2="${f(cx + 0.16)}" y2="${f(cy - 0.16)}"/>`);
+        }
+        return `<div><svg viewBox="-1.3 -1.3 2.6 2.6"><title>It turns around the axis ${axis}`
+            + `${z > 0.7 ? ', which points towards you' : z < -0.7 ? ', which points away from you' : ''}</title>${drawn}</svg><span>axis</span></div>`;
+    }
+
+    /**
+     * Where the light comes from: a sun, where it is seen from the front, around the solid in the middle. Faint if it
+     * is behind.
+     * @param light the direction the light comes from, as 'x, y, z'
+     */
+    static lightIndicator(light) {
+        const [x, y, z] = ShapesClass.unit(light);
+        const f = n => n.toFixed(3);
+        const [cx, cy] = [x * 0.9, y * 0.9];
+        let rays = '';
+        for (let i = 0; i < 8; i++) {
+            const angle = Math.PI * i / 4;
+            const [c, s] = [Math.cos(angle), Math.sin(angle)];
+            rays += `<line x1="${f(cx + c * 0.3)}" y1="${f(cy + s * 0.3)}" x2="${f(cx + c * 0.42)}" y2="${f(cy + s * 0.42)}"/>`;
+        }
+        const where = z > 0.3 ? ', in front' : z < -0.3 ? ', from behind' : '';
+        return `<div><svg viewBox="-1.3 -1.3 2.6 2.6"><title>The light comes from ${light}${where}</title>`
+            + `<circle class="frame" r="1.2"/><circle class="head" r="0.08"/>`
+            + `<g class="sun${z < -0.3 ? ' behind' : ''}"><circle cx="${f(cx)}" cy="${f(cy)}" r="0.2"/>${rays}</g>`
+            + `</svg><span>light</span></div>`;
+    }
+
+    /**
+     * Dragging the solid turns it as if it is held at its front: only how far it is dragged in the direction its
+     * front moves counts, and dragging that far over the whole width of the drawing turns it once around.
      */
     dragging(event) {
         const svg = this.turnable();
@@ -305,11 +406,29 @@ export class ShapesClass extends BaseClass {
             return;
         }
         const dx = event.clientX - this.drag.x;
-        if (Math.abs(dx) > 3) {
+        const dy = event.clientY - this.drag.y;
+        if (Math.hypot(dx, dy) > 3) {
             this.drag.moved = true;
         }
-        const time = this.drag.time + dx / svg.getBoundingClientRect().width * this.period;
+        const [ux, uy] = this.drag.direction;
+        const time = this.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * this.period;
         svg.setCurrentTime(((time % this.period) + this.period) % this.period);
+    }
+
+    /**
+     * The direction, on the screen, in which the front of the solid moves as it turns, of length 1. Turning around the
+     * axis a, a point p moves along a × p, and the point in front, nearest to the eye, is (0, 0, 1) (y points down,
+     * and z to the eye). If the axis points at the eye, the front doesn't move, but the top, (0, -1, 0), does.
+     */
+    dragDirection() {
+        const [ax, ay, az] = (this.still?.axis || '1, 2, 0').trim().split(/[\s,;]+/).map(Number);
+        const length = Math.hypot(ax, ay, az) || 1;
+        let [vx, vy] = [ay / length, -ax / length];
+        if (Math.hypot(vx, vy) < 0.2) {
+            [vx, vy] = [az / length, 0];
+        }
+        const norm = Math.hypot(vx, vy) || 1;
+        return [vx / norm, vy / norm];
     }
 
     /**
@@ -330,17 +449,129 @@ export class ShapesClass extends BaseClass {
     /**
      * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
-     * @param snapshot whether to freeze the turning solid at the moment it is paused, so that the file does not move
      */
-    download(snapshot) {
-        const source = this.source(snapshot);
-        if (source === null) {
+    download() {
+        this.updateUrl();
+        const source = this.source();
+        if (source !== null) {
+            this.save(source, '');
+        }
+    }
+
+    /**
+     * What a snapshot of a paused turning solid is drawn from: the shape as it was drawn, the angle it has turned to, and
+     * the color it has now, as a string. Null if no snapshot is offered.
+     */
+    snapshotKey() {
+        const svg = this.turnable();
+        if (!svg || !this.paused.checked || !this.still) {
+            return null;
+        }
+        const angle = ((svg.getCurrentTime() / this.period * 360) % 360).toFixed(2);
+        const fill = this.still.filled ? this.form.querySelector('#shapes_fill').value : '';
+        return JSON.stringify({...this.still, angle, fill});
+    }
+
+    /**
+     * Offers the snapshot if the solid is paused, and calculates it in the background, so that its size can be shown,
+     * and it can be downloaded at once. That starts a moment after the last change, because while it is dragged, or a
+     * color is picked, it changes all the time.
+     */
+    prepareSnapshot() {
+        const key = this.snapshotKey();
+        this.snapshotButton.hidden = key === null;
+        clearTimeout(this.snapshotTimer);
+        if (key === null) {
+            this.snapshot = null;
+        } else if (this.snapshot?.key !== key) {
+            const snapshot = {key, text: null, promise: null};
+            this.snapshot = snapshot;
+            this.snapshotTimer = setTimeout(() => this.calculateSnapshot(snapshot).catch(() => {}), 300);
+        }
+        this.labelSnapshot();
+    }
+
+    /**
+     * Has java draw the snapshot, once: a turning solid as it stands now, as a new, still drawing at the angle it has
+     * turned to. That is not the same as the frame that is shown: the browser shows something in between the
+     * calculated frames, and a still drawing is calculated more precisely.
+     */
+    calculateSnapshot(snapshot) {
+        snapshot.promise ??= (async () => {
+            const {type, height, sides, hidden, angle, fill, axis, eye, light} = JSON.parse(snapshot.key);
+            try {
+                snapshot.text = await BaseClass.exclusively(async () =>
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light));
+                return snapshot.text;
+            } catch (e) {
+                console.log("Could not draw the snapshot", e);
+                snapshot.failed = true;
+                throw e;
+            } finally {
+                if (this.snapshot === snapshot) {
+                    this.labelSnapshot();
+                }
+            }
+        })();
+        return snapshot.promise;
+    }
+
+    /**
+     * The file of the snapshot, with this page as its source.
+     */
+    snapshotSource(text) {
+        const parsed = new DOMParser().parseFromString(text, 'image/svg+xml');
+        for (const source of parsed.getElementsByTagNameNS(DC, 'source')) {
+            source.textContent = location.href;
+        }
+        return new XMLSerializer().serializeToString(parsed);
+    }
+
+    /**
+     * The snapshot button shows the size of the file once it is calculated, and that it is busy until then.
+     */
+    labelSnapshot() {
+        const snapshot = this.snapshot;
+        this.snapshotButton.classList.toggle('busy', !!snapshot && snapshot.text === null && !snapshot.failed);
+        this.snapshotButton.textContent = snapshot?.text
+            ? `download snapshot svg (${ShapesClass.kB(this.snapshotSource(snapshot.text))})`
+            : 'download snapshot svg';
+    }
+
+    /**
+     * Downloads the snapshot, as soon as it is calculated.
+     */
+    async downloadSnapshot() {
+        const snapshot = this.snapshot;
+        if (!snapshot) {
             return;
         }
-        this.updateUrl();
+        clearTimeout(this.snapshotTimer);
+        this.snapshotButton.disabled = true;
+        try {
+            const text = await this.calculateSnapshot(snapshot);
+            this.updateUrl();
+            const angle = Number(JSON.parse(snapshot.key).angle);
+            this.save(this.snapshotSource(text), '-' + Math.round(angle) + 'deg');
+        } finally {
+            this.snapshotButton.disabled = false;
+        }
+    }
+
+    /**
+     * The size of a text in UTF-8, in kB.
+     */
+    static kB(text) {
+        return (new TextEncoder().encode(text).length / 1000).toFixed(1) + ' kB';
+    }
+
+    /**
+     * Offers the text as an SVG file, named after the type.
+     */
+    save(text, suffix) {
         const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([source], {type: 'image/svg+xml'}));
-        link.download = this.type.value.toLowerCase().replaceAll('_', '-') + (snapshot ? '-snapshot' : '') + '.svg';
+        link.href = URL.createObjectURL(new Blob([text], {type: 'image/svg+xml'}));
+        link.download = this.type.value.toLowerCase().replaceAll('_', '-') + suffix + '.svg';
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
@@ -348,7 +579,7 @@ export class ShapesClass extends BaseClass {
     /**
      * The text of the file {@link download} would give, or null if nothing is drawn.
      */
-    source(snapshot) {
+    source() {
         const shown = this.svg.querySelector('svg');
         if (!shown) {
             return null;
@@ -360,17 +591,12 @@ export class ShapesClass extends BaseClass {
         svg.removeAttribute('class');
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         const now = this.turnable()?.getCurrentTime() ?? 0;
-        if (snapshot) {
-            for (const animate of [...svg.querySelectorAll('animate')]) {
-                animate.parentNode.setAttribute(animate.getAttribute('attributeName'), this.valueAt(animate, now));
-                animate.remove();
-            }
-        } else if (now > 0) {
+        if (now > 0) {
             for (const animate of svg.querySelectorAll('animate')) {
                 animate.setAttribute('begin', `-${Math.max(now, 0.001).toFixed(3)}s`);
             }
         }
-        for (const source of svg.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'source')) {
+        for (const source of svg.getElementsByTagNameNS(DC, 'source')) {
             source.textContent = location.href;
         }
         const generator = this.generator ? `<!--${this.generator}-->\n` : '';
@@ -378,51 +604,12 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * The value an {@code <animate>} has at the given time: the numbers in its values are interpolated, unless it is discrete.
-     */
-    valueAt(animate, time) {
-        const values = animate.getAttribute('values').split(';');
-        const dur = parseFloat(animate.getAttribute('dur'));
-        const fraction = (time % dur) / dur;
-        const keyTimes = animate.getAttribute('keyTimes')?.split(';').map(Number)
-            ?? values.map((v, i) => i / Math.max(values.length - 1, 1));
-        let i = 0;
-        while (i + 1 < values.length && keyTimes[i + 1] <= fraction) {
-            i++;
-        }
-        if (animate.getAttribute('calcMode') === 'discrete' || i + 1 >= values.length) {
-            return values[i];
-        }
-        const part = (fraction - keyTimes[i]) / (keyTimes[i + 1] - keyTimes[i]);
-        const number = /-?\d*\.?\d+(?:[eE][-+]?\d+)?/g;
-        const from = values[i].match(number);
-        const to = values[i + 1].match(number);
-        if (!from || !to || from.length !== to.length || values[i].replace(number, '#') !== values[i + 1].replace(number, '#')) {
-            return values[i];
-        }
-        let n = 0;
-        return values[i].replace(number, () => {
-            const value = Number(from[n]) + (Number(to[n]) - Number(from[n])) * part;
-            n++;
-            return String(Math.round(value * 1000) / 1000);
-        });
-    }
-
-    /**
-     * Shows the size of the files in the buttons, and offers the snapshot only for a paused turning solid.
+     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning solid.
      */
     updateSizes() {
-        const label = (button, text, snapshot) => {
-            const source = this.source(snapshot);
-            button.textContent = source === null ? text
-                : `${text} (${(new TextEncoder().encode(source).length / 1000).toFixed(1)} kB)`;
-        };
-        label(this.downloadButton, 'download svg', false);
-        const snapshot = this.turnable() !== null && this.paused.checked;
-        this.snapshotButton.hidden = !snapshot;
-        if (snapshot) {
-            label(this.snapshotButton, 'download snapshot svg', true);
-        }
+        const source = this.source();
+        this.downloadButton.textContent = source === null ? 'download svg' : `download svg (${ShapesClass.kB(source)})`;
+        this.prepareSnapshot();
     }
 
     /**
@@ -435,6 +622,9 @@ export class ShapesClass extends BaseClass {
     }
 
     async handleSubmit() {
+        if (!this.running) {
+            this.showButton(true);
+        }
         await super.handleSubmit();
         // only now it is no longer running
         this.updateButton();
@@ -479,7 +669,14 @@ export class ShapesClass extends BaseClass {
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                value('shapes_period')));
+                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light')));
+        // what is needed to draw it again, standing still, for a snapshot
+        this.still = flat ? null : {
+            type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
+            hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
+            axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light')
+        };
+        this.showView(this.still);
         // a paused solid stays at the same moment when it is drawn again
         const previous = this.turnable();
         if (previous) {

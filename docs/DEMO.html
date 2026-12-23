@@ -2563,7 +2563,7 @@ table(rows) {
 <h2 id="demo_shapes">Shapes</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Figures and solids drawn as SVG by <a href="./#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning solid sideways to turn it, click it (or press space) to pause it.</p>
+<p>Figures and solids drawn as SVG by <a href="./#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning solid to turn it, click it (or press space) to pause it.</p>
 </div>
 <form id="shapes" class="demo">
   <div class="fields">
@@ -2607,6 +2607,18 @@ table(rows) {
       <label for="shapes_paused">Paused</label>
       <span><input type="checkbox" id="shapes_paused" title="also by clicking the solid" /></span>
     </div>
+    <div class="shapes_3d">
+      <label for="shapes_axis">Turn axis (x, y, z)</label>
+      <input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" />
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_eye">Eye distance</label>
+      <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="any" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
+    </div>
+    <div class="shapes_3d">
+      <label for="shapes_light">Light from (x, y, z)</label>
+      <input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" />
+    </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>
       <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
@@ -2617,11 +2629,13 @@ table(rows) {
       <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
     </div>
   </div>
-  <p id="shapes_links" class="help" hidden></p>
-  <button name="submit" class="cheerpjprogress">draw</button>
-  <div id="shapes_svg" class="shapes_svg"></div>
+  <div class="shapes_action">
+    <p id="shapes_links" class="help" hidden></p>
+    <button name="submit" class="cheerpjprogress">draw</button>
+  </div>
+  <div class="shapes_drawing"><div id="shapes_svg" class="shapes_svg"></div><div id="shapes_axis_indicator" class="shapes_axis_indicator" hidden></div></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -2642,33 +2656,43 @@ table(rows) {
  * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
  * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
  * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
+ * @param axis        the axis it turns around, as {@code x, y, z}, or empty for {@link #AXIS}
+ * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
+ * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
  * @return the SVG document, as a string
  */</span>
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
+                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
     <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
     SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(<span class="predefined-type">Locale</span>.ROOT));
     <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
     <span class="predefined-type">Duration</span> turn = blank(period) || <span class="predefined-type">Double</span>.parseDouble(period.trim()) &lt;= <span class="integer">0</span> ? <span class="predefined-constant">null</span> : <span class="predefined-type">Duration</span>.ofMillis(<span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(period.trim()) * <span class="integer">1000</span>));
+    FieldVector3&lt;RealNumber, RealNumber&gt; turnAxis = direction(axis, AXIS, <span class="string"><span class="delimiter">&quot;</span><span class="content">The axis</span><span class="delimiter">&quot;</span></span>);
+    <span class="type">double</span> distance = blank(eye) ? EYE : <span class="predefined-type">Double</span>.parseDouble(eye.trim());
+    <span class="keyword">if</span> (!(distance &gt; <span class="integer">0</span>)) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">The eye must be in front of the drawing, at a positive distance, but it is </span><span class="delimiter">&quot;</span></span> + eye);
+    }
 
     <span class="type">var</span> unit = solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n);
     <span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
         .withSize(SIZE)
         .withMetadata(metadata(unit.getDescription()))
-        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(real(<span class="keyword">new</span> <span class="type">double</span><span class="type">[]</span>{<span class="integer">0</span>, <span class="integer">0</span>, distance})))
+        .withLight(direction(light, LIGHT, <span class="string"><span class="delimiter">&quot;</span><span class="content">The light</span><span class="delimiter">&quot;</span></span>));
     <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
-    <span class="type">double</span> scale = fittingRadius() / reach(unit.circumscribedSphere());
+    <span class="type">double</span> scale = fittingRadius(distance) / reach(unit.circumscribedSphere());
     RealNumber s = RealNumber.of(scale);
     RealNumber h = RealNumber.of(scale * proportion);
     <span class="keyword">switch</span> (type) {
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(LocatedSolid.atOrigin(<span class="keyword">new</span> Sphere&lt;&gt;(s)), b -&gt; b
-            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h)), revolution(startAngle, hidden, color, turn));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(startAngle, hidden, color, turn));
+            .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
         <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -&gt; b
-            .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
+            .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -2732,9 +2756,43 @@ table(rows) {
  * the lines): seen from the eye at distance {@code D}, a sphere with radius {@code r} looks like a circle with
  * radius {@code r D / √(D² - r²)}. Calculated by us.
  */</span>
-<span class="directive">static</span> <span class="type">double</span> fittingRadius() {
+<span class="directive">static</span> <span class="type">double</span> fittingRadius(<span class="type">double</span> eye) {
     <span class="type">double</span> target = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>;
-    <span class="keyword">return</span> target * EYE / <span class="predefined-type">Math</span>.sqrt(EYE * EYE + target * target);
+    <span class="keyword">return</span> target * eye / <span class="predefined-type">Math</span>.sqrt(eye * eye + target * target);
+}
+
+<span class="comment">/**
+ * Three numbers, like {@code 1, 2, 0}, or the default if empty.
+ */</span>
+<span class="directive">static</span> <span class="type">double</span><span class="type">[]</span> vector(<span class="predefined-type">String</span> text, <span class="predefined-type">String</span> defaultValue, <span class="predefined-type">String</span> name) {
+    <span class="predefined-type">String</span><span class="type">[]</span> parts = (blank(text) ? defaultValue : text).trim().split(<span class="string"><span class="delimiter">&quot;</span><span class="content">[</span><span class="char">\\</span><span class="content">s,;]+</span><span class="delimiter">&quot;</span></span>);
+    <span class="keyword">if</span> (parts.length != <span class="integer">3</span>) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(name + <span class="string"><span class="delimiter">&quot;</span><span class="content"> needs three numbers, x, y and z, like </span><span class="delimiter">&quot;</span></span> + defaultValue + <span class="string"><span class="delimiter">&quot;</span><span class="content">, but is '</span><span class="delimiter">&quot;</span></span> + text + <span class="string"><span class="delimiter">&quot;</span><span class="content">'</span><span class="delimiter">&quot;</span></span>);
+    }
+    <span class="type">double</span><span class="type">[]</span> result = <span class="keyword">new</span> <span class="type">double</span>[<span class="integer">3</span>];
+    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; <span class="integer">3</span>; i++) {
+        result[i] = <span class="predefined-type">Double</span>.parseDouble(parts[i]);
+    }
+    <span class="keyword">return</span> result;
+}
+
+<span class="comment">/**
+ * Like {@link #vector}, but it must not be zero, since it is a direction.
+ */</span>
+<span class="directive">static</span> FieldVector3&lt;RealNumber, RealNumber&gt; direction(<span class="predefined-type">String</span> text, <span class="predefined-type">String</span> defaultValue, <span class="predefined-type">String</span> name) {
+    <span class="type">double</span><span class="type">[]</span> v = vector(text, defaultValue, name);
+    <span class="keyword">if</span> (dot(v, v) == <span class="integer">0</span>) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(name + <span class="string"><span class="delimiter">&quot;</span><span class="content"> has no direction: </span><span class="delimiter">&quot;</span></span> + text);
+    }
+    <span class="keyword">return</span> real(v);
+}
+
+<span class="directive">private</span> <span class="directive">static</span> FieldVector3&lt;RealNumber, RealNumber&gt; real(<span class="type">double</span><span class="type">[]</span> v) {
+    <span class="keyword">return</span> FieldVector3.of(RealNumber.of(v[<span class="integer">0</span>]), RealNumber.of(v[<span class="integer">1</span>]), RealNumber.of(v[<span class="integer">2</span>]));
+}
+
+<span class="directive">private</span> <span class="directive">static</span> <span class="type">double</span> dot(<span class="type">double</span><span class="type">[]</span> a, <span class="type">double</span><span class="type">[]</span> b) {
+    <span class="keyword">return</span> a[<span class="integer">0</span>] * b[<span class="integer">0</span>] + a[<span class="integer">1</span>] * b[<span class="integer">1</span>] + a[<span class="integer">2</span>] * b[<span class="integer">2</span>];
 }</code></pre>
 </div>
 </div>
@@ -2762,6 +2820,9 @@ const PARAMETERS = {
     <span class="key">shape_fill</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>,
     <span class="key">shape_turn</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>,
     <span class="key">shape_paused</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_paused</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_axis</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_eye</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_light</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>,
     <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>
@@ -2797,9 +2858,9 @@ const PARAMETERS = {
         <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
         <span class="local-variable">this</span>.downloadButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_download</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download(<span class="predefined-constant">false</span>));
+        <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download());
         <span class="local-variable">this</span>.snapshotButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_snapshot</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.snapshotButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download(<span class="predefined-constant">true</span>));
+        <span class="local-variable">this</span>.snapshotButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.downloadSnapshot());
         <span class="comment">// pausing needs no drawing either</span>
         <span class="local-variable">this</span>.paused = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.paused.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.pause());
@@ -2871,10 +2932,10 @@ const PARAMETERS = {
         <span class="comment">// where to read more about it</span>
         const links = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_links</span><span class="delimiter">'</span></span>);
         links.replaceChildren();
-        links.hidden = !type.links?.length;
-        <span class="keyword">if</span> (!links.hidden) {
+        <span class="keyword">if</span> (type.links?.length) {
             links.append(<span class="string"><span class="delimiter">&quot;</span><span class="content">More: </span><span class="delimiter">&quot;</span></span>, ...BaseClass.anchors(type.links));
         }
+        links.hidden = !<span class="local-variable">this</span>.button.hidden || !links.hasChildNodes();
         <span class="keyword">if</span> (type.heightLabel) {
             <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_height]</span><span class="delimiter">'</span></span>).textContent = type.heightLabel;
         }
@@ -2923,12 +2984,24 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Greys the draw button if the shown picture is already what the fields say.
+     * Hides the draw button if the shown picture is already what the fields say.
      */</span>
     updateButton() {
         <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running) {
-            <span class="local-variable">this</span>.button.disabled = <span class="local-variable">this</span>.parameters() === <span class="local-variable">this</span>.drawnParameters;
+            const drawn = <span class="local-variable">this</span>.parameters() === <span class="local-variable">this</span>.drawnParameters;
+            <span class="local-variable">this</span>.button.disabled = drawn;
+            <span class="local-variable">this</span>.showButton(!drawn);
         }
+    }
+
+    <span class="comment">/**
+     * The button is only shown when there is something to draw, or while it is drawn. Otherwise the links to more about
+     * the shape are in its place.
+     */</span>
+    showButton(show) {
+        <span class="local-variable">this</span>.button.hidden = !show;
+        const links = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_links</span><span class="delimiter">'</span></span>);
+        links.hidden = show || !links.hasChildNodes();
     }
 
     <span class="comment">/**
@@ -2948,6 +3021,7 @@ const PARAMETERS = {
             solid.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, color);
         }
         <span class="local-variable">this</span>.updateUrl();
+        <span class="local-variable">this</span>.prepareSnapshot();
     }
 
     <span class="comment">/**
@@ -3036,14 +3110,94 @@ const PARAMETERS = {
         <span class="keyword">if</span> (!svg) {
             <span class="keyword">return</span>;
         }
-        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">moved</span>: <span class="predefined-constant">false</span>};
+        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">direction</span>: <span class="local-variable">this</span>.dragDirection()};
         svg.pauseAnimations();
         <span class="local-variable">this</span>.svg.setPointerCapture(event.pointerId);
         event.preventDefault();
     }
 
     <span class="comment">/**
-     * Dragging over the whole width of the drawing turns the solid once around.
+     * Shows, in the corner of the drawing, how the solid is seen: the axis it turns around, and, if it is filled, where
+     * the light comes from. Not in the drawing itself.
+     * @param still what the solid is drawn with, or null for a figure in the plane
+     */</span>
+    showView(still) {
+        const indicator = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_axis_indicator</span><span class="delimiter">'</span></span>);
+        indicator.hidden = !still;
+        <span class="keyword">if</span> (!still) {
+            <span class="keyword">return</span>;
+        }
+        indicator.innerHTML = ShapesClass.axisIndicator(still.axis) + (still.filled ? ShapesClass.lightIndicator(still.light) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+    }
+
+    <span class="comment">/**
+     * A direction, as 'x, y, z', with length 1.
+     */</span>
+    <span class="reserved">static</span> unit(text) {
+        const [ax, ay, az] = text.trim().split(<span class="regexp"><span class="delimiter">/</span><span class="content">[</span><span class="char">\s</span><span class="content">,;]+</span><span class="delimiter">/</span></span>).map(Number);
+        const length = Math.hypot(ax, ay, az) || <span class="integer">1</span>;
+        <span class="keyword">return</span> [ax / length, ay / length, az / length];
+    }
+
+    <span class="comment">/**
+     * How the axis points: an arrow as it is seen, shorter the more it points to or away from the viewer, and then
+     * with a dot (towards the viewer) or a cross (away) at its end.
+     * @param axis the axis, as 'x, y, z' (y points down, z to the viewer)
+     */</span>
+    <span class="reserved">static</span> axisIndicator(axis) {
+        const [x, y, z] = ShapesClass.unit(axis);
+        const seen = Math.hypot(x, y);
+        const f = n =&gt; n.toFixed(<span class="integer">3</span>);
+        let drawn = <span class="string"><span class="delimiter">'</span><span class="content">&lt;circle class=&quot;frame&quot; r=&quot;1.2&quot;/&gt;</span><span class="delimiter">'</span></span>;
+        const along = Math.abs(z) &gt; <span class="float">0.7</span>;
+        <span class="keyword">if</span> (seen &gt; <span class="float">0.05</span> &amp;&amp; !along) {
+            <span class="comment">// the line, and a head at its end, pointing the same way</span>
+            const [ux, uy] = [x / seen, y / seen];
+            const [bx, by] = [x - ux * <span class="float">0.35</span>, y - uy * <span class="float">0.35</span>];
+            drawn += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(bx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(by)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
+                + <span class="error">`</span><span class="tag">&lt;polygon</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">points</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(x)},${f(y)} ${f(bx - uy * 0.2)},${f(by + ux * 0.2)} ${f(bx + uy * 0.2)},${f(by - ux * 0.2)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
+        }
+        <span class="keyword">if</span> (along) {
+            <span class="comment">// mostly to or from the viewer: a line to where it comes out, or goes in, marked with a dot or a cross</span>
+            const [ux, uy] = seen &gt; <span class="float">0.05</span> ? [x / seen, y / seen] : [<span class="integer">0</span>, <span class="integer">0</span>];
+            <span class="keyword">if</span> (seen &gt; <span class="float">0.3</span>) {
+                drawn += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(x - ux * 0.25)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(y - uy * 0.25)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
+            }
+            const [cx, cy] = seen &gt; <span class="float">0.3</span> ? [x, y] : [<span class="integer">0</span>, <span class="integer">0</span>];
+            drawn += <span class="error">`</span><span class="tag">&lt;circle</span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.25</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span> + (z &gt; <span class="integer">0</span>
+                ? <span class="error">`</span><span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.07</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
+                : <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
+                + <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>);
+        }
+        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;div&gt;</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>It turns around the axis ${axis}`
+            + `${z <span class="error">&gt;</span> 0.7 ? ', which points towards you' : z <span class="error">&lt;</span> -0.7 ? ', which points away from you' : ''}<span class="tag">&lt;/title&gt;</span>${drawn}<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;span&gt;</span>axis<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/div&gt;</span><span class="error">`</span>;
+    }
+
+    <span class="comment">/**
+     * Where the light comes from: a sun, where it is seen from the front, around the solid in the middle. Faint if it
+     * is behind.
+     * @param light the direction the light comes from, as 'x, y, z'
+     */</span>
+    <span class="reserved">static</span> lightIndicator(light) {
+        const [x, y, z] = ShapesClass.unit(light);
+        const f = n =&gt; n.toFixed(<span class="integer">3</span>);
+        const [cx, cy] = [x * <span class="float">0.9</span>, y * <span class="float">0.9</span>];
+        let rays = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="keyword">for</span> (let i = <span class="integer">0</span>; i &lt; <span class="integer">8</span>; i++) {
+            const angle = Math.PI * i / <span class="integer">4</span>;
+            const [c, s] = [Math.cos(angle), Math.sin(angle)];
+            rays += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + c * 0.3)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + s * 0.3)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + c * 0.42)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + s * 0.42)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
+        }
+        const where = z &gt; <span class="float">0.3</span> ? <span class="string"><span class="delimiter">'</span><span class="content">, in front</span><span class="delimiter">'</span></span> : z &lt; -<span class="float">0.3</span> ? <span class="string"><span class="delimiter">'</span><span class="content">, from behind</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;div&gt;</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>The light comes from ${light}${where}<span class="tag">&lt;/title&gt;</span>`
+            + `<span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">frame</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">1.2</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.08</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>`
+            + `<span class="tag">&lt;g</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">sun${z &lt; -0.3 ? ' behind' : ''}</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;circle</span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.2</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>${rays}<span class="tag">&lt;/g&gt;</span>`
+            + `<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;span&gt;</span>light<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/div&gt;</span><span class="error">`</span>;
+    }
+
+    <span class="comment">/**
+     * Dragging the solid turns it as if it is held at its front: only how far it is dragged in the direction its
+     * front moves counts, and dragging that far over the whole width of the drawing turns it once around.
      */</span>
     dragging(event) {
         const svg = <span class="local-variable">this</span>.turnable();
@@ -3051,11 +3205,29 @@ const PARAMETERS = {
             <span class="keyword">return</span>;
         }
         const dx = event.clientX - <span class="local-variable">this</span>.drag.x;
-        <span class="keyword">if</span> (Math.abs(dx) &gt; <span class="integer">3</span>) {
+        const dy = event.clientY - <span class="local-variable">this</span>.drag.y;
+        <span class="keyword">if</span> (Math.hypot(dx, dy) &gt; <span class="integer">3</span>) {
             <span class="local-variable">this</span>.drag.moved = <span class="predefined-constant">true</span>;
         }
-        const time = <span class="local-variable">this</span>.drag.time + dx / svg.getBoundingClientRect().width * <span class="local-variable">this</span>.period;
+        const [ux, uy] = <span class="local-variable">this</span>.drag.direction;
+        const time = <span class="local-variable">this</span>.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * <span class="local-variable">this</span>.period;
         svg.setCurrentTime(((time % <span class="local-variable">this</span>.period) + <span class="local-variable">this</span>.period) % <span class="local-variable">this</span>.period);
+    }
+
+    <span class="comment">/**
+     * The direction, on the screen, in which the front of the solid moves as it turns, of length 1. Turning around the
+     * axis a, a point p moves along a × p, and the point in front, nearest to the eye, is (0, 0, 1) (y points down,
+     * and z to the eye). If the axis points at the eye, the front doesn't move, but the top, (0, -1, 0), does.
+     */</span>
+    dragDirection() {
+        const [ax, ay, az] = (<span class="local-variable">this</span>.still?.axis || <span class="string"><span class="delimiter">'</span><span class="content">1, 2, 0</span><span class="delimiter">'</span></span>).trim().split(<span class="regexp"><span class="delimiter">/</span><span class="content">[</span><span class="char">\s</span><span class="content">,;]+</span><span class="delimiter">/</span></span>).map(Number);
+        const length = Math.hypot(ax, ay, az) || <span class="integer">1</span>;
+        let [vx, vy] = [ay / length, -ax / length];
+        <span class="keyword">if</span> (Math.hypot(vx, vy) &lt; <span class="float">0.2</span>) {
+            [vx, vy] = [az / length, <span class="integer">0</span>];
+        }
+        const norm = Math.hypot(vx, vy) || <span class="integer">1</span>;
+        <span class="keyword">return</span> [vx / norm, vy / norm];
     }
 
     <span class="comment">/**
@@ -3076,17 +3248,129 @@ const PARAMETERS = {
     <span class="comment">/**
      * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
-     * @param snapshot whether to freeze the turning solid at the moment it is paused, so that the file does not move
      */</span>
-    download(snapshot) {
-        const source = <span class="local-variable">this</span>.source(snapshot);
-        <span class="keyword">if</span> (source === <span class="predefined-constant">null</span>) {
+    download() {
+        <span class="local-variable">this</span>.updateUrl();
+        const source = <span class="local-variable">this</span>.source();
+        <span class="keyword">if</span> (source !== <span class="predefined-constant">null</span>) {
+            <span class="local-variable">this</span>.save(source, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+        }
+    }
+
+    <span class="comment">/**
+     * What a snapshot of a paused turning solid is drawn from: the shape as it was drawn, the angle it has turned to, and
+     * the color it has now, as a string. Null if no snapshot is offered.
+     */</span>
+    snapshotKey() {
+        const svg = <span class="local-variable">this</span>.turnable();
+        <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.paused.checked || !<span class="local-variable">this</span>.still) {
+            <span class="keyword">return</span> <span class="predefined-constant">null</span>;
+        }
+        const angle = ((svg.getCurrentTime() / <span class="local-variable">this</span>.period * <span class="integer">360</span>) % <span class="integer">360</span>).toFixed(<span class="integer">2</span>);
+        const fill = <span class="local-variable">this</span>.still.filled ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="keyword">return</span> JSON.stringify({...<span class="local-variable">this</span>.still, angle, fill});
+    }
+
+    <span class="comment">/**
+     * Offers the snapshot if the solid is paused, and calculates it in the background, so that its size can be shown,
+     * and it can be downloaded at once. That starts a moment after the last change, because while it is dragged, or a
+     * color is picked, it changes all the time.
+     */</span>
+    prepareSnapshot() {
+        const key = <span class="local-variable">this</span>.snapshotKey();
+        <span class="local-variable">this</span>.snapshotButton.hidden = key === <span class="predefined-constant">null</span>;
+        clearTimeout(<span class="local-variable">this</span>.snapshotTimer);
+        <span class="keyword">if</span> (key === <span class="predefined-constant">null</span>) {
+            <span class="local-variable">this</span>.snapshot = <span class="predefined-constant">null</span>;
+        } <span class="keyword">else</span> <span class="keyword">if</span> (<span class="local-variable">this</span>.snapshot?.key !== key) {
+            const snapshot = {key, <span class="key">text</span>: <span class="predefined-constant">null</span>, <span class="key">promise</span>: <span class="predefined-constant">null</span>};
+            <span class="local-variable">this</span>.snapshot = snapshot;
+            <span class="local-variable">this</span>.snapshotTimer = setTimeout(() =&gt; <span class="local-variable">this</span>.calculateSnapshot(snapshot).<span class="keyword">catch</span>(() =&gt; {}), <span class="integer">300</span>);
+        }
+        <span class="local-variable">this</span>.labelSnapshot();
+    }
+
+    <span class="comment">/**
+     * Has java draw the snapshot, once: a turning solid as it stands now, as a new, still drawing at the angle it has
+     * turned to. That is not the same as the frame that is shown: the browser shows something in between the
+     * calculated frames, and a still drawing is calculated more precisely.
+     */</span>
+    calculateSnapshot(snapshot) {
+        snapshot.promise ??= (async () =&gt; {
+            const {type, height, sides, hidden, angle, fill, axis, eye, light} = JSON.parse(snapshot.key);
+            <span class="keyword">try</span> {
+                snapshot.text = await BaseClass.exclusively(async () =&gt;
+                    await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light));
+                <span class="keyword">return</span> snapshot.text;
+            } <span class="keyword">catch</span> (e) {
+                console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not draw the snapshot</span><span class="delimiter">&quot;</span></span>, e);
+                snapshot.failed = <span class="predefined-constant">true</span>;
+                <span class="keyword">throw</span> e;
+            } <span class="keyword">finally</span> {
+                <span class="keyword">if</span> (<span class="local-variable">this</span>.snapshot === snapshot) {
+                    <span class="local-variable">this</span>.labelSnapshot();
+                }
+            }
+        })();
+        <span class="keyword">return</span> snapshot.promise;
+    }
+
+    <span class="comment">/**
+     * The file of the snapshot, with this page as its source.
+     */</span>
+    snapshotSource(text) {
+        const parsed = <span class="keyword">new</span> DOMParser().parseFromString(text, <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>);
+        <span class="keyword">for</span> (const source of parsed.getElementsByTagNameNS(DC, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
+            source.textContent = location.href;
+        }
+        <span class="keyword">return</span> <span class="keyword">new</span> XMLSerializer().serializeToString(parsed);
+    }
+
+    <span class="comment">/**
+     * The snapshot button shows the size of the file once it is calculated, and that it is busy until then.
+     */</span>
+    labelSnapshot() {
+        const snapshot = <span class="local-variable">this</span>.snapshot;
+        <span class="local-variable">this</span>.snapshotButton.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>, !!snapshot &amp;&amp; snapshot.text === <span class="predefined-constant">null</span> &amp;&amp; !snapshot.failed);
+        <span class="local-variable">this</span>.snapshotButton.textContent = snapshot?.text
+            ? <span class="error">`</span>download snapshot svg (<span class="predefined">$</span>{ShapesClass.kB(<span class="local-variable">this</span>.snapshotSource(snapshot.text))})<span class="error">`</span>
+            : <span class="string"><span class="delimiter">'</span><span class="content">download snapshot svg</span><span class="delimiter">'</span></span>;
+    }
+
+    <span class="comment">/**
+     * Downloads the snapshot, as soon as it is calculated.
+     */</span>
+    async downloadSnapshot() {
+        const snapshot = <span class="local-variable">this</span>.snapshot;
+        <span class="keyword">if</span> (!snapshot) {
             <span class="keyword">return</span>;
         }
-        <span class="local-variable">this</span>.updateUrl();
+        clearTimeout(<span class="local-variable">this</span>.snapshotTimer);
+        <span class="local-variable">this</span>.snapshotButton.disabled = <span class="predefined-constant">true</span>;
+        <span class="keyword">try</span> {
+            const text = await <span class="local-variable">this</span>.calculateSnapshot(snapshot);
+            <span class="local-variable">this</span>.updateUrl();
+            const angle = Number(JSON.parse(snapshot.key).angle);
+            <span class="local-variable">this</span>.save(<span class="local-variable">this</span>.snapshotSource(text), <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span> + Math.round(angle) + <span class="string"><span class="delimiter">'</span><span class="content">deg</span><span class="delimiter">'</span></span>);
+        } <span class="keyword">finally</span> {
+            <span class="local-variable">this</span>.snapshotButton.disabled = <span class="predefined-constant">false</span>;
+        }
+    }
+
+    <span class="comment">/**
+     * The size of a text in UTF-8, in kB.
+     */</span>
+    <span class="reserved">static</span> kB(text) {
+        <span class="keyword">return</span> (<span class="keyword">new</span> TextEncoder().encode(text).length / <span class="integer">1000</span>).toFixed(<span class="integer">1</span>) + <span class="string"><span class="delimiter">'</span><span class="content"> kB</span><span class="delimiter">'</span></span>;
+    }
+
+    <span class="comment">/**
+     * Offers the text as an SVG file, named after the type.
+     */</span>
+    save(text, suffix) {
         const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
-        link.href = URL.createObjectURL(<span class="keyword">new</span> Blob([source], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>}));
-        link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + (snapshot ? <span class="string"><span class="delimiter">'</span><span class="content">-snapshot</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
+        link.href = URL.createObjectURL(<span class="keyword">new</span> Blob([text], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>}));
+        link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + suffix + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
         link.click();
         setTimeout(() =&gt; URL.revokeObjectURL(link.href), <span class="integer">1000</span>);
     }
@@ -3094,7 +3378,7 @@ const PARAMETERS = {
     <span class="comment">/**
      * The text of the file {@link download} would give, or null if nothing is drawn.
      */</span>
-    source(snapshot) {
+    source() {
         const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
         <span class="keyword">if</span> (!shown) {
             <span class="keyword">return</span> <span class="predefined-constant">null</span>;
@@ -3106,17 +3390,12 @@ const PARAMETERS = {
         svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">class</span><span class="delimiter">'</span></span>);
         svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">xmlns</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">http://www.w3.org/2000/svg</span><span class="delimiter">'</span></span>);
         const now = <span class="local-variable">this</span>.turnable()?.getCurrentTime() ?? <span class="integer">0</span>;
-        <span class="keyword">if</span> (snapshot) {
-            <span class="keyword">for</span> (const animate of [...svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)]) {
-                animate.parentNode.setAttribute(animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">attributeName</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.valueAt(animate, now));
-                animate.remove();
-            }
-        } <span class="keyword">else</span> <span class="keyword">if</span> (now &gt; <span class="integer">0</span>) {
+        <span class="keyword">if</span> (now &gt; <span class="integer">0</span>) {
             <span class="keyword">for</span> (const animate of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)) {
                 animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{Math.max(now, <span class="float">0.001</span>).toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
             }
         }
-        <span class="keyword">for</span> (const source of svg.getElementsByTagNameNS(<span class="string"><span class="delimiter">'</span><span class="content">http://purl.org/dc/elements/1.1/</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
+        <span class="keyword">for</span> (const source of svg.getElementsByTagNameNS(DC, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
             source.textContent = location.href;
         }
         const generator = <span class="local-variable">this</span>.generator ? <span class="error">`</span>&lt;!--<span class="predefined">$</span>{<span class="local-variable">this</span>.generator}--&gt;<span class="error">\</span>n<span class="error">`</span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
@@ -3124,51 +3403,12 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * The value an {@code &lt;animate&gt;} has at the given time: the numbers in its values are interpolated, unless it is discrete.
-     */</span>
-    valueAt(animate, time) {
-        const values = animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">values</span><span class="delimiter">'</span></span>).split(<span class="string"><span class="delimiter">'</span><span class="content">;</span><span class="delimiter">'</span></span>);
-        const dur = parseFloat(animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">dur</span><span class="delimiter">'</span></span>));
-        const fraction = (time % dur) / dur;
-        const keyTimes = animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">keyTimes</span><span class="delimiter">'</span></span>)?.split(<span class="string"><span class="delimiter">'</span><span class="content">;</span><span class="delimiter">'</span></span>).map(Number)
-            ?? values.map((v, i) =&gt; i / Math.max(values.length - <span class="integer">1</span>, <span class="integer">1</span>));
-        let i = <span class="integer">0</span>;
-        <span class="keyword">while</span> (i + <span class="integer">1</span> &lt; values.length &amp;&amp; keyTimes[i + <span class="integer">1</span>] &lt;= fraction) {
-            i++;
-        }
-        <span class="keyword">if</span> (animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">calcMode</span><span class="delimiter">'</span></span>) === <span class="string"><span class="delimiter">'</span><span class="content">discrete</span><span class="delimiter">'</span></span> || i + <span class="integer">1</span> &gt;= values.length) {
-            <span class="keyword">return</span> values[i];
-        }
-        const part = (fraction - keyTimes[i]) / (keyTimes[i + <span class="integer">1</span>] - keyTimes[i]);
-        const number = <span class="regexp"><span class="delimiter">/</span><span class="content">-?</span><span class="char">\d</span><span class="content">*</span><span class="content">\.</span><span class="content">?</span><span class="char">\d</span><span class="content">+(?:[eE][-+]?</span><span class="char">\d</span><span class="content">+)?</span><span class="delimiter">/</span><span class="modifier">g</span></span>;
-        const from = values[i].match(number);
-        const to = values[i + <span class="integer">1</span>].match(number);
-        <span class="keyword">if</span> (!from || !to || from.length !== to.length || values[i].replace(number, <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span>) !== values[i + <span class="integer">1</span>].replace(number, <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span>)) {
-            <span class="keyword">return</span> values[i];
-        }
-        let n = <span class="integer">0</span>;
-        <span class="keyword">return</span> values[i].replace(number, () =&gt; {
-            const value = Number(from[n]) + (Number(to[n]) - Number(from[n])) * part;
-            n++;
-            <span class="keyword">return</span> String(Math.round(value * <span class="integer">1000</span>) / <span class="integer">1000</span>);
-        });
-    }
-
-    <span class="comment">/**
-     * Shows the size of the files in the buttons, and offers the snapshot only for a paused turning solid.
+     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning solid.
      */</span>
     updateSizes() {
-        const label = (button, text, snapshot) =&gt; {
-            const source = <span class="local-variable">this</span>.source(snapshot);
-            button.textContent = source === <span class="predefined-constant">null</span> ? text
-                : <span class="error">`</span><span class="predefined">$</span>{text} (<span class="predefined">$</span>{(<span class="keyword">new</span> TextEncoder().encode(source).length / <span class="integer">1000</span>).toFixed(<span class="integer">1</span>)} kB)<span class="error">`</span>;
-        };
-        label(<span class="local-variable">this</span>.downloadButton, <span class="string"><span class="delimiter">'</span><span class="content">download svg</span><span class="delimiter">'</span></span>, <span class="predefined-constant">false</span>);
-        const snapshot = <span class="local-variable">this</span>.turnable() !== <span class="predefined-constant">null</span> &amp;&amp; <span class="local-variable">this</span>.paused.checked;
-        <span class="local-variable">this</span>.snapshotButton.hidden = !snapshot;
-        <span class="keyword">if</span> (snapshot) {
-            label(<span class="local-variable">this</span>.snapshotButton, <span class="string"><span class="delimiter">'</span><span class="content">download snapshot svg</span><span class="delimiter">'</span></span>, <span class="predefined-constant">true</span>);
-        }
+        const source = <span class="local-variable">this</span>.source();
+        <span class="local-variable">this</span>.downloadButton.textContent = source === <span class="predefined-constant">null</span> ? <span class="string"><span class="delimiter">'</span><span class="content">download svg</span><span class="delimiter">'</span></span> : <span class="error">`</span>download svg (<span class="predefined">$</span>{ShapesClass.kB(source)})<span class="error">`</span>;
+        <span class="local-variable">this</span>.prepareSnapshot();
     }
 
     <span class="comment">/**
@@ -3181,6 +3421,9 @@ const PARAMETERS = {
     }
 
     async handleSubmit() {
+        <span class="keyword">if</span> (!<span class="local-variable">this</span>.running) {
+            <span class="local-variable">this</span>.showButton(<span class="predefined-constant">true</span>);
+        }
         await <span class="reserved">super</span>.handleSubmit();
         <span class="comment">// only now it is no longer running</span>
         <span class="local-variable">this</span>.updateButton();
@@ -3225,7 +3468,14 @@ const PARAMETERS = {
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>)));
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>)));
+        <span class="comment">// what is needed to draw it again, standing still, for a snapshot</span>
+        <span class="local-variable">this</span>.still = flat ? <span class="predefined-constant">null</span> : {
+            <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
+            <span class="key">hidden</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
+            <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>)
+        };
+        <span class="local-variable">this</span>.showView(<span class="local-variable">this</span>.still);
         <span class="comment">// a paused solid stays at the same moment when it is drawn again</span>
         const previous = <span class="local-variable">this</span>.turnable();
         <span class="keyword">if</span> (previous) {
@@ -3261,7 +3511,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 19:00:30 UTC
+Last updated 2026-12-23 19:53:16 UTC
 </div>
 </div>
 </body>
