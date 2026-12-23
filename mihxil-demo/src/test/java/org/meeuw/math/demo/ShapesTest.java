@@ -52,13 +52,16 @@ class ShapesTest {
     }
 
     /**
-     * What it is, and how large, is only written if asked.
+     * What it is, and how large at size 1, is only written if asked.
      */
     @Test
     void info() throws Exception {
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false")).doesNotContain("id=\"info\"");
         assertThat(Shapes.figure("CIRCLE", "", "", "0", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true")).contains("# faces: 6");
+        // about the cube of size 1, not about how large it is drawn
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true"))
+            .contains(">volume: 1<", ">surface area: 6<", "# faces: 6");
+        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "0", "false", "false", "false", "true")).contains(">area: 0.5<");
     }
 
     /**

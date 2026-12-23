@@ -1,5 +1,6 @@
 package org.meeuw.math.svg;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 import org.meeuw.configuration.ConfigurationService;
@@ -20,9 +21,17 @@ public class SVGInfo<
 
     private final Predicate<Info> filter;
 
+    private final List<? extends Shape<E, C, ?, ?>> shapes;
+
+    /**
+     * @param filter which info to write, or {@code null} for all
+     * @param shapes the shapes to describe, or {@code null} for those of the document. E.g. the shapes as large as
+     *               they are, while they are drawn larger (since 1.1)
+     */
     @lombok.Builder
-    private SVGInfo(Predicate<Info> filter) {
+    private SVGInfo(Predicate<Info> filter, List<? extends Shape<E, C, ?, ?>> shapes) {
         this.filter = filter == null ? i -> true : filter;
+        this.shapes = shapes;
     }
 
     @Override
@@ -45,7 +54,7 @@ public class SVGInfo<
                 rc.withMode(RationalNumberConfiguration.Mode.DECIMAL_WITH_REPEAT)
             )
         )) {
-            for (Shape<E, C, ?, ?> shape : svgDocument.shapes) {
+            for (Shape<E, C, ?, ?> shape : shapes == null ? svgDocument.shapes : shapes) {
                 fill(shape, svgDocument, info);
             }
         }

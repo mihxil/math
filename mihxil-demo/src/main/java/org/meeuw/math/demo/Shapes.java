@@ -212,7 +212,8 @@ public class Shapes {
                 .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         }
         if (Boolean.parseBoolean(info)) {
-            document.addInfo();
+            // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
+            document.addInfo(b -> b.shapes(List.of(unit)));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -252,7 +253,8 @@ public class Shapes {
             .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).getDescription()))
             .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
         if (Boolean.parseBoolean(info)) {
-            document.addInfo();
+            // about the figure of size 1, which the height is relative to, and not about how large it is drawn
+            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned))));
         }
         switch (type) {
             case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
