@@ -2742,7 +2742,6 @@ table(rows) {
     <span class="type">double</span> scale = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>
         / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
     RealNumber s = RealNumber.of(scale);
-    RealNumber h = RealNumber.of(scale * proportion);
     <span class="type">boolean</span> circle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedCircle);
     <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
     <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
@@ -2753,13 +2752,18 @@ table(rows) {
         <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
         document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned))));
     }
-    <span class="keyword">switch</span> (type) {
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CIRCLE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCircle(<span class="keyword">new</span> Circle&lt;&gt;(s), b -&gt; b.circumscribedRectangle(rectangle));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">ELLIPSE</span><span class="delimiter">&quot;</span></span> -&gt; document.addEllipse(<span class="keyword">new</span> Ellipse&lt;&gt;(s, h, turned), b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">RECTANGLE</span><span class="delimiter">&quot;</span></span> -&gt; document.addPolygon(<span class="keyword">new</span> RotatedRectangle&lt;&gt;(s, h, turned), b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">REGULAR_POLYGON</span><span class="delimiter">&quot;</span></span> -&gt; document.addRegularPolygon(<span class="keyword">new</span> RegularPolygon&lt;&gt;(n, s, turned), b -&gt; b
+    Figure&lt;RealNumber, RealNumber&gt; figure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).times(s);
+    <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
+        document.addCircle(c, b -&gt; b.circumscribedRectangle(rectangle));
+    } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Ellipse&lt;RealNumber, RealNumber&gt; ellipse) {
+        document.addEllipse(ellipse, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+    } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> RegularPolygon&lt;RealNumber, RealNumber&gt; polygon) {
+        document.addRegularPolygon(polygon, b -&gt; b
             .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)));
-        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Not a figure in the plane: </span><span class="delimiter">&quot;</span></span> + type);
+    } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> OutlinedFigure&lt;RealNumber, RealNumber&gt; outlined) {
+        document.addOutlinedFigure(outlined, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+    } <span class="keyword">else</span> {
+        document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -3600,7 +3604,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 22:38:03 UTC
+Last updated 2026-12-23 23:01:17 UTC
 </div>
 </div>
 </body>
