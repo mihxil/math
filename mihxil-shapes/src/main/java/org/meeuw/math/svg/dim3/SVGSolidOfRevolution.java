@@ -205,9 +205,9 @@ public class SVGSolidOfRevolution<
         List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
         String stroke = svgDocument.stroke();
         // as for polyhedra: the back faces, the lines behind the front faces, the front faces, the other lines
-        faces(g, frameList, false, projection);
+        faces(g, frameList, false, projection, svgDocument.shade());
         lines(g, frameList, true, projection, occluders, stroke);
-        faces(g, frameList, true, projection);
+        faces(g, frameList, true, projection, svgDocument.shade());
         lines(g, frameList, false, projection, occluders, stroke);
     }
 
@@ -284,7 +284,7 @@ public class SVGSolidOfRevolution<
     /**
      * Fills the faces turned to the viewer ({@code front}), or those that aren't.
      */
-    private void faces(Element g, List<Frame> frameList, boolean front, Projection<C, C> projection) {
+    private void faces(Element g, List<Frame> frameList, boolean front, Projection<C, C> projection, Shade shade) {
         if (fill == null) {
             return;
         }
@@ -308,17 +308,18 @@ public class SVGSolidOfRevolution<
             group.appendChild(polygon);
             if (shaded) {
                 Element shadow = (Element) polygon.cloneNode(true);
-                gradient(g, shadow, faces, projection);
+                gradient(g, shadow, faces, projection, shade);
                 group.appendChild(shadow);
+                shade.blend(shadow);
             }
         }
     }
 
     /**
-     * Fills the polygon with the shading along the face: a gradient of {@link Drawing#SHADOW}, more opaque where the
-     * face is darker.
+     * Fills the polygon with the shading along the face: a gradient as the light {@link Shade shades} it, e.g. of
+     * {@link Drawing#SHADOW}, more opaque where the face is darker.
      */
-    private void gradient(Element g, Element polygon, List<Face> faces, Projection<C, C> projection) {
+    private void gradient(Element g, Element polygon, List<Face> faces, Projection<C, C> projection, Shade shade) {
         Element gradient = createElement(g.getOwnerDocument(), "linearGradient");
         String id = "shade-" + (g.getOwnerDocument().getElementsByTagName("linearGradient").getLength()
             + g.getElementsByTagName("linearGradient").getLength());
@@ -341,13 +342,12 @@ public class SVGSolidOfRevolution<
             int index = s;
             Element stop = createElement(g.getOwnerDocument(), "stop");
             List<String> offsets = faces.stream().map(face -> format(face.stops().get(index)[0], 4)).toList();
-            List<String> opacities = faces.stream().map(face -> shadowOpacity(face.stops().get(index)[1])).toList();
+            List<String> values = faces.stream().map(face -> shade.value(face.stops().get(index)[1])).toList();
             stop.setAttribute("offset", offsets.get(0));
-            stop.setAttribute("stop-color", SHADOW);
-            stop.setAttribute("stop-opacity", opacities.get(0));
+            shade.shade(stop, true, faces.get(0).stops().get(index)[1]);
             if (faces.size() > 1) {
                 animate(stop, "offset", offsets);
-                animate(stop, "stop-opacity", opacities);
+                animate(stop, shade.attribute(true), values);
             }
             gradient.appendChild(stop);
         }

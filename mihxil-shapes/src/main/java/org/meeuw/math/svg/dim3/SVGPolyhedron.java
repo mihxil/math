@@ -297,9 +297,9 @@ public class SVGPolyhedron<
      */
     private void draw(SVGSolidsDocument<E, C> svgDocument, Element g, Frame frame, List<Occluder> occluders) {
         List<EdgeState> edges = frame.edges().stream().flatMap(e -> parts(e, occluders).stream()).toList();
-        frame.faces().stream().filter(f -> !f.front()).forEach(f -> face(g, f));
+        frame.faces().stream().filter(f -> !f.front()).forEach(f -> face(g, f, svgDocument.shade()));
         edges.stream().filter(this::behindFaces).forEach(e -> edge(svgDocument, g, e));
-        frame.faces().stream().filter(FaceState::front).forEach(f -> face(g, f));
+        frame.faces().stream().filter(FaceState::front).forEach(f -> face(g, f, svgDocument.shade()));
         edges.stream().filter(e -> !behindFaces(e)).forEach(e -> edge(svgDocument, g, e));
         if (vertices) {
             for (VertexState vertex : frame.vertices()) {
@@ -427,15 +427,15 @@ public class SVGPolyhedron<
 
     /**
      * A filled face: in the color of the polyhedron, which it inherits from its group, and, if {@link #shaded}, with a
-     * layer of {@link Drawing#SHADOW} over it.
+     * layer over it, as the light {@link Drawing.Shade shades} it.
      */
-    private Element face(Element g, FaceState face) {
+    private Element face(Element g, FaceState face, Drawing.Shade shade) {
         Element group = Drawing.faceGroup(g, faceOpacity());
         Element polygon = polygon(group, face);
-        if (shaded && face.brightness() < 1) {
+        if (shaded && shade.needed(face.brightness())) {
             Element shadow = polygon(group, face);
-            shadow.setAttribute("fill", Drawing.SHADOW);
-            shadow.setAttribute("fill-opacity", Drawing.shadowOpacity(face.brightness()));
+            shade.shade(shadow, false, face.brightness());
+            shade.blend(shadow);
         }
         return polygon;
     }
@@ -505,7 +505,7 @@ public class SVGPolyhedron<
         String[] edgeIds = new String[edges];
         for (int i = 0; i < faces; i++) {
             int face = i;
-            faceIds[i] = defineGroup(g, animatedFace(g, frameList, face));
+            faceIds[i] = defineGroup(g, animatedFace(g, frameList, face, svgDocument.shade()));
             discrete(use(g, faceIds[i]), "visibility", timeline, m -> m.front()[face] ? "hidden" : "visible");
         }
         for (int i = 0; i < edges; i++) {
@@ -571,7 +571,7 @@ public class SVGPolyhedron<
     /**
      * A turning face, to be defined: a group with its polygon, and the shading over it, a copy of the polygon.
      */
-    private Element animatedFace(Element g, List<Frame> frameList, int face) {
+    private Element animatedFace(Element g, List<Frame> frameList, int face, Drawing.Shade shade) {
         Element polygon = polygon(g, frameList.get(0).faces().get(face));
         animate(polygon, "points", frameList, f -> points(f.faces().get(face)), false);
         String polygonId = define(g, polygon);
@@ -582,20 +582,14 @@ public class SVGPolyhedron<
         use(group, polygonId);
         if (shaded) {
             Element shadow = use(group, polygonId);
-            shadow.setAttribute("fill", Drawing.SHADOW);
-            discreteOrAnimated(shadow, frameList, f -> Drawing.shadowOpacity(f.faces().get(face).brightness()));
+            shade.shade(shadow, false, frameList.get(0).faces().get(face).brightness());
+            shade.blend(shadow);
+            Function<Frame, String> value = f -> shade.value(f.faces().get(face).brightness());
+            if (frameList.stream().map(value).distinct().count() > 1) {
+                animate(shadow, shade.attribute(false), frameList, value, false);
+            }
         }
         return group;
-    }
-
-    /**
-     * Sets the opacity of the shading of the first frame, and animates it if it changes.
-     */
-    private void discreteOrAnimated(Element shadow, List<Frame> frameList, Function<Frame, String> opacity) {
-        shadow.setAttribute("fill-opacity", opacity.apply(frameList.get(0)));
-        if (frameList.stream().map(opacity).distinct().count() > 1) {
-            animate(shadow, "fill-opacity", frameList, opacity, false);
-        }
     }
 
     /**

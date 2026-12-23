@@ -170,10 +170,11 @@ public class Shapes {
      * @param axis        the axis it turns around, as {@code x, y, z}, or empty for {@link #AXIS}
      * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
      * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
+     * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
      * @return the SVG document, as a string
      */
     public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                             String axis, String eye, String light) throws TransformerException {
+                             String axis, String eye, String light, String lightColor) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
@@ -192,6 +193,9 @@ public class Shapes {
             .withMetadata(metadata(unit.getDescription()))
             .withProjection(new CentralProjection<>(real(new double[]{0, 0, distance})))
             .withLight(direction(light, LIGHT, "The light"));
+        if (!blank(lightColor)) {
+            document = document.withLightColor(lightColor.trim());
+        }
         // the size that fills the drawing: as large as the unit solid fits
         double scale = fittingRadius(distance) / reach(unit.circumscribedSphere());
         RealNumber s = RealNumber.of(scale);

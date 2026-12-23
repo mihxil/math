@@ -193,7 +193,7 @@ public class SVGSphere<
             draw(g, frameArcs, meridianAt, 1, projection, occluders, stroke);
         }
         if (fill != null) {
-            fill(g, outlinePoints, projection, svgDocument.lightDirection());
+            fill(g, outlinePoints, projection, svgDocument.lightDirection(), svgDocument.shade());
         }
         if (hiddenEdges == SVGPolyhedron.HiddenEdges.VISIBLE) {
             draw(g, frameArcs, meridianAt, 1, projection, occluders, stroke);
@@ -311,9 +311,10 @@ public class SVGSphere<
 
     /**
      * Fills the outline in the color of the sphere, inherited from its group, and, if {@link #shaded}, lays a radial
-     * gradient of {@link Drawing#SHADOW} over it: transparent where the surface faces the light, at the upper left.
+     * gradient over it as the light {@link Drawing.Shade shades} it: e.g. of {@link Drawing#SHADOW}, transparent where
+     * the surface faces the light.
      */
-    private void fill(Element g, List<double[]> outline, Projection<C, C> projection, double[] light) {
+    private void fill(Element g, List<double[]> outline, Projection<C, C> projection, double[] light, Drawing.Shade shade) {
         Element group = Drawing.faceGroup(g, hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity);
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
         polygon.setAttribute("points", Drawing.points(outline, projection, one()));
@@ -330,20 +331,20 @@ public class SVGSphere<
             gradient.setAttribute("r", "0.5");
             gradient.setAttribute("fx", Drawing.format(0.5 + 0.5 * light[0], 2));
             gradient.setAttribute("fy", Drawing.format(0.5 + 0.5 * light[1], 2));
-            gradient.appendChild(stop(g, "0", Drawing.shadowOpacity(1)));
-            gradient.appendChild(stop(g, "1", Drawing.shadowOpacity(Drawing.AMBIENT)));
+            gradient.appendChild(stop(g, "0", 1, shade));
+            gradient.appendChild(stop(g, "1", Drawing.AMBIENT, shade));
             Drawing.defs(g).appendChild(gradient);
             Element shadow = (Element) polygon.cloneNode(true);
             shadow.setAttribute("fill", "url(#" + id + ")");
             group.appendChild(shadow);
+            shade.blend(shadow);
         }
     }
 
-    private static Element stop(Element g, String offset, String opacity) {
+    private static Element stop(Element g, String offset, double brightness, Drawing.Shade shade) {
         Element stop = createElement(g.getOwnerDocument(), "stop");
         stop.setAttribute("offset", offset);
-        stop.setAttribute("stop-color", Drawing.SHADOW);
-        stop.setAttribute("stop-opacity", opacity);
+        shade.shade(stop, true, brightness);
         return stop;
     }
     /**

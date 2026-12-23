@@ -18,6 +18,7 @@ package org.meeuw.math.svg.dim3;
 import java.time.Duration;
 import java.util.*;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -188,6 +189,94 @@ final class Drawing {
      * The color of shading: faces get darker by laying this over them, more opaque the darker they are.
      */
     static final String SHADOW = "black";
+
+    /**
+     * How surfaces are shaded, by a light of some color. A white light, the default, lays a layer of {@link #SHADOW}
+     * over a surface, more opaque the darker it is, which multiplies its color by its brightness. A colored light lays a
+     * layer in the color of the light that falls on it over it, which is multiplied with its color
+     * ({@code mix-blend-mode: multiply}): the {@link #AMBIENT} light, which is white, and the light itself, as far as
+     * the surface faces it. So surfaces turned to the light take its color, and those turned away keep their own.
+     *
+     * @param color the red, green and blue of the light, from 0 to 1, or {@code null} for white
+     * @see <a href="https://www.w3.org/TR/compositing-1/#mix-blend-mode">Compositing and Blending: mix-blend-mode</a>
+     */
+    record Shade(double @Nullable [] color) {
+
+        static final Shade WHITE = new Shade(null);
+
+        /**
+         * @param color a color as {@code #rgb} or {@code #rrggbb}
+         * @throws IllegalArgumentException if it is not
+         */
+        static Shade of(String color) {
+            String hex = color.trim();
+            if (hex.matches("#\\p{XDigit}{3}")) {
+                hex = "#" + hex.charAt(1) + hex.charAt(1) + hex.charAt(2) + hex.charAt(2) + hex.charAt(3) + hex.charAt(3);
+            }
+            if (!hex.matches("#\\p{XDigit}{6}")) {
+                throw new IllegalArgumentException("The color of the light must be like #ffcc88, not " + color);
+            }
+            double[] rgb = new double[3];
+            for (int i = 0; i < 3; i++) {
+                rgb[i] = Integer.parseInt(hex.substring(1 + 2 * i, 3 + 2 * i), 16) / 255.0;
+            }
+            return rgb[0] == 1 && rgb[1] == 1 && rgb[2] == 1 ? WHITE : new Shade(rgb);
+        }
+
+        boolean colored() {
+            return color != null;
+        }
+
+        /**
+         * The attribute of the layer (or of a stop of its gradient) that changes with the brightness.
+         */
+        String attribute(boolean stop) {
+            return color == null ? (stop ? "stop-opacity" : "fill-opacity") : (stop ? "stop-color" : "fill");
+        }
+
+        /**
+         * The value of the {@link #attribute(boolean)} for the given brightness: the opacity of the {@link #SHADOW},
+         * or the color of the light that falls on it.
+         */
+        String value(double brightness) {
+            if (color == null) {
+                return shadowOpacity(brightness);
+            }
+            StringBuilder hex = new StringBuilder("#");
+            for (double c : color) {
+                long channel = Math.round(255 * Math.min(1, Math.max(0, AMBIENT + (brightness - AMBIENT) * c)));
+                hex.append(String.format(Locale.ROOT, "%02x", channel));
+            }
+            return hex.toString();
+        }
+
+        /**
+         * Shades the layer (or a stop of its gradient) for the given brightness.
+         */
+        void shade(Element element, boolean stop, double brightness) {
+            if (color == null) {
+                element.setAttribute(stop ? "stop-color" : "fill", SHADOW);
+            }
+            element.setAttribute(attribute(stop), value(brightness));
+        }
+
+        /**
+         * Makes the layer multiply, if the light is colored, with only what is in its group: the surface under it.
+         */
+        void blend(Element layer) {
+            if (color != null) {
+                layer.setAttribute("style", "mix-blend-mode:multiply");
+                ((Element) layer.getParentNode()).setAttribute("style", "isolation:isolate");
+            }
+        }
+
+        /**
+         * Whether a surface of the given brightness needs a layer: only if it isn't lit fully by a white light.
+         */
+        boolean needed(double brightness) {
+            return color != null || brightness < 1;
+        }
+    }
 
     /**
      * Sets the color of a solid on its group: its faces have no fill of their own, but inherit this one, and their

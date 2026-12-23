@@ -15,12 +15,16 @@
  */
 package org.meeuw.test.math.svg;
 
+import java.io.StringWriter;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.stream.StreamResult;
 
 import org.junit.jupiter.api.Test;
 
@@ -396,6 +400,51 @@ class SVGSolidsDocumentTest {
             .buildDocument().getElementsByTagName("radialGradient").item(0);
         assertThat(gradient.getAttribute("fx")).isEqualTo("0.85");
         assertThat(gradient.getAttribute("fy")).isEqualTo("0.50");
+    }
+
+    /**
+     * A colored light colors what is turned to it: the layer over each face is in the color of the light that falls on
+     * it, the white ambient light and the light itself, and is multiplied with the color of the face. A white light
+     * draws just as no color at all.
+     */
+    @Test
+    void lightColor() throws TransformerException {
+        Function<String, Document> cube = color -> {
+            SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
+                .withLight(point(0, 0, 1));
+            return (color == null ? document : document.withLightColor(color))
+                .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
+                .buildDocument();
+        };
+        NodeList polygons = cube.apply("#f00").getElementsByTagName("polygon");
+        List<String> layers = new ArrayList<>();
+        for (int i = 0; i < polygons.getLength(); i++) {
+            Element polygon = (Element) polygons.item(i);
+            if (polygon.hasAttribute("fill")) {
+                assertThat(polygon.getAttribute("style")).isEqualTo("mix-blend-mode:multiply");
+                assertThat(((Element) polygon.getParentNode()).getAttribute("style")).isEqualTo("isolation:isolate");
+                layers.add(polygon.getAttribute("fill"));
+            }
+        }
+        // the front face gets the red light, 0.45 + 0.55 of it; the others only the ambient light, 0.45 of white
+        assertThat(layers).containsExactlyInAnyOrder("#ff7373", "#737373", "#737373", "#737373", "#737373", "#737373");
+
+        assertThat(xml(cube.apply("#ffffff"))).isEqualTo(xml(cube.apply(null)));
+        assertThatThrownBy(() -> cube.apply("red")).isInstanceOf(IllegalArgumentException.class);
+
+        // a sphere, from the light to its edge
+        NodeList stops = default3DDocument().withSize(size)
+            .withLightColor("#0000ff")
+            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.fill("#ff0000"))
+            .buildDocument().getElementsByTagName("stop");
+        assertThat(((Element) stops.item(0)).getAttribute("stop-color")).isEqualTo("#7373ff");
+        assertThat(((Element) stops.item(1)).getAttribute("stop-color")).isEqualTo("#737373");
+    }
+
+    private static String xml(Document document) throws TransformerException {
+        StringWriter writer = new StringWriter();
+        SVG.marshal(document, new StreamResult(writer));
+        return writer.toString();
     }
 
     /**

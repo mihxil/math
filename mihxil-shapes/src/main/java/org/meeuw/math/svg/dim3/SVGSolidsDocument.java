@@ -38,6 +38,8 @@ public class SVGSolidsDocument<
 
     private final @Nullable FieldVector3<E, C> light;
 
+    private final @Nullable String lightColor;
+
     /**
      * While building the document: how each polyhedron that stands still hides others.
      */
@@ -53,21 +55,23 @@ public class SVGSolidsDocument<
         RectangularCuboid<E, C> size,
         FieldVector3<E, C>  origin,
         @Nullable Projection<C, C> projection,
-        @Nullable FieldVector3<E, C> light
+        @Nullable FieldVector3<E, C> light,
+        @Nullable String lightColor
         ) {
         super(stroke, textSize, metadata, groups, shapes);
         this.size = size;
         this.origin = origin == null ?  size.asVector().dividedBy(2) :origin;
         this.projection = projection;
         this.light = light;
+        this.lightColor = lightColor;
     }
 
     public SVGSolidsDocument<E, C> withSize(RectangularCuboid<E, C> size) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light, lightColor);
     }
 
     public SVGSolidsDocument<E, C> withOrigin(FieldVector3<E, C> origin) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light, lightColor);
     }
 
     /**
@@ -75,7 +79,7 @@ public class SVGSolidsDocument<
      * @since 1.1
      */
     public SVGSolidsDocument<E, C> withMetadata(SVGMetadata metadata) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light, lightColor);
     }
 
     /**
@@ -83,7 +87,25 @@ public class SVGSolidsDocument<
      * @since 1.1
      */
     public SVGSolidsDocument<E, C> withLight(FieldVector3<E, C> light) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light, lightColor);
+    }
+
+    /**
+     * @param lightColor the color of the light, as {@code #rgb} or {@code #rrggbb}; white, the default, only darkens
+     * what is turned away from it, another color also colors what is turned to it
+     * @throws IllegalArgumentException if it is no such color
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> withLightColor(String lightColor) {
+        Drawing.Shade.of(lightColor);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light, lightColor);
+    }
+
+    /**
+     * How the light shades surfaces, by its {@link #withLightColor(String) color}.
+     */
+    Drawing.Shade shade() {
+        return lightColor == null ? Drawing.Shade.WHITE : Drawing.Shade.of(lightColor);
     }
 
     /**
@@ -104,7 +126,7 @@ public class SVGSolidsDocument<
      * @since 1.1
      */
     public SVGSolidsDocument<E, C> withProjection(Projection<C, C> projection) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light, lightColor);
     }
 
     /**
