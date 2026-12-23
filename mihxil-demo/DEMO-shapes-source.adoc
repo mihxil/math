@@ -48,7 +48,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     </div>
     <div class="shapes_3d">
       <label for="shapes_axis">Turn axis (x, y, z)</label>
-      <input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" />
+      <span><input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" /><span class="shapes_direction" data-for="shapes_axis" data-kind="axis"></span></span>
     </div>
     <div class="shapes_3d">
       <label for="shapes_eye">Eye distance</label>
@@ -56,7 +56,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     </div>
     <div class="shapes_3d">
       <label for="shapes_light">Light from (x, y, z)</label>
-      <input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" />
+      <span><input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" /><span class="shapes_direction" data-for="shapes_light" data-kind="light"></span></span>
     </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>
@@ -72,7 +72,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     <p id="shapes_links" class="help" hidden></p>
     <button name="submit" class="cheerpjprogress">draw</button>
   </div>
-  <div class="shapes_drawing"><div id="shapes_svg" class="shapes_svg"></div><div id="shapes_axis_indicator" class="shapes_axis_indicator" hidden></div></div>
+  <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>

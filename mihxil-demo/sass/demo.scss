@@ -729,39 +729,40 @@ form#unitconverter output.outdated {
     }
   }
 
-  // the drawing, with in its corner how the axis it turns around points, which is not part of the drawing itself
-  .shapes_drawing {
-    position: relative;
-  }
-
-  .shapes_axis_indicator {
-    position: absolute;
-    top: 0.3em;
-    right: 0.3em;
-    pointer-events: none;
-    display: flex;
-    gap: 0.5em;
-    font-size: 85%;
+  // next to the fields of the axis and the light, how they point; they can be dragged
+  .shapes_direction {
+    flex: none;
+    width: 2.4em;
+    height: 2.4em;
+    // a bit higher than the field, but that doesn't make the row higher
+    margin: -0.35em 0;
+    cursor: grab;
+    touch-action: none;
     color: $element-color;
 
-    > div {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    &:active {
+      cursor: grabbing;
+    }
+
+    // what is in the field is no direction (yet)
+    &.invalid {
+      opacity: 0.3;
     }
 
     svg {
-      width: 5em;
-      height: 5em;
+      display: block;
+      width: 100%;
+      height: 100%;
       stroke: $element-color;
       fill: none;
-      stroke-width: 0.1;
+      stroke-width: 0.12;
       stroke-linecap: round;
     }
 
     .frame {
       stroke: $field-border;
-      stroke-width: 0.04;
+      stroke-width: 0.06;
+      fill: white;
     }
 
     .head {
