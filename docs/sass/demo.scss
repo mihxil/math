@@ -669,7 +669,7 @@ form#unitconverter output.outdated {
 
 // The solids. Like the unit converter, only #shapes.
 #demo_section div:is(.sect1, .sect2) form#shapes.demo {
-  // the fields in groups: what the shape is, how it is drawn, how it is animated, and the light
+  // the fields in groups: what the shape is, how it is turned, how it is drawn, how it is animated, and the light
   .fields {
     display: flex;
     flex-direction: column;
