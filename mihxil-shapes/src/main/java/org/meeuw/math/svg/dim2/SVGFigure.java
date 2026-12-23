@@ -1,10 +1,17 @@
 package org.meeuw.math.svg.dim2;
 
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.StringJoiner;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -28,7 +35,32 @@ public abstract class SVGFigure<
     private final Consumer<Element> circumscribedRectangleAttributes;
 
 
+    /**
+     * If not {@code null}, the figure turns around the origin in this time, using SVG (SMIL) animation.
+     *
+     * @since 1.1
+     */
+    private final Duration period;
+
+    /**
+     * For how many moments of a turn the circumscribed rectangle, which stays upright, is calculated. The browser
+     * interpolates between them.
+     */
+    private static final int FRAMES = 72;
+
     protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes) {
+        this(shape, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, null);
+    }
+
+    /**
+     * @param period if not {@code null}, the figure turns around the origin in this time
+     * @since 1.1
+     */
+    protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period) {
+        if (period != null && (period.isNegative() || period.isZero())) {
+            throw new IllegalArgumentException("The period of a turn must be positive, but is " + period);
+        }
+        this.period = period;
         this.shape = shape;
         this.circumscribedCircle = circumscribedCircle;
         this.circumscribedRectangle = circumscribedRectangle;
@@ -38,20 +70,88 @@ public abstract class SVGFigure<
 
 
 
+    /**
+     * Draws the figure, and what is around it. If it turns, the figure and its circumscribed circle are in a group that
+     * turns; the circumscribed rectangle stays upright, and changes with it.
+     */
     @Override
     public final void fill(SVGFiguresDocument<E, C> svgDocument, Element g) {
-        fillShape(svgDocument, g);
+        Element turning = g;
+        if (period != null) {
+            turning = createElement(g.getOwnerDocument(), "g");
+            g.appendChild(turning);
+        }
+        fillShape(svgDocument, turning);
         if (circumscribedCircle) {
-            g.appendChild(g.getOwnerDocument().createComment("Circumscribed circle of " + shape));
+            turning.appendChild(g.getOwnerDocument().createComment("Circumscribed circle of " + shape));
             Element circumscribed = circumscribedCircle( g.getOwnerDocument(), svgDocument, shape);
-            g.appendChild(circumscribed);
+            turning.appendChild(circumscribed);
+        }
+        if (period != null) {
+            // with the y-axis down, a positive angle turns the same way as an SVG rotation
+            Element rotate = createElement(g.getOwnerDocument(), "animateTransform");
+            rotate.setAttribute("attributeName", "transform");
+            rotate.setAttribute("type", "rotate");
+            rotate.setAttribute("from", "0 0 0");
+            rotate.setAttribute("to", "360 0 0");
+            rotate.setAttribute("dur", seconds());
+            rotate.setAttribute("repeatCount", "indefinite");
+            turning.appendChild(rotate);
         }
         if (circumscribedRectangle) {
             g.appendChild(g.getOwnerDocument().createComment("Circumscribed rectangle of " + shape));
             Element circumscribed = circumscribedRectangle( g.getOwnerDocument(), svgDocument, shape);
+            if (period != null) {
+                animateRectangle(circumscribed);
+            }
             g.appendChild(circumscribed);
         }
+    }
 
+    private String seconds() {
+        return period.toMillis() / 1000d + "s";
+    }
+
+    /**
+     * Lets the upright rectangle around the turning figure change with it: it is calculated for a number of moments of
+     * the turn.
+     */
+    private void animateRectangle(Element rect) {
+        List<String> x = new ArrayList<>();
+        List<String> y = new ArrayList<>();
+        List<String> width = new ArrayList<>();
+        List<String> height = new ArrayList<>();
+        for (int i = 0; i < FRAMES; i++) {
+            LocatedFigure<C, C, Rectangle<C, C>> located = shape.rotate(Angle.turns(RationalNumber.of(i, FRAMES))).circumscribedRectangle();
+            Rectangle<C, C> rectangle = located.shape();
+            x.add(format(rectangle.width().doubleValue() / -2 + located.location().getX().doubleValue()));
+            y.add(format(rectangle.height().doubleValue() / -2 + located.location().getY().doubleValue()));
+            width.add(format(rectangle.width().doubleValue()));
+            height.add(format(rectangle.height().doubleValue()));
+        }
+        animate(rect, "x", x);
+        animate(rect, "y", y);
+        animate(rect, "width", width);
+        animate(rect, "height", height);
+    }
+
+    private static String format(double value) {
+        return String.format(Locale.ROOT, "%.3f", value);
+    }
+
+    /**
+     * An {@code <animate>} of the values during a turn, back to the first at the end.
+     */
+    private void animate(Element element, String attribute, List<String> values) {
+        Element animate = createElement(element.getOwnerDocument(), "animate");
+        animate.setAttribute("attributeName", attribute);
+        animate.setAttribute("dur", seconds());
+        animate.setAttribute("repeatCount", "indefinite");
+        StringJoiner joined = new StringJoiner(";");
+        values.forEach(joined::add);
+        joined.add(values.get(0));
+        animate.setAttribute("values", joined.toString());
+        element.appendChild(animate);
     }
 
     abstract void fillShape(SVGFiguresDocument<E, C>  svgDocument, Element g);

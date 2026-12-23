@@ -1,5 +1,6 @@
 package org.meeuw.math.svg.dim2;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -16,8 +17,8 @@ public class SVGPolygon<
     S extends Polygon<E, C>> extends SVGFigure<E, C, S> {
 
     @lombok.Builder
-    protected SVGPolygon(S polygon, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes) {
-        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes);
+    protected SVGPolygon(S polygon, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
+        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
     }
 
     @Override

@@ -1,0 +1,533 @@
+<!-- Created with mihxil-shapes (https://github.com/mihxil/math), see also https://mihxil.github.io/math/DEMO.html#demo_shapes --><svg height="206" width="206" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(103,103)">
+        <g id="grid">
+            <!--Grid-->
+            <line stroke="#00ff00" stroke-width="0.2" x1="0" x2="0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="10.0" x2="10.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-10.0" x2="-10.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="20.0" x2="20.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-20.0" x2="-20.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="30.0" x2="30.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-30.0" x2="-30.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="40.0" x2="40.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-40.0" x2="-40.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="50.0" x2="50.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-50.0" x2="-50.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="60.0" x2="60.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-60.0" x2="-60.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="70.0" x2="70.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-70.0" x2="-70.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="80.0" x2="80.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-80.0" x2="-80.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="90.0" x2="90.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-90.0" x2="-90.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="100.0" x2="100.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-100.0" x2="-100.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="110.0" x2="110.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-110.0" x2="-110.0" y1="-103.0" y2="103.0"/>
+            <line stroke="#00ff00" stroke-width="0.2" x1="-103.0" x2="103.0" y1="0" y2="0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="10.0" y2="10.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-10.0" y2="-10.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="20.0" y2="20.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-20.0" y2="-20.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="30.0" y2="30.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-30.0" y2="-30.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="40.0" y2="40.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-40.0" y2="-40.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="50.0" y2="50.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-50.0" y2="-50.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="60.0" y2="60.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-60.0" y2="-60.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="70.0" y2="70.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-70.0" y2="-70.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="80.0" y2="80.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-80.0" y2="-80.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="90.0" y2="90.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-90.0" y2="-90.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="100.0" y2="100.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-100.0" y2="-100.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="110.0" y2="110.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-110.0" y2="-110.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="120.0" y2="120.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-120.0" y2="-120.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="130.0" y2="130.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-130.0" y2="-130.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="140.0" y2="140.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-140.0" y2="-140.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="150.0" y2="150.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-150.0" y2="-150.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="160.0" y2="160.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-160.0" y2="-160.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="170.0" y2="170.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-170.0" y2="-170.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="180.0" y2="180.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-180.0" y2="-180.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="190.0" y2="190.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-190.0" y2="-190.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="200.0" y2="200.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-200.0" y2="-200.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="210.0" y2="210.0"/>
+            <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
+        </g>
+        <g>
+            <g>
+                <path d="M -40.0 -35.0 L 40.0 -35.0 A 35.0 35.0 0 0 1 40.0 35.0 L -40.0 35.0 A 35.0 35.0 0 0 1 -40.0 -35.0 Z" fill="none" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+                <!--Circumscribed circle of Stadium{radius: 35, length: 80}-->
+                <circle cx="0.0" cy="0.0" fill="none" r="75.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+                <animateTransform attributeName="transform" dur="10.0s" from="0 0 0" repeatCount="indefinite" to="360 0 0" type="rotate"/>
+            </g>
+            <!--Circumscribed rectangle of Stadium{radius: 35, length: 80}-->
+            <rect fill="none" height="70.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.0" x="-75.0" y="-35.0">
+                <animate attributeName="x" dur="10.0s" repeatCount="indefinite" values="-75.000;-74.848;-74.392;-73.637;-72.588;-71.252;-69.641;-67.766;-65.642;-63.284;-60.712;-57.943;-55.000;-51.905;-48.681;-45.353;-41.946;-38.486;-35.000;-38.486;-41.946;-45.353;-48.681;-51.905;-55.000;-57.943;-60.712;-63.284;-65.642;-67.766;-69.641;-71.252;-72.588;-73.637;-74.392;-74.848;-75.000;-74.848;-74.392;-73.637;-72.588;-71.252;-69.641;-67.766;-65.642;-63.284;-60.712;-57.943;-55.000;-51.905;-48.681;-45.353;-41.946;-38.486;-35.000;-38.486;-41.946;-45.353;-48.681;-51.905;-55.000;-57.943;-60.712;-63.284;-65.642;-67.766;-69.641;-71.252;-72.588;-73.637;-74.392;-74.848;-75.000"/>
+                <animate attributeName="y" dur="10.0s" repeatCount="indefinite" values="-35.000;-38.486;-41.946;-45.353;-48.681;-51.905;-55.000;-57.943;-60.712;-63.284;-65.642;-67.766;-69.641;-71.252;-72.588;-73.637;-74.392;-74.848;-75.000;-74.848;-74.392;-73.637;-72.588;-71.252;-69.641;-67.766;-65.642;-63.284;-60.712;-57.943;-55.000;-51.905;-48.681;-45.353;-41.946;-38.486;-35.000;-38.486;-41.946;-45.353;-48.681;-51.905;-55.000;-57.943;-60.712;-63.284;-65.642;-67.766;-69.641;-71.252;-72.588;-73.637;-74.392;-74.848;-75.000;-74.848;-74.392;-73.637;-72.588;-71.252;-69.641;-67.766;-65.642;-63.284;-60.712;-57.943;-55.000;-51.905;-48.681;-45.353;-41.946;-38.486;-35.000"/>
+                <animate attributeName="width" dur="10.0s" repeatCount="indefinite" values="150.000;149.696;148.785;147.274;145.175;142.505;139.282;135.532;131.284;126.569;121.423;115.886;110.000;103.809;97.362;90.706;83.892;76.972;70.000;76.972;83.892;90.706;97.362;103.809;110.000;115.886;121.423;126.569;131.284;135.532;139.282;142.505;145.175;147.274;148.785;149.696;150.000;149.696;148.785;147.274;145.175;142.505;139.282;135.532;131.284;126.569;121.423;115.886;110.000;103.809;97.362;90.706;83.892;76.972;70.000;76.972;83.892;90.706;97.362;103.809;110.000;115.886;121.423;126.569;131.284;135.532;139.282;142.505;145.175;147.274;148.785;149.696;150.000"/>
+                <animate attributeName="height" dur="10.0s" repeatCount="indefinite" values="70.000;76.972;83.892;90.706;97.362;103.809;110.000;115.886;121.423;126.569;131.284;135.532;139.282;142.505;145.175;147.274;148.785;149.696;150.000;149.696;148.785;147.274;145.175;142.505;139.282;135.532;131.284;126.569;121.423;115.886;110.000;103.809;97.362;90.706;83.892;76.972;70.000;76.972;83.892;90.706;97.362;103.809;110.000;115.886;121.423;126.569;131.284;135.532;139.282;142.505;145.175;147.274;148.785;149.696;150.000;149.696;148.785;147.274;145.175;142.505;139.282;135.532;131.284;126.569;121.423;115.886;110.000;103.809;97.362;90.706;83.892;76.972;70.000"/>
+            </rect>
+        </g>
+    </g>
+    <g>
+        <g fill="blue" font-size="4.0" id="turning-info">
+            <text dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0139" repeatCount="indefinite" values="inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 5°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0139;0.0278" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 10°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0278;0.0417" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 15°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0417;0.0556" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 20°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0556;0.0694" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 25°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0694;0.0833" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 30°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0833;0.0972" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 35°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0972;0.1111" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 40°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1111;0.1250" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 45°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1250;0.1389" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 50°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1389;0.1528" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 55°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1528;0.1667" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 60°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1667;0.1806" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 65°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1806;0.1944" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 70°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1944;0.2083" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 75°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2083;0.2222" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 80°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2222;0.2361" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 85°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2361;0.2500" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 90°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2500;0.2639" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 95°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2639;0.2778" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 100°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2778;0.2917" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 105°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2917;0.3056" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 110°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3056;0.3194" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 115°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3194;0.3333" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 120°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3333;0.3472" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 125°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3472;0.3611" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 130°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3611;0.3750" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 135°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3750;0.3889" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 140°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.3889;0.4028" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 145°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4028;0.4167" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 150°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4167;0.4306" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 155°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4306;0.4444" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 160°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4444;0.4583" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 165°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4583;0.4722" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 170°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4722;0.4861" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 175°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.4861;0.5000" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 180°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5000;0.5139" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 185°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5139;0.5278" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 190°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5278;0.5417" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 195°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5417;0.5556" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 200°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5556;0.5694" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 205°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5694;0.5833" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 210°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5833;0.5972" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 215°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.5972;0.6111" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 220°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6111;0.6250" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 225°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6250;0.6389" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 230°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6389;0.6528" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 235°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6528;0.6667" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 240°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6667;0.6806" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 245°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6806;0.6944" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 250°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.6944;0.7083" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 255°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7083;0.7222" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 260°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7222;0.7361" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 265°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7361;0.7500" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 270°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7500;0.7639" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 275°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7639;0.7778" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 280°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7778;0.7917" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 285°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.7917;0.8056" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 290°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8056;0.8194" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 295°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8194;0.8333" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 300°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8333;0.8472" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 305°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8472;0.8611" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 310°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8611;0.8750" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 315°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8750;0.8889" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 320°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.8889;0.9028" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 325°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9028;0.9167" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 330°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9167;0.9306" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 335°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9306;0.9444" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 340°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9444;0.9583" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 345°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9583;0.9722" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 350°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9722;0.9861" repeatCount="indefinite" values="none;inline;none"/>
+            </text>
+            <text display="none" dy="-5.2" x="0" y="100%">
+                Stadium{radius: 35, length: 80, angle: 355°}
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.9861" repeatCount="indefinite" values="none;inline"/>
+            </text>
+            <text dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 150x70
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0139;0.5000;0.5139" repeatCount="indefinite" values="inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 149.7x77
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0139;0.0278;0.4861;0.5000;0.5139;0.5278;0.9861" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 148.8x83.9
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0278;0.0417;0.4722;0.4861;0.5278;0.5417;0.9722;0.9861" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 147.3x90.7
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0417;0.0556;0.4583;0.4722;0.5417;0.5556;0.9583;0.9722" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 145.2x97.4
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0556;0.0694;0.4444;0.4583;0.5556;0.5694;0.9444;0.9583" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 142.5x103.8
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0694;0.0833;0.4306;0.4444;0.5694;0.5833;0.9306;0.9444" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 139.3x110
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0833;0.0972;0.4167;0.4306;0.5833;0.5972;0.9167;0.9306" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 135.5x115.9
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.0972;0.1111;0.4028;0.4167;0.5972;0.6111;0.9028;0.9167" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 131.3x121.4
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1111;0.1250;0.3889;0.4028;0.6111;0.6250;0.8889;0.9028" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 126.6x126.6
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1250;0.1389;0.3750;0.3889;0.6250;0.6389;0.8750;0.8889" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 121.4x131.3
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1389;0.1528;0.3611;0.3750;0.6389;0.6528;0.8611;0.8750" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 115.9x135.5
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1528;0.1667;0.3472;0.3611;0.6528;0.6667;0.8472;0.8611" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 110x139.3
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1667;0.1806;0.3333;0.3472;0.6667;0.6806;0.8333;0.8472" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 103.8x142.5
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1806;0.1944;0.3194;0.3333;0.6806;0.6944;0.8194;0.8333" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 97.4x145.2
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.1944;0.2083;0.3056;0.3194;0.6944;0.7083;0.8056;0.8194" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 90.7x147.3
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2083;0.2222;0.2917;0.3056;0.7083;0.7222;0.7917;0.8056" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 83.9x148.8
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2222;0.2361;0.2778;0.2917;0.7222;0.7361;0.7778;0.7917" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 77x149.7
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2361;0.2500;0.2639;0.2778;0.7361;0.7500;0.7639;0.7778" repeatCount="indefinite" values="none;inline;none;inline;none;inline;none;inline;none"/>
+            </text>
+            <text display="none" dy="-1.2000000000000002" x="0" y="100%">
+                ⬚: 70x150
+                <animate attributeName="display" calcMode="discrete" dur="10.0s" keyTimes="0.0000;0.2500;0.2639;0.7500;0.7639" repeatCount="indefinite" values="none;inline;none;inline;none"/>
+            </text>
+        </g>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>r</mi>
+                        </math>
+                         = 35, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>a</mi>
+                        </math>
+                         = 80
+                    </div>
+                    <div>
+                        area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mrow>
+                                    <mi>π</mi>
+                                    <mo>⁢</mo>
+                                    <msup>
+                                        <mrow>
+                                            <mi>r</mi>
+                                        </mrow>
+                                        <mrow>
+                                            <mn>2</mn>
+                                        </mrow>
+                                    </msup>
+                                </mrow>
+                                <mo>+</mo>
+                                <mrow>
+                                    <mrow>
+                                        <mn>2</mn>
+                                        <mo>⁢</mo>
+                                        <mi>r</mi>
+                                    </mrow>
+                                    <mo>⁢</mo>
+                                    <mi>a</mi>
+                                </mrow>
+                            </mrow>
+                        </math>
+                         = 9448.5
+                    </div>
+                    <div>
+                        perimeter: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mn>2</mn>
+                                <mo>⁢</mo>
+                                <mrow>
+                                    <mo>(</mo>
+                                    <mrow>
+                                        <mrow>
+                                            <mi>π</mi>
+                                            <mo>⁢</mo>
+                                            <mi>r</mi>
+                                        </mrow>
+                                        <mo>+</mo>
+                                        <mi>a</mi>
+                                    </mrow>
+                                    <mo>)</mo>
+                                </mrow>
+                            </mrow>
+                        </math>
+                         = 379.9
+                    </div>
+                    <div>◌: 75</div>
+                </div>
+            </foreignObject>
+            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">r = 35, a = 80</tspan>
+                <tspan dy="4.0" x="0">area: π r² + 2 r a = 9448.5</tspan>
+                <tspan dy="4.0" x="0">perimeter: 2 (π r + a) = 379.9</tspan>
+                <tspan dy="4.0" x="0">◌: 75</tspan>
+            </text>
+        </switch>
+    </g>
+</svg>

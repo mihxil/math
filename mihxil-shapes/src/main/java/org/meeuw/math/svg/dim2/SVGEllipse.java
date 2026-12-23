@@ -1,5 +1,6 @@
 package org.meeuw.math.svg.dim2;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -18,8 +19,8 @@ public class SVGEllipse<
     private final boolean subscribedCircle;
 
     @lombok.Builder
-    private SVGEllipse(Ellipse<E, C> ellipse, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes) {
-        super(ellipse, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes);
+    private SVGEllipse(Ellipse<E, C> ellipse, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
+        super(ellipse, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
         this.subscribedCircle = circumscribedCircle;
     }
 

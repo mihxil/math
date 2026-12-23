@@ -4,6 +4,7 @@ import lombok.extern.java.Log;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
@@ -37,6 +38,7 @@ import org.meeuw.math.svg.dim3.SVGSphere;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 import static org.meeuw.math.svg.SVGDocument.default3DDocument;
 import static org.meeuw.math.svg.dim3.SVGPolyhedron.HiddenEdges.DOTTED;
@@ -200,6 +202,28 @@ public class SVGTest {
             Arguments.of("stadium", new Stadium<>(RationalNumber.of(45), RationalNumber.of(80), Angle.degrees(30))),
             Arguments.of("reuleaux-triangle", new ReuleauxTriangle<>(RationalNumber.of(140)))
         );
+    }
+
+    /**
+     * A figure that turns: the figure and its circumscribed circle turn, the circumscribed rectangle changes with it.
+     */
+    @Test
+    void turningFigure() throws Exception {
+        var document = default2DDocument()
+            .withSize(size)
+            .addGrid(b -> b.spacing(spacing))
+            .addInfo(b -> b.period(Duration.ofSeconds(10)))
+            .addOutlinedFigure(new Stadium<>(RationalNumber.of(35), RationalNumber.of(80)), b -> b
+                .circumscribedCircle(true)
+                .circumscribedRectangle(true)
+                .period(Duration.ofSeconds(10))
+            );
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, "stadium-turning.svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+        StringWriter writer = new StringWriter();
+        SVG.marshal(document.buildDocument(), new StreamResult(writer));
+        assertThat(writer.toString()).contains("<animateTransform", "type=\"rotate\"", "attributeName=\"width\"", "id=\"turning-info\"", "attributeName=\"display\"");
     }
 
     /**

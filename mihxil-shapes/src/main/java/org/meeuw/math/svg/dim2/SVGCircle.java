@@ -1,5 +1,6 @@
 package org.meeuw.math.svg.dim2;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -17,8 +18,8 @@ public class SVGCircle<
 
 
     @lombok.Builder
-    private SVGCircle(Circle<E, C> circle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes) {
-        super(circle, false, circumscribedRectangle, null, circumscribedRectangleAttributes);
+    private SVGCircle(Circle<E, C> circle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
+        super(circle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period);
     }
 
     @Override

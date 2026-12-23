@@ -40,8 +40,9 @@ class ShapesTest {
     void everyType() throws Exception {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
-                String svg = Shapes.figure(type.name(), "0.6", "6", "20", "true", "true", "true", "true");
-                assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ", "<path ");
+                String svg = Shapes.figure(type.name(), "0.6", "6", "3", "20", "10", "true", "true", "true", "true");
+                assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ", "<path ")
+                    .contains("<animateTransform");
                 assertThat(svg).as(type.name()).contains("id=\"info\"", "area: ", "perimeter: ");
                 continue;
             }
@@ -52,16 +53,35 @@ class ShapesTest {
     }
 
     /**
+     * A snapshot of a turning figure: standing still, at a part of a degree.
+     */
+    @Test
+    void figureSnapshot() throws Exception {
+        String svg = Shapes.figure("STAR_POLYGON", "", "5", "", "12.34", "0", "true", "true", "false", "true");
+        assertThat(svg).doesNotContain("<animate").contains("<polygon ");
+    }
+
+    /**
+     * The random points of a convex hull are the same for the same seed, and others for another.
+     */
+    @Test
+    void convexPolygonSeed() throws Exception {
+        String one = Shapes.figure("CONVEX_POLYGON", "", "8", "1", "0", "", "false", "false", "false", "false");
+        assertThat(Shapes.figure("CONVEX_POLYGON", "", "8", "1", "0", "", "false", "false", "false", "false")).isEqualTo(one);
+        assertThat(Shapes.figure("CONVEX_POLYGON", "", "8", "2", "0", "", "false", "false", "false", "false")).isNotEqualTo(one);
+    }
+
+    /**
      * What it is, and how large at size 1, is only written if asked.
      */
     @Test
     void info() throws Exception {
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false")).doesNotContain("id=\"info\"");
-        assertThat(Shapes.figure("CIRCLE", "", "", "0", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
+        assertThat(Shapes.figure("CIRCLE", "", "", "", "0", "", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
         // about the cube of size 1, not about how large it is drawn, with the formulas
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true"))
             .contains(">a = 1<", ">volume: a³ = 1<", ">surface area: 6 a² = 6<", "# faces: 6");
-        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "0", "false", "false", "false", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
+        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "", "0", "", "false", "false", "false", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
     }
 
     /**

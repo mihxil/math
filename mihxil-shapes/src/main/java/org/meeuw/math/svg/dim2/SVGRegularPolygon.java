@@ -1,5 +1,6 @@
 package org.meeuw.math.svg.dim2;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -23,8 +24,9 @@ public class SVGRegularPolygon<
         boolean inscribedCircle,
         boolean circumscribedRectangle,
         Consumer<Element> circumscribedCircleAttributes,
-        Consumer<Element> circumscribedRectangleAttributes) {
-        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes);
+        Consumer<Element> circumscribedRectangleAttributes,
+        Duration period) {
+        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
         this.inscribedCircle = inscribedCircle;
     }
 

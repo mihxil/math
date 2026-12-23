@@ -2,6 +2,7 @@ package org.meeuw.math.svg;
 
 import java.io.IOException;
 import java.io.StringReader;
+import java.time.Duration;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -13,14 +14,17 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.Formulas;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.text.RationalNumberConfiguration;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.AST;
 import org.meeuw.math.arithmetic.ast.Expression;
 import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.shapes.dim2.Figure;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
@@ -41,15 +45,28 @@ public class SVGInfo<
 
     private static final int MATHML_SCALE = 10;
 
+    private final Duration period;
+
+    /**
+     * For how many moments of a turn the info is calculated: it changes at those moments.
+     */
+    private static final int FRAMES = 72;
+
     /**
      * @param filter which info to write, or {@code null} for all
      * @param shapes the shapes to describe, or {@code null} for those of the document. E.g. the shapes as large as
      *               they are, while they are drawn larger (since 1.1)
      * @param mathml whether to write the formulas also in MathML, for viewers that can show it, or {@code null} for
      *               {@code true} (since 1.1)
+     * @param period if not {@code null}, the figures turn in this time, like they are drawn, and what changes with that
+     *               (like the rectangle around them) is written apart, at the bottom, changing with it (since 1.1)
      */
     @lombok.Builder
-    private SVGInfo(Predicate<Info> filter, List<? extends Shape<E, C, ?, ?>> shapes, Boolean mathml) {
+    private SVGInfo(Predicate<Info> filter, List<? extends Shape<E, C, ?, ?>> shapes, Boolean mathml, Duration period) {
+        if (period != null && (period.isNegative() || period.isZero())) {
+            throw new IllegalArgumentException("The period of a turn must be positive, but is " + period);
+        }
+        this.period = period;
         this.filter = filter == null ? i -> true : filter;
         this.shapes = shapes;
         this.mathml = mathml == null || mathml;
@@ -71,7 +88,7 @@ public class SVGInfo<
 
     @Override
     public void fill(SVGDocument<E, C>  svgDocument, Element g) {
-        List<Line> lines = new ArrayList<>();
+        List<List<Line>> frames = new ArrayList<>();
         try (var reset = ConfigurationService.setConfiguration((b) -> b
             .configure(NumberConfiguration.class, (nc) ->
                 nc.withMaximalPrecision(1))
@@ -79,9 +96,27 @@ public class SVGInfo<
                 rc.withMode(RationalNumberConfiguration.Mode.DECIMAL_WITH_REPEAT)
             )
         )) {
-            for (Shape<E, C, ?, ?> shape : shapes == null ? svgDocument.shapes : shapes) {
-                lines(shape, lines);
+            for (int frame = 0; frame < (period == null ? 1 : FRAMES); frame++) {
+                List<Line> lines = new ArrayList<>();
+                for (Shape<E, C, ?, ?> shape : shapes == null ? svgDocument.shapes : shapes) {
+                    lines(turned(shape, frame), lines);
+                }
+                frames.add(lines);
             }
+        }
+        // what doesn't change as it turns is written as usual, what does at the bottom
+        List<Line> lines = new ArrayList<>();
+        List<Integer> changing = new ArrayList<>();
+        for (int i = 0; i < frames.get(0).size(); i++) {
+            int index = i;
+            if (frames.stream().allMatch(f -> f.get(index).text().equals(frames.get(0).get(index).text()))) {
+                lines.add(frames.get(0).get(i));
+            } else {
+                changing.add(i);
+            }
+        }
+        if (!changing.isEmpty()) {
+            g.appendChild(changing(svgDocument, g.getOwnerDocument(), frames, changing));
         }
         Element info = createElement(g.getOwnerDocument(), "text");
         info.setAttribute("id", "info");
@@ -111,6 +146,65 @@ public class SVGInfo<
         } else {
             g.appendChild(info);
         }
+    }
+
+    /**
+     * The shape as it has turned at the frame, if it is a figure that turns.
+     */
+    private Shape<E, C, ?, ?> turned(Shape<E, C, ?, ?> shape, int frame) {
+        if (frame == 0 || !(shape instanceof Figure<?, ?> figure)) {
+            return shape;
+        }
+        @SuppressWarnings("unchecked")
+        Figure<E, C> f = (Figure<E, C>) figure;
+        return f.rotate(Angle.turns(RationalNumber.of(frame, FRAMES)));
+    }
+
+    /**
+     * The lines that change as the figures turn, at the bottom: for each, a text for each of its values, shown only
+     * at the moments it has that value.
+     */
+    private Element changing(SVGDocument<E, C> svgDocument, Document document, List<List<Line>> frames, List<Integer> changing) {
+        Element group = createElement(document, "g");
+        group.setAttribute("id", "turning-info");
+        group.setAttribute("font-size", svgDocument.textSize() + "");
+        group.setAttribute("fill", "blue");
+        for (int n = 0; n < changing.size(); n++) {
+            int index = changing.get(n);
+            List<String> values = frames.stream().map(f -> f.get(index).text()).toList();
+            for (String value : new LinkedHashSet<>(values)) {
+                Element text = createElement(document, "text");
+                text.setAttribute("x", "0");
+                text.setAttribute("y", "100%");
+                // from the bottom up, and a bit above it, for what goes below the line
+                text.setAttribute("dy", String.valueOf(-svgDocument.textSize() * (changing.size() - n - 0.7)));
+                text.setTextContent(value);
+                Element animate = createElement(document, "animate");
+                animate.setAttribute("attributeName", "display");
+                animate.setAttribute("calcMode", "discrete");
+                animate.setAttribute("dur", period.toMillis() / 1000d + "s");
+                animate.setAttribute("repeatCount", "indefinite");
+                // only the moments it appears or disappears
+                StringJoiner keyTimes = new StringJoiner(";");
+                StringJoiner displays = new StringJoiner(";");
+                for (int frame = 0; frame < values.size(); frame++) {
+                    boolean shown = values.get(frame).equals(value);
+                    if (frame == 0 || shown != values.get(frame - 1).equals(value)) {
+                        keyTimes.add(String.format(Locale.ROOT, "%.4f", (double) frame / values.size()));
+                        displays.add(shown ? "inline" : "none");
+                    }
+                }
+                animate.setAttribute("keyTimes", keyTimes.toString());
+                animate.setAttribute("values", displays.toString());
+                text.appendChild(animate);
+                if (!values.get(0).equals(value)) {
+                    // before the animation starts, only the first is shown
+                    text.setAttribute("display", "none");
+                }
+                group.appendChild(text);
+            }
+        }
+        return group;
     }
 
     private void lines(Shape<E, C, ?, ?> shape, List<Line> lines) {

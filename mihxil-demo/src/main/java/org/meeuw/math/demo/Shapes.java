@@ -97,17 +97,22 @@ public class Shapes {
      * @param sides      whether it uses the number of sides
      * @param height     whether it uses the height
      * @param heightLabel what the height is relative to: e.g. the edge, or the radius
+     * @param seed       whether it is made from random points, of which the seed can be chosen
      * @param links      more about it, from its {@link org.meeuw.math.shapes.Shape#getDescription() description}
      */
-    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, List<Link> links) implements Json.Writable {
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, List<Link> links) implements Json.Writable {
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) {
-            this(name, label, group, dimensions, sides, height, heightLabel, links(name, dimensions));
+            this(name, label, group, dimensions, sides, height, heightLabel, false);
+        }
+
+        Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed) {
+            this(name, label, group, dimensions, sides, height, heightLabel, seed, links(name, dimensions));
         }
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "links", links);
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "links", links);
         }
 
         /**
@@ -115,7 +120,7 @@ public class Shapes {
          */
         private static List<Link> links(String name, int dimensions) {
             RealNumber one = RealNumber.of(1.0);
-            return (dimensions == 2 ? figure(name, one, one, 5, Angle.degrees(0)) : solid(name, one, one, 5)).getDescription().links();
+            return (dimensions == 2 ? figure(name, one, one, 5, 0, Angle.degrees(0)) : solid(name, one, one, 5)).getDescription().links();
         }
     }
 
@@ -138,7 +143,7 @@ public class Shapes {
         result.add(new Type("RHOMBUS", "Rhombus", "Figures in the plane", 2, false, true, "Other diagonal / diagonal"));
         result.add(new Type("TRAPEZOID", "Isosceles trapezoid", "Figures in the plane", 2, false, true, "Height / base"));
         result.add(new Type("KITE", "Kite", "Figures in the plane", 2, false, true, "Tail / width"));
-        result.add(new Type("CONVEX_POLYGON", "Convex hull of random points", "Figures in the plane", 2, true, false, null));
+        result.add(new Type("CONVEX_POLYGON", "Convex hull of random points", "Figures in the plane", 2, true, false, null, true));
         result.add(new Type("ANNULUS", "Annulus", "Figures in the plane", 2, false, true, "Width / inner radius"));
         result.add(new Type("CIRCULAR_SECTOR", "Circular sector", "Figures in the plane", 2, false, true, "Arc / radius"));
         result.add(new Type("CIRCULAR_SEGMENT", "Circular segment", "Figures in the plane", 2, false, true, "Arc / radius"));
@@ -198,7 +203,7 @@ public class Shapes {
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
         SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
         String color = blank(fill) ? null : fill.trim();
-        Duration turn = blank(period) || Double.parseDouble(period.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(period.trim()) * 1000));
+        Duration turn = period(period);
         FieldVector3<RealNumber, RealNumber> turnAxis = direction(axis, AXIS, "The axis");
         double distance = blank(eye) ? EYE : Double.parseDouble(eye.trim());
         if (!(distance > 0)) {
@@ -244,20 +249,24 @@ public class Shapes {
      * @param height                 the second radius of an ellipse relative to the first, or the height of a
      *                               rectangle relative to its width
      * @param sides                  the number of sides of a regular polygon
-     * @param angle                  how far (in whole degrees) it is turned
+     * @param seed                   the seed of the random points, of a convex hull, or empty for 0
+     * @param angle                  how far (in degrees) it is turned
+     * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
      * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
      * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
      * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
      * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
      * @return the SVG document, as a string
      */
-    public static String figure(String type, String height, String sides, String angle,
+    public static String figure(String type, String height, String sides, String seed, String angle, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                                 String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
-        Angle turned = Angle.degrees(blank(angle) ? 0 : (int) Math.round(Double.parseDouble(angle.trim())));
-        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).circumscribedCircle();
+        long randomSeed = blank(seed) ? 0 : Long.parseLong(seed.trim());
+        // also parts of degrees, for a snapshot of a turning figure
+        Angle turned = blank(angle) ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
+        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).circumscribedCircle();
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
             / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
@@ -265,24 +274,25 @@ public class Shapes {
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-            .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).getDescription()))
+            .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).getDescription()))
             .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
         if (Boolean.parseBoolean(info)) {
             // about the figure of size 1, which the height is relative to, and not about how large it is drawn
-            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned))));
+            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned))).period(period(period)));
         }
-        Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).times(s);
+        Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, randomSeed, turned).times(s);
+        Duration turn = period(period);
         if (figure instanceof Circle<RealNumber, RealNumber> c) {
-            document.addCircle(c, b -> b.circumscribedRectangle(rectangle));
+            document.addCircle(c, b -> b.circumscribedRectangle(rectangle).period(turn));
         } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
-            document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+            document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
         } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
             document.addRegularPolygon(polygon, b -> b
-                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)));
+                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).period(turn));
         } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
-            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
         } else {
-            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -369,7 +379,7 @@ public class Shapes {
         return new ConicalFrustum<>(radius, radius.dividedBy(2), height);
     }
 
-    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, int sides, Angle angle) {
+    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, int sides, long seed, Angle angle) {
         return switch (type) {
             case "CIRCLE" -> new Circle<>(size);
             case "ELLIPSE" -> new Ellipse<>(size, height, angle);
@@ -381,7 +391,7 @@ public class Shapes {
             case "RHOMBUS" -> new Rhombus<>(size, height.times(size), angle);
             case "TRAPEZOID" -> Trapezoid.isosceles(size, size.dividedBy(2), height.times(size)).rotate(angle);
             case "KITE" -> new Kite<>(size.times(0.4), height.times(size), size, angle);
-            case "CONVEX_POLYGON" -> convexPolygon(sides, size).rotate(angle);
+            case "CONVEX_POLYGON" -> convexPolygon(sides, seed, size).rotate(angle);
             case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size, angle);
             case "CIRCULAR_SECTOR" -> new CircularSector<>(size, radians(height), angle);
             case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, radians(height), angle);
@@ -389,6 +399,13 @@ public class Shapes {
             case "REULEAUX_TRIANGLE" -> new ReuleauxTriangle<>(size, angle);
             default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
         };
+    }
+
+    /**
+     * How long a turn takes, from a number of seconds, or {@code null} to stand still.
+     */
+    static Duration period(String seconds) {
+        return blank(seconds) || Double.parseDouble(seconds.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(seconds.trim()) * 1000));
     }
 
     /**
@@ -405,11 +422,11 @@ public class Shapes {
     }
 
     /**
-     * The convex hull of a number of points, the same ones each time for the same number, in a square with sides twice
-     * the size.
+     * The convex hull of a number of random points, in a square with sides twice the size. The same ones each time for
+     * the same seed.
      */
-    static ConvexPolygon<RealNumber, RealNumber> convexPolygon(int points, RealNumber size) {
-        Random random = new Random(points);
+    static ConvexPolygon<RealNumber, RealNumber> convexPolygon(int points, long seed, RealNumber size) {
+        Random random = new Random(seed);
         List<FieldVector2<RealNumber, RealNumber>> list = new ArrayList<>();
         for (int i = 0; i < points; i++) {
             list.add(FieldVector2.of(size.times(random.nextDouble() * 2 - 1), size.times(random.nextDouble() * 2 - 1)));

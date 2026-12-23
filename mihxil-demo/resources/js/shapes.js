@@ -14,6 +14,7 @@ const PARAMETERS = {
     shape: 'shapes_type',
     shape_height: 'shapes_height',
     shape_sides: 'shapes_sides',
+    shape_seed: 'shapes_seed',
     shape_angle: 'shapes_angle',
     shape_behind: 'shapes_hidden',
     shape_filled: 'shapes_filled',
@@ -50,7 +51,7 @@ export class ShapesClass extends BaseClass {
         // drawing again only makes sense if something changed
         this.form.addEventListener('input', () => this.updateButton());
         this.form.addEventListener('change', () => this.updateButton());
-        // a turning solid has no angle of its own, the field shows how far it has turned
+        // a turning shape has no angle of its own, the field shows how far it has turned
         this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
         this.showAngle();
         // drawing again on every change, once java is ready
@@ -76,7 +77,7 @@ export class ShapesClass extends BaseClass {
             this.paused.checked = !this.paused.checked;
             this.pause();
         });
-        // a turning solid can be turned by dragging it: that moves the clock of its animation
+        // a turning shape can be turned by dragging it: that moves the clock of its animation
         this.svg.addEventListener('pointerdown', event => this.startDragging(event));
         this.svg.addEventListener('pointermove', event => this.dragging(event));
         this.svg.addEventListener('pointerup', event => this.stopDragging(event));
@@ -132,6 +133,9 @@ export class ShapesClass extends BaseClass {
         }
         this.form.querySelector('.shapes_height').hidden = !type.height;
         this.form.querySelector('.shapes_sides').hidden = !type.sides;
+        this.form.querySelector('.shapes_seed').hidden = !type.seed;
+        // of random points, the number of points is chosen, not that of the sides
+        this.form.querySelector('label[for=shapes_sides]').textContent = type.seed ? 'Points' : 'Sides';
         // where to read more about it
         const links = this.form.querySelector('#shapes_links');
         links.replaceChildren();
@@ -149,10 +153,10 @@ export class ShapesClass extends BaseClass {
         for (const element of this.form.querySelectorAll('.shapes_2d')) {
             element.hidden = !flat;
         }
-        // How far a turning solid is turned depends only on the moment, which is set by pausing and dragging. So the
+        // How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the
         // angle only shows how far it is turned. Disabled, it stays out of the URL too.
         this.form.querySelector('#shapes_angle').disabled = this.turning();
-        // and only a turning solid can be paused
+        // and only a turning shape can be paused
         this.form.querySelector('#shapes_paused').closest('div').hidden = !this.turning();
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
@@ -160,12 +164,12 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Keeps showing how far a turning solid has turned, on every frame of the browser. Set to stand still, it stays
+     * Keeps showing how far a turning shape has turned, on every frame of the browser. Set to stand still, it stays
      * at that angle.
      */
     showAngle() {
         const angle = this.form.querySelector('#shapes_angle');
-        // the solid as it is drawn, the period in the field may have changed already
+        // the shape as it is drawn, the period in the field may have changed already
         const svg = this.turnable();
         if (angle.disabled && svg) {
             const degrees = String(Math.round(svg.getCurrentTime() / this.period * 360) % 360);
@@ -178,7 +182,7 @@ export class ShapesClass extends BaseClass {
 
     /**
      * The values of the fields that the drawing depends on. Not the color, which is set without drawing, and not the
-     * angle of a turning solid, which only shows how far it has turned.
+     * angle of a turning shape, which only shows how far it has turned.
      */
     parameters() {
         return JSON.stringify([...this.form.querySelectorAll('input, select')]
@@ -208,10 +212,10 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Whether the chosen type is a solid, and it is set to turn.
+     * Whether the chosen shape is set to turn.
      */
     turning() {
-        return this.types.get(this.type.value)?.dimensions === 3
+        return this.types.has(this.type.value)
             && Number(this.form.querySelector('#shapes_period').value) > 0;
     }
 
@@ -285,7 +289,7 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * The drawn svg, if it is of a turning solid, which can be dragged.
+     * The drawn svg, if it is of a turning shape, which can be dragged.
      */
     turnable() {
         const svg = this.svg.querySelector('svg.turnable');
@@ -293,7 +297,7 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Pauses the turning solid, or lets it turn again, as the checkbox says.
+     * Pauses the turning shape, or lets it turn again, as the checkbox says.
      */
     pause() {
         const svg = this.turnable();
@@ -313,7 +317,8 @@ export class ShapesClass extends BaseClass {
         if (!svg) {
             return;
         }
-        this.drag = {x: event.clientX, y: event.clientY, time: svg.getCurrentTime(), moved: false, direction: this.dragDirection()};
+        this.drag = {x: event.clientX, y: event.clientY, time: svg.getCurrentTime(), moved: false, direction: this.dragDirection(),
+            flat: this.types.get(this.type.value)?.dimensions === 2, angle: this.pointerAngle(svg, event)};
         svg.pauseAnimations();
         this.svg.setPointerCapture(event.pointerId);
         event.preventDefault();
@@ -461,8 +466,9 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Dragging the solid turns it as if it is held at its front: only how far it is dragged in the direction its
-     * front moves counts, and dragging that far over the whole width of the drawing turns it once around.
+     * Dragging a figure turns it as far as the pointer goes around the middle. Dragging a solid turns it as if it is
+     * held at its front: only how far it is dragged in the direction its front moves counts, and dragging that far over
+     * the whole width of the drawing turns it once around.
      */
     dragging(event) {
         const svg = this.turnable();
@@ -474,9 +480,27 @@ export class ShapesClass extends BaseClass {
         if (Math.hypot(dx, dy) > 3) {
             this.drag.moved = true;
         }
-        const [ux, uy] = this.drag.direction;
-        const time = this.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * this.period;
+        let time;
+        if (this.drag.flat) {
+            // a figure turns around the middle of the drawing, as far as the pointer goes round it
+            let turned = this.pointerAngle(svg, event) - this.drag.angle;
+            turned -= Math.round(turned / (2 * Math.PI)) * 2 * Math.PI;
+            this.drag.angle += turned;
+            this.drag.time += turned / (2 * Math.PI) * this.period;
+            time = this.drag.time;
+        } else {
+            const [ux, uy] = this.drag.direction;
+            time = this.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * this.period;
+        }
         svg.setCurrentTime(((time % this.period) + this.period) % this.period);
+    }
+
+    /**
+     * The angle of the pointer around the middle of the drawing, in radians, increasing clockwise, as the figures turn.
+     */
+    pointerAngle(svg, event) {
+        const box = svg.getBoundingClientRect();
+        return Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2);
     }
 
     /**
@@ -511,7 +535,7 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
+     * Downloads the shown drawing as an SVG file, in its own size. A turning shape starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
      */
     download() {
@@ -523,7 +547,7 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * What a snapshot of a paused turning solid is drawn from: the shape as it was drawn, the angle it has turned to, and
+     * What a snapshot of a paused turning shape is drawn from: the shape as it was drawn, the angle it has turned to, and
      * the color it has now, as a string. Null if no snapshot is offered.
      */
     snapshotKey() {
@@ -537,7 +561,7 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Offers the snapshot if the solid is paused, and calculates it in the background, so that its size can be shown,
+     * Offers the snapshot if the shape is paused, and calculates it in the background, so that its size can be shown,
      * and it can be downloaded at once. That starts a moment after the last change, because while it is dragged, or a
      * color is picked, it changes all the time.
      */
@@ -556,15 +580,16 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Has java draw the snapshot, once: a turning solid as it stands now, as a new, still drawing at the angle it has
+     * Has java draw the snapshot, once: a turning shape as it stands now, as a new, still drawing at the angle it has
      * turned to. That is not the same as the frame that is shown: the browser shows something in between the
      * calculated frames, and a still drawing is calculated more precisely.
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor, info} = JSON.parse(snapshot.key);
+            const {flat, type, height, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             try {
-                snapshot.text = await BaseClass.exclusively(async () =>
+                snapshot.text = await BaseClass.exclusively(async () => flat ?
+                    await this.Class.figure(type, height, sides, seed, angle, '0', circle, rectangle, inscribed, info) :
                     await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
                 return snapshot.text;
             } catch (e) {
@@ -668,7 +693,7 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning solid.
+     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning shape.
      */
     updateSizes() {
         const source = this.source();
@@ -702,7 +727,7 @@ export class ShapesClass extends BaseClass {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
-        const period = flat ? 0 : Number(value('shapes_period'));
+        const period = Number(value('shapes_period'));
         // the picture there is no longer what the fields say: it stands still, and grey, until the next one is there
         const shown = this.svg.querySelector('svg');
         shown?.pauseAnimations();
@@ -726,8 +751,8 @@ export class ShapesClass extends BaseClass {
     async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
-                value('shapes_type'), value('shapes_height'), value('shapes_sides'),
-                value('shapes_angle'),
+                value('shapes_type'), value('shapes_height'), value('shapes_sides'), value('shapes_seed'),
+                this.turning() ? '0' : value('shapes_angle'), value('shapes_period'),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
                 checked('shapes_info')) :
             await Shapes.svg(
@@ -736,13 +761,17 @@ export class ShapesClass extends BaseClass {
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
-        this.still = flat ? null : {
+        this.still = flat ? {
+            flat: true, type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'), seed: value('shapes_seed'),
+            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
+            inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info')
+        } : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
             lightColor: value('shapes_light_color'), info: checked('shapes_info')
         };
-        // a paused solid stays at the same moment when it is drawn again
+        // a paused shape stays at the same moment when it is drawn again
         const previous = this.turnable();
         if (previous) {
             this.moment = previous.getCurrentTime();

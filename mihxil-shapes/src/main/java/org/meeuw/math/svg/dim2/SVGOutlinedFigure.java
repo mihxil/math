@@ -15,6 +15,7 @@
  */
 package org.meeuw.math.svg.dim2;
 
+import java.time.Duration;
 import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -39,8 +40,8 @@ public class SVGOutlinedFigure<
     extends SVGFigure<E, C, OutlinedFigure<E, C>> {
 
     @lombok.Builder
-    private SVGOutlinedFigure(OutlinedFigure<E, C> figure, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes) {
-        super(figure, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes);
+    private SVGOutlinedFigure(OutlinedFigure<E, C> figure, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
+        super(figure, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
     }
 
     @Override
