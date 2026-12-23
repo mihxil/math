@@ -21,6 +21,7 @@ const PARAMETERS = {
     shape_behind: 'shapes_hidden',
     shape_filled: 'shapes_filled',
     shape_fill: 'shapes_fill',
+    shape_turning: 'shapes_turning',
     shape_turn: 'shapes_period',
     shape_paused: 'shapes_paused',
     shape_axis: 'shapes_axis',
@@ -55,6 +56,7 @@ export class ShapesClass extends BaseClass {
         this.form.addEventListener('change', () => this.updateButton());
         // a turning shape has no angle of its own, the field shows how far it has turned
         this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
+        this.form.querySelector('#shapes_turning').addEventListener('change', () => this.showParameters());
         this.showAngle();
         // drawing again on every change, once java is ready
         for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)')) {
@@ -163,8 +165,11 @@ export class ShapesClass extends BaseClass {
         // How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the
         // angle only shows how far it is turned. Disabled, it stays out of the URL too.
         this.form.querySelector('#shapes_angle').disabled = this.turning();
-        // and only a turning shape can be paused
+        // and only a turning shape can be paused, and takes time to turn. Disabled, that stays out of the URL.
+        const turning = this.form.querySelector('#shapes_turning').checked;
         this.form.querySelector('#shapes_paused').closest('div').hidden = !this.turning();
+        this.form.querySelector('.shapes_period').hidden = !turning;
+        this.form.querySelector('#shapes_period').disabled = !turning;
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
@@ -222,8 +227,14 @@ export class ShapesClass extends BaseClass {
      * Whether the chosen shape is set to turn.
      */
     turning() {
-        return this.types.has(this.type.value)
-            && Number(this.form.querySelector('#shapes_period').value) > 0;
+        return this.types.has(this.type.value) && Number(this.chosenPeriod()) > 0;
+    }
+
+    /**
+     * How many seconds it takes to turn around once, as chosen, or 0 if it does not turn.
+     */
+    chosenPeriod() {
+        return this.form.querySelector('#shapes_turning').checked ? this.form.querySelector('#shapes_period').value : '0';
     }
 
     /**
@@ -274,6 +285,11 @@ export class ShapesClass extends BaseClass {
             } else {
                 field.value = value;
             }
+        }
+        // links from before there was a checkbox for it: those that stand still have a period of 0
+        if (params.get('shape_turn') === '0') {
+            this.form.querySelector('#shapes_turning').checked = false;
+            this.form.querySelector('#shapes_period').value = this.form.querySelector('#shapes_period').defaultValue;
         }
     }
 
@@ -750,7 +766,7 @@ export class ShapesClass extends BaseClass {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
-        const period = Number(value('shapes_period'));
+        const period = Number(this.chosenPeriod());
         // the picture there is no longer what the fields say: it stands still, and grey, until the next one is there
         const shown = this.svg.querySelector('svg');
         shown?.pauseAnimations();
@@ -775,14 +791,14 @@ export class ShapesClass extends BaseClass {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
-                this.turning() ? '0' : value('shapes_angle'), value('shapes_period'),
+                this.turning() ? '0' : value('shapes_angle'), this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
                 checked('shapes_info')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
+                this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
