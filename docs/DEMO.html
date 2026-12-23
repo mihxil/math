@@ -2617,7 +2617,7 @@ table(rows) {
     </div>
     <div class="shapes_3d">
       <label for="shapes_eye">Eye distance</label>
-      <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="any" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
+      <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="50" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
     </div>
     <div class="shapes_3d">
       <label for="shapes_light">Light from (x, y, z)</label>
@@ -2709,7 +2709,8 @@ table(rows) {
             .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
-        document.addInfo();
+        <span class="comment">// about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn</span>
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(unit)));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -2749,7 +2750,8 @@ table(rows) {
         .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).getDescription()))
         .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
-        document.addInfo();
+        <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned))));
     }
     <span class="keyword">switch</span> (type) {
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CIRCLE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCircle(<span class="keyword">new</span> Circle&lt;&gt;(s), b -&gt; b.circumscribedRectangle(rectangle));
@@ -3598,7 +3600,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 21:20:08 UTC
+Last updated 2026-12-23 21:26:29 UTC
 </div>
 </div>
 </body>
