@@ -99,6 +99,7 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
             case RADIANS -> "" + radians();
             case TURNS -> turns() + " turns";
             case DEGREES -> degrees() + "°";
+            case GRADIANS -> gradians() + " gon";
         };
     }
 
@@ -148,6 +149,17 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
      */
     public RationalNumber  degrees() {
         return value.times(360);
+    }
+
+    /**
+     * Returns this angle as an exact number of gradians: a quarter turn is 100 gradians.
+     *
+     * @return the normalized turn fraction multiplied by {@code 400}
+     * @see <a href="https://en.wikipedia.org/wiki/Gradian">Wikipedia: Gradian</a>
+     * @since 1.1
+     */
+    public RationalNumber gradians() {
+        return value.times(400);
     }
 
     /**

@@ -153,3 +153,6 @@ milliseconds.
   Both are an `IllegalArgumentException`; catch that, or `NotParsable`. Parsing a string without digits in the
   `ROUND_VALUE` notation also throws `NotParsable`, instead of a `StringIndexOutOfBoundsException`, so
   `getConstant` of a name that is no constant gives nothing.
+* The info that `SVGInfo` writes in a drawing is dark gray (`SVGInfo.DEFAULT_COLOR`) instead of blue. Set
+  `SVGInfo.Builder.color("blue")` to keep it blue.
+* `AngleConfiguration.Unit` has a fourth unit, `GRADIANS`: a `switch` over its values needs a case for it.

@@ -48,6 +48,21 @@ public class SVGInfo<
     private final Duration period;
 
     /**
+     * The color of the info, if none is given: a dark gray, which goes with everything.
+     *
+     * @since 1.1
+     */
+    public static final String DEFAULT_COLOR = "#444444";
+
+    /**
+     * How much of a fill color is left in {@link #colorFor(String) the color of the info} that goes with it: the rest
+     * is black. Chosen by us, so that text in the colors of light fills is still easy to read.
+     */
+    private static final double SHADE = 0.45;
+
+    private final String color;
+
+    /**
      * For how many moments of a turn the info is calculated: it changes at those moments.
      */
     private static final int FRAMES = 72;
@@ -60,9 +75,12 @@ public class SVGInfo<
      *               {@code true} (since 1.1)
      * @param period if not {@code null}, the figures turn in this time, like they are drawn, and what changes with that
      *               (like the rectangle around them) is written apart, at the bottom, changing with it (since 1.1)
+     * @param color  the color of the text, or {@code null} for {@link #DEFAULT_COLOR}. See also
+     *               {@link #colorFor(String)} (since 1.1)
      */
     @lombok.Builder
-    private SVGInfo(Predicate<Info> filter, List<? extends Shape<E, C, ?, ?>> shapes, Boolean mathml, Duration period) {
+    private SVGInfo(Predicate<Info> filter, List<? extends Shape<E, C, ?, ?>> shapes, Boolean mathml, Duration period, String color) {
+        this.color = color == null ? DEFAULT_COLOR : color;
         if (period != null && (period.isNegative() || period.isZero())) {
             throw new IllegalArgumentException("The period of a turn must be positive, but is " + period);
         }
@@ -123,7 +141,7 @@ public class SVGInfo<
         info.setAttribute("x", String.valueOf(0));
         info.setAttribute("y", String.valueOf(0));
         info.setAttribute("font-size", svgDocument.textSize() +"");
-        info.setAttribute("fill", "blue");
+        info.setAttribute("fill", color);
         for (Line line : lines) {
             tspan(svgDocument, info, line.text());
         }
@@ -139,7 +157,7 @@ public class SVGInfo<
             foreign.setAttribute("transform", "scale(" + 1d / MATHML_SCALE + ")");
             foreign.setAttribute("width", (100 * MATHML_SCALE) + "%");
             foreign.setAttribute("height", (100 * MATHML_SCALE) + "%");
-            foreign.appendChild(xhtml(g.getOwnerDocument(), svgDocument.textSize() * MATHML_SCALE, lines));
+            foreign.appendChild(xhtml(g.getOwnerDocument(), svgDocument.textSize() * MATHML_SCALE, color, lines));
             choice.appendChild(foreign);
             choice.appendChild(info);
             g.appendChild(choice);
@@ -168,7 +186,7 @@ public class SVGInfo<
         Element group = createElement(document, "g");
         group.setAttribute("id", "turning-info");
         group.setAttribute("font-size", svgDocument.textSize() + "");
-        group.setAttribute("fill", "blue");
+        group.setAttribute("fill", color);
         for (int n = 0; n < changing.size(); n++) {
             int index = changing.get(n);
             List<String> values = frames.stream().map(f -> f.get(index).text()).toList();
@@ -243,10 +261,10 @@ public class SVGInfo<
     }
 
     /**
-     * The lines as XHTML, as large and as blue as the text.
+     * The lines as XHTML, as large and in the same color as the text.
      */
-    private static Node xhtml(Document document, double textSize, List<Line> lines) {
-        String xhtml = "<div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"mihxil-info\" style=\"font-size: " + textSize + "px; line-height: 1.2; color: blue; white-space: nowrap\">"
+    private static Node xhtml(Document document, double textSize, String color, List<Line> lines) {
+        String xhtml = "<div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"mihxil-info\" style=\"font-size: " + textSize + "px; line-height: 1.2; color: " + escape(color) + "; white-space: nowrap\">"
             // fractions as large as the rest, not as small as is usual in a line of text (only here, if the svg is in a page)
             + "<style>.mihxil-info math { math-style: normal }</style>"
             + lines.stream().map(l -> "<div>" + l.xhtml() + "</div>").collect(Collectors.joining())
@@ -259,6 +277,27 @@ public class SVGInfo<
         } catch (ParserConfigurationException | SAXException | IOException e) {
             throw new IllegalStateException(xhtml + ": " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * A color for the info that goes with a fill color: the same, but darker, so that it is easy to read on white.
+     *
+     * @param fill a color like {@code #b3cce6} (or {@code #bce}), or {@code null}
+     * @return the darker color, or {@link #DEFAULT_COLOR} if the fill is not a color like that
+     * @since 1.1
+     */
+    public static String colorFor(String fill) {
+        if (fill == null || !fill.matches("#(\\p{XDigit}{3}|\\p{XDigit}{6})")) {
+            return DEFAULT_COLOR;
+        }
+        String hex = fill.length() == 4
+            ? "" + fill.charAt(1) + fill.charAt(1) + fill.charAt(2) + fill.charAt(2) + fill.charAt(3) + fill.charAt(3)
+            : fill.substring(1);
+        StringBuilder result = new StringBuilder("#");
+        for (int i = 0; i < 6; i += 2) {
+            result.append(String.format("%02x", (int) Math.round(Integer.parseInt(hex.substring(i, i + 2), 16) * SHADE)));
+        }
+        return result.toString();
     }
 
     private static String math(String mathml) {

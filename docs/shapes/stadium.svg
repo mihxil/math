@@ -80,7 +80,7 @@
     <g>
         <switch>
             <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
-                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: #444444; white-space: nowrap">
                     <style>.mihxil-info math { math-style: normal }</style>
                     <div>Stadium{radius: 45, length: 80, angle: 30°}</div>
                     <div>
@@ -150,7 +150,7 @@
                     <div>◌: 85</div>
                 </div>
             </foreignObject>
-            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+            <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
                 <tspan dy="4.0" x="0">Stadium{radius: 45, length: 80, angle: 30°}</tspan>
                 <tspan dy="4.0" x="0">r = 45, a = 80</tspan>
                 <tspan dy="4.0" x="0">area: π r² + 2 r a = 13561.7</tspan>

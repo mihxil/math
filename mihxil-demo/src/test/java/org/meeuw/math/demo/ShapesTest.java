@@ -62,6 +62,14 @@ class ShapesTest {
     }
 
     /**
+     * How far a figure is turned is written in degrees, like it is chosen.
+     */
+    @Test
+    void anglesInDegrees() throws Exception {
+        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "30", "", "false", "false", "false", "true")).contains("30°");
+    }
+
+    /**
      * The random points of a convex hull are the same for the same seed, and others for another.
      */
     @Test

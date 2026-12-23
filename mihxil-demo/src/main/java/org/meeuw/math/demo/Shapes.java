@@ -25,6 +25,7 @@ import java.util.function.Consumer;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -36,9 +37,11 @@ import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
+import org.meeuw.math.svg.SVGInfo;
 import org.meeuw.math.svg.SVGMetadata;
 import org.meeuw.math.svg.dim3.*;
 import org.meeuw.math.text.Link;
+import org.meeuw.math.text.configuration.AngleConfiguration;
 
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 import static org.meeuw.math.svg.SVGDocument.default3DDocument;
@@ -198,6 +201,13 @@ public class Shapes {
      */
     public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
                              String axis, String eye, String light, String lightColor, String info) throws TransformerException {
+        try (var reset = inDegrees()) {
+            return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info);
+        }
+    }
+
+    private static String drawSolid(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
+                             String axis, String eye, String light, String lightColor, String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
@@ -234,7 +244,8 @@ public class Shapes {
         }
         if (Boolean.parseBoolean(info)) {
             // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
-            document.addInfo(b -> b.shapes(List.of(unit)));
+            // in a darker shade of the color of the solid, if it is filled
+            document.addInfo(b -> b.shapes(List.of(unit)).color(SVGInfo.colorFor(color)));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -259,6 +270,14 @@ public class Shapes {
      * @return the SVG document, as a string
      */
     public static String figure(String type, String height, String sides, String seed, String angle, String period,
+                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
+                                String info) throws TransformerException {
+        try (var reset = inDegrees()) {
+            return drawFigure(type, height, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+        }
+    }
+
+    private static String drawFigure(String type, String height, String sides, String seed, String angle, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                                 String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
@@ -399,6 +418,13 @@ public class Shapes {
             case "REULEAUX_TRIANGLE" -> new ReuleauxTriangle<>(size, angle);
             default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
         };
+    }
+
+    /**
+     * Angles are written in degrees here, like they are chosen: e.g. how far a figure is turned, in its info.
+     */
+    static ConfigurationService.Reset inDegrees() {
+        return ConfigurationService.setConfiguration(b -> b.configure(AngleConfiguration.class, c -> c.withUnit(AngleConfiguration.Unit.DEGREES)));
     }
 
     /**

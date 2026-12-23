@@ -80,7 +80,7 @@
         </g>
     </g>
     <g>
-        <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+        <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
             <tspan dy="4.0" x="0">ConvexPolygon{vertices: [(-80,-20), (-10,-70), (70,-40), (60,60), (-50,70)]}</tspan>
             <tspan dy="4.0" x="0">area: 15550</tspan>
             <tspan dy="4.0" x="0">perimeter: 477.3</tspan>

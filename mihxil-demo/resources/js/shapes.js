@@ -220,15 +220,31 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Gives the drawn solid the chosen color.
+     * Gives the drawn solid the chosen color, and its info a darker shade of it.
      */
     color() {
         const color = this.form.querySelector('#shapes_fill').value;
-        for (const solid of this.svg.querySelectorAll('g[fill]')) {
+        for (const solid of this.svg.querySelectorAll('g[fill]:not(#turning-info)')) {
             solid.setAttribute('fill', color);
+        }
+        if (this.form.querySelector('#shapes_filled').checked) {
+            const info = ShapesClass.infoColor(color);
+            for (const text of this.svg.querySelectorAll('#info, #turning-info')) {
+                text.setAttribute('fill', info);
+            }
+            for (const div of this.svg.querySelectorAll('.mihxil-info')) {
+                div.style.color = info;
+            }
         }
         this.updateUrl();
         this.prepareSnapshot();
+    }
+
+    /**
+     * The color of the info that goes with a fill color, like SVGInfo.colorFor in java: 45% of it, the rest black.
+     */
+    static infoColor(fill) {
+        return '#' + [1, 3, 5].map(i => Math.round(parseInt(fill.substring(i, i + 2), 16) * 0.45).toString(16).padStart(2, '0')).join('');
     }
 
     /**

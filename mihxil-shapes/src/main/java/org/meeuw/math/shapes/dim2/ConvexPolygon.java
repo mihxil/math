@@ -68,7 +68,8 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
 
     private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> List<FieldVector2<E, C>> hull(Collection<FieldVector2<E, C>> points) {
         List<FieldVector2<E, C>> sorted = new ArrayList<>(points);
-        sorted.sort(Comparator.<FieldVector2<E, C>, E>comparing(FieldVector2::getX).thenComparing(FieldVector2::getY));
+        // by the values themselves: uncertain values that overlap may compare as equal, which is no order to sort by
+        sorted.sort(Comparator.<FieldVector2<E, C>>comparingDouble(p -> p.getX().doubleValue()).thenComparingDouble(p -> p.getY().doubleValue()));
         List<FieldVector2<E, C>> lower = half(sorted);
         Collections.reverse(sorted);
         List<FieldVector2<E, C>> upper = half(sorted);
@@ -80,7 +81,7 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
     private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> List<FieldVector2<E, C>> half(List<FieldVector2<E, C>> sorted) {
         List<FieldVector2<E, C>> result = new ArrayList<>();
         for (FieldVector2<E, C> p : sorted) {
-            while (result.size() >= 2 && !cross(result.get(result.size() - 2), result.get(result.size() - 1), p).isPositive()) {
+            while (result.size() >= 2 && cross(result.get(result.size() - 2), result.get(result.size() - 1), p).doubleValue() <= 0) {
                 result.remove(result.size() - 1);
             }
             result.add(p);

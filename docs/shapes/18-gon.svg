@@ -84,7 +84,7 @@
     <g>
         <switch>
             <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
-                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: #444444; white-space: nowrap">
                     <style>.mihxil-info math { math-style: normal }</style>
                     <div>{18}, size: 34</div>
                     <div>
@@ -158,7 +158,7 @@
                     <div># vertices: 18</div>
                 </div>
             </foreignObject>
-            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+            <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
                 <tspan dy="4.0" x="0">{18}, size: 34</tspan>
                 <tspan dy="4.0" x="0">n = 18, a = 34</tspan>
                 <tspan dy="4.0" x="0">area: n a² cot(π / n) / 4 = 29502</tspan>
