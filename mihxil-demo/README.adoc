@@ -2589,6 +2589,13 @@ This is the source code for the above.
  */
 public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
                          String axis, String eye, String light, String lightColor, String info) throws TransformerException {
+    try (var reset = inDegrees()) {
+        return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info);
+    }
+}
+
+private static String drawSolid(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
+                         String axis, String eye, String light, String lightColor, String info) throws TransformerException {
     double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
     int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
     double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
@@ -2625,7 +2632,8 @@ public static String svg(String type, String height, String sides, String angle,
     }
     if (Boolean.parseBoolean(info)) {
         // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
-        document.addInfo(b -> b.shapes(List.of(unit)));
+        // in a darker shade of the color of the solid, if it is filled
+        document.addInfo(b -> b.shapes(List.of(unit)).color(SVGInfo.colorFor(color)));
     }
     StringWriter writer = new StringWriter();
     SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -2650,6 +2658,14 @@ public static String svg(String type, String height, String sides, String angle,
  * @return the SVG document, as a string
  */
 public static String figure(String type, String height, String sides, String seed, String angle, String period,
+                            String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
+                            String info) throws TransformerException {
+    try (var reset = inDegrees()) {
+        return drawFigure(type, height, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+    }
+}
+
+private static String drawFigure(String type, String height, String sides, String seed, String angle, String period,
                             String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                             String info) throws TransformerException {
     double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
@@ -2964,15 +2980,31 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Gives the drawn solid the chosen color.
+     * Gives the drawn solid the chosen color, and its info a darker shade of it.
      */
     color() {
         const color = this.form.querySelector('#shapes_fill').value;
-        for (const solid of this.svg.querySelectorAll('g[fill]')) {
+        for (const solid of this.svg.querySelectorAll('g[fill]:not(#turning-info)')) {
             solid.setAttribute('fill', color);
+        }
+        if (this.form.querySelector('#shapes_filled').checked) {
+            const info = ShapesClass.infoColor(color);
+            for (const text of this.svg.querySelectorAll('#info, #turning-info')) {
+                text.setAttribute('fill', info);
+            }
+            for (const div of this.svg.querySelectorAll('.mihxil-info')) {
+                div.style.color = info;
+            }
         }
         this.updateUrl();
         this.prepareSnapshot();
+    }
+
+    /**
+     * The color of the info that goes with a fill color, like SVGInfo.colorFor in java: 45% of it, the rest black.
+     */
+    static infoColor(fill) {
+        return '#' + [1, 3, 5].map(i => Math.round(parseInt(fill.substring(i, i + 2), 16) * 0.45).toString(16).padStart(2, '0')).join('');
     }
 
     /**
