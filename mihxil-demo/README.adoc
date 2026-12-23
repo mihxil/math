@@ -2653,7 +2653,6 @@ public static String figure(String type, String height, String sides, String ang
     double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
         / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
     RealNumber s = RealNumber.of(scale);
-    RealNumber h = RealNumber.of(scale * proportion);
     boolean circle = Boolean.parseBoolean(circumscribedCircle);
     boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
     var document = default2DDocument(RealField.INSTANCE)
@@ -2664,13 +2663,18 @@ public static String figure(String type, String height, String sides, String ang
         // about the figure of size 1, which the height is relative to, and not about how large it is drawn
         document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned))));
     }
-    switch (type) {
-        case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
-        case "ELLIPSE" -> document.addEllipse(new Ellipse<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
-        case "RECTANGLE" -> document.addPolygon(new RotatedRectangle<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
-        case "REGULAR_POLYGON" -> document.addRegularPolygon(new RegularPolygon<>(n, s, turned), b -> b
+    Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).times(s);
+    if (figure instanceof Circle<RealNumber, RealNumber> c) {
+        document.addCircle(c, b -> b.circumscribedRectangle(rectangle));
+    } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
+        document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+    } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
+        document.addRegularPolygon(polygon, b -> b
             .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)));
-        default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
+    } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
+        document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+    } else {
+        document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
     }
     StringWriter writer = new StringWriter();
     SVG.marshal(document.buildDocument(), new StreamResult(writer));
