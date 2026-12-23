@@ -96,10 +96,10 @@ public class SVGPolyhedron<
     private final HiddenEdges hiddenEdges = HiddenEdges.DASHED;
 
     /**
-     * The opacity of the farthest parts. Defaults to 0.4. With {@code 1} nothing fades.
+     * The opacity of the farthest parts. Defaults to 0.2, our choice: clearly lighter than the front, but still easy to follow. With {@code 1} nothing fades.
      */
     @lombok.Builder.Default
-    private final double farthestOpacity = 0.4;
+    private final double farthestOpacity = 0.2;
 
     /**
      * If not {@code null}, the polyhedron turns around once in this time.

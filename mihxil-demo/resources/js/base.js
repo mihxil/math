@@ -267,10 +267,10 @@ export class BaseClass {
     }
 
     /**
-     * What the button says while onSubmit runs.
+     * What the button says while onSubmit runs. A dot after it shows that it is busy.
      */
     busyText() {
-        return "executing..";
+        return "executing";
     }
 
     async onInView() {
@@ -291,6 +291,7 @@ export class BaseClass {
             //console.log("submitting for",  this.Class.prototype);
             this.output.value = '';
             this.button.textContent = this.busyText();
+            this.button.classList.add('busy');
             await this.onSubmit(this.Class);
         } catch (e) {
             if (! this.cancelled) {
@@ -299,6 +300,7 @@ export class BaseClass {
             }
         } finally {
             //console.log("submit ready");
+            this.button.classList.remove('busy');
             await this.readyToGo();
             this.running = false;
             this.cancelled = false;

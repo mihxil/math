@@ -11,6 +11,20 @@ $loading-color: #e0f5f5;
 $progress-color: #7fd0d0;
 $progress-stripe-color: #9fdede;
 
+// while a demo is busy, a dot after the text of its button pulses. Only its opacity changes, which browsers animate
+// apart from the page, so it keeps moving while java is busy too.
+button.busy::after {
+  content: "\25CF";
+  margin-left: 0.4em;
+  color: $element-color;
+  animation: busy-pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes busy-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.1; }
+}
+
 button.cheerpjprogress {
   position:relative;
   overflow: hidden;

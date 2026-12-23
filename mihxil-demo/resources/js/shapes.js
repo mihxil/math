@@ -440,7 +440,7 @@ export class ShapesClass extends BaseClass {
     }
 
     busyText() {
-        return "generating new SVG..";
+        return "generating SVG";
     }
 
     async onSubmit(Shapes) {

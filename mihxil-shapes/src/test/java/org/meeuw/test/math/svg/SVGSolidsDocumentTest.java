@@ -205,14 +205,14 @@ class SVGSolidsDocumentTest {
         assertThat(gradients).hasSize(4);
         assertThat(gradients.stream().map(e -> e.getAttribute("id"))).doesNotHaveDuplicates();
         Element stop = (Element) gradients.get(0).getElementsByTagName("stop").item(1);
-        assertThat(stop.getAttribute("stop-opacity")).isIn("0.40", "1.00");
+        assertThat(stop.getAttribute("stop-opacity")).isIn("0.20", "1.00");
 
         List<Element> lines = lines(b -> {}, "line");
         assertThat(lines.stream().filter(l -> l.getAttribute("stroke").startsWith("url(#fade-"))).hasSize(4);
         // the front face
         assertThat(lines.stream().filter(l -> "1.00".equals(l.getAttribute("stroke-opacity")))).hasSize(4);
         // the back face
-        assertThat(lines.stream().filter(l -> "0.40".equals(l.getAttribute("stroke-opacity")))).hasSize(4);
+        assertThat(lines.stream().filter(l -> "0.20".equals(l.getAttribute("stroke-opacity")))).hasSize(4);
 
         assertThat(lines(b -> b.farthestOpacity(1), "linearGradient")).isEmpty();
     }

@@ -83,10 +83,10 @@ public class SVGSphere<
     private final SVGPolyhedron.HiddenEdges hiddenEdges = SVGPolyhedron.HiddenEdges.DASHED;
 
     /**
-     * The opacity of the farthest parts. Defaults to 0.4.
+     * The opacity of the farthest parts. Defaults to 0.2, our choice: clearly lighter than the front, but still easy to follow.
      */
     @lombok.Builder.Default
-    private final double farthestOpacity = 0.4;
+    private final double farthestOpacity = 0.2;
 
     /**
      * The color to fill the sphere with, any SVG color, like {@code #6699cc}, or {@code null} (the default) not to fill it.

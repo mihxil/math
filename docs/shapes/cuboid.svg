@@ -66,28 +66,28 @@
         <g>
             <defs>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-0" x1="48.51" x2="73.17" y1="-7.66" y2="8.78">
-                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="0" stop-color="black" stop-opacity="0.20"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-1" x1="-7.66" x2="8.78" y1="-45.11" y2="-34.15">
-                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="0" stop-color="black" stop-opacity="0.20"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-2" x1="48.51" x2="73.17" y1="-45.11" y2="-34.15">
-                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="0" stop-color="black" stop-opacity="0.20"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
                 <linearGradient gradientUnits="userSpaceOnUse" id="fade-3" x1="-7.66" x2="8.78" y1="-7.66" y2="8.78">
-                    <stop offset="0" stop-color="black" stop-opacity="0.40"/>
+                    <stop offset="0" stop-color="black" stop-opacity="0.20"/>
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
             </defs>
             <!--RectangularCuboid{60x40x30} at (30,-20,0)-->
-            <line pathLength="40.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="48.51" x2="48.51" y1="-45.11" y2="-7.66"/>
-            <line pathLength="60.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-7.66" x2="48.51" y1="-7.66" y2="-7.66"/>
+            <line pathLength="40.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.20" stroke-width="1" x1="48.51" x2="48.51" y1="-45.11" y2="-7.66"/>
+            <line pathLength="60.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.20" stroke-width="1" x1="-7.66" x2="48.51" y1="-7.66" y2="-7.66"/>
             <line pathLength="30.00" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="48.51" x2="73.17" y1="-7.66" y2="8.78"/>
-            <line pathLength="60.00" stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-7.66" x2="48.51" y1="-45.11" y2="-45.11"/>
-            <line pathLength="40.00" stroke="black" stroke-opacity="0.40" stroke-width="1" x1="-7.66" x2="-7.66" y1="-45.11" y2="-7.66"/>
+            <line pathLength="60.00" stroke="black" stroke-opacity="0.20" stroke-width="1" x1="-7.66" x2="48.51" y1="-45.11" y2="-45.11"/>
+            <line pathLength="40.00" stroke="black" stroke-opacity="0.20" stroke-width="1" x1="-7.66" x2="-7.66" y1="-45.11" y2="-7.66"/>
             <line pathLength="30.00" stroke="url(#fade-1)" stroke-width="1" x1="-7.66" x2="8.78" y1="-45.11" y2="-34.15"/>
             <line pathLength="30.00" stroke="url(#fade-2)" stroke-width="1" x1="48.51" x2="73.17" y1="-45.11" y2="-34.15"/>
             <line pathLength="30.00" stroke="url(#fade-3)" stroke-width="1" x1="-7.66" x2="8.78" y1="-7.66" y2="8.78"/>
@@ -95,10 +95,10 @@
             <line pathLength="40.00" stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78" x2="8.78" y1="-34.15" y2="8.78"/>
             <line pathLength="40.00" stroke="black" stroke-opacity="1.00" stroke-width="1" x1="73.17" x2="73.17" y1="-34.15" y2="8.78"/>
             <line pathLength="60.00" stroke="black" stroke-opacity="1.00" stroke-width="1" x1="8.78" x2="73.17" y1="8.78" y2="8.78"/>
-            <circle cx="-7.66" cy="-45.11" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="48.51" cy="-45.11" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="-7.66" cy="-7.66" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
-            <circle cx="48.51" cy="-7.66" fill="#ff0000" fill-opacity="0.40" r="1.1"/>
+            <circle cx="-7.66" cy="-45.11" fill="#ff0000" fill-opacity="0.20" r="1.1"/>
+            <circle cx="48.51" cy="-45.11" fill="#ff0000" fill-opacity="0.20" r="1.1"/>
+            <circle cx="-7.66" cy="-7.66" fill="#ff0000" fill-opacity="0.20" r="1.1"/>
+            <circle cx="48.51" cy="-7.66" fill="#ff0000" fill-opacity="0.20" r="1.1"/>
             <circle cx="8.78" cy="-34.15" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
             <circle cx="73.17" cy="-34.15" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
             <circle cx="8.78" cy="8.78" fill="#ff0000" fill-opacity="1.00" r="1.1"/>
