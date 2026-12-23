@@ -577,6 +577,10 @@ form#unitconverter output.outdated {
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_download button {
   width: auto;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo #shapes_light_color {
+  flex: none;
+  width: 2.2em;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction {
   flex: none;
   width: 2.4em;

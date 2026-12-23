@@ -24,6 +24,7 @@ const PARAMETERS = {
     shape_axis: 'shapes_axis',
     shape_eye: 'shapes_eye',
     shape_light: 'shapes_light',
+    shape_light_color: 'shapes_light_color',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -326,15 +327,18 @@ export class ShapesClass extends BaseClass {
     directions() {
         for (const indicator of this.form.querySelectorAll('.shapes_direction')) {
             const input = this.form.querySelector('#' + indicator.dataset.for);
+            // the sun has the color of the light
+            const color = indicator.dataset.kind === 'light' ? this.form.querySelector('#shapes_light_color') : null;
             const show = () => {
                 const direction = ShapesClass.direction(input.value);
                 if (direction) {
                     indicator.innerHTML = indicator.dataset.kind === 'axis'
-                        ? ShapesClass.axisIndicator(input.value) : ShapesClass.lightIndicator(input.value);
+                        ? ShapesClass.axisIndicator(input.value) : ShapesClass.lightIndicator(input.value, color.value);
                 }
                 indicator.classList.toggle('invalid', !direction);
             };
             input.addEventListener('input', show);
+            color?.addEventListener('input', show);
             show();
             let drag = null;
             const point = event => {
@@ -437,8 +441,9 @@ export class ShapesClass extends BaseClass {
      * Where the light comes from: a sun, where it is seen from the front, around the solid in the middle. Faint if it
      * is behind.
      * @param light the direction the light comes from, as 'x, y, z'
+     * @param color the color of the light; a white light is a yellow sun
      */
-    static lightIndicator(light) {
+    static lightIndicator(light, color = '#ffffff') {
         const [x, y, z] = ShapesClass.direction(light);
         const f = n => n.toFixed(3);
         const [cx, cy] = [x * 0.9, y * 0.9];
@@ -451,7 +456,7 @@ export class ShapesClass extends BaseClass {
         const where = z > 0.3 ? ', in front' : z < -0.3 ? ', from behind' : '';
         return `<svg viewBox="-1.3 -1.3 2.6 2.6"><title>The light comes from ${light}${where}. Drag the sun to move it, click it to move it to the other side.</title>`
             + `<circle class="frame" r="1.2"/><circle class="head" r="0.08"/>`
-            + `<g class="sun${z < -0.3 ? ' behind' : ''}"><circle cx="${f(cx)}" cy="${f(cy)}" r="0.2"/>${rays}</g>`
+            + `<g class="sun${z < -0.3 ? ' behind' : ''}"${/^#f{6}$/i.test(color) ? '' : ` style="fill:${color};stroke:rgba(0,0,0,0.4)"`}><circle cx="${f(cx)}" cy="${f(cy)}" r="0.2"/>${rays}</g>`
             + `</svg>`;
     }
 
@@ -557,10 +562,10 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {type, height, sides, hidden, angle, fill, axis, eye, light} = JSON.parse(snapshot.key);
+            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () =>
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light));
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -728,12 +733,13 @@ export class ShapesClass extends BaseClass {
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light')));
+                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? null : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
-            axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light')
+            axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
+            lightColor: value('shapes_light_color')
         };
         // a paused solid stays at the same moment when it is drawn again
         const previous = this.turnable();
