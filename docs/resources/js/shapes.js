@@ -14,6 +14,7 @@ const DC = 'http://purl.org/dc/elements/1.1/';
 const PARAMETERS = {
     shape: 'shapes_type',
     shape_height: 'shapes_height',
+    shape_ratio: 'shapes_ratio',
     shape_sides: 'shapes_sides',
     shape_seed: 'shapes_seed',
     shape_angle: 'shapes_angle',
@@ -135,6 +136,11 @@ export class ShapesClass extends BaseClass {
         this.form.querySelector('.shapes_height').hidden = !type.height;
         this.form.querySelector('.shapes_sides').hidden = !type.sides;
         this.form.querySelector('.shapes_seed').hidden = !type.seed;
+        this.form.querySelector('.shapes_ratio').hidden = !type.ratioLabel;
+        if (type.ratioLabel) {
+            this.form.querySelector('label[for=shapes_ratio]').textContent = type.ratioLabel;
+            this.form.querySelector('#shapes_ratio').min = type.ratioMin;
+        }
         // of random points, the number of points is chosen, not that of the sides
         this.form.querySelector('label[for=shapes_sides]').textContent = type.seed ? 'Points' : 'Sides';
         // where to read more about it
@@ -603,10 +609,10 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, sides, seed, angle, '0', circle, rectangle, inscribed, info) :
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, '0', circle, rectangle, inscribed, info) :
                     await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
                 return snapshot.text;
             } catch (e) {
@@ -768,7 +774,7 @@ export class ShapesClass extends BaseClass {
     async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
-                value('shapes_type'), value('shapes_height'), value('shapes_sides'), value('shapes_seed'),
+                value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_period'),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
                 checked('shapes_info')) :
@@ -779,7 +785,7 @@ export class ShapesClass extends BaseClass {
                 value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
-            flat: true, type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'), seed: value('shapes_seed'),
+            flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
             inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info')
         } : {
