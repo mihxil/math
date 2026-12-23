@@ -2578,6 +2578,10 @@ table(rows) {
       <label for="shapes_height">Height / edge</label>
       <input type="number" id="shapes_height" value="1" min="0.1" max="10" step="0.1" />
     </div>
+    <div class="shapes_ratio" hidden>
+      <label for="shapes_ratio">Offset / base</label>
+      <input type="number" id="shapes_ratio" value="0.5" min="-10" max="10" step="0.1" />
+    </div>
     <div class="shapes_sides">
       <label for="shapes_sides">Sides</label>
       <input type="number" id="shapes_sides" value="5" min="3" max="20" />
@@ -2647,7 +2651,7 @@ table(rows) {
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -2737,6 +2741,8 @@ table(rows) {
  * @param height                 the second radius of an ellipse relative to the first, or the height of a
  *                               rectangle relative to its width
  * @param sides                  the number of sides of a regular polygon
+ * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
+ *                               side of a parallelogram relative to its base, or empty for {@value #RATIO}
  * @param seed                   the seed of the random points, of a convex hull, or empty for 0
  * @param angle                  how far (in degrees) it is turned
  * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
@@ -2746,23 +2752,24 @@ table(rows) {
  * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
  * @return the SVG document, as a string
  */</span>
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> ratio, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
                             <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
                             <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
-        <span class="keyword">return</span> drawFigure(type, height, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+        <span class="keyword">return</span> drawFigure(type, height, ratio, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
     }
 }
 
-<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawFigure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
+<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawFigure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> ratio, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
                             <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
                             <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
+    RealNumber second = RealNumber.of(blank(ratio) ? RATIO : <span class="predefined-type">Double</span>.parseDouble(ratio.trim()));
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
     <span class="type">long</span> randomSeed = blank(seed) ? <span class="integer">0</span> : <span class="predefined-type">Long</span>.parseLong(seed.trim());
     <span class="comment">// also parts of degrees, for a snapshot of a turning figure</span>
     Angle turned = blank(angle) ? Angle.ZERO : Angle.turns(RationalNumber.of(<span class="keyword">new</span> <span class="predefined-type">BigDecimal</span>(angle.trim())).dividedBy(<span class="integer">360</span>));
-    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned).circumscribedCircle();
+    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned).circumscribedCircle();
     <span class="type">double</span> scale = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>
         / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
     RealNumber s = RealNumber.of(scale);
@@ -2770,13 +2777,13 @@ table(rows) {
     <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
     <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
         .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-        .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned).getDescription()))
+        .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned).getDescription()))
         .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
         <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned))).period(period(period)));
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned))).period(period(period)));
     }
-    Figure&lt;RealNumber, RealNumber&gt; figure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, randomSeed, turned).times(s);
+    Figure&lt;RealNumber, RealNumber&gt; figure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned).times(s);
     <span class="predefined-type">Duration</span> turn = period(period);
     <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
         document.addCircle(c, b -&gt; b.circumscribedRectangle(rectangle).period(turn));
@@ -2865,6 +2872,7 @@ table(rows) {
 const PARAMETERS = {
     <span class="key">shape</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>,
     <span class="key">shape_height</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_ratio</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>,
     <span class="key">shape_sides</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>,
     <span class="key">shape_seed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>,
     <span class="key">shape_angle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>,
@@ -2986,6 +2994,11 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_height</span><span class="delimiter">'</span></span>).hidden = !type.height;
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_sides</span><span class="delimiter">'</span></span>).hidden = !type.sides;
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_seed</span><span class="delimiter">'</span></span>).hidden = !type.seed;
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_ratio</span><span class="delimiter">'</span></span>).hidden = !type.ratioLabel;
+        <span class="keyword">if</span> (type.ratioLabel) {
+            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_ratio]</span><span class="delimiter">'</span></span>).textContent = type.ratioLabel;
+            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_ratio</span><span class="delimiter">'</span></span>).min = type.ratioMin;
+        }
         <span class="comment">// of random points, the number of points is chosen, not that of the sides</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_sides]</span><span class="delimiter">'</span></span>).textContent = type.seed ? <span class="string"><span class="delimiter">'</span><span class="content">Points</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">Sides</span><span class="delimiter">'</span></span>;
         <span class="comment">// where to read more about it</span>
@@ -3454,10 +3467,10 @@ const PARAMETERS = {
      */</span>
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () =&gt; {
-            const {flat, type, height, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             <span class="keyword">try</span> {
                 snapshot.text = await BaseClass.exclusively(async () =&gt; flat ?
-                    await <span class="local-variable">this</span>.Class.figure(type, height, sides, seed, angle, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, circle, rectangle, inscribed, info) :
+                    await <span class="local-variable">this</span>.Class.figure(type, height, ratio, sides, seed, angle, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, circle, rectangle, inscribed, info) :
                     await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor, info));
                 <span class="keyword">return</span> snapshot.text;
             } <span class="keyword">catch</span> (e) {
@@ -3619,7 +3632,7 @@ const PARAMETERS = {
     async show(Shapes, value, checked, flat, period) {
         const svg = await BaseClass.exclusively(async () =&gt; flat ?
             await Shapes.figure(
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>),
                 checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
                 checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)) :
@@ -3630,7 +3643,7 @@ const PARAMETERS = {
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)));
         <span class="comment">// what is needed to draw it again, standing still, for a snapshot</span>
         <span class="local-variable">this</span>.still = flat ? {
-            <span class="key">flat</span>: <span class="predefined-constant">true</span>, <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), <span class="key">seed</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
+            <span class="key">flat</span>: <span class="predefined-constant">true</span>, <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">ratio</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), <span class="key">seed</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
             <span class="key">circle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">rectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>),
             <span class="key">inscribed</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)
         } : {
@@ -3674,7 +3687,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 23:29:14 UTC
+Last updated 2026-12-23 23:36:12 UTC
 </div>
 </div>
 </body>
