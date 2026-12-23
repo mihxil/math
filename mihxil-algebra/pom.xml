@@ -26,6 +26,11 @@
       <artifactId>mihxil-theories</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.meeuw.math</groupId>
+      <artifactId>mihxil-math-parser</artifactId>
+      <scope>test</scope>
+    </dependency>
 
     <dependency>
       <groupId>ch.obermuhlner</groupId>

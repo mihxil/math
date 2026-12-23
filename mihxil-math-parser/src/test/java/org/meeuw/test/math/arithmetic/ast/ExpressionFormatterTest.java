@@ -15,12 +15,16 @@
  */
 package org.meeuw.test.math.arithmetic.ast;
 
+import java.io.StringReader;
 import java.util.Map;
 import java.util.Optional;
+
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -28,6 +32,8 @@ import org.meeuw.math.arithmetic.ast.AST;
 import org.meeuw.math.arithmetic.ast.Expression;
 import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
 import org.meeuw.math.arithmetic.ast.Variable;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -73,6 +79,44 @@ class ExpressionFormatterTest {
     })
     void latex(String formula, String expected) {
         assertThat(ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "a / b              | <mfrac><mrow><mi>a</mi></mrow><mrow><mi>b</mi></mrow></mfrac>",
+        "r1^2               | <msup><mrow><msub><mi>r</mi><mn>1</mn></msub></mrow><mrow><mn>2</mn></mrow></msup>",
+        "sqrt(5)            | <msqrt><mn>5</mn></msqrt>",
+        "2 * pi             | <mrow><mn>2</mn><mo>\u2062</mo><mi>π</mi></mrow>",
+        "2 * 3              | <mrow><mn>2</mn><mo>·</mo><mn>3</mn></mrow>",
+        "a - (b - c)        | <mrow><mi>a</mi><mo>−</mo><mrow><mo>(</mo><mrow><mi>b</mi><mo>−</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>",
+        "cot(x)             | <mrow><mi>cot</mi><mo>\u2061</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+    })
+    void mathml(String formula, String expected) {
+        assertThat(ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE)))
+            .isEqualTo("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">" + expected.translateEscapes() + "</math>");
+    }
+
+    /**
+     * Whatever the formula, its MathML is well-formed XML.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "pi * r^2 * h",
+        "(15 + 7 * sqrt(5)) * a^3 / 4",
+        "pi * (r1^2 + r2^2 + (r1 + r2) * sqrt((r1 - r2)^2 + h^2))",
+        "pi * (a + b) * (1 + 3 * (a - b)^2 / (a + b)^2 / (10 + sqrt(4 - 3 * (a - b)^2 / (a + b)^2)))",
+        "-(r - h)",
+        "-2 * a",
+        "n * a^2 * cot(pi / n) / 4",
+        "sqrt(x^2 + y^2)",
+    })
+    void mathmlIsWellFormed(String formula) throws Exception {
+        String mathml = ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE));
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        Element math = factory.newDocumentBuilder().parse(new InputSource(new StringReader(mathml))).getDocumentElement();
+        assertThat(math.getNamespaceURI()).isEqualTo(ExpressionFormatter.MATHML_NAMESPACE);
+        assertThat(math.getLocalName()).isEqualTo("math");
     }
 
     @Test

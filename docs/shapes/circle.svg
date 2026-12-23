@@ -76,15 +76,76 @@
         </g>
     </g>
     <g>
-        <text fill="blue" font-size="4.0" id="info" x="0" y="0">
-            <tspan dy="4.0" x="0">Circle{100}</tspan>
-            <tspan dy="4.0" x="0">r = 100</tspan>
-            <tspan dy="4.0" x="0">area: π r² = 31415.9</tspan>
-            <tspan dy="4.0" x="0">perimeter: 2 π r = 628.3</tspan>
-            <tspan dy="4.0" x="0">⬚: 200x200</tspan>
-            <tspan dy="4.0" x="0">◌: 100</tspan>
-            <tspan dy="4.0" x="0">radius: 100</tspan>
-            <tspan dy="4.0" x="0">diameter: 2 r = 200</tspan>
-        </text>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>Circle{100}</div>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>r</mi>
+                        </math>
+                         = 100
+                    </div>
+                    <div>
+                        area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mi>π</mi>
+                                <mo>⁢</mo>
+                                <msup>
+                                    <mrow>
+                                        <mi>r</mi>
+                                    </mrow>
+                                    <mrow>
+                                        <mn>2</mn>
+                                    </mrow>
+                                </msup>
+                            </mrow>
+                        </math>
+                         = 31415.9
+                    </div>
+                    <div>
+                        perimeter: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mrow>
+                                    <mn>2</mn>
+                                    <mo>⁢</mo>
+                                    <mi>π</mi>
+                                </mrow>
+                                <mo>⁢</mo>
+                                <mi>r</mi>
+                            </mrow>
+                        </math>
+                         = 628.3
+                    </div>
+                    <div>⬚: 200x200</div>
+                    <div>◌: 100</div>
+                    <div>radius: 100</div>
+                    <div>
+                        diameter: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mn>2</mn>
+                                <mo>⁢</mo>
+                                <mi>r</mi>
+                            </mrow>
+                        </math>
+                         = 200
+                    </div>
+                </div>
+            </foreignObject>
+            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">Circle{100}</tspan>
+                <tspan dy="4.0" x="0">r = 100</tspan>
+                <tspan dy="4.0" x="0">area: π r² = 31415.9</tspan>
+                <tspan dy="4.0" x="0">perimeter: 2 π r = 628.3</tspan>
+                <tspan dy="4.0" x="0">⬚: 200x200</tspan>
+                <tspan dy="4.0" x="0">◌: 100</tspan>
+                <tspan dy="4.0" x="0">radius: 100</tspan>
+                <tspan dy="4.0" x="0">diameter: 2 r = 200</tspan>
+            </text>
+        </switch>
     </g>
 </svg>

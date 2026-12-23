@@ -117,6 +117,18 @@ public class SVGFiguresDocument <
         return this;
     }
 
+    /**
+     * Adds a figure of straight lines and arcs, like an {@link Annulus} or a {@link Stadium}, drawn by its outline.
+     *
+     * @since 1.1
+     */
+    public SVGFiguresDocument<E, C> addOutlinedFigure(OutlinedFigure<E, C> figure, Consumer<SVGOutlinedFigure.Builder<E, C>> figureConsumer) {
+        SVGOutlinedFigure.Builder<E, C> builder = SVGOutlinedFigure.<E, C>builder().figure(figure);
+        figureConsumer.accept(builder);
+        add(figure, builder.build());
+        return this;
+    }
+
     public SVGFiguresDocument<E, C> addCircle(Circle<E, C> circle) {
         return addCircle(circle, (builder) -> {
         });

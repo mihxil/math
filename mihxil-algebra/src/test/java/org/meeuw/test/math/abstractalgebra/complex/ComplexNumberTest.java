@@ -31,6 +31,7 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.IllegalLogarithmException;
 import org.meeuw.math.numbers.MathContextConfiguration;
+import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
 import static org.assertj.core.api.Assumptions.assumeThat;
@@ -47,6 +48,7 @@ import static org.meeuw.math.abstractalgebra.reals.RealNumber.real;
 @WithNumberConfiguration(maxPrecision = 100)
 class ComplexNumberTest implements
     CompleteFieldTheory<ComplexNumber>,
+    FormulaTheory<ComplexNumber>,
     MetricSpaceTheory<ComplexNumber, RealNumber>,
     WithScalarTheory<ComplexNumber, RealNumber> {
 

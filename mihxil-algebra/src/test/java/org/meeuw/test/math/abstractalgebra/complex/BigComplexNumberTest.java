@@ -27,6 +27,7 @@ import org.meeuw.math.abstractalgebra.MultiplicativeSemiGroupElement;
 import org.meeuw.math.abstractalgebra.complex.BigComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.BigComplexNumbers;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,6 +45,7 @@ import static org.meeuw.math.uncertainnumbers.CompareConfiguration.withLooseEqua
 @WithUncertaintyConfiguration(stripZeros = true)
 class BigComplexNumberTest implements
     CompleteFieldTheory<BigComplexNumber>,
+    FormulaTheory<BigComplexNumber>,
     MetricSpaceTheory<BigComplexNumber, BigDecimalElement>,
     WithScalarTheory<BigComplexNumber, BigDecimalElement> {
 

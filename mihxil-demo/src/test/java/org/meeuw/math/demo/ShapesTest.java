@@ -33,7 +33,7 @@ class ShapesTest {
             .contains("\"name\":\"RHOMBIC_DODECAHEDRON\"")
             .contains("\"label\":\"Truncated icosahedron\"")
             .contains("\"name\":\"CONE\"");
-        assertThat(Shapes.typeList()).hasSize(4 + 5 + 13 + 13 + 6 + 4);
+        assertThat(Shapes.typeList()).hasSize(16 + 5 + 13 + 13 + 6 + 4);
     }
 
     @Test
@@ -41,7 +41,7 @@ class ShapesTest {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
                 String svg = Shapes.figure(type.name(), "0.6", "6", "20", "true", "true", "true", "true");
-                assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ");
+                assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ", "<path ");
                 assertThat(svg).as(type.name()).contains("id=\"info\"", "area: ", "perimeter: ");
                 continue;
             }

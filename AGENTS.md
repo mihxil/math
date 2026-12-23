@@ -38,6 +38,15 @@
 - When asked to commit or push, do that directly on `main`. No branch or pull request is needed.
 - GitHub Actions pushes commits to `main` too, so fetch and merge `origin/main` before pushing.
 
+## Building
+
+- Set `JAVA_HOME` (and put its `bin` first on `PATH`) to a recent JDK (25 works) in *every* shell command
+  that runs Java, Maven or `make`, like
+  `export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home PATH=$JAVA_HOME/bin:$PATH; make jars`.
+  Each command starts again with the default environment, whose Java may not do, and `make` in
+  `mihxil-demo` runs `java` and `mvn` itself: without it, it fails with
+  `Could not create the Java Virtual Machine`.
+
 ## Tests
 
 - Some developers set `skipTests=true` (or similar) in their own `~/.m2/settings.xml`, which

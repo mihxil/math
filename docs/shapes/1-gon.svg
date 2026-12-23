@@ -76,21 +76,98 @@
             <!--Inscribed circle of {1}, size: -1-->
             <circle fill="none" r="-2.8008556924929604E100" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed circle of {1}, size: -1-->
-            <circle fill="none" r="2.8008556924929604E100" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle cx="0.0" cy="0.0" fill="none" r="2.8008556924929604E100" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {1}, size: -1-->
             <rect fill="none" height="0.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="0.0" x="-0.2500022269053591" y="-2.8008556924929604E100"/>
         </g>
     </g>
     <g>
-        <text fill="blue" font-size="4.0" id="info" x="0" y="0">
-            <tspan dy="4.0" x="0">{1}, size: -1</tspan>
-            <tspan dy="4.0" x="0">n = 1, a = -1</tspan>
-            <tspan dy="4.0" x="0">area: n a² cot(π / n) / 4 = 14004278462464802876964819640668805164563834214809280942899891601487451701419041512386611608425727040</tspan>
-            <tspan dy="4.0" x="0">perimeter: n a = -1</tspan>
-            <tspan dy="4.0" x="0">⬚: 0x0</tspan>
-            <tspan dy="4.0" x="0">◌: 28008556924929605753929639281337610329127668429618561885799783202974903402838083024773223216851454080</tspan>
-            <tspan dy="4.0" x="0"># edges: 1</tspan>
-            <tspan dy="4.0" x="0"># vertices: 1</tspan>
-        </text>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>{1}, size: -1</div>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>n</mi>
+                        </math>
+                         = 1, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>a</mi>
+                        </math>
+                         = -1
+                    </div>
+                    <div>
+                        area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mfrac>
+                                <mrow>
+                                    <mrow>
+                                        <mrow>
+                                            <mi>n</mi>
+                                            <mo>⁢</mo>
+                                            <msup>
+                                                <mrow>
+                                                    <mi>a</mi>
+                                                </mrow>
+                                                <mrow>
+                                                    <mn>2</mn>
+                                                </mrow>
+                                            </msup>
+                                        </mrow>
+                                        <mo>⁢</mo>
+                                        <mrow>
+                                            <mi>cot</mi>
+                                            <mo>⁡</mo>
+                                            <mrow>
+                                                <mo>(</mo>
+                                                <mfrac>
+                                                    <mrow>
+                                                        <mi>π</mi>
+                                                    </mrow>
+                                                    <mrow>
+                                                        <mi>n</mi>
+                                                    </mrow>
+                                                </mfrac>
+                                                <mo>)</mo>
+                                            </mrow>
+                                        </mrow>
+                                    </mrow>
+                                </mrow>
+                                <mrow>
+                                    <mn>4</mn>
+                                </mrow>
+                            </mfrac>
+                        </math>
+                         = 14004278462464802876964819640668805164563834214809280942899891601487451701419041512386611608425727040
+                    </div>
+                    <div>
+                        perimeter: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mi>n</mi>
+                                <mo>⁢</mo>
+                                <mi>a</mi>
+                            </mrow>
+                        </math>
+                         = -1
+                    </div>
+                    <div>⬚: 0x0</div>
+                    <div>◌: 28008556924929605753929639281337610329127668429618561885799783202974903402838083024773223216851454080</div>
+                    <div># edges: 1</div>
+                    <div># vertices: 1</div>
+                </div>
+            </foreignObject>
+            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">{1}, size: -1</tspan>
+                <tspan dy="4.0" x="0">n = 1, a = -1</tspan>
+                <tspan dy="4.0" x="0">area: n a² cot(π / n) / 4 = 14004278462464802876964819640668805164563834214809280942899891601487451701419041512386611608425727040</tspan>
+                <tspan dy="4.0" x="0">perimeter: n a = -1</tspan>
+                <tspan dy="4.0" x="0">⬚: 0x0</tspan>
+                <tspan dy="4.0" x="0">◌: 28008556924929605753929639281337610329127668429618561885799783202974903402838083024773223216851454080</tspan>
+                <tspan dy="4.0" x="0"># edges: 1</tspan>
+                <tspan dy="4.0" x="0"># vertices: 1</tspan>
+            </text>
+        </switch>
     </g>
 </svg>

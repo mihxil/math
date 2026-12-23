@@ -21,6 +21,7 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 
+import org.meeuw.math.Symbol;
 import org.meeuw.math.WithDoubleOperations;
 import org.meeuw.math.WithScalarOperations;
 import org.meeuw.math.abstractalgebra.*;
@@ -52,8 +53,10 @@ public abstract class AbstractComplexNumber<
     @Serial
     private static final long serialVersionUID = 0L;
 
+    @Symbol("x")
     final E real;
 
+    @Symbol("y")
     final E imaginary;
 
 

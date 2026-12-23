@@ -2,16 +2,11 @@ package org.meeuw.test.math.arithmetic.ast;
 
 import lombok.extern.java.Log;
 
-import java.math.BigInteger;
 import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
-import org.meeuw.math.abstractalgebra.integers.NaturalNumber;
-import org.meeuw.math.abstractalgebra.integers.NaturalNumbers;
-import org.meeuw.math.abstractalgebra.permutations.Permutation;
-import org.meeuw.math.abstractalgebra.permutations.PermutationGroup;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
@@ -172,24 +167,6 @@ class ASTTest {
         assertThat(AST.parse("2 * pi", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
         assertThat(AST.parse("-pi", INSTANCE).eval().doubleValue()).isCloseTo(-Math.PI, within(1e-12));
         assertThat(AST.parse("+e", INSTANCE).eval().doubleValue()).isCloseTo(Math.E, within(1e-12));
-    }
-
-    @Test
-    void withSignInMultiplicativeGroup() {
-        PermutationGroup group = PermutationGroup.ofDegree(3);
-        Permutation cycle = group.stream().filter(p -> !p.inverse().equals(p)).findFirst().orElseThrow();
-
-        assertThat(AST.withSign("-", cycle, group)).isEqualTo(cycle.inverse());
-        assertThat(AST.withSign("+", cycle, group)).isSameAs(cycle);
-        assertThat(AST.withSign(null, cycle, group)).isSameAs(cycle);
-    }
-
-    @Test
-    void withSignWithoutNegationOrInverse() {
-        NaturalNumber three = NaturalNumbers.INSTANCE.newElement(BigInteger.valueOf(3));
-
-        assertThat(AST.withSign(null, three, NaturalNumbers.INSTANCE)).isSameAs(three);
-        assertThat(AST.withSign("+", three, NaturalNumbers.INSTANCE)).isEqualTo(three);
     }
 
     @Test

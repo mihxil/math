@@ -74,21 +74,73 @@
             <!--Dot showing the first vertex-->
             <circle cx="-34.48029254892133" cy="-92.3910678893842" fill="#ff0000" r="1.1"/>
             <!--Circumscribed circle of RotatedRectangle{100x170 10°}-->
-            <circle fill="none" r="98.6154146165801" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle cx="0.0" cy="0.0" fill="none" r="98.6154146165801" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of RotatedRectangle{100x170 10°}-->
             <rect fill="none" height="184.7821357787684" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="128.00096550459895" x="-64.00048275229948" y="-92.3910678893842"/>
         </g>
     </g>
     <g>
-        <text fill="blue" font-size="4.0" id="info" x="0" y="0">
-            <tspan dy="4.0" x="0">RotatedRectangle{100x170 10°}</tspan>
-            <tspan dy="4.0" x="0">w = 100, h = 170</tspan>
-            <tspan dy="4.0" x="0">area: w h = 17000</tspan>
-            <tspan dy="4.0" x="0">perimeter: 2 (w + h) = 540</tspan>
-            <tspan dy="4.0" x="0">⬚: 128x184.8</tspan>
-            <tspan dy="4.0" x="0">◌: 98.6</tspan>
-            <tspan dy="4.0" x="0"># edges: 4</tspan>
-            <tspan dy="4.0" x="0"># vertices: 4</tspan>
-        </text>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>RotatedRectangle{100x170 10°}</div>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>w</mi>
+                        </math>
+                         = 100, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>h</mi>
+                        </math>
+                         = 170
+                    </div>
+                    <div>
+                        area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mi>w</mi>
+                                <mo>⁢</mo>
+                                <mi>h</mi>
+                            </mrow>
+                        </math>
+                         = 17000
+                    </div>
+                    <div>
+                        perimeter: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mn>2</mn>
+                                <mo>⁢</mo>
+                                <mrow>
+                                    <mo>(</mo>
+                                    <mrow>
+                                        <mi>w</mi>
+                                        <mo>+</mo>
+                                        <mi>h</mi>
+                                    </mrow>
+                                    <mo>)</mo>
+                                </mrow>
+                            </mrow>
+                        </math>
+                         = 540
+                    </div>
+                    <div>⬚: 128x184.8</div>
+                    <div>◌: 98.6</div>
+                    <div># edges: 4</div>
+                    <div># vertices: 4</div>
+                </div>
+            </foreignObject>
+            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">RotatedRectangle{100x170 10°}</tspan>
+                <tspan dy="4.0" x="0">w = 100, h = 170</tspan>
+                <tspan dy="4.0" x="0">area: w h = 17000</tspan>
+                <tspan dy="4.0" x="0">perimeter: 2 (w + h) = 540</tspan>
+                <tspan dy="4.0" x="0">⬚: 128x184.8</tspan>
+                <tspan dy="4.0" x="0">◌: 98.6</tspan>
+                <tspan dy="4.0" x="0"># edges: 4</tspan>
+                <tspan dy="4.0" x="0"># vertices: 4</tspan>
+            </text>
+        </switch>
     </g>
 </svg>

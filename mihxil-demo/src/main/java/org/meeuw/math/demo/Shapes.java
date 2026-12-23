@@ -16,6 +16,8 @@
 package org.meeuw.math.demo;
 
 import java.io.StringWriter;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.Duration;
 import java.util.*;
 import java.util.function.Consumer;
@@ -24,7 +26,9 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
 
 import org.meeuw.math.abstractalgebra.Description;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.Angle;
@@ -128,6 +132,18 @@ public class Shapes {
         result.add(new Type("ELLIPSE", "Ellipse", "Figures in the plane", 2, false, true, "Other radius / radius"));
         result.add(new Type("RECTANGLE", "Rectangle", "Figures in the plane", 2, false, true, "Height / width"));
         result.add(new Type("REGULAR_POLYGON", "Regular polygon", "Figures in the plane", 2, true, false, null));
+        result.add(new Type("STAR_POLYGON", "Regular star polygon", "Figures in the plane", 2, true, false, null));
+        result.add(new Type("TRIANGLE", "Right triangle", "Figures in the plane", 2, false, true, "Other leg / leg"));
+        result.add(new Type("PARALLELOGRAM", "Parallelogram", "Figures in the plane", 2, false, true, "Height / base"));
+        result.add(new Type("RHOMBUS", "Rhombus", "Figures in the plane", 2, false, true, "Other diagonal / diagonal"));
+        result.add(new Type("TRAPEZOID", "Isosceles trapezoid", "Figures in the plane", 2, false, true, "Height / base"));
+        result.add(new Type("KITE", "Kite", "Figures in the plane", 2, false, true, "Tail / width"));
+        result.add(new Type("CONVEX_POLYGON", "Convex hull of random points", "Figures in the plane", 2, true, false, null));
+        result.add(new Type("ANNULUS", "Annulus", "Figures in the plane", 2, false, true, "Width / inner radius"));
+        result.add(new Type("CIRCULAR_SECTOR", "Circular sector", "Figures in the plane", 2, false, true, "Arc / radius"));
+        result.add(new Type("CIRCULAR_SEGMENT", "Circular segment", "Figures in the plane", 2, false, true, "Arc / radius"));
+        result.add(new Type("STADIUM", "Stadium", "Figures in the plane", 2, false, true, "Length / radius"));
+        result.add(new Type("REULEAUX_TRIANGLE", "Reuleaux triangle", "Figures in the plane", 2, false, false, null));
         for (PlatonicSolidEnum type : PlatonicSolidEnum.values()) {
             result.add(new Type(type.name(), label(type.name()), "Platonic solids", 3, false, false, null));
         }
@@ -245,7 +261,6 @@ public class Shapes {
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
             / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
-        RealNumber h = RealNumber.of(scale * proportion);
         boolean circle = Boolean.parseBoolean(circumscribedCircle);
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
@@ -256,13 +271,18 @@ public class Shapes {
             // about the figure of size 1, which the height is relative to, and not about how large it is drawn
             document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned))));
         }
-        switch (type) {
-            case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
-            case "ELLIPSE" -> document.addEllipse(new Ellipse<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
-            case "RECTANGLE" -> document.addPolygon(new RotatedRectangle<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
-            case "REGULAR_POLYGON" -> document.addRegularPolygon(new RegularPolygon<>(n, s, turned), b -> b
+        Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).times(s);
+        if (figure instanceof Circle<RealNumber, RealNumber> c) {
+            document.addCircle(c, b -> b.circumscribedRectangle(rectangle));
+        } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
+            document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
+            document.addRegularPolygon(polygon, b -> b
                 .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)));
-            default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
+        } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
+            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
+        } else {
+            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -355,8 +375,59 @@ public class Shapes {
             case "ELLIPSE" -> new Ellipse<>(size, height, angle);
             case "RECTANGLE" -> new RotatedRectangle<>(size, height, angle);
             case "REGULAR_POLYGON" -> new RegularPolygon<>(sides, size, angle);
+            case "STAR_POLYGON" -> new StarPolygon<>(sides, starStep(sides), size, angle);
+            case "TRIANGLE" -> new Triangle<>(height.times(size), size.times(height.sqr().plus(1).sqrt()), size, angle);
+            case "PARALLELOGRAM" -> new Parallelogram<>(size, height.times(size), size.dividedBy(2), angle);
+            case "RHOMBUS" -> new Rhombus<>(size, height.times(size), angle);
+            case "TRAPEZOID" -> Trapezoid.isosceles(size, size.dividedBy(2), height.times(size)).rotate(angle);
+            case "KITE" -> new Kite<>(size.times(0.4), height.times(size), size, angle);
+            case "CONVEX_POLYGON" -> convexPolygon(sides, size).rotate(angle);
+            case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size, angle);
+            case "CIRCULAR_SECTOR" -> new CircularSector<>(size, radians(height), angle);
+            case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, radians(height), angle);
+            case "STADIUM" -> new Stadium<>(size, height.times(size), angle);
+            case "REULEAUX_TRIANGLE" -> new ReuleauxTriangle<>(size, angle);
             default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
         };
+    }
+
+    /**
+     * The largest step {@code m} for a regular star polygon <code>{n/m}</code>: less than half of {@code n}, and without
+     * common divisor. For 3, 4 and 6 points that is 1: a regular polygon.
+     */
+    static int starStep(int n) {
+        for (int m = (n - 1) / 2; m > 1; m--) {
+            if (BigInteger.valueOf(n).gcd(BigInteger.valueOf(m)).intValue() == 1) {
+                return m;
+            }
+        }
+        return 1;
+    }
+
+    /**
+     * The convex hull of a number of points, the same ones each time for the same number, in a square with sides twice
+     * the size.
+     */
+    static ConvexPolygon<RealNumber, RealNumber> convexPolygon(int points, RealNumber size) {
+        Random random = new Random(points);
+        List<FieldVector2<RealNumber, RealNumber>> list = new ArrayList<>();
+        for (int i = 0; i < points; i++) {
+            list.add(FieldVector2.of(size.times(random.nextDouble() * 2 - 1), size.times(random.nextDouble() * 2 - 1)));
+        }
+        return new ConvexPolygon<>(list);
+    }
+
+    /**
+     * An angle in radians, as a fraction of a turn.
+     *
+     * @throws IllegalArgumentException if it is not less than a whole turn
+     */
+    static Angle radians(RealNumber radians) {
+        double turns = radians.doubleValue() / (2 * Math.PI);
+        if (turns <= 0 || turns >= 1) {
+            throw new IllegalArgumentException("The arc must be shorter than the whole circle: less than 2π times the radius, but is " + radians);
+        }
+        return Angle.turns(RationalNumber.of(BigDecimal.valueOf(turns)));
     }
 
     private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(

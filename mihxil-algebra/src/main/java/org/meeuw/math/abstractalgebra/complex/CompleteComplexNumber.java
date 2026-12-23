@@ -20,6 +20,7 @@ import java.io.Serializable;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.Formula;
 import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.*;
@@ -163,6 +164,19 @@ public abstract class CompleteComplexNumber<
         return exp().minus(y.ln());
     }
 
+
+    /**
+     * The absolute value, or modulus: the distance to zero.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Absolute_value#Complex_numbers">Wikipedia: Absolute value of complex numbers</a>
+     * @since 1.1
+     */
+    @Override
+    @NonAlgebraic
+    @Formula("sqrt(x^2 + y^2)")
+    public E abs() {
+        return MetricSpaceElement.super.abs();
+    }
 
     @Override
     public E distanceTo(S otherElement) {

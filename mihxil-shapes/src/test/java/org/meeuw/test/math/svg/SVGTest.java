@@ -8,17 +8,21 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import javax.xml.transform.stream.StreamResult;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -172,6 +176,51 @@ public class SVGTest {
         }
     }
     // end::otherShapes[]
+
+    static Stream<Arguments> moreFigures() {
+        RationalNumber r = RationalNumber.of(80);
+        return Stream.of(
+            Arguments.of("triangle", new Triangle<>(RationalNumber.of(120), RationalNumber.of(150), RationalNumber.of(170))),
+            Arguments.of("parallelogram", new Parallelogram<>(RationalNumber.of(110), RationalNumber.of(90), RationalNumber.of(50))),
+            Arguments.of("rhombus", new Rhombus<>(RationalNumber.of(160), RationalNumber.of(100), Angle.degrees(20))),
+            Arguments.of("trapezoid", Trapezoid.isosceles(RationalNumber.of(160), RationalNumber.of(80), RationalNumber.of(90))),
+            Arguments.of("kite", new Kite<>(RationalNumber.of(50), RationalNumber.of(110), RationalNumber.of(120))),
+            Arguments.of("pentagram", new StarPolygon<>(5, 2, r)),
+            Arguments.of("heptagram", new StarPolygon<>(7, 3, r)),
+            Arguments.of("convex-polygon", ConvexPolygon.of(
+                FieldVector2.of(RationalNumber.of(-80), RationalNumber.of(-20)),
+                FieldVector2.of(RationalNumber.of(-10), RationalNumber.of(-70)),
+                FieldVector2.of(RationalNumber.of(70), RationalNumber.of(-40)),
+                FieldVector2.of(RationalNumber.of(0), RationalNumber.of(0)),
+                FieldVector2.of(RationalNumber.of(60), RationalNumber.of(60)),
+                FieldVector2.of(RationalNumber.of(-50), RationalNumber.of(70)))),
+            Arguments.of("annulus", new Annulus<>(r, RationalNumber.of(45))),
+            Arguments.of("circular-sector", new CircularSector<>(r, Angle.degrees(120))),
+            Arguments.of("circular-segment", new CircularSegment<>(r, Angle.degrees(240))),
+            Arguments.of("stadium", new Stadium<>(RationalNumber.of(45), RationalNumber.of(80), Angle.degrees(30))),
+            Arguments.of("reuleaux-triangle", new ReuleauxTriangle<>(RationalNumber.of(140)))
+        );
+    }
+
+    /**
+     * The figures of straight lines and arcs, and the polygons, other than the regular ones.
+     */
+    @ParameterizedTest
+    @MethodSource("moreFigures")
+    void moreFigures(String name, Figure<RationalNumber, BigDecimalElement> figure) throws Exception {
+        var document = default2DDocument()
+            .withSize(size)
+            .addGrid(b -> b.spacing(spacing))
+            .addInfo();
+        if (figure instanceof OutlinedFigure<RationalNumber, BigDecimalElement> outlined) {
+            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(true).circumscribedRectangle(true));
+        } else {
+            document.addPolygon((Polygon<RationalNumber, BigDecimalElement>) figure, b -> b.circumscribedCircle(true).circumscribedRectangle(true));
+        }
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, name + ".svg"))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
 
     // tag::cuboid[]
     @Test

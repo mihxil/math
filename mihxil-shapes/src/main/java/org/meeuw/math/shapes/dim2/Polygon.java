@@ -40,6 +40,22 @@ public interface Polygon<
     /**
      * {@inheritDoc}
      * <p>
+     * By default, the circle around the center of its {@link #circumscribedRectangle()}, through the vertex furthest
+     * from it: not necessarily the smallest circle around it.
+     */
+    @Override
+    default LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
+        FieldVector2<C, C> center = circumscribedRectangle().location();
+        C radius = vertices()
+            .map(v -> v.minus(center).abs())
+            .reduce((a, b) -> a.compareTo(b) >= 0 ? a : b)
+            .orElseThrow();
+        return new LocatedFigure<>(new Circle<>(radius), center);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
      * The default implementation of a polygon is based on {@link #vertices()}, and just finding the minimum and maximum x and y coordinates of those.
      */
     default LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {

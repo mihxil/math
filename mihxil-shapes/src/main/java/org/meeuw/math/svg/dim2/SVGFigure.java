@@ -65,6 +65,8 @@ public abstract class SVGFigure<
         FieldVector2<?, ?> offset = circleLocatedShape.location();
         Element circumscribed = createElement(doc, "circle");
         circumscribed.setAttribute("r", "" + circle.radius().doubleValue());
+        circumscribed.setAttribute("cx", "" + offset.getX().doubleValue());
+        circumscribed.setAttribute("cy", "" + offset.getY().doubleValue());
         circumscribed.setAttribute("stroke", svgDocument.stroke());
         circumscribed.setAttribute("stroke-opacity", "0.3");
         circumscribed.setAttribute("stroke-dasharray", "1,1");

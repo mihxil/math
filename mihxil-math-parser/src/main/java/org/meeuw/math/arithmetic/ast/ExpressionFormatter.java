@@ -32,6 +32,8 @@ import org.meeuw.math.text.TextUtils;
  *     <li>{@link Style#UNICODE}: {@code π r² h}, {@code (15 + 7 √5) a³ / 4}, for plain text.</li>
  *     <li>{@link Style#LATEX}: {@code \pi r^{2} h}, {@code \frac{(15 + 7 \sqrt{5}) a^{3}}{4}}, for a page that renders
  *     LaTeX.</li>
+ *     <li>{@link Style#MATHML}: presentation MathML, for HTML (and SVG, in a {@code foreignObject}), as browsers render
+ *     it.</li>
  * </ul>
  * Names ending in digits are written with a subscript ({@code r1} as {@code r₁}), and the names of Greek letters as
  * the letters ({@code pi} as {@code π}).
@@ -45,8 +47,18 @@ public final class ExpressionFormatter {
      */
     public enum Style {
         UNICODE,
-        LATEX
+        LATEX,
+        /**
+         * @see <a href="https://www.w3.org/TR/mathml-core/">MathML Core</a>
+         * @since 1.1
+         */
+        MATHML
     }
+
+    /**
+     * The namespace of MathML.
+     */
+    public static final String MATHML_NAMESPACE = "http://www.w3.org/1998/Math/MathML";
 
     private static final int SUM = 1;
     private static final int PRODUCT = 2;
@@ -75,8 +87,16 @@ public final class ExpressionFormatter {
         return format(expression, Style.LATEX);
     }
 
+    /**
+     * As a MathML {@code <math>} element.
+     */
+    public static String mathml(Expression<?> expression) {
+        return format(expression, Style.MATHML);
+    }
+
     public static String format(Expression<?> expression, Style style) {
-        return new Writer(style).write(expression).text();
+        String text = new Writer(style).write(expression).text();
+        return style == Style.MATHML ? "<math xmlns=\"" + MATHML_NAMESPACE + "\">" + text + "</math>" : text;
     }
 
     /**
@@ -95,8 +115,15 @@ public final class ExpressionFormatter {
     private record Written(String text, int precedence, boolean division, boolean numeral) {
 
         static Written of(String text, int precedence) {
-            return new Written(text, precedence, false, !text.isEmpty() && Character.isDigit(text.charAt(0)));
+            return new Written(text, precedence, false, !text.isEmpty() && (Character.isDigit(text.charAt(0)) || text.startsWith("<mn>")));
         }
+    }
+
+    /**
+     * Escapes text for XML.
+     */
+    static String escape(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private record Writer(Style style) {
@@ -107,6 +134,12 @@ public final class ExpressionFormatter {
             }
             if (expression instanceof Value<?> value) {
                 String text = String.valueOf(value.getValue());
+                if (style == Style.MATHML) {
+                    boolean negative = text.startsWith("-");
+                    String number = negative ? text.substring(1) : text;
+                    String written = (number.matches("[\\d.]+") ? "<mn>" : "<mi>") + escape(number) + (number.matches("[\\d.]+") ? "</mn>" : "</mi>");
+                    return negative ? Written.of(row(mo("−") + written), PRODUCT) : Written.of(written, ATOM);
+                }
                 return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
             }
             if (expression instanceof BinaryOperation<?> operation) {
@@ -119,6 +152,9 @@ public final class ExpressionFormatter {
         }
 
         private Written binary(AlgebraicBinaryOperator operator, Written left, Written right) {
+            if (style == Style.MATHML) {
+                return mathml(operator, left, right);
+            }
             if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
                 return Written.of(left.text() + " + " + right.text(), SUM);
             }
@@ -151,7 +187,46 @@ public final class ExpressionFormatter {
             return Written.of(operator.stringify(bracketed(left, ATOM), bracketed(right, ATOM)), PRODUCT);
         }
 
+        private Written mathml(AlgebraicBinaryOperator operator, Written left, Written right) {
+            if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
+                return Written.of(row(left.text() + mo("+") + right.text()), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.SUBTRACTION) {
+                return Written.of(row(left.text() + mo("−") + bracketed(right, PRODUCT)), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.MULTIPLICATION || operator == BasicAlgebraicBinaryOperator.OPERATION) {
+                String r = bracketed(right, PRODUCT);
+                // a number can't be written right after something else; otherwise the invisible times
+                String times = right.numeral() && !r.startsWith("<mrow><mo>(</mo>") ? mo("·") : mo("\u2062");
+                return new Written(row(bracketed(left, PRODUCT) + times + r), PRODUCT, false, left.numeral());
+            }
+            if (operator == BasicAlgebraicBinaryOperator.DIVISION) {
+                return Written.of("<mfrac>" + row(left.text()) + row(right.text()) + "</mfrac>", ATOM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.POWER) {
+                return Written.of("<msup>" + row(bracketed(left, ATOM)) + row(right.text()) + "</msup>", POWER);
+            }
+            return Written.of(row(bracketed(left, ATOM) + mo(operator.getSymbol()) + bracketed(right, ATOM)), PRODUCT);
+        }
+
+        private Written mathml(AlgebraicUnaryOperator operator, Written operand) {
+            if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
+                return Written.of(row(mo("−") + bracketed(operand, PRODUCT)), PRODUCT);
+            }
+            if (operator == BasicAlgebraicUnaryOperator.SQRT) {
+                return Written.of("<msqrt>" + operand.text() + "</msqrt>", ATOM);
+            }
+            if (operator == BasicAlgebraicUnaryOperator.SQR) {
+                return Written.of("<msup>" + row(bracketed(operand, ATOM)) + "<mn>2</mn></msup>", POWER);
+            }
+            // a function: its name, the invisible function application, and its argument in parentheses
+            return Written.of(row("<mi>" + escape(operator.getSymbol()) + "</mi>" + mo("\u2061") + brackets(operand.text())), ATOM);
+        }
+
         private Written unary(AlgebraicUnaryOperator operator, Written operand) {
+            if (style == Style.MATHML) {
+                return mathml(operator, operand);
+            }
             if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
                 return Written.of("-" + bracketed(operand, PRODUCT), PRODUCT);
             }
@@ -182,7 +257,19 @@ public final class ExpressionFormatter {
         }
 
         private String brackets(String text) {
-            return style == Style.LATEX ? "\\left(" + text + "\\right)" : "(" + text + ")";
+            return switch (style) {
+                case LATEX -> "\\left(" + text + "\\right)";
+                case MATHML -> row(mo("(") + text + mo(")"));
+                default -> "(" + text + ")";
+            };
+        }
+
+        private static String row(String content) {
+            return "<mrow>" + content + "</mrow>";
+        }
+
+        private static String mo(String operator) {
+            return "<mo>" + escape(operator) + "</mo>";
         }
 
         private String name(String name) {
@@ -190,6 +277,10 @@ public final class ExpressionFormatter {
             String base = indexed.matches() ? indexed.group(1) : name;
             String index = indexed.matches() ? indexed.group(2) : null;
             String greek = GREEK.get(base.toLowerCase());
+            if (style == Style.MATHML) {
+                String written = "<mi>" + escape(greek != null ? greek : base) + "</mi>";
+                return index == null ? written : "<msub>" + written + "<mn>" + index + "</mn></msub>";
+            }
             if (style == Style.LATEX) {
                 String written = greek != null ? "\\" + base.toLowerCase() + " " : base;
                 return index == null ? written.strip() : written.strip() + "_{" + index + "}";

@@ -72,26 +72,196 @@
         <g>
             <ellipse fill="none" rx="100.0" ry="80.0" stroke="black" stroke-width="1" transform="rotate(45)"/>
             <!--Circumscribed circle of Ellipse{100,80}-->
-            <circle fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed circle of Ellipse{100,80}-->
-            <circle fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Ellipse{100,80}-->
             <rect fill="none" height="181.10770276274835" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="181.10770276274835" x="-90.55385138137417" y="-90.55385138137417"/>
         </g>
     </g>
     <g>
-        <text fill="blue" font-size="4.0" id="info" x="0" y="0">
-            <tspan dy="4.0" x="0">Ellipse{100,80}</tspan>
-            <tspan dy="4.0" x="0">a = 100, b = 80</tspan>
-            <tspan dy="4.0" x="0">area: π a b = 25132.7</tspan>
-            <tspan dy="4.0" x="0">perimeter: ≈ π (a + b) (1 + 3 (a - b)² / (a + b)² / (10 + √(4 - 3 (a - b)² / (a + b)²))) = 567.2</tspan>
-            <tspan dy="4.0" x="0">⬚: 181.1x181.1</tspan>
-            <tspan dy="4.0" x="0">◌: 100</tspan>
-            <tspan dy="4.0" x="0">radiusx: 100</tspan>
-            <tspan dy="4.0" x="0">radiusy: 80</tspan>
-            <tspan dy="4.0" x="0">angle: 45°</tspan>
-            <tspan dy="4.0" x="0">linear eccentricity: 60</tspan>
-            <tspan dy="4.0" x="0">eccentricity: 0.6</tspan>
-        </text>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>Ellipse{100,80}</div>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>a</mi>
+                        </math>
+                         = 100, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>b</mi>
+                        </math>
+                         = 80
+                    </div>
+                    <div>
+                        area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mrow>
+                                    <mi>π</mi>
+                                    <mo>⁢</mo>
+                                    <mi>a</mi>
+                                </mrow>
+                                <mo>⁢</mo>
+                                <mi>b</mi>
+                            </mrow>
+                        </math>
+                         = 25132.7
+                    </div>
+                    <div>
+                        perimeter: ≈ 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mrow>
+                                    <mi>π</mi>
+                                    <mo>⁢</mo>
+                                    <mrow>
+                                        <mo>(</mo>
+                                        <mrow>
+                                            <mi>a</mi>
+                                            <mo>+</mo>
+                                            <mi>b</mi>
+                                        </mrow>
+                                        <mo>)</mo>
+                                    </mrow>
+                                </mrow>
+                                <mo>⁢</mo>
+                                <mrow>
+                                    <mo>(</mo>
+                                    <mrow>
+                                        <mn>1</mn>
+                                        <mo>+</mo>
+                                        <mfrac>
+                                            <mrow>
+                                                <mfrac>
+                                                    <mrow>
+                                                        <mrow>
+                                                            <mn>3</mn>
+                                                            <mo>⁢</mo>
+                                                            <msup>
+                                                                <mrow>
+                                                                    <mrow>
+                                                                        <mo>(</mo>
+                                                                        <mrow>
+                                                                            <mi>a</mi>
+                                                                            <mo>−</mo>
+                                                                            <mi>b</mi>
+                                                                        </mrow>
+                                                                        <mo>)</mo>
+                                                                    </mrow>
+                                                                </mrow>
+                                                                <mrow>
+                                                                    <mn>2</mn>
+                                                                </mrow>
+                                                            </msup>
+                                                        </mrow>
+                                                    </mrow>
+                                                    <mrow>
+                                                        <msup>
+                                                            <mrow>
+                                                                <mrow>
+                                                                    <mo>(</mo>
+                                                                    <mrow>
+                                                                        <mi>a</mi>
+                                                                        <mo>+</mo>
+                                                                        <mi>b</mi>
+                                                                    </mrow>
+                                                                    <mo>)</mo>
+                                                                </mrow>
+                                                            </mrow>
+                                                            <mrow>
+                                                                <mn>2</mn>
+                                                            </mrow>
+                                                        </msup>
+                                                    </mrow>
+                                                </mfrac>
+                                            </mrow>
+                                            <mrow>
+                                                <mrow>
+                                                    <mn>10</mn>
+                                                    <mo>+</mo>
+                                                    <msqrt>
+                                                        <mrow>
+                                                            <mn>4</mn>
+                                                            <mo>−</mo>
+                                                            <mfrac>
+                                                                <mrow>
+                                                                    <mrow>
+                                                                        <mn>3</mn>
+                                                                        <mo>⁢</mo>
+                                                                        <msup>
+                                                                            <mrow>
+                                                                                <mrow>
+                                                                                    <mo>(</mo>
+                                                                                    <mrow>
+                                                                                        <mi>a</mi>
+                                                                                        <mo>−</mo>
+                                                                                        <mi>b</mi>
+                                                                                    </mrow>
+                                                                                    <mo>)</mo>
+                                                                                </mrow>
+                                                                            </mrow>
+                                                                            <mrow>
+                                                                                <mn>2</mn>
+                                                                            </mrow>
+                                                                        </msup>
+                                                                    </mrow>
+                                                                </mrow>
+                                                                <mrow>
+                                                                    <msup>
+                                                                        <mrow>
+                                                                            <mrow>
+                                                                                <mo>(</mo>
+                                                                                <mrow>
+                                                                                    <mi>a</mi>
+                                                                                    <mo>+</mo>
+                                                                                    <mi>b</mi>
+                                                                                </mrow>
+                                                                                <mo>)</mo>
+                                                                            </mrow>
+                                                                        </mrow>
+                                                                        <mrow>
+                                                                            <mn>2</mn>
+                                                                        </mrow>
+                                                                    </msup>
+                                                                </mrow>
+                                                            </mfrac>
+                                                        </mrow>
+                                                    </msqrt>
+                                                </mrow>
+                                            </mrow>
+                                        </mfrac>
+                                    </mrow>
+                                    <mo>)</mo>
+                                </mrow>
+                            </mrow>
+                        </math>
+                         = 567.2
+                    </div>
+                    <div>⬚: 181.1x181.1</div>
+                    <div>◌: 100</div>
+                    <div>radiusx: 100</div>
+                    <div>radiusy: 80</div>
+                    <div>angle: 45°</div>
+                    <div>linear eccentricity: 60</div>
+                    <div>eccentricity: 0.6</div>
+                </div>
+            </foreignObject>
+            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">Ellipse{100,80}</tspan>
+                <tspan dy="4.0" x="0">a = 100, b = 80</tspan>
+                <tspan dy="4.0" x="0">area: π a b = 25132.7</tspan>
+                <tspan dy="4.0" x="0">perimeter: ≈ π (a + b) (1 + 3 (a - b)² / (a + b)² / (10 + √(4 - 3 (a - b)² / (a + b)²))) = 567.2</tspan>
+                <tspan dy="4.0" x="0">⬚: 181.1x181.1</tspan>
+                <tspan dy="4.0" x="0">◌: 100</tspan>
+                <tspan dy="4.0" x="0">radiusx: 100</tspan>
+                <tspan dy="4.0" x="0">radiusy: 80</tspan>
+                <tspan dy="4.0" x="0">angle: 45°</tspan>
+                <tspan dy="4.0" x="0">linear eccentricity: 60</tspan>
+                <tspan dy="4.0" x="0">eccentricity: 0.6</tspan>
+            </text>
+        </switch>
     </g>
 </svg>

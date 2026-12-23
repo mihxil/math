@@ -26,11 +26,6 @@
       <artifactId>checker-qual</artifactId>
       <scope>provided</scope>
     </dependency>
-    <dependency>
-      <groupId>org.meeuw.math</groupId>
-      <artifactId>mihxil-algebra</artifactId>
-      <scope>test</scope>
-    </dependency>
   </dependencies>
   <build>
     <plugins>

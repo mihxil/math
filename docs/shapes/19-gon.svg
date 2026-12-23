@@ -76,21 +76,98 @@
             <!--Inscribed circle of {19}, size: 32-->
             <circle fill="none" r="95.8827433363759" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed circle of {19}, size: 32-->
-            <circle fill="none" r="97.20854113558816" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle cx="0.0" cy="0.0" fill="none" r="97.20854113558816" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {19}, size: 32-->
             <rect fill="none" height="193.09128447196406" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="193.75304936705626" x="-96.87652468352813" y="-97.20854113558816"/>
         </g>
     </g>
     <g>
-        <text fill="blue" font-size="4.0" id="info" x="0" y="0">
-            <tspan dy="4.0" x="0">{19}, size: 32</tspan>
-            <tspan dy="4.0" x="0">n = 19, a = 32</tspan>
-            <tspan dy="4.0" x="0">area: n a² cot(π / n) / 4 = 29148.4</tspan>
-            <tspan dy="4.0" x="0">perimeter: n a = 608</tspan>
-            <tspan dy="4.0" x="0">⬚: 193.8x193.1</tspan>
-            <tspan dy="4.0" x="0">◌: 97.2</tspan>
-            <tspan dy="4.0" x="0"># edges: 19</tspan>
-            <tspan dy="4.0" x="0"># vertices: 19</tspan>
-        </text>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: blue; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>{19}, size: 32</div>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>n</mi>
+                        </math>
+                         = 19, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>a</mi>
+                        </math>
+                         = 32
+                    </div>
+                    <div>
+                        area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mfrac>
+                                <mrow>
+                                    <mrow>
+                                        <mrow>
+                                            <mi>n</mi>
+                                            <mo>⁢</mo>
+                                            <msup>
+                                                <mrow>
+                                                    <mi>a</mi>
+                                                </mrow>
+                                                <mrow>
+                                                    <mn>2</mn>
+                                                </mrow>
+                                            </msup>
+                                        </mrow>
+                                        <mo>⁢</mo>
+                                        <mrow>
+                                            <mi>cot</mi>
+                                            <mo>⁡</mo>
+                                            <mrow>
+                                                <mo>(</mo>
+                                                <mfrac>
+                                                    <mrow>
+                                                        <mi>π</mi>
+                                                    </mrow>
+                                                    <mrow>
+                                                        <mi>n</mi>
+                                                    </mrow>
+                                                </mfrac>
+                                                <mo>)</mo>
+                                            </mrow>
+                                        </mrow>
+                                    </mrow>
+                                </mrow>
+                                <mrow>
+                                    <mn>4</mn>
+                                </mrow>
+                            </mfrac>
+                        </math>
+                         = 29148.4
+                    </div>
+                    <div>
+                        perimeter: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mi>n</mi>
+                                <mo>⁢</mo>
+                                <mi>a</mi>
+                            </mrow>
+                        </math>
+                         = 608
+                    </div>
+                    <div>⬚: 193.8x193.1</div>
+                    <div>◌: 97.2</div>
+                    <div># edges: 19</div>
+                    <div># vertices: 19</div>
+                </div>
+            </foreignObject>
+            <text fill="blue" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">{19}, size: 32</tspan>
+                <tspan dy="4.0" x="0">n = 19, a = 32</tspan>
+                <tspan dy="4.0" x="0">area: n a² cot(π / n) / 4 = 29148.4</tspan>
+                <tspan dy="4.0" x="0">perimeter: n a = 608</tspan>
+                <tspan dy="4.0" x="0">⬚: 193.8x193.1</tspan>
+                <tspan dy="4.0" x="0">◌: 97.2</tspan>
+                <tspan dy="4.0" x="0"># edges: 19</tspan>
+                <tspan dy="4.0" x="0"># vertices: 19</tspan>
+            </text>
+        </switch>
     </g>
 </svg>

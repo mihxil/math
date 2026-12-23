@@ -92,7 +92,8 @@ public final class Formulas {
 
     /**
      * The values of the {@link Symbol symbols} of the object: of its fields (and those of its super classes) that are
-     * annotated with one, given by the public methods with the same names.
+     * annotated with one, given by the public methods with the same names, or else by their getters (like
+     * {@code getReal()} for a field {@code real}). Then those of its public methods that are annotated with one.
      *
      * @return the values by symbol, in the order of the fields
      */
@@ -103,13 +104,31 @@ public final class Formulas {
                 Symbol symbol = field.getAnnotation(Symbol.class);
                 if (symbol != null) {
                     try {
-                        result.put(symbol.value(), object.getClass().getMethod(field.getName()).invoke(object));
+                        result.put(symbol.value(), getter(object.getClass(), field.getName()).invoke(object));
                     } catch (ReflectiveOperationException e) {
-                        throw new IllegalStateException("No public method " + field.getName() + "() for the symbol " + symbol.value() + " of " + object.getClass(), e);
+                        throw new IllegalStateException("No public method " + field.getName() + "() or its getter for the symbol " + symbol.value() + " of " + object.getClass(), e);
                     }
                 }
             }
         }
+        for (Method method : object.getClass().getMethods()) {
+            Symbol symbol = method.getAnnotation(Symbol.class);
+            if (symbol != null && method.getParameterCount() == 0) {
+                try {
+                    result.put(symbol.value(), method.invoke(object));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("Could not get the symbol " + symbol.value() + " of " + object + " from " + method, e);
+                }
+            }
+        }
         return result;
+    }
+
+    private static Method getter(Class<?> clazz, String name) throws NoSuchMethodException {
+        try {
+            return clazz.getMethod(name);
+        } catch (NoSuchMethodException e) {
+            return clazz.getMethod("get" + Character.toUpperCase(name.charAt(0)) + name.substring(1));
+        }
     }
 }

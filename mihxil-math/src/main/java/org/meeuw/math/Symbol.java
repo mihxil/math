@@ -19,13 +19,14 @@ import java.lang.annotation.*;
 
 /**
  * The symbol of a field of an object in its {@link Formula formulas}: e.g. {@code r} for a radius. The public method with
- * the same name as the field gives its value.
+ * the same name as the field gives its value. It can also be on a public method without parameters, of which the value
+ * is not a field, like an angle in radians.
  *
  * @since 1.1
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.FIELD)
+@Target({ElementType.FIELD, ElementType.METHOD})
 public @interface Symbol {
 
     /**
