@@ -2479,83 +2479,99 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
 ++++
 <form id="shapes" class="demo">
   <div class="fields">
-    <div>
-      <label for="shapes_type">Shape</label>
-      <select id="shapes_type">
-        <option value="CUBE">Cube</option>
-        <!-- filled by shapes.js -->
-      </select>
-    </div>
-    <div class="shapes_height" hidden>
-      <label for="shapes_height">Height / edge</label>
-      <input type="number" id="shapes_height" value="1" min="0.1" max="10" step="0.1" />
-    </div>
-    <div class="shapes_ratio" hidden>
-      <label for="shapes_ratio">Offset / base</label>
-      <input type="number" id="shapes_ratio" value="0.5" min="-10" max="10" step="0.1" />
-    </div>
-    <div class="shapes_sides">
-      <label for="shapes_sides">Sides</label>
-      <input type="number" id="shapes_sides" value="5" min="3" max="20" />
-    </div>
-    <div class="shapes_seed" hidden>
-      <label for="shapes_seed">Seed</label>
-      <input type="number" id="shapes_seed" value="0" min="0" title="which random points: the same seed gives the same points" />
-    </div>
-    <div>
-      <label for="shapes_angle">Turned (°)</label>
-      <input type="number" id="shapes_angle" value="30" min="-360" max="360" />
-    </div>
-    <div>
-      <label for="shapes_info">Info</label>
-      <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
-    </div>
-    <div class="shapes_3d">
-      <label for="shapes_hidden">Behind</label>
-      <select id="shapes_hidden">
-        <option value="dashed">dashed</option>
-        <option value="dotted">dotted</option>
-        <option value="hidden">hidden</option>
-        <option value="visible">visible</option>
-      </select>
-    </div>
-    <div class="shapes_3d">
-      <label for="shapes_fill">Fill</label>
-      <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" /></span>
-    </div>
-    <div>
-      <label for="shapes_period">Turn in (s)</label>
-      <input type="number" id="shapes_period" value="10" min="0" max="120" title="0 to stand still" />
-    </div>
-    <div>
-      <label for="shapes_paused">Paused</label>
-      <span><input type="checkbox" id="shapes_paused" title="also by clicking the shape" /></span>
-    </div>
-    <div class="shapes_3d">
-      <label for="shapes_axis">Turn axis (x, y, z)</label>
-      <span><input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" /><span class="shapes_direction" data-for="shapes_axis" data-kind="axis"></span></span>
-    </div>
-    <div class="shapes_3d">
-      <label for="shapes_eye">Eye distance</label>
-      <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="50" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
-    </div>
-    <div class="shapes_3d">
-      <label for="shapes_light">Light from (x, y, z)</label>
-      <span><input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" /><span class="shapes_direction" data-for="shapes_light" data-kind="light"></span></span>
-    </div>
-    <div class="shapes_3d">
-      <label for="shapes_light_color">Light color</label>
-      <input type="color" id="shapes_light_color" value="#ffffff" title="the color of the light, for filled solids: what is turned to it takes its color" />
-    </div>
-    <div class="shapes_2d" hidden>
-      <label>Around it</label>
-      <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
-        <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> rectangle</label></span>
-    </div>
-    <div class="shapes_2d shapes_inscribed" hidden>
-      <label>In it</label>
-      <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
-    </div>
+    <fieldset>
+      <legend>Shape</legend>
+      <div>
+        <label for="shapes_type">Kind</label>
+        <select id="shapes_type">
+          <option value="CUBE">Cube</option>
+          <!-- filled by shapes.js -->
+        </select>
+      </div>
+      <div class="shapes_height" hidden>
+        <label for="shapes_height">Height / edge</label>
+        <input type="number" id="shapes_height" value="1" min="0.1" max="10" step="0.1" />
+      </div>
+      <div class="shapes_ratio" hidden>
+        <label for="shapes_ratio">Offset / base</label>
+        <input type="number" id="shapes_ratio" value="0.5" min="-10" max="10" step="0.1" />
+      </div>
+      <div class="shapes_sides">
+        <label for="shapes_sides">Sides</label>
+        <input type="number" id="shapes_sides" value="5" min="3" max="20" />
+      </div>
+      <div class="shapes_seed" hidden>
+        <label for="shapes_seed">Seed</label>
+        <input type="number" id="shapes_seed" value="0" min="0" title="which random points: the same seed gives the same points" />
+      </div>
+      <div>
+        <label for="shapes_angle">Turned (°)</label>
+        <input type="number" id="shapes_angle" value="30" min="-360" max="360" />
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Drawing</legend>
+      <div>
+        <label for="shapes_info">Info</label>
+        <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
+      </div>
+      <div class="shapes_3d">
+        <label for="shapes_hidden">Behind</label>
+        <select id="shapes_hidden">
+          <option value="dashed">dashed</option>
+          <option value="dotted">dotted</option>
+          <option value="hidden">hidden</option>
+          <option value="visible">visible</option>
+        </select>
+      </div>
+      <div class="shapes_3d">
+        <label for="shapes_fill">Fill</label>
+        <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" /></span>
+      </div>
+      <div class="shapes_3d">
+        <label for="shapes_eye">Eye distance</label>
+        <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="50" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
+      </div>
+      <div class="shapes_2d" hidden>
+        <label>Around it</label>
+        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
+          <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> rectangle</label></span>
+      </div>
+      <div class="shapes_2d shapes_inscribed" hidden>
+        <label>In it</label>
+        <span><label><input type="checkbox" id="shapes_inscribed_circle" checked /> circle</label></span>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Animating</legend>
+      <div>
+        <label for="shapes_turning">Turning</label>
+        <span><input type="checkbox" id="shapes_turning" checked title="whether it turns around, or stands still" /></span>
+      </div>
+      <div class="shapes_period">
+        <label for="shapes_period">Once around (s)</label>
+        <input type="number" id="shapes_period" value="10" min="1" max="120" title="how many seconds it takes to turn around once" />
+      </div>
+      <div>
+        <label for="shapes_paused">Paused</label>
+        <span><input type="checkbox" id="shapes_paused" title="also by clicking the shape" /></span>
+      </div>
+      <div class="shapes_3d">
+        <label for="shapes_axis">Turn axis (x, y, z)</label>
+        <span><input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" /><span class="shapes_direction" data-for="shapes_axis" data-kind="axis"></span></span>
+      </div>
+    </fieldset>
+    <fieldset class="shapes_3d">
+      <legend>Light</legend>
+      <div class="shapes_3d">
+        <label for="shapes_light">Light from (x, y, z)</label>
+        <span><input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" /><span class="shapes_direction" data-for="shapes_light" data-kind="light"></span></span>
+      </div>
+      <div class="shapes_3d">
+        <label for="shapes_light_color">Light color</label>
+        <input type="color" id="shapes_light_color" value="#ffffff" title="the color of the light, for filled solids: what is turned to it takes its color" />
+      </div>
+    </fieldset>
   </div>
   <div class="shapes_action">
     <p id="shapes_links" class="help" hidden></p>
@@ -2563,7 +2579,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++
 
@@ -2787,6 +2803,7 @@ const PARAMETERS = {
     shape_behind: 'shapes_hidden',
     shape_filled: 'shapes_filled',
     shape_fill: 'shapes_fill',
+    shape_turning: 'shapes_turning',
     shape_turn: 'shapes_period',
     shape_paused: 'shapes_paused',
     shape_axis: 'shapes_axis',
@@ -2821,6 +2838,7 @@ export class ShapesClass extends BaseClass {
         this.form.addEventListener('change', () => this.updateButton());
         // a turning shape has no angle of its own, the field shows how far it has turned
         this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
+        this.form.querySelector('#shapes_turning').addEventListener('change', () => this.showParameters());
         this.showAngle();
         // drawing again on every change, once java is ready
         for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)')) {
@@ -2929,8 +2947,11 @@ export class ShapesClass extends BaseClass {
         // How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the
         // angle only shows how far it is turned. Disabled, it stays out of the URL too.
         this.form.querySelector('#shapes_angle').disabled = this.turning();
-        // and only a turning shape can be paused
+        // and only a turning shape can be paused, and takes time to turn. Disabled, that stays out of the URL.
+        const turning = this.form.querySelector('#shapes_turning').checked;
         this.form.querySelector('#shapes_paused').closest('div').hidden = !this.turning();
+        this.form.querySelector('.shapes_period').hidden = !turning;
+        this.form.querySelector('#shapes_period').disabled = !turning;
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
@@ -2988,8 +3009,14 @@ export class ShapesClass extends BaseClass {
      * Whether the chosen shape is set to turn.
      */
     turning() {
-        return this.types.has(this.type.value)
-            && Number(this.form.querySelector('#shapes_period').value) > 0;
+        return this.types.has(this.type.value) && Number(this.chosenPeriod()) > 0;
+    }
+
+    /**
+     * How many seconds it takes to turn around once, as chosen, or 0 if it does not turn.
+     */
+    chosenPeriod() {
+        return this.form.querySelector('#shapes_turning').checked ? this.form.querySelector('#shapes_period').value : '0';
     }
 
     /**
@@ -3040,6 +3067,11 @@ export class ShapesClass extends BaseClass {
             } else {
                 field.value = value;
             }
+        }
+        // links from before there was a checkbox for it: those that stand still have a period of 0
+        if (params.get('shape_turn') === '0') {
+            this.form.querySelector('#shapes_turning').checked = false;
+            this.form.querySelector('#shapes_period').value = this.form.querySelector('#shapes_period').defaultValue;
         }
     }
 
@@ -3516,7 +3548,7 @@ export class ShapesClass extends BaseClass {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
-        const period = Number(value('shapes_period'));
+        const period = Number(this.chosenPeriod());
         // the picture there is no longer what the fields say: it stands still, and grey, until the next one is there
         const shown = this.svg.querySelector('svg');
         shown?.pauseAnimations();
@@ -3541,14 +3573,14 @@ export class ShapesClass extends BaseClass {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
-                this.turning() ? '0' : value('shapes_angle'), value('shapes_period'),
+                this.turning() ? '0' : value('shapes_angle'), this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
                 checked('shapes_info')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
+                this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
