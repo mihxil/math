@@ -2678,6 +2678,13 @@ table(rows) {
  */</span>
 <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
                          <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+    <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
+        <span class="keyword">return</span> drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info);
+    }
+}
+
+<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawSolid(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
+                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
     <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
@@ -2714,7 +2721,8 @@ table(rows) {
     }
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
         <span class="comment">// about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(unit)));
+        <span class="comment">// in a darker shade of the color of the solid, if it is filled</span>
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(unit)).color(SVGInfo.colorFor(color)));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -2739,6 +2747,14 @@ table(rows) {
  * @return the SVG document, as a string
  */</span>
 <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
+                            <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
+                            <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+    <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
+        <span class="keyword">return</span> drawFigure(type, height, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+    }
+}
+
+<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawFigure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> period,
                             <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
                             <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
@@ -3056,15 +3072,31 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Gives the drawn solid the chosen color.
+     * Gives the drawn solid the chosen color, and its info a darker shade of it.
      */</span>
     color() {
         const color = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value;
-        <span class="keyword">for</span> (const solid of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">g[fill]</span><span class="delimiter">'</span></span>)) {
+        <span class="keyword">for</span> (const solid of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">g[fill]:not(#turning-info)</span><span class="delimiter">'</span></span>)) {
             solid.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, color);
+        }
+        <span class="keyword">if</span> (<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked) {
+            const info = ShapesClass.infoColor(color);
+            <span class="keyword">for</span> (const text of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">#info, #turning-info</span><span class="delimiter">'</span></span>)) {
+                text.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, info);
+            }
+            <span class="keyword">for</span> (const div of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.mihxil-info</span><span class="delimiter">'</span></span>)) {
+                div.style.color = info;
+            }
         }
         <span class="local-variable">this</span>.updateUrl();
         <span class="local-variable">this</span>.prepareSnapshot();
+    }
+
+    <span class="comment">/**
+     * The color of the info that goes with a fill color, like SVGInfo.colorFor in java: 45% of it, the rest black.
+     */</span>
+    <span class="reserved">static</span> infoColor(fill) {
+        <span class="keyword">return</span> <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + [<span class="integer">1</span>, <span class="integer">3</span>, <span class="integer">5</span>].map(i =&gt; Math.round(parseInt(fill.substring(i, i + <span class="integer">2</span>), <span class="integer">16</span>) * <span class="float">0.45</span>).toString(<span class="integer">16</span>).padStart(<span class="integer">2</span>, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>)).join(<span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
     }
 
     <span class="comment">/**
@@ -3642,7 +3674,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 23:16:53 UTC
+Last updated 2026-12-23 23:29:14 UTC
 </div>
 </div>
 </body>
