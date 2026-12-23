@@ -40,13 +40,25 @@ class ShapesTest {
     void everyType() throws Exception {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
-                String svg = Shapes.figure(type.name(), "0.6", "6", "20", "true", "true", "true");
+                String svg = Shapes.figure(type.name(), "0.6", "6", "20", "true", "true", "true", "true");
                 assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ");
+                assertThat(svg).as(type.name()).contains("id=\"info\"", "area: ", "perimeter: ");
                 continue;
             }
-            String svg = Shapes.svg(type.name(), "1.5", "6", "30", "dashed", "", "", "", "", "", "");
+            String svg = Shapes.svg(type.name(), "1.5", "6", "30", "dashed", "", "", "", "", "", "", "true");
             assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<line ", "<polyline ");
+            assertThat(svg).as(type.name()).contains("id=\"info\"", "volume: ", "surface area: ");
         }
+    }
+
+    /**
+     * What it is, and how large, is only written if asked.
+     */
+    @Test
+    void info() throws Exception {
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false")).doesNotContain("id=\"info\"");
+        assertThat(Shapes.figure("CIRCLE", "", "", "0", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true")).contains("# faces: 6");
     }
 
     /**
@@ -60,22 +72,22 @@ class ShapesTest {
         // from nearby, a smaller sphere fills it
         assertThat(Shapes.fittingRadius(200)).isLessThan(Shapes.fittingRadius(600));
 
-        String standard = Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "", "");
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "1, 2, 0", "600", "-1;-1;1", "")).isEqualTo(standard);
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "0, 1, 0", "", "", "")).isNotEqualTo(standard);
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "300", "", "")).isNotEqualTo(standard);
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "1, 0, 1", "")).isNotEqualTo(standard);
+        String standard = Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "", "", "false");
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "1, 2, 0", "600", "-1;-1;1", "", "false")).isEqualTo(standard);
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "0, 1, 0", "", "", "", "false")).isNotEqualTo(standard);
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "300", "", "", "false")).isNotEqualTo(standard);
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "1, 0, 1", "", "false")).isNotEqualTo(standard);
         // a white light is no color
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "", "#ffffff")).isEqualTo(standard);
-        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "", "#ffcc88")).isNotEqualTo(standard);
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "", "#ffffff", "false")).isEqualTo(standard);
+        assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "#6699cc", "0", "", "", "", "#ffcc88", "false")).isNotEqualTo(standard);
 
-        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "1, 2", "", "", ""))
+        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "1, 2", "", "", "", "false"))
             .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("three numbers");
-        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "-600", "", ""))
+        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "-600", "", "", "false"))
             .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("in front");
-        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "orange"))
+        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "orange", "false"))
             .hasMessageContaining("#ffcc88");
-        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "0, 0, 0", ""))
+        assertThatThrownBy(() -> Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "0, 0, 0", "", "false"))
             .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("no direction");
     }
 
@@ -94,9 +106,9 @@ class ShapesTest {
 
     @Test
     void filledAndTurning() throws Exception {
-        String svg = Shapes.svg("CUBE", "", "", "0", "dotted", "#6699cc", "10", "", "", "", "");
+        String svg = Shapes.svg("CUBE", "", "", "0", "dotted", "#6699cc", "10", "", "", "", "", "false");
         assertThat(svg).contains("<polygon").contains("<animate").contains("dur=\"10.0s\"");
-        String still = Shapes.svg("CYLINDER", "2", "", "20", "hidden", "#cc6644", "0", "", "", "", "");
+        String still = Shapes.svg("CYLINDER", "2", "", "20", "hidden", "#cc6644", "0", "", "", "", "", "false");
         assertThat(still).contains("<polygon").doesNotContain("<animate").doesNotContain("stroke-dasharray");
     }
 }

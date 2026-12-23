@@ -29,6 +29,14 @@ public record Info(Key key, Supplier<Object> description) {
         ANGLE("angle"),
         LINEAR_ECCENTRICITY("linear eccentricity"),
         ECCENTRICITY("eccentricity"),
+        /**
+         * @since 1.1
+         */
+        VOLUME("volume"),
+        /**
+         * @since 1.1
+         */
+        SURFACE_AREA("surface area"),
         ;
 
         private final String name;

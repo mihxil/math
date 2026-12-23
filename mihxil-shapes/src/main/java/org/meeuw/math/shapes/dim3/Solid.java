@@ -1,7 +1,11 @@
 package org.meeuw.math.shapes.dim3;
 
+import java.util.stream.Stream;
+
+import org.meeuw.functional.Suppliers;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.Shape;
 
 /**
@@ -23,6 +27,18 @@ public interface Solid<
      * @return surface area of the solid. If calculation doesn't involve things like pi, there may also be a method {@code F exactSurfaceArea()}
      */
     C surfaceArea();
+
+    /**
+     * The {@link #volume()} and the {@link #surfaceArea()}.
+     * @since 1.1
+     */
+    @Override
+    default Stream<Info> info() {
+        return Stream.of(
+            new Info(Info.Key.VOLUME, Suppliers.wrap(this::volume)),
+            new Info(Info.Key.SURFACE_AREA, Suppliers.wrap(this::surfaceArea))
+        );
+    }
 
     /**
      * Returns the number of holes in this solid. For example, a torus has 1 hole, a sphere has 0 holes.

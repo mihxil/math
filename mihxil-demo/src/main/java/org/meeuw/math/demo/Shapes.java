@@ -171,10 +171,12 @@ public class Shapes {
      * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
      * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
      * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
+     * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
+     *                    {@code false}
      * @return the SVG document, as a string
      */
     public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                             String axis, String eye, String light, String lightColor) throws TransformerException {
+                             String axis, String eye, String light, String lightColor, String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
@@ -209,6 +211,9 @@ public class Shapes {
             default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
                 .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         }
+        if (Boolean.parseBoolean(info)) {
+            document.addInfo();
+        }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
         return writer.toString();
@@ -226,10 +231,12 @@ public class Shapes {
      * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
      * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
      * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+     * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
      * @return the SVG document, as a string
      */
     public static String figure(String type, String height, String sides, String angle,
-                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle) throws TransformerException {
+                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
+                                String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         Angle turned = Angle.degrees(blank(angle) ? 0 : (int) Math.round(Double.parseDouble(angle.trim())));
@@ -243,8 +250,10 @@ public class Shapes {
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
             .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).getDescription()))
-            .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))))
-            .addInfo();
+            .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
+        if (Boolean.parseBoolean(info)) {
+            document.addInfo();
+        }
         switch (type) {
             case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
             case "ELLIPSE" -> document.addEllipse(new Ellipse<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));

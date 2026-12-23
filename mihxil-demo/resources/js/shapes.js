@@ -24,6 +24,7 @@ const PARAMETERS = {
     shape_eye: 'shapes_eye',
     shape_light: 'shapes_light',
     shape_light_color: 'shapes_light_color',
+    shape_info: 'shapes_info',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -561,10 +562,10 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor} = JSON.parse(snapshot.key);
+            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor, info} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () =>
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor));
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -727,18 +728,19 @@ export class ShapesClass extends BaseClass {
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 value('shapes_angle'),
-                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle')) :
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
+                checked('shapes_info')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color')));
+                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? null : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
-            lightColor: value('shapes_light_color')
+            lightColor: value('shapes_light_color'), info: checked('shapes_info')
         };
         // a paused solid stays at the same moment when it is drawn again
         const previous = this.turnable();

@@ -108,6 +108,8 @@
     <g>
         <text fill="blue" font-size="4.0" id="info" x="0" y="0">
             <tspan dy="4.0" x="0">RectangularCuboid{60x40x30}</tspan>
+            <tspan dy="4.0" x="0">volume: 72000</tspan>
+            <tspan dy="4.0" x="0">surface area: 10800</tspan>
             <tspan dy="4.0" x="0"># vertices: 8</tspan>
             <tspan dy="4.0" x="0"># edges: 12</tspan>
             <tspan dy="4.0" x="0"># faces: 6</tspan>
