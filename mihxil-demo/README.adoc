@@ -2498,6 +2498,10 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       <label for="shapes_angle">Turned (°)</label>
       <input type="number" id="shapes_angle" value="30" min="-360" max="360" />
     </div>
+    <div>
+      <label for="shapes_info">Info</label>
+      <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
+    </div>
     <div class="shapes_3d">
       <label for="shapes_hidden">Behind</label>
       <select id="shapes_hidden">
@@ -2551,7 +2555,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++
 
@@ -2575,10 +2579,12 @@ This is the source code for the above.
  * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
  * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
  * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
+ * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
+ *                    {@code false}
  * @return the SVG document, as a string
  */
 public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                         String axis, String eye, String light, String lightColor) throws TransformerException {
+                         String axis, String eye, String light, String lightColor, String info) throws TransformerException {
     double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
     int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
     double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
@@ -2613,6 +2619,9 @@ public static String svg(String type, String height, String sides, String angle,
         default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
             .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
+    if (Boolean.parseBoolean(info)) {
+        document.addInfo();
+    }
     StringWriter writer = new StringWriter();
     SVG.marshal(document.buildDocument(), new StreamResult(writer));
     return writer.toString();
@@ -2630,10 +2639,12 @@ public static String svg(String type, String height, String sides, String angle,
  * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
  * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
  * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+ * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
  * @return the SVG document, as a string
  */
 public static String figure(String type, String height, String sides, String angle,
-                            String circumscribedCircle, String circumscribedRectangle, String inscribedCircle) throws TransformerException {
+                            String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
+                            String info) throws TransformerException {
     double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
     int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
     Angle turned = Angle.degrees(blank(angle) ? 0 : (int) Math.round(Double.parseDouble(angle.trim())));
@@ -2647,8 +2658,10 @@ public static String figure(String type, String height, String sides, String ang
     var document = default2DDocument(RealField.INSTANCE)
         .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
         .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), n, turned).getDescription()))
-        .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))))
-        .addInfo();
+        .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
+    if (Boolean.parseBoolean(info)) {
+        document.addInfo();
+    }
     switch (type) {
         case "CIRCLE" -> document.addCircle(new Circle<>(s), b -> b.circumscribedRectangle(rectangle));
         case "ELLIPSE" -> document.addEllipse(new Ellipse<>(s, h, turned), b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
@@ -2740,6 +2753,7 @@ const PARAMETERS = {
     shape_eye: 'shapes_eye',
     shape_light: 'shapes_light',
     shape_light_color: 'shapes_light_color',
+    shape_info: 'shapes_info',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -3277,10 +3291,10 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor} = JSON.parse(snapshot.key);
+            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor, info} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () =>
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor));
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -3443,18 +3457,19 @@ export class ShapesClass extends BaseClass {
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 value('shapes_angle'),
-                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle')) :
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
+                checked('shapes_info')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color')));
+                value('shapes_period'), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? null : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
-            lightColor: value('shapes_light_color')
+            lightColor: value('shapes_light_color'), info: checked('shapes_info')
         };
         // a paused solid stays at the same moment when it is drawn again
         const previous = this.turnable();
