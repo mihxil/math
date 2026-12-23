@@ -58,10 +58,10 @@ class ShapesTest {
     void info() throws Exception {
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false")).doesNotContain("id=\"info\"");
         assertThat(Shapes.figure("CIRCLE", "", "", "0", "true", "true", "true", "false")).doesNotContain("id=\"info\"");
-        // about the cube of size 1, not about how large it is drawn
+        // about the cube of size 1, not about how large it is drawn, with the formulas
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true"))
-            .contains(">volume: 1<", ">surface area: 6<", "# faces: 6");
-        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "0", "false", "false", "false", "true")).contains(">area: 0.5<");
+            .contains(">a = 1<", ">volume: a³ = 1<", ">surface area: 6 a² = 6<", "# faces: 6");
+        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "0", "false", "false", "false", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
     }
 
     /**

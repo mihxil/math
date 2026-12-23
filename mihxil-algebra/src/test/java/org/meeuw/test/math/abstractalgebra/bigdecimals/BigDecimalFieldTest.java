@@ -27,6 +27,7 @@ import org.assertj.core.data.Percentage;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.numbers.BigDecimalOperations;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.text.FormatService;
@@ -36,6 +37,7 @@ import org.meeuw.theories.abstractalgebra.CompleteScalarFieldTheory;
 import org.meeuw.theories.abstractalgebra.MetricSpaceTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.meeuw.configuration.ConfigurationService.withAspect;
 import static org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement.of;
 import static org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField.INSTANCE;
@@ -102,6 +104,16 @@ class BigDecimalFieldTest implements
             assertThat(half.getUncertainty()).isEqualTo("0.01"); //
         });
 
+    }
+
+    /**
+     * A name is no number, so it is no constant either, unless the field has a method for it.
+     */
+    @Test
+    void notANumber() {
+        assertThatThrownBy(() -> INSTANCE.fromString("a")).isInstanceOf(NotParsable.class);
+        assertThat(INSTANCE.getConstant("a")).isEmpty();
+        assertThat(INSTANCE.getConstant("pi")).isPresent();
     }
 
     @Test

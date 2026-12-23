@@ -149,3 +149,7 @@ milliseconds.
 * `CompositeUnits#getSIOffset()`: units like `°F·Ω·S` (an affine unit times units that together are exactly one) have
   the offset of the affine unit, instead of none.
 * `Sphere#volume()` is `4/3 π r³`; it was three times too large (`4 π r³`).
+* `BigDecimalField#fromString` throws `NotParsable` instead of a `NumberFormatException` if the string is no number.
+  Both are an `IllegalArgumentException`; catch that, or `NotParsable`. Parsing a string without digits in the
+  `ROUND_VALUE` notation also throws `NotParsable`, instead of a `StringIndexOutOfBoundsException`, so
+  `getConstant` of a name that is no constant gives nothing.

@@ -28,6 +28,7 @@ module org.meeuw.math.shapes {
 
     requires org.meeuw.math;
     requires org.meeuw.math.algebras;
+    requires org.meeuw.math.parser;
     requires jdk.xml.dom;
     requires org.meeuw.configuration;
     requires org.meeuw.functional;

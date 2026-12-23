@@ -21,9 +21,11 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 import org.assertj.core.api.Assertions;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.*;
 import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.exceptions.InvalidUncertaintyException;
+import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 import org.meeuw.theories.abstractalgebra.*;
 
@@ -48,6 +50,19 @@ class RealFieldTest implements
     CompleteScalarFieldTheory<RealNumber>,
     MetricSpaceTheory<RealNumber, RealNumber>,
     UncertainDoubleTheory<RealNumber> {
+
+    /**
+     * A name is no number, also in the notation that guesses the uncertainty from the digits, so it is no constant
+     * either, unless the field has a method for it.
+     */
+    @Test
+    void notANumber() {
+        ConfigurationService.withAspect(UncertaintyConfiguration.class, c -> c.withNotation(UncertaintyConfiguration.Notation.ROUND_VALUE), () -> {
+            assertThatThrownBy(() -> INSTANCE.fromString("a")).isInstanceOf(NotParsable.class);
+            assertThat(INSTANCE.getConstant("a")).isEmpty();
+            assertThat(INSTANCE.getConstant("pi")).isPresent();
+        });
+    }
 
     @Test
     void test() {

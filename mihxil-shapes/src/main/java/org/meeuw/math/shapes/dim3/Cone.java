@@ -17,6 +17,8 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
@@ -36,7 +38,9 @@ public class Cone<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Solid<E, C> {
 
+    @Symbol("r")
     private final E radius;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -79,6 +83,7 @@ public class Cone<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cone#Volume">Wikipedia: Cone, Volume</a>
      */
+    @Formula("pi * r^2 * h / 3")
     @Override
     public C volume() {
         return radius.sqr().times(height).complete().times(field().pi()).dividedBy(3);
@@ -89,6 +94,7 @@ public class Cone<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cone#Surface_area">Wikipedia: Cone, Surface area</a>
      */
+    @Formula("pi * r * (r + sqrt(r^2 + h^2))")
     @Override
     public C surfaceArea() {
         return radius.complete().times(radius.complete().plus(slantHeight())).times(field().pi());

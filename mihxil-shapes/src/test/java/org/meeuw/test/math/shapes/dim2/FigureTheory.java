@@ -12,13 +12,13 @@ import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
-import org.meeuw.theories.BasicObjectTheory;
+import org.meeuw.test.math.shapes.ShapeTheory;
 
 import static org.meeuw.assertj.Assertions.assertThat;
 import static org.meeuw.math.uncertainnumbers.CompareConfiguration.withLooseEquals;
 
 
-public interface FigureTheory<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>,  F extends Figure<E, C>> extends BasicObjectTheory<F> {
+public interface FigureTheory<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>,  F extends Figure<E, C>> extends ShapeTheory<F> {
 
 
      /**

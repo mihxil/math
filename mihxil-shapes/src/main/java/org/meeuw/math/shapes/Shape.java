@@ -1,9 +1,12 @@
 package org.meeuw.math.shapes;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.Formula;
+import org.meeuw.math.Formulas;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.uncertainnumbers.CompareConfiguration;
@@ -112,6 +115,17 @@ public interface Shape<
 
     default Stream<Info> info() {
         return Stream.empty();
+    }
+
+    /**
+     * The {@link Formula formula} of a method of the shape, like {@code volume}: by default as it is annotated on the
+     * method itself.
+     *
+     * @param method the name of the method
+     * @since 1.1
+     */
+    default Optional<Formulas.Known> formula(String method) {
+        return Formulas.of(getClass(), method);
     }
 
     String parametersString();

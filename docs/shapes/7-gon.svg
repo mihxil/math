@@ -84,8 +84,9 @@
     <g>
         <text fill="blue" font-size="4.0" id="info" x="0" y="0">
             <tspan dy="4.0" x="0">{7}, size: 86</tspan>
-            <tspan dy="4.0" x="0">area: 26876.4</tspan>
-            <tspan dy="4.0" x="0">perimeter: 602</tspan>
+            <tspan dy="4.0" x="0">n = 7, a = 86</tspan>
+            <tspan dy="4.0" x="0">area: n a² cot(π / n) / 4 = 26876.4</tspan>
+            <tspan dy="4.0" x="0">perimeter: n a = 602</tspan>
             <tspan dy="4.0" x="0">⬚: 193.2x188.4</tspan>
             <tspan dy="4.0" x="0">◌: 99.1</tspan>
             <tspan dy="4.0" x="0"># edges: 7</tspan>

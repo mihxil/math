@@ -30,6 +30,8 @@ module org.meeuw.math.parser {
 
     exports org.meeuw.math.arithmetic.ast;
 
+    provides org.meeuw.math.FormulaEvaluator with org.meeuw.math.arithmetic.ast.ParserFormulaEvaluator;
+
 
 
 }

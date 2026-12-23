@@ -1,0 +1,82 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.test.math.shapes.dim3;
+
+import java.util.Arrays;
+
+import net.jqwik.api.*;
+import org.junit.jupiter.api.Nested;
+
+import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.shapes.dim3.*;
+import org.meeuw.test.math.shapes.ShapeTheory;
+
+/**
+ * The {@link org.meeuw.math.Formula formulas} of the solids, for random sizes.
+ */
+class SolidFormulasTest {
+
+    static Arbitrary<RationalNumber> sizes() {
+        return Combinators.combine(Arbitraries.longs().between(1, 1000), Arbitraries.longs().between(1, 100))
+            .as(RationalNumber::of);
+    }
+
+    @Nested
+    @Group
+    class CylinderTest implements ShapeTheory<Cylinder<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Cylinder<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sizes(), sizes()).as(Cylinder::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class ConeTest implements ShapeTheory<Cone<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Cone<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sizes(), sizes()).as(Cone::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class ConicalFrustumTest implements ShapeTheory<ConicalFrustum<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<ConicalFrustum<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sizes(), sizes(), sizes()).as(ConicalFrustum::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class SphereTest implements ShapeTheory<Sphere<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Sphere<RationalNumber, BigDecimalElement>> datapoints() {
+            return sizes().map(Sphere::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class PlatonicSolidTest implements ShapeTheory<PlatonicSolid<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<PlatonicSolid<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(Arbitraries.of(Arrays.asList(PlatonicSolidEnum.values())), sizes()).as(PlatonicSolid::new);
+        }
+    }
+}

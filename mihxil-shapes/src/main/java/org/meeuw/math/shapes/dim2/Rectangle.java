@@ -4,7 +4,9 @@ import jakarta.validation.constraints.Min;
 
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
 import org.meeuw.math.IntegerUtils;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
@@ -29,7 +31,9 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  */
 public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> implements Polygon<E, C> {
 
+    @Symbol("w")
     protected final E width;
+    @Symbol("h")
     protected final E height;
 
     protected final ScalarField<E, C> field;
@@ -102,6 +106,7 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
      * Calculates the area of the rectangle by multiplying its width and height.
      */
     @Override
+    @Formula("w * h")
     public C area() {
         return exactArea().complete();
     }
@@ -122,6 +127,7 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
      * @return the perimeter of the rectangle
      */
     @Override
+    @Formula("2 * (w + h)")
     public C perimeter() {
         return exactPerimeter().complete();
     }

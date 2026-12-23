@@ -78,12 +78,13 @@
     <g>
         <text fill="blue" font-size="4.0" id="info" x="0" y="0">
             <tspan dy="4.0" x="0">Circle{100}</tspan>
-            <tspan dy="4.0" x="0">area: 31415.9</tspan>
-            <tspan dy="4.0" x="0">perimeter: 628.3</tspan>
+            <tspan dy="4.0" x="0">r = 100</tspan>
+            <tspan dy="4.0" x="0">area: π r² = 31415.9</tspan>
+            <tspan dy="4.0" x="0">perimeter: 2 π r = 628.3</tspan>
             <tspan dy="4.0" x="0">⬚: 200x200</tspan>
             <tspan dy="4.0" x="0">◌: 100</tspan>
             <tspan dy="4.0" x="0">radius: 100</tspan>
-            <tspan dy="4.0" x="0">diameter: 200</tspan>
+            <tspan dy="4.0" x="0">diameter: 2 r = 200</tspan>
         </text>
     </g>
 </svg>

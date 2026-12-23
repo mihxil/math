@@ -142,7 +142,27 @@ public enum BasicAlgebraicUnaryOperator implements AlgebraicUnaryOperator {
         getDeclaredMethod(TranscendentalFunctionsNumber.class, "cosh"),
         (s) -> "cosh(" + s + ")",
          "cosh"
-     )
+     ),
+
+    /**
+     * @see TranscendentalFunctionsNumber#tan()
+     * @since 1.1
+     */
+    TAN(
+        getDeclaredMethod(TranscendentalFunctionsNumber.class, "tan"),
+        (s) -> "tan(" + s + ")",
+        "tan"
+    ),
+
+    /**
+     * @see TranscendentalFunctionsNumber#cot()
+     * @since 1.1
+     */
+    COT(
+        getDeclaredMethod(TranscendentalFunctionsNumber.class, "cot"),
+        (s) -> "cot(" + s + ")",
+        "cot"
+    )
 
     ;
 

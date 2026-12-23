@@ -1,12 +1,17 @@
 package org.meeuw.math.svg;
 
-import java.util.List;
+import java.util.*;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.Formulas;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.text.RationalNumberConfiguration;
+import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.arithmetic.ast.AST;
+import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.text.configuration.NumberConfiguration;
@@ -65,10 +70,28 @@ public class SVGInfo<
 
     private void fill(Shape<E, C, ?, ?> shape, SVGDocument<E, C> svgDocument, Element info) {
         tspan(svgDocument, info, shape.toString());
-        shape.info().filter(filter).forEach(e ->
-            tspan(svgDocument, info, e.key() + ": " + e.descriptionString())
-        );
+        List<Info> infos = shape.info().filter(filter).toList();
+        Map<Info.Key, String> formulas = new EnumMap<>(Info.Key.class);
+        for (Info i : infos) {
+            i.key().method().flatMap(shape::formula).ifPresent(f -> formulas.put(i.key(), (f.approximation() ? "≈ " : "") + written(f.formula())));
+        }
+        if (!formulas.isEmpty()) {
+            // what the symbols in the formulas are
+            tspan(svgDocument, info, Formulas.symbols(shape).entrySet().stream()
+                .map(s -> ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.UNICODE) + " = " + s.getValue())
+                .collect(Collectors.joining(", ")));
+        }
+        for (Info i : infos) {
+            String formula = formulas.get(i.key());
+            tspan(svgDocument, info, i.key() + ": " + (formula == null ? "" : formula + " = ") + i.descriptionString());
+        }
+    }
 
+    /**
+     * The formula as it is usual to write it, e.g. {@code π r² h}.
+     */
+    private static String written(String formula) {
+        return ExpressionFormatter.unicode(AST.formula(formula, RealField.INSTANCE));
     }
     protected  void tspan(SVGDocument<E, C> document, Element info, String text) {
         Element tspan = createElement(info.getOwnerDocument(), "tspan");

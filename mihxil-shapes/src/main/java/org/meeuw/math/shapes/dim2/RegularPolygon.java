@@ -6,6 +6,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.checkerframework.checker.units.qual.radians;
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dihedral.DihedralGroup;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
@@ -25,7 +27,9 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  */
 public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> implements Polygon<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a")
     private final E size;
     private final Angle angle;
     private final ScalarField<E, C> field;
@@ -71,6 +75,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
         return n;
     }
     @Override
+    @Formula("n * a")
     public C perimeter() {
         return exactPerimeter().complete();
     }
@@ -80,6 +85,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
     }
 
     @Override
+    @Formula("n * a^2 * cot(pi / n) / 4")
     public C area() {
         return field.pi().dividedBy(n).cot()
             .times(size.sqr().complete()).times(n).dividedBy(4);

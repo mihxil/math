@@ -82,8 +82,9 @@
     <g>
         <text fill="blue" font-size="4.0" id="info" x="0" y="0">
             <tspan dy="4.0" x="0">RotatedRectangle{100x170 10°}</tspan>
-            <tspan dy="4.0" x="0">area: 17000</tspan>
-            <tspan dy="4.0" x="0">perimeter: 540</tspan>
+            <tspan dy="4.0" x="0">w = 100, h = 170</tspan>
+            <tspan dy="4.0" x="0">area: w h = 17000</tspan>
+            <tspan dy="4.0" x="0">perimeter: 2 (w + h) = 540</tspan>
             <tspan dy="4.0" x="0">⬚: 128x184.8</tspan>
             <tspan dy="4.0" x="0">◌: 98.6</tspan>
             <tspan dy="4.0" x="0"># edges: 4</tspan>

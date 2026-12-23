@@ -17,6 +17,8 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
@@ -36,7 +38,9 @@ public class Cylinder<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Solid<E, C> {
 
+    @Symbol("r")
     private final E radius;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -72,6 +76,7 @@ public class Cylinder<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cylinder#Volume">Wikipedia: Cylinder, Volume</a>
      */
+    @Formula("pi * r^2 * h")
     @Override
     public C volume() {
         return radius.sqr().times(height).complete().times(field().pi());
@@ -82,6 +87,7 @@ public class Cylinder<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cylinder#Surface_area">Wikipedia: Cylinder, Surface area</a>
      */
+    @Formula("2 * pi * r * (r + h)")
     @Override
     public C surfaceArea() {
         return radius.times(radius.plus(height)).complete().times(field().pi()).times(2);

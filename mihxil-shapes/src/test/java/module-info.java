@@ -21,6 +21,7 @@ open module org.meeuw.test.shapes {
     requires org.meeuw.math;
     requires org.meeuw.math.abstractalgebra.test;
     requires org.meeuw.math.algebras;
+    requires org.meeuw.math.parser;
     requires org.meeuw.math.shapes;
 
     requires java.xml;

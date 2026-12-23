@@ -22,6 +22,7 @@ import java.util.*;
 import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.complex.BigComplexNumbers;
+import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.numbers.BigDecimalOperations;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.text.JavadocLinks;
@@ -110,8 +111,12 @@ public class BigDecimalField
     }
 
     @Override
-    public BigDecimalElement fromString(String s) {
-        return BigDecimalElement.of(s);
+    public BigDecimalElement fromString(String s) throws NotParsable {
+        try {
+            return BigDecimalElement.of(s);
+        } catch (NumberFormatException e) {
+            throw new NotParsable(e, s);
+        }
     }
 
     @Override

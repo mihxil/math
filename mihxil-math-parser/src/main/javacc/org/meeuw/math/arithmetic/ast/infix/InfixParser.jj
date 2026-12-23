@@ -30,6 +30,11 @@ public class InfixParser<E extends AlgebraicElement<E>> {
      */
     private Function<String, Optional<E>> literals = null;
 
+    /**
+     * Optionally resolves names to variables, which keep their names, before they are resolved as constants.
+     */
+    private Function<String, Optional<Supplier<E>>> variables = null;
+
 
     public InfixParser(Provider provider, AlgebraicStructure<E> s, BiFunction<String, String, Optional<E>> getConstant) {
         this(provider);
@@ -51,6 +56,31 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     public InfixParser<E> withLiterals(Function<String, Optional<E>> literals) {
         this.literals = literals;
         return this;
+    }
+
+    /**
+     * @param variables A function that may resolve a name to a variable: an expression that keeps the name, and gets its
+     * value only when it is evaluated. If it returns empty, the name is a constant.
+     * @return this
+     * @since 1.1
+     */
+    public InfixParser<E> withVariables(Function<String, Optional<Supplier<E>>> variables) {
+        this.variables = variables;
+        return this;
+    }
+
+    /**
+     * A name: a variable, if {@link #withVariables(Function) variables} resolves it, or otherwise a constant.
+     */
+    Expression<E> named(Token sign, Token name) {
+        if (variables != null) {
+            Optional<Supplier<E>> value = variables.apply(name.image);
+            if (value.isPresent()) {
+                Expression<E> variable = new Variable<>(name.image, value.get());
+                return sign == null || "+".equals(sign.image) ? variable : new UnaryOperation<>(getUnaryOperationBySymbol(sign), variable);
+            }
+        }
+        return new Value<>(getConstant.apply(sign == null ? null : sign.image, name.image).orElseThrow(illegalArgument("constant", name)));
     }
 
     E literal(String string) {
@@ -296,7 +326,7 @@ UnaryOperation<E> function() :
 
 
 
-Value<E> constant() :
+Expression<E> constant() :
 {
       Token sign = null;
       Token constantName;
@@ -307,6 +337,6 @@ Value<E> constant() :
      | constantName = <SYMBOLS>
     )
    {
-     return new Value<>(getConstant.apply(sign == null ? null : sign.image, constantName.image).orElseThrow(illegalArgument("constant", constantName)));
+     return named(sign, constantName);
    }
 }

@@ -4,6 +4,7 @@ import java.math.BigInteger;
 import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -220,6 +221,47 @@ public class AST {
         } catch (ParseException | TokenMgrException e) {
             // Perhaps the complete string is just one element, in the structure's own notation (e.g. a polynomial like 7\u00b7x + x\u00b2)
             return asLiteral(parse, field, literals).orElseThrow(() -> new IllegalArgumentException(e.getMessage(), e));
+        }
+    }
+
+    /**
+     * Parses a {@link org.meeuw.math.Formula formula}, keeping its names: each is a {@link Variable}, with the value
+     * {@code values} gives it, or, if it gives none, the {@link AlgebraicStructure#getConstant(String) constant} of the
+     * field with that name (like {@code pi}). So it can
+     * be both evaluated and {@link ExpressionFormatter written}.
+     *
+     * @param values the values of the names
+     * @throws IllegalArgumentException if it can't be parsed, or a name is unknown
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> formula(String formula, AlgebraicStructure<E> field, Function<String, Optional<E>> values) {
+        return parseFormula(formula, field, name -> values.apply(name)
+            .or(() -> field.getConstant(name))
+            .map(value -> () -> value));
+    }
+
+    /**
+     * Parses a {@link org.meeuw.math.Formula formula} only to {@link ExpressionFormatter write} it: its names are
+     * {@link Variable}s, but have no values, unless they are the constants of the field.
+     *
+     * @throws IllegalArgumentException if it can't be parsed
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> formula(String formula, AlgebraicStructure<E> field) {
+        return parseFormula(formula, field, name -> Optional.of(field.getConstant(name)
+            .<Supplier<E>>map(value -> () -> value)
+            .orElse(() -> {
+                throw new IllegalStateException("No value for " + name + " in " + formula);
+            })));
+    }
+
+    private static <E extends AlgebraicElement<E>> Expression<E> parseFormula(String formula, AlgebraicStructure<E> field, Function<String, Optional<Supplier<E>>> variables) {
+        try {
+            return new InfixParser<>(formula, field, (sign, name) -> Optional.<E>empty())
+                .withVariables(variables)
+                .parse();
+        } catch (ParseException | TokenMgrException e) {
+            throw new IllegalArgumentException(formula + ": " + e.getMessage(), e);
         }
     }
 

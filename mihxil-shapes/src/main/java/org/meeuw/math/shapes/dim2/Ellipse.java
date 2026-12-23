@@ -7,7 +7,9 @@ import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
 import org.meeuw.math.ComparableUtils;
+import org.meeuw.math.Formula;
 import org.meeuw.math.NonExact;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
@@ -28,7 +30,9 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 @Getter
 public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> implements Figure<E, C>, Uncertain {
 
+    @Symbol("a")
     private final E radiusx;
+    @Symbol("b")
     private final E radiusy;
     private final Angle angle;
     private final ScalarField<E, C> field;
@@ -101,6 +105,7 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     @Override
     @NonExact("Area can only be computed well for complete scalar fields")
+    @Formula("pi * a * b")
     public C area() {
         return field.pi().times(radiusx.complete()).times(radiusy.complete());
     }
@@ -140,8 +145,14 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
         return field;
     }
 
+    /**
+     * The perimeter, with Ramanujan's second approximation: see {@link #perimeterRamanujan(ScalarFieldElement, ScalarFieldElement)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Ellipse#Circumference">Wikipedia: Ellipse, circumference</a>
+     */
     @Override
     @NonExact("Integration needs to be done, currently only Ramanujan's approximation is implemented")
+    @Formula(approximation = true, value = "pi * (a + b) * (1 + 3 * (a - b)^2 / (a + b)^2 / (10 + sqrt(4 - 3 * (a - b)^2 / (a + b)^2)))")
     public C perimeter() {
         return perimeterRamanujan(radiusx, radiusy);
     }

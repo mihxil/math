@@ -16,6 +16,7 @@
 
 import org.meeuw.configuration.ConfigurationAspect;
 import org.meeuw.configuration.spi.ToStringProvider;
+import org.meeuw.math.FormulaEvaluator;
 import org.meeuw.math.abstractalgebra.GenericGroupConfiguration;
 import org.meeuw.math.abstractalgebra.RandomConfiguration;
 import org.meeuw.math.numbers.*;
@@ -67,6 +68,7 @@ module org.meeuw.math {
     uses AlgebraicElementFormatProvider;
     uses ConfigurationAspect;
     uses NumeralsProvider;
+    uses FormulaEvaluator;
 
     provides AlgebraicElementFormatProvider with
         UncertainDoubleFormatProvider,

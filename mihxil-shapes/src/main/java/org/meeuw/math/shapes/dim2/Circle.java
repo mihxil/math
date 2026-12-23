@@ -5,7 +5,9 @@ import jakarta.validation.constraints.Min;
 import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
+import org.meeuw.math.Formula;
 import org.meeuw.math.NonExact;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
@@ -27,6 +29,7 @@ public class Circle<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Figure<E, C> {
 
+    @Symbol("r")
     private final E radius;
     private final ScalarField<E, C> field;
 
@@ -79,6 +82,7 @@ public class Circle<
 
     @Override
     @NonExact("Area can only be computed well for complete scalar fields")
+    @Formula("pi * r^2")
     public C area() {
         return field.pi().times(radius.sqr().complete());
     }
@@ -120,11 +124,13 @@ public class Circle<
         return field;
     }
 
+    @Formula("2 * r")
     public E diameter() {
         return radius.times(2);
     }
 
     @Override
+    @Formula("2 * pi * r")
     public C perimeter() {
         return field.pi().times(radius.times(2).complete());
     }

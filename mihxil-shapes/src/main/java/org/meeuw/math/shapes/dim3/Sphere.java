@@ -2,6 +2,8 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
@@ -15,6 +17,7 @@ import org.meeuw.math.validation.NotZero;
 @Getter
 public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalarFieldElement<C>> implements Solid<F, C> {
 
+    @Symbol("r")
     private final F radius;
     private final ScalarField<F, C> field;
 
@@ -28,10 +31,12 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
      *
      * @see <a href="https://en.wikipedia.org/wiki/Sphere#Enclosed_volume">Wikipedia: Sphere, Enclosed volume</a>
      */
+    @Formula("4 * pi * r^3 / 3")
     @Override
     public C volume() {
         return radius.pow(3).complete().times(field.pi().times(4)).dividedBy(3);
     }
+    @Formula("4 * pi * r^2")
     @Override
     public C surfaceArea() {
         return radius.sqr().complete().times(field.pi()).times(4);

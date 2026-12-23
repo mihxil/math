@@ -1,0 +1,201 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.arithmetic.ast;
+
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.meeuw.math.operators.AlgebraicBinaryOperator;
+import org.meeuw.math.operators.AlgebraicUnaryOperator;
+import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
+import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
+import org.meeuw.math.text.TextUtils;
+
+/**
+ * Writes an {@link Expression} as it is usual in mathematics, e.g. a {@link org.meeuw.math.Formula formula}: with as
+ * few parentheses as its structure allows, multiplications by writing next to each other, and variables by name.
+ * <ul>
+ *     <li>{@link Style#UNICODE}: {@code π r² h}, {@code (15 + 7 √5) a³ / 4}, for plain text.</li>
+ *     <li>{@link Style#LATEX}: {@code \pi r^{2} h}, {@code \frac{(15 + 7 \sqrt{5}) a^{3}}{4}}, for a page that renders
+ *     LaTeX.</li>
+ * </ul>
+ * Names ending in digits are written with a subscript ({@code r1} as {@code r₁}), and the names of Greek letters as
+ * the letters ({@code pi} as {@code π}).
+ *
+ * @since 1.1
+ */
+public final class ExpressionFormatter {
+
+    /**
+     * How to write it.
+     */
+    public enum Style {
+        UNICODE,
+        LATEX
+    }
+
+    private static final int SUM = 1;
+    private static final int PRODUCT = 2;
+    private static final int POWER = 3;
+    private static final int ATOM = 4;
+
+    private static final Map<String, String> GREEK = Map.ofEntries(
+        Map.entry("alpha", "α"), Map.entry("beta", "β"), Map.entry("gamma", "γ"), Map.entry("delta", "δ"),
+        Map.entry("epsilon", "ε"), Map.entry("zeta", "ζ"), Map.entry("eta", "η"), Map.entry("theta", "θ"),
+        Map.entry("iota", "ι"), Map.entry("kappa", "κ"), Map.entry("lambda", "λ"), Map.entry("mu", "μ"),
+        Map.entry("nu", "ν"), Map.entry("xi", "ξ"), Map.entry("pi", "π"), Map.entry("rho", "ρ"),
+        Map.entry("sigma", "σ"), Map.entry("tau", "τ"), Map.entry("upsilon", "υ"), Map.entry("phi", "φ"),
+        Map.entry("chi", "χ"), Map.entry("psi", "ψ"), Map.entry("omega", "ω")
+    );
+
+    private static final Pattern INDEXED = Pattern.compile("(\\p{L}+)(\\d+)");
+
+    private ExpressionFormatter() {
+    }
+
+    public static String unicode(Expression<?> expression) {
+        return format(expression, Style.UNICODE);
+    }
+
+    public static String latex(Expression<?> expression) {
+        return format(expression, Style.LATEX);
+    }
+
+    public static String format(Expression<?> expression, Style style) {
+        return new Writer(style).write(expression).text();
+    }
+
+    /**
+     * A name, as it is written in an expression: e.g. {@code r1} as {@code r₁}, {@code pi} as {@code π}.
+     */
+    public static String name(String name, Style style) {
+        return new Writer(style).name(name);
+    }
+
+    /**
+     * What is written, and how tightly it binds: whether it must be put in parentheses as part of something else.
+     *
+     * @param division  whether it is a division written with a slash, which can't be multiplied without parentheses
+     * @param numeral   whether it starts with a digit, so that it can't be multiplied by writing it next to something
+     */
+    private record Written(String text, int precedence, boolean division, boolean numeral) {
+
+        static Written of(String text, int precedence) {
+            return new Written(text, precedence, false, !text.isEmpty() && Character.isDigit(text.charAt(0)));
+        }
+    }
+
+    private record Writer(Style style) {
+
+        Written write(Expression<?> expression) {
+            if (expression instanceof Variable<?> variable) {
+                return Written.of(name(variable.getName()), ATOM);
+            }
+            if (expression instanceof Value<?> value) {
+                String text = String.valueOf(value.getValue());
+                return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
+            }
+            if (expression instanceof BinaryOperation<?> operation) {
+                return binary(operation.getOperator(), write(operation.getLeft()), write(operation.getRight()));
+            }
+            if (expression instanceof UnaryOperation<?> operation) {
+                return unary(operation.getOperator(), write(operation.getOperand()));
+            }
+            return Written.of(String.valueOf(expression), ATOM);
+        }
+
+        private Written binary(AlgebraicBinaryOperator operator, Written left, Written right) {
+            if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
+                return Written.of(left.text() + " + " + right.text(), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.SUBTRACTION) {
+                return Written.of(left.text() + " - " + bracketed(right, PRODUCT), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.MULTIPLICATION || operator == BasicAlgebraicBinaryOperator.OPERATION) {
+                String l = left.division() ? brackets(left.text()) : bracketed(left, PRODUCT);
+                String r = right.division() ? brackets(right.text()) : bracketed(right, PRODUCT);
+                // a number can't be written right after something else
+                String times = right.numeral() && !r.startsWith("(") ? (style == Style.LATEX ? " \\cdot " : " · ") : " ";
+                return new Written(l + times + r, PRODUCT, false, left.numeral());
+            }
+            if (operator == BasicAlgebraicBinaryOperator.DIVISION) {
+                if (style == Style.LATEX) {
+                    return Written.of("\\frac{" + left.text() + "}{" + right.text() + "}", ATOM);
+                }
+                return new Written(bracketed(left, PRODUCT) + " / " + bracketed(right, POWER), PRODUCT, true, left.numeral());
+            }
+            if (operator == BasicAlgebraicBinaryOperator.POWER) {
+                String base = bracketed(left, ATOM);
+                if (style == Style.LATEX) {
+                    return Written.of(base + "^{" + right.text() + "}", POWER);
+                }
+                if (right.text().matches("\\d+")) {
+                    return Written.of(base + TextUtils.superscript(Long.parseLong(right.text())), POWER);
+                }
+                return Written.of(base + "^" + bracketed(right, ATOM), POWER);
+            }
+            return Written.of(operator.stringify(bracketed(left, ATOM), bracketed(right, ATOM)), PRODUCT);
+        }
+
+        private Written unary(AlgebraicUnaryOperator operator, Written operand) {
+            if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
+                return Written.of("-" + bracketed(operand, PRODUCT), PRODUCT);
+            }
+            if (operator == BasicAlgebraicUnaryOperator.SQRT) {
+                if (style == Style.LATEX) {
+                    return Written.of("\\sqrt{" + operand.text() + "}", ATOM);
+                }
+                // binds as a power: √3 a² is (√3) a²
+                return Written.of("√" + bracketed(operand, ATOM), POWER);
+            }
+            if (operator == BasicAlgebraicUnaryOperator.SQR) {
+                return Written.of(bracketed(operand, ATOM) + (style == Style.LATEX ? "^{2}" : "²"), POWER);
+            }
+            if (style == Style.LATEX && operator instanceof BasicAlgebraicUnaryOperator basic) {
+                String name = switch (basic) {
+                    case SIN, COS, TAN, COT, EXP, LN, SINH, COSH -> "\\" + basic.name().toLowerCase();
+                    default -> null;
+                };
+                if (name != null) {
+                    return Written.of(name + "\\left(" + operand.text() + "\\right)", ATOM);
+                }
+            }
+            return Written.of(operator.stringify(operand.text()), ATOM);
+        }
+
+        private String bracketed(Written written, int precedence) {
+            return written.precedence() < precedence ? brackets(written.text()) : written.text();
+        }
+
+        private String brackets(String text) {
+            return style == Style.LATEX ? "\\left(" + text + "\\right)" : "(" + text + ")";
+        }
+
+        private String name(String name) {
+            Matcher indexed = INDEXED.matcher(name);
+            String base = indexed.matches() ? indexed.group(1) : name;
+            String index = indexed.matches() ? indexed.group(2) : null;
+            String greek = GREEK.get(base.toLowerCase());
+            if (style == Style.LATEX) {
+                String written = greek != null ? "\\" + base.toLowerCase() + " " : base;
+                return index == null ? written.strip() : written.strip() + "_{" + index + "}";
+            }
+            String written = greek != null ? greek : base;
+            return index == null ? written : written + TextUtils.subscript(Long.parseLong(index));
+        }
+    }
+}

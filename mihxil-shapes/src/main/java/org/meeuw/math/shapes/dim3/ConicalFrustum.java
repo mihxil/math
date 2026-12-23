@@ -17,6 +17,8 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
@@ -37,8 +39,11 @@ public class ConicalFrustum<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Solid<E, C> {
 
+    @Symbol("r1")
     private final E radius;
+    @Symbol("r2")
     private final E topRadius;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -83,6 +88,7 @@ public class ConicalFrustum<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Frustum#Volume">Wikipedia: Frustum, Volume</a>
      */
+    @Formula("pi * h * (r1^2 + r1 * r2 + r2^2) / 3")
     @Override
     public C volume() {
         C r = radius.complete();
@@ -96,6 +102,7 @@ public class ConicalFrustum<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Frustum#Surface_area">Wikipedia: Frustum, Surface area</a>
      */
+    @Formula("pi * (r1^2 + r2^2 + (r1 + r2) * sqrt((r1 - r2)^2 + h^2))")
     @Override
     public C surfaceArea() {
         C r = radius.complete();

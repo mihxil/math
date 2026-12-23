@@ -4,8 +4,11 @@ import lombok.Getter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formulas;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -25,6 +28,7 @@ public class PlatonicSolid<
 
     private final PlatonicSolidEnum type;
     private final ScalarField<E, C> field;
+    @Symbol("a")
     private final E size;
 
 
@@ -161,6 +165,14 @@ public class PlatonicSolid<
         return size().complete().dividedBy(2).times(
             field.pi().dividedBy(type.q()).tan()
         ).times(theta.dividedBy(2).tan());
+    }
+
+    /**
+     * The formulas are on the {@link #type() kind} of Platonic solid, in its edge {@code a}, the {@link #size()}.
+     */
+    @Override
+    public Optional<Formulas.Known> formula(String method) {
+        return Formulas.of(type, method);
     }
 
     @Override

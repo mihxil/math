@@ -193,6 +193,11 @@ public abstract class AbstractUncertainFormat<
             if (plusminIndex == -1 && errorBracket == -1) {
                 // Only value, parse until non-numeric
                 String valueStr = source.substring(start, i).trim();
+                if (valueStr.isEmpty()) {
+                    // e.g. a name, not a number
+                    pos.setErrorIndex(start);
+                    throw new NotParsable("No number in " + source, source);
+                }
                 pos.setIndex(i);
                 Factor factor = TextUtils.parsePower(valueStr, pos);
                 if (uncertaintyNotation == ROUND_VALUE) {

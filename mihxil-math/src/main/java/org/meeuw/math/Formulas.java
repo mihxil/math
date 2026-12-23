@@ -1,0 +1,115 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math;
+
+import java.lang.reflect.*;
+import java.util.*;
+
+import org.meeuw.math.text.JavadocLinks;
+import org.meeuw.math.text.Link;
+
+/**
+ * Finds the {@link Formula formulas} and the values of the {@link Symbol symbols} of objects, by reflection.
+ *
+ * @since 1.1
+ */
+public final class Formulas {
+
+    private Formulas() {
+    }
+
+    /**
+     * A formula as it is {@link Formula annotated}, with its sources.
+     *
+     * @param formula the formula, see {@link Formula#value()}
+     * @param approximation see {@link Formula#approximation()}
+     * @param sources the {@code @see} links of the Javadoc of where it is annotated, or, if there are none, of its class
+     */
+    public record Known(String formula, boolean approximation, List<Link> sources) {
+    }
+
+    /**
+     * The formula of the method, if it has one, on the element: on the method itself, or with {@link Formula#of()} its
+     * name.
+     *
+     * @param element a method, or e.g. an enum constant
+     * @param method the name of the method
+     */
+    public static Optional<Known> of(AnnotatedElement element, String method) {
+        String own = element instanceof Method m ? m.getName() : "";
+        return Arrays.stream(element.getAnnotationsByType(Formula.class))
+            .filter(f -> (f.of().isEmpty() ? own : f.of()).equals(method))
+            .map(f -> new Known(f.value(), f.approximation(), sources(element)))
+            .findFirst();
+    }
+
+    private static List<Link> sources(AnnotatedElement element) {
+        List<Link> own = element instanceof Method m ? JavadocLinks.of(m)
+            : element instanceof Field f ? JavadocLinks.of(f)
+            : List.of();
+        if (!own.isEmpty()) {
+            return own;
+        }
+        return element instanceof Member member ? JavadocLinks.of(member.getDeclaringClass()) : List.of();
+    }
+
+    /**
+     * The formula on the public method of the class without parameters, if it has one.
+     *
+     * @param method the name of the method, like {@code volume}
+     */
+    public static Optional<Known> of(Class<?> clazz, String method) {
+        try {
+            return of(clazz.getMethod(method), method);
+        } catch (NoSuchMethodException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The formula of the method of the enum constant, if it has one.
+     */
+    public static Optional<Known> of(Enum<?> constant, String method) {
+        try {
+            return of(constant.getDeclaringClass().getField(constant.name()), method);
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * The values of the {@link Symbol symbols} of the object: of its fields (and those of its super classes) that are
+     * annotated with one, given by the public methods with the same names.
+     *
+     * @return the values by symbol, in the order of the fields
+     */
+    public static Map<String, Object> symbols(Object object) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Class<?> c = object.getClass(); c != null; c = c.getSuperclass()) {
+            for (Field field : c.getDeclaredFields()) {
+                Symbol symbol = field.getAnnotation(Symbol.class);
+                if (symbol != null) {
+                    try {
+                        result.put(symbol.value(), object.getClass().getMethod(field.getName()).invoke(object));
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException("No public method " + field.getName() + "() for the symbol " + symbol.value() + " of " + object.getClass(), e);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+}
