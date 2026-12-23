@@ -2620,7 +2620,7 @@ table(rows) {
   <p id="shapes_links" class="help" hidden></p>
   <button name="submit" class="cheerpjprogress">draw</button>
   <div id="shapes_svg" class="shapes_svg"></div>
-  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button></div>
+  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
@@ -2797,7 +2797,9 @@ const PARAMETERS = {
         <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
         <span class="local-variable">this</span>.downloadButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_download</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download());
+        <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download(<span class="predefined-constant">false</span>));
+        <span class="local-variable">this</span>.snapshotButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_snapshot</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.snapshotButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download(<span class="predefined-constant">true</span>));
         <span class="comment">// pausing needs no drawing either</span>
         <span class="local-variable">this</span>.paused = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.paused.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.pause());
@@ -3026,6 +3028,7 @@ const PARAMETERS = {
             }
         }
         <span class="local-variable">this</span>.updateUrl();
+        <span class="local-variable">this</span>.updateSizes();
     }
 
     startDragging(event) {
@@ -3073,11 +3076,28 @@ const PARAMETERS = {
     <span class="comment">/**
      * Downloads the shown drawing as an SVG file, in its own size. A turning solid starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
+     * @param snapshot whether to freeze the turning solid at the moment it is paused, so that the file does not move
      */</span>
-    download() {
+    download(snapshot) {
+        const source = <span class="local-variable">this</span>.source(snapshot);
+        <span class="keyword">if</span> (source === <span class="predefined-constant">null</span>) {
+            <span class="keyword">return</span>;
+        }
+        <span class="local-variable">this</span>.updateUrl();
+        const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
+        link.href = URL.createObjectURL(<span class="keyword">new</span> Blob([source], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>}));
+        link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + (snapshot ? <span class="string"><span class="delimiter">'</span><span class="content">-snapshot</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>) + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
+        link.click();
+        setTimeout(() =&gt; URL.revokeObjectURL(link.href), <span class="integer">1000</span>);
+    }
+
+    <span class="comment">/**
+     * The text of the file {@link download} would give, or null if nothing is drawn.
+     */</span>
+    source(snapshot) {
         const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
         <span class="keyword">if</span> (!shown) {
-            <span class="keyword">return</span>;
+            <span class="keyword">return</span> <span class="predefined-constant">null</span>;
         }
         const svg = shown.cloneNode(<span class="predefined-constant">true</span>);
         const [, , width, height] = svg.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>).split(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>);
@@ -3086,22 +3106,38 @@ const PARAMETERS = {
         svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">class</span><span class="delimiter">'</span></span>);
         svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">xmlns</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">http://www.w3.org/2000/svg</span><span class="delimiter">'</span></span>);
         const now = <span class="local-variable">this</span>.turnable()?.getCurrentTime() ?? <span class="integer">0</span>;
-        <span class="keyword">if</span> (now &gt; <span class="integer">0</span>) {
+        <span class="keyword">if</span> (now &gt; <span class="integer">0</span> || snapshot) {
             <span class="keyword">for</span> (const animate of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)) {
-                animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{now.toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
+                animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{Math.max(now, <span class="float">0.001</span>).toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
+                <span class="keyword">if</span> (snapshot) {
+                    <span class="comment">// ends right now, and keeps the value it has then</span>
+                    animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">end</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">0s</span><span class="delimiter">'</span></span>);
+                    animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">freeze</span><span class="delimiter">'</span></span>);
+                }
             }
         }
-        <span class="local-variable">this</span>.updateUrl();
         <span class="keyword">for</span> (const source of svg.getElementsByTagNameNS(<span class="string"><span class="delimiter">'</span><span class="content">http://purl.org/dc/elements/1.1/</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
             source.textContent = location.href;
         }
         const generator = <span class="local-variable">this</span>.generator ? <span class="error">`</span>&lt;!--<span class="predefined">$</span>{<span class="local-variable">this</span>.generator}--&gt;<span class="error">\</span>n<span class="error">`</span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        const blob = <span class="keyword">new</span> Blob([generator + <span class="keyword">new</span> XMLSerializer().serializeToString(svg)], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>});
-        const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
-        link.href = URL.createObjectURL(blob);
-        link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
-        link.click();
-        setTimeout(() =&gt; URL.revokeObjectURL(link.href), <span class="integer">1000</span>);
+        <span class="keyword">return</span> generator + <span class="keyword">new</span> XMLSerializer().serializeToString(svg);
+    }
+
+    <span class="comment">/**
+     * Shows the size of the files in the buttons, and offers the snapshot only for a paused turning solid.
+     */</span>
+    updateSizes() {
+        const label = (button, text, snapshot) =&gt; {
+            const source = <span class="local-variable">this</span>.source(snapshot);
+            button.textContent = source === <span class="predefined-constant">null</span> ? text
+                : <span class="error">`</span><span class="predefined">$</span>{text} (<span class="predefined">$</span>{(<span class="keyword">new</span> TextEncoder().encode(source).length / <span class="integer">1000</span>).toFixed(<span class="integer">1</span>)} kB)<span class="error">`</span>;
+        };
+        label(<span class="local-variable">this</span>.downloadButton, <span class="string"><span class="delimiter">'</span><span class="content">download svg</span><span class="delimiter">'</span></span>, <span class="predefined-constant">false</span>);
+        const snapshot = <span class="local-variable">this</span>.turnable() !== <span class="predefined-constant">null</span> &amp;&amp; <span class="local-variable">this</span>.paused.checked;
+        <span class="local-variable">this</span>.snapshotButton.hidden = !snapshot;
+        <span class="keyword">if</span> (snapshot) {
+            label(<span class="local-variable">this</span>.snapshotButton, <span class="string"><span class="delimiter">'</span><span class="content">download snapshot svg</span><span class="delimiter">'</span></span>, <span class="predefined-constant">true</span>);
+        }
     }
 
     <span class="comment">/**
@@ -3182,6 +3218,7 @@ const PARAMETERS = {
             element.setCurrentTime(<span class="local-variable">this</span>.moment % period);
         }
         <span class="local-variable">this</span>.updateUrl();
+        <span class="local-variable">this</span>.updateSizes();
     }
 }</code></pre>
 </div>
@@ -3193,7 +3230,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-22 23:07:03 UTC
+Last updated 2026-12-23 00:00:54 UTC
 </div>
 </div>
 </body>
