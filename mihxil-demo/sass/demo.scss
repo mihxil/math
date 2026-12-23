@@ -704,6 +704,21 @@ form#unitconverter output.outdated {
     }
   }
 
+  // the draw button, or, if there is nothing to draw, the links to more about the shape, in the same place
+  .shapes_action {
+    display: flex;
+    align-items: center;
+    min-height: 2.4em;
+
+    > [hidden] {
+      display: none !important;
+    }
+
+    > p {
+      margin: 0;
+    }
+  }
+
   .shapes_download {
     text-align: right;
     margin-top: 0.3em;
@@ -711,6 +726,57 @@ form#unitconverter output.outdated {
     // not the whole width, like the other buttons
     button {
       width: auto;
+    }
+  }
+
+  // the drawing, with in its corner how the axis it turns around points, which is not part of the drawing itself
+  .shapes_drawing {
+    position: relative;
+  }
+
+  .shapes_axis_indicator {
+    position: absolute;
+    top: 0.3em;
+    right: 0.3em;
+    pointer-events: none;
+    display: flex;
+    gap: 0.5em;
+    font-size: 85%;
+    color: $element-color;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    svg {
+      width: 5em;
+      height: 5em;
+      stroke: $element-color;
+      fill: none;
+      stroke-width: 0.1;
+      stroke-linecap: round;
+    }
+
+    .frame {
+      stroke: $field-border;
+      stroke-width: 0.04;
+    }
+
+    .head {
+      fill: $element-color;
+      stroke: none;
+    }
+
+    .sun {
+      fill: #f5c542;
+      stroke: #d99a00;
+
+      // behind the scene
+      &.behind {
+        opacity: 0.35;
+      }
     }
   }
 

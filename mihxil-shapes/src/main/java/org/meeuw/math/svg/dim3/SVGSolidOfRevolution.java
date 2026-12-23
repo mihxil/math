@@ -196,10 +196,11 @@ public class SVGSolidOfRevolution<
             throw new IllegalArgumentException("The number of frames must be positive, but is " + frames);
         }
         Projection<C, C> projection = svgDocument.projection();
+        double[] light = svgDocument.lightDirection();
         int count = period == null ? 1 : frames;
         List<Frame> frameList = new ArrayList<>();
         for (int f = 0; f < count; f++) {
-            frameList.add(frame(placed(2 * Math.PI * f / count + Math.toRadians(startAngle)), projection));
+            frameList.add(frame(placed(2 * Math.PI * f / count + Math.toRadians(startAngle)), projection, light));
         }
         List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
         String stroke = svgDocument.stroke();
@@ -357,7 +358,7 @@ public class SVGSolidOfRevolution<
     /**
      * Calculates what to draw at one position.
      */
-    private Frame frame(Placed placed, Projection<C, C> projection) {
+    private Frame frame(Placed placed, Projection<C, C> projection, double[] light) {
         double[] eye = eye(projection);
         double[] w = eye != null ? minus(eye, placed.bottom()) : doubles(projection.towardsViewer(solid.location().complete()));
         // where the side turns to the viewer: h (radial·w) + (rb - rt)(up·w) [- h rb, if central] > 0
@@ -407,11 +408,11 @@ public class SVGSolidOfRevolution<
         }
 
         if (fill != null) {
-            faces.add(side(placed, frontTo, backTo, -1, projection));
-            faces.add(side(placed, frontFrom, frontTo, 1, projection));
-            faces.add(cap(placed, placed.bottom(), placed.bottomRadius(), new double[]{-placed.up()[0], -placed.up()[1], -placed.up()[2]}, bottomFacing));
+            faces.add(side(placed, frontTo, backTo, -1, projection, light));
+            faces.add(side(placed, frontFrom, frontTo, 1, projection, light));
+            faces.add(cap(placed, placed.bottom(), placed.bottomRadius(), new double[]{-placed.up()[0], -placed.up()[1], -placed.up()[2]}, bottomFacing, light));
             if (!cone) {
-                faces.add(cap(placed, placed.top(), placed.topRadius(), placed.up(), topFacing));
+                faces.add(cap(placed, placed.top(), placed.topRadius(), placed.up(), topFacing, light));
             }
         }
         return new Frame(lines, faces);
@@ -421,7 +422,7 @@ public class SVGSolidOfRevolution<
      * The part of the side between the angles: the arc of the base, and back along the arc of the top (or the apex).
      * It is shaded by a gradient from where the arc of the base starts to where it ends.
      */
-    private Face side(Placed placed, double from, double to, double front, Projection<C, C> projection) {
+    private Face side(Placed placed, double from, double to, double front, Projection<C, C> projection, double[] light) {
         List<double[]> bottomArc = arc(placed, placed.bottom(), placed.bottomRadius(), from, to);
         List<double[]> outline = new ArrayList<>(bottomArc);
         if (placed.topRadius() == 0) {
@@ -446,7 +447,7 @@ public class SVGSolidOfRevolution<
             }
             // offsets of stops must not decrease
             last = Math.max(last, Math.min(1, Math.max(0, offset)));
-            stops.add(new double[]{last, brightness(placed.sideNormal(theta))});
+            stops.add(new double[]{last, brightness(placed.sideNormal(theta), light)});
         }
         return new Face(outline, bottomArc.get(0), length2 > 1e-9 ? bottomArc.get(bottomArc.size() - 1) : add(bottomArc.get(0), placed.u()), stops, front);
     }
@@ -454,9 +455,9 @@ public class SVGSolidOfRevolution<
     /**
      * A flat face: a circle, of one brightness.
      */
-    private Face cap(Placed placed, double[] center, double radius, double[] normal, double front) {
+    private Face cap(Placed placed, double[] center, double radius, double[] normal, double front, double[] light) {
         List<double[]> outline = arc(placed, center, radius, 0, 2 * Math.PI);
-        double brightness = brightness(normal);
+        double brightness = brightness(normal, light);
         List<double[]> stops = new ArrayList<>();
         for (int i = 0; i < points; i++) {
             stops.add(new double[]{(double) i / (points - 1), brightness});

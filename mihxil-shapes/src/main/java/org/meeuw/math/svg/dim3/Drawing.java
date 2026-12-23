@@ -38,9 +38,10 @@ import static org.meeuw.math.svg.SVG.createElement;
 final class Drawing {
 
     /**
-     * Where the light comes from: the upper left, in front (y points down).
+     * Where the light comes from if the document doesn't say: the upper left, in front (y points down). Our choice, as
+     * is usual in drawings.
      */
-    static final double[] LIGHT = {-1 / Math.sqrt(3), -1 / Math.sqrt(3), 1 / Math.sqrt(3)};
+    static final double[] LIGHT = {-1, -1, 1};
 
     /**
      * How bright surfaces turned away from the light still are.
@@ -223,11 +224,12 @@ final class Drawing {
     }
 
     /**
-     * How bright a surface with the given normal is: lit from {@link #LIGHT}, but at least {@link #AMBIENT}.
+     * How bright a surface with the given normal is: lit from the given direction (of length 1), but at least
+     * {@link #AMBIENT}.
      */
-    static double brightness(double[] normal) {
+    static double brightness(double[] normal, double[] light) {
         double length = Math.sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
-        double lit = Math.max(0, (normal[0] * LIGHT[0] + normal[1] * LIGHT[1] + normal[2] * LIGHT[2]) / length);
+        double lit = Math.max(0, (normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2]) / length);
         return AMBIENT + (1 - AMBIENT) * lit;
     }
 

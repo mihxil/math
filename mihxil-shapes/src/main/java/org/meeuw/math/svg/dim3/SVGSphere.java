@@ -193,7 +193,7 @@ public class SVGSphere<
             draw(g, frameArcs, meridianAt, 1, projection, occluders, stroke);
         }
         if (fill != null) {
-            fill(g, outlinePoints, projection);
+            fill(g, outlinePoints, projection, svgDocument.lightDirection());
         }
         if (hiddenEdges == SVGPolyhedron.HiddenEdges.VISIBLE) {
             draw(g, frameArcs, meridianAt, 1, projection, occluders, stroke);
@@ -313,7 +313,7 @@ public class SVGSphere<
      * Fills the outline in the color of the sphere, inherited from its group, and, if {@link #shaded}, lays a radial
      * gradient of {@link Drawing#SHADOW} over it: transparent where the surface faces the light, at the upper left.
      */
-    private void fill(Element g, List<double[]> outline, Projection<C, C> projection) {
+    private void fill(Element g, List<double[]> outline, Projection<C, C> projection, double[] light) {
         Element group = Drawing.faceGroup(g, hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity);
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
         polygon.setAttribute("points", Drawing.points(outline, projection, one()));
@@ -328,8 +328,8 @@ public class SVGSphere<
             gradient.setAttribute("cx", "0.5");
             gradient.setAttribute("cy", "0.5");
             gradient.setAttribute("r", "0.5");
-            gradient.setAttribute("fx", Drawing.format(0.5 + 0.5 * Drawing.LIGHT[0], 2));
-            gradient.setAttribute("fy", Drawing.format(0.5 + 0.5 * Drawing.LIGHT[1], 2));
+            gradient.setAttribute("fx", Drawing.format(0.5 + 0.5 * light[0], 2));
+            gradient.setAttribute("fy", Drawing.format(0.5 + 0.5 * light[1], 2));
             gradient.appendChild(stop(g, "0", Drawing.shadowOpacity(1)));
             gradient.appendChild(stop(g, "1", Drawing.shadowOpacity(Drawing.AMBIENT)));
             Drawing.defs(g).appendChild(gradient);

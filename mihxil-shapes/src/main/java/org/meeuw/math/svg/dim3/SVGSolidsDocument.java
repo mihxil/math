@@ -36,6 +36,8 @@ public class SVGSolidsDocument<
 
     private final @Nullable Projection<C, C> projection;
 
+    private final @Nullable FieldVector3<E, C> light;
+
     /**
      * While building the document: how each polyhedron that stands still hides others.
      */
@@ -50,20 +52,22 @@ public class SVGSolidsDocument<
         List<? extends Shape<E, C, ?, ?>> shapes,
         RectangularCuboid<E, C> size,
         FieldVector3<E, C>  origin,
-        @Nullable Projection<C, C> projection
+        @Nullable Projection<C, C> projection,
+        @Nullable FieldVector3<E, C> light
         ) {
         super(stroke, textSize, metadata, groups, shapes);
         this.size = size;
         this.origin = origin == null ?  size.asVector().dividedBy(2) :origin;
         this.projection = projection;
+        this.light = light;
     }
 
     public SVGSolidsDocument<E, C> withSize(RectangularCuboid<E, C> size) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
     }
 
     public SVGSolidsDocument<E, C> withOrigin(FieldVector3<E, C> origin) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
     }
 
     /**
@@ -71,7 +75,28 @@ public class SVGSolidsDocument<
      * @since 1.1
      */
     public SVGSolidsDocument<E, C> withMetadata(SVGMetadata metadata) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+    }
+
+    /**
+     * @param light the direction the light comes from (y points down, and z to the eye); its length doesn't matter
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> withLight(FieldVector3<E, C> light) {
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
+    }
+
+    /**
+     * The direction the light comes from, with length 1: as {@link #withLight(FieldVector3) set}, or else from the
+     * upper left, in front.
+     */
+    double[] lightDirection() {
+        double[] l = light == null ? Drawing.LIGHT : Drawing.doubles(light);
+        double length = Math.sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]);
+        if (length == 0) {
+            throw new IllegalArgumentException("The light has no direction");
+        }
+        return new double[]{l[0] / length, l[1] / length, l[2] / length};
     }
 
     /**
@@ -79,7 +104,7 @@ public class SVGSolidsDocument<
      * @since 1.1
      */
     public SVGSolidsDocument<E, C> withProjection(Projection<C, C> projection) {
-        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection);
+        return new SVGSolidsDocument<>(stroke, textSize, metadata, groups, shapes, size, origin, projection, light);
     }
 
     /**

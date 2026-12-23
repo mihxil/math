@@ -54,15 +54,20 @@ public class Shapes {
     static final RectangularCuboid<RealNumber, RealNumber> SIZE = new RectangularCuboid<>(RealNumber.of(200), RealNumber.of(160), RealNumber.of(100));
 
     /**
-     * The axis the solid is turned around: tilted, so that more of it is seen than straight on.
+     * The axis the solid is turned around, if none is given: tilted, so that more of it is seen than straight on.
      */
-    static final FieldVector3<RealNumber, RealNumber> AXIS =
-        FieldVector3.of(RealNumber.of(1), RealNumber.of(2), RealNumber.ZERO);
+    static final String AXIS = "1, 2, 0";
 
     /**
-     * The distance of the eye to the paper.
+     * The distance of the eye to the drawing, if not given: three times its width. Our choice: close enough to see the
+     * perspective, and far enough to not distort it much.
      */
     static final double EYE = 600;
+
+    /**
+     * Where the light comes from, if not given: the upper left, in front (y points down).
+     */
+    static final String LIGHT = "-1, -1, 1";
 
     /**
      * Which part of the height the shape fills, leaving room for its lines.
@@ -162,33 +167,43 @@ public class Shapes {
      * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
      * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
      * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
+     * @param axis        the axis it turns around, as {@code x, y, z}, or empty for {@link #AXIS}
+     * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
+     * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
      * @return the SVG document, as a string
      */
-    public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period) throws TransformerException {
+    public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
+                             String axis, String eye, String light) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
         SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
         String color = blank(fill) ? null : fill.trim();
         Duration turn = blank(period) || Double.parseDouble(period.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(period.trim()) * 1000));
+        FieldVector3<RealNumber, RealNumber> turnAxis = direction(axis, AXIS, "The axis");
+        double distance = blank(eye) ? EYE : Double.parseDouble(eye.trim());
+        if (!(distance > 0)) {
+            throw new IllegalArgumentException("The eye must be in front of the drawing, at a positive distance, but it is " + eye);
+        }
 
         var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), n);
         var document = default3DDocument(RealField.INSTANCE)
             .withSize(SIZE)
             .withMetadata(metadata(unit.getDescription()))
-            .withProjection(new CentralProjection<>(FieldVector3.of(RealNumber.ZERO, RealNumber.ZERO, RealNumber.of(EYE))));
+            .withProjection(new CentralProjection<>(real(new double[]{0, 0, distance})))
+            .withLight(direction(light, LIGHT, "The light"));
         // the size that fills the drawing: as large as the unit solid fits
-        double scale = fittingRadius() / reach(unit.circumscribedSphere());
+        double scale = fittingRadius(distance) / reach(unit.circumscribedSphere());
         RealNumber s = RealNumber.of(scale);
         RealNumber h = RealNumber.of(scale * proportion);
         switch (type) {
             case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s)), b -> b
-                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
-            case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(startAngle, hidden, color, turn));
-            case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(startAngle, hidden, color, turn));
-            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(startAngle, hidden, color, turn));
+                .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
+            case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
+            case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
+            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
             default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
-                .axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
+                .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -252,10 +267,46 @@ public class Shapes {
      * the lines): seen from the eye at distance {@code D}, a sphere with radius {@code r} looks like a circle with
      * radius {@code r D / √(D² - r²)}. Calculated by us.
      */
-    static double fittingRadius() {
+    static double fittingRadius(double eye) {
         double target = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2;
-        return target * EYE / Math.sqrt(EYE * EYE + target * target);
+        return target * eye / Math.sqrt(eye * eye + target * target);
     }
+
+    /**
+     * Three numbers, like {@code 1, 2, 0}, or the default if empty.
+     */
+    static double[] vector(String text, String defaultValue, String name) {
+        String[] parts = (blank(text) ? defaultValue : text).trim().split("[\\s,;]+");
+        if (parts.length != 3) {
+            throw new IllegalArgumentException(name + " needs three numbers, x, y and z, like " + defaultValue + ", but is '" + text + "'");
+        }
+        double[] result = new double[3];
+        for (int i = 0; i < 3; i++) {
+            result[i] = Double.parseDouble(parts[i]);
+        }
+        return result;
+    }
+
+    /**
+     * Like {@link #vector}, but it must not be zero, since it is a direction.
+     */
+    static FieldVector3<RealNumber, RealNumber> direction(String text, String defaultValue, String name) {
+        double[] v = vector(text, defaultValue, name);
+        if (dot(v, v) == 0) {
+            throw new IllegalArgumentException(name + " has no direction: " + text);
+        }
+        return real(v);
+    }
+
+    private static FieldVector3<RealNumber, RealNumber> real(double[] v) {
+        return FieldVector3.of(RealNumber.of(v[0]), RealNumber.of(v[1]), RealNumber.of(v[2]));
+    }
+
+    private static double dot(double[] a, double[] b) {
+        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+
+
     // end::svg[]
 
     static Solid<RealNumber, RealNumber> solid(String type, RealNumber size, RealNumber height, int sides) {
@@ -294,8 +345,8 @@ public class Shapes {
     }
 
     private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(
-        double startAngle, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn) {
-        return b -> b.axis(AXIS).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).rulings(12);
+        FieldVector3<RealNumber, RealNumber> axis, double startAngle, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn) {
+        return b -> b.axis(axis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).rulings(12);
     }
 
     static Polyhedron<RealNumber, RealNumber> polyhedron(String type, RealNumber size, RealNumber height, int sides) {

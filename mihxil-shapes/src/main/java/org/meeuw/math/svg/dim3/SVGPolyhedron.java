@@ -193,7 +193,7 @@ public class SVGPolyhedron<
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(polyhedron.toString()));
         Drawing.color(g, fill);
-        List<Frame> frameList = frames(svgDocument.projection());
+        List<Frame> frameList = frames(svgDocument.projection(), svgDocument.lightDirection());
         if (frameList.size() == 1) {
             draw(svgDocument, g, frameList.get(0), svgDocument.occluders(this));
         } else {
@@ -204,7 +204,7 @@ public class SVGPolyhedron<
     /**
      * Calculates what to draw, for every frame.
      */
-    private List<Frame> frames(Projection<C, C> projection) {
+    private List<Frame> frames(Projection<C, C> projection, double[] light) {
         Polyhedron<E, C> shape = polyhedron.shape();
         FieldVector3<C, C> location = polyhedron.location().complete();
         List<FieldVector3<C, C>> vertexList = shape.vertices().toList();
@@ -260,7 +260,7 @@ public class SVGPolyhedron<
                     faceStates.add(new FaceState(
                         face.vertices().stream().<FieldVector2<?, ?>>map(v -> projection.project(place.apply(v))).toList(),
                         facing[i],
-                        shaded ? Drawing.brightness(doubles(rotate.apply(face.normal()))) : 1));
+                        shaded ? Drawing.brightness(doubles(rotate.apply(face.normal())), light) : 1));
                 }
             }
             result.add(new Frame(edgeStates, vertexStates, faceStates, facingValues, edgeFaces, vertexFaces));

@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 
@@ -354,6 +355,47 @@ class SVGSolidsDocumentTest {
         assertThat(lines(b -> b.fill("#ff0000").hiddenEdges(SVGPolyhedron.HiddenEdges.VISIBLE), "line")).hasSize(12);
         // any color can be used
         assertThat(group(b -> b.fill("red")).getAttribute("fill")).isEqualTo("red");
+    }
+
+    /**
+     * The light can come from anywhere: from straight in front the front face of a cube is fully lit, and not shaded at
+     * all, from behind it gets only the ambient light. Spheres are shaded by the same light.
+     */
+    @Test
+    void light() {
+        Function<FieldVector3<RationalNumber, BigDecimalElement>, List<String>> shadows = light -> {
+            NodeList polygons = default3DDocument().withSize(size)
+                .withLight(light)
+                .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
+                .buildDocument().getElementsByTagName("polygon");
+            List<String> result = new ArrayList<>();
+            for (int i = 0; i < polygons.getLength(); i++) {
+                Element polygon = (Element) polygons.item(i);
+                if (polygon.hasAttribute("fill-opacity")) {
+                    result.add(polygon.getAttribute("fill-opacity"));
+                }
+            }
+            return result;
+        };
+        // only the front face is lit; the other five are dark
+        assertThat(shadows.apply(point(0, 0, 1))).containsExactly("0.55", "0.55", "0.55", "0.55", "0.55");
+        // its length doesn't matter
+        assertThat(shadows.apply(point(0, 0, 7))).isEqualTo(shadows.apply(point(0, 0, 1)));
+        // from behind only the back face is lit, so the front one is dark too
+        assertThat(shadows.apply(point(0, 0, -1))).containsExactly("0.55", "0.55", "0.55", "0.55", "0.55");
+        assertThat(shadedFront(point(0, 0, -1))).isTrue();
+        assertThat(shadedFront(point(0, 0, 1))).isFalse();
+        // by default, from the upper left, in front
+        assertThat(shadows.apply(point(-1, -1, 1))).contains("0.23");
+        assertThatThrownBy(() -> shadows.apply(point(0, 0, 0))).isInstanceOf(IllegalArgumentException.class);
+
+        // the highlight of a sphere is where the light comes from
+        Element gradient = (Element) default3DDocument().withSize(size)
+            .withLight(point(1, 0, 1))
+            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.fill("#ff0000"))
+            .buildDocument().getElementsByTagName("radialGradient").item(0);
+        assertThat(gradient.getAttribute("fx")).isEqualTo("0.85");
+        assertThat(gradient.getAttribute("fy")).isEqualTo("0.50");
     }
 
     /**
@@ -738,6 +780,27 @@ class SVGSolidsDocumentTest {
     }
 
     private static final String DASHES = "3,2";
+
+    /**
+     * Whether the front face of a filled cube (the last face drawn, in front of the rest) is shaded, lit from the given direction.
+     */
+    private boolean shadedFront(FieldVector3<RationalNumber, BigDecimalElement> light) {
+        Element g = (Element) ((Element) default3DDocument().withSize(size)
+            .withLight(light)
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
+            .buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
+        List<Element> faces = new ArrayList<>();
+        for (int i = 0; i < g.getChildNodes().getLength(); i++) {
+            if (g.getChildNodes().item(i) instanceof Element e && "g".equals(e.getTagName())) {
+                faces.add(e);
+            }
+        }
+        return faces.get(faces.size() - 1).getElementsByTagName("polygon").getLength() == 2;
+    }
+
+    private static FieldVector3<RationalNumber, BigDecimalElement> point(long x, long y, long z) {
+        return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
+    }
 
     private List<Element> lines(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
