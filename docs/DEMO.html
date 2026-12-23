@@ -2609,7 +2609,7 @@ table(rows) {
     </div>
     <div class="shapes_3d">
       <label for="shapes_axis">Turn axis (x, y, z)</label>
-      <input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" />
+      <span><input type="text" id="shapes_axis" value="1, 2, 0" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction of the axis it turns around; y points down, z to you" /><span class="shapes_direction" data-for="shapes_axis" data-kind="axis"></span></span>
     </div>
     <div class="shapes_3d">
       <label for="shapes_eye">Eye distance</label>
@@ -2617,7 +2617,7 @@ table(rows) {
     </div>
     <div class="shapes_3d">
       <label for="shapes_light">Light from (x, y, z)</label>
-      <input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" />
+      <span><input type="text" id="shapes_light" value="-1, -1, 1" pattern="\s*-?\d*\.?\d+(\s*[,; ]\s*-?\d*\.?\d+){2}\s*" title="the direction the light comes from, for filled solids; y points down, z to you" /><span class="shapes_direction" data-for="shapes_light" data-kind="light"></span></span>
     </div>
     <div class="shapes_2d" hidden>
       <label>Around it</label>
@@ -2633,7 +2633,7 @@ table(rows) {
     <p id="shapes_links" class="help" hidden></p>
     <button name="submit" class="cheerpjprogress">draw</button>
   </div>
-  <div class="shapes_drawing"><div id="shapes_svg" class="shapes_svg"></div><div id="shapes_axis_indicator" class="shapes_axis_indicator" hidden></div></div>
+  <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
   <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
@@ -2879,6 +2879,7 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.dragging(event));
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointercancel</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
+        <span class="local-variable">this</span>.directions();
     }
 
     async onInView() {
@@ -3117,26 +3118,84 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Shows, in the corner of the drawing, how the solid is seen: the axis it turns around, and, if it is filled, where
-     * the light comes from. Not in the drawing itself.
-     * @param still what the solid is drawn with, or null for a figure in the plane
+     * Next to the fields of the axis and the light, how they point. They can be dragged, which fills in the field:
+     * where it is dragged to is the direction as seen from the front, and a click without dragging turns it to the other
+     * side, from the front to the back, or back.
      */</span>
-    showView(still) {
-        const indicator = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_axis_indicator</span><span class="delimiter">'</span></span>);
-        indicator.hidden = !still;
-        <span class="keyword">if</span> (!still) {
-            <span class="keyword">return</span>;
+    directions() {
+        <span class="keyword">for</span> (const indicator of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_direction</span><span class="delimiter">'</span></span>)) {
+            const input = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + indicator.dataset.<span class="keyword">for</span>);
+            const show = () =&gt; {
+                const direction = ShapesClass.direction(input.value);
+                <span class="keyword">if</span> (direction) {
+                    indicator.innerHTML = indicator.dataset.kind === <span class="string"><span class="delimiter">'</span><span class="content">axis</span><span class="delimiter">'</span></span>
+                        ? ShapesClass.axisIndicator(input.value) : ShapesClass.lightIndicator(input.value);
+                }
+                indicator.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>, !direction);
+            };
+            input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, show);
+            show();
+            let drag = <span class="predefined-constant">null</span>;
+            const point = event =&gt; {
+                const box = indicator.getBoundingClientRect();
+                <span class="comment">// the svg is 2.6 wide, the direction seen from the front is at most 1 from its middle</span>
+                const scale = <span class="float">2.6</span> / box.width / (indicator.dataset.kind === <span class="string"><span class="delimiter">'</span><span class="content">axis</span><span class="delimiter">'</span></span> ? <span class="integer">1</span> : <span class="float">0.9</span>);
+                let x = (event.clientX - box.left - box.width / <span class="integer">2</span>) * scale;
+                let y = (event.clientY - box.top - box.height / <span class="integer">2</span>) * scale;
+                const seen = Math.hypot(x, y);
+                <span class="keyword">if</span> (seen &gt; <span class="integer">1</span>) {
+                    [x, y] = [x / seen, y / seen];
+                }
+                const z = drag.back * Math.sqrt(Math.max(<span class="integer">0</span>, <span class="integer">1</span> - x * x - y * y));
+                <span class="keyword">return</span> [x, y, z].map(n =&gt; Math.round(n * <span class="integer">100</span>) / <span class="integer">100</span> || <span class="integer">0</span>).join(<span class="string"><span class="delimiter">'</span><span class="content">, </span><span class="delimiter">'</span></span>);
+            };
+            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; {
+                const direction = ShapesClass.direction(input.value);
+                drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">back</span>: direction &amp;&amp; direction[<span class="integer">2</span>] &lt; <span class="integer">0</span> ? -<span class="integer">1</span> : <span class="integer">1</span>};
+                indicator.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            });
+            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; {
+                <span class="keyword">if</span> (!drag) {
+                    <span class="keyword">return</span>;
+                }
+                <span class="keyword">if</span> (!drag.moved &amp;&amp; Math.hypot(event.clientX - drag.x, event.clientY - drag.y) &lt; <span class="integer">3</span>) {
+                    <span class="keyword">return</span>;
+                }
+                drag.moved = <span class="predefined-constant">true</span>;
+                input.value = point(event);
+                input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
+            });
+            const stop = event =&gt; {
+                <span class="keyword">if</span> (!drag) {
+                    <span class="keyword">return</span>;
+                }
+                <span class="keyword">if</span> (!drag.moved &amp;&amp; event.type === <span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>) {
+                    <span class="comment">// to the other side</span>
+                    const direction = ShapesClass.direction(input.value);
+                    <span class="keyword">if</span> (direction) {
+                        input.value = direction.map(n =&gt; -n).map(n =&gt; Math.round(n * <span class="integer">100</span>) / <span class="integer">100</span> || <span class="integer">0</span>).join(<span class="string"><span class="delimiter">'</span><span class="content">, </span><span class="delimiter">'</span></span>);
+                        drag.moved = <span class="predefined-constant">true</span>;
+                    }
+                }
+                <span class="keyword">if</span> (drag.moved) {
+                    input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
+                    input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
+                }
+                drag = <span class="predefined-constant">null</span>;
+            };
+            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, stop);
+            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointercancel</span><span class="delimiter">'</span></span>, stop);
         }
-        indicator.innerHTML = ShapesClass.axisIndicator(still.axis) + (still.filled ? ShapesClass.lightIndicator(still.light) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
     }
 
     <span class="comment">/**
-     * A direction, as 'x, y, z', with length 1.
+     * A direction, as 'x, y, z', with length 1, or null if it is not one.
      */</span>
-    <span class="reserved">static</span> unit(text) {
-        const [ax, ay, az] = text.trim().split(<span class="regexp"><span class="delimiter">/</span><span class="content">[</span><span class="char">\s</span><span class="content">,;]+</span><span class="delimiter">/</span></span>).map(Number);
-        const length = Math.hypot(ax, ay, az) || <span class="integer">1</span>;
-        <span class="keyword">return</span> [ax / length, ay / length, az / length];
+    <span class="reserved">static</span> direction(text) {
+        const numbers = text.trim().split(<span class="regexp"><span class="delimiter">/</span><span class="content">[</span><span class="char">\s</span><span class="content">,;]+</span><span class="delimiter">/</span></span>).map(Number);
+        const length = Math.hypot(...numbers);
+        <span class="keyword">return</span> numbers.length === <span class="integer">3</span> &amp;&amp; length &gt; <span class="integer">0</span> &amp;&amp; isFinite(length) ? numbers.map(n =&gt; n / length) : <span class="predefined-constant">null</span>;
     }
 
     <span class="comment">/**
@@ -3145,7 +3204,7 @@ const PARAMETERS = {
      * @param axis the axis, as 'x, y, z' (y points down, z to the viewer)
      */</span>
     <span class="reserved">static</span> axisIndicator(axis) {
-        const [x, y, z] = ShapesClass.unit(axis);
+        const [x, y, z] = ShapesClass.direction(axis);
         const seen = Math.hypot(x, y);
         const f = n =&gt; n.toFixed(<span class="integer">3</span>);
         let drawn = <span class="string"><span class="delimiter">'</span><span class="content">&lt;circle class=&quot;frame&quot; r=&quot;1.2&quot;/&gt;</span><span class="delimiter">'</span></span>;
@@ -3169,8 +3228,8 @@ const PARAMETERS = {
                 : <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
                 + <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>);
         }
-        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;div&gt;</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>It turns around the axis ${axis}`
-            + `${z <span class="error">&gt;</span> 0.7 ? ', which points towards you' : z <span class="error">&lt;</span> -0.7 ? ', which points away from you' : ''}<span class="tag">&lt;/title&gt;</span>${drawn}<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;span&gt;</span>axis<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/div&gt;</span><span class="error">`</span>;
+        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>It turns around the axis ${axis}`
+            + `${z <span class="error">&gt;</span> 0.7 ? ', which points towards you' : z <span class="error">&lt;</span> -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to turn it around.<span class="tag">&lt;/title&gt;</span>${drawn}<span class="tag">&lt;/svg&gt;</span><span class="error">`</span>;
     }
 
     <span class="comment">/**
@@ -3179,7 +3238,7 @@ const PARAMETERS = {
      * @param light the direction the light comes from, as 'x, y, z'
      */</span>
     <span class="reserved">static</span> lightIndicator(light) {
-        const [x, y, z] = ShapesClass.unit(light);
+        const [x, y, z] = ShapesClass.direction(light);
         const f = n =&gt; n.toFixed(<span class="integer">3</span>);
         const [cx, cy] = [x * <span class="float">0.9</span>, y * <span class="float">0.9</span>];
         let rays = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
@@ -3189,10 +3248,10 @@ const PARAMETERS = {
             rays += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + c * 0.3)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + s * 0.3)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + c * 0.42)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + s * 0.42)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
         }
         const where = z &gt; <span class="float">0.3</span> ? <span class="string"><span class="delimiter">'</span><span class="content">, in front</span><span class="delimiter">'</span></span> : z &lt; -<span class="float">0.3</span> ? <span class="string"><span class="delimiter">'</span><span class="content">, from behind</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;div&gt;</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>The light comes from ${light}${where}<span class="tag">&lt;/title&gt;</span>`
+        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>The light comes from ${light}${where}. Drag the sun to move it, click it to move it to the other side.<span class="tag">&lt;/title&gt;</span>`
             + `<span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">frame</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">1.2</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.08</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>`
             + `<span class="tag">&lt;g</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">sun${z &lt; -0.3 ? ' behind' : ''}</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;circle</span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.2</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>${rays}<span class="tag">&lt;/g&gt;</span>`
-            + `<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;span&gt;</span>light<span class="tag">&lt;/span&gt;</span><span class="tag">&lt;/div&gt;</span><span class="error">`</span>;
+            + `<span class="tag">&lt;/svg&gt;</span><span class="error">`</span>;
     }
 
     <span class="comment">/**
@@ -3475,7 +3534,6 @@ const PARAMETERS = {
             <span class="key">hidden</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
             <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>)
         };
-        <span class="local-variable">this</span>.showView(<span class="local-variable">this</span>.still);
         <span class="comment">// a paused solid stays at the same moment when it is drawn again</span>
         const previous = <span class="local-variable">this</span>.turnable();
         <span class="keyword">if</span> (previous) {
@@ -3511,7 +3569,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 19:53:16 UTC
+Last updated 2026-12-23 20:54:24 UTC
 </div>
 </div>
 </body>

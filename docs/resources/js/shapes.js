@@ -80,6 +80,7 @@ export class ShapesClass extends BaseClass {
         this.svg.addEventListener('pointermove', event => this.dragging(event));
         this.svg.addEventListener('pointerup', event => this.stopDragging(event));
         this.svg.addEventListener('pointercancel', event => this.stopDragging(event));
+        this.directions();
     }
 
     async onInView() {
@@ -318,26 +319,84 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Shows, in the corner of the drawing, how the solid is seen: the axis it turns around, and, if it is filled, where
-     * the light comes from. Not in the drawing itself.
-     * @param still what the solid is drawn with, or null for a figure in the plane
+     * Next to the fields of the axis and the light, how they point. They can be dragged, which fills in the field:
+     * where it is dragged to is the direction as seen from the front, and a click without dragging turns it to the other
+     * side, from the front to the back, or back.
      */
-    showView(still) {
-        const indicator = this.form.querySelector('#shapes_axis_indicator');
-        indicator.hidden = !still;
-        if (!still) {
-            return;
+    directions() {
+        for (const indicator of this.form.querySelectorAll('.shapes_direction')) {
+            const input = this.form.querySelector('#' + indicator.dataset.for);
+            const show = () => {
+                const direction = ShapesClass.direction(input.value);
+                if (direction) {
+                    indicator.innerHTML = indicator.dataset.kind === 'axis'
+                        ? ShapesClass.axisIndicator(input.value) : ShapesClass.lightIndicator(input.value);
+                }
+                indicator.classList.toggle('invalid', !direction);
+            };
+            input.addEventListener('input', show);
+            show();
+            let drag = null;
+            const point = event => {
+                const box = indicator.getBoundingClientRect();
+                // the svg is 2.6 wide, the direction seen from the front is at most 1 from its middle
+                const scale = 2.6 / box.width / (indicator.dataset.kind === 'axis' ? 1 : 0.9);
+                let x = (event.clientX - box.left - box.width / 2) * scale;
+                let y = (event.clientY - box.top - box.height / 2) * scale;
+                const seen = Math.hypot(x, y);
+                if (seen > 1) {
+                    [x, y] = [x / seen, y / seen];
+                }
+                const z = drag.back * Math.sqrt(Math.max(0, 1 - x * x - y * y));
+                return [x, y, z].map(n => Math.round(n * 100) / 100 || 0).join(', ');
+            };
+            indicator.addEventListener('pointerdown', event => {
+                const direction = ShapesClass.direction(input.value);
+                drag = {x: event.clientX, y: event.clientY, moved: false, back: direction && direction[2] < 0 ? -1 : 1};
+                indicator.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            });
+            indicator.addEventListener('pointermove', event => {
+                if (!drag) {
+                    return;
+                }
+                if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 3) {
+                    return;
+                }
+                drag.moved = true;
+                input.value = point(event);
+                input.dispatchEvent(new Event('input', {bubbles: true}));
+            });
+            const stop = event => {
+                if (!drag) {
+                    return;
+                }
+                if (!drag.moved && event.type === 'pointerup') {
+                    // to the other side
+                    const direction = ShapesClass.direction(input.value);
+                    if (direction) {
+                        input.value = direction.map(n => -n).map(n => Math.round(n * 100) / 100 || 0).join(', ');
+                        drag.moved = true;
+                    }
+                }
+                if (drag.moved) {
+                    input.dispatchEvent(new Event('input', {bubbles: true}));
+                    input.dispatchEvent(new Event('change', {bubbles: true}));
+                }
+                drag = null;
+            };
+            indicator.addEventListener('pointerup', stop);
+            indicator.addEventListener('pointercancel', stop);
         }
-        indicator.innerHTML = ShapesClass.axisIndicator(still.axis) + (still.filled ? ShapesClass.lightIndicator(still.light) : '');
     }
 
     /**
-     * A direction, as 'x, y, z', with length 1.
+     * A direction, as 'x, y, z', with length 1, or null if it is not one.
      */
-    static unit(text) {
-        const [ax, ay, az] = text.trim().split(/[\s,;]+/).map(Number);
-        const length = Math.hypot(ax, ay, az) || 1;
-        return [ax / length, ay / length, az / length];
+    static direction(text) {
+        const numbers = text.trim().split(/[\s,;]+/).map(Number);
+        const length = Math.hypot(...numbers);
+        return numbers.length === 3 && length > 0 && isFinite(length) ? numbers.map(n => n / length) : null;
     }
 
     /**
@@ -346,7 +405,7 @@ export class ShapesClass extends BaseClass {
      * @param axis the axis, as 'x, y, z' (y points down, z to the viewer)
      */
     static axisIndicator(axis) {
-        const [x, y, z] = ShapesClass.unit(axis);
+        const [x, y, z] = ShapesClass.direction(axis);
         const seen = Math.hypot(x, y);
         const f = n => n.toFixed(3);
         let drawn = '<circle class="frame" r="1.2"/>';
@@ -370,8 +429,8 @@ export class ShapesClass extends BaseClass {
                 : `<line x1="${f(cx - 0.16)}" y1="${f(cy - 0.16)}" x2="${f(cx + 0.16)}" y2="${f(cy + 0.16)}"/>`
                 + `<line x1="${f(cx - 0.16)}" y1="${f(cy + 0.16)}" x2="${f(cx + 0.16)}" y2="${f(cy - 0.16)}"/>`);
         }
-        return `<div><svg viewBox="-1.3 -1.3 2.6 2.6"><title>It turns around the axis ${axis}`
-            + `${z > 0.7 ? ', which points towards you' : z < -0.7 ? ', which points away from you' : ''}</title>${drawn}</svg><span>axis</span></div>`;
+        return `<svg viewBox="-1.3 -1.3 2.6 2.6"><title>It turns around the axis ${axis}`
+            + `${z > 0.7 ? ', which points towards you' : z < -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to turn it around.</title>${drawn}</svg>`;
     }
 
     /**
@@ -380,7 +439,7 @@ export class ShapesClass extends BaseClass {
      * @param light the direction the light comes from, as 'x, y, z'
      */
     static lightIndicator(light) {
-        const [x, y, z] = ShapesClass.unit(light);
+        const [x, y, z] = ShapesClass.direction(light);
         const f = n => n.toFixed(3);
         const [cx, cy] = [x * 0.9, y * 0.9];
         let rays = '';
@@ -390,10 +449,10 @@ export class ShapesClass extends BaseClass {
             rays += `<line x1="${f(cx + c * 0.3)}" y1="${f(cy + s * 0.3)}" x2="${f(cx + c * 0.42)}" y2="${f(cy + s * 0.42)}"/>`;
         }
         const where = z > 0.3 ? ', in front' : z < -0.3 ? ', from behind' : '';
-        return `<div><svg viewBox="-1.3 -1.3 2.6 2.6"><title>The light comes from ${light}${where}</title>`
+        return `<svg viewBox="-1.3 -1.3 2.6 2.6"><title>The light comes from ${light}${where}. Drag the sun to move it, click it to move it to the other side.</title>`
             + `<circle class="frame" r="1.2"/><circle class="head" r="0.08"/>`
             + `<g class="sun${z < -0.3 ? ' behind' : ''}"><circle cx="${f(cx)}" cy="${f(cy)}" r="0.2"/>${rays}</g>`
-            + `</svg><span>light</span></div>`;
+            + `</svg>`;
     }
 
     /**
@@ -676,7 +735,6 @@ export class ShapesClass extends BaseClass {
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light')
         };
-        this.showView(this.still);
         // a paused solid stays at the same moment when it is drawn again
         const previous = this.turnable();
         if (previous) {
