@@ -668,10 +668,33 @@ form#unitconverter output.outdated {
 
 // The solids. Like the unit converter, only #shapes.
 #demo_section div:is(.sect1, .sect2) form#shapes.demo {
+  // the fields in groups: what the shape is, how it is drawn, how it is animated, and the light
   .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  fieldset {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
     gap: 0.4em 1em;
+    margin: 0;
+    padding: 0.3em 0.6em 0.5em;
+    border: 1px solid $field-border;
+    border-radius: 4px;
+    min-width: 0;
+
+    &[hidden] {
+      display: none;
+    }
+
+    legend {
+      padding: 0 0.3em;
+      font-size: 0.85em;
+      font-weight: bold;
+      color: $muted;
+    }
 
     > div {
       display: flex;
