@@ -360,14 +360,14 @@ export class ShapesClass extends BaseClass {
         svg.removeAttribute('class');
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         const now = this.turnable()?.getCurrentTime() ?? 0;
-        if (now > 0 || snapshot) {
+        if (snapshot) {
+            for (const animate of [...svg.querySelectorAll('animate')]) {
+                animate.parentNode.setAttribute(animate.getAttribute('attributeName'), this.valueAt(animate, now));
+                animate.remove();
+            }
+        } else if (now > 0) {
             for (const animate of svg.querySelectorAll('animate')) {
                 animate.setAttribute('begin', `-${Math.max(now, 0.001).toFixed(3)}s`);
-                if (snapshot) {
-                    // ends right now, and keeps the value it has then
-                    animate.setAttribute('end', '0s');
-                    animate.setAttribute('fill', 'freeze');
-                }
             }
         }
         for (const source of svg.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/', 'source')) {
@@ -375,6 +375,37 @@ export class ShapesClass extends BaseClass {
         }
         const generator = this.generator ? `<!--${this.generator}-->\n` : '';
         return generator + new XMLSerializer().serializeToString(svg);
+    }
+
+    /**
+     * The value an {@code <animate>} has at the given time: the numbers in its values are interpolated, unless it is discrete.
+     */
+    valueAt(animate, time) {
+        const values = animate.getAttribute('values').split(';');
+        const dur = parseFloat(animate.getAttribute('dur'));
+        const fraction = (time % dur) / dur;
+        const keyTimes = animate.getAttribute('keyTimes')?.split(';').map(Number)
+            ?? values.map((v, i) => i / Math.max(values.length - 1, 1));
+        let i = 0;
+        while (i + 1 < values.length && keyTimes[i + 1] <= fraction) {
+            i++;
+        }
+        if (animate.getAttribute('calcMode') === 'discrete' || i + 1 >= values.length) {
+            return values[i];
+        }
+        const part = (fraction - keyTimes[i]) / (keyTimes[i + 1] - keyTimes[i]);
+        const number = /-?\d*\.?\d+(?:[eE][-+]?\d+)?/g;
+        const from = values[i].match(number);
+        const to = values[i + 1].match(number);
+        if (!from || !to || from.length !== to.length || values[i].replace(number, '#') !== values[i + 1].replace(number, '#')) {
+            return values[i];
+        }
+        let n = 0;
+        return values[i].replace(number, () => {
+            const value = Number(from[n]) + (Number(to[n]) - Number(from[n])) * part;
+            n++;
+            return String(Math.round(value * 1000) / 1000);
+        });
     }
 
     /**

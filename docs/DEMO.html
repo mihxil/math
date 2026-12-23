@@ -11,7 +11,7 @@
 <meta name="keywords" content="open source, documentation" />
 <meta name="demo" content="demo" />
 
-<script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+<script src="https://cjrtnc.leaningtech.com/5.1/loader.js"></script>
 
 <script src="resources/js/demo.js" type="module" ></script>
 <script src="resources/js/demo-standalone.js" type="module" ></script>
@@ -3106,14 +3106,14 @@ const PARAMETERS = {
         svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">class</span><span class="delimiter">'</span></span>);
         svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">xmlns</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">http://www.w3.org/2000/svg</span><span class="delimiter">'</span></span>);
         const now = <span class="local-variable">this</span>.turnable()?.getCurrentTime() ?? <span class="integer">0</span>;
-        <span class="keyword">if</span> (now &gt; <span class="integer">0</span> || snapshot) {
+        <span class="keyword">if</span> (snapshot) {
+            <span class="keyword">for</span> (const animate of [...svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)]) {
+                animate.parentNode.setAttribute(animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">attributeName</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.valueAt(animate, now));
+                animate.remove();
+            }
+        } <span class="keyword">else</span> <span class="keyword">if</span> (now &gt; <span class="integer">0</span>) {
             <span class="keyword">for</span> (const animate of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)) {
                 animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{Math.max(now, <span class="float">0.001</span>).toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
-                <span class="keyword">if</span> (snapshot) {
-                    <span class="comment">// ends right now, and keeps the value it has then</span>
-                    animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">end</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">0s</span><span class="delimiter">'</span></span>);
-                    animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">freeze</span><span class="delimiter">'</span></span>);
-                }
             }
         }
         <span class="keyword">for</span> (const source of svg.getElementsByTagNameNS(<span class="string"><span class="delimiter">'</span><span class="content">http://purl.org/dc/elements/1.1/</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
@@ -3121,6 +3121,37 @@ const PARAMETERS = {
         }
         const generator = <span class="local-variable">this</span>.generator ? <span class="error">`</span>&lt;!--<span class="predefined">$</span>{<span class="local-variable">this</span>.generator}--&gt;<span class="error">\</span>n<span class="error">`</span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
         <span class="keyword">return</span> generator + <span class="keyword">new</span> XMLSerializer().serializeToString(svg);
+    }
+
+    <span class="comment">/**
+     * The value an {@code &lt;animate&gt;} has at the given time: the numbers in its values are interpolated, unless it is discrete.
+     */</span>
+    valueAt(animate, time) {
+        const values = animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">values</span><span class="delimiter">'</span></span>).split(<span class="string"><span class="delimiter">'</span><span class="content">;</span><span class="delimiter">'</span></span>);
+        const dur = parseFloat(animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">dur</span><span class="delimiter">'</span></span>));
+        const fraction = (time % dur) / dur;
+        const keyTimes = animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">keyTimes</span><span class="delimiter">'</span></span>)?.split(<span class="string"><span class="delimiter">'</span><span class="content">;</span><span class="delimiter">'</span></span>).map(Number)
+            ?? values.map((v, i) =&gt; i / Math.max(values.length - <span class="integer">1</span>, <span class="integer">1</span>));
+        let i = <span class="integer">0</span>;
+        <span class="keyword">while</span> (i + <span class="integer">1</span> &lt; values.length &amp;&amp; keyTimes[i + <span class="integer">1</span>] &lt;= fraction) {
+            i++;
+        }
+        <span class="keyword">if</span> (animate.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">calcMode</span><span class="delimiter">'</span></span>) === <span class="string"><span class="delimiter">'</span><span class="content">discrete</span><span class="delimiter">'</span></span> || i + <span class="integer">1</span> &gt;= values.length) {
+            <span class="keyword">return</span> values[i];
+        }
+        const part = (fraction - keyTimes[i]) / (keyTimes[i + <span class="integer">1</span>] - keyTimes[i]);
+        const number = <span class="regexp"><span class="delimiter">/</span><span class="content">-?</span><span class="char">\d</span><span class="content">*</span><span class="content">\.</span><span class="content">?</span><span class="char">\d</span><span class="content">+(?:[eE][-+]?</span><span class="char">\d</span><span class="content">+)?</span><span class="delimiter">/</span><span class="modifier">g</span></span>;
+        const from = values[i].match(number);
+        const to = values[i + <span class="integer">1</span>].match(number);
+        <span class="keyword">if</span> (!from || !to || from.length !== to.length || values[i].replace(number, <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span>) !== values[i + <span class="integer">1</span>].replace(number, <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span>)) {
+            <span class="keyword">return</span> values[i];
+        }
+        let n = <span class="integer">0</span>;
+        <span class="keyword">return</span> values[i].replace(number, () =&gt; {
+            const value = Number(from[n]) + (Number(to[n]) - Number(from[n])) * part;
+            n++;
+            <span class="keyword">return</span> String(Math.round(value * <span class="integer">1000</span>) / <span class="integer">1000</span>);
+        });
     }
 
     <span class="comment">/**
@@ -3230,7 +3261,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 00:00:54 UTC
+Last updated 2026-12-23 18:47:35 UTC
 </div>
 </div>
 </body>
