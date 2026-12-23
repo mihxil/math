@@ -2586,6 +2586,10 @@ table(rows) {
       <label for="shapes_angle">Turned (°)</label>
       <input type="number" id="shapes_angle" value="30" min="-360" max="360" />
     </div>
+    <div>
+      <label for="shapes_info">Info</label>
+      <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
+    </div>
     <div class="shapes_3d">
       <label for="shapes_hidden">Behind</label>
       <select id="shapes_hidden">
@@ -2639,7 +2643,7 @@ table(rows) {
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
   <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_sides shapes_angle shapes_hidden shapes_fill shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -2664,10 +2668,12 @@ table(rows) {
  * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
  * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
  * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
+ * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
+ *                    {@code false}
  * @return the SVG document, as a string
  */</span>
 <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
-                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
     <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
@@ -2702,6 +2708,9 @@ table(rows) {
         <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -&gt; b
             .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
     }
+    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
+        document.addInfo();
+    }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
     <span class="keyword">return</span> writer.toString();
@@ -2719,10 +2728,12 @@ table(rows) {
  * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
  * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
  * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+ * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
  * @return the SVG document, as a string
  */</span>
 <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle,
-                            <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+                            <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
+                            <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
     Angle turned = Angle.degrees(blank(angle) ? <span class="integer">0</span> : (<span class="type">int</span>) <span class="predefined-type">Math</span>.round(<span class="predefined-type">Double</span>.parseDouble(angle.trim())));
@@ -2736,8 +2747,10 @@ table(rows) {
     <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
         .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
         .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n, turned).getDescription()))
-        .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))))
-        .addInfo();
+        .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
+    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
+        document.addInfo();
+    }
     <span class="keyword">switch</span> (type) {
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CIRCLE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCircle(<span class="keyword">new</span> Circle&lt;&gt;(s), b -&gt; b.circumscribedRectangle(rectangle));
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">ELLIPSE</span><span class="delimiter">&quot;</span></span> -&gt; document.addEllipse(<span class="keyword">new</span> Ellipse&lt;&gt;(s, h, turned), b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle));
@@ -2832,6 +2845,7 @@ const PARAMETERS = {
     <span class="key">shape_eye</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>,
     <span class="key">shape_light</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>,
     <span class="key">shape_light_color</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_info</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>,
     <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>
@@ -3369,10 +3383,10 @@ const PARAMETERS = {
      */</span>
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () =&gt; {
-            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor} = JSON.parse(snapshot.key);
+            const {type, height, sides, hidden, angle, fill, axis, eye, light, lightColor, info} = JSON.parse(snapshot.key);
             <span class="keyword">try</span> {
                 snapshot.text = await BaseClass.exclusively(async () =&gt;
-                    await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor));
+                    await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor, info));
                 <span class="keyword">return</span> snapshot.text;
             } <span class="keyword">catch</span> (e) {
                 console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not draw the snapshot</span><span class="delimiter">&quot;</span></span>, e);
@@ -3535,18 +3549,19 @@ const PARAMETERS = {
             await Shapes.figure(
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
-                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>)) :
+                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
+                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)) :
             await Shapes.svg(
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>)));
+                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)));
         <span class="comment">// what is needed to draw it again, standing still, for a snapshot</span>
         <span class="local-variable">this</span>.still = flat ? <span class="predefined-constant">null</span> : {
             <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
             <span class="key">hidden</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
             <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>),
-            <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>)
+            <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)
         };
         <span class="comment">// a paused solid stays at the same moment when it is drawn again</span>
         const previous = <span class="local-variable">this</span>.turnable();
@@ -3583,7 +3598,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-23 21:07:10 UTC
+Last updated 2026-12-23 21:20:08 UTC
 </div>
 </div>
 </body>
