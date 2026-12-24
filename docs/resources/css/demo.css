@@ -643,7 +643,7 @@ form#unitconverter output.outdated {
   opacity: 0.35;
 }
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg {
-  background-color: white;
+  background-color: var(--shapes-background, white);
   border: 1px solid #b9c6c6;
 }
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg.busy svg {
@@ -708,7 +708,7 @@ form#unitconverter output.outdated {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: white;
+  background-color: var(--shapes-background, white);
 }
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg {
   border: none;
