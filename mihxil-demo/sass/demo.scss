@@ -846,6 +846,82 @@ form#unitconverter output.outdated {
     }
   }
 
+  // the drawing, with a button in its corner to show it on the whole screen, like a video
+  .shapes_drawing {
+    position: relative;
+
+    .shapes_fullscreen {
+      position: absolute;
+      right: 0.3em;
+      bottom: 0.3em;
+      width: auto;
+      padding: 0.2em;
+      line-height: 0;
+      background: rgba(255, 255, 255, 0.7);
+      border: none;
+      border-radius: 0.2em;
+      cursor: pointer;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+
+      svg {
+        fill: none;
+        stroke: #333;
+        stroke-width: 2;
+        stroke-linecap: round;
+      }
+
+      .exit {
+        display: none;
+      }
+
+      &:hover, &:focus-visible {
+        opacity: 1;
+      }
+
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    &:hover .shapes_fullscreen {
+      opacity: 0.9;
+    }
+
+    // nothing drawn, nothing to show
+    .shapes_svg:empty + .shapes_fullscreen {
+      display: none;
+    }
+
+    &:fullscreen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: white;
+
+      .shapes_svg {
+        border: none;
+        width: 100%;
+        height: 100%;
+
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .shapes_fullscreen {
+        .enter {
+          display: none;
+        }
+
+        .exit {
+          display: inline;
+        }
+      }
+    }
+  }
+
   // only for errors
   output:empty {
     display: none;

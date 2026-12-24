@@ -74,13 +74,33 @@ export class ShapesClass extends BaseClass {
         this.paused.addEventListener('change', () => this.pause());
         // and so does the space bar, like in a video player, unless it is typed in a field
         document.addEventListener('keydown', event => {
-            if (event.key !== ' ' || event.repeat || !this.isTarget() || !this.turnable()
+            if (event.key !== ' ' || event.repeat || !(this.isTarget() || document.fullscreenElement === this.drawing) || !this.turnable()
                 || event.target.closest?.('input, select, textarea, button, [contenteditable]')) {
                 return;
             }
             event.preventDefault();
             this.paused.checked = !this.paused.checked;
             this.pause();
+        });
+        // the drawing can be shown on the whole screen, like a video, with the button or with f
+        this.drawing = this.form.querySelector('.shapes_drawing');
+        this.fullscreenButton = this.form.querySelector('#shapes_fullscreen');
+        this.fullscreenButton.hidden = !document.fullscreenEnabled;
+        this.fullscreenButton.addEventListener('click', () => this.toggleFullscreen());
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'f' || event.repeat || event.ctrlKey || event.metaKey || event.altKey
+                || !document.fullscreenEnabled || !this.svg.querySelector('svg')
+                || (!this.isTarget() && document.fullscreenElement !== this.drawing)
+                || event.target.closest?.('input, select, textarea, [contenteditable]')) {
+                return;
+            }
+            event.preventDefault();
+            this.toggleFullscreen();
+        });
+        document.addEventListener('fullscreenchange', () => {
+            const full = document.fullscreenElement === this.drawing;
+            this.fullscreenButton.title = full ? 'exit full screen (f)' : 'full screen (f)';
+            this.fullscreenButton.setAttribute('aria-label', full ? 'exit full screen' : 'full screen');
         });
         // a turning shape can be turned by dragging it: that moves the clock of its animation
         this.svg.addEventListener('pointerdown', event => this.startDragging(event));
@@ -581,6 +601,21 @@ export class ShapesClass extends BaseClass {
         }
         this.drag = null;
         this.pause();
+    }
+
+    /**
+     * Shows the drawing on the whole screen, or no longer. The SVG scales to it by itself.
+     */
+    async toggleFullscreen() {
+        try {
+            if (document.fullscreenElement === this.drawing) {
+                await document.exitFullscreen();
+            } else {
+                await this.drawing.requestFullscreen();
+            }
+        } catch (e) {
+            console.log("Could not change full screen", e);
+        }
     }
 
     /**
