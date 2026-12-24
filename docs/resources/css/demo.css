@@ -581,6 +581,9 @@ form#unitconverter output.outdated {
 #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span input[type=checkbox] {
   width: auto;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span[hidden] {
+  display: none;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_action {
   display: flex;
   align-items: center;

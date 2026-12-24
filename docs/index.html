@@ -2215,9 +2215,9 @@ the information about it (<code>addInfo()</code>), and the circles and the recta
             .addGrid(b -&gt; b.spacing(spacing))
             .addInfo()
             .addRegularPolygon(
-                <span class="keyword">new</span> RegularPolygon&lt;&gt;(<span class="integer">3</span>, element(size.width().doubleValue() / <span class="integer">2</span>))
-                    .rotate(Angle.degrees(<span class="integer">10</span>)),
+                <span class="keyword">new</span> RegularPolygon&lt;&gt;(<span class="integer">3</span>, element(size.width().doubleValue() / <span class="integer">2</span>)),
                 s -&gt; s
+                    .angle(Angle.degrees(<span class="integer">10</span>))
                     .circumscribedCircle(<span class="predefined-constant">true</span>)
                     .circumscribedRectangle(<span class="predefined-constant">true</span>)
                     .inscribedCircle(<span class="predefined-constant">true</span>)
@@ -2248,16 +2248,16 @@ attributes of what is drawn can be changed, like the color of the rectangle arou
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Test</span>
 <span class="type">void</span> rectangle() <span class="directive">throws</span> <span class="exception">Exception</span> {
-    <span class="predefined-type">Rectangle</span>&lt;RationalNumber, BigDecimalElement&gt; rectangle = <span class="keyword">new</span> RotatedRectangle&lt;&gt;(
+    <span class="predefined-type">Rectangle</span>&lt;RationalNumber, BigDecimalElement&gt; rectangle = <span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(
         RationalNumber.of(<span class="integer">100</span>),
-        RationalNumber.of(<span class="integer">170</span>))
-        .rotate(Angle.degrees(<span class="integer">10</span>));
+        RationalNumber.of(<span class="integer">170</span>));
 
     <span class="type">var</span> svg = default2DDocument()
         .withSize(size)
         .addGrid(b -&gt; b.spacing( spacing))
         .addInfo()
         .addPolygon(rectangle, s -&gt; {
+            s.angle(Angle.degrees(<span class="integer">10</span>));
             s.circumscribedCircle(<span class="predefined-constant">true</span>);
             s.circumscribedRectangle(<span class="predefined-constant">true</span>);
 
@@ -2291,14 +2291,14 @@ attributes of what is drawn can be changed, like the color of the rectangle arou
 <span class="type">void</span> ellipse() <span class="directive">throws</span> <span class="exception">Exception</span> {
     Ellipse&lt;RationalNumber, BigDecimalElement&gt; ellipse = <span class="keyword">new</span> Ellipse&lt;&gt;(
         RationalNumber.of(<span class="integer">100</span>),
-        RationalNumber.of (<span class="integer">80</span>),
-        Angle.degrees(<span class="integer">45</span>));
+        RationalNumber.of (<span class="integer">80</span>));
 
     <span class="type">var</span> document = default2DDocument()
         .withSize(size)
         .addGrid(b -&gt; b.spacing(spacing))
         .addInfo()
         .addEllipse(ellipse, s -&gt; s
+            .angle(Angle.degrees(<span class="integer">45</span>))
             .circumscribedCircle(<span class="predefined-constant">true</span>)
             .circumscribedRectangle(<span class="predefined-constant">true</span>)
         );
@@ -2358,8 +2358,8 @@ hidden behind the solid itself are dashed.</p>
 <h4 id="_the_platonic_solids">11.2.2. The Platonic solids</h4>
 <div class="paragraph">
 <p>The polyhedra all have their vertices, edges and faces, and from those their volume and surface area. Like all solids,
-they also have the sphere and the cuboid around them (<code>circumscribedSphere()</code>, <code>circumscribedCuboid()</code>). With an <code>axis</code>
-and a <code>startAngle</code>, a solid is drawn turned.</p>
+they also have the sphere and the cuboid around them (<code>circumscribedSphere()</code>, <code>circumscribedCuboid()</code>). Placed with an
+orientation (a <code>Rotation</code>, here around an axis), a solid is drawn turned, as a figure in the plane is with an angle.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2374,15 +2374,20 @@ and a <code>startAngle</code>, a solid is drawn turned.</p>
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; types.length; i++) {
         document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> PlatonicSolid&lt;&gt;(types[i], RationalNumber.of(edges[i])),
-            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -&gt; s
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO),
             <span class="comment">// turned a bit, to show some depth</span>
-            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))
-            .startAngle(<span class="integer">30</span>)
+            turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), s -&gt; {}
         );
     }
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">platonic-solids.svg</span><span class="delimiter">&quot;</span></span>))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
+}
+<span class="comment">/**
+ * A rotation by a number of degrees around an axis, to place a solid with.
+ */</span>
+<span class="directive">static</span> Rotation&lt;BigDecimalElement&gt; turned(FieldVector3&lt;RationalNumber, BigDecimalElement&gt; axis, <span class="type">int</span> degrees) {
+    <span class="keyword">return</span> RotationGroup.of(BigDecimalField.INSTANCE).rotation(axis.complete(), Angle.degrees(degrees).radians(BigDecimalField.INSTANCE));
 }</code></pre>
 </div>
 </div>
@@ -2441,9 +2446,8 @@ and a <code>startAngle</code>, a solid is drawn turned.</p>
         <span class="type">double</span> circumradius = <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(types[i], RealNumber.of(<span class="float">1.0</span>)).vertices().findFirst().orElseThrow().abs().doubleValue();
         document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(types[i], RationalNumber.of(<span class="predefined-type">Math</span>.round(<span class="integer">320</span> / circumradius), <span class="integer">10</span>)),
-            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * (i % <span class="integer">5</span>)), RationalNumber.of(-<span class="integer">80</span> + <span class="integer">80</span> * (i / <span class="integer">5</span>)), RationalNumber.ZERO)), s -&gt; s
-            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))
-            .startAngle(<span class="integer">30</span>)
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * (i % <span class="integer">5</span>)), RationalNumber.of(-<span class="integer">80</span> + <span class="integer">80</span> * (i / <span class="integer">5</span>)), RationalNumber.ZERO),
+            turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), s -&gt; {}
         );
     }
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">archimedean-solids.svg</span><span class="delimiter">&quot;</span></span>))) {
@@ -2475,9 +2479,8 @@ dodecahedron and the rhombic triacontahedron, of which all faces are rhombi.</p>
         <span class="type">double</span> circumradius = <span class="keyword">new</span> CatalanSolid&lt;&gt;(types[i], RealNumber.of(<span class="float">1.0</span>)).vertices().mapToDouble(v -&gt; v.abs().doubleValue()).max().orElseThrow();
         document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> CatalanSolid&lt;&gt;(types[i], RationalNumber.of(<span class="predefined-type">Math</span>.round(<span class="integer">320</span> / circumradius), <span class="integer">10</span>)),
-            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * (i % <span class="integer">5</span>)), RationalNumber.of(-<span class="integer">80</span> + <span class="integer">80</span> * (i / <span class="integer">5</span>)), RationalNumber.ZERO)), s -&gt; s
-            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))
-            .startAngle(<span class="integer">30</span>)
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * (i % <span class="integer">5</span>)), RationalNumber.of(-<span class="integer">80</span> + <span class="integer">80</span> * (i / <span class="integer">5</span>)), RationalNumber.ZERO),
+            turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), s -&gt; {}
         );
     }
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">catalan-solids.svg</span><span class="delimiter">&quot;</span></span>))) {
@@ -2594,13 +2597,13 @@ changed afterwards, e.g. with CSS, without drawing the solid again.</p>
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Test</span>
 <span class="type">void</span> filledSolids() <span class="directive">throws</span> <span class="exception">Exception</span> {
-    filledSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">filled-solids.svg</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(<span class="integer">13</span>)), s -&gt; s.startAngle(<span class="integer">30</span>));
+    filledSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">filled-solids.svg</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(<span class="integer">13</span>)), <span class="integer">30</span>, s -&gt; {});
 }
 <span class="annotation">@Test</span>
 <span class="type">void</span> filledSolidsTurning() <span class="directive">throws</span> <span class="exception">Exception</span> {
-    filledSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">filled-solids-turning.svg</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(<span class="integer">13</span>)), s -&gt; s.period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>)).frames(<span class="integer">36</span>));
+    filledSolids(<span class="string"><span class="delimiter">&quot;</span><span class="content">filled-solids-turning.svg</span><span class="delimiter">&quot;</span></span>, <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(<span class="integer">13</span>)), <span class="integer">0</span>, s -&gt; s.period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>)).frames(<span class="integer">36</span>));
 }
-<span class="type">void</span> filledSolids(<span class="predefined-type">String</span> file, Polyhedron&lt;RationalNumber, BigDecimalElement&gt; middle, Consumer&lt;SVGPolyhedron.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; how) <span class="directive">throws</span> <span class="exception">Exception</span> {
+<span class="type">void</span> filledSolids(<span class="predefined-type">String</span> file, Polyhedron&lt;RationalNumber, BigDecimalElement&gt; middle, <span class="type">int</span> degrees, Consumer&lt;SVGPolyhedron.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; how) <span class="directive">throws</span> <span class="exception">Exception</span> {
     <span class="type">var</span> document = default3DDocument()
         .withSize(RectangularCuboid.of(<span class="integer">420</span>, <span class="integer">120</span>, <span class="integer">100</span>))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">1000</span>)));
@@ -2619,7 +2622,8 @@ changed afterwards, e.g. with CSS, without drawing the solid again.</p>
         <span class="predefined-type">String</span> color = colors[i];
         document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             solids.get(i),
-            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -&gt; how.accept(s
+            FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO),
+            turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), degrees)), s -&gt; how.accept(s
             .fill(color)
             .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))));
     }
@@ -2656,15 +2660,13 @@ solids are only drawn from far to near.</p>
     <span class="type">var</span> document = default3DDocument()
         .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
-    Consumer&lt;SVGPolyhedron.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; turned = s -&gt; how.accept(s
-        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))
-        .startAngle(<span class="integer">30</span>));
+    Rotation&lt;BigDecimalElement&gt; turned = turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>);
     document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(-<span class="integer">35</span>, -<span class="integer">10</span>, -<span class="integer">60</span>)), turned);
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(-<span class="integer">35</span>, -<span class="integer">10</span>, -<span class="integer">60</span>), turned), how);
     document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(<span class="integer">35</span>)), point(<span class="integer">10</span>, <span class="integer">15</span>, <span class="integer">20</span>)), turned);
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(<span class="integer">35</span>)), point(<span class="integer">10</span>, <span class="integer">15</span>, <span class="integer">20</span>), turned), how);
     document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(<span class="integer">20</span>)), point(<span class="integer">50</span>, -<span class="integer">25</span>, -<span class="integer">30</span>)), turned);
+        <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(<span class="integer">20</span>)), point(<span class="integer">50</span>, -<span class="integer">25</span>, -<span class="integer">30</span>), turned), how);
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
@@ -2702,9 +2704,8 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
     document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">40</span>)), point(-<span class="integer">30</span>, <span class="integer">0</span>, <span class="integer">0</span>)), s -&gt; sphere.accept(s
         .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(-<span class="integer">3</span>), RationalNumber.of(<span class="integer">1</span>)))));
     document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(<span class="integer">35</span>, <span class="integer">10</span>, -<span class="integer">40</span>)), p -&gt; polyhedron.accept(p
-        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))
-        .startAngle(<span class="integer">30</span>)));
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(<span class="integer">35</span>, <span class="integer">10</span>, -<span class="integer">40</span>), turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), p -&gt; polyhedron.accept(p
+        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))));
     document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">15</span>)), point(<span class="integer">45</span>, <span class="integer">5</span>, <span class="integer">40</span>)), sphere);
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
@@ -2740,10 +2741,10 @@ the side (<code>rulings</code>). Like polyhedra, they can be turned, turn, be fi
         .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
     FieldVector3&lt;RationalNumber, BigDecimalElement&gt; axis = FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.ZERO, RationalNumber.of(<span class="integer">1</span>));
-    document.addCylinder(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(RationalNumber.of(<span class="integer">25</span>), RationalNumber.of(<span class="integer">70</span>)), point(-<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>)),
-        s -&gt; how.accept(s.axis(axis).startAngle(<span class="integer">25</span>).rulings(<span class="integer">12</span>)));
-    document.addCone(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">70</span>)), point(<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>)),
-        s -&gt; how.accept(s.axis(axis).startAngle(-<span class="integer">30</span>).rulings(<span class="integer">12</span>)));
+    document.addCylinder(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(RationalNumber.of(<span class="integer">25</span>), RationalNumber.of(<span class="integer">70</span>)), point(-<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>), turned(axis, <span class="integer">25</span>)),
+        s -&gt; how.accept(s.axis(axis).rulings(<span class="integer">12</span>)));
+    document.addCone(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">70</span>)), point(<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>), turned(axis, -<span class="integer">30</span>)),
+        s -&gt; how.accept(s.axis(axis).rulings(<span class="integer">12</span>)));
     document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">20</span>)), point(-<span class="integer">15</span>, <span class="integer">25</span>, <span class="integer">40</span>)), s -&gt; {});
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
@@ -5432,6 +5433,10 @@ table(rows) {
         <label for="shapes_info">Info</label>
         <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
       </div>
+      <div>
+        <label for="shapes_grid">Grid</label>
+        <span><input type="checkbox" id="shapes_grid" checked title="draw a grid: in the plane, or on the back, the floor and the left side of the space" /></span>
+      </div>
       <div class="shapes_3d">
         <label for="shapes_hidden">Behind</label>
         <select id="shapes_hidden">
@@ -5449,10 +5454,10 @@ table(rows) {
         <label for="shapes_eye">Eye distance</label>
         <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="50" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
       </div>
-      <div class="shapes_2d" hidden>
+      <div>
         <label>Around it</label>
-        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
-          <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> rectangle</label></span>
+        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> <span class="shapes_2d">circle</span><span class="shapes_3d" hidden>sphere</span></label>
+          <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> <span class="shapes_2d">rectangle</span><span class="shapes_3d" hidden>cuboid</span></label></span>
       </div>
       <div class="shapes_2d shapes_inscribed" hidden>
         <label>In it</label>
@@ -5491,8 +5496,8 @@ table(rows) {
     <button name="submit" class="cheerpjprogress">draw</button>
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
-  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
+  <output id="shapes_output" for="shapes_info shapes_grid shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -5519,17 +5524,26 @@ table(rows) {
  * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
  * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
  *                    {@code false}
+ * @param grid        whether to draw a grid on the back, the floor and the left side of the space, {@code true} or
+ *                    {@code false}
+ * @param circumscribedSphere whether to draw the sphere around it
+ * @param circumscribedCuboid whether to draw the rectangular cuboid around it, upright
  * @return the SVG document, as a string
  */</span>
 <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
-                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid,
+                         <span class="predefined-type">String</span> circumscribedSphere, <span class="predefined-type">String</span> circumscribedCuboid) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
-        <span class="keyword">return</span> drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info);
+        <span class="keyword">return</span> drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid);
     }
 }
 
 <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawSolid(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
-                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid,
+                         <span class="predefined-type">String</span> circumscribedSphere, <span class="predefined-type">String</span> circumscribedCuboid) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+    <span class="comment">// a sphere is its own circumscribed sphere</span>
+    <span class="type">boolean</span> sphere = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedSphere) &amp;&amp; !<span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span>.equals(type);
+    <span class="type">boolean</span> cuboid = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedCuboid);
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
     <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
@@ -5552,22 +5566,33 @@ table(rows) {
         document = document.withLightColor(lightColor.trim());
     }
     <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
-    <span class="type">double</span> scale = fittingRadius(distance) / reach(unit.circumscribedSphere());
+    <span class="comment">// turned around the axis, it turns further from there</span>
+    Rotation&lt;RealNumber&gt; orientation = startAngle == <span class="integer">0</span> ? <span class="predefined-constant">null</span> : RotationGroup.of(RealField.INSTANCE).rotation(turnAxis, RealNumber.of(<span class="predefined-type">Math</span>.toRadians(startAngle)));
+    <span class="type">double</span> fitting = fittingRadius(distance);
+    <span class="type">double</span> scale = fitting / reach(unit.circumscribedSphere());
+    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
+        <span class="comment">// a cube around the sphere the solid fits in, with as many lines in each direction</span>
+        RealNumber side = RealNumber.of(<span class="integer">2</span> * fitting);
+        RealNumber spacing = RealNumber.of(<span class="integer">2</span> * fitting / GRID);
+        document.addGrid(b -&gt; b
+            .size(<span class="keyword">new</span> RectangularCuboid&lt;&gt;(side, side, side))
+            .spacing(<span class="keyword">new</span> RectangularCuboid&lt;&gt;(spacing, spacing, spacing)));
+    }
     RealNumber s = RealNumber.of(scale);
     RealNumber h = RealNumber.of(scale * proportion);
     <span class="keyword">switch</span> (type) {
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(LocatedSolid.atOrigin(<span class="keyword">new</span> Sphere&lt;&gt;(s)), b -&gt; b
-            .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
-        <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -&gt; b
-            .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(LocatedSolid.atOrigin(<span class="keyword">new</span> Sphere&lt;&gt;(s), orientation), b -&gt; b
+            .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(LocatedSolid.atOrigin(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(LocatedSolid.atOrigin(<span class="keyword">new</span> Cone&lt;&gt;(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid));
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid));
+        <span class="keyword">default</span> -&gt; document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n), orientation), b -&gt; b
+            .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid));
     }
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
         <span class="comment">// about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn</span>
         <span class="comment">// in a darker shade of the color of the solid, if it is filled</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(unit)).color(SVGInfo.colorFor(color)));
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(LocatedSolid.atOrigin(unit, orientation))).period(turn).axis(turnAxis).frames(INFO_FRAMES).color(SVGInfo.colorFor(color)));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -5592,19 +5617,20 @@ table(rows) {
  * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
  * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
  * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
+ * @param grid                   whether to draw a grid
  * @return the SVG document, as a string
  */</span>
 <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> ratio, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
                             <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
-                            <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+                            <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
-        <span class="keyword">return</span> drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+        <span class="keyword">return</span> drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info, grid);
     }
 }
 
 <span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawFigure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> ratio, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
                             <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle,
-                            <span class="predefined-type">String</span> info) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+                            <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
     RealNumber second = RealNumber.of(blank(ratio) ? RATIO : <span class="predefined-type">Double</span>.parseDouble(ratio.trim()));
     <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
@@ -5615,7 +5641,9 @@ table(rows) {
     <span class="type">boolean</span> round = ROUND.contains(type);
     Angle turned = blank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(<span class="keyword">new</span> <span class="predefined-type">BigDecimal</span>(angle.trim())).dividedBy(<span class="integer">360</span>));
     <span class="predefined-type">Duration</span> turn = round ? <span class="predefined-constant">null</span> : period(period);
-    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned).circumscribedCircle();
+    Figure&lt;RealNumber, RealNumber&gt; unitFigure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed);
+    LocatedFigure&lt;RealNumber, RealNumber, Figure&lt;RealNumber, RealNumber&gt;&gt; placed = LocatedFigure.atOrigin(unitFigure, turned);
+    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = placed.circumscribedCircle();
     <span class="type">double</span> scale = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>
         / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
     RealNumber s = RealNumber.of(scale);
@@ -5624,25 +5652,27 @@ table(rows) {
     <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
     <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
         .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-        .withMetadata(metadata(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned).getDescription()))
-        .addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
+        .withMetadata(metadata(unitFigure.getDescription()));
+    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
+        document.addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
+    }
     <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
         <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
         <span class="comment">// in a darker shade of the color of the figure, if it is filled</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned))).period(turn).color(SVGInfo.colorFor(color)));
+        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
     }
-    Figure&lt;RealNumber, RealNumber&gt; figure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed, turned).times(s);
+    Figure&lt;RealNumber, RealNumber&gt; figure = unitFigure.times(s);
     <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
-        document.addCircle(c, b -&gt; b.circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+        document.addCircle(c, b -&gt; b.angle(turned).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
     } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Ellipse&lt;RealNumber, RealNumber&gt; ellipse) {
-        document.addEllipse(ellipse, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+        document.addEllipse(ellipse, b -&gt; b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
     } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> RegularPolygon&lt;RealNumber, RealNumber&gt; polygon) {
-        document.addRegularPolygon(polygon, b -&gt; b
+        document.addRegularPolygon(polygon, b -&gt; b.angle(turned)
             .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)).period(turn).fill(color).fillOpacity(FILL_OPACITY));
     } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> OutlinedFigure&lt;RealNumber, RealNumber&gt; outlined) {
-        document.addOutlinedFigure(outlined, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+        document.addOutlinedFigure(outlined, b -&gt; b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
     } <span class="keyword">else</span> {
-        document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+        document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
     }
     <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
     SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
@@ -5734,6 +5764,7 @@ const PARAMETERS = {
     <span class="key">shape_light</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>,
     <span class="key">shape_light_color</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>,
     <span class="key">shape_info</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_grid</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>,
     <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>
@@ -5880,7 +5911,8 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).disabled = !turning;
         <span class="comment">// a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here</span>
         <span class="comment">// a round figure is its own circumscribed circle, and turning it shows nothing</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_circumscribed_circle</span><span class="delimiter">'</span></span>).hidden = type.round;
+        <span class="comment">// so is a sphere its own circumscribed sphere, but turning it does show its meridians move</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_circumscribed_circle</span><span class="delimiter">'</span></span>).hidden = type.round || type.name === <span class="string"><span class="delimiter">'</span><span class="content">SPHERE</span><span class="delimiter">'</span></span>;
         <span class="keyword">for</span> (const fieldset of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_turnable</span><span class="delimiter">'</span></span>)) {
             fieldset.hidden = type.round;
         }
@@ -6295,8 +6327,29 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.updateUrl();
         const source = <span class="local-variable">this</span>.source();
         <span class="keyword">if</span> (source !== <span class="predefined-constant">null</span>) {
-            <span class="local-variable">this</span>.save(source, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+            <span class="local-variable">this</span>.save(source, <span class="local-variable">this</span>.downloadName());
         }
+    }
+
+    <span class="comment">/**
+     * The name of the file of the shown drawing: after the type, and for a turning shape, that it is animated.
+     */</span>
+    downloadName() {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.fileName(<span class="local-variable">this</span>.turnable() ? <span class="string"><span class="delimiter">'</span><span class="content">-animated</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+    }
+
+    <span class="comment">/**
+     * The name of a file of the snapshot, with the angle it has turned to.
+     */</span>
+    snapshotName(snapshot) {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.fileName(<span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span> + Math.round(Number(JSON.parse(snapshot.key).angle)) + <span class="string"><span class="delimiter">'</span><span class="content">deg</span><span class="delimiter">'</span></span>);
+    }
+
+    <span class="comment">/**
+     * The name of an SVG file of the type, like {@code regular-polygon-animated.svg}.
+     */</span>
+    fileName(suffix) {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + suffix + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
     }
 
     <span class="comment">/**
@@ -6339,11 +6392,11 @@ const PARAMETERS = {
      */</span>
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () =&gt; {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             <span class="keyword">try</span> {
                 snapshot.text = await BaseClass.exclusively(async () =&gt; flat ?
-                    await <span class="local-variable">this</span>.Class.figure(type, height, ratio, sides, seed, angle, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, circle, rectangle, inscribed, info) :
-                    await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor, info));
+                    await <span class="local-variable">this</span>.Class.figure(type, height, ratio, sides, seed, angle, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, circle, rectangle, inscribed, info, grid) :
+                    await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor, info, grid, circle, rectangle));
                 <span class="keyword">return</span> snapshot.text;
             } <span class="keyword">catch</span> (e) {
                 console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not draw the snapshot</span><span class="delimiter">&quot;</span></span>, e);
@@ -6375,9 +6428,9 @@ const PARAMETERS = {
     labelSnapshot() {
         const snapshot = <span class="local-variable">this</span>.snapshot;
         <span class="local-variable">this</span>.snapshotButton.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>, !!snapshot &amp;&amp; snapshot.text === <span class="predefined-constant">null</span> &amp;&amp; !snapshot.failed);
-        <span class="local-variable">this</span>.snapshotButton.textContent = snapshot?.text
-            ? <span class="error">`</span>download snapshot svg (<span class="predefined">$</span>{ShapesClass.kB(<span class="local-variable">this</span>.snapshotSource(snapshot.text))})<span class="error">`</span>
-            : <span class="string"><span class="delimiter">'</span><span class="content">download snapshot svg</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.snapshotButton.textContent = !snapshot ? <span class="string"><span class="delimiter">'</span><span class="content">snapshot</span><span class="delimiter">'</span></span> : snapshot.text
+            ? <span class="error">`</span><span class="predefined">$</span>{<span class="local-variable">this</span>.snapshotName(snapshot)} (<span class="predefined">$</span>{ShapesClass.kB(<span class="local-variable">this</span>.snapshotSource(snapshot.text))})<span class="error">`</span>
+            : <span class="local-variable">this</span>.snapshotName(snapshot);
     }
 
     <span class="comment">/**
@@ -6393,8 +6446,7 @@ const PARAMETERS = {
         <span class="keyword">try</span> {
             const text = await <span class="local-variable">this</span>.calculateSnapshot(snapshot);
             <span class="local-variable">this</span>.updateUrl();
-            const angle = Number(JSON.parse(snapshot.key).angle);
-            <span class="local-variable">this</span>.save(<span class="local-variable">this</span>.snapshotSource(text), <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span> + Math.round(angle) + <span class="string"><span class="delimiter">'</span><span class="content">deg</span><span class="delimiter">'</span></span>);
+            <span class="local-variable">this</span>.save(<span class="local-variable">this</span>.snapshotSource(text), <span class="local-variable">this</span>.snapshotName(snapshot));
         } <span class="keyword">finally</span> {
             <span class="local-variable">this</span>.snapshotButton.disabled = <span class="predefined-constant">false</span>;
         }
@@ -6408,12 +6460,12 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
-     * Offers the text as an SVG file, named after the type.
+     * Offers the text as an SVG file with the given name.
      */</span>
-    save(text, suffix) {
+    save(text, name) {
         const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
         link.href = URL.createObjectURL(<span class="keyword">new</span> Blob([text], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>}));
-        link.download = <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + suffix + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
+        link.download = name;
         link.click();
         setTimeout(() =&gt; URL.revokeObjectURL(link.href), <span class="integer">1000</span>);
     }
@@ -6450,7 +6502,7 @@ const PARAMETERS = {
      */</span>
     updateSizes() {
         const source = <span class="local-variable">this</span>.source();
-        <span class="local-variable">this</span>.downloadButton.textContent = source === <span class="predefined-constant">null</span> ? <span class="string"><span class="delimiter">'</span><span class="content">download svg</span><span class="delimiter">'</span></span> : <span class="error">`</span>download svg (<span class="predefined">$</span>{ShapesClass.kB(source)})<span class="error">`</span>;
+        <span class="local-variable">this</span>.downloadButton.textContent = source === <span class="predefined-constant">null</span> ? <span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span> : <span class="error">`</span><span class="predefined">$</span>{<span class="local-variable">this</span>.downloadName()} (<span class="predefined">$</span>{ShapesClass.kB(source)})<span class="error">`</span>;
         <span class="local-variable">this</span>.prepareSnapshot();
     }
 
@@ -6509,23 +6561,25 @@ const PARAMETERS = {
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
                 <span class="local-variable">this</span>.chosenPeriod(),
                 checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
-                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)) :
+                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>)) :
             await Shapes.svg(
                 value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
                 <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
-                <span class="local-variable">this</span>.chosenPeriod(), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)));
+                <span class="local-variable">this</span>.chosenPeriod(), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
+                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>)));
         <span class="comment">// what is needed to draw it again, standing still, for a snapshot</span>
         <span class="local-variable">this</span>.still = flat ? {
             <span class="key">flat</span>: <span class="predefined-constant">true</span>, <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">ratio</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), <span class="key">seed</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
             <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
             <span class="key">circle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">rectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>),
-            <span class="key">inscribed</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)
+            <span class="key">inscribed</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), <span class="key">grid</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>)
         } : {
             <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
             <span class="key">hidden</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
             <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>),
-            <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>)
+            <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), <span class="key">grid</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
+            <span class="key">circle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">rectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>)
         };
         <span class="comment">// a paused shape stays at the same moment when it is drawn again</span>
         const previous = <span class="local-variable">this</span>.turnable();
@@ -6606,7 +6660,7 @@ const PARAMETERS = {
 <p class="tableblock"> Descriptions of units and systems have links to their sources.</p>
 <p class="tableblock"> <code>BasicUncertainInstant</code> and <code>BasicUncertainDuration</code> hold an <code>Instant</code> and a <code>Duration</code>. Statistics of instants and durations have their own classes, <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>, which are also uncertain instants and durations. Their windowed versions are <code>WindowedStatisticalInstant</code> and <code>WindowedStatisticalDuration</code>. The modes of <code>StatisticalLong</code> are deprecated.</p>
 <p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids and their duals, the 13 Catalan solids (among them the rhombic dodecahedron and triacontahedron), prisms, antiprisms, pyramids, bipyramids, trapezohedra, frusta (also of cones, <code>ConicalFrustum</code>) and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. The color of a solid is set only once, on its group, and its shading is a layer of black over it, so the color can be changed afterwards, e.g. with CSS, without drawing it again. Spheres are drawn like a globe (<code>SVGSphere</code>), and there are cylinders and cones (<code>Cylinder</code>, <code>Cone</code>, drawn by <code>SVGSolidOfRevolution</code>). Solids have a <code>circumscribedSphere()</code> and a <code>circumscribedCuboid()</code>. Their <code>info()</code> gives their volume and surface area (and for polyhedra their numbers of vertices, edges and faces), which <code>addInfo()</code> writes in the drawing, as for figures in the plane, also about other shapes than those drawn (<code>SVGInfo.Builder.shapes</code>); the demo writes it about the shape at size 1, and it can be switched off. The formulas for the area and perimeter of circles, ellipses, rectangles and regular polygons, and for the volume and surface area of the solids of revolution and the Platonic solids, are annotated, and written in the drawing with its info (<code>π r² h</code>), also in MathML, for viewers that can show that (<code>SVGInfo.Builder.mathml</code>). <code>Info.Key.method()</code> names the method that calculates what a key is about. Every shape has a <code>getDescription()</code>, with links to more about it (Wikipedia), which the demo shows. The light that shades filled solids can come from any direction (<code>SVGSolidsDocument.withLight</code>), and have a color (<code>withLightColor</code>): what is turned to it takes its color, what is turned away keeps its own (then the shading is a layer that multiplies, <code>mix-blend-mode: multiply</code>, instead of one of black); in the demo the turn axis, the distance of the eye and the light, and its color, can be chosen too. Every SVG document says it was made with <code>mihxil-shapes</code>, and can be given a title, author, license and source (<code>SVGMetadata</code>); the demo downloads drawings with its own address, with the shape in it, as their source. <code>SVGDocument.default2DDocument(field)</code> and <code>default3DDocument(field)</code> make documents for other fields, like the real numbers.</p>
-<p class="tableblock"> There are more figures in the plane: triangles from their three sides (<code>Triangle</code>, with Heron&#8217;s formula), parallelograms, rhombi, trapezoids and kites, regular star polygons (<code>StarPolygon</code>, like the pentagram <code>{5/2}</code>), the convex hull of any points (<code>ConvexPolygon</code>, with the shoelace formula), and, with arcs, annuli, circular sectors and segments, stadiums and the Reuleaux triangle. Those with arcs are <code>OutlinedFigure`s, of which the `Outline</code> (lines and arcs) is drawn as an SVG path (<code>SVGFiguresDocument.addOutlinedFigure</code>). <code>@Symbol</code> can also be on a method, like the central angle of a sector in radians. Figures can turn too, like solids (<code>period</code> of their builders): the figure and its circumscribed circle turn, the circumscribed rectangle changes with it, and what changes in the info (<code>SVGInfo.Builder.period</code>) is written at the bottom, changing with it. In the demo they can be turned by dragging around the middle, paused, and downloaded as a snapshot. The random points of the convex hull in the demo have a seed, so that others can be chosen. The info is written in a dark gray, or in another color (<code>SVGInfo.Builder.color</code>); <code>SVGInfo.colorFor</code> gives a darker shade of a fill color, which the demo uses for filled solids. The demo writes angles in degrees. Angles can also be written in gradians (<code>AngleConfiguration.Unit.GRADIANS</code>, like <code>100 gon</code>, and <code>Angle.gradians()</code>). Figures that can be turned write their angle in the same way, after their other parameters (<code>Ellipse{1,0.5, 30°}</code>), and only with <code>angle:</code> before it in radians, which have no unit to recognize them by. In the demo, how far the top side of a parallelogram is shifted can be chosen, how long the top side of an isosceles trapezoid is, and how long the top part of the axis of a kite is. Triangles are not only right ones: above which point of its base the top is can be chosen. Figures in the plane can be filled too (<code>fill</code> of their builders, and how opaque, <code>fillOpacity</code>; the demo fills them only a little opaque, so the grid still shows), like solids: the color is only on a group, so it can be changed without drawing again. An annulus, like a circle, has no angle: turned, it is the same. Round figures are not turned in the demo, which would show nothing. Its settings are grouped (the shape, its orientation, the drawing, animating, the light), and whether the shape turns is a checkbox of its own.</p>
+<p class="tableblock"> There are more figures in the plane: triangles from their three sides (<code>Triangle</code>, with Heron&#8217;s formula), parallelograms, rhombi, trapezoids and kites, regular star polygons (<code>StarPolygon</code>, like the pentagram <code>{5/2}</code>), the convex hull of any points (<code>ConvexPolygon</code>, with the shoelace formula), and, with arcs, annuli, circular sectors and segments, stadiums and the Reuleaux triangle. Those with arcs are <code>OutlinedFigure`s, of which the `Outline</code> (lines and arcs) is drawn as an SVG path (<code>SVGFiguresDocument.addOutlinedFigure</code>). <code>@Symbol</code> can also be on a method, like the central angle of a sector in radians. Figures can turn too, like solids (<code>period</code> of their builders): the figure and its circumscribed circle turn, the circumscribed rectangle changes with it, and what changes in the info (<code>SVGInfo.Builder.period</code>) is written at the bottom, changing with it. In the demo they can be turned by dragging around the middle, paused, and downloaded as a snapshot. The random points of the convex hull in the demo have a seed, so that others can be chosen. The info is written in a dark gray, or in another color (<code>SVGInfo.Builder.color</code>); <code>SVGInfo.colorFor</code> gives a darker shade of a fill color, which the demo uses for filled solids. The demo writes angles in degrees. Angles can also be written in gradians (<code>AngleConfiguration.Unit.GRADIANS</code>, like <code>100 gon</code>, and <code>Angle.gradians()</code>). How a figure is turned is part of where it is placed, as for solids: <code>LocatedFigure</code> has a location and an <code>Angle</code> (<code>Rectangle{1024x576} turned 45°</code>), and <code>LocatedSolid</code> a location and an orientation (a <code>Rotation</code>); both are <code>Located</code>. Figures have a <code>circumscribedRectangle(Angle)</code> (<code>Rectangle.around</code> points, and <code>Outline.rotate</code>), and solids a <code>circumscribedCuboid(Rotation)</code>; the located ones give them as they are placed. The 3D <code>Rotation</code> and <code>RotationGroup</code> are generic, like <code>Rotation2</code>, and <code>RotationGroup.rotation(axis, angle)</code> turns around any axis. Around solids, the sphere and the upright rectangular cuboid can be drawn, like the circle and rectangle around figures (<code>circumscribedSphere</code> and <code>circumscribedCuboid</code> of their builders): when the solid turns, the cuboid changes with it. Their info has the cuboid (<code>⧉</code>) and the sphere (<code>◍</code>) around them too, and that of turning solids changes like that of figures (<code>SVGInfo.Builder.axis</code>; how often it is calculated is <code>frames</code>). The info writes what the shape is at the top, and where it is placed, or how it is turned, on a line of its own, at the bottom if it changes. A grid in space can be a cube of its own size (<code>SVGCuboidGrid.Builder.size</code>). In the demo, the grid can be switched off, in space it is a cube around the solid, with as many lines in each direction, and downloads are offered with the names of their files (<code>cube.svg</code>, <code>cube-animated.svg</code>). In the demo, how far the top side of a parallelogram is shifted can be chosen, how long the top side of an isosceles trapezoid is, and how long the top part of the axis of a kite is. Triangles are not only right ones: above which point of its base the top is can be chosen. Figures in the plane can be filled too (<code>fill</code> of their builders, and how opaque, <code>fillOpacity</code>; the demo fills them only a little opaque, so the grid still shows), like solids: the color is only on a group, so it can be changed without drawing again. An annulus, like a circle, has no angle: turned, it is the same. Round figures are not turned in the demo, which would show nothing. Its settings are grouped (the shape, its orientation, the drawing, animating, the light), and whether the shape turns is a checkbox of its own.</p>
 <p class="tableblock"> A new demo draws shapes, as large as fits: figures in the plane and solids in space.</p>
 <p class="tableblock"> Methods can be annotated with the formula of what they calculate (<code>@Formula("pi * r^2 * h")</code>), in the names of the values they are calculated from (<code>@Symbol("r")</code> on a field), and <code>Formulas</code> reads them at runtime, with their sources (the <code>@see</code> links of their Javadoc) and whether they are an approximation (<code>@Formula(approximation = true)</code>, like Ramanujan&#8217;s of the perimeter of an ellipse, written with <code>≈</code>). The formulas are in the syntax of the infix parser of <code>mihxil-math-parser</code>, which can now also have variables (<code>AST.formula</code>); <code>tan</code> and <code>cot</code> are operators (<code>BasicAlgebraicUnaryOperator.TAN</code>, <code>COT</code>) of complete fields, so they can be parsed too. <code>ExpressionFormatter</code> writes a parsed formula as it is usual (<code>π r² h</code>, with subscripts and superscripts), in Unicode, in LaTeX or in MathML. The absolute value of complex numbers has a formula too. <code>FormulaEvaluator</code> is a service to evaluate them with, which <code>mihxil-math-parser</code> provides, and <code>FormulaTheory</code> (in <code>mihxil-theories</code>) checks for random objects that each formula gives what its method calculates.</p>
 <p class="tableblock"> See the <a href="https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1">release notes</a> for upgrading.</p></td>

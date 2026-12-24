@@ -29,6 +29,7 @@ const PARAMETERS = {
     shape_light: 'shapes_light',
     shape_light_color: 'shapes_light_color',
     shape_info: 'shapes_info',
+    shape_grid: 'shapes_grid',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -175,7 +176,8 @@ export class ShapesClass extends BaseClass {
         this.form.querySelector('#shapes_period').disabled = !turning;
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         // a round figure is its own circumscribed circle, and turning it shows nothing
-        this.form.querySelector('.shapes_circumscribed_circle').hidden = type.round;
+        // so is a sphere its own circumscribed sphere, but turning it does show its meridians move
+        this.form.querySelector('.shapes_circumscribed_circle').hidden = type.round || type.name === 'SPHERE';
         for (const fieldset of this.form.querySelectorAll('.shapes_turnable')) {
             fieldset.hidden = type.round;
         }
@@ -590,8 +592,29 @@ export class ShapesClass extends BaseClass {
         this.updateUrl();
         const source = this.source();
         if (source !== null) {
-            this.save(source, '');
+            this.save(source, this.downloadName());
         }
+    }
+
+    /**
+     * The name of the file of the shown drawing: after the type, and for a turning shape, that it is animated.
+     */
+    downloadName() {
+        return this.fileName(this.turnable() ? '-animated' : '');
+    }
+
+    /**
+     * The name of a file of the snapshot, with the angle it has turned to.
+     */
+    snapshotName(snapshot) {
+        return this.fileName('-' + Math.round(Number(JSON.parse(snapshot.key).angle)) + 'deg');
+    }
+
+    /**
+     * The name of an SVG file of the type, like {@code regular-polygon-animated.svg}.
+     */
+    fileName(suffix) {
+        return this.type.value.toLowerCase().replaceAll('_', '-') + suffix + '.svg';
     }
 
     /**
@@ -634,11 +657,11 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, info) :
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, info, grid) :
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -670,9 +693,9 @@ export class ShapesClass extends BaseClass {
     labelSnapshot() {
         const snapshot = this.snapshot;
         this.snapshotButton.classList.toggle('busy', !!snapshot && snapshot.text === null && !snapshot.failed);
-        this.snapshotButton.textContent = snapshot?.text
-            ? `download snapshot svg (${ShapesClass.kB(this.snapshotSource(snapshot.text))})`
-            : 'download snapshot svg';
+        this.snapshotButton.textContent = !snapshot ? 'snapshot' : snapshot.text
+            ? `${this.snapshotName(snapshot)} (${ShapesClass.kB(this.snapshotSource(snapshot.text))})`
+            : this.snapshotName(snapshot);
     }
 
     /**
@@ -688,8 +711,7 @@ export class ShapesClass extends BaseClass {
         try {
             const text = await this.calculateSnapshot(snapshot);
             this.updateUrl();
-            const angle = Number(JSON.parse(snapshot.key).angle);
-            this.save(this.snapshotSource(text), '-' + Math.round(angle) + 'deg');
+            this.save(this.snapshotSource(text), this.snapshotName(snapshot));
         } finally {
             this.snapshotButton.disabled = false;
         }
@@ -703,12 +725,12 @@ export class ShapesClass extends BaseClass {
     }
 
     /**
-     * Offers the text as an SVG file, named after the type.
+     * Offers the text as an SVG file with the given name.
      */
-    save(text, suffix) {
+    save(text, name) {
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([text], {type: 'image/svg+xml'}));
-        link.download = this.type.value.toLowerCase().replaceAll('_', '-') + suffix + '.svg';
+        link.download = name;
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
@@ -745,7 +767,7 @@ export class ShapesClass extends BaseClass {
      */
     updateSizes() {
         const source = this.source();
-        this.downloadButton.textContent = source === null ? 'download svg' : `download svg (${ShapesClass.kB(source)})`;
+        this.downloadButton.textContent = source === null ? 'svg' : `${this.downloadName()} (${ShapesClass.kB(source)})`;
         this.prepareSnapshot();
     }
 
@@ -804,23 +826,25 @@ export class ShapesClass extends BaseClass {
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
-                checked('shapes_info')) :
+                checked('shapes_info'), checked('shapes_grid')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info')));
+                this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info'), checked('shapes_grid'),
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
             filled: this.form.querySelector('#shapes_filled').checked,
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
-            inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info')
+            inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info'), grid: checked('shapes_grid')
         } : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
-            lightColor: value('shapes_light_color'), info: checked('shapes_info')
+            lightColor: value('shapes_light_color'), info: checked('shapes_info'), grid: checked('shapes_grid'),
+            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle')
         };
         // a paused shape stays at the same moment when it is drawn again
         const previous = this.turnable();
