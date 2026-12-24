@@ -29,6 +29,9 @@ const PARAMETERS = {
     shape_light_color: 'shapes_light_color',
     shape_info: 'shapes_info',
     shape_grid: 'shapes_grid',
+    shape_background_colored: 'shapes_background_colored',
+    shape_background: 'shapes_background',
+    shape_lines: 'shapes_lines',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle'
@@ -60,11 +63,19 @@ export class ShapesClass extends BaseClass {
         this.form.querySelector('#shapes_filled').addEventListener('change', () => this.showParameters());
         this.showAngle();
         // drawing again on every change, once java is ready
-        for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)')) {
+        for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_background):not(#shapes_background_colored):not(#shapes_lines):not(#shapes_paused), select:not(#shapes_type)')) {
             input.addEventListener('change', () => this.draw());
         }
         // but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it
         this.form.querySelector('#shapes_fill').addEventListener('input', () => this.color());
+        // and neither does another background: it is only a style
+        // choosing a color means wanting one
+        this.form.querySelector('#shapes_background').addEventListener('input', () => {
+            this.form.querySelector('#shapes_background_colored').checked = true;
+            this.background(true);
+        });
+        this.form.querySelector('#shapes_background_colored').addEventListener('change', () => this.background(true));
+        this.form.querySelector('#shapes_lines').addEventListener('input', () => this.lines(true));
         this.downloadButton = this.form.querySelector('#shapes_download');
         this.downloadButton.addEventListener('click', () => this.download());
         this.snapshotButton = this.form.querySelector('#shapes_snapshot');
@@ -226,7 +237,7 @@ export class ShapesClass extends BaseClass {
      */
     parameters() {
         return JSON.stringify([...this.form.querySelectorAll('input, select')]
-            .filter(field => !['shapes_fill', 'shapes_paused'].includes(field.id) && !field.disabled)
+            .filter(field => !['shapes_fill', 'shapes_background', 'shapes_background_colored', 'shapes_lines', 'shapes_paused'].includes(field.id) && !field.disabled)
             .map(field => field.type === 'checkbox' ? field.checked : field.value));
     }
 
@@ -286,6 +297,95 @@ export class ShapesClass extends BaseClass {
         }
         this.updateUrl();
         this.prepareSnapshot();
+    }
+
+    /**
+     * Puts the chosen background behind the drawing, if one is chosen: on the page, in full screen, and on the drawing
+     * itself, so that it is also in what is downloaded. Without one, it is transparent: the page shows white then.
+     *
+     * @param changed whether it was changed, so that the URL and the sizes of the downloads change with it
+     */
+    background(changed) {
+        const color = this.backgroundColor();
+        if (color) {
+            this.form.style.setProperty('--shapes-background', color);
+        } else {
+            this.form.style.removeProperty('--shapes-background');
+        }
+        const svg = this.svg.querySelector('svg');
+        if (svg) {
+            ShapesClass.setBackground(svg, color);
+        }
+        if (changed) {
+            this.updateUrl();
+            this.updateSizes();
+        }
+    }
+
+    /**
+     * Gives the lines of the shape the chosen color, like {@link color} the fill: on the drawing itself, so that it is
+     * also in what is downloaded.
+     *
+     * @param changed whether it was changed, so that the URL and the sizes of the downloads change with it
+     */
+    lines(changed) {
+        const svg = this.svg.querySelector('svg');
+        if (svg) {
+            ShapesClass.setLines(svg, this.form.querySelector('#shapes_lines').value);
+        }
+        if (changed) {
+            this.updateUrl();
+            this.updateSizes();
+        }
+    }
+
+    /**
+     * Sets the color of the lines that java draws in the color of the document (black): their stroke, and the stops of
+     * the gradients they fade with (not those of the shading, which is black too). Those are marked, so that they are
+     * found again for another color.
+     */
+    static setLines(svg, color) {
+        if (!svg.querySelector('[data-line]') && (!color || color.toLowerCase() === '#000000')) {
+            return;
+        }
+        for (const element of svg.querySelectorAll('[stroke="black"], [data-line]:not(stop)')) {
+            element.setAttribute('data-line', '');
+            element.setAttribute('stroke', color);
+        }
+        for (const stop of svg.querySelectorAll('linearGradient[id^="fade-"] stop')) {
+            stop.setAttribute('data-line', '');
+            stop.setAttribute('stop-color', color);
+        }
+    }
+
+    /**
+     * Removes the marks of {@link setLines}, which are only needed in the page, not in what is downloaded.
+     */
+    static unmark(svg) {
+        for (const element of svg.querySelectorAll('[data-line]')) {
+            element.removeAttribute('data-line');
+        }
+    }
+
+    /**
+     * The chosen background color, or null for none: transparent.
+     */
+    backgroundColor() {
+        return this.form.querySelector('#shapes_background_colored').checked ? this.form.querySelector('#shapes_background').value : null;
+    }
+
+    /**
+     * Sets the background of an SVG element, as a style, or none, transparent.
+     */
+    static setBackground(svg, color) {
+        if (!color) {
+            svg.style.removeProperty('background-color');
+            if (!svg.getAttribute('style')) {
+                svg.removeAttribute('style');
+            }
+        } else {
+            svg.style.backgroundColor = color;
+        }
     }
 
     /**
@@ -718,6 +818,9 @@ export class ShapesClass extends BaseClass {
         for (const source of parsed.getElementsByTagNameNS(DC, 'source')) {
             source.textContent = location.href;
         }
+        ShapesClass.setBackground(parsed.documentElement, this.backgroundColor());
+        ShapesClass.setLines(parsed.documentElement, this.form.querySelector('#shapes_lines').value);
+        ShapesClass.unmark(parsed.documentElement);
         return new XMLSerializer().serializeToString(parsed);
     }
 
@@ -778,6 +881,7 @@ export class ShapesClass extends BaseClass {
             return null;
         }
         const svg = shown.cloneNode(true);
+        ShapesClass.unmark(svg);
         const [, , width, height] = svg.getAttribute('viewBox').split(' ');
         svg.setAttribute('width', width);
         svg.setAttribute('height', height);
@@ -894,6 +998,8 @@ export class ShapesClass extends BaseClass {
         element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
         element.removeAttribute('width');
         element.removeAttribute('height');
+        this.background(false);
+        this.lines(false);
         this.period = period;
         this.drag = null;
         element.classList.toggle('turnable', period > 0);

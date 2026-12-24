@@ -815,7 +815,8 @@ form#unitconverter output.outdated {
   }
 
   .shapes_svg {
-    background-color: white;
+    // the chosen background, set by shapes.js
+    background-color: var(--shapes-background, white);
     border: 1px solid $field-border;
 
     // while the next one is calculated
@@ -897,7 +898,7 @@ form#unitconverter output.outdated {
       display: flex;
       align-items: center;
       justify-content: center;
-      background-color: white;
+      background-color: var(--shapes-background, white);
 
       .shapes_svg {
         border: none;
