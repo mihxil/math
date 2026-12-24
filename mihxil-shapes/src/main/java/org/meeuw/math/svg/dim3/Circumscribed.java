@@ -18,6 +18,7 @@ package org.meeuw.math.svg.dim3;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
@@ -142,6 +143,12 @@ final class Circumscribed {
             set(line, "y1", from, p -> p[1], period);
             set(line, "x2", to, p -> p[0], period);
             set(line, "y2", to, p -> p[1], period);
+            // its dashes measured along it in space, like those of the edges of the solid, see Drawing.pathLength
+            List<String> lengths = corners.stream().map(c -> Drawing.pathLength(List.of(c[edge[0]], c[edge[1]]))).toList();
+            if (lengths.stream().allMatch(Objects::nonNull)) {
+                line.setAttribute("pathLength", lengths.get(0));
+                animate(line, "pathLength", lengths, period);
+            }
             group.appendChild(line);
         }
     }

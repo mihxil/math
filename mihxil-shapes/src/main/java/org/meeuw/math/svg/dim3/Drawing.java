@@ -160,15 +160,24 @@ final class Drawing {
      * disappear in, one end.
      */
     static void pathLength(Element line, List<double[]> points) {
+        String length = pathLength(points);
+        if (length != null) {
+            line.setAttribute("pathLength", length);
+        }
+    }
+
+    /**
+     * The length in space of the line through the points, as a value of {@code pathLength}, or {@code null} if it has
+     * none.
+     */
+    static String pathLength(List<double[]> points) {
         double length = 0;
         for (int i = 1; i < points.size(); i++) {
             double[] a = points.get(i - 1);
             double[] b = points.get(i);
             length += Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2]));
         }
-        if (length > 1e-9) {
-            line.setAttribute("pathLength", format(length, 2));
-        }
+        return length > 1e-9 ? format(length, 2) : null;
     }
 
     /**

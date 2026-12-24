@@ -883,6 +883,11 @@ class SVGSolidsDocumentTest {
             .buildDocument();
         // 9 lines on each of the 2 sides of the 3 planes
         assertThat(gridLines(document)).isEqualTo(6 * 9);
+        // the dashes measured along them in space: all lines are as long as the cube
+        assertThat(elements(document.getDocumentElement(), "g").stream()
+            .filter(g -> "grid".equals(g.getAttribute("id")))
+            .flatMap(g -> elements(g, "line").stream())
+            .map(l -> l.getAttribute("pathLength"))).hasSize(6 * 9).containsOnly("80.00");
         Document onTheDocument = default3DDocument().withSize(RectangularCuboid.of(200, 160, 100))
             .addGrid(b -> b.spacing(RectangularCuboid.of(20, 20, 20)))
             .buildDocument();
@@ -912,6 +917,13 @@ class SVGSolidsDocumentTest {
             width = Math.max(width, Math.abs(Double.parseDouble(e.getAttribute("x2")) - Double.parseDouble(e.getAttribute("x1"))));
         }
         assertThat(width).isCloseTo(20 * Math.sqrt(2), within(0.01));
+        // its dashes are measured along its edges in space, like those of the solid: 4 edges 20 long, 8 of 20√2
+        List<String> lengths = new ArrayList<>();
+        for (int i = 0; i < edges.getLength(); i++) {
+            lengths.add(((Element) edges.item(i)).getAttribute("pathLength"));
+        }
+        assertThat(lengths).containsOnly("20.00", "28.28");
+        assertThat(lengths.stream().filter("20.00"::equals)).hasSize(4);
         assertThat(elements(still.getDocumentElement(), "polygon").stream().filter(p -> "none".equals(p.getAttribute("fill")))).hasSize(1);
         assertThat(elements(still.getDocumentElement(), "animate")).isEmpty();
 
