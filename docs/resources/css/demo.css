@@ -666,6 +666,65 @@ form#unitconverter output.outdated {
 #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg:empty {
   display: none;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing {
+  position: relative;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen {
+  position: absolute;
+  right: 0.3em;
+  bottom: 0.3em;
+  width: auto;
+  padding: 0.2em;
+  line-height: 0;
+  background: rgba(255, 255, 255, 0.7);
+  border: none;
+  border-radius: 0.2em;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen svg {
+  fill: none;
+  stroke: #333;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen .exit {
+  display: none;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen:hover, #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen:focus-visible {
+  opacity: 1;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen[hidden] {
+  display: none;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:hover .shapes_fullscreen {
+  opacity: 0.9;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_svg:empty + .shapes_fullscreen {
+  display: none;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg {
+  border: none;
+  width: 100%;
+  height: 100%;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg svg {
+  width: 100%;
+  height: 100%;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_fullscreen .enter {
+  display: none;
+}
+#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_fullscreen .exit {
+  display: inline;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo output:empty {
   display: none;
 }
