@@ -5434,6 +5434,14 @@ table(rows) {
         <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
       </div>
       <div>
+        <label for="shapes_background">Background</label>
+        <span><input type="checkbox" id="shapes_background_colored" title="a color behind the drawing, also in what is downloaded; without it, it is transparent" /> <input type="color" id="shapes_background" value="#ffffff" title="the color behind the drawing, also in what is downloaded" /></span>
+      </div>
+      <div>
+        <label for="shapes_lines">Lines</label>
+        <input type="color" id="shapes_lines" value="#000000" title="the color of the lines of the shape, also in what is downloaded" />
+      </div>
+      <div>
         <label for="shapes_grid">Grid</label>
         <span><input type="checkbox" id="shapes_grid" checked title="draw a grid: in the plane, or on the back, the floor and the left side of the space" /></span>
       </div>
@@ -5500,7 +5508,7 @@ table(rows) {
     <button type="button" id="shapes_fullscreen" class="shapes_fullscreen" title="full screen (f)" aria-label="full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="exit" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   </div>
   <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
-  <output id="shapes_output" for="shapes_info shapes_grid shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <output id="shapes_output" for="shapes_info shapes_grid shapes_background_colored shapes_background shapes_lines shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -5768,6 +5776,9 @@ const PARAMETERS = {
     <span class="key">shape_light_color</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>,
     <span class="key">shape_info</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>,
     <span class="key">shape_grid</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_background_colored</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_background_colored</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_background</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_background</span><span class="delimiter">'</span></span>,
+    <span class="key">shape_lines</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_lines</span><span class="delimiter">'</span></span>,
     <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
     <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>
@@ -5799,11 +5810,19 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
         <span class="local-variable">this</span>.showAngle();
         <span class="comment">// drawing again on every change, once java is ready</span>
-        <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
+        <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill):not(#shapes_background):not(#shapes_background_colored):not(#shapes_lines):not(#shapes_paused), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
             input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.draw());
         }
         <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
+        <span class="comment">// and neither does another background: it is only a style</span>
+        <span class="comment">// choosing a color means wanting one</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; {
+            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked = <span class="predefined-constant">true</span>;
+            <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>);
+        });
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>));
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.lines(<span class="predefined-constant">true</span>));
         <span class="local-variable">this</span>.downloadButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_download</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download());
         <span class="local-variable">this</span>.snapshotButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_snapshot</span><span class="delimiter">'</span></span>);
@@ -5965,7 +5984,7 @@ const PARAMETERS = {
      */</span>
     parameters() {
         <span class="keyword">return</span> JSON.stringify([...<span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input, select</span><span class="delimiter">'</span></span>)]
-            .filter(field =&gt; ![<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_paused</span><span class="delimiter">'</span></span>].includes(field.id) &amp;&amp; !field.disabled)
+            .filter(field =&gt; ![<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_background</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_background_colored</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_lines</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_paused</span><span class="delimiter">'</span></span>].includes(field.id) &amp;&amp; !field.disabled)
             .map(field =&gt; field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span> ? field.checked : field.value));
     }
 
@@ -6025,6 +6044,95 @@ const PARAMETERS = {
         }
         <span class="local-variable">this</span>.updateUrl();
         <span class="local-variable">this</span>.prepareSnapshot();
+    }
+
+    <span class="comment">/**
+     * Puts the chosen background behind the drawing, if one is chosen: on the page, in full screen, and on the drawing
+     * itself, so that it is also in what is downloaded. Without one, it is transparent: the page shows white then.
+     *
+     * @param changed whether it was changed, so that the URL and the sizes of the downloads change with it
+     */</span>
+    background(changed) {
+        const color = <span class="local-variable">this</span>.backgroundColor();
+        <span class="keyword">if</span> (color) {
+            <span class="local-variable">this</span>.form.style.setProperty(<span class="string"><span class="delimiter">'</span><span class="content">--shapes-background</span><span class="delimiter">'</span></span>, color);
+        } <span class="keyword">else</span> {
+            <span class="local-variable">this</span>.form.style.removeProperty(<span class="string"><span class="delimiter">'</span><span class="content">--shapes-background</span><span class="delimiter">'</span></span>);
+        }
+        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (svg) {
+            ShapesClass.setBackground(svg, color);
+        }
+        <span class="keyword">if</span> (changed) {
+            <span class="local-variable">this</span>.updateUrl();
+            <span class="local-variable">this</span>.updateSizes();
+        }
+    }
+
+    <span class="comment">/**
+     * Gives the lines of the shape the chosen color, like {@link color} the fill: on the drawing itself, so that it is
+     * also in what is downloaded.
+     *
+     * @param changed whether it was changed, so that the URL and the sizes of the downloads change with it
+     */</span>
+    lines(changed) {
+        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (svg) {
+            ShapesClass.setLines(svg, <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).value);
+        }
+        <span class="keyword">if</span> (changed) {
+            <span class="local-variable">this</span>.updateUrl();
+            <span class="local-variable">this</span>.updateSizes();
+        }
+    }
+
+    <span class="comment">/**
+     * Sets the color of the lines that java draws in the color of the document (black): their stroke, and the stops of
+     * the gradients they fade with (not those of the shading, which is black too). Those are marked, so that they are
+     * found again for another color.
+     */</span>
+    <span class="reserved">static</span> setLines(svg, color) {
+        <span class="keyword">if</span> (!svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">[data-line]</span><span class="delimiter">'</span></span>) &amp;&amp; (!color || color.toLowerCase() === <span class="string"><span class="delimiter">'</span><span class="content">#000000</span><span class="delimiter">'</span></span>)) {
+            <span class="keyword">return</span>;
+        }
+        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[stroke=&quot;black&quot;], [data-line]:not(stop)</span><span class="delimiter">'</span></span>)) {
+            element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+            element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>, color);
+        }
+        <span class="keyword">for</span> (const stop of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">linearGradient[id^=&quot;fade-&quot;] stop</span><span class="delimiter">'</span></span>)) {
+            stop.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+            stop.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stop-color</span><span class="delimiter">'</span></span>, color);
+        }
+    }
+
+    <span class="comment">/**
+     * Removes the marks of {@link setLines}, which are only needed in the page, not in what is downloaded.
+     */</span>
+    <span class="reserved">static</span> unmark(svg) {
+        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[data-line]</span><span class="delimiter">'</span></span>)) {
+            element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>);
+        }
+    }
+
+    <span class="comment">/**
+     * The chosen background color, or null for none: transparent.
+     */</span>
+    backgroundColor() {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background</span><span class="delimiter">'</span></span>).value : <span class="predefined-constant">null</span>;
+    }
+
+    <span class="comment">/**
+     * Sets the background of an SVG element, as a style, or none, transparent.
+     */</span>
+    <span class="reserved">static</span> setBackground(svg, color) {
+        <span class="keyword">if</span> (!color) {
+            svg.style.removeProperty(<span class="string"><span class="delimiter">'</span><span class="content">background-color</span><span class="delimiter">'</span></span>);
+            <span class="keyword">if</span> (!svg.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">style</span><span class="delimiter">'</span></span>)) {
+                svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">style</span><span class="delimiter">'</span></span>);
+            }
+        } <span class="keyword">else</span> {
+            svg.style.backgroundColor = color;
+        }
     }
 
     <span class="comment">/**
@@ -6457,6 +6565,9 @@ const PARAMETERS = {
         <span class="keyword">for</span> (const source of parsed.getElementsByTagNameNS(DC, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
             source.textContent = location.href;
         }
+        ShapesClass.setBackground(parsed.documentElement, <span class="local-variable">this</span>.backgroundColor());
+        ShapesClass.setLines(parsed.documentElement, <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).value);
+        ShapesClass.unmark(parsed.documentElement);
         <span class="keyword">return</span> <span class="keyword">new</span> XMLSerializer().serializeToString(parsed);
     }
 
@@ -6517,6 +6628,7 @@ const PARAMETERS = {
             <span class="keyword">return</span> <span class="predefined-constant">null</span>;
         }
         const svg = shown.cloneNode(<span class="predefined-constant">true</span>);
+        ShapesClass.unmark(svg);
         const [, , width, height] = svg.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>).split(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>);
         svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>, width);
         svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, height);
@@ -6633,6 +6745,8 @@ const PARAMETERS = {
         element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>, <span class="error">`</span><span class="integer">0</span> <span class="integer">0</span> <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>)} <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>)}<span class="error">`</span>);
         element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>);
         element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.background(<span class="predefined-constant">false</span>);
+        <span class="local-variable">this</span>.lines(<span class="predefined-constant">false</span>);
         <span class="local-variable">this</span>.period = period;
         <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
         element.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">turnable</span><span class="delimiter">'</span></span>, period &gt; <span class="integer">0</span>);
@@ -6698,7 +6812,7 @@ const PARAMETERS = {
 <p class="tableblock"> Descriptions of units and systems have links to their sources.</p>
 <p class="tableblock"> <code>BasicUncertainInstant</code> and <code>BasicUncertainDuration</code> hold an <code>Instant</code> and a <code>Duration</code>. Statistics of instants and durations have their own classes, <code>StatisticalInstantImpl</code> and <code>StatisticalDurationImpl</code>, which are also uncertain instants and durations. Their windowed versions are <code>WindowedStatisticalInstant</code> and <code>WindowedStatisticalDuration</code>. The modes of <code>StatisticalLong</code> are deprecated.</p>
 <p class="tableblock"> <code>mihxil-shapes</code> can project points in space on the paper, with a pluggable <code>Projection</code>: a <code>CentralProjection</code> (what an eye at a given point sees) or a <code>ParallelProjection</code>. Solids can be located in space with <code>LocatedSolid</code>, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. <code>SVGSolidsDocument</code> draws them as wire frames, with a grid, projected with its <code>Projection</code>. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids and their duals, the 13 Catalan solids (among them the rhombic dodecahedron and triacontahedron), prisms, antiprisms, pyramids, bipyramids, trapezohedra, frusta (also of cones, <code>ConicalFrustum</code>) and the convex hull of any points (<code>ConvexPolyhedron</code>); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. The color of a solid is set only once, on its group, and its shading is a layer of black over it, so the color can be changed afterwards, e.g. with CSS, without drawing it again. Spheres are drawn like a globe (<code>SVGSphere</code>), and there are cylinders and cones (<code>Cylinder</code>, <code>Cone</code>, drawn by <code>SVGSolidOfRevolution</code>). Solids have a <code>circumscribedSphere()</code> and a <code>circumscribedCuboid()</code>. Their <code>info()</code> gives their volume and surface area (and for polyhedra their numbers of vertices, edges and faces), which <code>addInfo()</code> writes in the drawing, as for figures in the plane, also about other shapes than those drawn (<code>SVGInfo.Builder.shapes</code>); the demo writes it about the shape at size 1, and it can be switched off. The formulas for the area and perimeter of circles, ellipses, rectangles and regular polygons, and for the volume and surface area of the solids of revolution and the Platonic solids, are annotated, and written in the drawing with its info (<code>π r² h</code>), also in MathML, for viewers that can show that (<code>SVGInfo.Builder.mathml</code>). <code>Info.Key.method()</code> names the method that calculates what a key is about. Every shape has a <code>getDescription()</code>, with links to more about it (Wikipedia), which the demo shows. The light that shades filled solids can come from any direction (<code>SVGSolidsDocument.withLight</code>), and have a color (<code>withLightColor</code>): what is turned to it takes its color, what is turned away keeps its own (then the shading is a layer that multiplies, <code>mix-blend-mode: multiply</code>, instead of one of black); in the demo the turn axis, the distance of the eye and the light, and its color, can be chosen too. Every SVG document says it was made with <code>mihxil-shapes</code>, and can be given a title, author, license and source (<code>SVGMetadata</code>); the demo downloads drawings with its own address, with the shape in it, as their source. <code>SVGDocument.default2DDocument(field)</code> and <code>default3DDocument(field)</code> make documents for other fields, like the real numbers.</p>
-<p class="tableblock"> There are more figures in the plane: triangles from their three sides (<code>Triangle</code>, with Heron&#8217;s formula), parallelograms, rhombi, trapezoids and kites, regular star polygons (<code>StarPolygon</code>, like the pentagram <code>{5/2}</code>), the convex hull of any points (<code>ConvexPolygon</code>, with the shoelace formula), and, with arcs, annuli, circular sectors and segments, stadiums and the Reuleaux triangle. Those with arcs are <code>OutlinedFigure`s, of which the `Outline</code> (lines and arcs) is drawn as an SVG path (<code>SVGFiguresDocument.addOutlinedFigure</code>). <code>@Symbol</code> can also be on a method, like the central angle of a sector in radians. Figures can turn too, like solids (<code>period</code> of their builders): the figure and its circumscribed circle turn, the circumscribed rectangle changes with it, and what changes in the info (<code>SVGInfo.Builder.period</code>) is written at the bottom, changing with it. In the demo they can be turned by dragging around the middle, paused, and downloaded as a snapshot. The random points of the convex hull in the demo have a seed, so that others can be chosen. The info is written in a dark gray, or in another color (<code>SVGInfo.Builder.color</code>); <code>SVGInfo.colorFor</code> gives a darker shade of a fill color, which the demo uses for filled solids. The demo writes angles in degrees. Angles can also be written in gradians (<code>AngleConfiguration.Unit.GRADIANS</code>, like <code>100 gon</code>, and <code>Angle.gradians()</code>). How a figure is turned is part of where it is placed, as for solids: <code>LocatedFigure</code> has a location and an <code>Angle</code> (<code>Rectangle{1024x576} turned 45°</code>), and <code>LocatedSolid</code> a location and an orientation (a <code>Rotation</code>); both are <code>Located</code>. Figures have a <code>circumscribedRectangle(Angle)</code> (<code>Rectangle.around</code> points, and <code>Outline.rotate</code>), and solids a <code>circumscribedCuboid(Rotation)</code>; the located ones give them as they are placed. The 3D <code>Rotation</code> and <code>RotationGroup</code> are generic, like <code>Rotation2</code>, and <code>RotationGroup.rotation(axis, angle)</code> turns around any axis. Around solids, the sphere and the upright rectangular cuboid can be drawn, like the circle and rectangle around figures (<code>circumscribedSphere</code> and <code>circumscribedCuboid</code> of their builders): when the solid turns, the cuboid changes with it. Their info has the cuboid (<code>⧉</code>) and the sphere (<code>◍</code>) around them too, and that of turning solids changes like that of figures (<code>SVGInfo.Builder.axis</code>; how often it is calculated is <code>frames</code>). The info writes what the shape is at the top, and where it is placed, or how it is turned, on a line of its own, at the bottom if it changes. A grid in space can be a cube of its own size (<code>SVGCuboidGrid.Builder.size</code>). In the demo, the grid can be switched off, in space it is a cube around the solid, with as many lines in each direction, downloads are offered with the names of their files (<code>cube.svg</code>, <code>cube-animated.svg</code>), and the drawing can be shown on the whole screen, like a video (also with <code>f</code>). In the demo, how far the top side of a parallelogram is shifted can be chosen, how long the top side of an isosceles trapezoid is, and how long the top part of the axis of a kite is. Triangles are not only right ones: above which point of its base the top is can be chosen. Figures in the plane can be filled too (<code>fill</code> of their builders, and how opaque, <code>fillOpacity</code>; the demo fills them only a little opaque, so the grid still shows), like solids: the color is only on a group, so it can be changed without drawing again. An annulus, like a circle, has no angle: turned, it is the same. Round figures are not turned in the demo, which would show nothing. Its settings are grouped (the shape, its orientation, the drawing, animating, the light), and whether the shape turns is a checkbox of its own.</p>
+<p class="tableblock"> There are more figures in the plane: triangles from their three sides (<code>Triangle</code>, with Heron&#8217;s formula), parallelograms, rhombi, trapezoids and kites, regular star polygons (<code>StarPolygon</code>, like the pentagram <code>{5/2}</code>), the convex hull of any points (<code>ConvexPolygon</code>, with the shoelace formula), and, with arcs, annuli, circular sectors and segments, stadiums and the Reuleaux triangle. Those with arcs are <code>OutlinedFigure`s, of which the `Outline</code> (lines and arcs) is drawn as an SVG path (<code>SVGFiguresDocument.addOutlinedFigure</code>). <code>@Symbol</code> can also be on a method, like the central angle of a sector in radians. Figures can turn too, like solids (<code>period</code> of their builders): the figure and its circumscribed circle turn, the circumscribed rectangle changes with it, and what changes in the info (<code>SVGInfo.Builder.period</code>) is written at the bottom, changing with it. In the demo they can be turned by dragging around the middle, paused, and downloaded as a snapshot. The random points of the convex hull in the demo have a seed, so that others can be chosen. The info is written in a dark gray, or in another color (<code>SVGInfo.Builder.color</code>); <code>SVGInfo.colorFor</code> gives a darker shade of a fill color, which the demo uses for filled solids. The demo writes angles in degrees. Angles can also be written in gradians (<code>AngleConfiguration.Unit.GRADIANS</code>, like <code>100 gon</code>, and <code>Angle.gradians()</code>). How a figure is turned is part of where it is placed, as for solids: <code>LocatedFigure</code> has a location and an <code>Angle</code> (<code>Rectangle{1024x576} turned 45°</code>), and <code>LocatedSolid</code> a location and an orientation (a <code>Rotation</code>); both are <code>Located</code>. Figures have a <code>circumscribedRectangle(Angle)</code> (<code>Rectangle.around</code> points, and <code>Outline.rotate</code>), and solids a <code>circumscribedCuboid(Rotation)</code>; the located ones give them as they are placed. The 3D <code>Rotation</code> and <code>RotationGroup</code> are generic, like <code>Rotation2</code>, and <code>RotationGroup.rotation(axis, angle)</code> turns around any axis. Around solids, the sphere and the upright rectangular cuboid can be drawn, like the circle and rectangle around figures (<code>circumscribedSphere</code> and <code>circumscribedCuboid</code> of their builders): when the solid turns, the cuboid changes with it. Their info has the cuboid (<code>⧉</code>) and the sphere (<code>◍</code>) around them too, and that of turning solids changes like that of figures (<code>SVGInfo.Builder.axis</code>; how often it is calculated is <code>frames</code>). The info writes what the shape is at the top, and where it is placed, or how it is turned, on a line of its own, at the bottom if it changes. A grid in space can be a cube of its own size (<code>SVGCuboidGrid.Builder.size</code>). In the demo, the grid can be switched off, in space it is a cube around the solid, with as many lines in each direction, downloads are offered with the names of their files (<code>cube.svg</code>, <code>cube-animated.svg</code>), the drawing can be shown on the whole screen, like a video (also with <code>f</code>), and the colors of its lines and of its background (or none) can be chosen, without drawing it again. In the demo, how far the top side of a parallelogram is shifted can be chosen, how long the top side of an isosceles trapezoid is, and how long the top part of the axis of a kite is. Triangles are not only right ones: above which point of its base the top is can be chosen. Figures in the plane can be filled too (<code>fill</code> of their builders, and how opaque, <code>fillOpacity</code>; the demo fills them only a little opaque, so the grid still shows), like solids: the color is only on a group, so it can be changed without drawing again. An annulus, like a circle, has no angle: turned, it is the same. Round figures are not turned in the demo, which would show nothing. Its settings are grouped (the shape, its orientation, the drawing, animating, the light), and whether the shape turns is a checkbox of its own.</p>
 <p class="tableblock"> A new demo draws shapes, as large as fits: figures in the plane and solids in space.</p>
 <p class="tableblock"> Methods can be annotated with the formula of what they calculate (<code>@Formula("pi * r^2 * h")</code>), in the names of the values they are calculated from (<code>@Symbol("r")</code> on a field), and <code>Formulas</code> reads them at runtime, with their sources (the <code>@see</code> links of their Javadoc) and whether they are an approximation (<code>@Formula(approximation = true)</code>, like Ramanujan&#8217;s of the perimeter of an ellipse, written with <code>≈</code>). The formulas are in the syntax of the infix parser of <code>mihxil-math-parser</code>, which can now also have variables (<code>AST.formula</code>); <code>tan</code> and <code>cot</code> are operators (<code>BasicAlgebraicUnaryOperator.TAN</code>, <code>COT</code>) of complete fields, so they can be parsed too. <code>ExpressionFormatter</code> writes a parsed formula as it is usual (<code>π r² h</code>, with subscripts and superscripts), in Unicode, in LaTeX or in MathML. The absolute value of complex numbers has a formula too. <code>FormulaEvaluator</code> is a service to evaluate them with, which <code>mihxil-math-parser</code> provides, and <code>FormulaTheory</code> (in <code>mihxil-theories</code>) checks for random objects that each formula gives what its method calculates.</p>
 <p class="tableblock"> See the <a href="https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1">release notes</a> for upgrading.</p></td>
