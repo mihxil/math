@@ -765,13 +765,18 @@ form#unitconverter output.outdated {
   // next to the fields of the axis and the light, how they point; they can be dragged
   .shapes_direction {
     flex: none;
-    width: 2.4em;
-    height: 2.4em;
-    // a bit higher than the field, but that doesn't make the row higher
-    margin: -0.35em 0;
+    // large enough to drag comfortably
+    width: 4em;
+    height: 4em;
     cursor: grab;
     touch-action: none;
     color: $element-color;
+
+    // and larger for a finger, on a touch screen
+    @media (pointer: coarse) {
+      width: 5.5em;
+      height: 5.5em;
+    }
 
     &:active {
       cursor: grabbing;

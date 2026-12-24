@@ -629,7 +629,7 @@ export class ShapesClass extends BaseClass {
             };
             indicator.addEventListener('pointerdown', event => {
                 const direction = ShapesClass.direction(input.value);
-                drag = {x: event.clientX, y: event.clientY, moved: false, back: direction && direction[2] < 0 ? -1 : 1};
+                drag = {x: event.clientX, y: event.clientY, moved: false, back: direction && direction[2] < 0 ? -1 : 1, from: input.value};
                 indicator.setPointerCapture(event.pointerId);
                 event.preventDefault();
             });
@@ -656,7 +656,11 @@ export class ShapesClass extends BaseClass {
                         drag.moved = true;
                     }
                 }
-                if (drag.moved) {
+                // only if it changed: e.g. mirroring an axis without z leaves it as it is, and needs no drawing again
+                if (drag.moved && ShapesClass.sameDirection(input.value, drag.from)) {
+                    input.value = drag.from;
+                    input.dispatchEvent(new Event('input', {bubbles: true}));
+                } else if (drag.moved) {
                     input.dispatchEvent(new Event('input', {bubbles: true}));
                     input.dispatchEvent(new Event('change', {bubbles: true}));
                 }
@@ -665,6 +669,14 @@ export class ShapesClass extends BaseClass {
             indicator.addEventListener('pointerup', stop);
             indicator.addEventListener('pointercancel', stop);
         }
+    }
+
+    /**
+     * Whether two texts are the same direction, like '1, 2, 0' and '0.45, 0.89, 0', up to how it is rounded in a field.
+     */
+    static sameDirection(a, b) {
+        const [p, q] = [ShapesClass.direction(a), ShapesClass.direction(b)];
+        return !!p && !!q && p.every((n, i) => Math.abs(n - q[i]) < 0.01);
     }
 
     /**
