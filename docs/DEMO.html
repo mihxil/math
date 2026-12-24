@@ -3254,8 +3254,8 @@ const PARAMETERS = {
 
     <span class="comment">/**
      * Next to the fields of the axis and the light, how they point. They can be dragged, which fills in the field:
-     * where it is dragged to is the direction as seen from the front, and a click without dragging turns it to the other
-     * side, from the front to the back, or back.
+     * where it is dragged to is the direction as seen from the front, and a click without dragging mirrors it to the
+     * other side, from the front to the back, or back: as seen from the front, it stays the same.
      */</span>
     directions() {
         <span class="keyword">for</span> (const indicator of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_direction</span><span class="delimiter">'</span></span>)) {
@@ -3309,10 +3309,10 @@ const PARAMETERS = {
                     <span class="keyword">return</span>;
                 }
                 <span class="keyword">if</span> (!drag.moved &amp;&amp; event.type === <span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>) {
-                    <span class="comment">// to the other side</span>
+                    <span class="comment">// to the other side, front to back: only z changes</span>
                     const direction = ShapesClass.direction(input.value);
                     <span class="keyword">if</span> (direction) {
-                        input.value = direction.map(n =&gt; -n).map(n =&gt; Math.round(n * <span class="integer">100</span>) / <span class="integer">100</span> || <span class="integer">0</span>).join(<span class="string"><span class="delimiter">'</span><span class="content">, </span><span class="delimiter">'</span></span>);
+                        input.value = [direction[<span class="integer">0</span>], direction[<span class="integer">1</span>], -direction[<span class="integer">2</span>]].map(n =&gt; Math.round(n * <span class="integer">100</span>) / <span class="integer">100</span> || <span class="integer">0</span>).join(<span class="string"><span class="delimiter">'</span><span class="content">, </span><span class="delimiter">'</span></span>);
                         drag.moved = <span class="predefined-constant">true</span>;
                     }
                 }
@@ -3367,7 +3367,7 @@ const PARAMETERS = {
                 + <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>);
         }
         <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>It turns around the axis ${axis}`
-            + `${z <span class="error">&gt;</span> 0.7 ? ', which points towards you' : z <span class="error">&lt;</span> -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to turn it around.<span class="tag">&lt;/title&gt;</span>${drawn}<span class="tag">&lt;/svg&gt;</span><span class="error">`</span>;
+            + `${z <span class="error">&gt;</span> 0.7 ? ', which points towards you' : z <span class="error">&lt;</span> -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to point it to the other side, front or back.<span class="tag">&lt;/title&gt;</span>${drawn}<span class="tag">&lt;/svg&gt;</span><span class="error">`</span>;
     }
 
     <span class="comment">/**
@@ -3737,7 +3737,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-24 00:08:17 UTC
+Last updated 2026-12-24 00:13:04 UTC
 </div>
 </div>
 </body>
