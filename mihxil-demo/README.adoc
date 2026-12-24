@@ -2918,7 +2918,8 @@ export class ShapesClass extends BaseClass {
         // and so does the space bar, like in a video player, unless it is typed in a field
         document.addEventListener('keydown', event => {
             if (event.key !== ' ' || event.repeat || !(this.isTarget() || document.fullscreenElement === this.drawing) || !this.turnable()
-                || event.target.closest?.('input, select, textarea, button, [contenteditable]')) {
+                // the full screen button is part of the drawing: after it is clicked it has the focus, and space would click it again
+                || event.target.closest?.('input, select, textarea, button:not(#shapes_fullscreen), [contenteditable]')) {
                 return;
             }
             event.preventDefault();
@@ -2930,6 +2931,12 @@ export class ShapesClass extends BaseClass {
         this.fullscreenButton = this.form.querySelector('#shapes_fullscreen');
         this.fullscreenButton.hidden = !document.fullscreenEnabled;
         this.fullscreenButton.addEventListener('click', () => this.toggleFullscreen());
+        // a button is clicked when space is released, so that is prevented too: space pauses, see above
+        this.fullscreenButton.addEventListener('keyup', event => {
+            if (event.key === ' ') {
+                event.preventDefault();
+            }
+        });
         document.addEventListener('keydown', event => {
             if (event.key !== 'f' || event.repeat || event.ctrlKey || event.metaKey || event.altKey
                 || !document.fullscreenEnabled || !this.svg.querySelector('svg')
@@ -3118,15 +3125,7 @@ export class ShapesClass extends BaseClass {
         for (const solid of this.svg.querySelectorAll('g[fill]:not([fill=none]):not(#turning-info)')) {
             solid.setAttribute('fill', color);
         }
-        if (this.form.querySelector('#shapes_filled').checked) {
-            const info = ShapesClass.infoColor(color);
-            for (const text of this.svg.querySelectorAll('#info, #turning-info')) {
-                text.setAttribute('fill', info);
-            }
-            for (const div of this.svg.querySelectorAll('.mihxil-info')) {
-                div.style.color = info;
-            }
-        }
+        this.contrast();
         this.updateUrl();
         this.prepareSnapshot();
     }
@@ -3148,6 +3147,7 @@ export class ShapesClass extends BaseClass {
         if (svg) {
             ShapesClass.setBackground(svg, color);
         }
+        this.contrast();
         if (changed) {
             this.updateUrl();
             this.updateSizes();
@@ -3180,7 +3180,8 @@ export class ShapesClass extends BaseClass {
         if (!svg.querySelector('[data-line]') && (!color || color.toLowerCase() === '#000000')) {
             return;
         }
-        for (const element of svg.querySelectorAll('[stroke="black"], [data-line]:not(stop)')) {
+        // not what is drawn around or in the shape: that stands out against the background, see setAround
+        for (const element of svg.querySelectorAll(':is([stroke="black"], [data-line]):not(stop, .mihxil-circumscribed, .mihxil-inscribed)')) {
             element.setAttribute('data-line', '');
             element.setAttribute('stroke', color);
         }
@@ -3194,8 +3195,10 @@ export class ShapesClass extends BaseClass {
      * Removes the marks of {@link setLines}, which are only needed in the page, not in what is downloaded.
      */
     static unmark(svg) {
-        for (const element of svg.querySelectorAll('[data-line]')) {
+        for (const element of svg.querySelectorAll('[data-line], [data-stroke]')) {
             element.removeAttribute('data-line');
+            element.removeAttribute('data-stroke');
+            element.removeAttribute('data-stroke-opacity');
         }
     }
 
@@ -3217,6 +3220,99 @@ export class ShapesClass extends BaseClass {
             }
         } else {
             svg.style.backgroundColor = color;
+        }
+    }
+
+    /**
+     * Makes the info, and what is drawn around and in the shape, stand out against the background.
+     */
+    contrast() {
+        const svg = this.svg.querySelector('svg');
+        if (svg) {
+            ShapesClass.setContrast(svg, this.fillColor(), this.backgroundColor());
+        }
+    }
+
+    /**
+     * The fill color, or null if the shape is not filled.
+     */
+    fillColor() {
+        return this.form.querySelector('#shapes_filled').checked ? this.form.querySelector('#shapes_fill').value : null;
+    }
+
+    /**
+     * Gives the info a color that goes with the fill, and stands out against the background, and so for what is drawn
+     * around and in the shape.
+     */
+    static setContrast(svg, fill, background) {
+        const info = ShapesClass.infoColorFor(fill, background);
+        for (const text of svg.querySelectorAll('#info, #turning-info')) {
+            text.setAttribute('fill', info);
+        }
+        for (const div of svg.querySelectorAll('.mihxil-info')) {
+            div.style.color = info;
+        }
+        ShapesClass.setAround(svg, background);
+    }
+
+    /**
+     * Whether a color is dark, by how bright it looks (by the formula of the W3C): then something light stands out
+     * against it. Dark is less than half as bright as white, which is our choice. No color, i.e. transparent, is shown
+     * on white.
+     *
+     * @see <a href="https://www.w3.org/TR/AERT/#color-contrast">W3C: Techniques For Accessibility Evaluation And Repair Tools, color contrast</a>
+     */
+    static dark(color) {
+        if (!color) {
+            return false;
+        }
+        const [r, g, b] = [1, 3, 5].map(i => parseInt(color.substring(i, i + 2), 16));
+        return 0.299 * r + 0.587 * g + 0.114 * b < 128;
+    }
+
+    /**
+     * The color of the info: on a light background a darker shade of the fill (or dark gray, like SVGInfo in java), on
+     * a dark one a lighter shade (or light gray).
+     */
+    static infoColorFor(fill, background) {
+        if (ShapesClass.dark(background)) {
+            return fill ? ShapesClass.lighter(fill) : '#cccccc';
+        }
+        return fill ? ShapesClass.infoColor(fill) : '#444444';
+    }
+
+    /**
+     * A lighter shade of a color: 45% of it, the rest white. Our choice, like the darker one of {@link infoColor}.
+     */
+    static lighter(color) {
+        return '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(color.substring(i, i + 2), 16)) * 0.45).toString(16).padStart(2, '0')).join('');
+    }
+
+    /**
+     * On a dark background, what is drawn around and in the shape (its circumscribed circle, ...) is lighter and less
+     * transparent, so that it can still be seen; on a light one it is as java drew it. That is remembered, for when the
+     * background changes again.
+     */
+    static setAround(svg, background) {
+        const dark = ShapesClass.dark(background);
+        for (const element of svg.querySelectorAll('.mihxil-circumscribed, .mihxil-inscribed')) {
+            if (!element.hasAttribute('data-stroke')) {
+                element.setAttribute('data-stroke', element.getAttribute('stroke') ?? '');
+                element.setAttribute('data-stroke-opacity', element.getAttribute('stroke-opacity') ?? '');
+            }
+            const stroke = element.getAttribute('data-stroke');
+            const opacity = element.getAttribute('data-stroke-opacity');
+            if (dark) {
+                element.setAttribute('stroke', stroke === 'blue' ? '#99bbff' : '#ffffff');
+                element.setAttribute('stroke-opacity', '0.6');
+            } else {
+                element.setAttribute('stroke', stroke);
+                if (opacity) {
+                    element.setAttribute('stroke-opacity', opacity);
+                } else {
+                    element.removeAttribute('stroke-opacity');
+                }
+            }
         }
     }
 
@@ -3652,6 +3748,7 @@ export class ShapesClass extends BaseClass {
         }
         ShapesClass.setBackground(parsed.documentElement, this.backgroundColor());
         ShapesClass.setLines(parsed.documentElement, this.form.querySelector('#shapes_lines').value);
+        ShapesClass.setContrast(parsed.documentElement, this.fillColor(), this.backgroundColor());
         ShapesClass.unmark(parsed.documentElement);
         return new XMLSerializer().serializeToString(parsed);
     }
