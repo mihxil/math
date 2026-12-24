@@ -51,8 +51,8 @@ public class CircularSector<E extends ScalarFieldElement<E, C>, C extends Comple
      */
     private final Angle centralAngle;
 
-    public CircularSector(E radius, Angle centralAngle, Angle angle) {
-        super(radius.getStructure(), angle);
+    public CircularSector(E radius, Angle centralAngle) {
+        super(radius.getStructure());
         if (!radius.isPositive() || centralAngle.isZero()) {
             throw new IllegalArgumentException("The radius " + radius + " and the angle " + centralAngle + " must be positive");
         }
@@ -60,13 +60,9 @@ public class CircularSector<E extends ScalarFieldElement<E, C>, C extends Comple
         this.radius = radius;
     }
 
-    public CircularSector(E radius, Angle centralAngle) {
-        this(radius, centralAngle, Angle.ZERO);
-    }
-
     @Override
-    protected CircularSector<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new CircularSector<>(scale.apply(radius), centralAngle, angle);
+    protected CircularSector<E, C> with(UnaryOperator<E> scale) {
+        return new CircularSector<>(scale.apply(radius), centralAngle);
     }
 
     @Override
@@ -79,7 +75,7 @@ public class CircularSector<E extends ScalarFieldElement<E, C>, C extends Comple
 
     @Override
     public CircularSector<C, C> complete() {
-        return new CircularSector<>(radius.complete(), centralAngle, angle);
+        return new CircularSector<>(radius.complete(), centralAngle);
     }
 
     @Override
@@ -101,13 +97,6 @@ public class CircularSector<E extends ScalarFieldElement<E, C>, C extends Comple
     }
 
     /**
-     * How far it is turned, in radians.
-     */
-    private C turn() {
-        return angle.radians(field.completedField());
-    }
-
-    /**
      * Its {@link #centralAngle() central angle}, in radians.
      */
     @Symbol("theta")
@@ -116,10 +105,10 @@ public class CircularSector<E extends ScalarFieldElement<E, C>, C extends Comple
     }
 
     /**
-     * Its arc: symmetric around the line up from the center, turned by its angle.
+     * Its arc: symmetric around the line up from the center.
      */
     private Arc<C> arc() {
-        C up = field.pi().dividedBy(2).negation().plus(turn());
+        C up = field.pi().dividedBy(2).negation();
         C half = theta().dividedBy(2);
         return new Arc<>(FieldVector2.origin(field.completedField()), radius.complete(), up.minus(half), up.plus(half));
     }

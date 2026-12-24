@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.shapes.dim2.Outline;
 import org.meeuw.math.shapes.dim2.OutlinedFigure;
@@ -40,8 +41,8 @@ public class SVGOutlinedFigure<
     extends SVGFigure<E, C, OutlinedFigure<E, C>> {
 
     @lombok.Builder
-    private SVGOutlinedFigure(OutlinedFigure<E, C> figure, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
-        super(figure, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
+    private SVGOutlinedFigure(OutlinedFigure<E, C> figure, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(figure, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
     }
 
     @Override

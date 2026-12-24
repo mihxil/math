@@ -40,7 +40,7 @@ class CircularSectorTest implements FigureTheory<RealNumber, RealNumber, Circula
 
     @Override
     public Arbitrary<CircularSector<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.integers().between(1, 359).map(Angle::degrees), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((r, theta, angle) -> new CircularSector<>(element(r), theta, angle));
+        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.integers().between(1, 359).map(Angle::degrees))
+            .as((r, theta) -> new CircularSector<>(element(r), theta));
     }
 }

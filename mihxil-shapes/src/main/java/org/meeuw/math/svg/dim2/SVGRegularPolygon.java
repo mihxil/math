@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -20,6 +22,8 @@ public class SVGRegularPolygon<
     @lombok.Builder(builderMethodName = "regularPolygonBuilder", builderClassName = "RegularPolygonBuilder")
     private SVGRegularPolygon(
         RegularPolygon<E, C> polygon,
+        FieldVector2<E, C> location,
+        Angle angle,
         boolean circumscribedCircle,
         boolean inscribedCircle,
         boolean circumscribedRectangle,
@@ -27,7 +31,7 @@ public class SVGRegularPolygon<
         Consumer<Element> circumscribedRectangleAttributes,
         Duration period,
         String fill, Double fillOpacity) {
-        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
+        super(polygon, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
         this.inscribedCircle = inscribedCircle;
     }
 

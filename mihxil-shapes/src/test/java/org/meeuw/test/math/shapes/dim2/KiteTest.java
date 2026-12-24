@@ -19,7 +19,6 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,7 +43,7 @@ class KiteTest implements FigureTheory<RealNumber, RealNumber, Kite<RealNumber, 
 
     @Override
     public Arbitrary<Kite<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((p1, p2, q, angle) -> new Kite<>(element(p1), element(p2), element(q), angle));
+        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100))
+            .as((p1, p2, q) -> new Kite<>(element(p1), element(p2), element(q)));
     }
 }

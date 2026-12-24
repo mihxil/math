@@ -29,10 +29,14 @@ import javax.xml.transform.stream.StreamResult;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
+import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.Cone;
@@ -232,7 +236,7 @@ class SVGSolidsDocumentTest {
     void dashesAlongTheEdge() {
         assertThat(lines(b -> { }, "line")).hasSize(12)
             .allSatisfy(l -> assertThat(l.getAttribute("pathLength")).isEqualTo("20.00"));
-        assertThat(lines(b -> b.period(Duration.ofSeconds(8)).frames(4).startAngle(30), "line")).hasSize(12)
+        assertThat(lines(30, b -> b.period(Duration.ofSeconds(8)).frames(4), "line")).hasSize(12)
             .allSatisfy(l -> assertThat(l.getAttribute("pathLength")).isEqualTo("20.00"));
     }
 
@@ -256,7 +260,7 @@ class SVGSolidsDocumentTest {
     }
 
     private List<List<Double>> dashMoments(int frames) {
-        return lines(b -> b.period(Duration.ofSeconds(8)).frames(frames).startAngle(10), "line").stream()
+        return lines(10, b -> b.period(Duration.ofSeconds(8)).frames(frames), "line").stream()
             .map(line -> {
                 NodeList animations = line.getElementsByTagName("animate");
                 for (int i = 0; i < animations.getLength(); i++) {
@@ -306,13 +310,13 @@ class SVGSolidsDocumentTest {
     }
 
     @Test
-    void startAngle() {
+    void orientation() {
         // a cube turned 45° around the vertical axis, with the eye level with its middle: two side faces face the eye.
         // Hidden are the vertical edge at the back, and the 4 edges of the top and bottom at the back.
-        List<Element> turned = lines(b -> b.startAngle(45), "line");
+        List<Element> turned = lines(45, b -> {}, "line");
         assertThat(turned).hasSize(12);
         assertThat(turned.stream().filter(l -> "3,2".equals(l.getAttribute("stroke-dasharray")))).hasSize(5);
-        assertThat(lines(b -> b.startAngle(45), "animate")).isEmpty();
+        assertThat(lines(45, b -> {}, "animate")).isEmpty();
     }
 
     /**
@@ -680,8 +684,8 @@ class SVGSolidsDocumentTest {
         assertThat(polylines).anySatisfy(l -> assertThat(l.getAttribute("points")).isEqualTo("-10,15 -10,-15"));
 
         Document filled = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
-                b -> b.fill("#336699").rulings(4).startAngle(10).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN))
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(0, 1, 0), 10)),
+                b -> b.fill("#336699").rulings(4).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN))
             .buildDocument();
         // the back of the side and the two circles (seen edge on, so from behind), and the front of the side
         // and their shading
@@ -755,8 +759,8 @@ class SVGSolidsDocumentTest {
 
     private List<List<Double>> cylinderMoments(int frames) {
         Document document = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
-                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(frames).startAngle(10).rulings(6).fill("#336699"))
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(1, 0, 0), 10)),
+                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(frames).rulings(6).fill("#336699"))
             .buildDocument();
         return elements(document.getDocumentElement(), "animate").stream()
             .filter(a -> "visibility".equals(a.getAttribute("attributeName")))
@@ -852,14 +856,83 @@ class SVGSolidsDocumentTest {
     }
 
     private List<Element> lines(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
+        return lines(0, builder, tag);
+    }
+
+    /**
+     * The elements of a cube, turned by a number of degrees around the vertical axis.
+     */
+    private List<Element> lines(int degrees, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), builder);
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), degrees == 0 ? null : turned(at(0, 1, 0), degrees)), builder);
         NodeList nodes = document.buildDocument().getElementsByTagName(tag);
         List<Element> result = new ArrayList<>();
         for (int i = 0; i < nodes.getLength(); i++) {
             result.add((Element) nodes.item(i));
         }
         return result;
+    }
+
+    /**
+     * A grid can be drawn on a cube of its own, instead of on the size of the document.
+     */
+    @Test
+    void gridOfItsOwnSize() {
+        Document document = default3DDocument().withSize(RectangularCuboid.of(200, 160, 100))
+            .addGrid(b -> b.size(RectangularCuboid.of(80, 80, 80)).spacing(RectangularCuboid.of(10, 10, 10)))
+            .buildDocument();
+        // 9 lines on each of the 2 sides of the 3 planes
+        assertThat(gridLines(document)).isEqualTo(6 * 9);
+        Document onTheDocument = default3DDocument().withSize(RectangularCuboid.of(200, 160, 100))
+            .addGrid(b -> b.spacing(RectangularCuboid.of(20, 20, 20)))
+            .buildDocument();
+        // 11 and 9 on the back, 11 and 6 on the floor, 9 and 6 on the left
+        assertThat(gridLines(onTheDocument)).isEqualTo(11 + 9 + 11 + 6 + 9 + 6);
+    }
+
+    /**
+     * The upright cuboid around a cube that is turned by 45° around the vertical axis is wider than the cube, and when
+     * it turns, it changes with it. The sphere around it is drawn too.
+     */
+    @Test
+    void circumscribed() {
+        Document still = straightOn()
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(0, 1, 0), 45)),
+                b -> b.circumscribedCuboid(true).circumscribedSphere(true))
+            .buildDocument();
+        List<Element> groups = elements(still.getDocumentElement(), "g").stream()
+            .filter(g -> "blue".equals(g.getAttribute("stroke"))).toList();
+        assertThat(groups).hasSize(1);
+        NodeList edges = groups.get(0).getElementsByTagName("line");
+        assertThat(edges.getLength()).isEqualTo(12);
+        // straight on, without perspective, the cuboid is 20√2 wide
+        double width = 0;
+        for (int i = 0; i < edges.getLength(); i++) {
+            Element e = (Element) edges.item(i);
+            width = Math.max(width, Math.abs(Double.parseDouble(e.getAttribute("x2")) - Double.parseDouble(e.getAttribute("x1"))));
+        }
+        assertThat(width).isCloseTo(20 * Math.sqrt(2), within(0.01));
+        assertThat(elements(still.getDocumentElement(), "polygon").stream().filter(p -> "none".equals(p.getAttribute("fill")))).hasSize(1);
+        assertThat(elements(still.getDocumentElement(), "animate")).isEmpty();
+
+        Document turning = straightOn()
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)),
+                b -> b.circumscribedCuboid(true).period(Duration.ofSeconds(4)).frames(8))
+            .buildDocument();
+        assertThat(elements(turning.getDocumentElement(), "g").stream()
+            .filter(g -> "blue".equals(g.getAttribute("stroke")))
+            .flatMap(g -> elements(g, "animate").stream())).isNotEmpty();
+    }
+
+    private static int gridLines(Document document) {
+        return elements(document.getDocumentElement(), "g").stream()
+            .filter(g -> "grid".equals(g.getAttribute("id")))
+            .findFirst().orElseThrow()
+            .getElementsByTagName("line").getLength();
+    }
+
+    static Rotation<BigDecimalElement> turned(FieldVector3<RationalNumber, BigDecimalElement> axis, int degrees) {
+        return RotationGroup.of(BigDecimalField.INSTANCE).rotation(axis.complete(), Angle.degrees(degrees).radians(BigDecimalField.INSTANCE));
     }
 
     @Test

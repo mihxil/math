@@ -19,7 +19,6 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,7 +43,7 @@ class RhombusTest implements FigureTheory<RealNumber, RealNumber, Rhombus<RealNu
 
     @Override
     public Arbitrary<Rhombus<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((p, q, angle) -> new Rhombus<>(element(p), element(q), angle));
+        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100))
+            .as((p, q) -> new Rhombus<>(element(p), element(q)));
     }
 }

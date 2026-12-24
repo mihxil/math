@@ -19,7 +19,6 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -47,7 +46,7 @@ class StadiumTest implements FigureTheory<RealNumber, RealNumber, Stadium<RealNu
 
     @Override
     public Arbitrary<Stadium<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0, 100), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((r, a, angle) -> new Stadium<>(element(r), element(a), angle));
+        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0, 100))
+            .as((r, a) -> new Stadium<>(element(r), element(a)));
     }
 }

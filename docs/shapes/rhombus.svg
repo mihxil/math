@@ -70,14 +70,16 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <g fill="none">
-                <polygon points="75.17540966287267,27.3616114660535 -17.101007166283438,46.98463103929542 -75.17540966287267,-27.3616114660535 17.101007166283438,-46.98463103929542" stroke="black" stroke-width="1"/>
-                <!--Dot showing the first vertex-->
-                <circle cx="75.17540966287267" cy="27.3616114660535" fill="#ff0000" r="1.1"/>
+            <g transform="rotate(20.0)">
+                <g fill="none">
+                    <polygon points="80.0,0.0 0.0,50.0 -80.0,0.0 0.0,-50.0" stroke="black" stroke-width="1"/>
+                    <!--Dot showing the first vertex-->
+                    <circle cx="80.0" cy="0.0" fill="#ff0000" r="1.1"/>
+                </g>
+                <!--Circumscribed circle of Rhombus{p: 160, q: 100}-->
+                <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
-            <!--Circumscribed circle of Rhombus{p: 160, q: 100, 20°}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
-            <!--Circumscribed rectangle of Rhombus{p: 160, q: 100, 20°}-->
+            <!--Circumscribed rectangle of Rhombus{p: 160, q: 100}-->
             <rect fill="none" height="93.96926207859084" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.35081932574533" x="-75.17540966287267" y="-46.98463103929542"/>
         </g>
     </g>
@@ -86,7 +88,8 @@
             <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
                 <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: #444444; white-space: nowrap">
                     <style>.mihxil-info math { math-style: normal }</style>
-                    <div>Rhombus{p: 160, q: 100, 20°}</div>
+                    <div>Rhombus{p: 160, q: 100}</div>
+                    <div>turned 20°</div>
                     <div>
                         <math xmlns="http://www.w3.org/1998/Math/MathML">
                             <mi>p</mi>
@@ -153,7 +156,8 @@
                 </div>
             </foreignObject>
             <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
-                <tspan dy="4.0" x="0">Rhombus{p: 160, q: 100, 20°}</tspan>
+                <tspan dy="4.0" x="0">Rhombus{p: 160, q: 100}</tspan>
+                <tspan dy="4.0" x="0">turned 20°</tspan>
                 <tspan dy="4.0" x="0">p = 160, q = 100</tspan>
                 <tspan dy="4.0" x="0">area: p q / 2 = 8000</tspan>
                 <tspan dy="4.0" x="0">perimeter: 2 √(p² + q²) = 377.4</tspan>

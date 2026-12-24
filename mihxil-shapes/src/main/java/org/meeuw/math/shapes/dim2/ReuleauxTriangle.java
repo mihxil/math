@@ -26,7 +26,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.Outline.*;
 
 /**
@@ -46,21 +45,17 @@ public class ReuleauxTriangle<E extends ScalarFieldElement<E, C>, C extends Comp
     @Symbol("s")
     private final E width;
 
-    public ReuleauxTriangle(E width, Angle angle) {
-        super(width.getStructure(), angle);
+    public ReuleauxTriangle(E width) {
+        super(width.getStructure());
         if (!width.isPositive()) {
             throw new IllegalArgumentException("The width must be positive: " + width);
         }
         this.width = width;
     }
 
-    public ReuleauxTriangle(E width) {
-        this(width, Angle.ZERO);
-    }
-
     @Override
-    protected ReuleauxTriangle<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new ReuleauxTriangle<>(scale.apply(width), angle);
+    protected ReuleauxTriangle<E, C> with(UnaryOperator<E> scale) {
+        return new ReuleauxTriangle<>(scale.apply(width));
     }
 
     @Override
@@ -72,7 +67,7 @@ public class ReuleauxTriangle<E extends ScalarFieldElement<E, C>, C extends Comp
 
     @Override
     public ReuleauxTriangle<C, C> complete() {
-        return new ReuleauxTriangle<>(width.complete(), angle);
+        return new ReuleauxTriangle<>(width.complete());
     }
 
     @Override
@@ -95,18 +90,11 @@ public class ReuleauxTriangle<E extends ScalarFieldElement<E, C>, C extends Comp
         List<Segment<C>> arcs = new ArrayList<>();
         for (int k = 0; k < 3; k++) {
             // around corner k, the arc opposite of it
-            C direction = pi.times(2L * k).dividedBy(3).minus(pi.dividedBy(2)).plus(turn());
+            C direction = pi.times(2L * k).dividedBy(3).minus(pi.dividedBy(2));
             C opposite = direction.plus(pi);
             arcs.add(new Arc<>(corner(k), s, opposite.minus(sixth), opposite.plus(sixth)));
         }
         return new Outline<>(List.of(new Path<>(((Arc<C>) arcs.get(0)).start(), arcs)));
-    }
-
-    /**
-     * How far it is turned, in radians.
-     */
-    private C turn() {
-        return angle.radians(field.completedField());
     }
 
     /**
@@ -118,7 +106,7 @@ public class ReuleauxTriangle<E extends ScalarFieldElement<E, C>, C extends Comp
 
     private FieldVector2<C, C> corner(int k) {
         C pi = field.pi();
-        C direction = pi.times(2L * k).dividedBy(3).minus(pi.dividedBy(2)).plus(turn());
+        C direction = pi.times(2L * k).dividedBy(3).minus(pi.dividedBy(2));
         C r = circumradius();
         return FieldVector2.of(direction.cos().times(r), direction.sin().times(r));
     }

@@ -70,14 +70,14 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <g fill="none">
-                <ellipse rx="100.0" ry="80.0" stroke="black" stroke-width="1" transform="rotate(45)"/>
-                <!--Circumscribed circle of Ellipse{100,80, 45°}-->
+            <g transform="rotate(45.0)">
+                <g fill="none">
+                    <ellipse rx="100.0" ry="80.0" stroke="black" stroke-width="1"/>
+                </g>
+                <!--Circumscribed circle of Ellipse{100,80}-->
                 <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
-            <!--Circumscribed circle of Ellipse{100,80, 45°}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
-            <!--Circumscribed rectangle of Ellipse{100,80, 45°}-->
+            <!--Circumscribed rectangle of Ellipse{100,80}-->
             <rect fill="none" height="181.10770276274835" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="181.10770276274835" x="-90.55385138137417" y="-90.55385138137417"/>
         </g>
     </g>
@@ -86,7 +86,8 @@
             <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
                 <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: #444444; white-space: nowrap">
                     <style>.mihxil-info math { math-style: normal }</style>
-                    <div>Ellipse{100,80, 45°}</div>
+                    <div>Ellipse{100,80}</div>
+                    <div>turned 45°</div>
                     <div>
                         <math xmlns="http://www.w3.org/1998/Math/MathML">
                             <mi>a</mi>
@@ -246,13 +247,13 @@
                     <div>◌: 100</div>
                     <div>radiusx: 100</div>
                     <div>radiusy: 80</div>
-                    <div>angle: 45°</div>
                     <div>linear eccentricity: 60</div>
                     <div>eccentricity: 0.6</div>
                 </div>
             </foreignObject>
             <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
-                <tspan dy="4.0" x="0">Ellipse{100,80, 45°}</tspan>
+                <tspan dy="4.0" x="0">Ellipse{100,80}</tspan>
+                <tspan dy="4.0" x="0">turned 45°</tspan>
                 <tspan dy="4.0" x="0">a = 100, b = 80</tspan>
                 <tspan dy="4.0" x="0">area: π a b = 25132.7</tspan>
                 <tspan dy="4.0" x="0">perimeter: ≈ π (a + b) (1 + 3 (a - b)² / (a + b)² / (10 + √(4 - 3 (a - b)² / (a + b)²))) = 567.2</tspan>
@@ -260,7 +261,6 @@
                 <tspan dy="4.0" x="0">◌: 100</tspan>
                 <tspan dy="4.0" x="0">radiusx: 100</tspan>
                 <tspan dy="4.0" x="0">radiusy: 80</tspan>
-                <tspan dy="4.0" x="0">angle: 45°</tspan>
                 <tspan dy="4.0" x="0">linear eccentricity: 60</tspan>
                 <tspan dy="4.0" x="0">eccentricity: 0.6</tspan>
             </text>

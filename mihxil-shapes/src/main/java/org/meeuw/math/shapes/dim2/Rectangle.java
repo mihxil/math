@@ -2,6 +2,7 @@ package org.meeuw.math.shapes.dim2;
 
 import jakarta.validation.constraints.Min;
 
+import java.util.Iterator;
 import java.util.stream.Stream;
 
 import org.meeuw.math.Formula;
@@ -76,17 +77,59 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
     }
 
     /**
-     * Rotates the enclosing rectangle if the current rectangle is rotated by a given angle in radians.
-     *
-     * @return a new Rectangle object with the rotated dimensions
+     * {@inheritDoc}
+     * <p>
+     * Not turned, that is the rectangle itself. Turned by {@code a}, it is {@code w |cos a| + h |sin a|} wide and
+     * {@code w |sin a| + h |cos a|} high.
      */
     @Override
-    public LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {
-        return LocatedFigure.atOrigin(this.complete());
+    public LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle) {
+        if (angle.isZero() || angle.isStraight()) {
+            return LocatedFigure.atOrigin(complete());
+        }
+        if (angle.plus(angle).isStraight()) {
+            // a quarter of a turn, either way
+            return LocatedFigure.atOrigin(new Rectangle<>(height.complete(), width.complete()));
+        }
+        C a = angle.radians(field.completedField());
+        C sin = a.sin().abs();
+        C cos = a.cos().abs();
+        C cWidth = width.complete();
+        C cHeight = height.complete();
+        return LocatedFigure.atOrigin(new Rectangle<>(
+            cWidth.times(cos).plus(cHeight.times(sin)),
+            cWidth.times(sin).plus(cHeight.times(cos))
+        ));
     }
 
     public LocatedFigure<E, C, Rectangle<E, C>> exactCircumscribedRectangle() {
         return LocatedFigure.atOrigin(this);
+    }
+
+    /**
+     * The rectangle, with its sides parallel to the axes, around the given points, located at its center.
+     *
+     * @param points at least one point
+     * @since 1.1
+     */
+    public static <C extends CompleteScalarFieldElement<C>> LocatedFigure<C, C, Rectangle<C, C>> around(Stream<FieldVector2<C, C>> points) {
+        Iterator<FieldVector2<C, C>> iterator = points.iterator();
+        FieldVector2<C, C> first = iterator.next();
+        C minX = first.getX();
+        C maxX = minX;
+        C minY = first.getY();
+        C maxY = minY;
+        while (iterator.hasNext()) {
+            FieldVector2<C, C> p = iterator.next();
+            minX = AbstractFigure.min(minX, p.getX());
+            maxX = AbstractFigure.max(maxX, p.getX());
+            minY = AbstractFigure.min(minY, p.getY());
+            maxY = AbstractFigure.max(maxY, p.getY());
+        }
+        return new LocatedFigure<>(
+            new Rectangle<>(maxX.minus(minX), maxY.minus(minY)),
+            FieldVector2.of(minX.plus(maxX).dividedBy(2), minY.plus(maxY).dividedBy(2))
+        );
     }
 
     @Override
@@ -225,21 +268,6 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
          return new Rectangle<>(
             width.times(multiplier),
             height.times(multiplier)
-        );
-    }
-
-    @Override
-    public Rectangle<E, C> rotate(Angle angle) {
-        if (angle.isZero() || angle.isStraight()) {
-            return this;
-        }
-        if (angle.isRight()) {
-            return new Rectangle<>(height, width);
-        }
-        return new RotatedRectangle<>(
-            width,
-            height,
-            angle
         );
     }
 

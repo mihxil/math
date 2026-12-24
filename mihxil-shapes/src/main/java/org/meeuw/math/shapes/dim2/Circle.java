@@ -71,11 +71,6 @@ public class Circle<
         return new Circle<>(radius.times(multiplier));
     }
 
-    @Override
-    public Circle<E, C> rotate(Angle angle) {
-        return this; // a circle is invariant under rotation
-    }
-
     public E radius() {
         return radius;
     }
@@ -95,10 +90,11 @@ public class Circle<
     /**
      * {@inheritDoc}
      * <p>
-     * For a circle, the circumscribed rectangle is a square with the diameter as side length, at the origin.
+     * For a circle, the circumscribed rectangle is a square with the diameter as side length, at the origin, however
+     * it is turned.
      */
     @Override
-    public LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {
+    public LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle) {
         C diameter = diameter().complete();
         return atOrigin(
             new Rectangle<>(diameter, diameter)

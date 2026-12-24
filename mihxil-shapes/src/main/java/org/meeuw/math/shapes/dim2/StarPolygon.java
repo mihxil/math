@@ -26,7 +26,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
 
@@ -68,8 +67,8 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
      * @throws IllegalArgumentException unless {@code n} is at least 3, {@code m} at least 1 and less than half of
      * {@code n}, and they have no common divisor
      */
-    public StarPolygon(int n, int m, E radius, Angle angle) {
-        super(radius.getStructure(), angle);
+    public StarPolygon(int n, int m, E radius) {
+        super(radius.getStructure());
         if (n < 3 || m < 1 || 2 * m >= n || gcd(n, m) != 1) {
             throw new IllegalArgumentException("There is no regular star polygon {" + n + "/" + m + "}");
         }
@@ -81,17 +80,13 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
         this.radius = radius;
     }
 
-    public StarPolygon(int n, int m, E radius) {
-        this(n, m, radius, Angle.ZERO);
-    }
-
     private static int gcd(int a, int b) {
         return b == 0 ? a : gcd(b, a % b);
     }
 
     @Override
-    protected StarPolygon<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new StarPolygon<>(n, m, scale.apply(radius), angle);
+    protected StarPolygon<E, C> with(UnaryOperator<E> scale) {
+        return new StarPolygon<>(n, m, scale.apply(radius));
     }
 
     @Override
@@ -108,12 +103,12 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
      */
     @Override
     public String parametersString() {
-        return "{" + n + "/" + m + "}, radius: " + radius + Angle.parameter(angle);
+        return "{" + n + "/" + m + "}, radius: " + radius;
     }
 
     @Override
     public StarPolygon<C, C> complete() {
-        return new StarPolygon<>(n, m, radius.complete(), angle);
+        return new StarPolygon<>(n, m, radius.complete());
     }
 
     @Override
@@ -153,7 +148,7 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
         C r = radius.complete();
         return IntStream.range(0, n).mapToObj(k -> {
             C a = pi.times(2L * k * m).dividedBy(n).minus(pi.dividedBy(2));
-            return turned(a.cos().times(r), a.sin().times(r));
+            return FieldVector2.of(a.cos().times(r), a.sin().times(r));
         });
     }
 }

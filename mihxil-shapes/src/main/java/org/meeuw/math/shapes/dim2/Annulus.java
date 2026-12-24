@@ -26,7 +26,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.Outline.*;
 
 /**
@@ -52,7 +51,7 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
     private final E innerRadius;
 
     public Annulus(E outerRadius, E innerRadius) {
-        super(outerRadius.getStructure(), Angle.ZERO);
+        super(outerRadius.getStructure());
         if (!innerRadius.isPositive() || !mayBeLess(innerRadius, outerRadius)) {
             throw new IllegalArgumentException("The inner radius " + innerRadius + " must be positive, and smaller than the outer radius " + outerRadius);
         }
@@ -64,14 +63,10 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
      * The same annulus, with its radii changed. Turned, it is the same.
      */
     @Override
-    protected Annulus<E, C> with(UnaryOperator<E> scale, Angle angle) {
+    protected Annulus<E, C> with(UnaryOperator<E> scale) {
         return new Annulus<>(scale.apply(outerRadius), scale.apply(innerRadius));
     }
 
-    @Override
-    public Annulus<E, C> rotate(Angle rotation) {
-        return this; // an annulus is invariant under rotation
-    }
 
     @Override
     protected Map<String, Object> parameters() {

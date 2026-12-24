@@ -14,6 +14,7 @@ import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.test.math.shapes.ShapeTheory;
 
+import static org.assertj.core.api.Assertions.within;
 import static org.meeuw.assertj.Assertions.assertThat;
 import static org.meeuw.math.uncertainnumbers.CompareConfiguration.withLooseEquals;
 
@@ -69,7 +70,28 @@ public interface FigureTheory<E extends ScalarFieldElement<E, C>, C extends Comp
 
     @Property
     default void rotateDegrees(@ForAll(DATAPOINTS) F x) {
-        assertThat(x.rotate(Angle.degrees(360))).isEqualTo(x);
+        LocatedFigure<E, C, F> placed = LocatedFigure.atOrigin(x, Angle.degrees(30));
+        assertThat(placed.rotate(Angle.degrees(360))).isEqualTo(placed);
+        assertThat(placed.shape()).isSameAs(x);
+    }
+
+    /**
+     * Turned a quarter further, the rectangle around a figure is as wide as it was high, and the other way around. A
+     * half further, it is the same again.
+     */
+    @Property
+    default void circumscribedRectangleTurned(@ForAll(DATAPOINTS) F x, @ForAll(RANDOMS) Random random) {
+        Angle angle = Angle.degrees(random.nextInt(360));
+        Rectangle<C, C> rectangle = x.circumscribedRectangle(angle).shape();
+        Rectangle<C, C> quarter = x.circumscribedRectangle(angle.plus(Angle.degrees(90))).shape();
+        Rectangle<C, C> half = x.circumscribedRectangle(angle.plus(Angle.degrees(180))).shape();
+        info("Turned %s, %s is in %s", angle, x, rectangle);
+        assertThat(quarter.width().doubleValue()).isCloseTo(rectangle.height().doubleValue(), within(1e-6 * (1 + Math.abs(rectangle.height().doubleValue()))));
+        assertThat(quarter.height().doubleValue()).isCloseTo(rectangle.width().doubleValue(), within(1e-6 * (1 + Math.abs(rectangle.width().doubleValue()))));
+        assertThat(half.width().doubleValue()).isCloseTo(rectangle.width().doubleValue(), within(1e-6 * (1 + Math.abs(rectangle.width().doubleValue()))));
+        assertThat(half.height().doubleValue()).isCloseTo(rectangle.height().doubleValue(), within(1e-6 * (1 + Math.abs(rectangle.height().doubleValue()))));
+        // and at least as large as the figure
+        assertThat(Math.abs(rectangle.area().doubleValue())).isGreaterThanOrEqualTo(Math.abs(x.area().doubleValue()) * (1 - 1e-6));
     }
 
 

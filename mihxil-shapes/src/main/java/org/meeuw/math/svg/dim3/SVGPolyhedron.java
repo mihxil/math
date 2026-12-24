@@ -25,6 +25,8 @@ import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
+import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.Projection;
@@ -107,14 +109,10 @@ public class SVGPolyhedron<
     private final Duration period;
 
     /**
-     * The axis to turn around, through the center of the polyhedron. Defaults to the y-axis, i.e. vertical.
+     * The axis to turn around, through the center of the polyhedron. Defaults to the y-axis, i.e. vertical. It turns
+     * from its {@link LocatedSolid#orientation() orientation}.
      */
     private final FieldVector3<E, C> axis;
-
-    /**
-     * The angle (in degrees) the polyhedron is turned around the {@link #axis} before drawing (or turning). Defaults to 0.
-     */
-    private final double startAngle;
 
     /**
      * The number of positions per turn that are calculated. Defaults to 72, i.e. every 5°.
@@ -140,6 +138,21 @@ public class SVGPolyhedron<
      */
     @lombok.Builder.Default
     private final boolean shaded = true;
+
+    /**
+     * Whether to draw the sphere around the solid, see {@link LocatedSolid#circumscribedSphere()}.
+     *
+     * @since 1.1
+     */
+    private final boolean circumscribedSphere;
+
+    /**
+     * Whether to draw the rectangular cuboid around the solid, with its sides parallel to the axes, see
+     * {@link LocatedSolid#circumscribedCuboid()}. When the solid turns, it changes with it.
+     *
+     * @since 1.1
+     */
+    private final boolean circumscribedCuboid;
 
     /**
      * @param from3 where the edge starts in space, in doubles
@@ -199,6 +212,7 @@ public class SVGPolyhedron<
         } else {
             animate(svgDocument, g, frameList);
         }
+        Circumscribed.draw(svgDocument, g, polyhedron, circumscribedSphere, circumscribedCuboid, axis, period, frames);
     }
 
     /**
@@ -269,26 +283,20 @@ public class SVGPolyhedron<
     }
 
     /**
-     * The rotation of frame {@code f}, around the {@link #axis}, using Rodrigues' rotation formula. Without a
-     * {@link #startAngle}, frame 0 is not rotated at all, so that a polyhedron that doesn't turn stays exact.
-     *
-     * @see <a href="https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula">Wikipedia: Rodrigues' rotation formula</a>
+     * The rotation of frame {@code f}: its {@link LocatedSolid#orientation() orientation}, and then turned around the
+     * {@link #axis}. Frame 0 is not turned around the axis at all, so that a polyhedron that doesn't turn stays exact.
      */
     private UnaryOperator<FieldVector3<C, C>> rotation(Polyhedron<E, C> shape, int f, int count) {
-        if (f == 0 && startAngle == 0) {
-            return v -> v;
+        Rotation<C> orientation = polyhedron.orientation();
+        if (f == 0) {
+            return orientation.isOne() ? v -> v : orientation::rotate;
         }
-        C angle = shape.field().pi().times(2 * f).dividedBy(count)
-            .plus(shape.field().pi().times(startAngle).dividedBy(180));
-        C cos = angle.cos();
-        C sin = angle.sin();
-        C one = cos.getStructure().one();
-        C zero = cos.getStructure().zero();
+        C angle = shape.field().pi().times(2 * f).dividedBy(count);
+        C one = angle.getStructure().one();
+        C zero = angle.getStructure().zero();
         FieldVector3<C, C> direction = axis == null ? FieldVector3.of(zero, one, zero) : axis.complete();
-        FieldVector3<C, C> k = direction.dividedBy(direction.abs());
-        return v -> v.times(cos)
-            .plus(k.cross(v).times(sin))
-            .plus(k.times(k.dot(v).times(one.minus(cos))));
+        Rotation<C> rotation = RotationGroup.of(shape.field().completedField()).rotation(direction, angle).times(orientation);
+        return rotation::rotate;
     }
 
     /**

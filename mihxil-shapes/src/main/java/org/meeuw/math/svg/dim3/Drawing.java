@@ -363,6 +363,54 @@ final class Drawing {
     }
 
     /**
+     * A circle in space, in doubles: {@code center + radius (cos θ u + sin θ v)}.
+     */
+    record Circle(double[] center, double radius, double[] u, double[] v) {
+        double[] at(double theta) {
+            double c = Math.cos(theta);
+            double s = Math.sin(theta);
+            return new double[]{
+                center[0] + radius * (c * u[0] + s * v[0]),
+                center[1] + radius * (c * u[1] + s * v[1]),
+                center[2] + radius * (c * u[2] + s * v[2])};
+        }
+
+        /**
+         * {@code count + 1} points around the circle, the last one again the first.
+         */
+        List<double[]> points(int count) {
+            List<double[]> result = new ArrayList<>();
+            for (int i = 0; i <= count; i++) {
+                result.add(at(2 * Math.PI * i / count));
+            }
+            return result;
+        }
+    }
+
+    /**
+     * The outline of a sphere: the circle where the lines of sight touch it. Seen from an eye, that is a smaller circle,
+     * nearer to the eye than the center; seen in a parallel projection, the great circle across the direction towards
+     * the viewer. Calculated by us.
+     *
+     * @param towardsViewer the direction towards the viewer, for a projection without an eye
+     */
+    static Circle outline(double[] c, double r, Projection<?, ?> projection, double[] towardsViewer) {
+        double[] eye = eye(projection);
+        double[] w = eye != null ? minus(eye, c) : towardsViewer;
+        double distance = Math.sqrt(dot(w, w));
+        double[] unit = {w[0] / distance, w[1] / distance, w[2] / distance};
+        double[][] perpendicular = perpendicular(unit);
+        if (eye == null) {
+            return new Circle(c, r, perpendicular[0], perpendicular[1]);
+        }
+        double shift = r * r / distance;
+        return new Circle(
+            new double[]{c[0] + shift * unit[0], c[1] + shift * unit[1], c[2] + shift * unit[2]},
+            r * Math.sqrt(Math.max(0, 1 - r * r / (distance * distance))),
+            perpendicular[0], perpendicular[1]);
+    }
+
+    /**
      * The eye of a {@link CentralProjection}, or {@code null}.
      */
     static double[] eye(Projection<?, ?> projection) {

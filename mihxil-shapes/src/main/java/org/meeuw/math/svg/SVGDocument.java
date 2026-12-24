@@ -12,7 +12,7 @@ import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
-import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.shapes.Located;
 import org.meeuw.math.svg.dim2.SVGFiguresDocument;
 import org.meeuw.math.svg.dim3.SVGSolidsDocument;
 import org.w3c.dom.Document;
@@ -43,8 +43,11 @@ public abstract class SVGDocument<
     @Getter
     protected final List<SVGGroup<E, C>> groups = new ArrayList<>();
 
+    /**
+     * The shapes that are drawn, as they are placed: what the {@link SVGInfo info} is about.
+     */
     @Getter
-    protected final List<Shape<E, C, ?, ?>> shapes = new ArrayList<>();
+    protected final List<Located<E, C, ?>> shapes = new ArrayList<>();
 
 
     protected SVGDocument(
@@ -52,7 +55,7 @@ public abstract class SVGDocument<
         float textSize,
         SVGMetadata metadata,
         List<? extends SVGGroup<E, C>> groups,
-        List<? extends Shape<E, C, ?, ?>> shapes
+        List<? extends Located<E, C, ?>> shapes
         ) {
         this.stroke = stroke;
         this.textSize = textSize;
@@ -105,7 +108,7 @@ public abstract class SVGDocument<
     }
 
 
-    protected void add(Shape<E, C, ?, ?> shape, SVGGroup<E, C> svgGroup) {
+    protected void add(Located<E, C, ?> shape, SVGGroup<E, C> svgGroup) {
         groups.add(svgGroup);
         if (shape != null) {
             shapes.add(shape);

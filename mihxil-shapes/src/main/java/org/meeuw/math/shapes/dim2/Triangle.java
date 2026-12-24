@@ -25,7 +25,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
 
@@ -54,8 +53,8 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
      * @throws IllegalArgumentException if there is no triangle with these sides: if one is not shorter than the other
      * two together
      */
-    public Triangle(E a, E b, E c, Angle angle) {
-        super(a.getStructure(), angle);
+    public Triangle(E a, E b, E c) {
+        super(a.getStructure());
         if (!a.isPositive() || !b.isPositive() || !c.isPositive()
             || !mayBeLess(c, a.plus(b)) || !mayBeLess(a, b.plus(c)) || !mayBeLess(b, a.plus(c))) {
             throw new IllegalArgumentException("There is no triangle with sides " + a + ", " + b + " and " + c);
@@ -65,13 +64,9 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
         this.c = c;
     }
 
-    public Triangle(E a, E b, E c) {
-        this(a, b, c, Angle.ZERO);
-    }
-
     @Override
-    protected Triangle<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Triangle<>(scale.apply(a), scale.apply(b), scale.apply(c), angle);
+    protected Triangle<E, C> with(UnaryOperator<E> scale) {
+        return new Triangle<>(scale.apply(a), scale.apply(b), scale.apply(c));
     }
 
     @Override
@@ -85,7 +80,7 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     @Override
     public Triangle<C, C> complete() {
-        return new Triangle<>(a.complete(), b.complete(), c.complete(), angle);
+        return new Triangle<>(a.complete(), b.complete(), c.complete());
     }
 
     @Override
@@ -133,9 +128,9 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
         C ux = cc.dividedBy(2);
         C uy = x.sqr().plus(y.sqr()).minus(cc.times(x)).dividedBy(y.times(2));
         return Stream.of(
-            turned(ux.negation(), uy.negation()),
-            turned(cc.minus(ux), uy.negation()),
-            turned(x.minus(ux), y.minus(uy))
+            FieldVector2.of(ux.negation(), uy.negation()),
+            FieldVector2.of(cc.minus(ux), uy.negation()),
+            FieldVector2.of(x.minus(ux), y.minus(uy))
         );
     }
 }

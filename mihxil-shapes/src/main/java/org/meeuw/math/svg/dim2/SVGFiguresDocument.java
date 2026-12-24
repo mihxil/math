@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.shapes.Located;
 import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.svg.*;
 import org.w3c.dom.Document;
@@ -33,7 +33,7 @@ public class SVGFiguresDocument <
         Rectangle<E, C> size,
         FieldVector2<E, C> origin,
         List<? extends SVGGroup<E, C>> groups,
-        List<? extends Shape<E, C, ?, ?>> shapes
+        List<? extends Located<E, C, ?>> shapes
         ) {
         super(stroke, textSize, metadata, groups, shapes);
         this.size = size;
@@ -54,6 +54,13 @@ public class SVGFiguresDocument <
      */
     public SVGFiguresDocument<E, C> withMetadata(SVGMetadata metadata) {
         return new SVGFiguresDocument<>(stroke, textSize, metadata, size, origin, groups, shapes);
+    }
+
+    /**
+     * Adds a figure, and the figure as it is placed to what the info is about.
+     */
+    private void add(SVGFigure<E, C, ?> figure) {
+        add(figure.located(), figure);
     }
 
     /**
@@ -104,7 +111,7 @@ public class SVGFiguresDocument <
         SVGPolygon.Builder<E, C, Polygon<E, C>> polygonBuilder = SVGPolygon.<E, C, Polygon<E, C>>builder();
         polygonBuilder.polygon(polygon);
         polygonConsumer.accept(polygonBuilder);
-        add(polygon, polygonBuilder.build());
+        add(polygonBuilder.build());
         return this;
     }
 
@@ -113,7 +120,7 @@ public class SVGFiguresDocument <
         SVGRegularPolygon.RegularPolygonBuilder<E, C> polygonBuilder = SVGRegularPolygon.<E, C>regularPolygonBuilder();
         polygonBuilder.polygon(polygon);
         polygonConsumer.accept(polygonBuilder);
-        add(polygon, polygonBuilder.build());
+        add(polygonBuilder.build());
         return this;
     }
 
@@ -125,7 +132,7 @@ public class SVGFiguresDocument <
     public SVGFiguresDocument<E, C> addOutlinedFigure(OutlinedFigure<E, C> figure, Consumer<SVGOutlinedFigure.Builder<E, C>> figureConsumer) {
         SVGOutlinedFigure.Builder<E, C> builder = SVGOutlinedFigure.<E, C>builder().figure(figure);
         figureConsumer.accept(builder);
-        add(figure, builder.build());
+        add(builder.build());
         return this;
     }
 
@@ -138,7 +145,7 @@ public class SVGFiguresDocument <
         SVGCircle.Builder<E, C> builder = SVGCircle.<E, C>builder()
             .circle(circle);
         circleConsumer.accept(builder);
-        add(circle, builder.build());
+        add(builder.build());
         return this;
     }
 
@@ -146,7 +153,7 @@ public class SVGFiguresDocument <
         SVGEllipse.Builder<E, C> ellipseBuilder = SVGEllipse.<E, C>builder();
         ellipseBuilder.ellipse(ellipse);
         ellipseConsumer.accept(ellipseBuilder);
-        add(ellipse, ellipseBuilder.build());
+        add(ellipseBuilder.build());
         return this;
     }
 

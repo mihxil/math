@@ -18,6 +18,10 @@ import org.w3c.dom.Element;
 
 import static org.meeuw.math.svg.SVG.createElement;
 
+/**
+ * Draws a {@link Figure}, {@link LocatedFigure placed}: turned by an angle around its own origin, and moved to a
+ * location. Optionally with what is around it, and turning.
+ */
 public abstract class SVGFigure<
    E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>,
@@ -25,6 +29,13 @@ public abstract class SVGFigure<
     implements SVG2DGroup<E, C> {
 
     protected final F shape;
+
+    /**
+     * The figure, as it is placed.
+     *
+     * @since 1.1
+     */
+    protected final LocatedFigure<E, C, F> located;
 
     private final boolean circumscribedCircle;
     private final boolean circumscribedRectangle;
@@ -64,25 +75,16 @@ public abstract class SVGFigure<
      */
     private final Double fillOpacity;
 
-    protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes) {
-        this(shape, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, null);
-    }
-
     /**
-     * @param period if not {@code null}, the figure turns around the origin in this time
-     * @since 1.1
-     */
-    protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period) {
-        this(shape, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, null, null);
-    }
-
-    /**
-     * @param period if not {@code null}, the figure turns around the origin in this time
+     * @param shape       the figure
+     * @param location    where its origin is placed, or {@code null} for the origin
+     * @param angle       how far it is turned around its origin, or {@code null} for not at all
+     * @param period      if not {@code null}, the figure turns around its origin in this time, starting at the angle
      * @param fill        the color to fill the figure with, or {@code null} for none
      * @param fillOpacity how opaque the fill is, from 0 to 1, or {@code null} for entirely
      * @since 1.1
      */
-    protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+    protected SVGFigure(F shape, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
         if (fillOpacity != null && (fillOpacity < 0 || fillOpacity > 1)) {
             throw new IllegalArgumentException("The opacity of the fill must be from 0 to 1, but is " + fillOpacity);
         }
@@ -93,24 +95,49 @@ public abstract class SVGFigure<
         this.fill = fill;
         this.fillOpacity = fillOpacity;
         this.shape = shape;
+        this.located = new LocatedFigure<>(shape, location == null ? FieldVector2.origin(shape.field()) : location, angle);
         this.circumscribedCircle = circumscribedCircle;
         this.circumscribedRectangle = circumscribedRectangle;
         this.circumscribedCircleAttributes = circumscribedCircleAttributes == null ? e -> {} : circumscribedCircleAttributes;
         this.circumscribedRectangleAttributes = circumscribedRectangleAttributes == null ? e -> {} : circumscribedRectangleAttributes;
     }
 
-
+    /**
+     * The figure, as it is placed.
+     *
+     * @since 1.1
+     */
+    public LocatedFigure<E, C, F> located() {
+        return located;
+    }
 
     /**
-     * Draws the figure, and what is around it. If it turns, the figure and its circumscribed circle are in a group that
-     * turns; the circumscribed rectangle stays upright, and changes with it.
+     * Draws the figure, and what is around it. The figure and its circumscribed circle are in a group that is moved
+     * and turned to where it is placed, and in that, if it turns, in a group that turns; the circumscribed rectangle
+     * stays upright, and changes with it.
      */
     @Override
     public final void fill(SVGFiguresDocument<E, C> svgDocument, Element g) {
-        Element turning = g;
+        Element placed = g;
+        FieldVector2<E, C> location = located.location();
+        if (!location.isZero() || !located.angle().isZero()) {
+            placed = createElement(g.getOwnerDocument(), "g");
+            StringJoiner transform = new StringJoiner(" ");
+            if (!location.isZero()) {
+                transform.add("translate(" + location.getX().doubleValue() + "," + location.getY().doubleValue() + ")");
+            }
+            if (!located.angle().isZero()) {
+                // with the y-axis down, a positive angle turns the same way as an SVG rotation
+                transform.add("rotate(" + located.angle().degrees().doubleValue() + ")");
+            }
+            placed.setAttribute("transform", transform.toString());
+            g.appendChild(placed);
+        }
+        Element turning = placed;
         if (period != null) {
+            // a group of its own: an animated transform replaces the transform of its element
             turning = createElement(g.getOwnerDocument(), "g");
-            g.appendChild(turning);
+            placed.appendChild(turning);
         }
         // the color only on a group, so that it can be changed without drawing again
         Element filled = createElement(g.getOwnerDocument(), "g");
@@ -126,7 +153,6 @@ public abstract class SVGFigure<
             turning.appendChild(circumscribed);
         }
         if (period != null) {
-            // with the y-axis down, a positive angle turns the same way as an SVG rotation
             Element rotate = createElement(g.getOwnerDocument(), "animateTransform");
             rotate.setAttribute("attributeName", "transform");
             rotate.setAttribute("type", "rotate");
@@ -138,7 +164,7 @@ public abstract class SVGFigure<
         }
         if (circumscribedRectangle) {
             g.appendChild(g.getOwnerDocument().createComment("Circumscribed rectangle of " + shape));
-            Element circumscribed = circumscribedRectangle( g.getOwnerDocument(), svgDocument, shape);
+            Element circumscribed = circumscribedRectangle(g.getOwnerDocument(), svgDocument);
             if (period != null) {
                 animateRectangle(circumscribed);
             }
@@ -160,10 +186,10 @@ public abstract class SVGFigure<
         List<String> width = new ArrayList<>();
         List<String> height = new ArrayList<>();
         for (int i = 0; i < FRAMES; i++) {
-            LocatedFigure<C, C, Rectangle<C, C>> located = shape.rotate(Angle.turns(RationalNumber.of(i, FRAMES))).circumscribedRectangle();
-            Rectangle<C, C> rectangle = located.shape();
-            x.add(format(rectangle.width().doubleValue() / -2 + located.location().getX().doubleValue()));
-            y.add(format(rectangle.height().doubleValue() / -2 + located.location().getY().doubleValue()));
+            LocatedFigure<C, C, Rectangle<C, C>> around = located.rotate(Angle.turns(RationalNumber.of(i, FRAMES))).circumscribedRectangle();
+            Rectangle<C, C> rectangle = around.shape();
+            x.add(format(rectangle.width().doubleValue() / -2 + around.location().getX().doubleValue()));
+            y.add(format(rectangle.height().doubleValue() / -2 + around.location().getY().doubleValue()));
             width.add(format(rectangle.width().doubleValue()));
             height.add(format(rectangle.height().doubleValue()));
         }
@@ -194,11 +220,13 @@ public abstract class SVGFigure<
 
     abstract void fillShape(SVGFiguresDocument<E, C>  svgDocument, Element g);
 
+    /**
+     * The circle around the figure, around its own origin: it is drawn in the group that is placed and turns.
+     */
     protected Element circumscribedCircle(Document doc, SVGFiguresDocument<E, C>  svgDocument,  Figure<E, C> shape) {
 
         var circleLocatedShape = shape.circumscribedCircle();
 
-        StringBuilder points = new StringBuilder();
         Circle<?, ?> circle = circleLocatedShape.shape();
         FieldVector2<?, ?> offset = circleLocatedShape.location();
         Element circumscribed = createElement(doc, "circle");
@@ -215,11 +243,13 @@ public abstract class SVGFigure<
         return circumscribed;
     }
 
-     protected Element circumscribedRectangle(Document doc, SVGFiguresDocument<E, C> svgDocument, Figure<E, C> shape) {
+    /**
+     * The upright rectangle around the figure as it is placed.
+     */
+    protected Element circumscribedRectangle(Document doc, SVGFiguresDocument<E, C> svgDocument) {
 
-        var circumscribedRectangle = shape.circumscribedRectangle();
+        var circumscribedRectangle = located.circumscribedRectangle();
 
-        StringBuilder points = new StringBuilder();
         Rectangle<?, ?> rect = circumscribedRectangle.shape();
         FieldVector2<?, ?> offset = circumscribedRectangle.location();
         Element circumscribed = createElement(doc, "rect");

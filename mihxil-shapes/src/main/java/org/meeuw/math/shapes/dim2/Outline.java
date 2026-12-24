@@ -19,8 +19,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.meeuw.math.abstractalgebra.CompleteScalarField;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.abstractalgebra.dim2.Rotation2;
+import org.meeuw.math.shapes.Angle;
 
 /**
  * The outline of a figure in the plane: closed paths of straight lines and arcs of circles. A figure with a hole, like
@@ -98,6 +101,27 @@ public record Outline<C extends CompleteScalarFieldElement<C>>(List<Path<C>> pat
             }
             return result.stream();
         }
+    }
+
+    /**
+     * The same outline, turned around the origin.
+     *
+     * @since 1.1
+     */
+    public Outline<C> rotate(Angle angle) {
+        if (angle.isZero() || paths.isEmpty()) {
+            return this;
+        }
+        CompleteScalarField<C> field = paths.get(0).start().getX().getStructure();
+        Rotation2<C> rotation = angle.rotation(field);
+        C radians = angle.radians(field);
+        return new Outline<>(paths.stream().map(path -> new Path<>(
+            rotation.apply(path.start()),
+            path.segments().stream().<Segment<C>>map(segment -> segment instanceof Arc<C> arc ?
+                new Arc<>(rotation.apply(arc.center()), arc.radius(), arc.from().plus(radians), arc.to().plus(radians)) :
+                new Line<>(rotation.apply(segment.end()))
+            ).toList()
+        )).toList());
     }
 
     /**

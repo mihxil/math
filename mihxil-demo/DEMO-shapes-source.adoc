@@ -49,6 +49,10 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
         <label for="shapes_info">Info</label>
         <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
       </div>
+      <div>
+        <label for="shapes_grid">Grid</label>
+        <span><input type="checkbox" id="shapes_grid" checked title="draw a grid: in the plane, or on the back, the floor and the left side of the space" /></span>
+      </div>
       <div class="shapes_3d">
         <label for="shapes_hidden">Behind</label>
         <select id="shapes_hidden">
@@ -66,10 +70,10 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
         <label for="shapes_eye">Eye distance</label>
         <input type="number" id="shapes_eye" value="600" min="100" max="100000" step="50" title="how far you are from the drawing, which is 200 by 160; nearer shows more perspective" />
       </div>
-      <div class="shapes_2d" hidden>
+      <div>
         <label>Around it</label>
-        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> circle</label>
-          <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> rectangle</label></span>
+        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> <span class="shapes_2d">circle</span><span class="shapes_3d" hidden>sphere</span></label>
+          <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> <span class="shapes_2d">rectangle</span><span class="shapes_3d" hidden>cuboid</span></label></span>
       </div>
       <div class="shapes_2d shapes_inscribed" hidden>
         <label>In it</label>
@@ -108,8 +112,8 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     <button name="submit" class="cheerpjprogress">draw</button>
   </div>
   <div id="shapes_svg" class="shapes_svg"></div>
-  <div class="shapes_download"><button type="button" id="shapes_download" disabled>download svg</button> <button type="button" id="shapes_snapshot" hidden>download snapshot svg</button></div>
-  <output id="shapes_output" for="shapes_info shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
+  <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
+  <output id="shapes_output" for="shapes_info shapes_grid shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
 ++++
 

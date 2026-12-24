@@ -70,14 +70,16 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <g fill="none">
-                <polygon points="-34.48029254892133,-92.3910678893842 64.00048275229948,-75.02625012269117 34.48029254892133,92.3910678893842 -64.00048275229948,75.02625012269117" stroke="black" stroke-width="1"/>
-                <!--Dot showing the first vertex-->
-                <circle cx="-34.48029254892133" cy="-92.3910678893842" fill="#ff0000" r="1.1"/>
+            <g transform="rotate(10.0)">
+                <g fill="none">
+                    <polygon points="-50.0,-85.0 50.0,-85.0 50.0,85.0 -50.0,85.0" stroke="black" stroke-width="1"/>
+                    <!--Dot showing the first vertex-->
+                    <circle cx="-50.0" cy="-85.0" fill="#ff0000" r="1.1"/>
+                </g>
+                <!--Circumscribed circle of Rectangle{100x170}-->
+                <circle cx="0.0" cy="0.0" fill="none" r="98.6154146165801" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
-            <!--Circumscribed circle of RotatedRectangle{100x170, 10°}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="98.6154146165801" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
-            <!--Circumscribed rectangle of RotatedRectangle{100x170, 10°}-->
+            <!--Circumscribed rectangle of Rectangle{100x170}-->
             <rect fill="none" height="184.7821357787684" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="128.00096550459895" x="-64.00048275229948" y="-92.3910678893842"/>
         </g>
     </g>
@@ -86,7 +88,8 @@
             <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
                 <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: #444444; white-space: nowrap">
                     <style>.mihxil-info math { math-style: normal }</style>
-                    <div>RotatedRectangle{100x170, 10°}</div>
+                    <div>Rectangle{100x170}</div>
+                    <div>turned 10°</div>
                     <div>
                         <math xmlns="http://www.w3.org/1998/Math/MathML">
                             <mi>w</mi>
@@ -134,7 +137,8 @@
                 </div>
             </foreignObject>
             <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
-                <tspan dy="4.0" x="0">RotatedRectangle{100x170, 10°}</tspan>
+                <tspan dy="4.0" x="0">Rectangle{100x170}</tspan>
+                <tspan dy="4.0" x="0">turned 10°</tspan>
                 <tspan dy="4.0" x="0">w = 100, h = 170</tspan>
                 <tspan dy="4.0" x="0">area: w h = 17000</tspan>
                 <tspan dy="4.0" x="0">perimeter: 2 (w + h) = 540</tspan>

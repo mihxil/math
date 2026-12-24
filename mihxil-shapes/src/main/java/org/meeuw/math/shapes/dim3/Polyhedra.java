@@ -20,6 +20,7 @@ import java.util.function.IntPredicate;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
 
 /**
  * Calculations shared by the {@link Polyhedron}s. Deciding what lies on which side of a plane, and what is an edge, is
@@ -400,6 +401,47 @@ final class Polyhedra {
      */
     static <C extends CompleteScalarFieldElement<C>> LocatedSolid<C, C, Sphere<C, C>> sphereAroundApexAndBase(C radius, C height) {
         return sphereAroundTwoCircles(radius, radius.getStructure().zero(), height);
+    }
+
+    /**
+     * The rectangular cuboid, with its faces parallel to the axes, around the convex hull of two circles on one axis,
+     * like {@link #sphereAroundTwoCircles(CompleteScalarFieldElement, CompleteScalarFieldElement, CompleteScalarFieldElement)}:
+     * the bottom one with the given radius at {@code y = height/2}, the top one at {@code y = -height/2}, turned by the
+     * orientation. Turned, the axis is the unit vector {@code a}, and a circle of radius {@code ρ} reaches
+     * {@code ρ √(1 - aᵢ²)} from its center along the axis {@code i} (calculated by us).
+     */
+    static <C extends CompleteScalarFieldElement<C>> LocatedSolid<C, C, RectangularCuboid<C, C>> cuboidAroundTwoCircles(C radius, C topRadius, C height, Rotation<C> orientation) {
+        if (orientation.isOne()) {
+            C diameter = (radius.compareTo(topRadius) >= 0 ? radius : topRadius).times(2);
+            return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, height, diameter));
+        }
+        C zero = radius.getStructure().zero();
+        C one = radius.getStructure().one();
+        FieldVector3<C, C> axis = orientation.rotate(FieldVector3.of(zero, one, zero));
+        C halfHeight = height.dividedBy(2);
+        List<C> sizes = new ArrayList<>();
+        List<C> centers = new ArrayList<>();
+        for (C a : List.of(axis.getX(), axis.getY(), axis.getZ())) {
+            C square = one.minus(a.sqr());
+            C reach = square.doubleValue() <= 0 ? zero : square.sqrt();
+            C bottom = halfHeight.times(a);
+            C top = bottom.negation();
+            C min = min(bottom.minus(radius.times(reach)), top.minus(topRadius.times(reach)));
+            C max = max(bottom.plus(radius.times(reach)), top.plus(topRadius.times(reach)));
+            sizes.add(max.minus(min));
+            centers.add(min.plus(max).dividedBy(2));
+        }
+        return new LocatedSolid<>(
+            new RectangularCuboid<>(sizes.get(0), sizes.get(1), sizes.get(2)),
+            FieldVector3.of(centers.get(0), centers.get(1), centers.get(2)));
+    }
+
+    private static <C extends CompleteScalarFieldElement<C>> C min(C a, C b) {
+        return a.doubleValue() <= b.doubleValue() ? a : b;
+    }
+
+    private static <C extends CompleteScalarFieldElement<C>> C max(C a, C b) {
+        return a.doubleValue() >= b.doubleValue() ? a : b;
     }
 
     /**

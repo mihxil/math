@@ -19,7 +19,6 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import net.jqwik.api.constraints.IntRange;
 
@@ -59,7 +58,7 @@ class StarPolygonTest implements FigureTheory<RealNumber, RealNumber, StarPolygo
     public Arbitrary<StarPolygon<RealNumber, RealNumber>> datapoints() {
         return Arbitraries.integers().between(3, 20).flatMap(n ->
             Arbitraries.integers().between(1, (n - 1) / 2).filter(m -> gcd(n, m) == 1).flatMap(m ->
-                Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.integers().between(0, 359).map(Angle::degrees)).as((r, angle) -> new StarPolygon<>(n, m, element(r), angle))));
+                Arbitraries.doubles().ofScale(3).between(0.1, 100).map(r -> new StarPolygon<>(n, m, element(r)))));
     }
 
     static int gcd(int a, int b) {

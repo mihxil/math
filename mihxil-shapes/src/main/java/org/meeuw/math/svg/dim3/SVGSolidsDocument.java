@@ -10,7 +10,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
-import org.meeuw.math.shapes.Shape;
+import org.meeuw.math.shapes.Located;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.Projection;
@@ -51,7 +51,7 @@ public class SVGSolidsDocument<
         float textSize,
         SVGMetadata metadata,
         List<? extends SVGGroup<E, C>> groups,
-        List<? extends Shape<E, C, ?, ?>> shapes,
+        List<? extends Located<E, C, ?>> shapes,
         RectangularCuboid<E, C> size,
         FieldVector3<E, C>  origin,
         @Nullable Projection<C, C> projection,
@@ -219,13 +219,6 @@ public class SVGSolidsDocument<
         return result;
     }
 
-    protected void add(Solid<E, C> shape, SVGGroup<E, C> svgGroup) {
-        groups.add(svgGroup);
-        if (shape != null) {
-            shapes.add(shape);
-        }
-    }
-
     /**
      * Adds a polyhedron, of which the projected edges are drawn.
      * @since 1.1
@@ -236,7 +229,7 @@ public class SVGSolidsDocument<
         SVGPolyhedron.Builder<E, C> builder = SVGPolyhedron.<E, C>builder()
             .polyhedron(polyhedron);
         polyhedronConsumer.accept(builder);
-        add(polyhedron.shape(), builder.build());
+        add(polyhedron, builder.build());
         return this;
     }
 
@@ -250,7 +243,7 @@ public class SVGSolidsDocument<
         SVGSphere.Builder<E, C> builder = SVGSphere.<E, C>builder()
             .sphere(sphere);
         sphereConsumer.accept(builder);
-        add(sphere.shape(), builder.build());
+        add(sphere, builder.build());
         return this;
     }
 
@@ -290,7 +283,7 @@ public class SVGSolidsDocument<
         SVGSolidOfRevolution.Builder<E, C> builder = SVGSolidOfRevolution.<E, C>builder()
             .solid(solid);
         consumer.accept(builder);
-        add(solid.shape(), builder.build());
+        add(solid, builder.build());
         return this;
     }
 

@@ -31,16 +31,43 @@ public interface Figure<
     }
 
     /**
-     * Returns a {@link LocatedFigure located} (unrotated) rectangle that precisely contains this shape (after rotation by the given angle (in radians)).
+     * Returns a {@link LocatedFigure located} rectangle, with its sides parallel to the axes, that precisely contains
+     * this figure, located relative to the figure's own origin.
+     *
+     * @see #circumscribedRectangle(Angle)
      */
-    LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle();
+    default LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {
+        return circumscribedRectangle(Angle.ZERO);
+    }
 
     /**
-     * Returns a {@link LocatedFigure located} circle that precisely contains this shape.
+     * Returns a {@link LocatedFigure located} rectangle, with its sides parallel to the axes, that precisely contains
+     * this figure when it is turned by the given angle around its own origin. The figure itself has no orientation:
+     * that is part of where it is placed, see {@link LocatedFigure#circumscribedRectangle()}.
+     *
+     * @param angle how far the figure is turned
+     * @since 1.1
+     */
+    LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle);
+
+    /**
+     * Returns a {@link LocatedFigure located} circle that precisely contains this shape, located relative to the
+     * figure's own origin.
      */
     LocatedFigure<C, C, Circle<C, C>> circumscribedCircle();
 
-    Figure<E, C> rotate(Angle angle);
+    /**
+     * This figure, at the origin, turned by the given angle. A figure has no orientation itself any more: how it is turned
+     * is part of where it is placed.
+     *
+     * @param angle how far the figure is turned
+     * @deprecated For the rectangle around a turned figure, use {@link #circumscribedRectangle(Angle)}; to place a
+     * turned figure, use {@link LocatedFigure#atOrigin(Figure, Angle)}.
+     */
+    @Deprecated(since = "1.1")
+    default LocatedFigure<E, C, Figure<E, C>> rotate(Angle angle) {
+        return LocatedFigure.atOrigin(this, angle);
+    }
 
 
 

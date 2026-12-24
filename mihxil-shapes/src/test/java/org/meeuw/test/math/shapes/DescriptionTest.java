@@ -39,7 +39,7 @@ class DescriptionTest {
         return Stream.of(
             Stream.<Shape<?, ?, ?, ?>>of(
                 new Circle<>(one),
-                new Ellipse<>(one, RealNumber.of(2.0), Angle.degrees(0)),
+                new Ellipse<>(one, RealNumber.of(2.0)),
                 new Rectangle<>(one, one),
                 new RegularPolygon<>(5, one),
                 new RectangularCuboid<>(one, one, one),

@@ -20,6 +20,7 @@ import lombok.Getter;
 import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
@@ -59,9 +60,8 @@ public class Cylinder<
      * As wide and deep as the circle, and as high as the solid.
      */
     @Override
-    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
-        C diameter = radius.complete().times(2);
-        return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, height.complete(), diameter));
+    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid(Rotation<C> orientation) {
+        return Polyhedra.cuboidAroundTwoCircles(radius.complete(), radius.complete(), height.complete(), orientation);
     }
 
     @Override

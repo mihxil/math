@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.Ellipse;
 import org.w3c.dom.Element;
 
@@ -16,12 +18,9 @@ public class SVGEllipse<
     extends SVGFigure<E, C, Ellipse<E, C>> {
 
 
-    private final boolean subscribedCircle;
-
     @lombok.Builder
-    private SVGEllipse(Ellipse<E, C> ellipse, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
-        super(ellipse, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
-        this.subscribedCircle = circumscribedCircle;
+    private SVGEllipse(Ellipse<E, C> ellipse, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(ellipse, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
     }
 
     @Override
@@ -32,17 +31,8 @@ public class SVGEllipse<
 
         element.setAttribute("rx", String.valueOf(shape.radiusx().doubleValue()));
         element.setAttribute("ry", String.valueOf(shape.radiusy().doubleValue()));
-        if (! shape.angle().isZero()) {
-            element.setAttribute("transform", "rotate(" + shape.angle().degrees() + ")");
-        }
 
         g.appendChild(element);
-
-        if (subscribedCircle) {
-            g.appendChild(g.getOwnerDocument().createComment("Circumscribed circle of " + shape));
-            Element circumscribed = circumscribedCircle(g.getOwnerDocument(), svgDocument, shape);
-            g.appendChild(circumscribed);
-        }
 
     }
 }

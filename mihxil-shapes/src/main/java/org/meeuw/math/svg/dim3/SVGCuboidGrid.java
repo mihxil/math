@@ -24,11 +24,20 @@ public class SVGCuboidGrid<
      */
     private final RectangularCuboid<E, C> spacing;
 
+    /**
+     * The space the grid is drawn on, around the origin, or {@code null} for the {@link SVGSolidsDocument#size() size}
+     * of the document. A cube makes about as many lines in the three directions, as one would expect around a solid
+     * that is about as large in each of them.
+     *
+     * @since 1.1
+     */
+    private final RectangularCuboid<E, C> size;
+
     @Override
     public void fill(SVGSolidsDocument<E, C> svg, Element g) {
         g.setAttribute("id", "grid");
         g.appendChild(g.getOwnerDocument().createComment("Grid"));
-        RectangularCuboid<E, C> size = svg.size();
+        RectangularCuboid<E, C> size = this.size == null ? svg.size() : this.size;
         List<C> xs = steps(size.width(), spacing.width());
         List<C> ys = steps(size.height(), spacing.height());
         List<C> zs = steps(size.depth(), spacing.depth());

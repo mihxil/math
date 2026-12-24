@@ -23,7 +23,8 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.areExact;
 import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 
 /**
- *  An ellipse in a two-dimensional shape, defined by 2 radii, and an angle.
+ *  An ellipse in a two-dimensional shape, defined by 2 radii: along the x-axis and along the y-axis, as long as it
+ *  is not turned.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Ellipse">Wikipedia: Ellipse</a>
  */
@@ -34,22 +35,14 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
     private final E radiusx;
     @Symbol("b")
     private final E radiusy;
-    private final Angle angle;
     private final ScalarField<E, C> field;
 
-    /**
-     */
-    public Ellipse(@Min(0) E radiusx, @Min(0) E radiusy, Angle angle) {
+    public Ellipse(@Min(0) E radiusx, @Min(0) E radiusy) {
         this.radiusx = radiusx;
         this.radiusy = radiusy;
-        this.angle = angle;
         this.field = radiusx.getStructure();
         assert ! this.radiusx.isNegative();
         assert ! this.radiusy.isNegative();
-    }
-
-    public Ellipse(@Min(0) E radiusx, @Min(0) E radiusy) {
-        this(radiusx, radiusy, Angle.ZERO);
     }
 
     @Override
@@ -59,7 +52,6 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
             Stream.of(
                 new Info(RADIUSX, Suppliers.wrap(this::radiusx)),
                 new Info(RADIUSY, Suppliers.wrap(this::radiusy)),
-                new Info(ANGLE, Suppliers.wrap(this::angle)),
                 new Info(LINEAR_ECCENTRICITY, Suppliers.wrap(this::linearEccentricity)),
                 new Info(ECCENTRICITY, Suppliers.wrap(this::eccentricity))
             )
@@ -68,27 +60,22 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     @Override
     public Ellipse<E, C> times(E multiplier) {
-        return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier), angle);
+        return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier));
     }
 
     @Override
     public Figure<E, C> dividedBy(@NotZero long divisor) {
-        return new Ellipse<>(radiusx.dividedBy(divisor), radiusy.dividedBy(divisor), angle);
+        return new Ellipse<>(radiusx.dividedBy(divisor), radiusy.dividedBy(divisor));
     }
 
     @Override
     public Ellipse<E, C> times(long multiplier) {
-        return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier), angle);
+        return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier));
     }
 
     @Override
     public Ellipse<E, C> times(double multiplier) {
-        return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier), angle);
-    }
-
-    @Override
-    public Ellipse<E, C> rotate(Angle angle) {
-        return new Ellipse<>(radiusx, radiusy, this.angle.plus(angle));
+        return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier));
     }
 
     public C linearEccentricity() { // linear eccentricity is the distance from the center to a focus
@@ -110,8 +97,17 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
         return field.pi().times(radiusx.complete()).times(radiusy.complete());
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Turned by {@code t}, it is {@code 2 sqrt(a² cos² t + b² sin² t)} wide and {@code 2 sqrt(a² sin² t + b² cos² t)}
+     * high. Calculated by us: the extremes of {@code x = a cos s cos t - b sin s sin t} (and of {@code y}) over the
+     * parameter {@code s}, of the turned ellipse in its parametric form.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Ellipse#General_ellipse">Wikipedia: Ellipse, general ellipse</a>
+     */
     @Override
-    public LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {
+    public LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle) {
 
         if (angle.isZero()) {
             return atOrigin(
@@ -159,7 +155,7 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     @Override
     public Ellipse<C, C> complete() {
-        return new Ellipse<>(radiusx.complete(), radiusy.complete(), angle);
+        return new Ellipse<>(radiusx.complete(), radiusy.complete());
     }
 
     @Override
@@ -169,17 +165,17 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     @Override
     public String parametersString() {
-            return radiusx + "," + radiusy + Angle.parameter(angle);
+            return radiusx + "," + radiusy;
     }
 
     @Override
     public boolean isExact() {
-        return Figure.super.isExact() || areExact(radiusx, radiusy, angle);
+        return Figure.super.isExact() || areExact(radiusx, radiusy);
     }
 
     @Override
     public boolean strictlyEquals(Object o) {
-        return strictlyEqual(this, o, Ellipse::radiusx, Ellipse::radiusy, Ellipse::angle);
+        return strictlyEqual(this, o, Ellipse::radiusx, Ellipse::radiusy);
     }
 
     @Override
@@ -187,7 +183,7 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
         if (!(other instanceof Ellipse<E, C> ellipse)) {
             return false;
         }
-        return  this.radiusx.eq(ellipse.radiusx) && this.radiusy.eq(ellipse.radiusy) && this.angle.eq(ellipse.angle);
+        return  this.radiusx.eq(ellipse.radiusx) && this.radiusy.eq(ellipse.radiusy);
     }
 
     @SuppressWarnings({"unchecked"})

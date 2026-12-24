@@ -5,6 +5,8 @@ import java.util.stream.Stream;
 import org.meeuw.functional.Suppliers;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
+import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.Shape;
 
@@ -36,7 +38,9 @@ public interface Solid<
     default Stream<Info> info() {
         return Stream.of(
             new Info(Info.Key.VOLUME, Suppliers.wrap(this::volume)),
-            new Info(Info.Key.SURFACE_AREA, Suppliers.wrap(this::surfaceArea))
+            new Info(Info.Key.SURFACE_AREA, Suppliers.wrap(this::surfaceArea)),
+            new Info(Info.Key.CIRCUMSCRIBED_CUBOID, Suppliers.wrap(() -> circumscribedCuboid().shape().parametersString())),
+            new Info(Info.Key.CIRCUMSCRIBED_SPHERE, Suppliers.wrap(() -> circumscribedSphere().shape().parametersString()))
         );
     }
 
@@ -66,7 +70,20 @@ public interface Solid<
      * the solid's own origin. Like {@link org.meeuw.math.shapes.dim2.Figure#circumscribedRectangle()} in the plane.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Minimum_bounding_box">Wikipedia: Minimum bounding box</a>
+     * @see #circumscribedCuboid(Rotation)
      * @since 1.1
      */
-    LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid();
+    default LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+        return circumscribedCuboid(RotationGroup.of(field().completedField()).one());
+    }
+
+    /**
+     * The smallest rectangular cuboid with its faces parallel to the axes that contains the solid when it is turned by
+     * the given rotation around its own origin, located relative to that origin. The solid itself has no orientation:
+     * that is part of where it is placed, see {@link LocatedSolid#circumscribedCuboid()}.
+     *
+     * @param orientation how the solid is turned
+     * @since 1.1
+     */
+    LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid(Rotation<C> orientation);
 }

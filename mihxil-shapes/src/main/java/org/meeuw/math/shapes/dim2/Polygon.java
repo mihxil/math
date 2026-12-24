@@ -1,10 +1,11 @@
 package org.meeuw.math.shapes.dim2;
 
-import java.util.Iterator;
 import java.util.stream.Stream;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.abstractalgebra.dim2.Rotation2;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
 
 /**
@@ -56,39 +57,16 @@ public interface Polygon<
     /**
      * {@inheritDoc}
      * <p>
-     * The default implementation of a polygon is based on {@link #vertices()}, and just finding the minimum and maximum x and y coordinates of those.
+     * The default implementation of a polygon is based on {@link #vertices()}, turned, and just finding the minimum and
+     * maximum x and y coordinates of those.
      */
-    default LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {
-        ScalarField<E, C> field = field();
-        Iterator<FieldVector2<C, C>> vertices = vertices().iterator();
-        FieldVector2<C, C> first = vertices.next();
-        C minX  = first.getX();
-        C maxX  = first.getX();
-        C minY  = first.getY();
-        C maxY  = first.getY();
-        while(vertices.hasNext()) {
-            FieldVector2<C, C> v = vertices.next();
-            C x = v.getX();
-            C y = v.getY();
-            if (x.compareTo(minX) < 0) {
-                minX = x;
-            } else if (x.compareTo(maxX) > 0) {
-                maxX = x;
-            }
-            if (y.compareTo(minY) < 0) {
-                minY = y;
-            } else if (y.compareTo(maxY) > 0) {
-                maxY = y;
-            }
+    @Override
+    default LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle) {
+        if (angle.isZero()) {
+            return Rectangle.around(vertices());
         }
-        C centerX = minX.plus(maxX).dividedBy(2);
-        C centerY = minY.plus(maxY).dividedBy(2);
-        FieldVector2<C, C> center = FieldVector2.of(centerX, centerY);
-        return new LocatedFigure<>(new Rectangle<>(
-            maxX.minus(minX),
-            maxY.minus(minY)),
-            center
-        );
+        Rotation2<C> rotation = angle.rotation(field().completedField());
+        return Rectangle.around(vertices().map(rotation));
     }
 
 }

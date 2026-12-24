@@ -26,7 +26,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.Outline.*;
 
 /**
@@ -51,8 +50,8 @@ public class Stadium<E extends ScalarFieldElement<E, C>, C extends CompleteScala
     @Symbol("a")
     private final E length;
 
-    public Stadium(E radius, E length, Angle angle) {
-        super(radius.getStructure(), angle);
+    public Stadium(E radius, E length) {
+        super(radius.getStructure());
         if (!radius.isPositive() || length.isNegative()) {
             throw new IllegalArgumentException("The radius " + radius + " must be positive, and the length " + length + " not negative");
         }
@@ -60,13 +59,9 @@ public class Stadium<E extends ScalarFieldElement<E, C>, C extends CompleteScala
         this.length = length;
     }
 
-    public Stadium(E radius, E length) {
-        this(radius, length, Angle.ZERO);
-    }
-
     @Override
-    protected Stadium<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Stadium<>(scale.apply(radius), scale.apply(length), angle);
+    protected Stadium<E, C> with(UnaryOperator<E> scale) {
+        return new Stadium<>(scale.apply(radius), scale.apply(length));
     }
 
     @Override
@@ -79,7 +74,7 @@ public class Stadium<E extends ScalarFieldElement<E, C>, C extends CompleteScala
 
     @Override
     public Stadium<C, C> complete() {
-        return new Stadium<>(radius.complete(), length.complete(), angle);
+        return new Stadium<>(radius.complete(), length.complete());
     }
 
     @Override
@@ -100,19 +95,12 @@ public class Stadium<E extends ScalarFieldElement<E, C>, C extends CompleteScala
         C half = length.complete().dividedBy(2);
         C pi = field.pi();
         C quarter = pi.dividedBy(2);
-        Arc<C> right = new Arc<>(turned(half, r.getStructure().zero()), r, turn().minus(quarter), turn().plus(quarter));
-        Arc<C> left = new Arc<>(turned(half.negation(), r.getStructure().zero()), r, turn().plus(quarter), turn().plus(quarter).plus(pi));
+        Arc<C> right = new Arc<>(FieldVector2.of(half, r.getStructure().zero()), r, quarter.negation(), quarter);
+        Arc<C> left = new Arc<>(FieldVector2.of(half.negation(), r.getStructure().zero()), r, quarter, quarter.plus(pi));
         return new Outline<>(List.of(new Path<>(
-            turned(half.negation(), r.negation()),
+            FieldVector2.of(half.negation(), r.negation()),
             List.of(new Line<>(right.start()), right, new Line<>(left.start()), left)
         )));
-    }
-
-    /**
-     * How far it is turned, in radians.
-     */
-    private C turn() {
-        return angle.radians(field.completedField());
     }
 
     @Override

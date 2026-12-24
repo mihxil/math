@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Info;
 
 /**
@@ -103,11 +104,11 @@ public interface Polyhedron<
     }
 
     /**
-     * The default implementation takes the smallest and largest coordinates of the vertices.
+     * The default implementation takes the smallest and largest coordinates of the vertices, turned.
      */
     @Override
-    default LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
-        List<FieldVector3<C, C>> vertices = vertices().toList();
+    default LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid(Rotation<C> orientation) {
+        List<FieldVector3<C, C>> vertices = orientation.isOne() ? vertices().toList() : vertices().map(orientation::rotate).toList();
         Comparator<C> order = Comparator.comparingDouble(C::doubleValue);
         List<Function<FieldVector3<C, C>, C>> axes = List.of(FieldVector3::getX, FieldVector3::getY, FieldVector3::getZ);
         List<C> sizes = new ArrayList<>();

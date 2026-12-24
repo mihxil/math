@@ -22,6 +22,7 @@ import java.util.function.UnaryOperator;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.w3c.dom.Element;
@@ -104,15 +105,26 @@ public class SVGSolidOfRevolution<
     private final boolean shaded = true;
 
     /**
-     * The axis to turn around, through the {@link LocatedSolid#location() location} of the solid. Defaults to the
-     * y-axis, which is the axis of the solid itself.
+     * Whether to draw the sphere around the solid, see {@link LocatedSolid#circumscribedSphere()}.
+     *
+     * @since 1.1
      */
-    private final FieldVector3<E, C> axis;
+    private final boolean circumscribedSphere;
 
     /**
-     * The angle (in degrees) the solid is turned around the {@link #axis}. Defaults to 0.
+     * Whether to draw the rectangular cuboid around the solid, with its sides parallel to the axes, see
+     * {@link LocatedSolid#circumscribedCuboid()}. When the solid turns, it changes with it.
+     *
+     * @since 1.1
      */
-    private final double startAngle;
+    private final boolean circumscribedCuboid;
+
+    /**
+     * The axis to turn around, through the {@link LocatedSolid#location() location} of the solid. Defaults to the
+     * y-axis, which is the axis of the solid itself, if it is not turned. It turns from its
+     * {@link LocatedSolid#orientation() orientation}.
+     */
+    private final FieldVector3<E, C> axis;
 
     /**
      * If not {@code null}, the solid turns around the {@link #axis} once in this time.
@@ -200,7 +212,7 @@ public class SVGSolidOfRevolution<
         int count = period == null ? 1 : frames;
         List<Frame> frameList = new ArrayList<>();
         for (int f = 0; f < count; f++) {
-            frameList.add(frame(placed(2 * Math.PI * f / count + Math.toRadians(startAngle)), projection, light));
+            frameList.add(frame(placed(2 * Math.PI * f / count), projection, light));
         }
         List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
         String stroke = svgDocument.stroke();
@@ -209,6 +221,7 @@ public class SVGSolidOfRevolution<
         lines(g, frameList, true, projection, occluders, stroke);
         faces(g, frameList, true, projection, svgDocument.shade());
         lines(g, frameList, false, projection, occluders, stroke);
+        Circumscribed.draw(svgDocument, g, solid, circumscribedSphere, circumscribedCuboid, axis, period, frames);
     }
 
     /**
@@ -491,7 +504,8 @@ public class SVGSolidOfRevolution<
     }
 
     /**
-     * The solid turned by the angle around the {@link #axis}, and placed at its location.
+     * The solid turned by its {@link LocatedSolid#orientation() orientation}, then by the angle around the
+     * {@link #axis}, and placed at its location.
      */
     private Placed placed(double angle) {
         double bottomRadius;
@@ -515,7 +529,21 @@ public class SVGSolidOfRevolution<
         double[] k = normalize(axis == null ? new double[]{0, 1, 0} : doubles(axis));
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);
-        UnaryOperator<double[]> rotate = p -> {
+        // where the orientation turns the axes to
+        Rotation<C> orientation = solid.orientation();
+        C one = orientation.getStructure().getField().one();
+        C zero = orientation.getStructure().getField().zero();
+        List<FieldVector3<C, C>> units = List.of(FieldVector3.of(one, zero, zero), FieldVector3.of(zero, one, zero), FieldVector3.of(zero, zero, one));
+        double[][] axes = new double[3][];
+        for (int i = 0; i < 3; i++) {
+            FieldVector3<C, C> turned = orientation.rotate(units.get(i));
+            axes[i] = doubles(turned);
+        }
+        UnaryOperator<double[]> rotate = q -> {
+            double[] p = new double[3];
+            for (int i = 0; i < 3; i++) {
+                p[i] = q[0] * axes[0][i] + q[1] * axes[1][i] + q[2] * axes[2][i];
+            }
             double[] kxp = cross(k, p);
             double kp = dot(k, p) * (1 - cos);
             return new double[]{
@@ -569,7 +597,7 @@ public class SVGSolidOfRevolution<
         if (period != null) {
             return null;
         }
-        Placed placed = placed(Math.toRadians(startAngle));
+        Placed placed = placed(0);
         double[] center = doubles(solid.location().complete());
         List<double[][]> faces = new ArrayList<>();
         double[][] bottom = new double[OCCLUDER_SIDES][];

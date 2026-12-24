@@ -29,6 +29,8 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
+import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -72,6 +74,11 @@ public class Shapes {
     static final double EYE = 600;
 
     /**
+     * How many times the distance between the lines of the grid in space fits in each of its sides. Our choice.
+     */
+    static final int GRID = 8;
+
+    /**
      * Where the light comes from, if not given: the upper left, in front (y points down).
      */
     static final String LIGHT = "-1, -1, 1";
@@ -86,6 +93,12 @@ public class Shapes {
      * interpolates between them.
      */
     static final int FRAMES = 36;
+
+    /**
+     * For how many moments of a turn what changes in the info about a solid is calculated: every 20°, fewer than it is
+     * drawn at, as that takes time, and the numbers change little in between. Our choice.
+     */
+    static final int INFO_FRAMES = 18;
 
     private Shapes() {
     }
@@ -132,7 +145,7 @@ public class Shapes {
          */
         private static List<Link> links(String name, int dimensions) {
             RealNumber one = RealNumber.of(1.0);
-            return (dimensions == 2 ? figure(name, one, one, RealNumber.of(RATIO), 5, 0, Angle.degrees(0)) : solid(name, one, one, 5)).getDescription().links();
+            return (dimensions == 2 ? figure(name, one, one, RealNumber.of(RATIO), 5, 0) : solid(name, one, one, 5)).getDescription().links();
         }
     }
 
@@ -206,17 +219,26 @@ public class Shapes {
      * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
      * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
      *                    {@code false}
+     * @param grid        whether to draw a grid on the back, the floor and the left side of the space, {@code true} or
+     *                    {@code false}
+     * @param circumscribedSphere whether to draw the sphere around it
+     * @param circumscribedCuboid whether to draw the rectangular cuboid around it, upright
      * @return the SVG document, as a string
      */
     public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                             String axis, String eye, String light, String lightColor, String info) throws TransformerException {
+                             String axis, String eye, String light, String lightColor, String info, String grid,
+                             String circumscribedSphere, String circumscribedCuboid) throws TransformerException {
         try (var reset = inDegrees()) {
-            return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info);
+            return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid);
         }
     }
 
     private static String drawSolid(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                             String axis, String eye, String light, String lightColor, String info) throws TransformerException {
+                             String axis, String eye, String light, String lightColor, String info, String grid,
+                             String circumscribedSphere, String circumscribedCuboid) throws TransformerException {
+        // a sphere is its own circumscribed sphere
+        boolean sphere = Boolean.parseBoolean(circumscribedSphere) && !"SPHERE".equals(type);
+        boolean cuboid = Boolean.parseBoolean(circumscribedCuboid);
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
@@ -239,22 +261,33 @@ public class Shapes {
             document = document.withLightColor(lightColor.trim());
         }
         // the size that fills the drawing: as large as the unit solid fits
-        double scale = fittingRadius(distance) / reach(unit.circumscribedSphere());
+        // turned around the axis, it turns further from there
+        Rotation<RealNumber> orientation = startAngle == 0 ? null : RotationGroup.of(RealField.INSTANCE).rotation(turnAxis, RealNumber.of(Math.toRadians(startAngle)));
+        double fitting = fittingRadius(distance);
+        double scale = fitting / reach(unit.circumscribedSphere());
+        if (Boolean.parseBoolean(grid)) {
+            // a cube around the sphere the solid fits in, with as many lines in each direction
+            RealNumber side = RealNumber.of(2 * fitting);
+            RealNumber spacing = RealNumber.of(2 * fitting / GRID);
+            document.addGrid(b -> b
+                .size(new RectangularCuboid<>(side, side, side))
+                .spacing(new RectangularCuboid<>(spacing, spacing, spacing)));
+        }
         RealNumber s = RealNumber.of(scale);
         RealNumber h = RealNumber.of(scale * proportion);
         switch (type) {
-            case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s)), b -> b
-                .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
-            case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
-            case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
-            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h)), revolution(turnAxis, startAngle, hidden, color, turn));
-            default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n)), b -> b
-                .axis(turnAxis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES));
+            case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s), orientation), b -> b
+                .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid));
+            case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid));
+            case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid));
+            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid));
+            default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n), orientation), b -> b
+                .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid));
         }
         if (Boolean.parseBoolean(info)) {
             // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
             // in a darker shade of the color of the solid, if it is filled
-            document.addInfo(b -> b.shapes(List.of(unit)).color(SVGInfo.colorFor(color)));
+            document.addInfo(b -> b.shapes(List.of(LocatedSolid.atOrigin(unit, orientation))).period(turn).axis(turnAxis).frames(INFO_FRAMES).color(SVGInfo.colorFor(color)));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -279,19 +312,20 @@ public class Shapes {
      * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
      * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
      * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
+     * @param grid                   whether to draw a grid
      * @return the SVG document, as a string
      */
     public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
-                                String info) throws TransformerException {
+                                String info, String grid) throws TransformerException {
         try (var reset = inDegrees()) {
-            return drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+            return drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info, grid);
         }
     }
 
     private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
-                                String info) throws TransformerException {
+                                String info, String grid) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         RealNumber second = RealNumber.of(blank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
         String color = blank(fill) ? null : fill.trim();
@@ -302,7 +336,9 @@ public class Shapes {
         boolean round = ROUND.contains(type);
         Angle turned = blank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
         Duration turn = round ? null : period(period);
-        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).circumscribedCircle();
+        Figure<RealNumber, RealNumber> unitFigure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed);
+        LocatedFigure<RealNumber, RealNumber, Figure<RealNumber, RealNumber>> placed = LocatedFigure.atOrigin(unitFigure, turned);
+        LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = placed.circumscribedCircle();
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
             / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
@@ -311,25 +347,27 @@ public class Shapes {
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-            .withMetadata(metadata(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).getDescription()))
-            .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
+            .withMetadata(metadata(unitFigure.getDescription()));
+        if (Boolean.parseBoolean(grid)) {
+            document.addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
+        }
         if (Boolean.parseBoolean(info)) {
             // about the figure of size 1, which the height is relative to, and not about how large it is drawn
             // in a darker shade of the color of the figure, if it is filled
-            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned))).period(turn).color(SVGInfo.colorFor(color)));
+            document.addInfo(b -> b.shapes(List.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
         }
-        Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).times(s);
+        Figure<RealNumber, RealNumber> figure = unitFigure.times(s);
         if (figure instanceof Circle<RealNumber, RealNumber> c) {
-            document.addCircle(c, b -> b.circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addCircle(c, b -> b.angle(turned).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
-            document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addEllipse(ellipse, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
-            document.addRegularPolygon(polygon, b -> b
+            document.addRegularPolygon(polygon, b -> b.angle(turned)
                 .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
-            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addOutlinedFigure(outlined, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else {
-            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -433,28 +471,28 @@ public class Shapes {
      */
     static final double FILL_OPACITY = 0.2;
 
-    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, RealNumber ratio, int sides, long seed, Angle angle) {
+    static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, RealNumber ratio, int sides, long seed) {
         return switch (type) {
             case "CIRCLE" -> new Circle<>(size);
-            case "ELLIPSE" -> new Ellipse<>(size, height, angle);
-            case "RECTANGLE" -> new RotatedRectangle<>(size, height, angle);
-            case "REGULAR_POLYGON" -> new RegularPolygon<>(sides, size, angle);
-            case "STAR_POLYGON" -> new StarPolygon<>(sides, starStep(sides), size, angle);
+            case "ELLIPSE" -> new Ellipse<>(size, height);
+            case "RECTANGLE" -> new Rectangle<>(size, height);
+            case "REGULAR_POLYGON" -> new RegularPolygon<>(sides, size);
+            case "STAR_POLYGON" -> new StarPolygon<>(sides, starStep(sides), size);
             // the top above a point of the base (or of its extension): from there, the sides follow by Pythagoras
             case "TRIANGLE" -> new Triangle<>(
                 size.times(height.sqr().plus(ratio.minus(1).sqr()).sqrt()),
                 size.times(height.sqr().plus(ratio.sqr()).sqrt()),
-                size, angle);
-            case "PARALLELOGRAM" -> new Parallelogram<>(size, height.times(size), ratio.times(size), angle);
-            case "RHOMBUS" -> new Rhombus<>(size, height.times(size), angle);
-            case "TRAPEZOID" -> Trapezoid.isosceles(size, ratio.times(size), height.times(size)).rotate(angle);
-            case "KITE" -> new Kite<>(ratio.times(size), height.times(size), size, angle);
-            case "CONVEX_POLYGON" -> convexPolygon(sides, seed, size).rotate(angle);
+                size);
+            case "PARALLELOGRAM" -> new Parallelogram<>(size, height.times(size), ratio.times(size));
+            case "RHOMBUS" -> new Rhombus<>(size, height.times(size));
+            case "TRAPEZOID" -> Trapezoid.isosceles(size, ratio.times(size), height.times(size));
+            case "KITE" -> new Kite<>(ratio.times(size), height.times(size), size);
+            case "CONVEX_POLYGON" -> convexPolygon(sides, seed, size);
             case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size);
-            case "CIRCULAR_SECTOR" -> new CircularSector<>(size, radians(height), angle);
-            case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, radians(height), angle);
-            case "STADIUM" -> new Stadium<>(size, height.times(size), angle);
-            case "REULEAUX_TRIANGLE" -> new ReuleauxTriangle<>(size, angle);
+            case "CIRCULAR_SECTOR" -> new CircularSector<>(size, radians(height));
+            case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, radians(height));
+            case "STADIUM" -> new Stadium<>(size, height.times(size));
+            case "REULEAUX_TRIANGLE" -> new ReuleauxTriangle<>(size);
             default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
         };
     }
@@ -513,8 +551,9 @@ public class Shapes {
     }
 
     private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(
-        FieldVector3<RealNumber, RealNumber> axis, double startAngle, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn) {
-        return b -> b.axis(axis).startAngle(startAngle).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).rulings(12);
+        FieldVector3<RealNumber, RealNumber> axis, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn, boolean sphere, boolean cuboid) {
+        return b -> b.axis(axis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).rulings(12)
+            .circumscribedSphere(sphere).circumscribedCuboid(cuboid);
     }
 
     static Polyhedron<RealNumber, RealNumber> polyhedron(String type, RealNumber size, RealNumber height, int sides) {

@@ -39,6 +39,16 @@ public record Info(Key key, Supplier<Object> description) {
          * @since 1.1
          */
         SURFACE_AREA("surface area", "surfaceArea"),
+        /**
+         * The rectangular cuboid around a solid, upright, like {@link #CIRCUMSCRIBED_RECTANGLE} around a figure.
+         * @since 1.1
+         */
+        CIRCUMSCRIBED_CUBOID("⧉"),
+        /**
+         * The radius of the sphere around a solid, like {@link #CIRCUMSCRIBED_CIRCLE} around a figure.
+         * @since 1.1
+         */
+        CIRCUMSCRIBED_SPHERE("◍"),
         ;
 
         private final String name;

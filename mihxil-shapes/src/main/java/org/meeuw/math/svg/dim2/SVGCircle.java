@@ -5,6 +5,8 @@ import java.util.function.Consumer;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.Circle;
 import org.w3c.dom.Element;
 
@@ -18,8 +20,8 @@ public class SVGCircle<
 
 
     @lombok.Builder
-    private SVGCircle(Circle<E, C> circle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
-        super(circle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period, fill, fillOpacity);
+    private SVGCircle(Circle<E, C> circle, FieldVector2<E, C> location, Angle angle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(circle, location, angle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period, fill, fillOpacity);
     }
 
     @Override

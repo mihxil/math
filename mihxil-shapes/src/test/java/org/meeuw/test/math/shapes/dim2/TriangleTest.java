@@ -20,7 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -66,7 +65,7 @@ class TriangleTest implements FigureTheory<RealNumber, RealNumber, Triangle<Real
 
     @Override
     public Arbitrary<Triangle<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().between(0.05, 0.95), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((a, b, t, angle) -> new Triangle<>(element(a), element(b), element(Math.abs(a - b) + t * (a + b - Math.abs(a - b))), angle));
+        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().between(0.05, 0.95))
+            .as((a, b, t) -> new Triangle<>(element(a), element(b), element(Math.abs(a - b) + t * (a + b - Math.abs(a - b)))));
     }
 }

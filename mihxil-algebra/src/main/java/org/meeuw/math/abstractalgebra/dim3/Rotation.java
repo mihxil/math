@@ -18,111 +18,112 @@ package org.meeuw.math.abstractalgebra.dim3;
 import java.util.function.UnaryOperator;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.MultiplicativeGroupElement;
+import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.validation.Square;
 
 /**
+ * A rotation in three dimensions: an element of {@link RotationGroup SO(3)}, as a matrix with elements of a complete
+ * scalar field.
+ *
+ * @param <E> the type of the elements of the matrix, and of the vectors it rotates
  * @author Michiel Meeuwissen
  * @since 0.4
  */
-public class Rotation implements
-    MultiplicativeGroupElement<Rotation>,
-    UnaryOperator<CompleteFieldVector3<RealNumber>> {
+public class Rotation<E extends CompleteScalarFieldElement<E>> implements
+    MultiplicativeGroupElement<Rotation<E>>,
+    UnaryOperator<CompleteFieldVector3<E>> {
 
-    private static final RealNumber U = RealNumber.ONE;
-    private static final RealNumber Z = RealNumber.ZERO;
+    /**
+     * The rotation that rotates nothing, with real numbers.
+     */
+    public static final Rotation<RealNumber> ONE = RotationGroup.of(RealField.INSTANCE).one();
 
-    public static final Rotation ONE = new Rotation(new RealNumber[][]{
-        {U, Z, Z},
-        {Z, U, Z},
-        {Z, Z, U}
-    });
+    final FieldMatrix3<E, E> rot;
+    final RotationGroup<E> structure;
 
-
-    final FieldMatrix3<RealNumber, RealNumber> rot;
-
-    private Rotation(@Square(3) RealNumber[][] values) {
-        rot = FieldMatrix3.of(
-            values[0][0], values[0][1], values[0][2],
-            values[1][0], values[1][1], values[1][2],
-            values[2][0], values[2][1],values[2][2]
-        );
-    }
-    private Rotation(FieldMatrix3<RealNumber, RealNumber> rot) {
+    Rotation(FieldMatrix3<E, E> rot, RotationGroup<E> structure) {
         this.rot = rot;
+        this.structure = structure;
     }
 
-    public static Rotation Rx(double phi) {
-        RealNumber cos = RealNumber.of(phi).cos();
-        RealNumber sin = RealNumber.of(phi).sin();
-
-        return new Rotation(new RealNumber[][]{
-            {U, Z, Z},
-            {Z, cos, sin.negation()},
-            {Z, sin, cos},
-        });
+    /**
+     * A rotation around the x-axis, with real numbers.
+     * @param phi the angle, in radians
+     */
+    public static Rotation<RealNumber> Rx(double phi) {
+        return RotationGroup.of(RealField.INSTANCE).rotationX(RealNumber.of(phi));
     }
 
-    public static Rotation Ry(double phi) {
-        RealNumber cos = RealNumber.of(phi).cos();
-        RealNumber sin = RealNumber.of(phi).sin();
-        return new Rotation(new RealNumber[][]{
-            {cos, Z, sin},
-            {Z, U, Z},
-            {sin.negation(), Z, cos}
-        });
+    /**
+     * A rotation around the y-axis, with real numbers.
+     * @param phi the angle, in radians
+     */
+    public static Rotation<RealNumber> Ry(double phi) {
+        return RotationGroup.of(RealField.INSTANCE).rotationY(RealNumber.of(phi));
     }
 
-    public static Rotation Rz(double phi) {
-        RealNumber cos = RealNumber.of(phi).cos();
-        RealNumber sin = RealNumber.of(phi).sin();
-        return new Rotation(new RealNumber[][]{
-            {cos, sin.negation(), Z},
-            {sin, cos, Z},
-            {Z, Z, U}
-        });
+    /**
+     * A rotation around the z-axis, with real numbers.
+     * @param phi the angle, in radians
+     */
+    public static Rotation<RealNumber> Rz(double phi) {
+        return RotationGroup.of(RealField.INSTANCE).rotationZ(RealNumber.of(phi));
     }
 
     @Override
-    public @NonNull RotationGroup getStructure() {
-        return RotationGroup.INSTANCE;
+    public @NonNull RotationGroup<E> getStructure() {
+        return structure;
     }
 
     @Override
-    public Rotation times(Rotation multiplier) {
-        return new Rotation(
-            rot.times(multiplier.rot)
-        );
+    public Rotation<E> times(Rotation<E> multiplier) {
+        return new Rotation<>(rot.times(multiplier.rot), structure);
     }
 
-    protected CompleteFieldVector3<RealNumber> rotate(CompleteFieldVector3<RealNumber> in) {
+    /**
+     * Rotates a vector: the matrix times the vector. Like {@link #apply(CompleteFieldVector3)}, for every kind of vector
+     * with elements of the field.
+     *
+     * @since 1.1
+     */
+    public <V extends AbstractFieldVector3<E, E, V>> V rotate(V in) {
         return in.times(rot);
     }
 
-    public FieldMatrix3<RealNumber, RealNumber> asMatrix() {
+    public FieldMatrix3<E, E> asMatrix() {
         return rot;
     }
 
     @Override
-    public CompleteFieldVector3< RealNumber> apply(CompleteFieldVector3<RealNumber> in) {
+    public CompleteFieldVector3<E> apply(CompleteFieldVector3<E> in) {
         return rotate(in);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The matrix of a rotation is orthogonal, so its inverse is its transpose.
+     */
     @Override
-    public Rotation reciprocal() {
-        return new Rotation(
-            rot.reciprocal()
-        );
+    public Rotation<E> reciprocal() {
+        E[][] v = rot.values;
+        return new Rotation<>(FieldMatrix3.of(
+            v[0][0], v[1][0], v[2][0],
+            v[0][1], v[1][1], v[2][1],
+            v[0][2], v[1][2], v[2][2]
+        ), structure);
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
 
-        Rotation rotation = (Rotation) o;
-        return getStructure().getEquivalence().test(this, rotation);
+        Rotation<E> rotation = (Rotation<E>) o;
+        return structure.equals(rotation.structure) && getStructure().getEquivalence().test(this, rotation);
     }
 
     @Override

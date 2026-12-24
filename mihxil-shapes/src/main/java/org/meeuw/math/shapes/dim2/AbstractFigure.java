@@ -21,13 +21,12 @@ import java.util.stream.Collectors;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.Uncertain;
 
 /**
- * A figure in the plane that is determined by {@link #parameters() parameters}, of which the lengths scale with it,
- * and that can be turned by an {@link #angle() angle}.
+ * A figure in the plane that is determined by {@link #parameters() parameters}, of which the lengths scale with it.
+ * How it is turned is not part of it, but of where it is {@link LocatedFigure placed}.
  *
  * @param <S> the type of the figure itself
  * @since 1.1
@@ -39,26 +38,20 @@ public abstract class AbstractFigure<
     implements Figure<E, C> {
 
     protected final ScalarField<E, C> field;
-    protected final Angle angle;
 
-    protected AbstractFigure(ScalarField<E, C> field, Angle angle) {
+    protected AbstractFigure(ScalarField<E, C> field) {
         this.field = field;
-        this.angle = angle == null ? Angle.ZERO : angle;
     }
 
     /**
-     * The same figure, with each of its lengths changed, and turned by the given angle.
+     * The same figure, with each of its lengths changed.
      */
-    protected abstract S with(UnaryOperator<E> scale, Angle angle);
+    protected abstract S with(UnaryOperator<E> scale);
 
     /**
      * What determines the figure, by name: its lengths, and other things, like numbers of sides.
      */
     protected abstract Map<String, Object> parameters();
-
-    public Angle angle() {
-        return angle;
-    }
 
     @Override
     public ScalarField<E, C> field() {
@@ -67,44 +60,26 @@ public abstract class AbstractFigure<
 
     @Override
     public S times(E multiplier) {
-        return with(l -> l.times(multiplier), angle);
+        return with(l -> l.times(multiplier));
     }
 
     @Override
     public S times(long multiplier) {
-        return with(l -> l.times(multiplier), angle);
+        return with(l -> l.times(multiplier));
     }
 
     @Override
     public S times(double multiplier) {
-        return with(l -> l.times(multiplier), angle);
+        return with(l -> l.times(multiplier));
     }
 
     @Override
     public S dividedBy(long divisor) {
-        return with(l -> l.dividedBy(divisor), angle);
-    }
-
-    @Override
-    public S rotate(Angle rotation) {
-        return with(l -> l, angle.plus(rotation));
+        return with(l -> l.dividedBy(divisor));
     }
 
     /**
-     * A point of the figure as it is not turned, turned by its {@link #angle()} around the origin.
-     */
-    protected FieldVector2<C, C> turned(C x, C y) {
-        if (angle.isZero()) {
-            return FieldVector2.of(x, y);
-        }
-        C radians = angle.radians(field.completedField());
-        C cos = radians.cos();
-        C sin = radians.sin();
-        return FieldVector2.of(x.times(cos).minus(y.times(sin)), x.times(sin).plus(y.times(cos)));
-    }
-
-    /**
-     * The points, moved so that the center of the rectangle around them is the origin, and {@link #turned(CompleteScalarFieldElement, CompleteScalarFieldElement) turned}.
+     * The points, moved so that the center of the rectangle around them is the origin.
      */
     protected List<FieldVector2<C, C>> centered(List<FieldVector2<C, C>> points) {
         C minX = points.get(0).getX();
@@ -119,7 +94,7 @@ public abstract class AbstractFigure<
         }
         C cx = minX.plus(maxX).dividedBy(2);
         C cy = minY.plus(maxY).dividedBy(2);
-        return points.stream().map(p -> turned(p.getX().minus(cx), p.getY().minus(cy))).toList();
+        return points.stream().map(p -> FieldVector2.of(p.getX().minus(cx), p.getY().minus(cy))).toList();
     }
 
     /**
@@ -149,9 +124,6 @@ public abstract class AbstractFigure<
             return false;
         }
         AbstractFigure<?, ?, ?> figure = (AbstractFigure<?, ?, ?>) other;
-        if (!angle.equals(figure.angle)) {
-            return false;
-        }
         Iterator<Object> others = figure.parameters().values().iterator();
         for (Object value : parameters().values()) {
             Object otherValue = others.next();
@@ -177,9 +149,6 @@ public abstract class AbstractFigure<
             return false;
         }
         AbstractFigure<?, ?, ?> figure = (AbstractFigure<?, ?, ?>) other;
-        if (!angle.equals(figure.angle)) {
-            return false;
-        }
         Iterator<Object> others = figure.parameters().values().iterator();
         for (Object value : parameters().values()) {
             Object otherValue = others.next();
@@ -210,8 +179,7 @@ public abstract class AbstractFigure<
     public String parametersString() {
         return parameters().entrySet().stream()
             .map(e -> e.getKey() + ": " + e.getValue())
-            .collect(Collectors.joining(", "))
-            + Angle.parameter(angle);
+            .collect(Collectors.joining(", "));
     }
 
     @Override

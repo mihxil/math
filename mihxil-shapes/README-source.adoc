@@ -70,12 +70,12 @@ image:{docs}/shapes/cuboid.svg[width={iwidth},title="cuboid", link="{docs}/shape
 === The Platonic solids
 
 The polyhedra all have their vertices, edges and faces, and from those their volume and surface area. Like all solids,
-they also have the sphere and the cuboid around them (`circumscribedSphere()`, `circumscribedCuboid()`). With an `axis`
-and a `startAngle`, a solid is drawn turned.
+they also have the sphere and the cuboid around them (`circumscribedSphere()`, `circumscribedCuboid()`). Placed with an
+orientation (a `Rotation`, here around an axis), a solid is drawn turned, as a figure in the plane is with an angle.
 
 [source,java]
 ----
-include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=platonicSolids,indent=0]
+include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=platonicSolids;turned,indent=0]
 ----
 
 image:{docs}/shapes/platonic-solids.svg[width=420,title="platonic solids", link="{docs}/shapes/platonic-solids.svg"]

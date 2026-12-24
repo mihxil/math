@@ -12,7 +12,6 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dihedral.DihedralGroup;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
 
@@ -31,7 +30,6 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
     private final int n;
     @Symbol("a")
     private final E size;
-    private final Angle angle;
     private final ScalarField<E, C> field;
 
 
@@ -39,32 +37,24 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
      *
      * @param n Number of sides
      * @param size Length of each side
-     * @param angle TODO, move to RotatedRegularPolygon
      */
-    public RegularPolygon(@Min(3) int n, E size, Angle angle) {
+    public RegularPolygon(@Min(3) int n, E size) {
         this.n = n;
         this.size = size;
-        this.angle = angle;
         this.field = size.getStructure();
-    }
-
-
-    public RegularPolygon(@Min(3) int n, E size) {
-        this(n, size, Angle.ZERO);
     }
 
 
     public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> RegularPolygon<C, C> withCircumScribedRadius(int n, E radius) {
         return new RegularPolygon<>(n,
-            radius.complete().times(2).times(radius.getStructure().pi().dividedBy(n).sin()), Angle.ZERO
+            radius.complete().times(2).times(radius.getStructure().pi().dividedBy(n).sin())
         );
     }
 
     public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> RegularPolygon<E, C> withCircumScribedRadiusFloor(int n, E radius) {
 
         return new RegularPolygon<>(n,
-            radius.complete().times(2).times(radius.getStructure().pi().dividedBy(n).sin()).floor().approx(radius.getStructure()),
-            Angle.ZERO
+            radius.complete().times(2).times(radius.getStructure().pi().dividedBy(n).sin()).floor().approx(radius.getStructure())
         );
     }
 
@@ -93,7 +83,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
 
     @Override
     public RegularPolygon<C, C> complete() {
-        return new RegularPolygon<>(n, size.complete(), angle);
+        return new RegularPolygon<>(n, size.complete());
     }
 
     public DihedralGroup dihedralGroup() {
@@ -132,7 +122,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
 
     @Override
     public String toString() {
-        return parametersString() + (size.isOne() ? "" : ", size: %s".formatted(size)) + Angle.parameter(angle);
+        return parametersString() + (size.isOne() ? "" : ", size: %s".formatted(size));
     }
 
     /**
@@ -155,28 +145,23 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
     @Override
     public RegularPolygon<E, C> times(E multiplier) {
         E newSize = size.times(multiplier);
-        return new RegularPolygon<>(n, newSize, angle);
+        return new RegularPolygon<>(n, newSize);
     }
 
     @Override
     public RegularPolygon<E, C> dividedBy(@NotZero long divisor) {
         E newSize = size.dividedBy(divisor);
-        return new RegularPolygon<>(n, newSize, angle);
+        return new RegularPolygon<>(n, newSize);
     }
 
     @Override
     public RegularPolygon<E, C> times(long multiplier) {
-        return new RegularPolygon<>(n, size.times(multiplier), angle);
+        return new RegularPolygon<>(n, size.times(multiplier));
     }
 
     @Override
     public RegularPolygon<E, C> times(double multiplier) {
-        return new RegularPolygon<>(n, size.times(multiplier), angle);
-    }
-
-    @Override
-    public RegularPolygon<E, C> rotate(Angle angle) {
-        return new RegularPolygon<>(n, size, this.angle.plus(angle));
+        return new RegularPolygon<>(n, size.times(multiplier));
     }
 
     @SuppressWarnings("unchecked")
@@ -207,10 +192,9 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
         } else {
             offset = field.zero().complete();
         }
-        C baseAngle = this.angle.radians(field().completedField());
         return IntStream.range(0, n)
             .mapToObj(i -> {
-                @radians C angle = offset.plus(step.times(i)).plus(baseAngle);
+                @radians C angle = offset.plus(step.times(i));
                 return FieldVector2.of(
                     angle.cos().times(radius), angle.sin().times(radius)
                 );

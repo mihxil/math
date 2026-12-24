@@ -25,7 +25,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 /**
  * A trapezoid, given by its bottom and top sides, which are parallel, its height, and how far the top side starts to
@@ -59,8 +58,8 @@ public class Trapezoid<E extends ScalarFieldElement<E, C>, C extends CompleteSca
     @Symbol("d")
     private final E offset;
 
-    public Trapezoid(E base, E top, E height, E offset, Angle angle) {
-        super(base.getStructure(), angle);
+    public Trapezoid(E base, E top, E height, E offset) {
+        super(base.getStructure());
         if (!base.isPositive() || !top.isPositive() || !height.isPositive()) {
             throw new IllegalArgumentException("Lengths must be positive: " + base + ", " + top + ", " + height);
         }
@@ -68,10 +67,6 @@ public class Trapezoid<E extends ScalarFieldElement<E, C>, C extends CompleteSca
         this.top = top;
         this.height = height;
         this.offset = offset;
-    }
-
-    public Trapezoid(E base, E top, E height, E offset) {
-        this(base, top, height, offset, Angle.ZERO);
     }
 
     /**
@@ -82,8 +77,8 @@ public class Trapezoid<E extends ScalarFieldElement<E, C>, C extends CompleteSca
     }
 
     @Override
-    protected Trapezoid<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Trapezoid<>(scale.apply(base), scale.apply(top), scale.apply(height), scale.apply(offset), angle);
+    protected Trapezoid<E, C> with(UnaryOperator<E> scale) {
+        return new Trapezoid<>(scale.apply(base), scale.apply(top), scale.apply(height), scale.apply(offset));
     }
 
     @Override
@@ -98,7 +93,7 @@ public class Trapezoid<E extends ScalarFieldElement<E, C>, C extends CompleteSca
 
     @Override
     public Trapezoid<C, C> complete() {
-        return new Trapezoid<>(base.complete(), top.complete(), height.complete(), offset.complete(), angle);
+        return new Trapezoid<>(base.complete(), top.complete(), height.complete(), offset.complete());
     }
 
     @Override

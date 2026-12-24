@@ -15,11 +15,9 @@
  */
 package org.meeuw.math.shapes.dim2;
 
-import java.util.Iterator;
-
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
-import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.shapes.Angle;
 
 /**
  * A figure in the plane of which the edges are straight lines and arcs of circles, given by its {@link #outline()}.
@@ -32,34 +30,18 @@ public interface OutlinedFigure<
     extends Figure<E, C> {
 
     /**
-     * Its edges, as it is located and turned.
+     * Its edges, around its own origin.
      */
     Outline<C> outline();
 
     /**
      * {@inheritDoc}
      * <p>
-     * By default, the rectangle around the {@link Outline#extremes() extremes} of its outline.
+     * By default, the rectangle around the {@link Outline#extremes() extremes} of its outline, turned.
      */
     @Override
-    default LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle() {
-        Iterator<FieldVector2<C, C>> points = outline().extremes().iterator();
-        FieldVector2<C, C> first = points.next();
-        C minX = first.getX();
-        C maxX = minX;
-        C minY = first.getY();
-        C maxY = minY;
-        while (points.hasNext()) {
-            FieldVector2<C, C> p = points.next();
-            minX = AbstractFigure.min(minX, p.getX());
-            maxX = AbstractFigure.max(maxX, p.getX());
-            minY = AbstractFigure.min(minY, p.getY());
-            maxY = AbstractFigure.max(maxY, p.getY());
-        }
-        return new LocatedFigure<>(
-            new Rectangle<>(maxX.minus(minX), maxY.minus(minY)),
-            FieldVector2.of(minX.plus(maxX).dividedBy(2), minY.plus(maxY).dividedBy(2))
-        );
+    default LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle) {
+        return Rectangle.around(outline().rotate(angle).extremes());
     }
 
     /**

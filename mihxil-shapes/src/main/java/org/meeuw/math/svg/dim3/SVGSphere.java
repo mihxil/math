@@ -23,9 +23,11 @@ import java.util.function.DoubleFunction;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.Sphere;
 import org.meeuw.math.shapes.dim3.projection.Projection;
+import org.meeuw.math.svg.dim3.Drawing.Circle;
 import org.w3c.dom.Element;
 
 import static org.meeuw.math.svg.SVG.createElement;
@@ -108,14 +110,25 @@ public class SVGSphere<
     private final boolean shaded = true;
 
     /**
-     * The axis through the poles. Defaults to the y-axis, i.e. vertical.
+     * Whether to draw the sphere around the solid, see {@link LocatedSolid#circumscribedSphere()}.
+     *
+     * @since 1.1
      */
-    private final FieldVector3<E, C> axis;
+    private final boolean circumscribedSphere;
 
     /**
-     * The angle (in degrees) the meridians are turned around the axis. Defaults to 0.
+     * Whether to draw the rectangular cuboid around the solid, with its sides parallel to the axes, see
+     * {@link LocatedSolid#circumscribedCuboid()}. When the solid turns, it changes with it.
+     *
+     * @since 1.1
      */
-    private final double startAngle;
+    private final boolean circumscribedCuboid;
+
+    /**
+     * The axis through the poles, as long as the sphere is not turned. Defaults to the y-axis, i.e. vertical. The
+     * {@link LocatedSolid#orientation() orientation} turns it, and the meridians, and the sphere turns around it.
+     */
+    private final FieldVector3<E, C> axis;
 
     /**
      * If not {@code null}, the sphere turns around once in this time.
@@ -127,20 +140,6 @@ public class SVGSphere<
      */
     @lombok.Builder.Default
     private final int frames = 72;
-
-    /**
-     * A circle in space, in doubles: {@code center + radius (cos θ u + sin θ v)}.
-     */
-    private record Circle(double[] center, double radius, double[] u, double[] v) {
-        double[] at(double theta) {
-            double c = Math.cos(theta);
-            double s = Math.sin(theta);
-            return new double[]{
-                center[0] + radius * (c * u[0] + s * v[0]),
-                center[1] + radius * (c * u[1] + s * v[1]),
-                center[2] + radius * (c * u[2] + s * v[2])};
-        }
-    }
 
     /**
      * An arc to draw: its points in space, and whether it is behind the sphere. It goes from the angle {@code from} to
@@ -169,9 +168,9 @@ public class SVGSphere<
         // per frame, per circle: the visible and the hidden arc
         List<List<Arc[]>> frameArcs = new ArrayList<>();
         // the meridian m at frame f, also between frames
-        BiFunction<Integer, Double, Circle> meridianAt = (m, f) -> meridian(Math.PI * m / meridians + (turning ? Math.PI / meridians * f / (count - 1) : 0) + Math.toRadians(startAngle));
+        BiFunction<Integer, Double, Circle> meridianAt = (m, f) -> meridian(Math.PI * m / meridians + (turning ? Math.PI / meridians * f / (count - 1) : 0));
         for (int f = 0; f < count; f++) {
-            double turn = (turning ? Math.PI / meridians * f / (count - 1) : 0) + Math.toRadians(startAngle);
+            double turn = turning ? Math.PI / meridians * f / (count - 1) : 0;
             List<Arc[]> arcs = new ArrayList<>();
             for (Circle circle : fixed) {
                 arcs.add(arcs(circle, projection));
@@ -202,6 +201,7 @@ public class SVGSphere<
         for (List<double[]> part : Drawing.split(outlinePoints, occluders, false)) {
             polyline(g, part, projection, stroke, opacity(part), occluders.stream().anyMatch(o -> o.hides(Drawing.middle(part))));
         }
+        Circumscribed.draw(svgDocument, g, sphere, circumscribedSphere, circumscribedCuboid, axis, period, frames);
     }
 
     /**
@@ -530,32 +530,36 @@ public class SVGSphere<
      * The outline: the circle where the lines of sight touch the sphere.
      */
     private Circle outline(Projection<C, C> projection) {
-        double[] c = center();
-        double r = radius();
-        double[] eye = Drawing.eye(projection);
-        double[] w = eye != null ? Drawing.minus(eye, c) : towardsViewer(projection);
-        double distance = Math.sqrt(Drawing.dot(w, w));
-        double[] unit = {w[0] / distance, w[1] / distance, w[2] / distance};
-        double[][] perpendicular = Drawing.perpendicular(unit);
-        if (eye == null) {
-            return new Circle(c, r, perpendicular[0], perpendicular[1]);
-        }
-        double shift = r * r / distance;
-        return new Circle(
-            new double[]{c[0] + shift * unit[0], c[1] + shift * unit[1], c[2] + shift * unit[2]},
-            r * Math.sqrt(Math.max(0, 1 - r * r / (distance * distance))),
-            perpendicular[0], perpendicular[1]);
+        return Drawing.outline(center(), radius(), projection, towardsViewer(projection));
     }
 
     /**
-     * The axis through the poles, and two directions perpendicular to it (and to each other).
+     * The axis through the poles, and two directions perpendicular to it (and to each other), turned by the
+     * {@link LocatedSolid#orientation() orientation}.
      */
     private double[][] basis() {
-        double[] k = axis == null ? new double[]{0, 1, 0} : Drawing.doubles(axis);
-        double length = Math.sqrt(Drawing.dot(k, k));
-        k = new double[]{k[0] / length, k[1] / length, k[2] / length};
-        double[][] perpendicular = Drawing.perpendicular(k);
-        return new double[][]{k, perpendicular[0], perpendicular[1]};
+        C one = one();
+        C zero = one.getStructure().zero();
+        FieldVector3<C, C> k = axis == null ? FieldVector3.of(zero, one, zero) : axis.complete();
+        k = k.dividedBy(k.abs());
+        double[][] perpendicular = Drawing.perpendicular(Drawing.doubles(k));
+        Rotation<C> orientation = sphere.orientation();
+        if (orientation.isOne()) {
+            return new double[][]{Drawing.doubles(k), perpendicular[0], perpendicular[1]};
+        }
+        FieldVector3<C, C> poles = orientation.rotate(k);
+        return new double[][]{
+            Drawing.doubles(poles),
+            turned(orientation, perpendicular[0]),
+            turned(orientation, perpendicular[1])
+        };
+    }
+
+    private double[] turned(Rotation<C> orientation, double[] v) {
+        C one = one();
+        FieldVector3<C, C> vector = FieldVector3.of(one.times(v[0]), one.times(v[1]), one.times(v[2]));
+        FieldVector3<C, C> turned = orientation.rotate(vector);
+        return Drawing.doubles(turned);
     }
 
     private double opacity(List<double[]> points3) {

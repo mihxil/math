@@ -14,8 +14,8 @@ import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.integers.ModuloField;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.shapes.dim2.LocatedFigure;
 import org.meeuw.math.shapes.dim2.Rectangle;
-import org.meeuw.math.shapes.dim2.RotatedRectangle;
 
 import static org.meeuw.assertj.Assertions.assertThat;
 import static org.meeuw.assertj.Assertions.assertThatAlgebraically;
@@ -24,7 +24,7 @@ import static org.meeuw.math.abstractalgebra.reals.RealField.element;
 import static org.meeuw.math.shapes.Angle.degrees;
 
 @WithNumberConfiguration(rationals = "FRACTION")
-public class RectangleTest implements FigureTheory<RealNumber, RealNumber, RotatedRectangle<RealNumber, RealNumber>> {
+public class RectangleTest implements FigureTheory<RealNumber, RealNumber, Rectangle<RealNumber, RealNumber>> {
 
     Rectangle<RealNumber, RealNumber> rectangle = new Rectangle<>(
         exactly(1024d), exactly(576d));
@@ -55,15 +55,14 @@ public class RectangleTest implements FigureTheory<RealNumber, RealNumber, Rotat
     @Test
     void circumscribedRectangle() {
         // 90 degrees
-        assertThat(rectangle.rotate(degrees(90)).circumscribedRectangle(
-        ).shape().aspectRatio()).isEqualTo("9:16");
+        assertThat(rectangle.circumscribedRectangle(degrees(90)).shape().aspectRatio()).isEqualTo("9:16");
 
-        assertThat( rectangle.rotate(degrees(90)).circumscribedRectangle().shape()).hasToString("Rectangle{576x1024}");
+        assertThat(LocatedFigure.atOrigin(rectangle, degrees(90)).circumscribedRectangle().shape()).hasToString("Rectangle{576x1024}");
     }
 
     @Test
     void circumscribedRectangleDegrees() {
-        assertThat(rectangle.rotate( degrees(90)).circumscribedRectangle().shape().aspectRatio()).isEqualTo("9:16");
+        assertThat(rectangle.circumscribedRectangle(degrees(90)).shape().aspectRatio()).isEqualTo("9:16");
     }
 
 
@@ -120,21 +119,23 @@ public class RectangleTest implements FigureTheory<RealNumber, RealNumber, Rotat
 
     @Test
     void rotated90() {
-        assertThat(rectangle.rotate(degrees(90)).toString()).isEqualTo("Rectangle{576x1024}");
+        assertThat(rectangle.circumscribedRectangle(degrees(90)).shape().toString()).isEqualTo("Rectangle{576x1024}");
+        assertThat(rectangle.circumscribedRectangle(degrees(270)).shape().toString()).isEqualTo("Rectangle{576x1024}");
+        assertThat(rectangle.circumscribedRectangle(degrees(180)).shape().toString()).isEqualTo("Rectangle{1024x576}");
     }
 
     @Test
     @WithNumberConfiguration(maxPrecision = 0)
     void rotated45() {
-        assertThat(rectangle.rotate(degrees(45)).toString()).isEqualTo("RotatedRectangle{1024x576, 45°}");
-        assertThat(rectangle.rotate(degrees(50)).circumscribedRectangle().shape().toString()).isEqualTo("Rectangle{1099x1155}");
+        assertThat(LocatedFigure.atOrigin(rectangle, degrees(45)).toString()).isEqualTo("Rectangle{1024x576} turned 45°");
+        assertThat(rectangle.circumscribedRectangle(degrees(50)).shape().toString()).isEqualTo("Rectangle{1099x1155}");
     }
 
 
     @Override
-    public Arbitrary<@NonNull RotatedRectangle<RealNumber, RealNumber>> datapoints() {
+    public Arbitrary<@NonNull Rectangle<RealNumber, RealNumber>> datapoints() {
         return Arbitraries.doubles().ofScale(3).between(0.001, 1000)
             .flatMap(width -> Arbitraries.doubles().ofScale(3).between(0.001, 1000)
-                .map(height -> new RotatedRectangle<>(element(width), element(height))));
+                .map(height -> new Rectangle<>(element(width), element(height))));
     }
 }

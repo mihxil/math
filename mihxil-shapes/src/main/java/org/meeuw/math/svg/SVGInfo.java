@@ -14,6 +14,8 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.Formulas;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.text.RationalNumberConfiguration;
 import org.meeuw.math.abstractalgebra.reals.RealField;
@@ -23,8 +25,10 @@ import org.meeuw.math.arithmetic.ast.Expression;
 import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
+import org.meeuw.math.shapes.Located;
 import org.meeuw.math.shapes.Shape;
-import org.meeuw.math.shapes.dim2.Figure;
+import org.meeuw.math.shapes.dim2.LocatedFigure;
+import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
@@ -39,13 +43,15 @@ public class SVGInfo<
 
     private final Predicate<Info> filter;
 
-    private final List<? extends Shape<E, C, ?, ?>> shapes;
+    private final List<? extends Located<E, C, ?>> shapes;
 
     private final boolean mathml;
 
     private static final int MATHML_SCALE = 10;
 
     private final Duration period;
+
+    private final FieldVector3<E, C> axis;
 
     /**
      * The color of the info, if none is given: a dark gray, which goes with everything.
@@ -63,28 +69,39 @@ public class SVGInfo<
     private final String color;
 
     /**
-     * For how many moments of a turn the info is calculated: it changes at those moments.
+     * For how many moments of a turn the info is calculated, if not given: it changes at those moments. Our choice: every 5°.
      */
     private static final int FRAMES = 72;
 
+    private final int frames;
+
     /**
      * @param filter which info to write, or {@code null} for all
-     * @param shapes the shapes to describe, or {@code null} for those of the document. E.g. the shapes as large as
-     *               they are, while they are drawn larger (since 1.1)
+     * @param shapes the shapes to describe, as they are placed, or {@code null} for those of the document. E.g. the
+     *               shapes as large as they are, while they are drawn larger (since 1.1)
      * @param mathml whether to write the formulas also in MathML, for viewers that can show it, or {@code null} for
      *               {@code true} (since 1.1)
      * @param period if not {@code null}, the figures turn in this time, like they are drawn, and what changes with that
      *               (like the rectangle around them) is written apart, at the bottom, changing with it (since 1.1)
      * @param color  the color of the text, or {@code null} for {@link #DEFAULT_COLOR}. See also
      *               {@link #colorFor(String)} (since 1.1)
+     * @param axis   the axis around which solids turn, with a {@code period}, or {@code null} for the y-axis, like they
+     *               are drawn (since 1.1)
+     * @param frames for how many moments of a turn what changes is calculated, or {@code null} for 72, i.e. every 5°.
+     *               Fewer are calculated faster (since 1.1)
      */
     @lombok.Builder
-    private SVGInfo(Predicate<Info> filter, List<? extends Shape<E, C, ?, ?>> shapes, Boolean mathml, Duration period, String color) {
+    private SVGInfo(Predicate<Info> filter, List<? extends Located<E, C, ?>> shapes, Boolean mathml, Duration period, String color, FieldVector3<E, C> axis, Integer frames) {
         this.color = color == null ? DEFAULT_COLOR : color;
         if (period != null && (period.isNegative() || period.isZero())) {
             throw new IllegalArgumentException("The period of a turn must be positive, but is " + period);
         }
         this.period = period;
+        this.axis = axis;
+        this.frames = frames == null ? FRAMES : frames;
+        if (this.frames < 1) {
+            throw new IllegalArgumentException("The number of frames must be positive, but is " + frames);
+        }
         this.filter = filter == null ? i -> true : filter;
         this.shapes = shapes;
         this.mathml = mathml == null || mathml;
@@ -107,6 +124,8 @@ public class SVGInfo<
     @Override
     public void fill(SVGDocument<E, C>  svgDocument, Element g) {
         List<List<Line>> frames = new ArrayList<>();
+        // the lines that are the same at every moment of a turn, like those with a formula, are made only once
+        Map<Object, Object> cache = new HashMap<>();
         try (var reset = ConfigurationService.setConfiguration((b) -> b
             .configure(NumberConfiguration.class, (nc) ->
                 nc.withMaximalPrecision(1))
@@ -114,10 +133,10 @@ public class SVGInfo<
                 rc.withMode(RationalNumberConfiguration.Mode.DECIMAL_WITH_REPEAT)
             )
         )) {
-            for (int frame = 0; frame < (period == null ? 1 : FRAMES); frame++) {
+            for (int frame = 0; frame < (period == null ? 1 : this.frames); frame++) {
                 List<Line> lines = new ArrayList<>();
-                for (Shape<E, C, ?, ?> shape : shapes == null ? svgDocument.shapes : shapes) {
-                    lines(turned(shape, frame), lines);
+                for (Located<E, C, ?> shape : shapes == null ? svgDocument.shapes : shapes) {
+                    lines(turned(shape, frame), lines, cache);
                 }
                 frames.add(lines);
             }
@@ -167,15 +186,24 @@ public class SVGInfo<
     }
 
     /**
-     * The shape as it has turned at the frame, if it is a figure that turns.
+     * The shape as it has turned at the frame: a figure around its location, a solid around the {@code axis}.
      */
-    private Shape<E, C, ?, ?> turned(Shape<E, C, ?, ?> shape, int frame) {
-        if (frame == 0 || !(shape instanceof Figure<?, ?> figure)) {
+    private Located<E, C, ?> turned(Located<E, C, ?> shape, int frame) {
+        if (frame == 0) {
             return shape;
         }
-        @SuppressWarnings("unchecked")
-        Figure<E, C> f = (Figure<E, C>) figure;
-        return f.rotate(Angle.turns(RationalNumber.of(frame, FRAMES)));
+        if (shape instanceof LocatedFigure<E, C, ?> figure) {
+            return figure.rotate(Angle.turns(RationalNumber.of(frame, frames)));
+        }
+        if (shape instanceof LocatedSolid<E, C, ?> solid) {
+            var field = solid.shape().field();
+            RotationGroup<C> group = RotationGroup.of(field.completedField());
+            C one = group.getField().one();
+            C zero = group.getField().zero();
+            FieldVector3<C, C> direction = axis == null ? FieldVector3.of(zero, one, zero) : axis.complete();
+            return solid.rotate(group.rotation(direction, field.pi().times(2 * frame).dividedBy(frames)));
+        }
+        return shape;
     }
 
     /**
@@ -225,39 +253,65 @@ public class SVGInfo<
         return group;
     }
 
-    private void lines(Shape<E, C, ?, ?> shape, List<Line> lines) {
+    @SuppressWarnings("unchecked")
+    private void lines(Located<E, C, ?> located, List<Line> lines, Map<Object, Object> cache) {
+        // what the shape is does not change when it turns, where it is placed may: that is a line of its own
+        Shape<E, C, ?, ?> shape = located.shape();
         lines.add(Line.of(shape.toString()));
-        List<Info> infos = shape.info().filter(filter).toList();
-        Map<Info.Key, Formulas.Known> formulas = new EnumMap<>(Info.Key.class);
-        for (Info i : infos) {
-            i.key().method().flatMap(shape::formula).ifPresent(f -> formulas.put(i.key(), f));
+        String placement = located.placementString();
+        // when turning, also when it is not turned yet: so that every moment has the same lines
+        if (!placement.isEmpty() || period != null) {
+            lines.add(Line.of(placement));
         }
+        List<Info> infos = located.info().filter(filter).toList();
+        Map<Info.Key, Formulas.Known> formulas = (Map<Info.Key, Formulas.Known>) cache.computeIfAbsent(List.of("formulas", shape), k -> {
+            Map<Info.Key, Formulas.Known> result = new EnumMap<>(Info.Key.class);
+            for (Info i : infos) {
+                i.key().method().flatMap(shape::formula).ifPresent(f -> result.put(i.key(), f));
+            }
+            return result;
+        });
         if (!formulas.isEmpty()) {
             // what the symbols in the formulas are
-            Map<String, Object> symbols = Formulas.symbols(shape);
-            lines.add(new Line(
-                symbols.entrySet().stream()
-                    .map(s -> ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.UNICODE) + " = " + s.getValue())
-                    .collect(Collectors.joining(", ")),
-                symbols.entrySet().stream()
-                    .map(s -> math(ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.MATHML)) + escape(" = " + s.getValue()))
-                    .collect(Collectors.joining(escape(", "))),
-                true));
+            lines.add((Line) cache.computeIfAbsent(List.of("symbols", shape), k -> symbols(shape)));
         }
         for (Info i : infos) {
             Formulas.Known formula = formulas.get(i.key());
             if (formula == null) {
                 lines.add(Line.of(i.key() + ": " + i.descriptionString()));
             } else {
-                Expression<RealNumber> expression = AST.formula(formula.formula(), RealField.INSTANCE);
-                String before = i.key() + ": " + (formula.approximation() ? "≈ " : "");
-                String after = " = " + i.descriptionString();
-                lines.add(new Line(
-                    before + ExpressionFormatter.unicode(expression) + after,
-                    escape(before) + ExpressionFormatter.mathml(expression) + escape(after),
-                    true));
+                String description = i.descriptionString();
+                lines.add((Line) cache.computeIfAbsent(List.of(i.key(), formula, description), k -> formulaLine(i.key(), formula, description)));
             }
         }
+    }
+
+    /**
+     * The line that says what the symbols in the formulas of the shape are.
+     */
+    private Line symbols(Shape<E, C, ?, ?> shape) {
+        Map<String, Object> symbols = Formulas.symbols(shape);
+        return new Line(
+                symbols.entrySet().stream()
+                    .map(s -> ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.UNICODE) + " = " + s.getValue())
+                    .collect(Collectors.joining(", ")),
+                symbols.entrySet().stream()
+                    .map(s -> math(ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.MATHML)) + escape(" = " + s.getValue()))
+                    .collect(Collectors.joining(escape(", "))),
+                true);
+    }
+
+    /**
+     * The line of an info with a formula: the formula, and its value.
+     */
+    private Line formulaLine(Info.Key key, Formulas.Known formula, String description) {
+        Expression<RealNumber> expression = AST.formula(formula.formula(), RealField.INSTANCE);
+        String before = key + ": " + (formula.approximation() ? "≈ " : "");
+        String after = " = " + description;
+        return new Line(
+            before + ExpressionFormatter.unicode(expression) + after,
+            escape(before) + ExpressionFormatter.mathml(expression) + escape(after),
+            true);
     }
 
     /**

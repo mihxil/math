@@ -5,6 +5,7 @@ import lombok.Getter;
 import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
 import org.meeuw.math.validation.NotZero;
@@ -51,10 +52,10 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
     }
 
     /**
-     * The cube with edges of twice the radius.
+     * The cube with edges of twice the radius, however it is turned.
      */
     @Override
-    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid() {
+    public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid(Rotation<C> orientation) {
         C diameter = radius.complete().times(2);
         return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, diameter, diameter));
     }

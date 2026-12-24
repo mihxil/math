@@ -25,7 +25,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 /**
  * A rhombus, given by its two diagonals, the one horizontal, the other vertical. Its center is at the origin.
@@ -48,8 +47,8 @@ public class Rhombus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
     @Symbol("q")
     private final E q;
 
-    public Rhombus(E p, E q, Angle angle) {
-        super(p.getStructure(), angle);
+    public Rhombus(E p, E q) {
+        super(p.getStructure());
         if (!p.isPositive() || !q.isPositive()) {
             throw new IllegalArgumentException("Lengths must be positive: " + p + ", " + q);
         }
@@ -57,13 +56,9 @@ public class Rhombus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
         this.q = q;
     }
 
-    public Rhombus(E p, E q) {
-        this(p, q, Angle.ZERO);
-    }
-
     @Override
-    protected Rhombus<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Rhombus<>(scale.apply(p), scale.apply(q), angle);
+    protected Rhombus<E, C> with(UnaryOperator<E> scale) {
+        return new Rhombus<>(scale.apply(p), scale.apply(q));
     }
 
     @Override
@@ -76,7 +71,7 @@ public class Rhombus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
 
     @Override
     public Rhombus<C, C> complete() {
-        return new Rhombus<>(p.complete(), q.complete(), angle);
+        return new Rhombus<>(p.complete(), q.complete());
     }
 
     @Override
@@ -102,7 +97,7 @@ public class Rhombus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
         C halfQ = q.complete().dividedBy(2);
         C zero = halfP.getStructure().zero();
         return Stream.of(
-            turned(halfP, zero), turned(zero, halfQ), turned(halfP.negation(), zero), turned(zero, halfQ.negation())
+            FieldVector2.of(halfP, zero), FieldVector2.of(zero, halfQ), FieldVector2.of(halfP.negation(), zero), FieldVector2.of(zero, halfQ.negation())
         );
     }
 }

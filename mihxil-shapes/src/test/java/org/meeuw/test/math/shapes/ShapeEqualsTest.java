@@ -81,7 +81,7 @@ class ShapeEqualsTest {
     @Test
     void ellipsesWithAnotherAngle() {
         withLooseEquals(() ->
-            assertThat(new Ellipse<>(one, almostOne.times(2), Angle.degrees(30))).isNotEqualTo(new Ellipse<>(one, almostOne.times(2), Angle.degrees(60)))
+            assertThat(LocatedFigure.atOrigin(new Ellipse<>(one, almostOne.times(2)), Angle.degrees(30))).isNotEqualTo(LocatedFigure.atOrigin(new Ellipse<>(one, almostOne.times(2)), Angle.degrees(60)))
         );
     }
 }

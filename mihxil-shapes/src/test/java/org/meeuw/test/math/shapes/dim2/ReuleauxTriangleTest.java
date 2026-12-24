@@ -19,7 +19,6 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -49,7 +48,7 @@ class ReuleauxTriangleTest implements FigureTheory<RealNumber, RealNumber, Reule
 
     @Override
     public Arbitrary<ReuleauxTriangle<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((s, angle) -> new ReuleauxTriangle<>(element(s), angle));
+        return Arbitraries.doubles().ofScale(3).between(0.1, 100)
+            .map(s -> new ReuleauxTriangle<>(element(s)));
     }
 }

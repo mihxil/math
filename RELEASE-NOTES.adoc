@@ -115,6 +115,30 @@ milliseconds.
 `BasicAlgebraicBinaryOperator.MODULUS` and `ScalarField.OPERATORS` are removed: no structure offered the operator.
 `ScalarFieldElement#mod` is still there, and the integers have `EUCLIDEAN_MODULO` (`%`).
 
+==== Orientation is part of the placement
+
+A figure in the plane has no angle any more, like a solid in space never had one: how it is turned is part of where it
+is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (location and an orientation, a 3D
+`Rotation`).
+
+* The constructors of `Ellipse`, `RegularPolygon`, `Triangle`, `Parallelogram`, `Rhombus`, `Kite`, `Stadium`, ... have no
+  `Angle` parameter any more: leave it out, and place the figure with `LocatedFigure.atOrigin(figure, angle)` or
+  `new LocatedFigure<>(figure, location, angle)`. The `Ellipse` has no `ANGLE` info line any more.
+* `RotatedRectangle` is removed: use a `Rectangle`, placed with an angle.
+* `Figure#rotate(Angle)` is deprecated, and returns a `LocatedFigure` instead of a `Figure`. Code like
+  `rectangle.rotate(angle).circumscribedRectangle().shape()` still compiles; replace it by
+  `rectangle.circumscribedRectangle(angle).shape()`.
+* Figures implement `circumscribedRectangle(Angle)`; `circumscribedRectangle()` is that for `Angle.ZERO`. Solids
+  likewise implement `circumscribedCuboid(Rotation)`.
+* The builders of `SVGCircle`, `SVGEllipse`, `SVGPolygon`, `SVGRegularPolygon` and `SVGOutlinedFigure` have an `angle`;
+  those of `SVGPolyhedron`, `SVGSolidOfRevolution` and `SVGSphere` have no `startAngle` any more: give the
+  `LocatedSolid` an orientation, e.g. `RotationGroup.of(field).rotation(axis, radians)`. Their `axis` is still the axis
+  around which they turn when animated.
+* `SVGInfo.Builder.shapes` takes `Located` shapes (`LocatedFigure`, `LocatedSolid`), so that what is written about the
+  circumscribed rectangle is about the figure as it is turned.
+* The 3D `Rotation` and `RotationGroup` (in `mihxil-algebra`) are generic, like `Rotation2`: `Rotation<RealNumber>`.
+  `RotationGroup.INSTANCE` is replaced by `RotationGroup.of(RealField.INSTANCE)`.
+
 ==== For implementers
 
 * `NumberOperations#orderOfMagnitude` has no default implementation any more.
@@ -155,7 +179,9 @@ milliseconds.
   `getConstant` of a name that is no constant gives nothing.
 * The info that `SVGInfo` writes in a drawing is dark gray (`SVGInfo.DEFAULT_COLOR`) instead of blue. Set
   `SVGInfo.Builder.color("blue")` to keep it blue.
-* The `toString()` of figures that are turned ends with their angle, in the same way for all of them:
-  `RotatedRectangle{1024x576, 45°}` instead of `RotatedRectangle{1024x576 45°}`; ellipses and regular polygons now write
-  it too. In radians it is preceded by `angle:`.
+* Figures write no angle in their `toString()` any more (`RotatedRectangle{1024x576 45°}` was), placed figures write it
+  after the figure: `Rectangle{1024x576} turned 45°`.
+* The info that `SVGInfo` writes starts with what the shape is (its `toString()`), followed by where it is placed and how
+  it is turned on a line of its own (`Located#placementString()`), instead of the `toString()` of the located shape.
+  The info of solids also has the cuboid and the sphere around them.
 * `AngleConfiguration.Unit` has a fourth unit, `GRADIANS`: a `switch` over its values needs a case for it.

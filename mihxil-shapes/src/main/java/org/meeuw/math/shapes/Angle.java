@@ -20,6 +20,8 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
 import org.meeuw.math.abstractalgebra.circlegroup.CircleElement;
+import org.meeuw.math.abstractalgebra.dim2.Rotation2;
+import org.meeuw.math.abstractalgebra.dim2.Rotation2Group;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.text.configuration.AngleConfiguration;
 
@@ -103,6 +105,17 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
         };
     }
 
+
+    /**
+     * The rotation in the plane by this angle, as an element of the {@link Rotation2Group rotation group} with elements
+     * of the given field.
+     *
+     * @param field the field of the elements of the rotation matrix
+     * @since 1.1
+     */
+    public <C extends CompleteScalarFieldElement<C>> Rotation2<C> rotation(CompleteScalarField<C> field) {
+        return Rotation2Group.of(field).rotation(radians(field));
+    }
 
     /**
      * Returns this angle in radians in the supplied complete field.

@@ -25,7 +25,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 /**
  * A parallelogram, given by the length of its base, its height, and how far its top side is shifted along the base.
@@ -54,8 +53,8 @@ public class Parallelogram<E extends ScalarFieldElement<E, C>, C extends Complet
     @Symbol("d")
     private final E offset;
 
-    public Parallelogram(E base, E height, E offset, Angle angle) {
-        super(base.getStructure(), angle);
+    public Parallelogram(E base, E height, E offset) {
+        super(base.getStructure());
         if (!base.isPositive() || !height.isPositive()) {
             throw new IllegalArgumentException("Lengths must be positive: " + base + ", " + height);
         }
@@ -64,13 +63,9 @@ public class Parallelogram<E extends ScalarFieldElement<E, C>, C extends Complet
         this.offset = offset;
     }
 
-    public Parallelogram(E base, E height, E offset) {
-        this(base, height, offset, Angle.ZERO);
-    }
-
     @Override
-    protected Parallelogram<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Parallelogram<>(scale.apply(base), scale.apply(height), scale.apply(offset), angle);
+    protected Parallelogram<E, C> with(UnaryOperator<E> scale) {
+        return new Parallelogram<>(scale.apply(base), scale.apply(height), scale.apply(offset));
     }
 
     @Override
@@ -84,7 +79,7 @@ public class Parallelogram<E extends ScalarFieldElement<E, C>, C extends Complet
 
     @Override
     public Parallelogram<C, C> complete() {
-        return new Parallelogram<>(base.complete(), height.complete(), offset.complete(), angle);
+        return new Parallelogram<>(base.complete(), height.complete(), offset.complete());
     }
 
     @Override

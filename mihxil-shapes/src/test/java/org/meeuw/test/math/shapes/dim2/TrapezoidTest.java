@@ -19,7 +19,6 @@ import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -44,7 +43,7 @@ class TrapezoidTest implements FigureTheory<RealNumber, RealNumber, Trapezoid<Re
 
     @Override
     public Arbitrary<Trapezoid<RealNumber, RealNumber>> datapoints() {
-        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(-100, 100), Arbitraries.integers().between(0, 359).map(Angle::degrees))
-            .as((a, b, h, d, angle) -> new Trapezoid<>(element(a), element(b), element(h), element(d), angle));
+        return Combinators.combine(Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(0.1, 100), Arbitraries.doubles().ofScale(3).between(-100, 100))
+            .as((a, b, h, d) -> new Trapezoid<>(element(a), element(b), element(h), element(d)));
     }
 }

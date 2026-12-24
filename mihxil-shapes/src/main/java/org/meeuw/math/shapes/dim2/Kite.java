@@ -25,7 +25,6 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 /**
  * A kite, given by the two parts in which its vertical diagonal, its axis, is divided by the horizontal one, and the
@@ -54,8 +53,8 @@ public class Kite<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFi
     @Symbol("q")
     private final E width;
 
-    public Kite(E top, E bottom, E width, Angle angle) {
-        super(top.getStructure(), angle);
+    public Kite(E top, E bottom, E width) {
+        super(top.getStructure());
         if (!top.isPositive() || !bottom.isPositive() || !width.isPositive()) {
             throw new IllegalArgumentException("Lengths must be positive: " + top + ", " + bottom + ", " + width);
         }
@@ -64,13 +63,9 @@ public class Kite<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFi
         this.width = width;
     }
 
-    public Kite(E top, E bottom, E width) {
-        this(top, bottom, width, Angle.ZERO);
-    }
-
     @Override
-    protected Kite<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Kite<>(scale.apply(top), scale.apply(bottom), scale.apply(width), angle);
+    protected Kite<E, C> with(UnaryOperator<E> scale) {
+        return new Kite<>(scale.apply(top), scale.apply(bottom), scale.apply(width));
     }
 
     @Override
@@ -84,7 +79,7 @@ public class Kite<E extends ScalarFieldElement<E, C>, C extends CompleteScalarFi
 
     @Override
     public Kite<C, C> complete() {
-        return new Kite<>(top.complete(), bottom.complete(), width.complete(), angle);
+        return new Kite<>(top.complete(), bottom.complete(), width.complete());
     }
 
     @Override

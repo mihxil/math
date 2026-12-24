@@ -21,7 +21,6 @@ import java.util.stream.Stream;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.shapes.Angle;
 
 /**
  * The convex hull of points in the plane: the smallest convex polygon around them, found with Andrew's monotone chain
@@ -42,16 +41,12 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
      * @param points the points, of which those on the hull are its vertices
      * @throws IllegalArgumentException if they are all on one line
      */
-    public ConvexPolygon(Collection<FieldVector2<E, C>> points, Angle angle) {
-        super(points.iterator().next().getX().getStructure(), angle);
+    public ConvexPolygon(Collection<FieldVector2<E, C>> points) {
+        super(points.iterator().next().getX().getStructure());
         this.hull = hull(points);
         if (hull.size() < 3) {
             throw new IllegalArgumentException("The points are on one line: " + points);
         }
-    }
-
-    public ConvexPolygon(Collection<FieldVector2<E, C>> points) {
-        this(points, Angle.ZERO);
     }
 
     @SafeVarargs
@@ -95,8 +90,8 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
     }
 
     @Override
-    protected ConvexPolygon<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new ConvexPolygon<>(hull.stream().map(p -> FieldVector2.of(scale.apply(p.getX()), scale.apply(p.getY()))).toList(), angle);
+    protected ConvexPolygon<E, C> with(UnaryOperator<E> scale) {
+        return new ConvexPolygon<>(hull.stream().map(p -> FieldVector2.of(scale.apply(p.getX()), scale.apply(p.getY()))).toList());
     }
 
     @Override
@@ -110,7 +105,7 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
      */
     @Override
     public boolean eq(Figure<E, C> other) {
-        if (!(other instanceof ConvexPolygon<E, C> polygon) || !angle.equals(polygon.angle) || hull.size() != polygon.hull.size()) {
+        if (!(other instanceof ConvexPolygon<E, C> polygon) || hull.size() != polygon.hull.size()) {
             return false;
         }
         int n = hull.size();
@@ -134,7 +129,7 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
 
     @Override
     public ConvexPolygon<C, C> complete() {
-        return new ConvexPolygon<>(hull.stream().map(FieldVector2::complete).toList(), angle);
+        return new ConvexPolygon<>(hull.stream().map(FieldVector2::complete).toList());
     }
 
     /**
@@ -169,6 +164,6 @@ public class ConvexPolygon<E extends ScalarFieldElement<E, C>, C extends Complet
 
     @Override
     public Stream<FieldVector2<C, C>> vertices() {
-        return hull.stream().map(p -> turned(p.getX().complete(), p.getY().complete()));
+        return hull.stream().map(p -> FieldVector2.of(p.getX().complete(), p.getY().complete()));
     }
 }

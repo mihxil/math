@@ -23,8 +23,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
+import org.meeuw.math.abstractalgebra.dim3.Rotation;
+import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.shapes.Angle;
@@ -103,9 +106,9 @@ public class SVGTest {
                 .addGrid(b -> b.spacing(spacing))
                 .addInfo()
                 .addRegularPolygon(
-                    new RegularPolygon<>(3, element(size.width().doubleValue() / 2))
-                        .rotate(Angle.degrees(10)),
+                    new RegularPolygon<>(3, element(size.width().doubleValue() / 2)),
                     s -> s
+                        .angle(Angle.degrees(10))
                         .circumscribedCircle(true)
                         .circumscribedRectangle(true)
                         .inscribedCircle(true)
@@ -119,16 +122,16 @@ public class SVGTest {
     // tag::otherShapes[]
     @Test
     void rectangle() throws Exception {
-        Rectangle<RationalNumber, BigDecimalElement> rectangle = new RotatedRectangle<>(
+        Rectangle<RationalNumber, BigDecimalElement> rectangle = new Rectangle<>(
             RationalNumber.of(100),
-            RationalNumber.of(170))
-            .rotate(Angle.degrees(10));
+            RationalNumber.of(170));
 
         var svg = default2DDocument()
             .withSize(size)
             .addGrid(b -> b.spacing( spacing))
             .addInfo()
             .addPolygon(rectangle, s -> {
+                s.angle(Angle.degrees(10));
                 s.circumscribedCircle(true);
                 s.circumscribedRectangle(true);
 
@@ -162,14 +165,14 @@ public class SVGTest {
     void ellipse() throws Exception {
         Ellipse<RationalNumber, BigDecimalElement> ellipse = new Ellipse<>(
             RationalNumber.of(100),
-            RationalNumber.of (80),
-            Angle.degrees(45));
+            RationalNumber.of (80));
 
         var document = default2DDocument()
             .withSize(size)
             .addGrid(b -> b.spacing(spacing))
             .addInfo()
             .addEllipse(ellipse, s -> s
+                .angle(Angle.degrees(45))
                 .circumscribedCircle(true)
                 .circumscribedRectangle(true)
             );
@@ -182,25 +185,25 @@ public class SVGTest {
     static Stream<Arguments> moreFigures() {
         RationalNumber r = RationalNumber.of(80);
         return Stream.of(
-            Arguments.of("triangle", new Triangle<>(RationalNumber.of(120), RationalNumber.of(150), RationalNumber.of(170))),
-            Arguments.of("parallelogram", new Parallelogram<>(RationalNumber.of(110), RationalNumber.of(90), RationalNumber.of(50))),
-            Arguments.of("rhombus", new Rhombus<>(RationalNumber.of(160), RationalNumber.of(100), Angle.degrees(20))),
-            Arguments.of("trapezoid", Trapezoid.isosceles(RationalNumber.of(160), RationalNumber.of(80), RationalNumber.of(90))),
-            Arguments.of("kite", new Kite<>(RationalNumber.of(50), RationalNumber.of(110), RationalNumber.of(120))),
-            Arguments.of("pentagram", new StarPolygon<>(5, 2, r)),
-            Arguments.of("heptagram", new StarPolygon<>(7, 3, r)),
+            Arguments.of("triangle", new Triangle<>(RationalNumber.of(120), RationalNumber.of(150), RationalNumber.of(170)), Angle.ZERO),
+            Arguments.of("parallelogram", new Parallelogram<>(RationalNumber.of(110), RationalNumber.of(90), RationalNumber.of(50)), Angle.ZERO),
+            Arguments.of("rhombus", new Rhombus<>(RationalNumber.of(160), RationalNumber.of(100)), Angle.degrees(20)),
+            Arguments.of("trapezoid", Trapezoid.isosceles(RationalNumber.of(160), RationalNumber.of(80), RationalNumber.of(90)), Angle.ZERO),
+            Arguments.of("kite", new Kite<>(RationalNumber.of(50), RationalNumber.of(110), RationalNumber.of(120)), Angle.ZERO),
+            Arguments.of("pentagram", new StarPolygon<>(5, 2, r), Angle.ZERO),
+            Arguments.of("heptagram", new StarPolygon<>(7, 3, r), Angle.ZERO),
             Arguments.of("convex-polygon", ConvexPolygon.of(
                 FieldVector2.of(RationalNumber.of(-80), RationalNumber.of(-20)),
                 FieldVector2.of(RationalNumber.of(-10), RationalNumber.of(-70)),
                 FieldVector2.of(RationalNumber.of(70), RationalNumber.of(-40)),
                 FieldVector2.of(RationalNumber.of(0), RationalNumber.of(0)),
                 FieldVector2.of(RationalNumber.of(60), RationalNumber.of(60)),
-                FieldVector2.of(RationalNumber.of(-50), RationalNumber.of(70)))),
-            Arguments.of("annulus", new Annulus<>(r, RationalNumber.of(45))),
-            Arguments.of("circular-sector", new CircularSector<>(r, Angle.degrees(120))),
-            Arguments.of("circular-segment", new CircularSegment<>(r, Angle.degrees(240))),
-            Arguments.of("stadium", new Stadium<>(RationalNumber.of(45), RationalNumber.of(80), Angle.degrees(30))),
-            Arguments.of("reuleaux-triangle", new ReuleauxTriangle<>(RationalNumber.of(140)))
+                FieldVector2.of(RationalNumber.of(-50), RationalNumber.of(70))), Angle.ZERO),
+            Arguments.of("annulus", new Annulus<>(r, RationalNumber.of(45)), Angle.ZERO),
+            Arguments.of("circular-sector", new CircularSector<>(r, Angle.degrees(120)), Angle.ZERO),
+            Arguments.of("circular-segment", new CircularSegment<>(r, Angle.degrees(240)), Angle.ZERO),
+            Arguments.of("stadium", new Stadium<>(RationalNumber.of(45), RationalNumber.of(80)), Angle.degrees(30)),
+            Arguments.of("reuleaux-triangle", new ReuleauxTriangle<>(RationalNumber.of(140)), Angle.ZERO)
         );
     }
 
@@ -231,15 +234,15 @@ public class SVGTest {
      */
     @ParameterizedTest
     @MethodSource("moreFigures")
-    void moreFigures(String name, Figure<RationalNumber, BigDecimalElement> figure) throws Exception {
+    void moreFigures(String name, Figure<RationalNumber, BigDecimalElement> figure, Angle angle) throws Exception {
         var document = default2DDocument()
             .withSize(size)
             .addGrid(b -> b.spacing(spacing))
             .addInfo();
         if (figure instanceof OutlinedFigure<RationalNumber, BigDecimalElement> outlined) {
-            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(true).circumscribedRectangle(true));
+            document.addOutlinedFigure(outlined, b -> b.angle(angle).circumscribedCircle(true).circumscribedRectangle(true));
         } else {
-            document.addPolygon((Polygon<RationalNumber, BigDecimalElement>) figure, b -> b.circumscribedCircle(true).circumscribedRectangle(true));
+            document.addPolygon((Polygon<RationalNumber, BigDecimalElement>) figure, b -> b.angle(angle).circumscribedCircle(true).circumscribedRectangle(true));
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, name + ".svg"))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
@@ -279,10 +282,9 @@ public class SVGTest {
         for (int i = 0; i < types.length; i++) {
             document.addPolyhedron(new LocatedSolid<>(
                 new PlatonicSolid<>(types[i], RationalNumber.of(edges[i])),
-                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> s
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO),
                 // turned a bit, to show some depth
-                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
-                .startAngle(30)
+                turned(point(1, 2, 0), 30)), s -> {}
             );
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "platonic-solids.svg"))) {
@@ -326,9 +328,8 @@ public class SVGTest {
             double circumradius = new ArchimedeanSolid<>(types[i], RealNumber.of(1.0)).vertices().findFirst().orElseThrow().abs().doubleValue();
             document.addPolyhedron(new LocatedSolid<>(
                 new ArchimedeanSolid<>(types[i], RationalNumber.of(Math.round(320 / circumradius), 10)),
-                FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO)), s -> s
-                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
-                .startAngle(30)
+                FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO),
+                turned(point(1, 2, 0), 30)), s -> {}
             );
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "archimedean-solids.svg"))) {
@@ -349,9 +350,8 @@ public class SVGTest {
             double circumradius = new CatalanSolid<>(types[i], RealNumber.of(1.0)).vertices().mapToDouble(v -> v.abs().doubleValue()).max().orElseThrow();
             document.addPolyhedron(new LocatedSolid<>(
                 new CatalanSolid<>(types[i], RationalNumber.of(Math.round(320 / circumradius), 10)),
-                FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO)), s -> s
-                .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
-                .startAngle(30)
+                FieldVector3.of(RationalNumber.of(-160 + 80 * (i % 5)), RationalNumber.of(-80 + 80 * (i / 5)), RationalNumber.ZERO),
+                turned(point(1, 2, 0), 30)), s -> {}
             );
         }
         try (FileOutputStream fos = new FileOutputStream(new File(dest, "catalan-solids.svg"))) {
@@ -431,19 +431,19 @@ public class SVGTest {
     // tag::filledSolids[]
     @Test
     void filledSolids() throws Exception {
-        filledSolids("filled-solids.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.startAngle(30));
+        filledSolids("filled-solids.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), 30, s -> {});
     }
     // end::filledSolids[]
 
     // tag::filledSolidsTurning[]
     @Test
     void filledSolidsTurning() throws Exception {
-        filledSolids("filled-solids-turning.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), s -> s.period(Duration.ofSeconds(20)).frames(36));
+        filledSolids("filled-solids-turning.svg", new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_ICOSAHEDRON, RationalNumber.of(13)), 0, s -> s.period(Duration.ofSeconds(20)).frames(36));
     }
     // end::filledSolidsTurning[]
 
     // tag::filledSolidsHelper[]
-    void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> middle, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
+    void filledSolids(String file, Polyhedron<RationalNumber, BigDecimalElement> middle, int degrees, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) throws Exception {
         var document = default3DDocument()
             .withSize(RectangularCuboid.of(420, 120, 100))
             .withProjection(new CentralProjection<>(eye(0, 0, 1000)));
@@ -462,7 +462,8 @@ public class SVGTest {
             String color = colors[i];
             document.addPolyhedron(new LocatedSolid<>(
                 solids.get(i),
-                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -> how.accept(s
+                FieldVector3.of(RationalNumber.of(-160 + 80 * i), RationalNumber.ZERO, RationalNumber.ZERO),
+                turned(point(1, 2, 0), degrees)), s -> how.accept(s
                 .fill(color)
                 .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))));
         }
@@ -494,9 +495,8 @@ public class SVGTest {
         document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(40)), point(-30, 0, 0)), s -> sphere.accept(s
             .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(-3), RationalNumber.of(1)))));
         document.addPolyhedron(new LocatedSolid<>(
-            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(35, 10, -40)), p -> polyhedron.accept(p
-            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
-            .startAngle(30)));
+            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(35, 10, -40), turned(point(1, 2, 0), 30)), p -> polyhedron.accept(p
+            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))));
         document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(45, 5, 40)), sphere);
         try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
@@ -522,10 +522,10 @@ public class SVGTest {
             .withSize(RectangularCuboid.of(200, 140, 100))
             .withProjection(new CentralProjection<>(eye(0, 0, 600)));
         FieldVector3<RationalNumber, BigDecimalElement> axis = FieldVector3.of(RationalNumber.of(1), RationalNumber.ZERO, RationalNumber.of(1));
-        document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20)),
-            s -> how.accept(s.axis(axis).startAngle(25).rulings(12)));
-        document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20)),
-            s -> how.accept(s.axis(axis).startAngle(-30).rulings(12)));
+        document.addCylinder(new LocatedSolid<>(new Cylinder<>(RationalNumber.of(25), RationalNumber.of(70)), point(-45, 0, -20), turned(axis, 25)),
+            s -> how.accept(s.axis(axis).rulings(12)));
+        document.addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(30), RationalNumber.of(70)), point(45, 0, -20), turned(axis, -30)),
+            s -> how.accept(s.axis(axis).rulings(12)));
         document.addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(20)), point(-15, 25, 40)), s -> {});
         try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
@@ -549,15 +549,13 @@ public class SVGTest {
         var document = default3DDocument()
             .withSize(RectangularCuboid.of(200, 140, 100))
             .withProjection(new CentralProjection<>(eye(0, 0, 600)));
-        Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> turned = s -> how.accept(s
-            .axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO))
-            .startAngle(30));
+        Rotation<BigDecimalElement> turned = turned(point(1, 2, 0), 30);
         document.addPolyhedron(new LocatedSolid<>(
-            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(-35, -10, -60)), turned);
+            new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(60)), point(-35, -10, -60), turned), how);
         document.addPolyhedron(new LocatedSolid<>(
-            new PlatonicSolid<>(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(35)), point(10, 15, 20)), turned);
+            new PlatonicSolid<>(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(35)), point(10, 15, 20), turned), how);
         document.addPolyhedron(new LocatedSolid<>(
-            new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(20)), point(50, -25, -30)), turned);
+            new ArchimedeanSolid<>(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(20)), point(50, -25, -30), turned), how);
         try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
             SVG.marshal(document.buildDocument(), new StreamResult(fos));
         }
@@ -569,6 +567,15 @@ public class SVGTest {
         return FieldVector3.of(RationalNumber.of(x), RationalNumber.of(y), RationalNumber.of(z));
     }
     // end::point[]
+
+    // tag::turned[]
+    /**
+     * A rotation by a number of degrees around an axis, to place a solid with.
+     */
+    static Rotation<BigDecimalElement> turned(FieldVector3<RationalNumber, BigDecimalElement> axis, int degrees) {
+        return RotationGroup.of(BigDecimalField.INSTANCE).rotation(axis.complete(), Angle.degrees(degrees).radians(BigDecimalField.INSTANCE));
+    }
+    // end::turned[]
 
     // tag::eye[]
     static FieldVector3<BigDecimalElement, BigDecimalElement> eye(long x, long y, long z) {
