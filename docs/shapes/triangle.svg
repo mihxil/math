@@ -76,9 +76,9 @@
                 <circle cx="-85.0" cy="19.37329799813845" fill="#ff0000" r="1.1"/>
             </g>
             <!--Circumscribed circle of Triangle{a: 120, b: 150, c: 170}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="87.17984099162302" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="87.17984099162302" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Triangle{a: 120, b: 150, c: 170}-->
-            <rect fill="none" height="103.23487514578967" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="170.0" x="-85.0" y="-83.86157714765122"/>
+            <rect class="mihxil-circumscribed" fill="none" height="103.23487514578967" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="170.0" x="-85.0" y="-83.86157714765122"/>
         </g>
     </g>
     <g>

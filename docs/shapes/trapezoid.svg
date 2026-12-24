@@ -76,9 +76,9 @@
                 <circle cx="-80.0" cy="45.0" fill="#ff0000" r="1.1"/>
             </g>
             <!--Circumscribed circle of Trapezoid{base: 160, top: 80, height: 90, offset: 40}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="91.7877987534291" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="91.7877987534291" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Trapezoid{base: 160, top: 80, height: 90, offset: 40}-->
-            <rect fill="none" height="90.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="160.0" x="-80.0" y="-45.0"/>
+            <rect class="mihxil-circumscribed" fill="none" height="90.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="160.0" x="-80.0" y="-45.0"/>
         </g>
     </g>
     <g>

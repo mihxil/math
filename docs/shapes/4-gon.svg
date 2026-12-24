@@ -75,12 +75,12 @@
                 <!--Dot showing the first vertex-->
                 <circle cx="70.5" cy="-70.5" fill="#ff0000" r="1.1"/>
                 <!--Inscribed circle of {4}, size: 141-->
-                <circle fill="none" r="70.5" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+                <circle class="mihxil-inscribed" fill="none" r="70.5" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
             <!--Circumscribed circle of {4}, size: 141-->
-            <circle cx="0.0" cy="0.0" fill="none" r="99.7020561473032" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="99.7020561473032" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {4}, size: 141-->
-            <rect fill="none" height="141.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="141.0" x="-70.5" y="-70.5"/>
+            <rect class="mihxil-circumscribed" fill="none" height="141.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="141.0" x="-70.5" y="-70.5"/>
         </g>
     </g>
     <g>

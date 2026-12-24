@@ -77,10 +77,10 @@
                     <circle cx="80.0" cy="0.0" fill="#ff0000" r="1.1"/>
                 </g>
                 <!--Circumscribed circle of Rhombus{p: 160, q: 100}-->
-                <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+                <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
             <!--Circumscribed rectangle of Rhombus{p: 160, q: 100}-->
-            <rect fill="none" height="93.96926207859084" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.35081932574533" x="-75.17540966287267" y="-46.98463103929542"/>
+            <rect class="mihxil-circumscribed" fill="none" height="93.96926207859084" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.35081932574533" x="-75.17540966287267" y="-46.98463103929542"/>
         </g>
     </g>
     <g>

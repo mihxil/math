@@ -26,6 +26,7 @@ import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.Projection;
+import org.meeuw.math.svg.SVG;
 import org.w3c.dom.Element;
 
 import static org.meeuw.math.svg.SVG.createElement;
@@ -99,6 +100,8 @@ final class Circumscribed {
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
         polygon.setAttribute("points", points.get(0));
         polygon.setAttribute("fill", "none");
+        // so that it can be styled, e.g. to stand out against another background
+        polygon.setAttribute("class", SVG.CIRCUMSCRIBED);
         polygon.setAttribute("stroke", svgDocument.stroke());
         polygon.setAttribute("stroke-opacity", "0.3");
         polygon.setAttribute("stroke-dasharray", "1,1");
@@ -125,6 +128,7 @@ final class Circumscribed {
         g.appendChild(g.getOwnerDocument().createComment("Circumscribed cuboid of " + solid));
         Element group = createElement(g.getOwnerDocument(), "g");
         group.setAttribute("fill", "none");
+        group.setAttribute("class", SVG.CIRCUMSCRIBED);
         group.setAttribute("stroke", "blue");
         group.setAttribute("stroke-opacity", "0.3");
         group.setAttribute("stroke-dasharray", "2,1");

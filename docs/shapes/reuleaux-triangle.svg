@@ -74,9 +74,9 @@
                 <path d="M 70.0 40.414518843273804 A 140.0 140.0 0 0 1 -70.0 40.414518843273804 A 140.0 140.0 0 0 1 2.0876104766515643E-98 -80.82903768654761 A 140.0 140.0 0 0 1 70.0 40.414518843273804 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
             </g>
             <!--Circumscribed circle of ReuleauxTriangle{width: 140}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="80.82903768654761" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="80.82903768654761" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of ReuleauxTriangle{width: 140}-->
-            <rect fill="none" height="140.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="140.0" x="-70.0" y="-80.82903768654761"/>
+            <rect class="mihxil-circumscribed" fill="none" height="140.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="140.0" x="-70.0" y="-80.82903768654761"/>
         </g>
     </g>
     <g>

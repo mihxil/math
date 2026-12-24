@@ -74,9 +74,9 @@
                 <path d="M -69.2820323027551 40.0 A 80.0 80.0 0 1 1 69.2820323027551 40.0 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
             </g>
             <!--Circumscribed circle of CircularSegment{radius: 80, central angle: 240°}-->
-            <circle cx="0.0" cy="-20.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="-20.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of CircularSegment{radius: 80, central angle: 240°}-->
-            <rect fill="none" height="120.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="160.0" x="-80.0" y="-80.0"/>
+            <rect class="mihxil-circumscribed" fill="none" height="120.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="160.0" x="-80.0" y="-80.0"/>
         </g>
     </g>
     <g>

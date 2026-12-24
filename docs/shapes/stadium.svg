@@ -75,10 +75,10 @@
                     <path d="M -40.0 -45.0 L 40.0 -45.0 A 45.0 45.0 0 0 1 40.0 45.0 L -40.0 45.0 A 45.0 45.0 0 0 1 -40.0 -45.0 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
                 </g>
                 <!--Circumscribed circle of Stadium{radius: 45, length: 80}-->
-                <circle cx="0.0" cy="0.0" fill="none" r="85.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+                <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="85.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
             <!--Circumscribed rectangle of Stadium{radius: 45, length: 80}-->
-            <rect fill="none" height="130.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="159.28203230275508" x="-79.64101615137754" y="-65.0"/>
+            <rect class="mihxil-circumscribed" fill="none" height="130.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="159.28203230275508" x="-79.64101615137754" y="-65.0"/>
         </g>
     </g>
     <g>

@@ -8,6 +8,7 @@ import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
+import org.meeuw.math.svg.SVG;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -49,6 +50,8 @@ public class SVGRegularPolygon<
         Circle<?, ?> circle = shape.inscribedCircle();
         Element inscribed = createElement(doc, "circle");
         inscribed.setAttribute("r", "" + circle.radius().doubleValue());
+        // so that it can be styled, e.g. to stand out against another background
+        inscribed.setAttribute("class", SVG.INSCRIBED);
         inscribed.setAttribute("stroke", svgDocument.stroke());
         inscribed.setAttribute("stroke-opacity", "0.3");
         inscribed.setAttribute("stroke-dasharray", "1,1");

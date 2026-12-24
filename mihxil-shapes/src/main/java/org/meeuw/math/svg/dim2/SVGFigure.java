@@ -13,6 +13,7 @@ import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
+import org.meeuw.math.svg.SVG;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -233,6 +234,8 @@ public abstract class SVGFigure<
         circumscribed.setAttribute("r", "" + circle.radius().doubleValue());
         circumscribed.setAttribute("cx", "" + offset.getX().doubleValue());
         circumscribed.setAttribute("cy", "" + offset.getY().doubleValue());
+        // so that it can be styled, e.g. to stand out against another background
+        circumscribed.setAttribute("class", SVG.CIRCUMSCRIBED);
         circumscribed.setAttribute("stroke", svgDocument.stroke());
         circumscribed.setAttribute("stroke-opacity", "0.3");
         circumscribed.setAttribute("stroke-dasharray", "1,1");
@@ -257,6 +260,7 @@ public abstract class SVGFigure<
         circumscribed.setAttribute("y", "" + (rect.height().doubleValue() / -2 + offset.getY().doubleValue()));
         circumscribed.setAttribute("height", "" + rect.height().doubleValue());
         circumscribed.setAttribute("width", "" + rect.width().doubleValue());
+        circumscribed.setAttribute("class", SVG.CIRCUMSCRIBED);
         circumscribed.setAttribute("stroke", "blue");
         circumscribed.setAttribute("stroke-opacity", "0.3");
         circumscribed.setAttribute("stroke-dasharray", "2,1");

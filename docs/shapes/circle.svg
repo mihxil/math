@@ -74,7 +74,7 @@
                 <circle r="100.0" stroke="black" stroke-width="1"/>
             </g>
             <!--Circumscribed rectangle of Circle{100}-->
-            <rect fill="none" height="200.0" stroke="red" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="200.0" x="-100.0" y="-100.0"/>
+            <rect class="mihxil-circumscribed" fill="none" height="200.0" stroke="red" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="200.0" x="-100.0" y="-100.0"/>
         </g>
     </g>
     <g>

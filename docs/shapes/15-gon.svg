@@ -75,12 +75,12 @@
                 <!--Dot showing the first vertex-->
                 <circle cx="-8.800920431123205E-100" cy="-98.59955406725467" fill="#ff0000" r="1.1"/>
                 <!--Inscribed circle of {15}, size: 41-->
-                <circle fill="none" r="96.44491724430831" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+                <circle class="mihxil-inscribed" fill="none" r="96.44491724430831" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
             <!--Circumscribed circle of {15}, size: 41-->
-            <circle cx="0.0" cy="0.0" fill="none" r="98.59955406725467" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="98.59955406725467" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {15}, size: 41-->
-            <rect fill="none" height="195.044471311563" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="196.11883078686535" x="-98.05941539343267" y="-98.59955406725469"/>
+            <rect class="mihxil-circumscribed" fill="none" height="195.044471311563" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="196.11883078686535" x="-98.05941539343267" y="-98.59955406725469"/>
         </g>
     </g>
     <g>

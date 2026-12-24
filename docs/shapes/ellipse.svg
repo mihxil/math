@@ -75,10 +75,10 @@
                     <ellipse rx="100.0" ry="80.0" stroke="black" stroke-width="1"/>
                 </g>
                 <!--Circumscribed circle of Ellipse{100,80}-->
-                <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+                <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             </g>
             <!--Circumscribed rectangle of Ellipse{100,80}-->
-            <rect fill="none" height="181.10770276274835" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="181.10770276274835" x="-90.55385138137417" y="-90.55385138137417"/>
+            <rect class="mihxil-circumscribed" fill="none" height="181.10770276274835" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="181.10770276274835" x="-90.55385138137417" y="-90.55385138137417"/>
         </g>
     </g>
     <g>

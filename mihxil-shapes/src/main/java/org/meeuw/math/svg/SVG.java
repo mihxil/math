@@ -49,6 +49,21 @@ public class SVG {
 
     public static final String SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
+    /**
+     * The {@code class} of what is drawn around a shape, like its circumscribed circle or cuboid, so that it can be
+     * styled, e.g. to stand out against another background.
+     *
+     * @since 1.1
+     */
+    public static final String CIRCUMSCRIBED = "mihxil-circumscribed";
+
+    /**
+     * The {@code class} of what is drawn in a shape, like the inscribed circle of a regular polygon.
+     *
+     * @since 1.1
+     */
+    public static final String INSCRIBED = "mihxil-inscribed";
+
     private SVG() {
         // utility class
     }

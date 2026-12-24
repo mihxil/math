@@ -76,9 +76,9 @@
                 <circle cx="-80.0" cy="-20.0" fill="#ff0000" r="1.1"/>
             </g>
             <!--Circumscribed circle of ConvexPolygon{vertices: [(-80,-20), (-10,-70), (70,-40), (60,60), (-50,70)]}-->
-            <circle cx="-5.0" cy="0.0" fill="none" r="88.45903006477066" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="-5.0" cy="0.0" fill="none" r="88.45903006477066" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of ConvexPolygon{vertices: [(-80,-20), (-10,-70), (70,-40), (60,60), (-50,70)]}-->
-            <rect fill="none" height="140.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.0" x="-80.0" y="-70.0"/>
+            <rect class="mihxil-circumscribed" fill="none" height="140.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.0" x="-80.0" y="-70.0"/>
         </g>
     </g>
     <g>

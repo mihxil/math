@@ -76,9 +76,9 @@
                 <circle cx="-7.140738527170298E-100" cy="-80.0" fill="#ff0000" r="1.1"/>
             </g>
             <!--Circumscribed circle of StarPolygon{{7/3}, radius: 80}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of StarPolygon{{7/3}, radius: 80}-->
-            <rect fill="none" height="152.07750943219352" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="155.9884659490918" x="-77.9942329745459" y="-80.0"/>
+            <rect class="mihxil-circumscribed" fill="none" height="152.07750943219352" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="155.9884659490918" x="-77.9942329745459" y="-80.0"/>
         </g>
     </g>
     <g>
