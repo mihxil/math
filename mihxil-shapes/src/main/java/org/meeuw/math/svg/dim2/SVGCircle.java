@@ -20,8 +20,8 @@ public class SVGCircle<
 
 
     @lombok.Builder
-    private SVGCircle(Circle<E, C> circle, FieldVector2<E, C> location, Angle angle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
-        super(circle, location, angle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period, fill, fillOpacity);
+    private SVGCircle(Circle<E, C> circle, FieldVector2<E, C> location, Angle angle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity, boolean touchingPoints, FieldVector2<C, C> turningPoint) {
+        super(circle, location, angle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period, fill, fillOpacity, touchingPoints, turningPoint);
     }
 
     @Override

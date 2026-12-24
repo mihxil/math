@@ -8,6 +8,7 @@ import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -227,6 +228,28 @@ public class SVGTest {
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
         assertThat(writer.toString()).contains("<animateTransform", "type=\"rotate\"", "attributeName=\"width\"", "id=\"turning-info\"", "attributeName=\"display\"");
+    }
+
+    /**
+     * A turning figure turns around its centroid, unless another turning point is given.
+     */
+    @Test
+    void turningPoint() throws Exception {
+        Triangle<RationalNumber, BigDecimalElement> triangle = new Triangle<>(RationalNumber.of(3), RationalNumber.of(4), RationalNumber.of(5));
+        String centroid = String.format(Locale.ROOT, "%.3f %.3f", triangle.centroid().getX().doubleValue(), triangle.centroid().getY().doubleValue());
+        assertThat(centroid).isNotEqualTo("0.000 0.000");
+        assertThat(turning(triangle, null)).contains("from=\"0 " + centroid + "\"", "to=\"360 " + centroid + "\"");
+        assertThat(turning(triangle, FieldVector2.origin(BigDecimalField.INSTANCE)))
+            .contains("from=\"0 0.000 0.000\"").doesNotContain(centroid);
+    }
+
+    private String turning(Triangle<RationalNumber, BigDecimalElement> triangle,
+                           FieldVector2<BigDecimalElement, BigDecimalElement> turningPoint) throws Exception {
+        var document = default2DDocument().withSize(size)
+            .addPolygon(triangle, b -> b.circumscribedRectangle(true).period(Duration.ofSeconds(10)).turningPoint(turningPoint));
+        StringWriter writer = new StringWriter();
+        SVG.marshal(document.buildDocument(), new StreamResult(writer));
+        return writer.toString();
     }
 
     /**

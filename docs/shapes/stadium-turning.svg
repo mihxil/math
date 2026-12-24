@@ -76,7 +76,7 @@
                 </g>
                 <!--Circumscribed circle of Stadium{radius: 35, length: 80}-->
                 <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="75.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
-                <animateTransform attributeName="transform" dur="10.0s" from="0 0 0" repeatCount="indefinite" to="360 0 0" type="rotate"/>
+                <animateTransform attributeName="transform" dur="10.0s" from="0 0.000 0.000" repeatCount="indefinite" to="360 0.000 0.000" type="rotate"/>
             </g>
             <!--Circumscribed rectangle of Stadium{radius: 35, length: 80}-->
             <rect class="mihxil-circumscribed" fill="none" height="70.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="150.0" x="-75.0" y="-35.0">

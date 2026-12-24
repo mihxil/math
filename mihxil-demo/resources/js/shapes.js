@@ -22,6 +22,7 @@ const PARAMETERS = {
     shape_fill: 'shapes_fill',
     shape_turning: 'shapes_turning',
     shape_turn: 'shapes_period',
+    shape_turn_around: 'shapes_turn_around',
     shape_paused: 'shapes_paused',
     shape_axis: 'shapes_axis',
     shape_eye: 'shapes_eye',
@@ -35,7 +36,8 @@ const PARAMETERS = {
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
     shape_inscribed: 'shapes_inscribed_circle',
-    shape_first_vertex: 'shapes_first_vertex'
+    shape_first_vertex: 'shapes_first_vertex',
+    shape_touching: 'shapes_touching'
 };
 
 /**
@@ -210,8 +212,9 @@ export class ShapesClass extends BaseClass {
         // and only a turning shape can be paused, and takes time to turn. Disabled, that stays out of the URL.
         const turning = this.form.querySelector('#shapes_turning').checked;
         this.form.querySelector('#shapes_paused').closest('div').hidden = !this.turning();
-        this.form.querySelector('.shapes_period').hidden = !turning;
+        this.form.querySelectorAll('.shapes_period').forEach(div => div.hidden = !turning);
         this.form.querySelector('#shapes_period').disabled = !turning;
+        this.form.querySelector('#shapes_turn_around').disabled = !turning;
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
         // a round figure is its own circumscribed circle, and turning it shows nothing
         // so is a sphere its own circumscribed sphere, but turning it does show its meridians move
@@ -366,10 +369,10 @@ export class ShapesClass extends BaseClass {
      * Removes the marks of {@link setLines}, which are only needed in the page, not in what is downloaded.
      */
     static unmark(svg) {
-        for (const element of svg.querySelectorAll('[data-line], [data-stroke]')) {
+        for (const element of svg.querySelectorAll('[data-line], [data-color]')) {
             element.removeAttribute('data-line');
-            element.removeAttribute('data-stroke');
-            element.removeAttribute('data-stroke-opacity');
+            element.removeAttribute('data-color');
+            element.removeAttribute('data-opacity');
         }
     }
 
@@ -467,21 +470,23 @@ export class ShapesClass extends BaseClass {
     static setAround(svg, background) {
         const dark = ShapesClass.dark(background);
         for (const element of svg.querySelectorAll('.mihxil-circumscribed, .mihxil-inscribed')) {
-            if (!element.hasAttribute('data-stroke')) {
-                element.setAttribute('data-stroke', element.getAttribute('stroke') ?? '');
-                element.setAttribute('data-stroke-opacity', element.getAttribute('stroke-opacity') ?? '');
+            // lines are stroked, the dots where the shape touches them filled
+            const paint = element.getAttribute('stroke') === 'none' ? 'fill' : 'stroke';
+            if (!element.hasAttribute('data-color')) {
+                element.setAttribute('data-color', element.getAttribute(paint) ?? '');
+                element.setAttribute('data-opacity', element.getAttribute(paint + '-opacity') ?? '');
             }
-            const stroke = element.getAttribute('data-stroke');
-            const opacity = element.getAttribute('data-stroke-opacity');
+            const color = element.getAttribute('data-color');
+            const opacity = element.getAttribute('data-opacity');
             if (dark) {
-                element.setAttribute('stroke', stroke === 'blue' ? '#99bbff' : '#ffffff');
-                element.setAttribute('stroke-opacity', '0.6');
+                element.setAttribute(paint, color === 'blue' ? '#99bbff' : '#ffffff');
+                element.setAttribute(paint + '-opacity', paint === 'fill' ? '0.8' : '0.6');
             } else {
-                element.setAttribute('stroke', stroke);
+                element.setAttribute(paint, color);
                 if (opacity) {
-                    element.setAttribute('stroke-opacity', opacity);
+                    element.setAttribute(paint + '-opacity', opacity);
                 } else {
-                    element.removeAttribute('stroke-opacity');
+                    element.removeAttribute(paint + '-opacity');
                 }
             }
         }
@@ -902,11 +907,11 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex, touching} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, firstVertex, info, grid) :
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle));
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, firstVertex, touching, info, grid, '') :
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle, touching, ''));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -1076,25 +1081,25 @@ export class ShapesClass extends BaseClass {
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
-                checked('shapes_first_vertex'), checked('shapes_info'), checked('shapes_grid')) :
+                checked('shapes_first_vertex'), checked('shapes_touching'), checked('shapes_info'), checked('shapes_grid'), value('shapes_turn_around')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info'), checked('shapes_grid'),
-                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle')));
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_touching'), value('shapes_turn_around')));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
             filled: this.form.querySelector('#shapes_filled').checked,
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
-            inscribed: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex'), info: checked('shapes_info'), grid: checked('shapes_grid')
+            inscribed: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex'), touching: checked('shapes_touching'), info: checked('shapes_info'), grid: checked('shapes_grid')
         } : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
             lightColor: value('shapes_light_color'), info: checked('shapes_info'), grid: checked('shapes_grid'),
-            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle')
+            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'), touching: checked('shapes_touching')
         };
         // a paused shape stays at the same moment when it is drawn again
         const previous = this.turnable();

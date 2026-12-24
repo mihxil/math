@@ -15,6 +15,7 @@
  */
 package org.meeuw.math.shapes.dim3;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import lombok.EqualsAndHashCode;
@@ -104,6 +105,28 @@ public class LocatedSolid<F extends ScalarFieldElement<F, C>, C extends Complete
     }
 
     /**
+     * The same solid, turned further around a point of it: that point stays where it is.
+     *
+     * @param around the point, given around the solid's own origin, like its {@link Solid#centroid() centroid}
+     * @since 1.1
+     */
+    public <S2 extends Solid<C, C>> LocatedSolid<C, C, S2> rotate(Rotation<C> rotation, FieldVector3<C, C> around) {
+        LocatedSolid<C, C, S2> complete = complete();
+        LocatedSolid<C, C, S2> turned = complete.rotate(rotation);
+        FieldVector3<C, C> shift = place(around).minus(turned.place(around));
+        return new LocatedSolid<>(turned.shape(), turned.location().plus(shift), turned.orientation());
+    }
+
+    /**
+     * The {@link Solid#centroid() centroid} of the solid as it is placed.
+     *
+     * @since 1.1
+     */
+    public FieldVector3<C, C> centroid() {
+        return place(shape.centroid());
+    }
+
+    /**
      * Where a point of the solid, given around its own origin, is when the solid is placed: turned, and moved to the
      * location.
      */
@@ -135,6 +158,27 @@ public class LocatedSolid<F extends ScalarFieldElement<F, C>, C extends Complete
     public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
         LocatedSolid<C, C, Sphere<C, C>> sphere = shape.circumscribedSphere();
         return new LocatedSolid<>(sphere.shape(), place(sphere.location()));
+    }
+
+    /**
+     * Where the solid, as it is placed, touches its {@link #circumscribedSphere() circumscribed sphere}.
+     *
+     * @see Solid#circumscribedSphereTouches()
+     * @since 1.1
+     */
+    public Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return shape.circumscribedSphereTouches().map(this::place);
+    }
+
+    /**
+     * Where the solid, as it is placed, touches its {@link #circumscribedCuboid() circumscribed cuboid}: a point on each
+     * of its faces.
+     *
+     * @see Solid#circumscribedCuboidTouches(Rotation)
+     * @since 1.1
+     */
+    public List<FieldVector3<C, C>> circumscribedCuboidTouches() {
+        return shape.circumscribedCuboidTouches(orientation).stream().map(p -> p.plus(location.complete())).toList();
     }
 
     public String parametersString() {

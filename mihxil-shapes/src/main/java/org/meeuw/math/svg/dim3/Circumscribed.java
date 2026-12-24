@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
@@ -52,21 +53,50 @@ final class Circumscribed {
     }
 
     /**
-     * Draws what is asked for in the group.
+     * A group for what is behind the solid, before it: what is drawn in it, the solid covers. Removed again by
+     * {@link #draw} if nothing is.
+     */
+    static Element behind(Element g) {
+        Element behind = createElement(g.getOwnerDocument(), "g");
+        g.appendChild(behind);
+        return behind;
+    }
+
+    /**
+     * Draws what is asked for: what is behind the solid in the group before it, the rest after it. What is on the
+     * sphere or the cuboid, like an edge of the cuboid, or where the solid touches them, is behind the solid where the
+     * sphere or the cuboid is turned away from the viewer: the solid is on its inside. An edge of the cuboid is so where
+     * both its faces are. Where that changes as the solid turns, it is drawn in both, and shown in one at a time.
      *
+     * @param behind the group before the solid, see {@link #behind(Element)}
      * @param axis   the axis the solid turns around, or {@code null} for the y-axis
+     * @param turningPoint the point of the solid, around its own origin, the axis goes through, or {@code null} for its
+     *                     centroid
      * @param period the time of a turn, or {@code null} if it doesn't turn
      * @param frames the number of frames of a turn
+     * @param touchingPoints whether to draw dots where the solid touches the sphere and the cuboid
      */
     static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void draw(
-        SVGSolidsDocument<E, C> svgDocument, Element g, LocatedSolid<E, C, ? extends Solid<E, C>> solid,
-        boolean sphere, boolean cuboid, FieldVector3<E, C> axis, Duration period, int frames) {
+        SVGSolidsDocument<E, C> svgDocument, Element behind, Element g, LocatedSolid<E, C, ? extends Solid<E, C>> solid,
+        boolean sphere, boolean cuboid, boolean touchingPoints, FieldVector3<E, C> axis, FieldVector3<C, C> turningPoint, Duration period, int frames) {
+        try {
+            drawAround(svgDocument, behind, g, solid, sphere, cuboid, touchingPoints, axis, turningPoint == null ? solid.shape().centroid() : turningPoint, period, frames);
+        } finally {
+            if (!behind.hasChildNodes()) {
+                behind.getParentNode().removeChild(behind);
+            }
+        }
+    }
+
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void drawAround(
+        SVGSolidsDocument<E, C> svgDocument, Element behind, Element g, LocatedSolid<E, C, ? extends Solid<E, C>> solid,
+        boolean sphere, boolean cuboid, boolean touchingPoints, FieldVector3<E, C> axis, FieldVector3<C, C> turningPoint, Duration period, int frames) {
         if (!sphere && !cuboid) {
             return;
         }
         int count = period == null ? 1 : frames;
-        List<LocatedSolid<E, C, ? extends Solid<E, C>>> placed = new ArrayList<>();
-        placed.add(solid);
+        List<LocatedSolid<C, C, Solid<C, C>>> placed = new ArrayList<>();
+        placed.add(solid.complete());
         if (count > 1) {
             var field = solid.shape().field();
             RotationGroup<C> group = RotationGroup.of(field.completedField());
@@ -75,17 +105,90 @@ final class Circumscribed {
             FieldVector3<C, C> direction = axis == null ? FieldVector3.of(zero, one, zero) : axis.complete();
             for (int f = 1; f < count; f++) {
                 C angle = field.pi().times(2 * f).dividedBy(count);
-                placed.add(solid.rotate(group.rotation(direction, angle)));
+                placed.add(solid.rotate(group.rotation(direction, angle), turningPoint));
             }
         }
+        Projection<C, C> projection = svgDocument.projection();
         if (sphere) {
             // the same sphere at every moment, only its center turns along
             LocatedSolid<C, C, Sphere<C, C>> own = solid.shape().circumscribedSphere();
-            sphere(svgDocument, g, solid, placed.stream().map(p -> new LocatedSolid<>(own.shape(), p.place(own.location()))).toList(), period);
+            List<FieldVector3<C, C>> centers = placed.stream().map(p -> p.place(own.location())).toList();
+            sphere(svgDocument, g, solid, centers.stream().map(c -> new LocatedSolid<>(own.shape(), c)).toList(), period);
+            if (touchingPoints) {
+                for (FieldVector3<C, C> touch : solid.shape().circumscribedSphereTouches().toList()) {
+                    List<FieldVector3<C, C>> at = placed.stream().map(p -> p.place(touch)).toList();
+                    List<Boolean> facing = new ArrayList<>();
+                    for (int f = 0; f < count; f++) {
+                        // turned to the viewer where the plane that touches the sphere there is
+                        facing.add(at.get(f).minus(centers.get(f)).dot(projection.towardsViewer(at.get(f))).doubleValue() > 0);
+                    }
+                    dot(svgDocument, behind, g, at, facing, svgDocument.stroke(), period);
+                }
+            }
         }
         if (cuboid) {
-            cuboid(svgDocument, g, solid, placed.stream().map(LocatedSolid::circumscribedCuboid).toList(), period);
+            cuboid(svgDocument, behind, g, solid, placed.stream().map(LocatedSolid::circumscribedCuboid).toList(), period);
+            if (touchingPoints) {
+                List<List<FieldVector3<C, C>>> touches = placed.stream().map(LocatedSolid::circumscribedCuboidTouches).toList();
+                for (int face = 0; face < touches.get(0).size(); face++) {
+                    int f = face;
+                    List<FieldVector3<C, C>> at = touches.stream().map(t -> t.get(f)).toList();
+                    // the face of the smallest or the largest x, y or z
+                    List<Boolean> facing = at.stream()
+                        .map(p -> (f % 2 == 0 ? -1 : 1) * projection.towardsViewer(p).get(f / 2).doubleValue() > 0)
+                        .toList();
+                    dot(svgDocument, behind, g, at, facing, "blue", period);
+                }
+            }
         }
+    }
+
+    /**
+     * Draws an element behind the solid where it is not turned to the viewer, and in front of it where it is: once, or,
+     * if that changes as the solid turns, in both, visible in one at a time.
+     *
+     * @param make   makes the element
+     * @param facing for every frame, whether it is turned to the viewer
+     */
+    private static void place(Supplier<Element> make, Element behind, Element front, List<Boolean> facing, Duration period) {
+        if (facing.contains(false)) {
+            Element element = make.get();
+            if (facing.contains(true)) {
+                Drawing.discrete(element, "visibility", facing.stream().map(f -> f ? "hidden" : "visible").toList(), period);
+            }
+            behind.appendChild(element);
+        }
+        if (facing.contains(true)) {
+            Element element = make.get();
+            if (facing.contains(false)) {
+                Drawing.discrete(element, "visibility", facing.stream().map(f -> f ? "visible" : "hidden").toList(), period);
+            }
+            front.appendChild(element);
+        }
+    }
+
+    /**
+     * A dot where the solid touches the sphere or the cuboid around it, in the given color, moving with it.
+     *
+     * @param at     where it is, at every frame
+     * @param facing whether it is turned to the viewer, at every frame
+     */
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void dot(
+        SVGSolidsDocument<E, C> svgDocument, Element behind, Element front, List<FieldVector3<C, C>> at, List<Boolean> facing, String color, Duration period) {
+        Projection<C, C> projection = svgDocument.projection();
+        C one = at.get(0).getX().getStructure().one();
+        List<double[]> projected = at.stream().map(p -> Drawing.project(Drawing.doubles(p), projection, one)).toList();
+        place(() -> {
+            Element dot = createElement(behind.getOwnerDocument(), "circle");
+            set(dot, "cx", projected, p -> p[0], period);
+            set(dot, "cy", projected, p -> p[1], period);
+            dot.setAttribute("r", "1.2");
+            dot.setAttribute("class", SVG.CIRCUMSCRIBED);
+            dot.setAttribute("stroke", "none");
+            dot.setAttribute("fill", color);
+            dot.setAttribute("fill-opacity", "0.6");
+            return dot;
+        }, behind, front, facing, period);
     }
 
     private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void sphere(
@@ -97,6 +200,7 @@ final class Circumscribed {
             Drawing.Circle outline = Drawing.outline(Drawing.doubles(s.location()), s.shape().radius().doubleValue(), projection, towardsViewer);
             return Drawing.points(outline.points(OUTLINE_POINTS), projection, one);
         }).toList();
+        // its outline is around the solid, which never covers it
         g.appendChild(g.getOwnerDocument().createComment("Circumscribed sphere of " + solid));
         Element polygon = createElement(g.getOwnerDocument(), "polygon");
         polygon.setAttribute("points", points.get(0));
@@ -122,49 +226,81 @@ final class Circumscribed {
     };
 
     private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void cuboid(
-        SVGSolidsDocument<E, C> svgDocument, Element g, LocatedSolid<E, C, ?> solid, List<LocatedSolid<C, C, RectangularCuboid<C, C>>> cuboids, Duration period) {
+        SVGSolidsDocument<E, C> svgDocument, Element behind, Element g, LocatedSolid<E, C, ?> solid, List<LocatedSolid<C, C, RectangularCuboid<C, C>>> cuboids, Duration period) {
         Projection<C, C> projection = svgDocument.projection();
         C one = cuboids.get(0).shape().width().getStructure().one();
-        List<double[][]> corners = cuboids.stream().map(Circumscribed::corners).toList();
+        List<List<FieldVector3<C, C>>> corners = cuboids.stream().map(Circumscribed::corners).toList();
         g.appendChild(g.getOwnerDocument().createComment("Circumscribed cuboid of " + solid));
-        Element group = createElement(g.getOwnerDocument(), "g");
+        Element back = null;
+        Element front = null;
+        for (int[] edge : EDGES) {
+            // it is on the faces of the two coordinates in which its ends are the same, at their side
+            int along = Integer.numberOfTrailingZeros(edge[0] ^ edge[1]);
+            List<Boolean> facing = corners.stream().map(c -> {
+                FieldVector3<C, C> middle = c.get(edge[0]).plus(c.get(edge[1])).dividedBy(2);
+                FieldVector3<C, C> towards = projection.towardsViewer(middle);
+                for (int axis = 0; axis < 3; axis++) {
+                    if (axis != along && ((edge[0] >> axis & 1) == 1 ? 1 : -1) * towards.get(axis).doubleValue() > 0) {
+                        return true;
+                    }
+                }
+                return false;
+            }).toList();
+            if (back == null && facing.contains(false)) {
+                back = cuboidGroup(behind);
+            }
+            if (front == null && facing.contains(true)) {
+                front = cuboidGroup(g);
+            }
+            place(() -> {
+                Element line = createElement(g.getOwnerDocument(), "line");
+                List<double[]> from = corners.stream().map(c -> Drawing.project(Drawing.doubles(c.get(edge[0])), projection, one)).toList();
+                List<double[]> to = corners.stream().map(c -> Drawing.project(Drawing.doubles(c.get(edge[1])), projection, one)).toList();
+                set(line, "x1", from, p -> p[0], period);
+                set(line, "y1", from, p -> p[1], period);
+                set(line, "x2", to, p -> p[0], period);
+                set(line, "y2", to, p -> p[1], period);
+                // its dashes measured along it in space, like those of the edges of the solid, see Drawing.pathLength
+                List<String> lengths = corners.stream().map(c -> Drawing.pathLength(List.of(Drawing.doubles(c.get(edge[0])), Drawing.doubles(c.get(edge[1]))))).toList();
+                if (lengths.stream().allMatch(Objects::nonNull)) {
+                    line.setAttribute("pathLength", lengths.get(0));
+                    animate(line, "pathLength", lengths, period);
+                }
+                return line;
+            }, back == null ? behind : back, front == null ? g : front, facing, period);
+        }
+    }
+
+    /**
+     * A group for the edges of the cuboid, with how they are drawn.
+     */
+    private static Element cuboidGroup(Element parent) {
+        Element group = createElement(parent.getOwnerDocument(), "g");
         group.setAttribute("fill", "none");
+        // so that it can be styled, e.g. to stand out against another background
         group.setAttribute("class", SVG.CIRCUMSCRIBED);
         group.setAttribute("stroke", "blue");
         group.setAttribute("stroke-opacity", "0.3");
         group.setAttribute("stroke-dasharray", "2,1");
         group.setAttribute("stroke-width", "0.6");
-        g.appendChild(group);
-        for (int[] edge : EDGES) {
-            Element line = createElement(g.getOwnerDocument(), "line");
-            List<double[]> from = corners.stream().map(c -> Drawing.project(c[edge[0]], projection, one)).toList();
-            List<double[]> to = corners.stream().map(c -> Drawing.project(c[edge[1]], projection, one)).toList();
-            set(line, "x1", from, p -> p[0], period);
-            set(line, "y1", from, p -> p[1], period);
-            set(line, "x2", to, p -> p[0], period);
-            set(line, "y2", to, p -> p[1], period);
-            // its dashes measured along it in space, like those of the edges of the solid, see Drawing.pathLength
-            List<String> lengths = corners.stream().map(c -> Drawing.pathLength(List.of(c[edge[0]], c[edge[1]]))).toList();
-            if (lengths.stream().allMatch(Objects::nonNull)) {
-                line.setAttribute("pathLength", lengths.get(0));
-                animate(line, "pathLength", lengths, period);
-            }
-            group.appendChild(line);
-        }
+        parent.appendChild(group);
+        return group;
     }
 
-    private static <C extends CompleteScalarFieldElement<C>> double[][] corners(LocatedSolid<C, C, RectangularCuboid<C, C>> cuboid) {
-        double[] c = Drawing.doubles(cuboid.location());
-        double[] half = {
-            cuboid.shape().width().doubleValue() / 2,
-            cuboid.shape().height().doubleValue() / 2,
-            cuboid.shape().depth().doubleValue() / 2};
-        double[][] result = new double[8][];
+    /**
+     * The 8 corners of the cuboid, the signs of their coordinates given by the bits of their index, see {@link #EDGES}.
+     */
+    private static <C extends CompleteScalarFieldElement<C>> List<FieldVector3<C, C>> corners(LocatedSolid<C, C, RectangularCuboid<C, C>> cuboid) {
+        FieldVector3<C, C> c = cuboid.location();
+        C x = cuboid.shape().width().dividedBy(2);
+        C y = cuboid.shape().height().dividedBy(2);
+        C z = cuboid.shape().depth().dividedBy(2);
+        List<FieldVector3<C, C>> result = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
-            result[i] = new double[]{
-                c[0] + ((i & 1) == 0 ? -half[0] : half[0]),
-                c[1] + ((i & 2) == 0 ? -half[1] : half[1]),
-                c[2] + ((i & 4) == 0 ? -half[2] : half[2])};
+            result.add(c.plus(FieldVector3.of(
+                (i & 1) == 0 ? x.negation() : x,
+                (i & 2) == 0 ? y.negation() : y,
+                (i & 4) == 0 ? z.negation() : z)));
         }
         return result;
     }

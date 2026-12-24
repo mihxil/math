@@ -20,6 +20,7 @@ import lombok.Getter;
 import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
@@ -76,6 +77,24 @@ public class ConicalFrustum<
     /**
      * Through both circles, or, if one of them is far wider, around that one.
      */
+    /**
+     * At {@code h (R² + 2Rr + 3r²) / (4 (R² + Rr + r²))} above the base, with {@code R} the {@link #radius()} and
+     * {@code r} the {@link #topRadius()}: calculated by us, by integrating over the height. With {@code r = 0} it is the
+     * quarter of the height of a {@link Cone#centroid() cone}, and with {@code r = R} the middle of a cylinder.
+     *
+     * @since 1.1
+     */
+    @Override
+    public FieldVector3<C, C> centroid() {
+        C big = radius.complete();
+        C small = topRadius.complete();
+        C h = height.complete();
+        C above = big.sqr().plus(big.times(small).times(2)).plus(small.sqr().times(3)).times(h)
+            .dividedBy(big.sqr().plus(big.times(small)).plus(small.sqr()).times(4));
+        C zero = field().completedField().zero();
+        return FieldVector3.of(zero, h.dividedBy(2).minus(above), zero);
+    }
+
     @Override
     public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
         return Polyhedra.sphereAroundTwoCircles(radius.complete(), topRadius.complete(), height.complete());

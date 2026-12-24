@@ -17,6 +17,7 @@ package org.meeuw.math.shapes.dim2;
 
 import lombok.EqualsAndHashCode;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
@@ -112,6 +113,29 @@ public class LocatedFigure<F extends ScalarFieldElement<F, C>, C extends Complet
     }
 
     /**
+     * The same figure, turned further around a point of it: that point stays where it is.
+     *
+     * @param around the point, given around the figure's own origin, like its {@link Figure#centroid() centroid}
+     * @since 1.1
+     */
+    public <S2 extends Figure<C, C>> LocatedFigure<C, C, S2> rotate(Angle rotation, FieldVector2<C, C> around) {
+        LocatedFigure<C, C, S2> complete = complete();
+        LocatedFigure<C, C, S2> turned = complete.rotate(rotation);
+        // where the point is now, minus where it would be turned
+        FieldVector2<C, C> shift = place(around).minus(turned.place(around));
+        return new LocatedFigure<>(turned.shape(), turned.location().plus(shift), turned.angle());
+    }
+
+    /**
+     * The {@link Figure#centroid() centroid} of the figure as it is placed.
+     *
+     * @since 1.1
+     */
+    public FieldVector2<C, C> centroid() {
+        return place(shape.centroid());
+    }
+
+    /**
      * How the figure is turned, as an element of the rotation group.
      *
      * @since 1.1
@@ -156,6 +180,27 @@ public class LocatedFigure<F extends ScalarFieldElement<F, C>, C extends Complet
     public LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
         LocatedFigure<C, C, Circle<C, C>> circle = shape.circumscribedCircle();
         return new LocatedFigure<>(circle.shape(), place(circle.location()));
+    }
+
+    /**
+     * Where the figure, as it is placed, touches its {@link #circumscribedCircle() circumscribed circle}.
+     *
+     * @see Figure#circumscribedCircleTouches()
+     * @since 1.1
+     */
+    public Stream<FieldVector2<C, C>> circumscribedCircleTouches() {
+        return shape.circumscribedCircleTouches().map(this::place);
+    }
+
+    /**
+     * Where the figure, as it is placed, touches its {@link #circumscribedRectangle() circumscribed rectangle}: a point
+     * on each of its sides.
+     *
+     * @see Figure#circumscribedRectangleTouches(Angle)
+     * @since 1.1
+     */
+    public List<FieldVector2<C, C>> circumscribedRectangleTouches() {
+        return shape.circumscribedRectangleTouches(angle).stream().map(p -> p.plus(location.complete())).toList();
     }
 
     /**

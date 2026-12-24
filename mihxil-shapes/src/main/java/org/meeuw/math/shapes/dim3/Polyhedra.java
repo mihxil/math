@@ -205,6 +205,26 @@ final class Polyhedra {
     }
 
     /**
+     * The centroid of what the faces enclose: that of the tetrahedra of {@link #volume(List)}, each the average of the
+     * origin and the 3 vertices of the triangle, weighed by its signed volume.
+     */
+    static <C extends CompleteScalarFieldElement<C>> FieldVector3<C, C> centroid(List<Face<C, C>> faces) {
+        C volumes = null;
+        FieldVector3<C, C> sum = null;
+        for (Face<C, C> face : faces) {
+            List<FieldVector3<C, C>> v = face.vertices();
+            for (int i = 1; i + 1 < v.size(); i++) {
+                C volume = v.get(0).dot(v.get(i).cross(v.get(i + 1)));
+                FieldVector3<C, C> moment = v.get(0).plus(v.get(i)).plus(v.get(i + 1)).times(volume);
+                volumes = volumes == null ? volume : volumes.plus(volume);
+                sum = sum == null ? moment : sum.plus(moment);
+            }
+        }
+        // the origin adds nothing to the sum of the 4 vertices
+        return sum.dividedBy(volumes.times(4));
+    }
+
+    /**
      * The total area of the faces. The area of a polygon is half the length of the sum of the cross products of its
      * consecutive vertices.
      *

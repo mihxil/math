@@ -120,7 +120,23 @@ public class SVGSolidOfRevolution<
     private final boolean circumscribedCuboid;
 
     /**
-     * The axis to turn around, through the {@link LocatedSolid#location() location} of the solid. Defaults to the
+     * Whether to draw dots where the solid touches its circumscribed sphere and cuboid, if they are drawn: in front of
+     * the solid, or behind it.
+     *
+     * @since 1.1
+     */
+    private final boolean touchingPoints;
+
+    /**
+     * The point of the solid, given around its own origin, that the {@link #axis} goes through when it turns: it stays
+     * where it is. If {@code null}, its {@link Solid#centroid() centroid}, as a solid that is free turns.
+     *
+     * @since 1.1
+     */
+    private final FieldVector3<C, C> turningPoint;
+
+    /**
+     * The direction of the axis to turn around, through the {@link #turningPoint}. Defaults to the
      * y-axis, which is the axis of the solid itself, if it is not turned. It turns from its
      * {@link LocatedSolid#orientation() orientation}.
      */
@@ -204,6 +220,7 @@ public class SVGSolidOfRevolution<
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(solid.toString()));
         color(g, fill);
+        Element behind = Circumscribed.behind(g);
         if (frames < 1) {
             throw new IllegalArgumentException("The number of frames must be positive, but is " + frames);
         }
@@ -221,7 +238,7 @@ public class SVGSolidOfRevolution<
         lines(g, frameList, true, projection, occluders, stroke);
         faces(g, frameList, true, projection, svgDocument.shade());
         lines(g, frameList, false, projection, occluders, stroke);
-        Circumscribed.draw(svgDocument, g, solid, circumscribedSphere, circumscribedCuboid, axis, period, frames);
+        Circumscribed.draw(svgDocument, behind, g, solid, circumscribedSphere, circumscribedCuboid, touchingPoints, axis, turningPoint, period, frames);
     }
 
     /**
@@ -554,7 +571,13 @@ public class SVGSolidOfRevolution<
                 p[1] * cos + kxp[1] * sin + k[1] * kp,
                 p[2] * cos + kxp[2] * sin + k[2] * kp};
         };
-        double[] location = doubles(solid.location().complete());
+        // so that the turning point stays where it is: where the orientation alone puts it, minus where it is turned
+        double[] around = doubles(turningPoint == null ? solid.shape().centroid() : turningPoint);
+        double[] oriented = new double[3];
+        for (int i = 0; i < 3; i++) {
+            oriented[i] = around[0] * axes[0][i] + around[1] * axes[1][i] + around[2] * axes[2][i];
+        }
+        double[] location = add(doubles(solid.location().complete()), minus(oriented, rotate.apply(around)));
         return new Placed(
             add(location, rotate.apply(new double[]{0, height / 2, 0})),
             add(location, rotate.apply(new double[]{0, -height / 2, 0})),

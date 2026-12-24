@@ -48,7 +48,7 @@ public abstract class SVGFigure<
 
 
     /**
-     * If not {@code null}, the figure turns around the origin in this time, using SVG (SMIL) animation.
+     * If not {@code null}, the figure turns around its {@link #turningPoint} in this time, using SVG (SMIL) animation.
      *
      * @since 1.1
      */
@@ -77,15 +77,34 @@ public abstract class SVGFigure<
     private final Double fillOpacity;
 
     /**
+     * Whether dots show where the figure touches its circumscribed circle and rectangle, if they are drawn.
+     *
+     * @since 1.1
+     */
+    private final boolean touchingPoints;
+
+    /**
+     * The point of the figure, given around its own origin, that it turns around if it {@link #period turns}: it stays
+     * where it is. If {@code null}, its {@link Figure#centroid() centroid}, as a figure that is free turns.
+     *
+     * @since 1.1
+     */
+    private final FieldVector2<C, C> turningPoint;
+
+    /**
      * @param shape       the figure
      * @param location    where its origin is placed, or {@code null} for the origin
      * @param angle       how far it is turned around its origin, or {@code null} for not at all
-     * @param period      if not {@code null}, the figure turns around its origin in this time, starting at the angle
+     * @param period      if not {@code null}, the figure turns around the turning point in this time, starting at the
+     *                    angle
      * @param fill        the color to fill the figure with, or {@code null} for none
      * @param fillOpacity how opaque the fill is, from 0 to 1, or {@code null} for entirely
+     * @param touchingPoints whether dots show where the figure touches its circumscribed circle and rectangle
+     * @param turningPoint the point of the figure, around its own origin, that it turns around, or {@code null} for its
+     *                     centroid
      * @since 1.1
      */
-    protected SVGFigure(F shape, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+    protected SVGFigure(F shape, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity, boolean touchingPoints, FieldVector2<C, C> turningPoint) {
         if (fillOpacity != null && (fillOpacity < 0 || fillOpacity > 1)) {
             throw new IllegalArgumentException("The opacity of the fill must be from 0 to 1, but is " + fillOpacity);
         }
@@ -95,6 +114,9 @@ public abstract class SVGFigure<
         this.period = period;
         this.fill = fill;
         this.fillOpacity = fillOpacity;
+        this.touchingPoints = touchingPoints;
+        // only worked out if it turns
+        this.turningPoint = period == null ? null : turningPoint == null ? shape.centroid() : turningPoint;
         this.shape = shape;
         this.located = new LocatedFigure<>(shape, location == null ? FieldVector2.origin(shape.field()) : location, angle);
         this.circumscribedCircle = circumscribedCircle;
@@ -152,13 +174,21 @@ public abstract class SVGFigure<
             turning.appendChild(g.getOwnerDocument().createComment("Circumscribed circle of " + shape));
             Element circumscribed = circumscribedCircle( g.getOwnerDocument(), svgDocument, shape);
             turning.appendChild(circumscribed);
+            if (touchingPoints) {
+                // they turn with the figure
+                for (FieldVector2<C, C> point : shape.circumscribedCircleTouches().toList()) {
+                    turning.appendChild(dot(g.getOwnerDocument(), point, svgDocument.stroke()));
+                }
+            }
         }
         if (period != null) {
             Element rotate = createElement(g.getOwnerDocument(), "animateTransform");
             rotate.setAttribute("attributeName", "transform");
             rotate.setAttribute("type", "rotate");
-            rotate.setAttribute("from", "0 0 0");
-            rotate.setAttribute("to", "360 0 0");
+            // around the turning point, in the coordinates of the figure itself
+            String around = format(turningPoint.getX().doubleValue()) + " " + format(turningPoint.getY().doubleValue());
+            rotate.setAttribute("from", "0 " + around);
+            rotate.setAttribute("to", "360 " + around);
             rotate.setAttribute("dur", seconds());
             rotate.setAttribute("repeatCount", "indefinite");
             turning.appendChild(rotate);
@@ -170,7 +200,55 @@ public abstract class SVGFigure<
                 animateRectangle(circumscribed);
             }
             g.appendChild(circumscribed);
+            if (touchingPoints) {
+                rectangleTouches(g);
+            }
         }
+    }
+
+    /**
+     * A dot where the figure touches what is drawn around it, in its color.
+     */
+    private static Element dot(Document doc, FieldVector2<?, ?> point, String color) {
+        Element dot = createElement(doc, "circle");
+        dot.setAttribute("cx", format(point.getX().doubleValue()));
+        dot.setAttribute("cy", format(point.getY().doubleValue()));
+        dot.setAttribute("r", "1.2");
+        dot.setAttribute("class", SVG.CIRCUMSCRIBED);
+        dot.setAttribute("stroke", "none");
+        dot.setAttribute("fill", color);
+        dot.setAttribute("fill-opacity", "0.6");
+        return dot;
+    }
+
+    /**
+     * The dots where the figure touches the sides of the upright rectangle around it: if it turns, they move along
+     * them, calculated for a number of moments of the turn, like the rectangle.
+     */
+    private void rectangleTouches(Element g) {
+        List<FieldVector2<C, C>> touches = located.circumscribedRectangleTouches();
+        List<List<FieldVector2<C, C>>> frames = new ArrayList<>();
+        if (period != null) {
+            for (int i = 0; i < FRAMES; i++) {
+                frames.add(turned(i).circumscribedRectangleTouches());
+            }
+        }
+        for (int side = 0; side < touches.size(); side++) {
+            Element dot = dot(g.getOwnerDocument(), touches.get(side), "blue");
+            if (period != null) {
+                int s = side;
+                animate(dot, "cx", frames.stream().map(f -> format(f.get(s).getX().doubleValue())).toList());
+                animate(dot, "cy", frames.stream().map(f -> format(f.get(s).getY().doubleValue())).toList());
+            }
+            g.appendChild(dot);
+        }
+    }
+
+    /**
+     * The figure at frame {@code i} of a turn: turned around the turning point.
+     */
+    private LocatedFigure<C, C, Figure<C, C>> turned(int i) {
+        return located.rotate(Angle.turns(RationalNumber.of(i, FRAMES)), turningPoint);
     }
 
     private String seconds() {
@@ -187,7 +265,7 @@ public abstract class SVGFigure<
         List<String> width = new ArrayList<>();
         List<String> height = new ArrayList<>();
         for (int i = 0; i < FRAMES; i++) {
-            LocatedFigure<C, C, Rectangle<C, C>> around = located.rotate(Angle.turns(RationalNumber.of(i, FRAMES))).circumscribedRectangle();
+            LocatedFigure<C, C, Rectangle<C, C>> around = turned(i).circumscribedRectangle();
             Rectangle<C, C> rectangle = around.shape();
             x.add(format(rectangle.width().doubleValue() / -2 + around.location().getX().doubleValue()));
             y.add(format(rectangle.height().doubleValue() / -2 + around.location().getY().doubleValue()));
@@ -201,7 +279,8 @@ public abstract class SVGFigure<
     }
 
     private static String format(double value) {
-        return String.format(Locale.ROOT, "%.3f", value);
+        // adding 0.0 turns -0.0 into 0.0, so that what rounds to 0 is not written as -0.000
+        return String.format(Locale.ROOT, "%.3f", Math.round(value * 1000) / 1000d + 0.0);
     }
 
     /**

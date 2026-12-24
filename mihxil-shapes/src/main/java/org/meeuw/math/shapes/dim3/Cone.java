@@ -20,6 +20,7 @@ import lombok.Getter;
 import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
@@ -71,6 +72,18 @@ public class Cone<
     @Override
     public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid(Rotation<C> orientation) {
         return Polyhedra.cuboidAroundTwoCircles(radius.complete(), field().completedField().zero(), height.complete(), orientation);
+    }
+
+    /**
+     * A quarter of the height from the base to the apex: at {@code y = height/4}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_centroids">Wikipedia: List of centroids</a>
+     * @since 1.1
+     */
+    @Override
+    public FieldVector3<C, C> centroid() {
+        C zero = field().completedField().zero();
+        return FieldVector3.of(zero, height.complete().dividedBy(4), zero);
     }
 
     @Override

@@ -142,6 +142,16 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
      * <p>
      * In the order in which they are joined.
      */
+    /**
+     * Its center, the origin: it is symmetric around it.
+     *
+     * @since 1.1
+     */
+    @Override
+    public FieldVector2<C, C> centroid() {
+        return FieldVector2.origin(field.completedField());
+    }
+
     @Override
     public Stream<FieldVector2<C, C>> vertices() {
         C pi = field.pi();

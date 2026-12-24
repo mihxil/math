@@ -1,9 +1,11 @@
 package org.meeuw.math.shapes.dim2;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.shapes.*;
 
 /**
@@ -19,6 +21,19 @@ public interface Figure<
     C perimeter();
 
     C area();
+
+    /**
+     * The centroid, or center of gravity, of the figure: the average of its points, relative to its own origin. A figure
+     * of uniform density balances on it, and turns around it when it is free.
+     * <p>
+     * By default the origin, which is right for figures that are symmetric around it, like a circle or an ellipse.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Centroid">Wikipedia: Centroid</a>
+     * @since 1.1
+     */
+    default FieldVector2<C, C> centroid() {
+        return FieldVector2.origin(field().completedField());
+    }
 
     @Override
     default Stream<Info> info() {
@@ -59,6 +74,28 @@ public interface Figure<
      * @see <a href="https://en.wikipedia.org/wiki/Smallest-circle_problem">Wikipedia: Smallest-circle problem</a>
      */
     LocatedFigure<C, C, Circle<C, C>> circumscribedCircle();
+
+    /**
+     * Where it touches its {@link #circumscribedCircle() circumscribed circle}, relative to its own origin. None if it
+     * touches it along an arc, like a circle does, or if that is not known.
+     *
+     * @since 1.1
+     */
+    default Stream<FieldVector2<C, C>> circumscribedCircleTouches() {
+        return Stream.empty();
+    }
+
+    /**
+     * Where it touches its {@link #circumscribedRectangle(Angle) circumscribed rectangle}, turned by the given angle:
+     * a point on each side of it, that of the smallest {@code x}, the largest {@code x}, the smallest {@code y} and the
+     * largest {@code y}, relative to its own origin. Where it touches a side along a line, the middle of that. None if
+     * that is not known.
+     *
+     * @since 1.1
+     */
+    default List<FieldVector2<C, C>> circumscribedRectangleTouches(Angle angle) {
+        return List.of();
+    }
 
     /**
      * This figure, at the origin, turned by the given angle. A figure has no orientation itself any more: how it is turned

@@ -101,6 +101,42 @@ public interface Polyhedron<
     }
 
     /**
+     * {@inheritDoc}
+     * <p>
+     * From the {@link #faces()}: the average of the centroids of the tetrahedra between the origin and (a fan of
+     * triangles of) each face, each weighed by its signed volume, as for the {@link #volume()}. The centroid of a
+     * tetrahedron is the average of its vertices.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Centroid#By_geometric_decomposition">Wikipedia: Centroid, By geometric decomposition</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Centroid#Of_a_tetrahedron_and_n-dimensional_simplex">Wikipedia: Centroid, Of a tetrahedron and n-dimensional simplex</a>
+     * @since 1.1
+     */
+    @Override
+    default FieldVector3<C, C> centroid() {
+        return Polyhedra.centroid(faces().toList());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The vertices on it.
+     */
+    @Override
+    default Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return Touching.onSphere(circumscribedSphere(), vertices());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Its outermost vertices, turned.
+     */
+    @Override
+    default List<FieldVector3<C, C>> circumscribedCuboidTouches(Rotation<C> orientation) {
+        return Touching.onFaces(orientation.isOne() ? vertices() : vertices().map(orientation::rotate));
+    }
+
+    /**
      * The default implementation takes the smallest and largest coordinates of the vertices, turned.
      */
     @Override

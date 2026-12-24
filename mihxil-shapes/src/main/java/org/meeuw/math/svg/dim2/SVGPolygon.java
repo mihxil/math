@@ -29,8 +29,8 @@ public class SVGPolygon<
     private final boolean firstVertex;
 
     @lombok.Builder
-    protected SVGPolygon(S polygon, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity, Boolean firstVertex) {
-        super(polygon, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
+    protected SVGPolygon(S polygon, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity, Boolean firstVertex, boolean touchingPoints, FieldVector2<C, C> turningPoint) {
+        super(polygon, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity, touchingPoints, turningPoint);
         this.firstVertex = firstVertex == null || firstVertex;
     }
 

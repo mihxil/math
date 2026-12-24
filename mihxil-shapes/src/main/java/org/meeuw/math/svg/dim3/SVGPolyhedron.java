@@ -109,8 +109,8 @@ public class SVGPolyhedron<
     private final Duration period;
 
     /**
-     * The axis to turn around, through the center of the polyhedron. Defaults to the y-axis, i.e. vertical. It turns
-     * from its {@link LocatedSolid#orientation() orientation}.
+     * The direction of the axis to turn around, through the {@link #turningPoint}. Defaults to the y-axis, i.e.
+     * vertical. It turns from its {@link LocatedSolid#orientation() orientation}.
      */
     private final FieldVector3<E, C> axis;
 
@@ -153,6 +153,22 @@ public class SVGPolyhedron<
      * @since 1.1
      */
     private final boolean circumscribedCuboid;
+
+    /**
+     * Whether to draw dots where the solid touches its circumscribed sphere and cuboid, if they are drawn: in front of
+     * the solid, or behind it.
+     *
+     * @since 1.1
+     */
+    private final boolean touchingPoints;
+
+    /**
+     * The point of the solid, given around its own origin, that the {@link #axis} goes through when it turns: it stays
+     * where it is. If {@code null}, its {@link Solid#centroid() centroid}, as a solid that is free turns.
+     *
+     * @since 1.1
+     */
+    private final FieldVector3<C, C> turningPoint;
 
     /**
      * @param from3 where the edge starts in space, in doubles
@@ -206,13 +222,14 @@ public class SVGPolyhedron<
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(polyhedron.toString()));
         Drawing.color(g, fill);
+        Element behind = Circumscribed.behind(g);
         List<Frame> frameList = frames(svgDocument.projection(), svgDocument.lightDirection());
         if (frameList.size() == 1) {
             draw(svgDocument, g, frameList.get(0), svgDocument.occluders(this));
         } else {
             animate(svgDocument, g, frameList);
         }
-        Circumscribed.draw(svgDocument, g, polyhedron, circumscribedSphere, circumscribedCuboid, axis, period, frames);
+        Circumscribed.draw(svgDocument, behind, g, polyhedron, circumscribedSphere, circumscribedCuboid, touchingPoints, axis, turningPoint, period, frames);
     }
 
     /**
@@ -234,7 +251,10 @@ public class SVGPolyhedron<
         List<Frame> result = new ArrayList<>();
         for (int f = 0; f < count; f++) {
             UnaryOperator<FieldVector3<C, C>> rotate = rotation(shape, f, count);
-            Function<FieldVector3<C, C>, FieldVector3<C, C>> place = v -> rotate.apply(v).plus(location);
+            // so that the turning point stays where it is
+            FieldVector3<C, C> around = turningPoint == null ? shape.centroid() : turningPoint;
+            FieldVector3<C, C> shift = f == 0 ? location : location.plus(rotation(shape, 0, 1).apply(around)).minus(rotate.apply(around));
+            Function<FieldVector3<C, C>, FieldVector3<C, C>> place = v -> rotate.apply(v).plus(shift);
 
             double[] facingValues = new double[faces.size()];
             boolean[] facing = new boolean[faces.size()];

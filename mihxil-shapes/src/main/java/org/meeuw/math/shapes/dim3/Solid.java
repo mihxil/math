@@ -1,10 +1,12 @@
 package org.meeuw.math.shapes.dim3;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
 import org.meeuw.math.shapes.Info;
@@ -64,6 +66,40 @@ public interface Solid<
      * @since 1.1
      */
     LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere();
+
+    /**
+     * The centroid, or center of gravity, of the solid: the average of its points, relative to its own origin. A solid
+     * of uniform density balances on it, and turns around it when it is free.
+     * <p>
+     * By default the origin, which is right for solids that are symmetric around it, like a sphere or a cylinder.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Centroid">Wikipedia: Centroid</a>
+     * @since 1.1
+     */
+    default FieldVector3<C, C> centroid() {
+        return FieldVector3.origin(field().completedField());
+    }
+
+    /**
+     * Where it touches its {@link #circumscribedSphere() circumscribed sphere}, relative to its own origin. None if it
+     * touches it along a curve, like a cylinder, or all over, like a sphere, or if that is not known.
+     *
+     * @since 1.1
+     */
+    default Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return Stream.empty();
+    }
+
+    /**
+     * Where it touches its {@link #circumscribedCuboid(Rotation) circumscribed cuboid}, turned by the given rotation: a
+     * point on each face of it, those of the smallest and largest {@code x}, {@code y} and {@code z}, relative to its own
+     * origin. Where it touches a face along an edge or a face, the middle of that. None if that is not known.
+     *
+     * @since 1.1
+     */
+    default List<FieldVector3<C, C>> circumscribedCuboidTouches(Rotation<C> orientation) {
+        return List.of();
+    }
 
     /**
      * The smallest rectangular cuboid with its faces parallel to the axes that contains the solid, located relative to

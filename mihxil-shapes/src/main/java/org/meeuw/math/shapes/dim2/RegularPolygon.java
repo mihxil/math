@@ -93,6 +93,16 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
         return new RegularPolygon<>(group.getN(), size);
     }
 
+    /**
+     * Its center, the origin.
+     *
+     * @since 1.1
+     */
+    @Override
+    public FieldVector2<C, C> centroid() {
+        return FieldVector2.origin(field.completedField());
+    }
+
     @Override
     public LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
         return atOrigin(new Circle<>(circumscribedRadius()));

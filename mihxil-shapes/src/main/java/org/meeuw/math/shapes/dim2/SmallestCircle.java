@@ -16,6 +16,7 @@
 package org.meeuw.math.shapes.dim2;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
@@ -93,6 +94,34 @@ final class SmallestCircle {
             circle = around(points);
         }
         return circle;
+    }
+
+    /**
+     * Where an outline touches the circle around it: the ends of its segments, and the points of its arcs furthest
+     * from the center of the circle, that are on it. None if an arc is on the circle: then it touches it all along
+     * that.
+     */
+    static <C extends CompleteScalarFieldElement<C>> Stream<FieldVector2<C, C>> touches(Outline<C> outline, LocatedFigure<C, C, Circle<C, C>> circle) {
+        double radius = circle.shape().radius().doubleValue();
+        double tolerance = TOLERANCE * Math.max(1, radius);
+        List<FieldVector2<C, C>> candidates = new ArrayList<>();
+        for (Outline.Path<C> path : outline.paths()) {
+            candidates.add(path.start());
+            for (Outline.Segment<C> segment : path.segments()) {
+                candidates.add(segment.end());
+                if (segment instanceof Outline.Arc<C> arc) {
+                    if (arc.center().minus(circle.location()).abs().doubleValue() <= tolerance
+                        && Math.abs(arc.radius().doubleValue() - radius) <= tolerance) {
+                        return Stream.empty();
+                    }
+                    FieldVector2<C, C> furthest = furthest(arc, circle.location());
+                    if (furthest != null) {
+                        candidates.add(furthest);
+                    }
+                }
+            }
+        }
+        return Touching.onCircle(circle, candidates.stream());
     }
 
     /**

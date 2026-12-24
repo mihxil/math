@@ -15,8 +15,12 @@
  */
 package org.meeuw.math.shapes.dim2;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.shapes.Angle;
 
 /**
@@ -37,6 +41,18 @@ public interface OutlinedFigure<
     /**
      * {@inheritDoc}
      * <p>
+     * By default from its {@link #outline()}, see {@link Outline#centroid()}.
+     *
+     * @since 1.1
+     */
+    @Override
+    default FieldVector2<C, C> centroid() {
+        return outline().centroid();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
      * By default, the rectangle around the {@link Outline#extremes() extremes} of its outline, turned.
      */
     @Override
@@ -53,5 +69,26 @@ public interface OutlinedFigure<
     @Override
     default LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
         return SmallestCircle.around(outline());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The ends of its segments that are on it, and the points of its arcs furthest from its center. None if an arc of
+     * it is on the circle.
+     */
+    @Override
+    default Stream<FieldVector2<C, C>> circumscribedCircleTouches() {
+        return SmallestCircle.touches(outline(), circumscribedCircle());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The {@link Outline#extremes() extremes} of its outline, turned, that are outermost.
+     */
+    @Override
+    default List<FieldVector2<C, C>> circumscribedRectangleTouches(Angle angle) {
+        return Touching.onSides(outline().rotate(angle).extremes());
     }
 }

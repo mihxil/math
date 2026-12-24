@@ -125,6 +125,14 @@ public class SVGSphere<
     private final boolean circumscribedCuboid;
 
     /**
+     * Whether to draw dots where the solid touches its circumscribed sphere and cuboid, if they are drawn: in front of
+     * the solid, or behind it.
+     *
+     * @since 1.1
+     */
+    private final boolean touchingPoints;
+
+    /**
      * The axis through the poles, as long as the sphere is not turned. Defaults to the y-axis, i.e. vertical. The
      * {@link LocatedSolid#orientation() orientation} turns it, and the meridians, and the sphere turns around it.
      */
@@ -152,6 +160,7 @@ public class SVGSphere<
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(sphere.toString()));
         Drawing.color(g, fill);
+        Element behind = Circumscribed.behind(g);
         Projection<C, C> projection = svgDocument.projection();
         List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
         if (frames < 1) {
@@ -201,7 +210,7 @@ public class SVGSphere<
         for (List<double[]> part : Drawing.split(outlinePoints, occluders, false)) {
             polyline(g, part, projection, stroke, opacity(part), occluders.stream().anyMatch(o -> o.hides(Drawing.middle(part))));
         }
-        Circumscribed.draw(svgDocument, g, sphere, circumscribedSphere, circumscribedCuboid, axis, period, frames);
+        Circumscribed.draw(svgDocument, behind, g, sphere, circumscribedSphere, circumscribedCuboid, touchingPoints, axis, null, period, frames);
     }
 
     /**

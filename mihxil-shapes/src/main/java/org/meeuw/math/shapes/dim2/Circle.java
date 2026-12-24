@@ -2,6 +2,7 @@ package org.meeuw.math.shapes.dim2;
 
 import jakarta.validation.constraints.Min;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
@@ -122,6 +123,18 @@ public class Circle<
      */
     public static <C extends CompleteScalarFieldElement<C>> LocatedFigure<C, C, Circle<C, C>> around(Stream<FieldVector2<C, C>> points) {
         return SmallestCircle.around(points.toList());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * However it is turned, the points left, right, above and below its center.
+     */
+    @Override
+    public List<FieldVector2<C, C>> circumscribedRectangleTouches(Angle angle) {
+        C r = radius.complete();
+        C zero = r.getStructure().zero();
+        return List.of(FieldVector2.of(r.negation(), zero), FieldVector2.of(r, zero), FieldVector2.of(zero, r.negation()), FieldVector2.of(zero, r));
     }
 
     public LocatedFigure<E, C, Circle<E, C>> exactCircumscribedCircle() {

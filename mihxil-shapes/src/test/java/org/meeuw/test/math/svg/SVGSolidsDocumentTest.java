@@ -41,6 +41,7 @@ import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.shapes.dim3.LocatedSolid;
 import org.meeuw.math.shapes.dim3.Cone;
 import org.meeuw.math.shapes.dim3.Cylinder;
+import org.meeuw.math.shapes.dim3.Pyramid;
 import org.meeuw.math.shapes.dim3.RectangularCuboid;
 import org.meeuw.math.shapes.dim3.Sphere;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
@@ -53,6 +54,7 @@ import org.meeuw.math.svg.dim3.SVGSolidsDocument;
 import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import static org.assertj.core.api.Assertions.*;
@@ -768,6 +770,28 @@ class SVGSolidsDocumentTest {
             .toList();
     }
 
+    /**
+     * A turning solid turns around an axis through its centroid, unless another turning point is given: a pyramid, of
+     * which the centroid is below its origin, turning around a horizontal axis.
+     */
+    @Test
+    void turningPoint() throws Exception {
+        Pyramid<RationalNumber, BigDecimalElement> pyramid = new Pyramid<>(4, RationalNumber.of(20), RationalNumber.of(30));
+        String byDefault = turningPyramid(pyramid, null);
+        assertThat(turningPyramid(pyramid, pyramid.centroid())).isEqualTo(byDefault);
+        assertThat(turningPyramid(pyramid, FieldVector3.origin(BigDecimalField.INSTANCE))).isNotEqualTo(byDefault);
+    }
+
+    private String turningPyramid(Pyramid<RationalNumber, BigDecimalElement> pyramid, FieldVector3<BigDecimalElement, BigDecimalElement> turningPoint) throws Exception {
+        Document document = straightOn()
+            .addPolyhedron(LocatedSolid.atOrigin(pyramid),
+                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(8).fill("#336699").circumscribedCuboid(true).turningPoint(turningPoint))
+            .buildDocument();
+        StringWriter writer = new StringWriter();
+        SVG.marshal(document, new StreamResult(writer));
+        return writer.toString();
+    }
+
     @Test
     void turningCylinder() {
         Document document = straightOn()
@@ -905,23 +929,23 @@ class SVGSolidsDocumentTest {
             .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(0, 1, 0), 45)),
                 b -> b.circumscribedCuboid(true).circumscribedSphere(true))
             .buildDocument();
+        // the edges behind the cube before it, the others after it
         List<Element> groups = elements(still.getDocumentElement(), "g").stream()
             .filter(g -> "blue".equals(g.getAttribute("stroke"))).toList();
-        assertThat(groups).hasSize(1);
-        NodeList edges = groups.get(0).getElementsByTagName("line");
-        assertThat(edges.getLength()).isEqualTo(12);
+        assertThat(groups).hasSize(2);
+        List<Element> edges = groups.stream().flatMap(g -> elements(g, "line").stream()).toList();
+        assertThat(edges).hasSize(12);
+        assertThat(elements(groups.get(0), "line")).isNotEmpty();
+        assertThat(groups.get(0).compareDocumentPosition(elements(still.getDocumentElement(), "polygon").get(0)) & Node.DOCUMENT_POSITION_FOLLOWING)
+            .as("the edges behind it before the faces of the cube").isNotZero();
         // straight on, without perspective, the cuboid is 20√2 wide
         double width = 0;
-        for (int i = 0; i < edges.getLength(); i++) {
-            Element e = (Element) edges.item(i);
+        for (Element e : edges) {
             width = Math.max(width, Math.abs(Double.parseDouble(e.getAttribute("x2")) - Double.parseDouble(e.getAttribute("x1"))));
         }
         assertThat(width).isCloseTo(20 * Math.sqrt(2), within(0.01));
         // its dashes are measured along its edges in space, like those of the solid: 4 edges 20 long, 8 of 20√2
-        List<String> lengths = new ArrayList<>();
-        for (int i = 0; i < edges.getLength(); i++) {
-            lengths.add(((Element) edges.item(i)).getAttribute("pathLength"));
-        }
+        List<String> lengths = edges.stream().map(e -> e.getAttribute("pathLength")).toList();
         assertThat(lengths).containsOnly("20.00", "28.28");
         assertThat(lengths.stream().filter("20.00"::equals)).hasSize(4);
         assertThat(elements(still.getDocumentElement(), "polygon").stream().filter(p -> "none".equals(p.getAttribute("fill")))).hasSize(1);
@@ -934,6 +958,29 @@ class SVGSolidsDocumentTest {
         assertThat(elements(turning.getDocumentElement(), "g").stream()
             .filter(g -> "blue".equals(g.getAttribute("stroke")))
             .flatMap(g -> elements(g, "animate").stream())).isNotEmpty();
+    }
+
+    /**
+     * Dots can show where a polyhedron touches its sphere and cuboid: a cube touches its sphere in its 8 vertices, and
+     * its cuboid on each of its 6 faces. Those turned away from the viewer are drawn before the cube, which covers them.
+     */
+    @Test
+    void touchingPoints() {
+        Document document = straightOn()
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(1, 1, 0), 30)),
+                b -> b.circumscribedCuboid(true).circumscribedSphere(true).touchingPoints(true).fill("#6699cc"))
+            .buildDocument();
+        List<Element> dots = elements(document.getDocumentElement(), "circle").stream()
+            .filter(c -> "1.2".equals(c.getAttribute("r"))).toList();
+        assertThat(dots).hasSize(8 + 6);
+        Element firstFace = elements(document.getDocumentElement(), "polygon").get(0);
+        long behind = dots.stream().filter(d -> (d.compareDocumentPosition(firstFace) & Node.DOCUMENT_POSITION_FOLLOWING) != 0).count();
+        assertThat(behind).isGreaterThan(0).isLessThan(dots.size());
+
+        Document without = straightOn()
+            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.circumscribedCuboid(true).circumscribedSphere(true))
+            .buildDocument();
+        assertThat(elements(without.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).isEmpty();
     }
 
     private static int gridLines(Document document) {

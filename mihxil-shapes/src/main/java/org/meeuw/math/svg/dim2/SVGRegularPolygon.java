@@ -32,8 +32,9 @@ public class SVGRegularPolygon<
         Consumer<Element> circumscribedRectangleAttributes,
         Duration period,
         String fill, Double fillOpacity,
-        Boolean firstVertex) {
-        super(polygon, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity, firstVertex);
+        Boolean firstVertex,
+        boolean touchingPoints, FieldVector2<C, C> turningPoint) {
+        super(polygon, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity, firstVertex, touchingPoints, turningPoint);
         this.inscribedCircle = inscribedCircle;
     }
 

@@ -3,6 +3,7 @@ package org.meeuw.math.shapes.dim2;
 import jakarta.validation.constraints.Min;
 import lombok.Getter;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.meeuw.functional.Suppliers;
@@ -11,6 +12,8 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.NonExact;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.abstractalgebra.dim2.Rotation2;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.Shape;
@@ -127,6 +130,54 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
                 )
             );
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The ends of its major axis, or none for a circle.
+     */
+    @Override
+    public Stream<FieldVector2<C, C>> circumscribedCircleTouches() {
+        C a = radiusx.complete();
+        C b = radiusy.complete();
+        C zero = a.getStructure().zero();
+        int compared = Double.compare(a.doubleValue(), b.doubleValue());
+        if (compared == 0) {
+            return Stream.empty();
+        }
+        return compared > 0 ?
+            Stream.of(FieldVector2.of(a.negation(), zero), FieldVector2.of(a, zero)) :
+            Stream.of(FieldVector2.of(zero, b.negation()), FieldVector2.of(zero, b));
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Where the normal of the ellipse points along an axis, turned. Calculated by us: on the ellipse
+     * {@code x²/a² + y²/b² = 1} the normal at {@code (x, y)} is along {@code (x/a², y/b²)}, so the point with normal
+     * {@code n} is {@code (a² n_x, b² n_y) / sqrt(a² n_x² + b² n_y²)}; for the side of the largest {@code x} of the turned
+     * ellipse, {@code n} is {@code (1, 0)} turned back.
+     */
+    @Override
+    public List<FieldVector2<C, C>> circumscribedRectangleTouches(Angle angle) {
+        CompleteScalarField<C> completed = field().completedField();
+        Rotation2<C> rotation = angle.rotation(completed);
+        FieldVector2<C, C> turnedX = rotation.apply(FieldVector2.of(completed.one(), completed.zero()));
+        // the rotation turned back: its transpose
+        FieldVector2<C, C> right = rotation.apply(towards(turnedX.getX(), turnedX.getY().negation()));
+        FieldVector2<C, C> bottom = rotation.apply(towards(turnedX.getY(), turnedX.getX()));
+        return List.of(right.negation(), right, bottom.negation(), bottom);
+    }
+
+    /**
+     * The point of the ellipse where its normal is along {@code (nx, ny)}.
+     */
+    private FieldVector2<C, C> towards(C nx, C ny) {
+        C a2 = radiusx.complete().sqr();
+        C b2 = radiusy.complete().sqr();
+        C length = a2.times(nx.sqr()).plus(b2.times(ny.sqr())).sqrt();
+        return FieldVector2.of(a2.times(nx).dividedBy(length), b2.times(ny).dividedBy(length));
     }
 
     @Override
