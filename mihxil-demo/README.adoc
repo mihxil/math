@@ -2584,7 +2584,10 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     <p id="shapes_links" class="help" hidden></p>
     <button name="submit" class="cheerpjprogress">draw</button>
   </div>
-  <div id="shapes_svg" class="shapes_svg"></div>
+  <div class="shapes_drawing">
+    <div id="shapes_svg" class="shapes_svg"></div>
+    <button type="button" id="shapes_fullscreen" class="shapes_fullscreen" title="full screen (f)" aria-label="full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="exit" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+  </div>
   <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
   <output id="shapes_output" for="shapes_info shapes_grid shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
@@ -2895,13 +2898,33 @@ export class ShapesClass extends BaseClass {
         this.paused.addEventListener('change', () => this.pause());
         // and so does the space bar, like in a video player, unless it is typed in a field
         document.addEventListener('keydown', event => {
-            if (event.key !== ' ' || event.repeat || !this.isTarget() || !this.turnable()
+            if (event.key !== ' ' || event.repeat || !(this.isTarget() || document.fullscreenElement === this.drawing) || !this.turnable()
                 || event.target.closest?.('input, select, textarea, button, [contenteditable]')) {
                 return;
             }
             event.preventDefault();
             this.paused.checked = !this.paused.checked;
             this.pause();
+        });
+        // the drawing can be shown on the whole screen, like a video, with the button or with f
+        this.drawing = this.form.querySelector('.shapes_drawing');
+        this.fullscreenButton = this.form.querySelector('#shapes_fullscreen');
+        this.fullscreenButton.hidden = !document.fullscreenEnabled;
+        this.fullscreenButton.addEventListener('click', () => this.toggleFullscreen());
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'f' || event.repeat || event.ctrlKey || event.metaKey || event.altKey
+                || !document.fullscreenEnabled || !this.svg.querySelector('svg')
+                || (!this.isTarget() && document.fullscreenElement !== this.drawing)
+                || event.target.closest?.('input, select, textarea, [contenteditable]')) {
+                return;
+            }
+            event.preventDefault();
+            this.toggleFullscreen();
+        });
+        document.addEventListener('fullscreenchange', () => {
+            const full = document.fullscreenElement === this.drawing;
+            this.fullscreenButton.title = full ? 'exit full screen (f)' : 'full screen (f)';
+            this.fullscreenButton.setAttribute('aria-label', full ? 'exit full screen' : 'full screen');
         });
         // a turning shape can be turned by dragging it: that moves the clock of its animation
         this.svg.addEventListener('pointerdown', event => this.startDragging(event));
@@ -3402,6 +3425,21 @@ export class ShapesClass extends BaseClass {
         }
         this.drag = null;
         this.pause();
+    }
+
+    /**
+     * Shows the drawing on the whole screen, or no longer. The SVG scales to it by itself.
+     */
+    async toggleFullscreen() {
+        try {
+            if (document.fullscreenElement === this.drawing) {
+                await document.exitFullscreen();
+            } else {
+                await this.drawing.requestFullscreen();
+            }
+        } catch (e) {
+            console.log("Could not change full screen", e);
+        }
     }
 
     /**

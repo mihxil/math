@@ -2672,7 +2672,10 @@ table(rows) {
     <p id="shapes_links" class="help" hidden></p>
     <button name="submit" class="cheerpjprogress">draw</button>
   </div>
-  <div id="shapes_svg" class="shapes_svg"></div>
+  <div class="shapes_drawing">
+    <div id="shapes_svg" class="shapes_svg"></div>
+    <button type="button" id="shapes_fullscreen" class="shapes_fullscreen" title="full screen (f)" aria-label="full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="exit" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+  </div>
   <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
   <output id="shapes_output" for="shapes_info shapes_grid shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle"></output>
 </form>
@@ -2987,13 +2990,33 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.paused.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.pause());
         <span class="comment">// and so does the space bar, like in a video player, unless it is typed in a field</span>
         document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
-            <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span> || event.repeat || !<span class="local-variable">this</span>.isTarget() || !<span class="local-variable">this</span>.turnable()
+            <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span> || event.repeat || !(<span class="local-variable">this</span>.isTarget() || document.fullscreenElement === <span class="local-variable">this</span>.drawing) || !<span class="local-variable">this</span>.turnable()
                 || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, button, [contenteditable]</span><span class="delimiter">'</span></span>)) {
                 <span class="keyword">return</span>;
             }
             event.preventDefault();
             <span class="local-variable">this</span>.paused.checked = !<span class="local-variable">this</span>.paused.checked;
             <span class="local-variable">this</span>.pause();
+        });
+        <span class="comment">// the drawing can be shown on the whole screen, like a video, with the button or with f</span>
+        <span class="local-variable">this</span>.drawing = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_drawing</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.fullscreenButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fullscreen</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.fullscreenButton.hidden = !document.fullscreenEnabled;
+        <span class="local-variable">this</span>.fullscreenButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.toggleFullscreen());
+        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
+            <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content">f</span><span class="delimiter">'</span></span> || event.repeat || event.ctrlKey || event.metaKey || event.altKey
+                || !document.fullscreenEnabled || !<span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>)
+                || (!<span class="local-variable">this</span>.isTarget() &amp;&amp; document.fullscreenElement !== <span class="local-variable">this</span>.drawing)
+                || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, [contenteditable]</span><span class="delimiter">'</span></span>)) {
+                <span class="keyword">return</span>;
+            }
+            event.preventDefault();
+            <span class="local-variable">this</span>.toggleFullscreen();
+        });
+        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">fullscreenchange</span><span class="delimiter">'</span></span>, () =&gt; {
+            const full = document.fullscreenElement === <span class="local-variable">this</span>.drawing;
+            <span class="local-variable">this</span>.fullscreenButton.title = full ? <span class="string"><span class="delimiter">'</span><span class="content">exit full screen (f)</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">full screen (f)</span><span class="delimiter">'</span></span>;
+            <span class="local-variable">this</span>.fullscreenButton.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">aria-label</span><span class="delimiter">'</span></span>, full ? <span class="string"><span class="delimiter">'</span><span class="content">exit full screen</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">full screen</span><span class="delimiter">'</span></span>);
         });
         <span class="comment">// a turning shape can be turned by dragging it: that moves the clock of its animation</span>
         <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.startDragging(event));
@@ -3497,6 +3520,21 @@ const PARAMETERS = {
     }
 
     <span class="comment">/**
+     * Shows the drawing on the whole screen, or no longer. The SVG scales to it by itself.
+     */</span>
+    async toggleFullscreen() {
+        <span class="keyword">try</span> {
+            <span class="keyword">if</span> (document.fullscreenElement === <span class="local-variable">this</span>.drawing) {
+                await document.exitFullscreen();
+            } <span class="keyword">else</span> {
+                await <span class="local-variable">this</span>.drawing.requestFullscreen();
+            }
+        } <span class="keyword">catch</span> (e) {
+            console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not change full screen</span><span class="delimiter">&quot;</span></span>, e);
+        }
+    }
+
+    <span class="comment">/**
      * Downloads the shown drawing as an SVG file, in its own size. A turning shape starts where it is now. Its source is
      * the address of this page, which leads back to the same drawing.
      */</span>
@@ -3793,7 +3831,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-24 11:26:04 UTC
+Last updated 2026-12-24 11:29:52 UTC
 </div>
 </div>
 </body>
