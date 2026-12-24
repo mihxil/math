@@ -2652,7 +2652,7 @@ table(rows) {
         <span><input type="checkbox" id="shapes_paused" title="also by clicking the shape" /></span>
       </div>
     </fieldset>
-    <fieldset class="shapes_3d">
+    <fieldset class="shapes_3d shapes_lit">
       <legend>Light</legend>
       <div class="shapes_3d">
         <label for="shapes_light">Light from (x, y, z)</label>
@@ -2940,6 +2940,7 @@ const PARAMETERS = {
         <span class="comment">// a turning shape has no angle of its own, the field shows how far it has turned</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
         <span class="local-variable">this</span>.showAngle();
         <span class="comment">// drawing again on every change, once java is ready</span>
         <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
@@ -3045,6 +3046,8 @@ const PARAMETERS = {
         <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_2d</span><span class="delimiter">'</span></span>)) {
             element.hidden = !flat;
         }
+        <span class="comment">// only what is filled is lit</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_lit</span><span class="delimiter">'</span></span>).hidden = flat || !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked;
         <span class="comment">// How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the</span>
         <span class="comment">// angle only shows how far it is turned. Disabled, it stays out of the URL too.</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>).disabled = <span class="local-variable">this</span>.turning();
@@ -3737,7 +3740,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-24 00:13:04 UTC
+Last updated 2026-12-24 10:08:26 UTC
 </div>
 </div>
 </body>
