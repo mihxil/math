@@ -730,6 +730,11 @@ form#unitconverter output.outdated {
       input[type=checkbox] {
         width: auto;
       }
+
+      // like the words of a label that are only for figures in the plane, or only for solids
+      &[hidden] {
+        display: none;
+      }
     }
   }
 
