@@ -35,7 +35,8 @@ const PARAMETERS = {
     shape_lines: 'shapes_lines',
     shape_circle: 'shapes_circumscribed_circle',
     shape_rectangle: 'shapes_circumscribed_rectangle',
-    shape_inscribed: 'shapes_inscribed_circle'
+    shape_inscribed: 'shapes_inscribed_circle',
+    shape_first_vertex: 'shapes_first_vertex'
 };
 
 /**
@@ -220,6 +221,8 @@ export class ShapesClass extends BaseClass {
             fieldset.hidden = type.round;
         }
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
+        // only a polygon has vertices
+        this.form.querySelector('.shapes_first_vertex').hidden = !type.polygon;
     }
 
     /**
@@ -888,10 +891,10 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, info, grid) :
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, firstVertex, info, grid) :
                     await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle));
                 return snapshot.text;
             } catch (e) {
@@ -1062,7 +1065,7 @@ export class ShapesClass extends BaseClass {
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
-                checked('shapes_info'), checked('shapes_grid')) :
+                checked('shapes_first_vertex'), checked('shapes_info'), checked('shapes_grid')) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
@@ -1074,7 +1077,7 @@ export class ShapesClass extends BaseClass {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
             filled: this.form.querySelector('#shapes_filled').checked,
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
-            inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info'), grid: checked('shapes_grid')
+            inscribed: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex'), info: checked('shapes_info'), grid: checked('shapes_grid')
         } : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
