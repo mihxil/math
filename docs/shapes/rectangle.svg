@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="-34.48029254892133,-92.3910678893842 64.00048275229948,-75.02625012269117 34.48029254892133,92.3910678893842 -64.00048275229948,75.02625012269117" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="-34.48029254892133" cy="-92.3910678893842" fill="#ff0000" r="1.1"/>
+            <g fill="none">
+                <polygon points="-34.48029254892133,-92.3910678893842 64.00048275229948,-75.02625012269117 34.48029254892133,92.3910678893842 -64.00048275229948,75.02625012269117" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="-34.48029254892133" cy="-92.3910678893842" fill="#ff0000" r="1.1"/>
+            </g>
             <!--Circumscribed circle of RotatedRectangle{100x170, 10°}-->
             <circle cx="0.0" cy="0.0" fill="none" r="98.6154146165801" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of RotatedRectangle{100x170, 10°}-->

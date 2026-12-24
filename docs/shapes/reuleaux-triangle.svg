@@ -70,7 +70,9 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <path d="M 70.0 40.414518843273804 A 140.0 140.0 0 0 1 -70.0 40.414518843273804 A 140.0 140.0 0 0 1 2.0876104766515643E-98 -80.82903768654761 A 140.0 140.0 0 0 1 70.0 40.414518843273804 Z" fill="none" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+            <g fill="none">
+                <path d="M 70.0 40.414518843273804 A 140.0 140.0 0 0 1 -70.0 40.414518843273804 A 140.0 140.0 0 0 1 2.0876104766515643E-98 -80.82903768654761 A 140.0 140.0 0 0 1 70.0 40.414518843273804 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+            </g>
             <!--Circumscribed circle of ReuleauxTriangle{width: 140}-->
             <circle cx="0.0" cy="0.0" fill="none" r="80.82903768654761" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of ReuleauxTriangle{width: 140}-->

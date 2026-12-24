@@ -70,11 +70,13 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="100.0,0.0 -100.0,-1.7851687301853258E-99" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="100.0" cy="0.0" fill="#ff0000" r="1.1"/>
-            <!--Inscribed circle of {2}, size: 200-->
-            <circle fill="none" r="-8.925923158962873E-100" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <g fill="none">
+                <polygon points="100.0,0.0 -100.0,-1.7851687301853258E-99" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="100.0" cy="0.0" fill="#ff0000" r="1.1"/>
+                <!--Inscribed circle of {2}, size: 200-->
+                <circle fill="none" r="-8.925923158962873E-100" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            </g>
             <!--Circumscribed circle of {2}, size: 200-->
             <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {2}, size: 200-->

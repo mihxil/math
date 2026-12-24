@@ -31,7 +31,7 @@ import org.meeuw.math.shapes.dim2.Outline.*;
 
 /**
  * An annulus: the ring between two circles around the same center, the origin. Its perimeter is the length of both
- * its edges.
+ * its edges. Like a circle, it looks the same however it is turned, so it has no angle.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Annulus_(mathematics)">Wikipedia: Annulus</a>
  * @since 1.1
@@ -51,8 +51,8 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
     @Symbol("r")
     private final E innerRadius;
 
-    public Annulus(E outerRadius, E innerRadius, Angle angle) {
-        super(outerRadius.getStructure(), angle);
+    public Annulus(E outerRadius, E innerRadius) {
+        super(outerRadius.getStructure(), Angle.ZERO);
         if (!innerRadius.isPositive() || !mayBeLess(innerRadius, outerRadius)) {
             throw new IllegalArgumentException("The inner radius " + innerRadius + " must be positive, and smaller than the outer radius " + outerRadius);
         }
@@ -60,13 +60,17 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
         this.innerRadius = innerRadius;
     }
 
-    public Annulus(E outerRadius, E innerRadius) {
-        this(outerRadius, innerRadius, Angle.ZERO);
+    /**
+     * The same annulus, with its radii changed. Turned, it is the same.
+     */
+    @Override
+    protected Annulus<E, C> with(UnaryOperator<E> scale, Angle angle) {
+        return new Annulus<>(scale.apply(outerRadius), scale.apply(innerRadius));
     }
 
     @Override
-    protected Annulus<E, C> with(UnaryOperator<E> scale, Angle angle) {
-        return new Annulus<>(scale.apply(outerRadius), scale.apply(innerRadius), angle);
+    public Annulus<E, C> rotate(Angle rotation) {
+        return this; // an annulus is invariant under rotation
     }
 
     @Override
@@ -79,7 +83,7 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
 
     @Override
     public Annulus<C, C> complete() {
-        return new Annulus<>(outerRadius.complete(), innerRadius.complete(), angle);
+        return new Annulus<>(outerRadius.complete(), innerRadius.complete());
     }
 
     @Override
@@ -99,18 +103,12 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
         return new Outline<>(List.of(circle(outerRadius.complete()), circle(innerRadius.complete())));
     }
 
-    /**
-     * How far it is turned, in radians.
-     */
-    private C turn() {
-        return angle.radians(field.completedField());
-    }
-
     private Path<C> circle(C r) {
         C pi = field.pi();
         FieldVector2<C, C> center = FieldVector2.origin(field.completedField());
-        Arc<C> first = new Arc<>(center, r, turn(), turn().plus(pi));
-        return new Path<>(first.start(), List.of(first, new Arc<>(center, r, turn().plus(pi), turn().plus(pi.times(2)))));
+        C zero = field.completedField().zero();
+        Arc<C> first = new Arc<>(center, r, zero, pi);
+        return new Path<>(first.start(), List.of(first, new Arc<>(center, r, pi, pi.times(2))));
     }
 
     @Override

@@ -104,9 +104,11 @@ public class Shapes {
      * @param ratioLabel what a second ratio is, like the offset of the top side of a parallelogram relative to its base,
      *                   or {@code null} if it has none
      * @param ratioMin   the smallest that ratio can be
+     * @param round      whether it looks the same however it is turned, like a circle: then turning it shows nothing, and
+     *                   it is its own circumscribed circle
      * @param links      more about it, from its {@link org.meeuw.math.shapes.Shape#getDescription() description}
      */
-    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin, List<Link> links) implements Json.Writable {
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin, boolean round, List<Link> links) implements Json.Writable {
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) {
             this(name, label, group, dimensions, sides, height, heightLabel, false);
@@ -117,12 +119,12 @@ public class Shapes {
         }
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin) {
-            this(name, label, group, dimensions, sides, height, heightLabel, seed, ratioLabel, ratioMin, links(name, dimensions));
+            this(name, label, group, dimensions, sides, height, heightLabel, seed, ratioLabel, ratioMin, ROUND.contains(name), links(name, dimensions));
         }
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "ratioLabel", ratioLabel, "ratioMin", ratioMin, "links", links);
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "ratioLabel", ratioLabel, "ratioMin", ratioMin, "round", round, "links", links);
         }
 
         /**
@@ -148,11 +150,11 @@ public class Shapes {
         result.add(new Type("RECTANGLE", "Rectangle", "Figures in the plane", 2, false, true, "Height / width"));
         result.add(new Type("REGULAR_POLYGON", "Regular polygon", "Figures in the plane", 2, true, false, null));
         result.add(new Type("STAR_POLYGON", "Regular star polygon", "Figures in the plane", 2, true, false, null));
-        result.add(new Type("TRIANGLE", "Right triangle", "Figures in the plane", 2, false, true, "Other leg / leg"));
+        result.add(new Type("TRIANGLE", "Triangle", "Figures in the plane", 2, false, true, "Height / base", false, "Offset / base", -10));
         result.add(new Type("PARALLELOGRAM", "Parallelogram", "Figures in the plane", 2, false, true, "Height / base", false, "Offset / base", -10));
         result.add(new Type("RHOMBUS", "Rhombus", "Figures in the plane", 2, false, true, "Other diagonal / diagonal"));
         result.add(new Type("TRAPEZOID", "Isosceles trapezoid", "Figures in the plane", 2, false, true, "Height / base", false, "Top / base", 0.1));
-        result.add(new Type("KITE", "Kite", "Figures in the plane", 2, false, true, "Tail / width"));
+        result.add(new Type("KITE", "Kite", "Figures in the plane", 2, false, true, "Tail / width", false, "Top / width", 0.1));
         result.add(new Type("CONVEX_POLYGON", "Convex hull of random points", "Figures in the plane", 2, true, false, null, true));
         result.add(new Type("ANNULUS", "Annulus", "Figures in the plane", 2, false, true, "Width / inner radius"));
         result.add(new Type("CIRCULAR_SECTOR", "Circular sector", "Figures in the plane", 2, false, true, "Arc / radius"));
@@ -271,6 +273,7 @@ public class Shapes {
      *                               side of a parallelogram relative to its base, or empty for {@value #RATIO}
      * @param seed                   the seed of the random points, of a convex hull, or empty for 0
      * @param angle                  how far (in degrees) it is turned
+     * @param fill                   the color to fill it with, like {@code #6699cc}, or empty not to fill it
      * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
      * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
      * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
@@ -278,28 +281,33 @@ public class Shapes {
      * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
      * @return the SVG document, as a string
      */
-    public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String period,
+    public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                                 String info) throws TransformerException {
         try (var reset = inDegrees()) {
-            return drawFigure(type, height, ratio, sides, seed, angle, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
+            return drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info);
         }
     }
 
-    private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String period,
+    private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
                                 String info) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         RealNumber second = RealNumber.of(blank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
+        String color = blank(fill) ? null : fill.trim();
         int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
         long randomSeed = blank(seed) ? 0 : Long.parseLong(seed.trim());
         // also parts of degrees, for a snapshot of a turning figure
-        Angle turned = blank(angle) ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
+        // a round figure is not turned: that would show nothing
+        boolean round = ROUND.contains(type);
+        Angle turned = blank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
+        Duration turn = round ? null : period(period);
         LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).circumscribedCircle();
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
             / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
-        boolean circle = Boolean.parseBoolean(circumscribedCircle);
+        // a round figure is its own circumscribed circle
+        boolean circle = Boolean.parseBoolean(circumscribedCircle) && !round;
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
@@ -307,21 +315,21 @@ public class Shapes {
             .addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
         if (Boolean.parseBoolean(info)) {
             // about the figure of size 1, which the height is relative to, and not about how large it is drawn
-            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned))).period(period(period)));
+            // in a darker shade of the color of the figure, if it is filled
+            document.addInfo(b -> b.shapes(List.of(figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned))).period(turn).color(SVGInfo.colorFor(color)));
         }
         Figure<RealNumber, RealNumber> figure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed, turned).times(s);
-        Duration turn = period(period);
         if (figure instanceof Circle<RealNumber, RealNumber> c) {
-            document.addCircle(c, b -> b.circumscribedRectangle(rectangle).period(turn));
+            document.addCircle(c, b -> b.circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
-            document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
+            document.addEllipse(ellipse, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
             document.addRegularPolygon(polygon, b -> b
-                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).period(turn));
+                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
-            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
+            document.addOutlinedFigure(outlined, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else {
-            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn));
+            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
@@ -414,6 +422,17 @@ public class Shapes {
      */
     static final double RATIO = 0.5;
 
+    /**
+     * The figures that look the same however they are turned.
+     */
+    static final Set<String> ROUND = Set.of("CIRCLE", "ANNULUS");
+
+    /**
+     * How opaque a figure in the plane is filled: only a little, so that the grid still shows through it, and it is
+     * still seen what is part of it. Our choice.
+     */
+    static final double FILL_OPACITY = 0.2;
+
     static Figure<RealNumber, RealNumber> figure(String type, RealNumber size, RealNumber height, RealNumber ratio, int sides, long seed, Angle angle) {
         return switch (type) {
             case "CIRCLE" -> new Circle<>(size);
@@ -421,13 +440,17 @@ public class Shapes {
             case "RECTANGLE" -> new RotatedRectangle<>(size, height, angle);
             case "REGULAR_POLYGON" -> new RegularPolygon<>(sides, size, angle);
             case "STAR_POLYGON" -> new StarPolygon<>(sides, starStep(sides), size, angle);
-            case "TRIANGLE" -> new Triangle<>(height.times(size), size.times(height.sqr().plus(1).sqrt()), size, angle);
+            // the top above a point of the base (or of its extension): from there, the sides follow by Pythagoras
+            case "TRIANGLE" -> new Triangle<>(
+                size.times(height.sqr().plus(ratio.minus(1).sqr()).sqrt()),
+                size.times(height.sqr().plus(ratio.sqr()).sqrt()),
+                size, angle);
             case "PARALLELOGRAM" -> new Parallelogram<>(size, height.times(size), ratio.times(size), angle);
             case "RHOMBUS" -> new Rhombus<>(size, height.times(size), angle);
             case "TRAPEZOID" -> Trapezoid.isosceles(size, ratio.times(size), height.times(size)).rotate(angle);
-            case "KITE" -> new Kite<>(size.times(0.4), height.times(size), size, angle);
+            case "KITE" -> new Kite<>(ratio.times(size), height.times(size), size, angle);
             case "CONVEX_POLYGON" -> convexPolygon(sides, seed, size).rotate(angle);
-            case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size, angle);
+            case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size);
             case "CIRCULAR_SECTOR" -> new CircularSector<>(size, radians(height), angle);
             case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, radians(height), angle);
             case "STADIUM" -> new Stadium<>(size, height.times(size), angle);

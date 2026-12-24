@@ -70,11 +70,13 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="100.0,0.0 50.0,86.60254037844386 -50.0,86.60254037844386 -100.0,9.821475415986065E-98 -50.0,-86.60254037844386 50.0,-86.60254037844386" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="100.0" cy="0.0" fill="#ff0000" r="1.1"/>
-            <!--Inscribed circle of {6}, size: 100-->
-            <circle fill="none" r="86.60254037844386" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <g fill="none">
+                <polygon points="100.0,0.0 50.0,86.60254037844386 -50.0,86.60254037844386 -100.0,9.821475415986065E-98 -50.0,-86.60254037844386 50.0,-86.60254037844386" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="100.0" cy="0.0" fill="#ff0000" r="1.1"/>
+                <!--Inscribed circle of {6}, size: 100-->
+                <circle fill="none" r="86.60254037844386" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            </g>
             <!--Circumscribed circle of {6}, size: 100-->
             <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {6}, size: 100-->

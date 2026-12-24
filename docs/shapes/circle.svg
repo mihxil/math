@@ -70,7 +70,9 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <circle fill="none" r="100.0" stroke="black" stroke-width="1"/>
+            <g fill="none">
+                <circle r="100.0" stroke="black" stroke-width="1"/>
+            </g>
             <!--Circumscribed rectangle of Circle{100}-->
             <rect fill="none" height="200.0" stroke="red" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="200.0" x="-100.0" y="-100.0"/>
         </g>

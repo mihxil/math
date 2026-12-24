@@ -18,8 +18,8 @@ public class SVGCircle<
 
 
     @lombok.Builder
-    private SVGCircle(Circle<E, C> circle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
-        super(circle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period);
+    private SVGCircle(Circle<E, C> circle, boolean circumscribedRectangle, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(circle, false, circumscribedRectangle, null, circumscribedRectangleAttributes, period, fill, fillOpacity);
     }
 
     @Override
@@ -27,7 +27,6 @@ public class SVGCircle<
         Element circleElement = createElement(g.getOwnerDocument(), "circle");
         circleElement.setAttribute("stroke", svgDocument.stroke());
         circleElement.setAttribute("stroke-width", "1");
-        circleElement.setAttribute("fill", "none");
 
         circleElement.setAttribute("r", String.valueOf(shape.radius().doubleValue()));
 

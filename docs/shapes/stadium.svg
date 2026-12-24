@@ -70,7 +70,9 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <path d="M -12.141016151377546 -58.97114317029974 L 57.14101615137755 -18.97114317029974 A 45.0 45.0 0 1 1 12.141016151377546 58.97114317029974 L -57.14101615137755 18.97114317029974 A 45.0 45.0 0 0 1 -12.141016151377546 -58.97114317029974 Z" fill="none" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+            <g fill="none">
+                <path d="M -12.141016151377546 -58.97114317029974 L 57.14101615137755 -18.97114317029974 A 45.0 45.0 0 1 1 12.141016151377546 58.97114317029974 L -57.14101615137755 18.97114317029974 A 45.0 45.0 0 0 1 -12.141016151377546 -58.97114317029974 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+            </g>
             <!--Circumscribed circle of Stadium{radius: 45, length: 80, 30°}-->
             <circle cx="0.0" cy="0.0" fill="none" r="85.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Stadium{radius: 45, length: 80, 30°}-->

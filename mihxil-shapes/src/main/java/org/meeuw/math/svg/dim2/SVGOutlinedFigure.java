@@ -40,8 +40,8 @@ public class SVGOutlinedFigure<
     extends SVGFigure<E, C, OutlinedFigure<E, C>> {
 
     @lombok.Builder
-    private SVGOutlinedFigure(OutlinedFigure<E, C> figure, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
-        super(figure, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
+    private SVGOutlinedFigure(OutlinedFigure<E, C> figure, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(figure, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
     }
 
     @Override
@@ -50,7 +50,6 @@ public class SVGOutlinedFigure<
         path.setAttribute("d", d(shape.outline()));
         path.setAttribute("stroke", svgDocument.stroke());
         path.setAttribute("stroke-width", "1");
-        path.setAttribute("fill", "none");
         path.setAttribute("fill-rule", "evenodd");
         g.appendChild(path);
     }

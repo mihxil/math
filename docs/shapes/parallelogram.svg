@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="-80.0,45.0 30.0,45.0 80.0,-45.0 -30.0,-45.0" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="-80.0" cy="45.0" fill="#ff0000" r="1.1"/>
+            <g fill="none">
+                <polygon points="-80.0,45.0 30.0,45.0 80.0,-45.0 -30.0,-45.0" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="-80.0" cy="45.0" fill="#ff0000" r="1.1"/>
+            </g>
             <!--Circumscribed circle of Parallelogram{base: 110, height: 90, offset: 50}-->
             <circle cx="0.0" cy="0.0" fill="none" r="91.7877987534291" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Parallelogram{base: 110, height: 90, offset: 50}-->

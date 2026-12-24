@@ -48,6 +48,22 @@ public abstract class SVGFigure<
      */
     private static final int FRAMES = 72;
 
+    /**
+     * The color the figure is filled with, or {@code null} for none. It is set on a group around the figure only, so
+     * that it can be changed afterwards, e.g. with CSS, without drawing it again.
+     *
+     * @since 1.1
+     */
+    private final String fill;
+
+    /**
+     * How opaque the fill is, from 0 to 1, or {@code null} for entirely: less lets what is behind it, like the grid,
+     * still show.
+     *
+     * @since 1.1
+     */
+    private final Double fillOpacity;
+
     protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes) {
         this(shape, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, null);
     }
@@ -57,10 +73,25 @@ public abstract class SVGFigure<
      * @since 1.1
      */
     protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period) {
+        this(shape, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, null, null);
+    }
+
+    /**
+     * @param period if not {@code null}, the figure turns around the origin in this time
+     * @param fill        the color to fill the figure with, or {@code null} for none
+     * @param fillOpacity how opaque the fill is, from 0 to 1, or {@code null} for entirely
+     * @since 1.1
+     */
+    protected SVGFigure(F shape, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes,  Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        if (fillOpacity != null && (fillOpacity < 0 || fillOpacity > 1)) {
+            throw new IllegalArgumentException("The opacity of the fill must be from 0 to 1, but is " + fillOpacity);
+        }
         if (period != null && (period.isNegative() || period.isZero())) {
             throw new IllegalArgumentException("The period of a turn must be positive, but is " + period);
         }
         this.period = period;
+        this.fill = fill;
+        this.fillOpacity = fillOpacity;
         this.shape = shape;
         this.circumscribedCircle = circumscribedCircle;
         this.circumscribedRectangle = circumscribedRectangle;
@@ -81,7 +112,14 @@ public abstract class SVGFigure<
             turning = createElement(g.getOwnerDocument(), "g");
             g.appendChild(turning);
         }
-        fillShape(svgDocument, turning);
+        // the color only on a group, so that it can be changed without drawing again
+        Element filled = createElement(g.getOwnerDocument(), "g");
+        filled.setAttribute("fill", fill == null ? "none" : fill);
+        if (fill != null && fillOpacity != null) {
+            filled.setAttribute("fill-opacity", String.valueOf(fillOpacity));
+        }
+        turning.appendChild(filled);
+        fillShape(svgDocument, filled);
         if (circumscribedCircle) {
             turning.appendChild(g.getOwnerDocument().createComment("Circumscribed circle of " + shape));
             Element circumscribed = circumscribedCircle( g.getOwnerDocument(), svgDocument, shape);

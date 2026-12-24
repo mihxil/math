@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="75.17540966287267,27.3616114660535 -17.101007166283438,46.98463103929542 -75.17540966287267,-27.3616114660535 17.101007166283438,-46.98463103929542" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="75.17540966287267" cy="27.3616114660535" fill="#ff0000" r="1.1"/>
+            <g fill="none">
+                <polygon points="75.17540966287267,27.3616114660535 -17.101007166283438,46.98463103929542 -75.17540966287267,-27.3616114660535 17.101007166283438,-46.98463103929542" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="75.17540966287267" cy="27.3616114660535" fill="#ff0000" r="1.1"/>
+            </g>
             <!--Circumscribed circle of Rhombus{p: 160, q: 100, 20°}-->
             <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Rhombus{p: 160, q: 100, 20°}-->

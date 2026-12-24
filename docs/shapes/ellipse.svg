@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <ellipse fill="none" rx="100.0" ry="80.0" stroke="black" stroke-width="1" transform="rotate(45)"/>
-            <!--Circumscribed circle of Ellipse{100,80, 45°}-->
-            <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <g fill="none">
+                <ellipse rx="100.0" ry="80.0" stroke="black" stroke-width="1" transform="rotate(45)"/>
+                <!--Circumscribed circle of Ellipse{100,80, 45°}-->
+                <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            </g>
             <!--Circumscribed circle of Ellipse{100,80, 45°}-->
             <circle cx="0.0" cy="0.0" fill="none" r="100.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Ellipse{100,80, 45°}-->

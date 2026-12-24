@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="-80.0,-20.0 -10.0,-70.0 70.0,-40.0 60.0,60.0 -50.0,70.0" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="-80.0" cy="-20.0" fill="#ff0000" r="1.1"/>
+            <g fill="none">
+                <polygon points="-80.0,-20.0 -10.0,-70.0 70.0,-40.0 60.0,60.0 -50.0,70.0" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="-80.0" cy="-20.0" fill="#ff0000" r="1.1"/>
+            </g>
             <!--Circumscribed circle of ConvexPolygon{vertices: [(-80,-20), (-10,-70), (70,-40), (60,60), (-50,70)]}-->
             <circle cx="-5.0" cy="0.0" fill="none" r="88.45903006477066" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of ConvexPolygon{vertices: [(-80,-20), (-10,-70), (70,-40), (60,60), (-50,70)]}-->

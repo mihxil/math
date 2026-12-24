@@ -70,7 +70,9 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <path d="M 80.0 0.0 A 80.0 80.0 0 0 1 -80.0 2.8206760460794965E-104 A 80.0 80.0 0 0 1 80.0 2.125169063535015E-108 Z M 45.0 0.0 A 45.0 45.0 0 0 1 -45.0 1.5866302759197166E-104 A 45.0 45.0 0 0 1 45.0 1.195407598238446E-108 Z" fill="none" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+            <g fill="none">
+                <path d="M 80.0 0.0 A 80.0 80.0 0 0 1 -80.0 2.8206760460794965E-104 A 80.0 80.0 0 0 1 80.0 2.125169063535015E-108 Z M 45.0 0.0 A 45.0 45.0 0 0 1 -45.0 1.5866302759197166E-104 A 45.0 45.0 0 0 1 45.0 1.195407598238446E-108 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+            </g>
             <!--Circumscribed circle of Annulus{outerRadius: 80, innerRadius: 45}-->
             <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Annulus{outerRadius: 80, innerRadius: 45}-->

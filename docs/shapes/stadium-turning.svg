@@ -71,7 +71,9 @@
         </g>
         <g>
             <g>
-                <path d="M -40.0 -35.0 L 40.0 -35.0 A 35.0 35.0 0 0 1 40.0 35.0 L -40.0 35.0 A 35.0 35.0 0 0 1 -40.0 -35.0 Z" fill="none" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+                <g fill="none">
+                    <path d="M -40.0 -35.0 L 40.0 -35.0 A 35.0 35.0 0 0 1 40.0 35.0 L -40.0 35.0 A 35.0 35.0 0 0 1 -40.0 -35.0 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
+                </g>
                 <!--Circumscribed circle of Stadium{radius: 35, length: 80}-->
                 <circle cx="0.0" cy="0.0" fill="none" r="75.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
                 <animateTransform attributeName="transform" dur="10.0s" from="0 0 0" repeatCount="indefinite" to="360 0 0" type="rotate"/>

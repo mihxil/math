@@ -70,11 +70,13 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="-8.883627188038156E-100,-99.52614457718867 94.65498834186884,-30.755270058969316 58.5,80.51834234756365 -58.5,80.51834234756365 -94.65498834186884,-30.755270058969316" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="-8.883627188038156E-100" cy="-99.52614457718867" fill="#ff0000" r="1.1"/>
-            <!--Inscribed circle of {5}, size: 117-->
-            <circle fill="none" r="80.51834234756365" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <g fill="none">
+                <polygon points="-8.883627188038156E-100,-99.52614457718867 94.65498834186884,-30.755270058969316 58.5,80.51834234756365 -58.5,80.51834234756365 -94.65498834186884,-30.755270058969316" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="-8.883627188038156E-100" cy="-99.52614457718867" fill="#ff0000" r="1.1"/>
+                <!--Inscribed circle of {5}, size: 117-->
+                <circle fill="none" r="80.51834234756365" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            </g>
             <!--Circumscribed circle of {5}, size: 117-->
             <circle cx="0.0" cy="0.0" fill="none" r="99.52614457718867" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of {5}, size: 117-->

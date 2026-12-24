@@ -17,8 +17,8 @@ public class SVGPolygon<
     S extends Polygon<E, C>> extends SVGFigure<E, C, S> {
 
     @lombok.Builder
-    protected SVGPolygon(S polygon, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
-        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
+    protected SVGPolygon(S polygon, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
     }
 
     @Override
@@ -37,7 +37,6 @@ public class SVGPolygon<
         element.setAttribute("points", points.toString());
         element.setAttribute("stroke", svgDocument.stroke());
         element.setAttribute("stroke-width", "1");
-        element.setAttribute("fill", "none");
 
         {
             g.appendChild(g.getOwnerDocument().createComment("Dot showing the first vertex"));

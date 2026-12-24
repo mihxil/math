@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="-85.0,19.37329799813845 85.0,19.37329799813845 23.823529411764707,-83.86157714765122" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="-85.0" cy="19.37329799813845" fill="#ff0000" r="1.1"/>
+            <g fill="none">
+                <polygon points="-85.0,19.37329799813845 85.0,19.37329799813845 23.823529411764707,-83.86157714765122" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="-85.0" cy="19.37329799813845" fill="#ff0000" r="1.1"/>
+            </g>
             <!--Circumscribed circle of Triangle{a: 120, b: 150, c: 170}-->
             <circle cx="0.0" cy="0.0" fill="none" r="87.17984099162302" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Triangle{a: 120, b: 150, c: 170}-->

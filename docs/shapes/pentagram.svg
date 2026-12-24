@@ -70,9 +70,11 @@
             <line stroke="#00ff00" stroke-dasharray="1,1" stroke-width="0.2" x1="-103.0" x2="103.0" y1="-210.0" y2="-210.0"/>
         </g>
         <g>
-            <polygon fill="none" points="-7.140738527170298E-100,-80.0 47.02282018339785,64.7213595499958 -76.08452130361229,-24.721359549995793 76.08452130361229,-24.721359549995793 -47.02282018339785,64.7213595499958" stroke="black" stroke-width="1"/>
-            <!--Dot showing the first vertex-->
-            <circle cx="-7.140738527170298E-100" cy="-80.0" fill="#ff0000" r="1.1"/>
+            <g fill="none">
+                <polygon points="-7.140738527170298E-100,-80.0 47.02282018339785,64.7213595499958 -76.08452130361229,-24.721359549995793 76.08452130361229,-24.721359549995793 -47.02282018339785,64.7213595499958" stroke="black" stroke-width="1"/>
+                <!--Dot showing the first vertex-->
+                <circle cx="-7.140738527170298E-100" cy="-80.0" fill="#ff0000" r="1.1"/>
+            </g>
             <!--Circumscribed circle of StarPolygon{{5/2}, radius: 80}-->
             <circle cx="0.0" cy="0.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of StarPolygon{{5/2}, radius: 80}-->

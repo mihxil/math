@@ -170,7 +170,11 @@ export class ShapesClass extends BaseClass {
         this.form.querySelector('.shapes_period').hidden = !turning;
         this.form.querySelector('#shapes_period').disabled = !turning;
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
-        this.form.querySelector('.shapes_circumscribed_circle').hidden = type.name === 'CIRCLE';
+        // a round figure is its own circumscribed circle, and turning it shows nothing
+        this.form.querySelector('.shapes_circumscribed_circle').hidden = type.round;
+        for (const fieldset of this.form.querySelectorAll('.shapes_turnable')) {
+            fieldset.hidden = type.round;
+        }
         this.form.querySelector('.shapes_inscribed').hidden = type.name !== 'REGULAR_POLYGON';
     }
 
@@ -226,7 +230,8 @@ export class ShapesClass extends BaseClass {
      * Whether the chosen shape is set to turn.
      */
     turning() {
-        return this.types.has(this.type.value) && Number(this.chosenPeriod()) > 0;
+        const type = this.types.get(this.type.value);
+        return type !== undefined && !type.round && Number(this.chosenPeriod()) > 0;
     }
 
     /**
@@ -241,7 +246,8 @@ export class ShapesClass extends BaseClass {
      */
     color() {
         const color = this.form.querySelector('#shapes_fill').value;
-        for (const solid of this.svg.querySelectorAll('g[fill]:not(#turning-info)')) {
+        // not what is not filled
+        for (const solid of this.svg.querySelectorAll('g[fill]:not([fill=none]):not(#turning-info)')) {
             solid.setAttribute('fill', color);
         }
         if (this.form.querySelector('#shapes_filled').checked) {
@@ -627,7 +633,7 @@ export class ShapesClass extends BaseClass {
             const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, circle, rectangle, inscribed} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, ratio, sides, seed, angle, '0', circle, rectangle, inscribed, info) :
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, info) :
                     await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info));
                 return snapshot.text;
             } catch (e) {
@@ -790,7 +796,9 @@ export class ShapesClass extends BaseClass {
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
-                this.turning() ? '0' : value('shapes_angle'), this.chosenPeriod(),
+                this.turning() ? '0' : value('shapes_angle'),
+                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
+                this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
                 checked('shapes_info')) :
             await Shapes.svg(
@@ -801,6 +809,7 @@ export class ShapesClass extends BaseClass {
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
+            filled: this.form.querySelector('#shapes_filled').checked,
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
             inscribed: checked('shapes_inscribed_circle'), info: checked('shapes_info')
         } : {

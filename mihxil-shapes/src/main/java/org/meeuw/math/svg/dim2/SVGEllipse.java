@@ -19,8 +19,8 @@ public class SVGEllipse<
     private final boolean subscribedCircle;
 
     @lombok.Builder
-    private SVGEllipse(Ellipse<E, C> ellipse, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period) {
-        super(ellipse, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
+    private SVGEllipse(Ellipse<E, C> ellipse, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+        super(ellipse, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
         this.subscribedCircle = circumscribedCircle;
     }
 
@@ -29,7 +29,6 @@ public class SVGEllipse<
         Element element = createElement(g.getOwnerDocument(), "ellipse");
         element.setAttribute("stroke", svgDocument.stroke());
         element.setAttribute("stroke-width", "1");
-        element.setAttribute("fill", "none");
 
         element.setAttribute("rx", String.valueOf(shape.radiusx().doubleValue()));
         element.setAttribute("ry", String.valueOf(shape.radiusy().doubleValue()));

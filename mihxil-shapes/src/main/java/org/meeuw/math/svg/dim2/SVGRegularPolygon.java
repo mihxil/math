@@ -25,8 +25,9 @@ public class SVGRegularPolygon<
         boolean circumscribedRectangle,
         Consumer<Element> circumscribedCircleAttributes,
         Consumer<Element> circumscribedRectangleAttributes,
-        Duration period) {
-        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period);
+        Duration period,
+        String fill, Double fillOpacity) {
+        super(polygon, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
         this.inscribedCircle = inscribedCircle;
     }
 
