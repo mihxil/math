@@ -57,6 +57,7 @@ export class ShapesClass extends BaseClass {
         // a turning shape has no angle of its own, the field shows how far it has turned
         this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
         this.form.querySelector('#shapes_turning').addEventListener('change', () => this.showParameters());
+        this.form.querySelector('#shapes_filled').addEventListener('change', () => this.showParameters());
         this.showAngle();
         // drawing again on every change, once java is ready
         for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_paused), select:not(#shapes_type)')) {
@@ -162,6 +163,8 @@ export class ShapesClass extends BaseClass {
         for (const element of this.form.querySelectorAll('.shapes_2d')) {
             element.hidden = !flat;
         }
+        // only what is filled is lit
+        this.form.querySelector('.shapes_lit').hidden = flat || !this.form.querySelector('#shapes_filled').checked;
         // How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the
         // angle only shows how far it is turned. Disabled, it stays out of the URL too.
         this.form.querySelector('#shapes_angle').disabled = this.turning();
