@@ -47,11 +47,11 @@ public interface OutlinedFigure<
     /**
      * {@inheritDoc}
      * <p>
-     * By default, the circle around its {@link #circumscribedRectangle()}: not necessarily the smallest.
+     * By default, the smallest circle around its {@link #outline()}: around the points that determine the rectangle
+     * around it, and the points of its arcs that stick out of that.
      */
     @Override
     default LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
-        LocatedFigure<C, C, Rectangle<C, C>> rectangle = circumscribedRectangle();
-        return new LocatedFigure<>(new Circle<>(rectangle.shape().diagonal().dividedBy(2)), rectangle.location());
+        return SmallestCircle.around(outline());
     }
 }

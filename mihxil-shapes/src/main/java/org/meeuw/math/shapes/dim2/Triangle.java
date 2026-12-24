@@ -26,7 +26,6 @@ import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 
-import static org.meeuw.math.shapes.dim2.LocatedFigure.atOrigin;
 
 /**
  * A triangle, given by the lengths of its three sides. It is placed with the center of its circumscribed circle at the
@@ -100,15 +99,24 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
     }
 
     /**
-     * The radius of its circumscribed circle.
+     * The radius of its circumscribed circle in the narrow sense: through all three vertices, around the origin. For
+     * an obtuse triangle that is larger than its {@link #circumscribedCircle()}, the smallest circle around it.
      */
     public C circumradius() {
         return a.times(b).times(c).complete().dividedBy(area().times(4));
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * For a triangle that is not obtuse, that is the circle through its vertices, around the origin. For an obtuse one,
+     * it has the longest side as its diameter.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Smallest-circle_problem#Characterization">Wikipedia: Smallest-circle problem, Characterization</a>
+     */
     @Override
     public LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
-        return atOrigin(new Circle<>(circumradius()));
+        return Circle.around(vertices());
     }
 
     @Override

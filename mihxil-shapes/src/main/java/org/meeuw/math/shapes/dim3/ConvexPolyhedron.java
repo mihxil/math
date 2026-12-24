@@ -113,23 +113,6 @@ public class ConvexPolyhedron<
         return faces.size();
     }
 
-    /**
-     * A sphere around the average of the vertices, through the farthest one. That contains the polyhedron, but is not
-     * necessarily the smallest sphere that does.
-     */
-    @Override
-    public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
-        FieldVector3<C, C> sum = vertices.get(0);
-        for (int i = 1; i < vertices.size(); i++) {
-            sum = sum.plus(vertices.get(i));
-        }
-        FieldVector3<C, C> center = sum.dividedBy(vertices.size());
-        C radius = vertices.stream().map(v -> v.minus(center).abs())
-            .max(Comparator.comparingDouble(C::doubleValue))
-            .orElseThrow();
-        return new LocatedSolid<>(new Sphere<>(radius), center);
-    }
-
     @Override
     public ConvexPolyhedron<C, C> complete() {
         return new ConvexPolyhedron<>(vertices);

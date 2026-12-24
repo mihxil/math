@@ -2,9 +2,12 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import java.util.stream.Stream;
+
 import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.uncertainnumbers.UncertainUtils;
@@ -41,6 +44,17 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
     @Override
     public C surfaceArea() {
         return radius.sqr().complete().times(field.pi()).times(4);
+    }
+
+    /**
+     * The smallest sphere around the given points, located at its center. It goes through two, three or four of them.
+     *
+     * @param points at least one point
+     * @see <a href="https://en.wikipedia.org/wiki/Bounding_sphere">Wikipedia: Bounding sphere</a>
+     * @since 1.1
+     */
+    public static <C extends CompleteScalarFieldElement<C>> LocatedSolid<C, C, Sphere<C, C>> around(Stream<FieldVector3<C, C>> points) {
+        return SmallestSphere.around(points.toList());
     }
 
     /**

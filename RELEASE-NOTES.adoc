@@ -183,5 +183,11 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
   after the figure: `Rectangle{1024x576} turned 45°`.
 * The info that `SVGInfo` writes starts with what the shape is (its `toString()`), followed by where it is placed and how
   it is turned on a line of its own (`Located#placementString()`), instead of the `toString()` of the located shape.
+* `circumscribedCircle()` and `circumscribedSphere()` are the smallest circle or sphere around the shape, which touches
+  it, for all shapes. For several they were larger: kites, parallelograms, trapezoids and convex polygons (a circle
+  through the vertex furthest from the middle of the rectangle around them), circular sectors and segments (around that
+  rectangle), obtuse triangles (through all three vertices, which `Triangle#circumradius()` still is), convex
+  polyhedra (around the average of their vertices), and polyhedra not centered on their origin. Their radius, and
+  where they are located, may be different, and so what the info writes about them.
   The info of solids also has the cuboid and the sphere around them.
 * `AngleConfiguration.Unit` has a fourth unit, `GRADIANS`: a `switch` over its values needs a case for it.

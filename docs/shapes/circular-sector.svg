@@ -74,7 +74,7 @@
                 <path d="M 0.0 0.0 L -69.2820323027551 -40.0 A 80.0 80.0 0 0 1 69.2820323027551 -40.0 Z" fill-rule="evenodd" stroke="black" stroke-width="1"/>
             </g>
             <!--Circumscribed circle of CircularSector{radius: 80, central angle: 120°}-->
-            <circle class="mihxil-circumscribed" cx="0.0" cy="-40.0" fill="none" r="80.0" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="-40.0" fill="none" r="69.2820323027551" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of CircularSector{radius: 80, central angle: 120°}-->
             <rect class="mihxil-circumscribed" fill="none" height="80.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="138.5640646055102" x="-69.2820323027551" y="-80.0"/>
         </g>
@@ -140,7 +140,7 @@
                          = 327.6
                     </div>
                     <div>⬚: 138.6x80</div>
-                    <div>◌: 80</div>
+                    <div>◌: 69.3</div>
                 </div>
             </foreignObject>
             <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
@@ -149,7 +149,7 @@
                 <tspan dy="4.0" x="0">area: θ r² / 2 = 6702.1</tspan>
                 <tspan dy="4.0" x="0">perimeter: r (θ + 2) = 327.6</tspan>
                 <tspan dy="4.0" x="0">⬚: 138.6x80</tspan>
-                <tspan dy="4.0" x="0">◌: 80</tspan>
+                <tspan dy="4.0" x="0">◌: 69.3</tspan>
             </text>
         </switch>
     </g>

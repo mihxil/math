@@ -1,5 +1,7 @@
 package org.meeuw.test.math.shapes.dim2;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import java.util.logging.Logger;
@@ -10,6 +12,7 @@ import net.jqwik.api.Property;
 
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.test.math.shapes.ShapeTheory;
@@ -52,6 +55,54 @@ public interface FigureTheory<E extends ScalarFieldElement<E, C>, C extends Comp
     default void showCircumscribedCircle(@ForAll(DATAPOINTS) F x) {
         LocatedFigure<C ,C,  Circle<C, C>> circumscribed = x.circumscribedCircle();
         info("Circumscribed of %s is %s", x, circumscribed);
+    }
+
+    /**
+     * The circumscribed circle is the smallest circle around the figure: it contains all of its boundary, touches it,
+     * and is as large as the smallest circle around points densely along that boundary.
+     */
+    @Property
+    default void circumscribedCircleIsSmallest(@ForAll(DATAPOINTS) F x) {
+        List<FieldVector2<C, C>> boundary = boundary(x);
+        if (boundary.isEmpty()) {
+            return;
+        }
+        LocatedFigure<C, C, Circle<C, C>> circle = x.circumscribedCircle();
+        double radius = circle.shape().radius().doubleValue();
+        double furthest = boundary.stream().mapToDouble(p -> p.minus(circle.location()).abs().doubleValue()).max().orElseThrow();
+        assertThat(furthest).as("the furthest point of %s from %s", x, circle).isCloseTo(radius, within(1e-6 * Math.max(1, radius)));
+        // the boundary of curved figures is only sampled, so the circle around those points may be a bit smaller
+        assertThat(Circle.around(boundary.stream()).shape().radius().doubleValue())
+            .as("the smallest circle around %s", x)
+            .isCloseTo(radius, within(1e-3 * Math.max(1, radius)));
+    }
+
+    /**
+     * Points on the boundary of a figure: the vertices of a polygon, or points densely along an outline. None for
+     * others.
+     */
+    static <C extends CompleteScalarFieldElement<C>> List<FieldVector2<C, C>> boundary(Figure<?, C> figure) {
+        List<FieldVector2<C, C>> result = new ArrayList<>();
+        if (figure instanceof Polygon<?, C> polygon) {
+            polygon.vertices().forEach(result::add);
+        } else if (figure instanceof OutlinedFigure<?, C> outlined) {
+            for (Outline.Path<C> path : outlined.outline().paths()) {
+                result.add(path.start());
+                for (Outline.Segment<C> segment : path.segments()) {
+                    if (segment instanceof Outline.Arc<C> arc) {
+                        C step = arc.to().minus(arc.from()).dividedBy(256);
+                        C angle = arc.from();
+                        for (int i = 0; i <= 256; i++) {
+                            result.add(arc.point(angle));
+                            angle = angle.plus(step);
+                        }
+                    } else {
+                        result.add(segment.end());
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     @Property

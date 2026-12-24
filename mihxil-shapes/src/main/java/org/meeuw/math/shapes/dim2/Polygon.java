@@ -41,17 +41,13 @@ public interface Polygon<
     /**
      * {@inheritDoc}
      * <p>
-     * By default, the circle around the center of its {@link #circumscribedRectangle()}, through the vertex furthest
-     * from it: not necessarily the smallest circle around it.
+     * By default, the smallest circle around its {@link #vertices()}, see {@link Circle#around(Stream)}. It goes through
+     * two or three of them, but not necessarily through all of them, like a circumscribed circle in the narrow sense,
+     * which only some polygons have.
      */
     @Override
     default LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
-        FieldVector2<C, C> center = circumscribedRectangle().location();
-        C radius = vertices()
-            .map(v -> v.minus(center).abs())
-            .reduce((a, b) -> a.compareTo(b) >= 0 ? a : b)
-            .orElseThrow();
-        return new LocatedFigure<>(new Circle<>(radius), center);
+        return Circle.around(vertices());
     }
 
     /**

@@ -51,8 +51,12 @@ public interface Figure<
     LocatedFigure<C, C, Rectangle<C, C>> circumscribedRectangle(Angle angle);
 
     /**
-     * Returns a {@link LocatedFigure located} circle that precisely contains this shape, located relative to the
-     * figure's own origin.
+     * Returns the smallest {@link LocatedFigure located} circle that contains this shape, located relative to the
+     * figure's own origin. It touches the shape, in at least two points. That is not necessarily the circumscribed
+     * circle in the narrow sense, through all vertices, which only some polygons have, and which is larger for e.g. an
+     * obtuse triangle.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Smallest-circle_problem">Wikipedia: Smallest-circle problem</a>
      */
     LocatedFigure<C, C, Circle<C, C>> circumscribedCircle();
 

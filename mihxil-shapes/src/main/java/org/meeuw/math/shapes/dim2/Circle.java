@@ -9,6 +9,7 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.NonExact;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.Shape;
@@ -109,6 +110,18 @@ public class Circle<
     @Override
     public LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
         return atOrigin(new Circle<>(radius.complete()));
+    }
+
+    /**
+     * The smallest circle around the given points, located at its center. It goes through two of them, at the ends of
+     * a diameter, or three.
+     *
+     * @param points at least one point
+     * @see <a href="https://en.wikipedia.org/wiki/Smallest-circle_problem">Wikipedia: Smallest-circle problem</a>
+     * @since 1.1
+     */
+    public static <C extends CompleteScalarFieldElement<C>> LocatedFigure<C, C, Circle<C, C>> around(Stream<FieldVector2<C, C>> points) {
+        return SmallestCircle.around(points.toList());
     }
 
     public LocatedFigure<E, C, Circle<E, C>> exactCircumscribedCircle() {

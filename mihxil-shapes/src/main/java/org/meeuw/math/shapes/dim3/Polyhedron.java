@@ -91,16 +91,13 @@ public interface Polyhedron<
     }
 
     /**
-     * The default implementation is the smallest sphere around the center (the origin) that contains all vertices.
-     * That is the smallest sphere containing the polyhedron for the ones of which all vertices lie on one sphere
-     * around the center, like the Platonic and Archimedean solids, prisms, antiprisms and cuboids.
+     * The default implementation is the smallest sphere around its vertices, see {@link Sphere#around(Stream)}. For
+     * the ones of which all vertices lie on one sphere around the center, like the Platonic and Archimedean solids,
+     * prisms, antiprisms and cuboids, that is that sphere.
      */
     @Override
     default LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
-        C radius = vertices().map(FieldVector3::abs)
-            .max(Comparator.comparingDouble(C::doubleValue))
-            .orElseThrow();
-        return LocatedSolid.atOrigin(new Sphere<>(radius));
+        return Sphere.around(vertices());
     }
 
     /**

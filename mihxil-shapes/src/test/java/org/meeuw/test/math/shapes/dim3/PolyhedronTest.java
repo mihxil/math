@@ -270,10 +270,12 @@ class PolyhedronTest {
         assertThat(flat.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(Math.sqrt(8), within(1e-9));
         assertThat(flat.circumscribedSphere().location().getY().doubleValue()).isCloseTo(0.5, within(1e-9));
 
-        // the convex hull of the cube with extra points, around the average of its vertices
+        // a corner of a cube: the sphere through all four vertices would be centered at (1, 1, 1), outside it, so the
+        // smallest is around the circle through the three that are not the corner, centered at (2/3, 2/3, 2/3)
         ConvexPolyhedron<RationalNumber, BigDecimalElement> hull = ConvexPolyhedron.of(
             p(0, 0, 0), p(2, 0, 0), p(0, 2, 0), p(0, 0, 2));
-        assertThat(hull.circumscribedSphere().location().getX().doubleValue()).isCloseTo(0.5, within(1e-9));
+        assertThat(hull.circumscribedSphere().location().getX().doubleValue()).isCloseTo(2.0 / 3, within(1e-9));
+        assertThat(hull.circumscribedSphere().shape().radius().doubleValue()).isCloseTo(Math.sqrt(8.0 / 3), within(1e-9));
     }
 
     @Test

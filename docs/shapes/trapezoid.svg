@@ -76,7 +76,7 @@
                 <circle cx="-80.0" cy="45.0" fill="#ff0000" r="1.1"/>
             </g>
             <!--Circumscribed circle of Trapezoid{base: 160, top: 80, height: 90, offset: 40}-->
-            <circle class="mihxil-circumscribed" cx="0.0" cy="0.0" fill="none" r="91.7877987534291" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
+            <circle class="mihxil-circumscribed" cx="0.0" cy="26.666666666666668" fill="none" r="82.07381501496754" stroke="black" stroke-dasharray="1,1" stroke-opacity="0.3" stroke-width="0.2"/>
             <!--Circumscribed rectangle of Trapezoid{base: 160, top: 80, height: 90, offset: 40}-->
             <rect class="mihxil-circumscribed" fill="none" height="90.0" stroke="blue" stroke-dasharray="2,1" stroke-opacity="0.3" stroke-width="0.6" width="160.0" x="-80.0" y="-45.0"/>
         </g>
@@ -203,7 +203,7 @@
                          = 437
                     </div>
                     <div>⬚: 160x90</div>
-                    <div>◌: 91.8</div>
+                    <div>◌: 82.1</div>
                     <div># edges: 4</div>
                     <div># vertices: 4</div>
                 </div>
@@ -214,7 +214,7 @@
                 <tspan dy="4.0" x="0">area: (a + b) h / 2 = 10800</tspan>
                 <tspan dy="4.0" x="0">perimeter: a + b + √(d² + h²) + √((a - b - d)² + h²) = 437</tspan>
                 <tspan dy="4.0" x="0">⬚: 160x90</tspan>
-                <tspan dy="4.0" x="0">◌: 91.8</tspan>
+                <tspan dy="4.0" x="0">◌: 82.1</tspan>
                 <tspan dy="4.0" x="0"># edges: 4</tspan>
                 <tspan dy="4.0" x="0"># vertices: 4</tspan>
             </text>

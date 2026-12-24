@@ -100,6 +100,22 @@ public class CircularSegment<E extends ScalarFieldElement<E, C>, C extends Compl
     /**
      * Its {@link #centralAngle() central angle}, in radians.
      */
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Up to half a circle, the circle with its chord as diameter, which contains the arc too. Beyond half a circle, it
+     * is the circle it is part of, since that is the smallest circle around an arc of more than half a circle.
+     * Calculated by us.
+     */
+    @Override
+    public LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
+        Arc<C> arc = arc();
+        if (theta().doubleValue() >= Math.PI) {
+            return LocatedFigure.atOrigin(new Circle<>(radius.complete()));
+        }
+        return Circle.around(Stream.of(arc.start(), arc.end()));
+    }
+
     @Symbol("theta")
     public C theta() {
         return centralAngle.radians(field.completedField());

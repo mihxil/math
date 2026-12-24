@@ -56,11 +56,11 @@ public interface Solid<
     boolean eq(Solid<F, C> other);
 
     /**
-     * The smallest sphere that contains the solid, located relative to the solid's own origin. For a polyhedron of
-     * which all vertices lie on a sphere around its center, it goes through all of them. For some solids (see
-     * {@link ConvexPolyhedron#circumscribedSphere()}) it is a sphere that contains it, but not necessarily the smallest.
+     * The smallest sphere that contains the solid, located relative to the solid's own origin. It touches the solid,
+     * in at least two points. For a polyhedron of which all vertices lie on a sphere around its center, it goes through
+     * all of them, like a circumscribed sphere in the narrow sense.
      *
-     * @see <a href="https://en.wikipedia.org/wiki/Circumscribed_sphere">Wikipedia: Circumscribed sphere</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Bounding_sphere">Wikipedia: Bounding sphere</a>
      * @since 1.1
      */
     LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere();

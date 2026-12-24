@@ -105,6 +105,23 @@ public class CircularSector<E extends ScalarFieldElement<E, C>, C extends Comple
     }
 
     /**
+     * {@inheritDoc}
+     * <p>
+     * Up to half a circle, the smallest circle around its center and the ends of its arc, which contains the arc too:
+     * up to a right angle, that is the circle through those three points, and up to half a circle, the one with the
+     * chord as diameter. Beyond half a circle, it is the circle it is part of, since that is the smallest circle around
+     * an arc of more than half a circle. Calculated by us.
+     */
+    @Override
+    public LocatedFigure<C, C, Circle<C, C>> circumscribedCircle() {
+        Arc<C> arc = arc();
+        if (theta().doubleValue() >= Math.PI) {
+            return LocatedFigure.atOrigin(new Circle<>(radius.complete()));
+        }
+        return Circle.around(Stream.of(FieldVector2.origin(field.completedField()), arc.start(), arc.end()));
+    }
+
+    /**
      * Its arc: symmetric around the line up from the center.
      */
     private Arc<C> arc() {
