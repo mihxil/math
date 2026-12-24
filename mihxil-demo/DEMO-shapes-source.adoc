@@ -91,7 +91,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
         <span><input type="checkbox" id="shapes_paused" title="also by clicking the shape" /></span>
       </div>
     </fieldset>
-    <fieldset class="shapes_3d">
+    <fieldset class="shapes_3d shapes_lit">
       <legend>Light</legend>
       <div class="shapes_3d">
         <label for="shapes_light">Light from (x, y, z)</label>
