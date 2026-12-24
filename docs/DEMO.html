@@ -3010,7 +3010,8 @@ const PARAMETERS = {
         <span class="comment">// and so does the space bar, like in a video player, unless it is typed in a field</span>
         document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
             <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span> || event.repeat || !(<span class="local-variable">this</span>.isTarget() || document.fullscreenElement === <span class="local-variable">this</span>.drawing) || !<span class="local-variable">this</span>.turnable()
-                || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, button, [contenteditable]</span><span class="delimiter">'</span></span>)) {
+                <span class="comment">// the full screen button is part of the drawing: after it is clicked it has the focus, and space would click it again</span>
+                || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, button:not(#shapes_fullscreen), [contenteditable]</span><span class="delimiter">'</span></span>)) {
                 <span class="keyword">return</span>;
             }
             event.preventDefault();
@@ -3022,6 +3023,12 @@ const PARAMETERS = {
         <span class="local-variable">this</span>.fullscreenButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fullscreen</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.fullscreenButton.hidden = !document.fullscreenEnabled;
         <span class="local-variable">this</span>.fullscreenButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.toggleFullscreen());
+        <span class="comment">// a button is clicked when space is released, so that is prevented too: space pauses, see above</span>
+        <span class="local-variable">this</span>.fullscreenButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keyup</span><span class="delimiter">'</span></span>, event =&gt; {
+            <span class="keyword">if</span> (event.key === <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>) {
+                event.preventDefault();
+            }
+        });
         document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
             <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content">f</span><span class="delimiter">'</span></span> || event.repeat || event.ctrlKey || event.metaKey || event.altKey
                 || !document.fullscreenEnabled || !<span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>)
@@ -3210,15 +3217,7 @@ const PARAMETERS = {
         <span class="keyword">for</span> (const solid of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">g[fill]:not([fill=none]):not(#turning-info)</span><span class="delimiter">'</span></span>)) {
             solid.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, color);
         }
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked) {
-            const info = ShapesClass.infoColor(color);
-            <span class="keyword">for</span> (const text of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">#info, #turning-info</span><span class="delimiter">'</span></span>)) {
-                text.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, info);
-            }
-            <span class="keyword">for</span> (const div of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.mihxil-info</span><span class="delimiter">'</span></span>)) {
-                div.style.color = info;
-            }
-        }
+        <span class="local-variable">this</span>.contrast();
         <span class="local-variable">this</span>.updateUrl();
         <span class="local-variable">this</span>.prepareSnapshot();
     }
@@ -3240,6 +3239,7 @@ const PARAMETERS = {
         <span class="keyword">if</span> (svg) {
             ShapesClass.setBackground(svg, color);
         }
+        <span class="local-variable">this</span>.contrast();
         <span class="keyword">if</span> (changed) {
             <span class="local-variable">this</span>.updateUrl();
             <span class="local-variable">this</span>.updateSizes();
@@ -3272,7 +3272,8 @@ const PARAMETERS = {
         <span class="keyword">if</span> (!svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">[data-line]</span><span class="delimiter">'</span></span>) &amp;&amp; (!color || color.toLowerCase() === <span class="string"><span class="delimiter">'</span><span class="content">#000000</span><span class="delimiter">'</span></span>)) {
             <span class="keyword">return</span>;
         }
-        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[stroke=&quot;black&quot;], [data-line]:not(stop)</span><span class="delimiter">'</span></span>)) {
+        <span class="comment">// not what is drawn around or in the shape: that stands out against the background, see setAround</span>
+        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">:is([stroke=&quot;black&quot;], [data-line]):not(stop, .mihxil-circumscribed, .mihxil-inscribed)</span><span class="delimiter">'</span></span>)) {
             element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
             element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>, color);
         }
@@ -3286,8 +3287,10 @@ const PARAMETERS = {
      * Removes the marks of {@link setLines}, which are only needed in the page, not in what is downloaded.
      */</span>
     <span class="reserved">static</span> unmark(svg) {
-        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[data-line]</span><span class="delimiter">'</span></span>)) {
+        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[data-line], [data-stroke]</span><span class="delimiter">'</span></span>)) {
             element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>);
+            element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke</span><span class="delimiter">'</span></span>);
+            element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke-opacity</span><span class="delimiter">'</span></span>);
         }
     }
 
@@ -3309,6 +3312,99 @@ const PARAMETERS = {
             }
         } <span class="keyword">else</span> {
             svg.style.backgroundColor = color;
+        }
+    }
+
+    <span class="comment">/**
+     * Makes the info, and what is drawn around and in the shape, stand out against the background.
+     */</span>
+    contrast() {
+        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
+        <span class="keyword">if</span> (svg) {
+            ShapesClass.setContrast(svg, <span class="local-variable">this</span>.fillColor(), <span class="local-variable">this</span>.backgroundColor());
+        }
+    }
+
+    <span class="comment">/**
+     * The fill color, or null if the shape is not filled.
+     */</span>
+    fillColor() {
+        <span class="keyword">return</span> <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value : <span class="predefined-constant">null</span>;
+    }
+
+    <span class="comment">/**
+     * Gives the info a color that goes with the fill, and stands out against the background, and so for what is drawn
+     * around and in the shape.
+     */</span>
+    <span class="reserved">static</span> setContrast(svg, fill, background) {
+        const info = ShapesClass.infoColorFor(fill, background);
+        <span class="keyword">for</span> (const text of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">#info, #turning-info</span><span class="delimiter">'</span></span>)) {
+            text.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, info);
+        }
+        <span class="keyword">for</span> (const div of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.mihxil-info</span><span class="delimiter">'</span></span>)) {
+            div.style.color = info;
+        }
+        ShapesClass.setAround(svg, background);
+    }
+
+    <span class="comment">/**
+     * Whether a color is dark, by how bright it looks (by the formula of the W3C): then something light stands out
+     * against it. Dark is less than half as bright as white, which is our choice. No color, i.e. transparent, is shown
+     * on white.
+     *
+     * @see &lt;a href=&quot;https://www.w3.org/TR/AERT/#color-contrast&quot;&gt;W3C: Techniques For Accessibility Evaluation And Repair Tools, color contrast&lt;/a&gt;
+     */</span>
+    <span class="reserved">static</span> dark(color) {
+        <span class="keyword">if</span> (!color) {
+            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+        }
+        const [r, g, b] = [<span class="integer">1</span>, <span class="integer">3</span>, <span class="integer">5</span>].map(i =&gt; parseInt(color.substring(i, i + <span class="integer">2</span>), <span class="integer">16</span>));
+        <span class="keyword">return</span> <span class="float">0.299</span> * r + <span class="float">0.587</span> * g + <span class="float">0.114</span> * b &lt; <span class="integer">128</span>;
+    }
+
+    <span class="comment">/**
+     * The color of the info: on a light background a darker shade of the fill (or dark gray, like SVGInfo in java), on
+     * a dark one a lighter shade (or light gray).
+     */</span>
+    <span class="reserved">static</span> infoColorFor(fill, background) {
+        <span class="keyword">if</span> (ShapesClass.dark(background)) {
+            <span class="keyword">return</span> fill ? ShapesClass.lighter(fill) : <span class="string"><span class="delimiter">'</span><span class="content">#cccccc</span><span class="delimiter">'</span></span>;
+        }
+        <span class="keyword">return</span> fill ? ShapesClass.infoColor(fill) : <span class="string"><span class="delimiter">'</span><span class="content">#444444</span><span class="delimiter">'</span></span>;
+    }
+
+    <span class="comment">/**
+     * A lighter shade of a color: 45% of it, the rest white. Our choice, like the darker one of {@link infoColor}.
+     */</span>
+    <span class="reserved">static</span> lighter(color) {
+        <span class="keyword">return</span> <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + [<span class="integer">1</span>, <span class="integer">3</span>, <span class="integer">5</span>].map(i =&gt; Math.round(<span class="integer">255</span> - (<span class="integer">255</span> - parseInt(color.substring(i, i + <span class="integer">2</span>), <span class="integer">16</span>)) * <span class="float">0.45</span>).toString(<span class="integer">16</span>).padStart(<span class="integer">2</span>, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>)).join(<span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+    }
+
+    <span class="comment">/**
+     * On a dark background, what is drawn around and in the shape (its circumscribed circle, ...) is lighter and less
+     * transparent, so that it can still be seen; on a light one it is as java drew it. That is remembered, for when the
+     * background changes again.
+     */</span>
+    <span class="reserved">static</span> setAround(svg, background) {
+        const dark = ShapesClass.dark(background);
+        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.mihxil-circumscribed, .mihxil-inscribed</span><span class="delimiter">'</span></span>)) {
+            <span class="keyword">if</span> (!element.hasAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke</span><span class="delimiter">'</span></span>)) {
+                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke</span><span class="delimiter">'</span></span>, element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>) ?? <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke-opacity</span><span class="delimiter">'</span></span>, element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke-opacity</span><span class="delimiter">'</span></span>) ?? <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
+            }
+            const stroke = element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke</span><span class="delimiter">'</span></span>);
+            const opacity = element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-stroke-opacity</span><span class="delimiter">'</span></span>);
+            <span class="keyword">if</span> (dark) {
+                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>, stroke === <span class="string"><span class="delimiter">'</span><span class="content">blue</span><span class="delimiter">'</span></span> ? <span class="string"><span class="delimiter">'</span><span class="content">#99bbff</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">#ffffff</span><span class="delimiter">'</span></span>);
+                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke-opacity</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">0.6</span><span class="delimiter">'</span></span>);
+            } <span class="keyword">else</span> {
+                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>, stroke);
+                <span class="keyword">if</span> (opacity) {
+                    element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke-opacity</span><span class="delimiter">'</span></span>, opacity);
+                } <span class="keyword">else</span> {
+                    element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke-opacity</span><span class="delimiter">'</span></span>);
+                }
+            }
         }
     }
 
@@ -3744,6 +3840,7 @@ const PARAMETERS = {
         }
         ShapesClass.setBackground(parsed.documentElement, <span class="local-variable">this</span>.backgroundColor());
         ShapesClass.setLines(parsed.documentElement, <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).value);
+        ShapesClass.setContrast(parsed.documentElement, <span class="local-variable">this</span>.fillColor(), <span class="local-variable">this</span>.backgroundColor());
         ShapesClass.unmark(parsed.documentElement);
         <span class="keyword">return</span> <span class="keyword">new</span> XMLSerializer().serializeToString(parsed);
     }
@@ -3945,7 +4042,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-24 11:46:49 UTC
+Last updated 2026-12-24 12:06:14 UTC
 </div>
 </div>
 </body>
