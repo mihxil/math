@@ -290,6 +290,9 @@ public class SVGSolidOfRevolution<
                 default -> { }
             }
         }
+        if (!polyline.hasAttribute("stroke-dasharray")) {
+            Drawing.roundEnds(polyline);
+        }
         g.appendChild(polyline);
         return polyline;
     }

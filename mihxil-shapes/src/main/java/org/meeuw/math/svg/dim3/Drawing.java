@@ -143,6 +143,17 @@ final class Drawing {
     }
 
     /**
+     * Gives a line round ends and corners. Edges are separate lines, which are not joined where they meet: with flat
+     * ends that leaves a wedge open at the outside of a corner, through which the background is seen. Round ends cover
+     * the whole corner, whatever its angle. Not for dashed lines, since round ends would make their dashes longer, and
+     * their gaps shorter, by the width of the line.
+     */
+    static void roundEnds(Element line) {
+        line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("stroke-linejoin", "round");
+    }
+
+    /**
      * Sets the {@code pathLength} of a line to its length in space. Its dashes are measured along that, so they stay
      * on the same places of the line when it turns, and look shorter when it is turned away, like the line. Otherwise
      * they are measured on the paper, and as the line gets longer or shorter there, dashes seem to come out of, or

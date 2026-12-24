@@ -305,6 +305,9 @@ public class SVGSphere<
                 default -> { }
             }
         }
+        if (!polyline.hasAttribute("stroke-dasharray")) {
+            Drawing.roundEnds(polyline);
+        }
         g.appendChild(polyline);
         return polyline;
     }

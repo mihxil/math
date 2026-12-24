@@ -1,5 +1,7 @@
 package org.meeuw.math.svg.dim2;
 
+import lombok.Getter;
+
 import java.time.Duration;
 import java.util.function.Consumer;
 
@@ -17,9 +19,19 @@ public class SVGPolygon<
     C extends CompleteScalarFieldElement<C>,
     S extends Polygon<E, C>> extends SVGFigure<E, C, S> {
 
+    /**
+     * Whether a red dot shows the first vertex, which shows how the polygon is turned. Left out of the builder, it is
+     * {@code true}, as it always was before this was a setting.
+     *
+     * @since 1.1
+     */
+    @Getter
+    private final boolean firstVertex;
+
     @lombok.Builder
-    protected SVGPolygon(S polygon, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity) {
+    protected SVGPolygon(S polygon, FieldVector2<E, C> location, Angle angle, boolean circumscribedCircle, boolean circumscribedRectangle, Consumer<Element> circumscribedCircleAttributes, Consumer<Element> circumscribedRectangleAttributes, Duration period, String fill, Double fillOpacity, Boolean firstVertex) {
         super(polygon, location, angle, circumscribedCircle, circumscribedRectangle, circumscribedCircleAttributes, circumscribedRectangleAttributes, period, fill, fillOpacity);
+        this.firstVertex = firstVertex == null || firstVertex;
     }
 
     @Override
@@ -39,7 +51,7 @@ public class SVGPolygon<
         element.setAttribute("stroke", svgDocument.stroke());
         element.setAttribute("stroke-width", "1");
 
-        {
+        if (firstVertex) {
             g.appendChild(g.getOwnerDocument().createComment("Dot showing the first vertex"));
 
             FieldVector2<?, ?> firstPoint = shape.vertices().findFirst().get();
@@ -50,9 +62,6 @@ public class SVGPolygon<
             dot.setAttribute("r", "1.1");
             dot.setAttribute("fill", "#ff0000");
             g.appendChild(dot);
-        }
-        {
-            //g.appendChild(circumscribedCircle(doc, polygon));
         }
     }
     public static class Builder<

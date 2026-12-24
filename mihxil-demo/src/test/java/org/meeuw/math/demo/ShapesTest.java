@@ -40,7 +40,7 @@ class ShapesTest {
     void everyType() throws Exception {
         for (Shapes.Type type : Shapes.typeList()) {
             if (type.dimensions() == 2) {
-                String svg = Shapes.figure(type.name(), "0.6", "", "6", "3", "20", "", "10", "true", "true", "true", "true", "true");
+                String svg = Shapes.figure(type.name(), "0.6", "", "6", "3", "20", "", "10", "true", "true", "true", "true", "true", "true");
                 assertThat(svg).as(type.name()).startsWith("<!-- Created with mihxil-shapes").contains("<title>").containsAnyOf("<circle ", "<ellipse ", "<polygon ", "<path ");
                 // turning a round one would show nothing
                 if (type.round()) {
@@ -62,7 +62,7 @@ class ShapesTest {
      */
     @Test
     void figureSnapshot() throws Exception {
-        String svg = Shapes.figure("STAR_POLYGON", "", "", "5", "", "12.34", "", "0", "true", "true", "false", "true", "true");
+        String svg = Shapes.figure("STAR_POLYGON", "", "", "5", "", "12.34", "", "0", "true", "true", "false", "true", "true", "true");
         assertThat(svg).doesNotContain("<animate").contains("<polygon ");
     }
 
@@ -71,7 +71,7 @@ class ShapesTest {
      */
     @Test
     void anglesInDegrees() throws Exception {
-        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "30", "", "", "false", "false", "false", "true", "true")).contains("30°");
+        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "30", "", "", "false", "false", "false", "true", "true", "true")).contains("30°");
     }
 
     /**
@@ -79,9 +79,9 @@ class ShapesTest {
      */
     @Test
     void parallelogramOffset() throws Exception {
-        String standard = Shapes.figure("PARALLELOGRAM", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "true");
-        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "0.5", "", "", "0", "", "", "false", "false", "false", "true", "true")).isEqualTo(standard);
-        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "1", "", "", "0", "", "", "false", "false", "false", "true", "true"))
+        String standard = Shapes.figure("PARALLELOGRAM", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "true", "true");
+        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "0.5", "", "", "0", "", "", "false", "false", "false", "true", "true", "true")).isEqualTo(standard);
+        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "1", "", "", "0", "", "", "false", "false", "false", "true", "true", "true"))
             .isNotEqualTo(standard)
             .contains("d = 1");
     }
@@ -91,7 +91,7 @@ class ShapesTest {
      */
     @Test
     void kite() throws Exception {
-        assertThat(Shapes.figure("KITE", "1.5", "0.3", "", "", "0", "", "", "false", "false", "false", "true", "true"))
+        assertThat(Shapes.figure("KITE", "1.5", "0.3", "", "", "0", "", "", "false", "false", "false", "true", "true", "true"))
             .contains("Kite{top: 0.3, bottom: 1.5, width: 1}");
     }
 
@@ -101,11 +101,25 @@ class ShapesTest {
      */
     @Test
     void filledFigure() throws Exception {
-        assertThat(Shapes.figure("ANNULUS", "", "", "", "", "0", "", "", "false", "false", "false", "true", "true"))
+        assertThat(Shapes.figure("ANNULUS", "", "", "", "", "0", "", "", "false", "false", "false", "true", "true", "true"))
             .contains("fill=\"none\"")
             .doesNotContain("#b3cce6");
-        assertThat(Shapes.figure("ANNULUS", "", "", "", "", "0", "#b3cce6", "", "false", "false", "false", "true", "true"))
+        assertThat(Shapes.figure("ANNULUS", "", "", "", "", "0", "#b3cce6", "", "false", "false", "false", "true", "true", "true"))
             .contains("fill=\"#b3cce6\"", "fill-opacity=\"0.2\"", "fill-rule=\"evenodd\"", "fill=\"#515c68\"");
+    }
+
+    /**
+     * A dot can show the first vertex of a polygon, which shows how it is turned, and only a polygon has vertices.
+     */
+    @Test
+    void firstVertex() throws Exception {
+        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "false", "false"))
+            .contains("Dot showing the first vertex", "fill=\"#ff0000\"");
+        assertThat(Shapes.figure("PARALLELOGRAM", "0.5", "", "", "", "0", "", "", "false", "false", "false", "false", "false", "false"))
+            .doesNotContain("Dot showing the first vertex", "fill=\"#ff0000\"");
+        assertThat(Shapes.typeList().stream().filter(Shapes.Type::polygon).map(Shapes.Type::name))
+            .contains("REGULAR_POLYGON", "PARALLELOGRAM", "CONVEX_POLYGON")
+            .doesNotContain("CIRCLE", "ELLIPSE", "STADIUM", "CUBE");
     }
 
     /**
@@ -114,10 +128,10 @@ class ShapesTest {
     @Test
     void triangle() throws Exception {
         // 3, 4, 5: the top above the start of the base is a right triangle
-        assertThat(Shapes.figure("TRIANGLE", "0.75", "0", "", "", "0", "", "", "false", "false", "false", "true", "true"))
+        assertThat(Shapes.figure("TRIANGLE", "0.75", "0", "", "", "0", "", "", "false", "false", "false", "true", "true", "true"))
             .contains("Triangle{a: 1.2, b: 0.8, c: 1}"); // 1.25 and 0.75, with the uncertainty of a square root
         // above the middle, it is isosceles
-        assertThat(Shapes.figure("TRIANGLE", "0.75", "0.5", "", "", "0", "", "", "false", "false", "false", "true", "true"))
+        assertThat(Shapes.figure("TRIANGLE", "0.75", "0.5", "", "", "0", "", "", "false", "false", "false", "true", "true", "true"))
             .containsPattern("Triangle\\{a: ([^,]+), b: \\1, c: 1}");
     }
 
@@ -126,10 +140,10 @@ class ShapesTest {
      */
     @Test
     void round() throws Exception {
-        String annulus = Shapes.figure("ANNULUS", "", "", "", "", "30", "", "10", "true", "false", "false", "true", "true");
+        String annulus = Shapes.figure("ANNULUS", "", "", "", "", "30", "", "10", "true", "false", "false", "true", "true", "true");
         assertThat(annulus)
             .doesNotContain("animateTransform", "Circumscribed circle", "30°")
-            .isEqualTo(Shapes.figure("ANNULUS", "", "", "", "", "0", "", "", "false", "false", "false", "true", "true"));
+            .isEqualTo(Shapes.figure("ANNULUS", "", "", "", "", "0", "", "", "false", "false", "false", "true", "true", "true"));
         assertThat(Shapes.typeList().stream().filter(Shapes.Type::round).map(Shapes.Type::name)).containsExactlyInAnyOrder("CIRCLE", "ANNULUS");
     }
 
@@ -138,9 +152,9 @@ class ShapesTest {
      */
     @Test
     void convexPolygonSeed() throws Exception {
-        String one = Shapes.figure("CONVEX_POLYGON", "", "", "8", "1", "0", "", "", "false", "false", "false", "false", "true");
-        assertThat(Shapes.figure("CONVEX_POLYGON", "", "", "8", "1", "0", "", "", "false", "false", "false", "false", "true")).isEqualTo(one);
-        assertThat(Shapes.figure("CONVEX_POLYGON", "", "", "8", "2", "0", "", "", "false", "false", "false", "false", "true")).isNotEqualTo(one);
+        String one = Shapes.figure("CONVEX_POLYGON", "", "", "8", "1", "0", "", "", "false", "false", "false", "true", "false", "true");
+        assertThat(Shapes.figure("CONVEX_POLYGON", "", "", "8", "1", "0", "", "", "false", "false", "false", "true", "false", "true")).isEqualTo(one);
+        assertThat(Shapes.figure("CONVEX_POLYGON", "", "", "8", "2", "0", "", "", "false", "false", "false", "true", "false", "true")).isNotEqualTo(one);
     }
 
     /**
@@ -149,11 +163,11 @@ class ShapesTest {
     @Test
     void info() throws Exception {
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false", "true", "false", "false")).doesNotContain("id=\"info\"");
-        assertThat(Shapes.figure("CIRCLE", "", "", "", "", "0", "", "", "true", "true", "true", "false", "true")).doesNotContain("id=\"info\"");
+        assertThat(Shapes.figure("CIRCLE", "", "", "", "", "0", "", "", "true", "true", "true", "true", "false", "true")).doesNotContain("id=\"info\"");
         // about the cube of size 1, not about how large it is drawn, with the formulas
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "true", "true", "false", "false"))
             .contains(">a = 1<", ">volume: a³ = 1<", ">surface area: 6 a² = 6<", "# faces: 6");
-        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
+        assertThat(Shapes.figure("RECTANGLE", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "true", "true")).contains(">w = 1, h = 0.5<", ">area: w h = 0.5<");
     }
 
     /**
@@ -212,8 +226,8 @@ class ShapesTest {
      */
     @Test
     void grid() throws Exception {
-        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "0", "", "", "false", "false", "false", "false", "true")).contains("id=\"grid\"");
-        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "0", "", "", "false", "false", "false", "false", "false")).doesNotContain("id=\"grid\"");
+        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "false", "true")).contains("id=\"grid\"");
+        assertThat(Shapes.figure("ELLIPSE", "0.5", "", "", "", "0", "", "", "false", "false", "false", "true", "false", "false")).doesNotContain("id=\"grid\"");
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false", "true", "false", "false")).contains("id=\"grid\"");
         assertThat(Shapes.svg("CUBE", "", "", "20", "dashed", "", "0", "", "", "", "", "false", "false", "false", "false")).doesNotContain("id=\"grid\"");
         // in space a cube, with as many lines in each direction: 9 on each of the 2 sides of 3 planes

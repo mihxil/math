@@ -342,38 +342,38 @@
             <use href="#face-6" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0318;0.5134" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-7" visibility="visible"/>
-            <use href="#shape-8" visibility="visible">
+            <use href="#shape-7" stroke-linecap="round" stroke-linejoin="round" visibility="visible"/>
+            <use href="#shape-8" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2695;0.5205" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-9" visibility="visible">
+            <use href="#shape-9" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5382;0.7758" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-10" visibility="visible">
+            <use href="#shape-10" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0247;0.2758" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-11" visibility="hidden">
+            <use href="#shape-11" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0070;0.7695" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-12" visibility="visible">
+            <use href="#shape-12" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0247;0.5205" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-13" visibility="visible">
+            <use href="#shape-13" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2695;0.5524" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-14" visibility="hidden">
+            <use href="#shape-14" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2758;0.9928" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-15" visibility="hidden">
+            <use href="#shape-15" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0070;0.5382" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-16" visibility="visible">
+            <use href="#shape-16" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5134;0.7758" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-17" visibility="hidden">
+            <use href="#shape-17" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0318;0.7695" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-18" visibility="hidden">
+            <use href="#shape-18" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0318;0.5134;0.5524;0.9928" repeatCount="indefinite" values="hidden;visible;hidden;visible;hidden"/>
             </use>
         </g>
@@ -1107,70 +1107,70 @@
             <use href="#face-23" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2838;0.7569" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-35" visibility="hidden">
+            <use href="#shape-35" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4718;0.9830" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-36" visibility="visible">
+            <use href="#shape-36" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1129;0.4718" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-37" visibility="hidden">
+            <use href="#shape-37" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3418;0.9830" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-38" visibility="visible">
+            <use href="#shape-38" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1653;0.5909" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-39" visibility="visible"/>
-            <use href="#shape-40" visibility="visible"/>
-            <use href="#shape-41" visibility="hidden">
+            <use href="#shape-39" stroke-linecap="round" stroke-linejoin="round" visibility="visible"/>
+            <use href="#shape-40" stroke-linecap="round" stroke-linejoin="round" visibility="visible"/>
+            <use href="#shape-41" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2894;0.8639" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-42" visibility="visible"/>
-            <use href="#shape-43" visibility="visible">
+            <use href="#shape-42" stroke-linecap="round" stroke-linejoin="round" visibility="visible"/>
+            <use href="#shape-43" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0963;0.4771" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-44" visibility="hidden">
+            <use href="#shape-44" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3584;0.9776" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-45" visibility="visible">
+            <use href="#shape-45" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0963;0.3584" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-46" visibility="visible">
+            <use href="#shape-46" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1709;0.6319" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-47" visibility="hidden">
+            <use href="#shape-47" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2838;0.8228" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-48" visibility="visible">
+            <use href="#shape-48" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5533;0.9540" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-49" visibility="visible">
+            <use href="#shape-49" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5007;0.9014" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-50" visibility="visible">
+            <use href="#shape-50" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5533;0.9014" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-51" visibility="hidden">
+            <use href="#shape-51" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0613;0.6040" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-52" visibility="visible">
+            <use href="#shape-52" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3935;0.8507" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-53" visibility="visible">
+            <use href="#shape-53" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1709;0.6555" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-54" visibility="visible">
+            <use href="#shape-54" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3401;0.6555" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-55" visibility="visible">
+            <use href="#shape-55" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3401;0.6979" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-56" visibility="hidden">
+            <use href="#shape-56" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1147;0.7992" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-57" visibility="hidden">
+            <use href="#shape-57" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2838;0.7992" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-58" visibility="hidden">
+            <use href="#shape-58" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1147;0.7569" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
         </g>
@@ -2098,94 +2098,94 @@
             <use href="#face-44" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0238;0.4989" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-79" visibility="visible">
+            <use href="#shape-79" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3086;0.7123" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-80" visibility="visible">
+            <use href="#shape-80" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3999;0.6941" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-81" visibility="visible">
+            <use href="#shape-81" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4066;0.8979" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-82" visibility="visible">
+            <use href="#shape-82" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2057;0.6941" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-83" visibility="visible">
+            <use href="#shape-83" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4066;0.8189" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-84" visibility="hidden">
+            <use href="#shape-84" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2141;0.8105" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-85" visibility="hidden">
+            <use href="#shape-85" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1229;0.8286" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-86" visibility="hidden">
+            <use href="#shape-86" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1161;0.6249" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-87" visibility="hidden">
+            <use href="#shape-87" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3171;0.8286" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-88" visibility="hidden">
+            <use href="#shape-88" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1161;0.7038" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-89" visibility="visible">
+            <use href="#shape-89" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1075;0.6192" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-90" visibility="visible">
+            <use href="#shape-90" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3147;0.6402" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-91" visibility="visible">
+            <use href="#shape-91" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2057;0.6192" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-92" visibility="visible">
+            <use href="#shape-92" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3147;0.8189" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-93" visibility="hidden">
+            <use href="#shape-93" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4152;0.9036" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-94" visibility="hidden">
+            <use href="#shape-94" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2081;0.8825" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-95" visibility="hidden">
+            <use href="#shape-95" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3171;0.9036" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-96" visibility="hidden">
+            <use href="#shape-96" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2081;0.7038" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-97" visibility="visible">
+            <use href="#shape-97" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.6249;0.8979" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-98" visibility="visible">
+            <use href="#shape-98" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1948;0.5114" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-99" visibility="visible">
+            <use href="#shape-99" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0114;0.3279" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-100" visibility="visible">
+            <use href="#shape-100" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1075;0.4152" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-101" visibility="visible">
+            <use href="#shape-101" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1074;0.5150" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-102" visibility="visible">
+            <use href="#shape-102" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0077;0.4153" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-103" visibility="visible">
+            <use href="#shape-103" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5066;0.9122" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-104" visibility="hidden">
+            <use href="#shape-104" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0161;0.6105" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-105" visibility="visible">
+            <use href="#shape-105" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4989;0.8420" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-106" visibility="hidden">
+            <use href="#shape-106" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0238;0.6808" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-107" visibility="visible">
+            <use href="#shape-107" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0114;0.5114" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-108" visibility="hidden">
+            <use href="#shape-108" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0161;0.5066" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
         </g>
@@ -2689,58 +2689,58 @@
             <use href="#face-53" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0072;0.4701" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-117" visibility="visible">
+            <use href="#shape-117" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0737;0.4844" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-118" visibility="visible">
+            <use href="#shape-118" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4701;0.5860" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-119" visibility="visible">
+            <use href="#shape-119" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0737;0.4035" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-120" visibility="visible">
+            <use href="#shape-120" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2352;0.4844" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-121" visibility="visible">
+            <use href="#shape-121" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4701;0.7420" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-122" visibility="visible">
+            <use href="#shape-122" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2352;0.5860" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-123" visibility="visible">
+            <use href="#shape-123" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3961;0.4844" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-124" visibility="visible">
+            <use href="#shape-124" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4701;0.8987" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-125" visibility="visible">
+            <use href="#shape-125" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3961;0.7420" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-126" visibility="hidden">
+            <use href="#shape-126" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0812;0.9929" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-127" visibility="hidden">
+            <use href="#shape-127" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0072;0.5785" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-128" visibility="visible">
+            <use href="#shape-128" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5785;0.8987" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-129" visibility="hidden">
+            <use href="#shape-129" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2420;0.9929" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-130" visibility="hidden">
+            <use href="#shape-130" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0072;0.7352" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-131" visibility="hidden">
+            <use href="#shape-131" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0812;0.7352" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-132" visibility="hidden">
+            <use href="#shape-132" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4035;0.9929" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-133" visibility="hidden">
+            <use href="#shape-133" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0072;0.8913" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-134" visibility="hidden">
+            <use href="#shape-134" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2420;0.8913" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
         </g>
@@ -4776,274 +4776,274 @@
             <use href="#face-86" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0070;0.4930" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-167" visibility="visible">
+            <use href="#shape-167" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2976;0.7024" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-168" visibility="visible">
+            <use href="#shape-168" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2875;0.7024" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-169" visibility="visible">
+            <use href="#shape-169" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2976;0.7984" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-170" visibility="visible">
+            <use href="#shape-170" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2016;0.7024" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-171" visibility="visible">
+            <use href="#shape-171" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2976;0.7125" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-172" visibility="visible">
+            <use href="#shape-172" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3789;0.6905" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-173" visibility="visible">
+            <use href="#shape-173" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3789;0.7984" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-174" visibility="visible">
+            <use href="#shape-174" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2875;0.6905" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-175" visibility="visible">
+            <use href="#shape-175" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3789;0.5547" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-176" visibility="visible">
+            <use href="#shape-176" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1757;0.5547" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-177" visibility="visible">
+            <use href="#shape-177" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3932;0.8961" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-178" visibility="visible">
+            <use href="#shape-178" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3932;0.7984" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-179" visibility="visible">
+            <use href="#shape-179" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4943;0.8961" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-180" visibility="visible">
+            <use href="#shape-180" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4943;0.9029" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-181" visibility="visible">
+            <use href="#shape-181" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1928;0.6905" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-182" visibility="visible">
+            <use href="#shape-182" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1928;0.6014" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-183" visibility="visible">
+            <use href="#shape-183" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1757;0.6014" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-184" visibility="visible">
+            <use href="#shape-184" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3932;0.8072" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-185" visibility="visible">
+            <use href="#shape-185" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3986;0.8072" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-186" visibility="visible">
+            <use href="#shape-186" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3986;0.9029" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-187" visibility="hidden">
+            <use href="#shape-187" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2024;0.7976" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-188" visibility="hidden">
+            <use href="#shape-188" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2125;0.7976" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-189" visibility="hidden">
+            <use href="#shape-189" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2024;0.7016" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-190" visibility="hidden">
+            <use href="#shape-190" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2984;0.7976" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-191" visibility="hidden">
+            <use href="#shape-191" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2024;0.7875" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-192" visibility="hidden">
+            <use href="#shape-192" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1211;0.8095" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-193" visibility="hidden">
+            <use href="#shape-193" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1211;0.7016" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-194" visibility="hidden">
+            <use href="#shape-194" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2125;0.8095" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-195" visibility="hidden">
+            <use href="#shape-195" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1211;0.9453" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-196" visibility="hidden">
+            <use href="#shape-196" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3243;0.9453" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-197" visibility="hidden">
+            <use href="#shape-197" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1068;0.6039" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-198" visibility="hidden">
+            <use href="#shape-198" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1068;0.7016" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-199" visibility="hidden">
+            <use href="#shape-199" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0057;0.6039" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-200" visibility="hidden">
+            <use href="#shape-200" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0057;0.5971" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-201" visibility="hidden">
+            <use href="#shape-201" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3072;0.8095" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-202" visibility="hidden">
+            <use href="#shape-202" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3072;0.8986" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-203" visibility="hidden">
+            <use href="#shape-203" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3243;0.8986" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-204" visibility="hidden">
+            <use href="#shape-204" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1068;0.6928" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-205" visibility="hidden">
+            <use href="#shape-205" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1014;0.6928" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-206" visibility="hidden">
+            <use href="#shape-206" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1014;0.5971" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-207" visibility="visible">
+            <use href="#shape-207" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1039;0.6068" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-208" visibility="visible">
+            <use href="#shape-208" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2016;0.6211" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-209" visibility="visible">
+            <use href="#shape-209" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2016;0.6068" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-210" visibility="visible">
+            <use href="#shape-210" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1039;0.5057" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-211" visibility="visible">
+            <use href="#shape-211" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0971;0.5057" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-212" visibility="visible">
+            <use href="#shape-212" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3095;0.6211" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-213" visibility="visible">
+            <use href="#shape-213" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3095;0.7125" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-214" visibility="visible">
+            <use href="#shape-214" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4453;0.6211" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-215" visibility="visible">
+            <use href="#shape-215" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4453;0.8243" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-216" visibility="visible">
+            <use href="#shape-216" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1928;0.6068" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-217" visibility="visible">
+            <use href="#shape-217" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0971;0.6014" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-218" visibility="visible">
+            <use href="#shape-218" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3095;0.8072" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-219" visibility="visible">
+            <use href="#shape-219" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3986;0.8243" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-220" visibility="hidden">
+            <use href="#shape-220" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3961;0.8932" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-221" visibility="hidden">
+            <use href="#shape-221" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2984;0.8789" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-222" visibility="hidden">
+            <use href="#shape-222" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2984;0.8932" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-223" visibility="hidden">
+            <use href="#shape-223" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3961;0.9943" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-224" visibility="hidden">
+            <use href="#shape-224" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4029;0.9943" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-225" visibility="hidden">
+            <use href="#shape-225" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1905;0.8789" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-226" visibility="hidden">
+            <use href="#shape-226" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1905;0.7875" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-227" visibility="hidden">
+            <use href="#shape-227" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0547;0.8789" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-228" visibility="hidden">
+            <use href="#shape-228" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0547;0.6757" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-229" visibility="hidden">
+            <use href="#shape-229" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3072;0.8932" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-230" visibility="hidden">
+            <use href="#shape-230" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4029;0.8986" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-231" visibility="hidden">
+            <use href="#shape-231" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1905;0.6928" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-232" visibility="hidden">
+            <use href="#shape-232" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1014;0.6757" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-233" visibility="visible">
+            <use href="#shape-233" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.6039;0.8961" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-234" visibility="visible">
+            <use href="#shape-234" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1757;0.5070" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-235" visibility="hidden">
+            <use href="#shape-235" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5070;0.9930" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-236" visibility="visible">
+            <use href="#shape-236" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0911;0.5070" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-237" visibility="hidden">
+            <use href="#shape-237" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.3243;0.9930" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-238" visibility="hidden">
+            <use href="#shape-238" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4090;0.9930" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-239" visibility="visible">
+            <use href="#shape-239" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1039;0.3961" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-240" visibility="visible">
+            <use href="#shape-240" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0971;0.5047" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-241" visibility="hidden">
+            <use href="#shape-241" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5047;0.9953" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-242" visibility="visible">
+            <use href="#shape-242" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0911;0.5047" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-243" visibility="hidden">
+            <use href="#shape-243" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4029;0.9953" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-244" visibility="hidden">
+            <use href="#shape-244" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4090;0.9953" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-245" visibility="visible">
+            <use href="#shape-245" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4953;0.9029" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-246" visibility="hidden">
+            <use href="#shape-246" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0047;0.4953" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-247" visibility="visible">
+            <use href="#shape-247" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4953;0.9089" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-248" visibility="hidden">
+            <use href="#shape-248" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0047;0.5971" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-249" visibility="hidden">
+            <use href="#shape-249" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0047;0.5910" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-250" visibility="visible">
+            <use href="#shape-250" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4930;0.8243" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-251" visibility="hidden">
+            <use href="#shape-251" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0070;0.4930" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-252" visibility="visible">
+            <use href="#shape-252" stroke-linecap="round" stroke-linejoin="round" visibility="visible">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.4930;0.9089" repeatCount="indefinite" values="visible;hidden;visible"/>
             </use>
-            <use href="#shape-253" visibility="hidden">
+            <use href="#shape-253" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0070;0.6757" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-254" visibility="hidden">
+            <use href="#shape-254" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0070;0.5910" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-255" visibility="hidden">
+            <use href="#shape-255" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.5047;0.9953" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
-            <use href="#shape-256" visibility="hidden">
+            <use href="#shape-256" stroke-linecap="round" stroke-linejoin="round" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0047;0.4953" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
         </g>

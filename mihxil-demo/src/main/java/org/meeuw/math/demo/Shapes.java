@@ -121,7 +121,7 @@ public class Shapes {
      *                   it is its own circumscribed circle
      * @param links      more about it, from its {@link org.meeuw.math.shapes.Shape#getDescription() description}
      */
-    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin, boolean round, List<Link> links) implements Json.Writable {
+    public record Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin, boolean round, boolean polygon, List<Link> links) implements Json.Writable {
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel) {
             this(name, label, group, dimensions, sides, height, heightLabel, false);
@@ -132,12 +132,20 @@ public class Shapes {
         }
 
         Type(String name, String label, String group, int dimensions, boolean sides, boolean height, String heightLabel, boolean seed, String ratioLabel, double ratioMin) {
-            this(name, label, group, dimensions, sides, height, heightLabel, seed, ratioLabel, ratioMin, ROUND.contains(name), links(name, dimensions));
+            this(name, label, group, dimensions, sides, height, heightLabel, seed, ratioLabel, ratioMin, ROUND.contains(name), polygon(name, dimensions), links(name, dimensions));
         }
 
         @Override
         public Map<String, Object> fields() {
-            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "ratioLabel", ratioLabel, "ratioMin", ratioMin, "round", round, "links", links);
+            return Json.fields("name", name, "label", label, "group", group, "dimensions", dimensions, "sides", sides, "height", height, "heightLabel", heightLabel, "seed", seed, "ratioLabel", ratioLabel, "ratioMin", ratioMin, "round", round, "polygon", polygon, "links", links);
+        }
+
+        /**
+         * Whether a shape of this type is a polygon in the plane: then a dot can show its first vertex.
+         */
+        private static boolean polygon(String name, int dimensions) {
+            RealNumber one = RealNumber.of(1.0);
+            return dimensions == 2 && figure(name, one, one, RealNumber.of(RATIO), 5, 0) instanceof Polygon<?, ?>;
         }
 
         /**
@@ -311,20 +319,21 @@ public class Shapes {
      * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
      * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
      * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
+     * @param firstVertex            whether a dot shows the first vertex of a polygon
      * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
      * @param grid                   whether to draw a grid
      * @return the SVG document, as a string
      */
     public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
-                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
+                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex,
                                 String info, String grid) throws TransformerException {
         try (var reset = inDegrees()) {
-            return drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, info, grid);
+            return drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, info, grid);
         }
     }
 
     private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
-                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle,
+                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex,
                                 String info, String grid) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
         RealNumber second = RealNumber.of(blank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
@@ -345,6 +354,7 @@ public class Shapes {
         // a round figure is its own circumscribed circle
         boolean circle = Boolean.parseBoolean(circumscribedCircle) && !round;
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
+        boolean dot = Boolean.parseBoolean(firstVertex);
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
             .withMetadata(metadata(unitFigure.getDescription()));
@@ -363,11 +373,11 @@ public class Shapes {
             document.addEllipse(ellipse, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
             document.addRegularPolygon(polygon, b -> b.angle(turned)
-                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).firstVertex(dot).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
             document.addOutlinedFigure(outlined, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         } else {
-            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).period(turn).fill(color).fillOpacity(FILL_OPACITY));
         }
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));

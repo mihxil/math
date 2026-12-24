@@ -420,6 +420,9 @@ public class SVGPolyhedron<
         if (edge.hidden() && hiddenEdges == HiddenEdges.DOTTED) {
             line.setAttribute("stroke-dasharray", DOTS);
         }
+        if (!line.hasAttribute("stroke-dasharray")) {
+            Drawing.roundEnds(line);
+        }
     }
 
     /**
@@ -494,9 +497,16 @@ public class SVGPolyhedron<
             Element line = animatedLine(svgDocument, g, frameList, edge);
             switch (hiddenEdges) {
                 // browsers don't animate from or to 'none', so a solid line is one long dash
-                case DASHED, DOTTED -> discrete(line, "stroke-dasharray", timeline, m -> m.edgeHidden()[edge] ? dashes() : "1,0");
-                case HIDDEN -> discrete(line, "visibility", timeline, m -> m.edgeHidden()[edge] ? "hidden" : "visible");
-                default -> { }
+                case DASHED, DOTTED -> {
+                    discrete(line, "stroke-dasharray", timeline, m -> m.edgeHidden()[edge] ? dashes() : "1,0");
+                    // round ends only while it is not dashed, see Drawing.roundEnds
+                    discrete(line, "stroke-linecap", timeline, m -> m.edgeHidden()[edge] ? "butt" : "round");
+                }
+                case HIDDEN -> {
+                    discrete(line, "visibility", timeline, m -> m.edgeHidden()[edge] ? "hidden" : "visible");
+                    Drawing.roundEnds(line);
+                }
+                default -> Drawing.roundEnds(line);
             }
         }
     }
@@ -532,6 +542,8 @@ public class SVGPolyhedron<
         for (int i = 0; i < edges; i++) {
             int edge = i;
             Element line = use(g, edgeIds[i]);
+            // the solid copy; the line itself has none, since the dashed copy above can't take them off, see Drawing.roundEnds
+            Drawing.roundEnds(line);
             if (hiddenEdges != HiddenEdges.VISIBLE) {
                 discrete(line, "visibility", timeline, m -> m.edgeHidden()[edge] ? "hidden" : "visible");
             }
