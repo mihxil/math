@@ -704,6 +704,11 @@ form#unitconverter output.outdated {
       &[hidden] {
         display: none;
       }
+
+      // a direction, x, y and z, needs more room, next to how it points
+      &:has(.shapes_direction) {
+        grid-column: span 2;
+      }
     }
 
     label {

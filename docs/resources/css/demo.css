@@ -561,6 +561,9 @@ form#unitconverter output.outdated {
 #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset > div[hidden] {
   display: none;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset > div:has(.shapes_direction) {
+  grid-column: span 2;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset label {
   font-size: 0.85em;
   color: #5f6b6b;
