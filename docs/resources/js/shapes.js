@@ -371,8 +371,8 @@ export class ShapesClass extends BaseClass {
 
     /**
      * Next to the fields of the axis and the light, how they point. They can be dragged, which fills in the field:
-     * where it is dragged to is the direction as seen from the front, and a click without dragging turns it to the other
-     * side, from the front to the back, or back.
+     * where it is dragged to is the direction as seen from the front, and a click without dragging mirrors it to the
+     * other side, from the front to the back, or back: as seen from the front, it stays the same.
      */
     directions() {
         for (const indicator of this.form.querySelectorAll('.shapes_direction')) {
@@ -426,10 +426,10 @@ export class ShapesClass extends BaseClass {
                     return;
                 }
                 if (!drag.moved && event.type === 'pointerup') {
-                    // to the other side
+                    // to the other side, front to back: only z changes
                     const direction = ShapesClass.direction(input.value);
                     if (direction) {
-                        input.value = direction.map(n => -n).map(n => Math.round(n * 100) / 100 || 0).join(', ');
+                        input.value = [direction[0], direction[1], -direction[2]].map(n => Math.round(n * 100) / 100 || 0).join(', ');
                         drag.moved = true;
                     }
                 }
@@ -484,7 +484,7 @@ export class ShapesClass extends BaseClass {
                 + `<line x1="${f(cx - 0.16)}" y1="${f(cy + 0.16)}" x2="${f(cx + 0.16)}" y2="${f(cy - 0.16)}"/>`);
         }
         return `<svg viewBox="-1.3 -1.3 2.6 2.6"><title>It turns around the axis ${axis}`
-            + `${z > 0.7 ? ', which points towards you' : z < -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to turn it around.</title>${drawn}</svg>`;
+            + `${z > 0.7 ? ', which points towards you' : z < -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to point it to the other side, front or back.</title>${drawn}</svg>`;
     }
 
     /**
