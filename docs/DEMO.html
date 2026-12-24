@@ -3559,7 +3559,7 @@ const PARAMETERS = {
             };
             indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; {
                 const direction = ShapesClass.direction(input.value);
-                drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">back</span>: direction &amp;&amp; direction[<span class="integer">2</span>] &lt; <span class="integer">0</span> ? -<span class="integer">1</span> : <span class="integer">1</span>};
+                drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">back</span>: direction &amp;&amp; direction[<span class="integer">2</span>] &lt; <span class="integer">0</span> ? -<span class="integer">1</span> : <span class="integer">1</span>, <span class="key">from</span>: input.value};
                 indicator.setPointerCapture(event.pointerId);
                 event.preventDefault();
             });
@@ -3586,7 +3586,11 @@ const PARAMETERS = {
                         drag.moved = <span class="predefined-constant">true</span>;
                     }
                 }
-                <span class="keyword">if</span> (drag.moved) {
+                <span class="comment">// only if it changed: e.g. mirroring an axis without z leaves it as it is, and needs no drawing again</span>
+                <span class="keyword">if</span> (drag.moved &amp;&amp; ShapesClass.sameDirection(input.value, drag.from)) {
+                    input.value = drag.from;
+                    input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
+                } <span class="keyword">else</span> <span class="keyword">if</span> (drag.moved) {
                     input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
                     input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
                 }
@@ -3595,6 +3599,14 @@ const PARAMETERS = {
             indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, stop);
             indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointercancel</span><span class="delimiter">'</span></span>, stop);
         }
+    }
+
+    <span class="comment">/**
+     * Whether two texts are the same direction, like '1, 2, 0' and '0.45, 0.89, 0', up to how it is rounded in a field.
+     */</span>
+    <span class="reserved">static</span> sameDirection(a, b) {
+        const [p, q] = [ShapesClass.direction(a), ShapesClass.direction(b)];
+        <span class="keyword">return</span> !!p &amp;&amp; !!q &amp;&amp; p.every((n, i) =&gt; Math.abs(n - q[i]) &lt; <span class="float">0.01</span>);
     }
 
     <span class="comment">/**
@@ -4051,7 +4063,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-24 21:03:02 UTC
+Last updated 2026-12-24 22:36:18 UTC
 </div>
 </div>
 </body>
