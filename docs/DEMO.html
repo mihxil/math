@@ -60,6 +60,11 @@
 <div class="paragraph documentation">
 <p>Implemented with <a href="https://mihxil.github.io/math/" target="_blank" rel="noopener">mihxil-math</a>.</p>
 </div>
+<p class="demo_backend" hidden>
+  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes and the unit converter: run
+    <code>docker run -p 8080:8080 ghcr.io/mihxil/math-demo</code>, see <a href="https://github.com/mihxil/math/pkgs/container/math-demo" target="_blank">the image</a>, and open <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a>.</span>
+  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes and the unit converter. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
+</p>
 </div>
 </div>
 <div class="sect1 tips-aside">
@@ -1955,6 +1960,9 @@
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">org.meeuw.math.demo</span>;
 
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs</span>.*;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.core.MediaType</span>;
+
 <span class="keyword">import</span> <span class="include">java.lang.reflect.Field</span>;
 <span class="keyword">import</span> <span class="include">java.lang.reflect.Modifier</span>;
 <span class="keyword">import</span> <span class="include">java.util</span>.*;
@@ -1980,7 +1988,11 @@
  * {@link SystemOfMeasurements}.
  * &lt;p&gt;
  * Everything is exchanged as plain strings (one entry per line), which is easy to use from javascript.
+ * &lt;p&gt;
+ * The methods the demo uses are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations,
+ * with the parameters by name. Without that server, like in the browser, the annotations are not there, and are ignored.
  */</span>
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">unitconverter</span><span class="delimiter">&quot;</span></span>)
 <span class="directive">public</span> <span class="type">class</span> <span class="class">UnitConverter</span> {
 
     <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> ALL = <span class="string"><span class="delimiter">&quot;</span><span class="content">all</span><span class="delimiter">&quot;</span></span>;
@@ -1990,7 +2002,12 @@
      */</span>
     <span class="directive">public</span> <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">String</span> OWN_NUMERALS = <span class="string"><span class="delimiter">&quot;</span><span class="content">own</span><span class="delimiter">&quot;</span></span>;
 
-    <span class="directive">private</span> UnitConverter() {
+    <span class="comment">/**
+     * Only for JAX-RS, which makes an instance to call the methods on, though they are static.
+     *
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> UnitConverter() {
     }
 
     <span class="comment">/**
@@ -2159,6 +2176,9 @@
      *
      * @since 1.1
      */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">examples</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> examplesJson() {
         <span class="keyword">return</span> Json.of(examples());
     }
@@ -2181,6 +2201,9 @@
      *
      * @since 1.1
      */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">systems</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> systemsJson() {
         <span class="keyword">return</span> Json.of(systems());
     }
@@ -2219,7 +2242,11 @@
      *
      * @since 1.1
      */</span>
-    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> unitsJson(<span class="predefined-type">String</span> preferredSystem) {
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">units</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> unitsJson(
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">preferredSystem</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> preferredSystem) {
         <span class="keyword">return</span> Json.of(units(preferredSystem));
     }
 
@@ -2276,6 +2303,9 @@
      *
      * @since 1.1
      */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">preferableSystems</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> preferableSystemsJson() {
         <span class="keyword">return</span> Json.of(preferableSystems());
     }
@@ -2289,7 +2319,13 @@
      * @return one of {@link #systems()}, or empty for none
      * @since 1.1
      */</span>
-    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> preferredSystemFor(<span class="predefined-type">String</span> system, <span class="predefined-type">String</span> symbol, <span class="predefined-type">String</span> preferredSystem) {
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">preferredSystemFor</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.TEXT_PLAIN)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> preferredSystemFor(
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">system</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> system,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">symbol</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> symbol,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">preferredSystem</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> preferredSystem) {
         <span class="predefined-type">Map</span>&lt;<span class="predefined-type">String</span>, SystemOfMeasurements&lt;?&gt;&gt; systems = systemsByName();
         Units unit = baseUnit(systems.get(system), symbol);
         <span class="keyword">return</span> Stream.of(preferredSystem, <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>, system)
@@ -2332,6 +2368,9 @@
      *
      * @since 1.1
      */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">contexts</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> contextsJson() {
         <span class="keyword">return</span> Json.of(contexts());
     }
@@ -2356,6 +2395,9 @@
      *
      * @since 1.1
      */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">numerals</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
     <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> numeralsJson() {
         <span class="keyword">return</span> Json.of(numerals());
     }
@@ -2413,7 +2455,18 @@
      *
      * @since 1.1
      */</span>
-    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> tableJson(<span class="predefined-type">String</span> input, <span class="predefined-type">String</span> system, <span class="predefined-type">String</span> context, <span class="predefined-type">String</span> preferredSystem, <span class="predefined-type">String</span> numerals, <span class="predefined-type">String</span> notation, <span class="predefined-type">String</span> uncertainty, <span class="type">int</span> digits) {
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">table</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.APPLICATION_JSON)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> tableJson(
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">input</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> input,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">system</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> system,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">context</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> context,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">preferredSystem</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> preferredSystem,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">numerals</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> numerals,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">notation</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> notation,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">uncertainty</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> uncertainty,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">digits</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span>) <span class="type">int</span> digits) {
         <span class="keyword">return</span> Json.of(table(input, system, context, preferredSystem, numerals, notation, uncertainty, digits));
     }
 
@@ -2735,9 +2788,27 @@ table(rows) {
  *                    when it stands still, or else its center of gravity
  * @return the SVG document, as a string
  */</span>
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
-                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid,
-                         <span class="predefined-type">String</span> circumscribedSphere, <span class="predefined-type">String</span> circumscribedCuboid, <span class="predefined-type">String</span> touching, <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+<span class="annotation">@GET</span>
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solid</span><span class="delimiter">&quot;</span></span>)
+<span class="annotation">@Produces</span>(SVG_MEDIA_TYPE)
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">type</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> type,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">height</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> height,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">sides</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> sides,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">angle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> angle,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">hiddenEdges</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">dashed</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> hiddenEdges,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">fill</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> fill,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">period</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> period,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">axis</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> axis,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">eye</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> eye,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">light</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> light,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">lightColor</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> lightColor,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">info</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> info,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">grid</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> grid,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedSphere</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedSphere,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedCuboid</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedCuboid,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">touching</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> touching,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">turnAround</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
         <span class="keyword">return</span> drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid, touching, turnAround);
     }
@@ -2836,9 +2907,27 @@ table(rows) {
  *                               the drawing best when it stands still, or else its center of gravity
  * @return the SVG document, as a string
  */</span>
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> ratio, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> opaque, <span class="predefined-type">String</span> period,
-                            <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle, <span class="predefined-type">String</span> firstVertex, <span class="predefined-type">String</span> touching,
-                            <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid, <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
+<span class="annotation">@GET</span>
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">figure</span><span class="delimiter">&quot;</span></span>)
+<span class="annotation">@Produces</span>(SVG_MEDIA_TYPE)
+<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">type</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> type,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">height</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> height,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">ratio</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> ratio,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">sides</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> sides,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">seed</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> seed,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">angle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> angle,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">fill</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> fill,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">opaque</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> opaque,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">period</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> period,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedCircle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedCircle,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedRectangle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedRectangle,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">inscribedCircle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> inscribedCircle,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">firstVertex</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> firstVertex,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">touching</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> touching,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">info</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> info,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">grid</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> grid,
+    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">turnAround</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
     <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
         <span class="keyword">return</span> drawFigure(type, height, ratio, sides, seed, angle, fill, opaque, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
     }
@@ -2977,1155 +3066,39 @@ table(rows) {
 <summary class="title">javascript</summary>
 <div class="content">
 <div class="paragraph">
-<p>This is the source code for the above.</p>
+<p>Most of the <a href="https://github.com/mihxil/math/blob/main/mihxil-demo/resources/js/shapes.js" target="_blank" rel="noopener">javascript</a> is about the form, and about showing the drawing: turning, pausing, colors. This is where it has java draw the shape:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">/**
- * The parameters in the query of the URL, so that a shape can be bookmarked, and the fields they are of. All demos share
- * the query, so they all start with 'shape'.
- */</span>
-const PARAMETERS = {
-    <span class="key">shape</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_height</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_ratio</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_sides</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_seed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_angle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_behind</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_filled</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_filled</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_fill</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_opaque</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_opaque</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_turning</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_turning</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_turn</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_period</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_turn_around</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_turn_around</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_paused</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_paused</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_axis</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_eye</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_light</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_light_color</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_info</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_grid</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_background_colored</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_background_colored</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_background</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_background</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_lines</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_lines</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_circle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_rectangle</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_inscribed</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_first_vertex</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_first_vertex</span><span class="delimiter">'</span></span>,
-    <span class="key">shape_touching</span>: <span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>
-};
-
-<span class="comment">/**
- * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
- */</span>
-<span class="reserved">export</span> <span class="reserved">class</span> ShapesClass <span class="reserved">extends</span> BaseClass {
-
-    constructor() {
-        <span class="reserved">super</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">org.meeuw.math.demo.Shapes</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.type = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes_type</span><span class="delimiter">&quot;</span></span>);
-        <span class="local-variable">this</span>.svg = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#shapes_svg</span><span class="delimiter">&quot;</span></span>);
-        <span class="local-variable">this</span>.types = <span class="keyword">new</span> Map();
-        <span class="comment">// the type of the first option, before the others are added</span>
-        <span class="local-variable">this</span>.defaultType = <span class="local-variable">this</span>.type.value;
-        <span class="local-variable">this</span>.loadFromUrl();
-        <span class="local-variable">this</span>.type.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; {
-            <span class="local-variable">this</span>.showParameters();
-            <span class="local-variable">this</span>.draw();
-        });
-        <span class="comment">// drawing again only makes sense if something changed</span>
-        <span class="local-variable">this</span>.form.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.updateButton());
-        <span class="local-variable">this</span>.form.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.updateButton());
-        <span class="comment">// a turning shape has no angle of its own, the field shows how far it has turned</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.showParameters());
-        <span class="local-variable">this</span>.showAngle();
-        <span class="comment">// drawing again on every change, once java is ready</span>
-        <span class="keyword">for</span> (const input of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input:not(#shapes_fill):not(#shapes_background):not(#shapes_background_colored):not(#shapes_lines):not(#shapes_paused), select:not(#shapes_type)</span><span class="delimiter">'</span></span>)) {
-            input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.draw());
-        }
-        <span class="comment">// but another color needs no drawing: it is only set on the group of the solid, and its faces inherit it</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.color());
-        <span class="comment">// and neither does another background: it is only a style</span>
-        <span class="comment">// choosing a color means wanting one</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; {
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked = <span class="predefined-constant">true</span>;
-            <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>);
-        });
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; {
-            <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>);
-            <span class="local-variable">this</span>.showParameters();
-        });
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.lines(<span class="predefined-constant">true</span>));
-        <span class="local-variable">this</span>.downloadButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_download</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download());
-        <span class="local-variable">this</span>.snapshotButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_snapshot</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.snapshotButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.downloadSnapshot());
-        <span class="comment">// pausing needs no drawing either</span>
-        <span class="local-variable">this</span>.paused = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.paused.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.pause());
-        <span class="comment">// and so does the space bar, like in a video player, unless it is typed in a field</span>
-        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
-            <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span> || event.repeat || !(<span class="local-variable">this</span>.isTarget() || document.fullscreenElement === <span class="local-variable">this</span>.drawing) || !<span class="local-variable">this</span>.turnable()
-                <span class="comment">// the full screen button is part of the drawing: after it is clicked it has the focus, and space would click it again</span>
-                || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, button:not(#shapes_fullscreen), [contenteditable]</span><span class="delimiter">'</span></span>)) {
-                <span class="keyword">return</span>;
-            }
-            event.preventDefault();
-            <span class="local-variable">this</span>.paused.checked = !<span class="local-variable">this</span>.paused.checked;
-            <span class="local-variable">this</span>.pause();
-        });
-        <span class="comment">// the drawing can be shown on the whole screen, like a video, with the button or with f</span>
-        <span class="local-variable">this</span>.drawing = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_drawing</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.fullscreenButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fullscreen</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.fullscreenButton.hidden = !document.fullscreenEnabled;
-        <span class="local-variable">this</span>.fullscreenButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.toggleFullscreen());
-        <span class="comment">// a button is clicked when space is released, so that is prevented too: space pauses, see above</span>
-        <span class="local-variable">this</span>.fullscreenButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keyup</span><span class="delimiter">'</span></span>, event =&gt; {
-            <span class="keyword">if</span> (event.key === <span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>) {
-                event.preventDefault();
-            }
-        });
-        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">keydown</span><span class="delimiter">'</span></span>, event =&gt; {
-            <span class="keyword">if</span> (event.key !== <span class="string"><span class="delimiter">'</span><span class="content">f</span><span class="delimiter">'</span></span> || event.repeat || event.ctrlKey || event.metaKey || event.altKey
-                || !document.fullscreenEnabled || !<span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>)
-                || (!<span class="local-variable">this</span>.isTarget() &amp;&amp; document.fullscreenElement !== <span class="local-variable">this</span>.drawing)
-                || event.target.closest?.(<span class="string"><span class="delimiter">'</span><span class="content">input, select, textarea, [contenteditable]</span><span class="delimiter">'</span></span>)) {
-                <span class="keyword">return</span>;
-            }
-            event.preventDefault();
-            <span class="local-variable">this</span>.toggleFullscreen();
-        });
-        document.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">fullscreenchange</span><span class="delimiter">'</span></span>, () =&gt; {
-            const full = document.fullscreenElement === <span class="local-variable">this</span>.drawing;
-            <span class="local-variable">this</span>.fullscreenButton.title = full ? <span class="string"><span class="delimiter">'</span><span class="content">exit full screen (f)</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">full screen (f)</span><span class="delimiter">'</span></span>;
-            <span class="local-variable">this</span>.fullscreenButton.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">aria-label</span><span class="delimiter">'</span></span>, full ? <span class="string"><span class="delimiter">'</span><span class="content">exit full screen</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">full screen</span><span class="delimiter">'</span></span>);
-        });
-        <span class="comment">// a turning shape can be turned by dragging it: that moves the clock of its animation</span>
-        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.startDragging(event));
-        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.dragging(event));
-        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
-        <span class="local-variable">this</span>.svg.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointercancel</span><span class="delimiter">'</span></span>, event =&gt; <span class="local-variable">this</span>.stopDragging(event));
-        <span class="local-variable">this</span>.directions();
-    }
-
-    async onInView() {
-        await <span class="reserved">super</span>.onInView();
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.types.size === <span class="integer">0</span>) {
-            const types = JSON.parse(await <span class="local-variable">this</span>.Class.types());
-            const selected = <span class="local-variable">this</span>.typeFromUrl &amp;&amp; types.some(t =&gt; t.name === <span class="local-variable">this</span>.typeFromUrl) ? <span class="local-variable">this</span>.typeFromUrl : <span class="local-variable">this</span>.type.value;
-            <span class="local-variable">this</span>.type.innerHTML = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-            let optgroup = <span class="predefined-constant">null</span>;
-            <span class="keyword">for</span> (const type of types) {
-                <span class="local-variable">this</span>.types.set(type.name, type);
-                <span class="keyword">if</span> (optgroup === <span class="predefined-constant">null</span> || optgroup.label !== type.group) {
-                    optgroup = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">optgroup</span><span class="delimiter">'</span></span>);
-                    optgroup.label = type.group;
-                    <span class="local-variable">this</span>.type.appendChild(optgroup);
-                }
-                const option = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">option</span><span class="delimiter">'</span></span>);
-                option.value = type.name;
-                option.textContent = type.label;
-                optgroup.appendChild(option);
-            }
-            <span class="local-variable">this</span>.type.value = selected;
-            <span class="local-variable">this</span>.showParameters();
-            <span class="comment">// the type of the URL can be drawn now</span>
-            await <span class="local-variable">this</span>.draw();
-        }
-    }
-
-    <span class="comment">/**
-     * Draws the first solid as soon as java is ready.
-     */</span>
-    readyToGo() {
-        <span class="reserved">super</span>.readyToGo();
-        <span class="keyword">if</span> (!<span class="local-variable">this</span>.drawn) {
-            <span class="local-variable">this</span>.drawn = <span class="predefined-constant">true</span>;
-            <span class="comment">// after the activation that calls this is done</span>
-            setTimeout(() =&gt; <span class="local-variable">this</span>.draw(), <span class="integer">0</span>);
-        }
-    }
-
-    <span class="comment">/**
-     * Shows only the parameters that the chosen type uses.
-     */</span>
-    showParameters() {
-        const type = <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value);
-        <span class="keyword">if</span> (!type) {
-            <span class="keyword">return</span>;
-        }
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_height</span><span class="delimiter">'</span></span>).hidden = !type.height;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_sides</span><span class="delimiter">'</span></span>).hidden = !type.sides;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_seed</span><span class="delimiter">'</span></span>).hidden = !type.seed;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_ratio</span><span class="delimiter">'</span></span>).hidden = !type.ratioLabel;
-        <span class="keyword">if</span> (type.ratioLabel) {
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_ratio]</span><span class="delimiter">'</span></span>).textContent = type.ratioLabel;
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_ratio</span><span class="delimiter">'</span></span>).min = type.ratioMin;
-        }
-        <span class="comment">// of random points, the number of points is chosen, not that of the sides</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_sides]</span><span class="delimiter">'</span></span>).textContent = type.seed ? <span class="string"><span class="delimiter">'</span><span class="content">Points</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">Sides</span><span class="delimiter">'</span></span>;
-        <span class="comment">// where to read more about it</span>
-        const links = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_links</span><span class="delimiter">'</span></span>);
-        links.replaceChildren();
-        <span class="keyword">if</span> (type.links?.length) {
-            links.append(<span class="string"><span class="delimiter">&quot;</span><span class="content">More: </span><span class="delimiter">&quot;</span></span>, ...BaseClass.anchors(type.links));
-        }
-        links.hidden = !<span class="local-variable">this</span>.button.hidden || !links.hasChildNodes();
-        <span class="keyword">if</span> (type.heightLabel) {
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">label[for=shapes_height]</span><span class="delimiter">'</span></span>).textContent = type.heightLabel;
-        }
-        const flat = type.dimensions === <span class="integer">2</span>;
-        <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_3d</span><span class="delimiter">'</span></span>)) {
-            element.hidden = flat;
-        }
-        <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_2d</span><span class="delimiter">'</span></span>)) {
-            element.hidden = !flat;
-        }
-        <span class="comment">// the color of the fill and of the background only if there is one</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_fill_color</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_background_color</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked;
-        <span class="comment">// only what is filled is lit</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_lit</span><span class="delimiter">'</span></span>).hidden = flat || !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked;
-        <span class="comment">// How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the</span>
-        <span class="comment">// angle only shows how far it is turned. Disabled, it stays out of the URL too.</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>).disabled = <span class="local-variable">this</span>.turning();
-        <span class="comment">// and only a turning shape can be paused, and takes time to turn. Disabled, that stays out of the URL.</span>
-        const turning = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).checked;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_paused</span><span class="delimiter">'</span></span>).closest(<span class="string"><span class="delimiter">'</span><span class="content">div</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.turning();
-        <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_period</span><span class="delimiter">'</span></span>).forEach(div =&gt; div.hidden = !turning);
-        <span class="comment">// turning around the origin or the center of gravity is only a choice if they are not the same point</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_turn_around</span><span class="delimiter">'</span></span>).hidden = !turning || <span class="local-variable">this</span>.centroidAtOrigin;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).disabled = !turning;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turn_around</span><span class="delimiter">'</span></span>).disabled = !turning;
-        <span class="comment">// a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here</span>
-        <span class="comment">// a round figure is its own circumscribed circle, and turning it shows nothing</span>
-        <span class="comment">// so is a sphere its own circumscribed sphere, but turning it does show its meridians move</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_circumscribed_circle</span><span class="delimiter">'</span></span>).hidden = type.round || type.name === <span class="string"><span class="delimiter">'</span><span class="content">SPHERE</span><span class="delimiter">'</span></span>;
-        <span class="keyword">for</span> (const fieldset of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_turnable</span><span class="delimiter">'</span></span>)) {
-            fieldset.hidden = type.round;
-        }
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_inscribed</span><span class="delimiter">'</span></span>).hidden = type.name !== <span class="string"><span class="delimiter">'</span><span class="content">REGULAR_POLYGON</span><span class="delimiter">'</span></span>;
-        <span class="comment">// only a polygon has vertices</span>
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_first_vertex</span><span class="delimiter">'</span></span>).hidden = !type.polygon;
-    }
-
-    <span class="comment">/**
-     * Keeps showing how far a turning shape has turned, on every frame of the browser. Set to stand still, it stays
-     * at that angle.
-     */</span>
-    showAngle() {
-        const angle = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_angle</span><span class="delimiter">'</span></span>);
-        <span class="comment">// the shape as it is drawn, the period in the field may have changed already</span>
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (angle.disabled &amp;&amp; svg) {
-            const degrees = String(Math.round(svg.getCurrentTime() / <span class="local-variable">this</span>.period * <span class="integer">360</span>) % <span class="integer">360</span>);
-            <span class="keyword">if</span> (angle.value !== degrees) {
-                angle.value = degrees;
-            }
-        }
-        requestAnimationFrame(() =&gt; <span class="local-variable">this</span>.showAngle());
-    }
-
-    <span class="comment">/**
-     * The values of the fields that the drawing depends on. Not the color, which is set without drawing, and not the
-     * angle of a turning shape, which only shows how far it has turned.
-     */</span>
-    parameters() {
-        <span class="keyword">return</span> JSON.stringify([...<span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">input, select</span><span class="delimiter">'</span></span>)]
-            .filter(field =&gt; ![<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_background</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_background_colored</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_lines</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes_paused</span><span class="delimiter">'</span></span>].includes(field.id) &amp;&amp; !field.disabled)
-            .map(field =&gt; field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span> ? field.checked : field.value));
-    }
-
-    <span class="comment">/**
-     * Hides the draw button if the shown picture is already what the fields say.
-     */</span>
-    updateButton() {
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running) {
-            const drawn = <span class="local-variable">this</span>.parameters() === <span class="local-variable">this</span>.drawnParameters;
-            <span class="local-variable">this</span>.button.disabled = drawn;
-            <span class="local-variable">this</span>.showButton(!drawn);
-        }
-    }
-
-    <span class="comment">/**
-     * The button is only shown when there is something to draw, or while it is drawn. Otherwise the links to more about
-     * the shape are in its place.
-     */</span>
-    showButton(show) {
-        <span class="local-variable">this</span>.button.hidden = !show;
-        const links = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_links</span><span class="delimiter">'</span></span>);
-        links.hidden = show || !links.hasChildNodes();
-    }
-
-    <span class="comment">/**
-     * Whether the chosen shape is set to turn.
-     */</span>
-    turning() {
-        const type = <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value);
-        <span class="keyword">return</span> type !== <span class="predefined-constant">undefined</span> &amp;&amp; !type.round &amp;&amp; Number(<span class="local-variable">this</span>.chosenPeriod()) &gt; <span class="integer">0</span>;
-    }
-
-    <span class="comment">/**
-     * How many seconds it takes to turn around once, as chosen, or 0 if it does not turn.
-     */</span>
-    <span class="comment">/**
-     * The point a turning shape turns around, which is put in the middle, or empty if it doesn't turn: then it is placed
-     * so that it fills the drawing best.
-     */</span>
-    turnAround() {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).checked ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turn_around</span><span class="delimiter">'</span></span>).value : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-    }
-
-    chosenPeriod() {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).checked ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).value : <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>;
-    }
-
-    <span class="comment">/**
-     * Gives the drawn solid the chosen color, and its info a darker shade of it.
-     */</span>
-    color() {
-        const color = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value;
-        <span class="comment">// not what is not filled</span>
-        <span class="keyword">for</span> (const solid of <span class="local-variable">this</span>.svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">g[fill]:not([fill=none]):not(#turning-info)</span><span class="delimiter">'</span></span>)) {
-            solid.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, color);
-        }
-        <span class="local-variable">this</span>.contrast();
-        <span class="local-variable">this</span>.updateUrl();
-        <span class="local-variable">this</span>.prepareSnapshot();
-    }
-
-    <span class="comment">/**
-     * Puts the chosen background behind the drawing, if one is chosen: on the page, in full screen, and on the drawing
-     * itself, so that it is also in what is downloaded. Without one, it is transparent: the page shows white then.
-     *
-     * @param changed whether it was changed, so that the URL and the sizes of the downloads change with it
-     */</span>
-    background(changed) {
-        const color = <span class="local-variable">this</span>.backgroundColor();
-        <span class="keyword">if</span> (color) {
-            <span class="local-variable">this</span>.form.style.setProperty(<span class="string"><span class="delimiter">'</span><span class="content">--shapes-background</span><span class="delimiter">'</span></span>, color);
-        } <span class="keyword">else</span> {
-            <span class="local-variable">this</span>.form.style.removeProperty(<span class="string"><span class="delimiter">'</span><span class="content">--shapes-background</span><span class="delimiter">'</span></span>);
-        }
-        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
-        <span class="keyword">if</span> (svg) {
-            ShapesClass.setBackground(svg, color);
-        }
-        <span class="local-variable">this</span>.contrast();
-        <span class="keyword">if</span> (changed) {
-            <span class="local-variable">this</span>.updateUrl();
-            <span class="local-variable">this</span>.updateSizes();
-        }
-    }
-
-    <span class="comment">/**
-     * Gives the lines of the shape the chosen color, like {@link color} the fill: on the drawing itself, so that it is
-     * also in what is downloaded.
-     *
-     * @param changed whether it was changed, so that the URL and the sizes of the downloads change with it
-     */</span>
-    lines(changed) {
-        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
-        <span class="keyword">if</span> (svg) {
-            ShapesClass.setLines(svg, <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).value);
-        }
-        <span class="keyword">if</span> (changed) {
-            <span class="local-variable">this</span>.updateUrl();
-            <span class="local-variable">this</span>.updateSizes();
-        }
-    }
-
-    <span class="comment">/**
-     * Sets the color of the lines that java draws in the color of the document (black): their stroke, and the stops of
-     * the gradients they fade with (not those of the shading, which is black too). Those are marked, so that they are
-     * found again for another color.
-     */</span>
-    <span class="reserved">static</span> setLines(svg, color) {
-        <span class="keyword">if</span> (!svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">[data-line]</span><span class="delimiter">'</span></span>) &amp;&amp; (!color || color.toLowerCase() === <span class="string"><span class="delimiter">'</span><span class="content">#000000</span><span class="delimiter">'</span></span>)) {
-            <span class="keyword">return</span>;
-        }
-        <span class="comment">// not what is drawn around or in the shape: that stands out against the background, see setAround</span>
-        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">:is([stroke=&quot;black&quot;], [data-line]):not(stop, .mihxil-circumscribed, .mihxil-inscribed)</span><span class="delimiter">'</span></span>)) {
-            element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-            element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>, color);
-        }
-        <span class="keyword">for</span> (const stop of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">linearGradient[id^=&quot;fade-&quot;] stop</span><span class="delimiter">'</span></span>)) {
-            stop.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-            stop.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stop-color</span><span class="delimiter">'</span></span>, color);
-        }
-    }
-
-    <span class="comment">/**
-     * Removes the marks of {@link setLines}, which are only needed in the page, not in what is downloaded.
-     */</span>
-    <span class="reserved">static</span> unmark(svg) {
-        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">[data-line], [data-color]</span><span class="delimiter">'</span></span>)) {
-            element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-line</span><span class="delimiter">'</span></span>);
-            element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-color</span><span class="delimiter">'</span></span>);
-            element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-opacity</span><span class="delimiter">'</span></span>);
-        }
-    }
-
-    <span class="comment">/**
-     * The chosen background color, or null for none: transparent.
-     */</span>
-    backgroundColor() {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background</span><span class="delimiter">'</span></span>).value : <span class="predefined-constant">null</span>;
-    }
-
-    <span class="comment">/**
-     * Sets the background of an SVG element, as a style, or none, transparent.
-     */</span>
-    <span class="reserved">static</span> setBackground(svg, color) {
-        <span class="keyword">if</span> (!color) {
-            svg.style.removeProperty(<span class="string"><span class="delimiter">'</span><span class="content">background-color</span><span class="delimiter">'</span></span>);
-            <span class="keyword">if</span> (!svg.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">style</span><span class="delimiter">'</span></span>)) {
-                svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">style</span><span class="delimiter">'</span></span>);
-            }
-        } <span class="keyword">else</span> {
-            svg.style.backgroundColor = color;
-        }
-    }
-
-    <span class="comment">/**
-     * Makes the info, and what is drawn around and in the shape, stand out against the background.
-     */</span>
-    contrast() {
-        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
-        <span class="keyword">if</span> (svg) {
-            ShapesClass.setContrast(svg, <span class="local-variable">this</span>.fillColor(), <span class="local-variable">this</span>.backgroundColor());
-        }
-    }
-
-    <span class="comment">/**
-     * The fill color, or null if the shape is not filled.
-     */</span>
-    fillColor() {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value : <span class="predefined-constant">null</span>;
-    }
-
-    <span class="comment">/**
-     * Gives the info a color that goes with the fill, and stands out against the background, and so for what is drawn
-     * around and in the shape.
-     */</span>
-    <span class="reserved">static</span> setContrast(svg, fill, background) {
-        const info = ShapesClass.infoColorFor(fill, background);
-        <span class="keyword">for</span> (const text of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">#info, #turning-info</span><span class="delimiter">'</span></span>)) {
-            text.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, info);
-        }
-        <span class="keyword">for</span> (const div of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.mihxil-info</span><span class="delimiter">'</span></span>)) {
-            div.style.color = info;
-        }
-        ShapesClass.setAround(svg, background);
-    }
-
-    <span class="comment">/**
-     * Whether a color is dark, by how bright it looks (by the formula of the W3C): then something light stands out
-     * against it. Dark is less than half as bright as white, which is our choice. No color, i.e. transparent, is shown
-     * on white.
-     *
-     * @see &lt;a href=&quot;https://www.w3.org/TR/AERT/#color-contrast&quot;&gt;W3C: Techniques For Accessibility Evaluation And Repair Tools, color contrast&lt;/a&gt;
-     */</span>
-    <span class="reserved">static</span> dark(color) {
-        <span class="keyword">if</span> (!color) {
-            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
-        }
-        const [r, g, b] = [<span class="integer">1</span>, <span class="integer">3</span>, <span class="integer">5</span>].map(i =&gt; parseInt(color.substring(i, i + <span class="integer">2</span>), <span class="integer">16</span>));
-        <span class="keyword">return</span> <span class="float">0.299</span> * r + <span class="float">0.587</span> * g + <span class="float">0.114</span> * b &lt; <span class="integer">128</span>;
-    }
-
-    <span class="comment">/**
-     * The color of the info: on a light background a darker shade of the fill (or dark gray, like SVGInfo in java), on
-     * a dark one a lighter shade (or light gray).
-     */</span>
-    <span class="reserved">static</span> infoColorFor(fill, background) {
-        <span class="keyword">if</span> (ShapesClass.dark(background)) {
-            <span class="keyword">return</span> fill ? ShapesClass.lighter(fill) : <span class="string"><span class="delimiter">'</span><span class="content">#cccccc</span><span class="delimiter">'</span></span>;
-        }
-        <span class="keyword">return</span> fill ? ShapesClass.infoColor(fill) : <span class="string"><span class="delimiter">'</span><span class="content">#444444</span><span class="delimiter">'</span></span>;
-    }
-
-    <span class="comment">/**
-     * A lighter shade of a color: 45% of it, the rest white. Our choice, like the darker one of {@link infoColor}.
-     */</span>
-    <span class="reserved">static</span> lighter(color) {
-        <span class="keyword">return</span> <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + [<span class="integer">1</span>, <span class="integer">3</span>, <span class="integer">5</span>].map(i =&gt; Math.round(<span class="integer">255</span> - (<span class="integer">255</span> - parseInt(color.substring(i, i + <span class="integer">2</span>), <span class="integer">16</span>)) * <span class="float">0.45</span>).toString(<span class="integer">16</span>).padStart(<span class="integer">2</span>, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>)).join(<span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-    }
-
-    <span class="comment">/**
-     * On a dark background, what is drawn around and in the shape (its circumscribed circle, ...) is lighter and less
-     * transparent, so that it can still be seen; on a light one it is as java drew it. That is remembered, for when the
-     * background changes again.
-     */</span>
-    <span class="reserved">static</span> setAround(svg, background) {
-        const dark = ShapesClass.dark(background);
-        <span class="keyword">for</span> (const element of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.mihxil-circumscribed, .mihxil-inscribed</span><span class="delimiter">'</span></span>)) {
-            <span class="comment">// lines are stroked, the dots where the shape touches them filled</span>
-            const paint = element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>) === <span class="string"><span class="delimiter">'</span><span class="content">none</span><span class="delimiter">'</span></span> ? <span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">stroke</span><span class="delimiter">'</span></span>;
-            <span class="keyword">if</span> (!element.hasAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-color</span><span class="delimiter">'</span></span>)) {
-                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-color</span><span class="delimiter">'</span></span>, element.getAttribute(paint) ?? <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-                element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-opacity</span><span class="delimiter">'</span></span>, element.getAttribute(paint + <span class="string"><span class="delimiter">'</span><span class="content">-opacity</span><span class="delimiter">'</span></span>) ?? <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-            }
-            const color = element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-color</span><span class="delimiter">'</span></span>);
-            const opacity = element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">data-opacity</span><span class="delimiter">'</span></span>);
-            <span class="keyword">if</span> (dark) {
-                element.setAttribute(paint, color === <span class="string"><span class="delimiter">'</span><span class="content">blue</span><span class="delimiter">'</span></span> ? <span class="string"><span class="delimiter">'</span><span class="content">#99bbff</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">#ffffff</span><span class="delimiter">'</span></span>);
-                element.setAttribute(paint + <span class="string"><span class="delimiter">'</span><span class="content">-opacity</span><span class="delimiter">'</span></span>, paint === <span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span> ? <span class="string"><span class="delimiter">'</span><span class="content">0.8</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="content">0.6</span><span class="delimiter">'</span></span>);
-            } <span class="keyword">else</span> {
-                element.setAttribute(paint, color);
-                <span class="keyword">if</span> (opacity) {
-                    element.setAttribute(paint + <span class="string"><span class="delimiter">'</span><span class="content">-opacity</span><span class="delimiter">'</span></span>, opacity);
-                } <span class="keyword">else</span> {
-                    element.removeAttribute(paint + <span class="string"><span class="delimiter">'</span><span class="content">-opacity</span><span class="delimiter">'</span></span>);
-                }
-            }
-        }
-    }
-
-    <span class="comment">/**
-     * The color of the info that goes with a fill color, like SVGInfo.colorFor in java: 45% of it, the rest black.
-     */</span>
-    <span class="reserved">static</span> infoColor(fill) {
-        <span class="keyword">return</span> <span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + [<span class="integer">1</span>, <span class="integer">3</span>, <span class="integer">5</span>].map(i =&gt; Math.round(parseInt(fill.substring(i, i + <span class="integer">2</span>), <span class="integer">16</span>) * <span class="float">0.45</span>).toString(<span class="integer">16</span>).padStart(<span class="integer">2</span>, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>)).join(<span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-    }
-
-    <span class="comment">/**
-     * Sets the fields from the query of the URL. The types are not there yet, so the type is chosen when they are.
-     */</span>
-    loadFromUrl() {
-        const params = <span class="keyword">new</span> URLSearchParams(location.search);
-        <span class="comment">// the moment in the turn, in seconds, at which it is paused</span>
-        <span class="local-variable">this</span>.moment = Number(params.get(<span class="string"><span class="delimiter">'</span><span class="content">shape_moment</span><span class="delimiter">'</span></span>)) || <span class="integer">0</span>;
-        <span class="keyword">for</span> (const [name, id] of Object.entries(PARAMETERS)) {
-            const value = params.get(name);
-            <span class="keyword">if</span> (value === <span class="predefined-constant">null</span>) {
-                <span class="keyword">continue</span>;
-            }
-            const field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id);
-            <span class="keyword">if</span> (field === <span class="local-variable">this</span>.type) {
-                <span class="local-variable">this</span>.typeFromUrl = value;
-            } <span class="keyword">else</span> <span class="keyword">if</span> (field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span>) {
-                field.checked = value === <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>;
-            } <span class="keyword">else</span> {
-                field.value = value;
-            }
-        }
-        <span class="comment">// links from before there was a checkbox for it: those that stand still have a period of 0</span>
-        <span class="keyword">if</span> (params.get(<span class="string"><span class="delimiter">'</span><span class="content">shape_turn</span><span class="delimiter">'</span></span>) === <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>) {
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).checked = <span class="predefined-constant">false</span>;
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).value = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_period</span><span class="delimiter">'</span></span>).defaultValue;
-        }
-    }
-
-    <span class="comment">/**
-     * Puts the fields in the query of the URL, only those that differ from their default. Other parameters and the
-     * hash are left alone.
-     */</span>
-    updateUrl() {
-        const url = <span class="keyword">new</span> URL(location.href);
-        <span class="keyword">for</span> (const [name, id] of Object.entries(PARAMETERS)) {
-            const field = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id);
-            const [value, defaultValue] =
-                field === <span class="local-variable">this</span>.type ? [field.value, <span class="local-variable">this</span>.defaultType] :
-                field.type === <span class="string"><span class="delimiter">'</span><span class="content">checkbox</span><span class="delimiter">'</span></span> ? [String(field.checked), String(field.defaultChecked)] :
-                field.tagName === <span class="string"><span class="delimiter">'</span><span class="content">SELECT</span><span class="delimiter">'</span></span> ? [field.value, ([...field.options].find(o =&gt; o.defaultSelected) ?? field.options[<span class="integer">0</span>]).value] :
-                [field.value, field.defaultValue];
-            <span class="keyword">if</span> (value !== defaultValue &amp;&amp; !field.disabled) {
-                url.searchParams.set(name, value);
-            } <span class="keyword">else</span> {
-                url.searchParams.<span class="keyword">delete</span>(name);
-            }
-        }
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (svg &amp;&amp; <span class="local-variable">this</span>.paused.checked) {
-            url.searchParams.set(<span class="string"><span class="delimiter">'</span><span class="content">shape_moment</span><span class="delimiter">'</span></span>, svg.getCurrentTime().toFixed(<span class="integer">2</span>));
-        } <span class="keyword">else</span> {
-            url.searchParams.<span class="keyword">delete</span>(<span class="string"><span class="delimiter">'</span><span class="content">shape_moment</span><span class="delimiter">'</span></span>);
-        }
-        <span class="keyword">if</span> (url.href !== location.href) {
-            <span class="keyword">try</span> {
-                history.replaceState(history.state, <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, url);
-            } <span class="keyword">catch</span> (e) { <span class="comment">// some browsers limit how often this can be done</span>
-                console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not update URL</span><span class="delimiter">&quot;</span></span>, e);
-            }
-        }
-    }
-
-    <span class="comment">/**
-     * The drawn svg, if it is of a turning shape, which can be dragged.
-     */</span>
-    turnable() {
-        const svg = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg.turnable</span><span class="delimiter">'</span></span>);
-        <span class="keyword">return</span> svg &amp;&amp; <span class="local-variable">this</span>.period &gt; <span class="integer">0</span> ? svg : <span class="predefined-constant">null</span>;
-    }
-
-    <span class="comment">/**
-     * Pauses the turning shape, or lets it turn again, as the checkbox says.
-     */</span>
-    pause() {
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (svg) {
-            <span class="keyword">if</span> (<span class="local-variable">this</span>.paused.checked) {
-                svg.pauseAnimations();
-            } <span class="keyword">else</span> {
-                svg.unpauseAnimations();
-            }
-        }
-        <span class="local-variable">this</span>.updateUrl();
-        <span class="local-variable">this</span>.updateSizes();
-    }
-
-    startDragging(event) {
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (!svg) {
-            <span class="keyword">return</span>;
-        }
-        <span class="local-variable">this</span>.drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">time</span>: svg.getCurrentTime(), <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">direction</span>: <span class="local-variable">this</span>.dragDirection(),
-            <span class="key">flat</span>: <span class="local-variable">this</span>.types.get(<span class="local-variable">this</span>.type.value)?.dimensions === <span class="integer">2</span>, <span class="key">angle</span>: <span class="local-variable">this</span>.pointerAngle(svg, event)};
-        svg.pauseAnimations();
-        <span class="local-variable">this</span>.svg.setPointerCapture(event.pointerId);
-        event.preventDefault();
-    }
-
-    <span class="comment">/**
-     * Next to the fields of the axis and the light, how they point. They can be dragged, which fills in the field:
-     * where it is dragged to is the direction as seen from the front, and a click without dragging mirrors it to the
-     * other side, from the front to the back, or back: as seen from the front, it stays the same.
-     */</span>
-    directions() {
-        <span class="keyword">for</span> (const indicator of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_direction</span><span class="delimiter">'</span></span>)) {
-            const input = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + indicator.dataset.<span class="keyword">for</span>);
-            <span class="comment">// the sun has the color of the light</span>
-            const color = indicator.dataset.kind === <span class="string"><span class="delimiter">'</span><span class="content">light</span><span class="delimiter">'</span></span> ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_light_color</span><span class="delimiter">'</span></span>) : <span class="predefined-constant">null</span>;
-            const show = () =&gt; {
-                const direction = ShapesClass.direction(input.value);
-                <span class="keyword">if</span> (direction) {
-                    indicator.innerHTML = indicator.dataset.kind === <span class="string"><span class="delimiter">'</span><span class="content">axis</span><span class="delimiter">'</span></span>
-                        ? ShapesClass.axisIndicator(input.value) : ShapesClass.lightIndicator(input.value, color.value);
-                }
-                indicator.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>, !direction);
-            };
-            input.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, show);
-            color?.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, show);
-            show();
-            let drag = <span class="predefined-constant">null</span>;
-            const point = event =&gt; {
-                const box = indicator.getBoundingClientRect();
-                <span class="comment">// the svg is 2.6 wide, the direction seen from the front is at most 1 from its middle</span>
-                const scale = <span class="float">2.6</span> / box.width / (indicator.dataset.kind === <span class="string"><span class="delimiter">'</span><span class="content">axis</span><span class="delimiter">'</span></span> ? <span class="integer">1</span> : <span class="float">0.9</span>);
-                let x = (event.clientX - box.left - box.width / <span class="integer">2</span>) * scale;
-                let y = (event.clientY - box.top - box.height / <span class="integer">2</span>) * scale;
-                const seen = Math.hypot(x, y);
-                <span class="keyword">if</span> (seen &gt; <span class="integer">1</span>) {
-                    [x, y] = [x / seen, y / seen];
-                }
-                const z = drag.back * Math.sqrt(Math.max(<span class="integer">0</span>, <span class="integer">1</span> - x * x - y * y));
-                <span class="keyword">return</span> [x, y, z].map(n =&gt; Math.round(n * <span class="integer">100</span>) / <span class="integer">100</span> || <span class="integer">0</span>).join(<span class="string"><span class="delimiter">'</span><span class="content">, </span><span class="delimiter">'</span></span>);
-            };
-            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerdown</span><span class="delimiter">'</span></span>, event =&gt; {
-                const direction = ShapesClass.direction(input.value);
-                drag = {<span class="key">x</span>: event.clientX, <span class="key">y</span>: event.clientY, <span class="key">moved</span>: <span class="predefined-constant">false</span>, <span class="key">back</span>: direction &amp;&amp; direction[<span class="integer">2</span>] &lt; <span class="integer">0</span> ? -<span class="integer">1</span> : <span class="integer">1</span>, <span class="key">from</span>: input.value};
-                indicator.setPointerCapture(event.pointerId);
-                event.preventDefault();
-            });
-            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointermove</span><span class="delimiter">'</span></span>, event =&gt; {
-                <span class="keyword">if</span> (!drag) {
-                    <span class="keyword">return</span>;
-                }
-                <span class="keyword">if</span> (!drag.moved &amp;&amp; Math.hypot(event.clientX - drag.x, event.clientY - drag.y) &lt; <span class="integer">3</span>) {
-                    <span class="keyword">return</span>;
-                }
-                drag.moved = <span class="predefined-constant">true</span>;
-                input.value = point(event);
-                input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
-            });
-            const stop = event =&gt; {
-                <span class="keyword">if</span> (!drag) {
-                    <span class="keyword">return</span>;
-                }
-                <span class="keyword">if</span> (!drag.moved &amp;&amp; event.type === <span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>) {
-                    <span class="comment">// to the other side, front to back: only z changes</span>
-                    const direction = ShapesClass.direction(input.value);
-                    <span class="keyword">if</span> (direction) {
-                        input.value = [direction[<span class="integer">0</span>], direction[<span class="integer">1</span>], -direction[<span class="integer">2</span>]].map(n =&gt; Math.round(n * <span class="integer">100</span>) / <span class="integer">100</span> || <span class="integer">0</span>).join(<span class="string"><span class="delimiter">'</span><span class="content">, </span><span class="delimiter">'</span></span>);
-                        drag.moved = <span class="predefined-constant">true</span>;
-                    }
-                }
-                <span class="comment">// only if it changed: e.g. mirroring an axis without z leaves it as it is, and needs no drawing again</span>
-                <span class="keyword">if</span> (drag.moved &amp;&amp; ShapesClass.sameDirection(input.value, drag.from)) {
-                    input.value = drag.from;
-                    input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
-                } <span class="keyword">else</span> <span class="keyword">if</span> (drag.moved) {
-                    input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
-                    input.dispatchEvent(<span class="keyword">new</span> Event(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, {<span class="key">bubbles</span>: <span class="predefined-constant">true</span>}));
-                }
-                drag = <span class="predefined-constant">null</span>;
-            };
-            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointerup</span><span class="delimiter">'</span></span>, stop);
-            indicator.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">pointercancel</span><span class="delimiter">'</span></span>, stop);
-        }
-    }
-
-    <span class="comment">/**
-     * Whether two texts are the same direction, like '1, 2, 0' and '0.45, 0.89, 0', up to how it is rounded in a field.
-     */</span>
-    <span class="reserved">static</span> sameDirection(a, b) {
-        const [p, q] = [ShapesClass.direction(a), ShapesClass.direction(b)];
-        <span class="keyword">return</span> !!p &amp;&amp; !!q &amp;&amp; p.every((n, i) =&gt; Math.abs(n - q[i]) &lt; <span class="float">0.01</span>);
-    }
-
-    <span class="comment">/**
-     * A direction, as 'x, y, z', with length 1, or null if it is not one.
-     */</span>
-    <span class="reserved">static</span> direction(text) {
-        const numbers = text.trim().split(<span class="regexp"><span class="delimiter">/</span><span class="content">[</span><span class="char">\s</span><span class="content">,;]+</span><span class="delimiter">/</span></span>).map(Number);
-        const length = Math.hypot(...numbers);
-        <span class="keyword">return</span> numbers.length === <span class="integer">3</span> &amp;&amp; length &gt; <span class="integer">0</span> &amp;&amp; isFinite(length) ? numbers.map(n =&gt; n / length) : <span class="predefined-constant">null</span>;
-    }
-
-    <span class="comment">/**
-     * How the axis points: an arrow as it is seen, shorter the more it points to or away from the viewer, and then
-     * with a dot (towards the viewer) or a cross (away) at its end.
-     * @param axis the axis, as 'x, y, z' (y points down, z to the viewer)
-     */</span>
-    <span class="reserved">static</span> axisIndicator(axis) {
-        const [x, y, z] = ShapesClass.direction(axis);
-        const seen = Math.hypot(x, y);
-        const f = n =&gt; n.toFixed(<span class="integer">3</span>);
-        let drawn = <span class="string"><span class="delimiter">'</span><span class="content">&lt;circle class=&quot;frame&quot; r=&quot;1.2&quot;/&gt;</span><span class="delimiter">'</span></span>;
-        const along = Math.abs(z) &gt; <span class="float">0.7</span>;
-        <span class="keyword">if</span> (seen &gt; <span class="float">0.05</span> &amp;&amp; !along) {
-            <span class="comment">// the line, and a head at its end, pointing the same way</span>
-            const [ux, uy] = [x / seen, y / seen];
-            const [bx, by] = [x - ux * <span class="float">0.35</span>, y - uy * <span class="float">0.35</span>];
-            drawn += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(bx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(by)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
-                + <span class="error">`</span><span class="tag">&lt;polygon</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">points</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(x)},${f(y)} ${f(bx - uy * 0.2)},${f(by + ux * 0.2)} ${f(bx + uy * 0.2)},${f(by - ux * 0.2)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
-        }
-        <span class="keyword">if</span> (along) {
-            <span class="comment">// mostly to or from the viewer: a line to where it comes out, or goes in, marked with a dot or a cross</span>
-            const [ux, uy] = seen &gt; <span class="float">0.05</span> ? [x / seen, y / seen] : [<span class="integer">0</span>, <span class="integer">0</span>];
-            <span class="keyword">if</span> (seen &gt; <span class="float">0.3</span>) {
-                drawn += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(x - ux * 0.25)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(y - uy * 0.25)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
-            }
-            const [cx, cy] = seen &gt; <span class="float">0.3</span> ? [x, y] : [<span class="integer">0</span>, <span class="integer">0</span>];
-            drawn += <span class="error">`</span><span class="tag">&lt;circle</span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.25</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span> + (z &gt; <span class="integer">0</span>
-                ? <span class="error">`</span><span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.07</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
-                : <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>
-                + <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx - 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + 0.16)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy - 0.16)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>);
-        }
-        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>It turns around the axis ${axis}`
-            + `${z <span class="error">&gt;</span> 0.7 ? ', which points towards you' : z <span class="error">&lt;</span> -0.7 ? ', which points away from you' : ''}. Drag it to turn it, click it to point it to the other side, front or back.<span class="tag">&lt;/title&gt;</span>${drawn}<span class="tag">&lt;/svg&gt;</span><span class="error">`</span>;
-    }
-
-    <span class="comment">/**
-     * Where the light comes from: a sun, where it is seen from the front, around the solid in the middle. Faint if it
-     * is behind.
-     * @param light the direction the light comes from, as 'x, y, z'
-     * @param color the color of the light; a white light is a yellow sun
-     */</span>
-    <span class="reserved">static</span> lightIndicator(light, color = <span class="string"><span class="delimiter">'</span><span class="content">#ffffff</span><span class="delimiter">'</span></span>) {
-        const [x, y, z] = ShapesClass.direction(light);
-        const f = n =&gt; n.toFixed(<span class="integer">3</span>);
-        const [cx, cy] = [x * <span class="float">0.9</span>, y * <span class="float">0.9</span>];
-        let rays = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        <span class="keyword">for</span> (let i = <span class="integer">0</span>; i &lt; <span class="integer">8</span>; i++) {
-            const angle = Math.PI * i / <span class="integer">4</span>;
-            const [c, s] = [Math.cos(angle), Math.sin(angle)];
-            rays += <span class="error">`</span><span class="tag">&lt;line</span> <span class="attribute-name">x1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + c * 0.3)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y1</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + s * 0.3)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">x2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx + c * 0.42)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">y2</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy + s * 0.42)}</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="error">`</span>;
-        }
-        const where = z &gt; <span class="float">0.3</span> ? <span class="string"><span class="delimiter">'</span><span class="content">, in front</span><span class="delimiter">'</span></span> : z &lt; -<span class="float">0.3</span> ? <span class="string"><span class="delimiter">'</span><span class="content">, from behind</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        <span class="keyword">return</span> <span class="error">`</span><span class="tag">&lt;svg</span> <span class="attribute-name">viewBox</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">-1.3 -1.3 2.6 2.6</span><span class="delimiter">&quot;</span></span><span class="tag">&gt;</span><span class="tag">&lt;title&gt;</span>The light comes from ${light}${where}. Drag the sun to move it, click it to move it to the other side.<span class="tag">&lt;/title&gt;</span>`
-            + `<span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">frame</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">1.2</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span><span class="tag">&lt;circle</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">head</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.08</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>`
-            + `<span class="tag">&lt;g</span> <span class="attribute-name">class</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">sun${z &lt; -0.3 ? ' behind' : ''}</span><span class="delimiter">&quot;</span></span><span class="error">$</span><span class="error">{</span><span class="error">/</span><span class="error">^</span><span class="error">#</span><span class="attribute-name">f</span><span class="error">{</span><span class="attribute-name">6</span><span class="error">}</span><span class="error">$</span><span class="error">/</span><span class="attribute-name">i.test</span><span class="error">(</span><span class="attribute-name">color</span><span class="error">)</span> <span class="error">?</span> <span class="error">'</span><span class="error">'</span> <span class="attribute-name">:</span> <span class="error">`</span> <span class="attribute-name">style</span>=<span class="string"><span class="delimiter">&quot;</span><span class="key">fill</span>:<span class="error">$</span>{<span class="key">color</span>};<span class="key">stroke</span>:<span class="color">rgba(0,0,0,0.4)</span><span class="delimiter">&quot;</span></span><span class="error">`</span><span class="error">}</span><span class="tag">&gt;</span><span class="tag">&lt;circle</span> <span class="attribute-name">cx</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cx)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">cy</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">${f(cy)}</span><span class="delimiter">&quot;</span></span> <span class="attribute-name">r</span>=<span class="string"><span class="delimiter">&quot;</span><span class="content">0.2</span><span class="delimiter">&quot;</span></span><span class="tag">/&gt;</span>${rays}<span class="tag">&lt;/g&gt;</span>`
-            + `<span class="tag">&lt;/svg&gt;</span><span class="error">`</span>;
-    }
-
-    <span class="comment">/**
-     * Dragging a figure turns it as far as the pointer goes around the middle. Dragging a solid turns it as if it is
-     * held at its front: only how far it is dragged in the direction its front moves counts, and dragging that far over
-     * the whole width of the drawing turns it once around.
-     */</span>
-    dragging(event) {
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.drag) {
-            <span class="keyword">return</span>;
-        }
-        const dx = event.clientX - <span class="local-variable">this</span>.drag.x;
-        const dy = event.clientY - <span class="local-variable">this</span>.drag.y;
-        <span class="keyword">if</span> (Math.hypot(dx, dy) &gt; <span class="integer">3</span>) {
-            <span class="local-variable">this</span>.drag.moved = <span class="predefined-constant">true</span>;
-        }
-        let time;
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.drag.flat) {
-            <span class="comment">// a figure turns around the middle of the drawing, as far as the pointer goes round it</span>
-            let turned = <span class="local-variable">this</span>.pointerAngle(svg, event) - <span class="local-variable">this</span>.drag.angle;
-            turned -= Math.round(turned / (<span class="integer">2</span> * Math.PI)) * <span class="integer">2</span> * Math.PI;
-            <span class="local-variable">this</span>.drag.angle += turned;
-            <span class="local-variable">this</span>.drag.time += turned / (<span class="integer">2</span> * Math.PI) * <span class="local-variable">this</span>.period;
-            time = <span class="local-variable">this</span>.drag.time;
-        } <span class="keyword">else</span> {
-            const [ux, uy] = <span class="local-variable">this</span>.drag.direction;
-            time = <span class="local-variable">this</span>.drag.time + (dx * ux + dy * uy) / svg.getBoundingClientRect().width * <span class="local-variable">this</span>.period;
-        }
-        svg.setCurrentTime(((time % <span class="local-variable">this</span>.period) + <span class="local-variable">this</span>.period) % <span class="local-variable">this</span>.period);
-    }
-
-    <span class="comment">/**
-     * The angle of the pointer around the middle of the drawing, in radians, increasing clockwise, as the figures turn.
-     */</span>
-    pointerAngle(svg, event) {
-        const box = svg.getBoundingClientRect();
-        <span class="keyword">return</span> Math.atan2(event.clientY - box.top - box.height / <span class="integer">2</span>, event.clientX - box.left - box.width / <span class="integer">2</span>);
-    }
-
-    <span class="comment">/**
-     * The direction, on the screen, in which the front of the solid moves as it turns, of length 1. Turning around the
-     * axis a, a point p moves along a × p, and the point in front, nearest to the eye, is (0, 0, 1) (y points down,
-     * and z to the eye). If the axis points at the eye, the front doesn't move, but the top, (0, -1, 0), does.
-     */</span>
-    dragDirection() {
-        const [ax, ay, az] = (<span class="local-variable">this</span>.still?.axis || <span class="string"><span class="delimiter">'</span><span class="content">1, 2, 0</span><span class="delimiter">'</span></span>).trim().split(<span class="regexp"><span class="delimiter">/</span><span class="content">[</span><span class="char">\s</span><span class="content">,;]+</span><span class="delimiter">/</span></span>).map(Number);
-        const length = Math.hypot(ax, ay, az) || <span class="integer">1</span>;
-        let [vx, vy] = [ay / length, -ax / length];
-        <span class="keyword">if</span> (Math.hypot(vx, vy) &lt; <span class="float">0.2</span>) {
-            [vx, vy] = [az / length, <span class="integer">0</span>];
-        }
-        const norm = Math.hypot(vx, vy) || <span class="integer">1</span>;
-        <span class="keyword">return</span> [vx / norm, vy / norm];
-    }
-
-    <span class="comment">/**
-     * After dragging it turns on, unless it is paused. A click without dragging pauses it, or lets it turn again.
-     */</span>
-    stopDragging(event) {
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.drag) {
-            <span class="keyword">return</span>;
-        }
-        <span class="keyword">if</span> (!<span class="local-variable">this</span>.drag.moved) {
-            <span class="local-variable">this</span>.paused.checked = !<span class="local-variable">this</span>.paused.checked;
-        }
-        <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
-        <span class="local-variable">this</span>.pause();
-    }
-
-    <span class="comment">/**
-     * Shows the drawing on the whole screen, or no longer. The SVG scales to it by itself.
-     */</span>
-    async toggleFullscreen() {
-        <span class="keyword">try</span> {
-            <span class="keyword">if</span> (document.fullscreenElement === <span class="local-variable">this</span>.drawing) {
-                await document.exitFullscreen();
-            } <span class="keyword">else</span> {
-                await <span class="local-variable">this</span>.drawing.requestFullscreen();
-            }
-        } <span class="keyword">catch</span> (e) {
-            console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not change full screen</span><span class="delimiter">&quot;</span></span>, e);
-        }
-    }
-
-    <span class="comment">/**
-     * Downloads the shown drawing as an SVG file, in its own size. A turning shape starts where it is now. Its source is
-     * the address of this page, which leads back to the same drawing.
-     */</span>
-    download() {
-        <span class="local-variable">this</span>.updateUrl();
-        const source = <span class="local-variable">this</span>.source();
-        <span class="keyword">if</span> (source !== <span class="predefined-constant">null</span>) {
-            <span class="local-variable">this</span>.save(source, <span class="local-variable">this</span>.downloadName());
-        }
-    }
-
-    <span class="comment">/**
-     * The name of the file of the shown drawing: after the type, and for a turning shape, that it is animated.
-     */</span>
-    downloadName() {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.fileName(<span class="local-variable">this</span>.turnable() ? <span class="string"><span class="delimiter">'</span><span class="content">-animated</span><span class="delimiter">'</span></span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>);
-    }
-
-    <span class="comment">/**
-     * The name of a file of the snapshot, with the angle it has turned to.
-     */</span>
-    snapshotName(snapshot) {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.fileName(<span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span> + Math.round(Number(JSON.parse(snapshot.key).angle)) + <span class="string"><span class="delimiter">'</span><span class="content">deg</span><span class="delimiter">'</span></span>);
-    }
-
-    <span class="comment">/**
-     * The name of an SVG file of the type, like {@code regular-polygon-animated.svg}.
-     */</span>
-    fileName(suffix) {
-        <span class="keyword">return</span> <span class="local-variable">this</span>.type.value.toLowerCase().replaceAll(<span class="string"><span class="delimiter">'</span><span class="content">_</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">-</span><span class="delimiter">'</span></span>) + suffix + <span class="string"><span class="delimiter">'</span><span class="content">.svg</span><span class="delimiter">'</span></span>;
-    }
-
-    <span class="comment">/**
-     * What a snapshot of a paused turning shape is drawn from: the shape as it was drawn, the angle it has turned to, and
-     * the color it has now, as a string. Null if no snapshot is offered.
-     */</span>
-    snapshotKey() {
-        const svg = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (!svg || !<span class="local-variable">this</span>.paused.checked || !<span class="local-variable">this</span>.still) {
-            <span class="keyword">return</span> <span class="predefined-constant">null</span>;
-        }
-        const angle = ((svg.getCurrentTime() / <span class="local-variable">this</span>.period * <span class="integer">360</span>) % <span class="integer">360</span>).toFixed(<span class="integer">2</span>);
-        const fill = <span class="local-variable">this</span>.still.filled ? <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_fill</span><span class="delimiter">'</span></span>).value : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        <span class="keyword">return</span> JSON.stringify({...<span class="local-variable">this</span>.still, angle, fill});
-    }
-
-    <span class="comment">/**
-     * Offers the snapshot if the shape is paused, and calculates it in the background, so that its size can be shown,
-     * and it can be downloaded at once. That starts a moment after the last change, because while it is dragged, or a
-     * color is picked, it changes all the time.
-     */</span>
-    prepareSnapshot() {
-        const key = <span class="local-variable">this</span>.snapshotKey();
-        <span class="local-variable">this</span>.snapshotButton.hidden = key === <span class="predefined-constant">null</span>;
-        clearTimeout(<span class="local-variable">this</span>.snapshotTimer);
-        <span class="keyword">if</span> (key === <span class="predefined-constant">null</span>) {
-            <span class="local-variable">this</span>.snapshot = <span class="predefined-constant">null</span>;
-        } <span class="keyword">else</span> <span class="keyword">if</span> (<span class="local-variable">this</span>.snapshot?.key !== key) {
-            const snapshot = {key, <span class="key">text</span>: <span class="predefined-constant">null</span>, <span class="key">promise</span>: <span class="predefined-constant">null</span>};
-            <span class="local-variable">this</span>.snapshot = snapshot;
-            <span class="local-variable">this</span>.snapshotTimer = setTimeout(() =&gt; <span class="local-variable">this</span>.calculateSnapshot(snapshot).<span class="keyword">catch</span>(() =&gt; {}), <span class="integer">300</span>);
-        }
-        <span class="local-variable">this</span>.labelSnapshot();
-    }
-
-    <span class="comment">/**
-     * Has java draw the snapshot, once: a turning shape as it stands now, as a new, still drawing at the angle it has
-     * turned to. That is not the same as the frame that is shown: the browser shows something in between the
-     * calculated frames, and a still drawing is calculated more precisely.
-     */</span>
-    calculateSnapshot(snapshot) {
-        snapshot.promise ??= (async () =&gt; {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, opaque, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex, touching, turnAround} = JSON.parse(snapshot.key);
-            <span class="keyword">try</span> {
-                snapshot.text = await BaseClass.exclusively(async () =&gt; flat ?
-                    await <span class="local-variable">this</span>.Class.figure(type, height, ratio, sides, seed, angle, fill, opaque, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, circle, rectangle, inscribed, firstVertex, touching, info, grid, turnAround) :
-                    await <span class="local-variable">this</span>.Class.svg(type, height, sides, angle, hidden, fill, <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span>, axis, eye, light, lightColor, info, grid, circle, rectangle, touching, turnAround));
-                <span class="keyword">return</span> snapshot.text;
-            } <span class="keyword">catch</span> (e) {
-                console.log(<span class="string"><span class="delimiter">&quot;</span><span class="content">Could not draw the snapshot</span><span class="delimiter">&quot;</span></span>, e);
-                snapshot.failed = <span class="predefined-constant">true</span>;
-                <span class="keyword">throw</span> e;
-            } <span class="keyword">finally</span> {
-                <span class="keyword">if</span> (<span class="local-variable">this</span>.snapshot === snapshot) {
-                    <span class="local-variable">this</span>.labelSnapshot();
-                }
-            }
-        })();
-        <span class="keyword">return</span> snapshot.promise;
-    }
-
-    <span class="comment">/**
-     * The file of the snapshot, with this page as its source.
-     */</span>
-    snapshotSource(text) {
-        const parsed = <span class="keyword">new</span> DOMParser().parseFromString(text, <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>);
-        <span class="keyword">for</span> (const source of parsed.getElementsByTagNameNS(DC, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
-            source.textContent = location.href;
-        }
-        ShapesClass.setBackground(parsed.documentElement, <span class="local-variable">this</span>.backgroundColor());
-        ShapesClass.setLines(parsed.documentElement, <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).value);
-        ShapesClass.setContrast(parsed.documentElement, <span class="local-variable">this</span>.fillColor(), <span class="local-variable">this</span>.backgroundColor());
-        ShapesClass.unmark(parsed.documentElement);
-        <span class="keyword">return</span> <span class="keyword">new</span> XMLSerializer().serializeToString(parsed);
-    }
-
-    <span class="comment">/**
-     * The snapshot button shows the size of the file once it is calculated, and that it is busy until then.
-     */</span>
-    labelSnapshot() {
-        const snapshot = <span class="local-variable">this</span>.snapshot;
-        <span class="local-variable">this</span>.snapshotButton.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>, !!snapshot &amp;&amp; snapshot.text === <span class="predefined-constant">null</span> &amp;&amp; !snapshot.failed);
-        <span class="local-variable">this</span>.snapshotButton.textContent = !snapshot ? <span class="string"><span class="delimiter">'</span><span class="content">snapshot</span><span class="delimiter">'</span></span> : snapshot.text
-            ? <span class="error">`</span><span class="predefined">$</span>{<span class="local-variable">this</span>.snapshotName(snapshot)} (<span class="predefined">$</span>{ShapesClass.kB(<span class="local-variable">this</span>.snapshotSource(snapshot.text))})<span class="error">`</span>
-            : <span class="local-variable">this</span>.snapshotName(snapshot);
-    }
-
-    <span class="comment">/**
-     * Downloads the snapshot, as soon as it is calculated.
-     */</span>
-    async downloadSnapshot() {
-        const snapshot = <span class="local-variable">this</span>.snapshot;
-        <span class="keyword">if</span> (!snapshot) {
-            <span class="keyword">return</span>;
-        }
-        clearTimeout(<span class="local-variable">this</span>.snapshotTimer);
-        <span class="local-variable">this</span>.snapshotButton.disabled = <span class="predefined-constant">true</span>;
-        <span class="keyword">try</span> {
-            const text = await <span class="local-variable">this</span>.calculateSnapshot(snapshot);
-            <span class="local-variable">this</span>.updateUrl();
-            <span class="local-variable">this</span>.save(<span class="local-variable">this</span>.snapshotSource(text), <span class="local-variable">this</span>.snapshotName(snapshot));
-        } <span class="keyword">finally</span> {
-            <span class="local-variable">this</span>.snapshotButton.disabled = <span class="predefined-constant">false</span>;
-        }
-    }
-
-    <span class="comment">/**
-     * The size of a text in UTF-8, in kB.
-     */</span>
-    <span class="reserved">static</span> kB(text) {
-        <span class="keyword">return</span> (<span class="keyword">new</span> TextEncoder().encode(text).length / <span class="integer">1000</span>).toFixed(<span class="integer">1</span>) + <span class="string"><span class="delimiter">'</span><span class="content"> kB</span><span class="delimiter">'</span></span>;
-    }
-
-    <span class="comment">/**
-     * Offers the text as an SVG file with the given name.
-     */</span>
-    save(text, name) {
-        const link = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">a</span><span class="delimiter">'</span></span>);
-        link.href = URL.createObjectURL(<span class="keyword">new</span> Blob([text], {<span class="key">type</span>: <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>}));
-        link.download = name;
-        link.click();
-        setTimeout(() =&gt; URL.revokeObjectURL(link.href), <span class="integer">1000</span>);
-    }
-
-    <span class="comment">/**
-     * The text of the file {@link download} would give, or null if nothing is drawn.
-     */</span>
-    source() {
-        const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
-        <span class="keyword">if</span> (!shown) {
-            <span class="keyword">return</span> <span class="predefined-constant">null</span>;
-        }
-        const svg = shown.cloneNode(<span class="predefined-constant">true</span>);
-        ShapesClass.unmark(svg);
-        const [, , width, height] = svg.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>).split(<span class="string"><span class="delimiter">'</span><span class="content"> </span><span class="delimiter">'</span></span>);
-        svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>, width);
-        svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, height);
-        svg.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">class</span><span class="delimiter">'</span></span>);
-        svg.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">xmlns</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">http://www.w3.org/2000/svg</span><span class="delimiter">'</span></span>);
-        const now = <span class="local-variable">this</span>.turnable()?.getCurrentTime() ?? <span class="integer">0</span>;
-        <span class="keyword">if</span> (now &gt; <span class="integer">0</span>) {
-            <span class="keyword">for</span> (const animate of svg.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">animate</span><span class="delimiter">'</span></span>)) {
-                animate.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">begin</span><span class="delimiter">'</span></span>, <span class="error">`</span>-<span class="predefined">$</span>{Math.max(now, <span class="float">0.001</span>).toFixed(<span class="integer">3</span>)}s<span class="error">`</span>);
-            }
-        }
-        <span class="keyword">for</span> (const source of svg.getElementsByTagNameNS(DC, <span class="string"><span class="delimiter">'</span><span class="content">source</span><span class="delimiter">'</span></span>)) {
-            source.textContent = location.href;
-        }
-        const generator = <span class="local-variable">this</span>.generator ? <span class="error">`</span>&lt;!--<span class="predefined">$</span>{<span class="local-variable">this</span>.generator}--&gt;<span class="error">\</span>n<span class="error">`</span> : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
-        <span class="keyword">return</span> generator + <span class="keyword">new</span> XMLSerializer().serializeToString(svg);
-    }
-
-    <span class="comment">/**
-     * Shows the size of the file in the download button, and offers the snapshot only for a paused turning shape.
-     */</span>
-    updateSizes() {
-        const source = <span class="local-variable">this</span>.source();
-        <span class="local-variable">this</span>.downloadButton.textContent = source === <span class="predefined-constant">null</span> ? <span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span> : <span class="error">`</span><span class="predefined">$</span>{<span class="local-variable">this</span>.downloadName()} (<span class="predefined">$</span>{ShapesClass.kB(source)})<span class="error">`</span>;
-        <span class="local-variable">this</span>.prepareSnapshot();
-    }
-
-    <span class="comment">/**
-     * Draws again, once java is ready, and the types are known (they may be in the URL).
-     */</span>
-    async draw() {
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.ready &amp;&amp; !<span class="local-variable">this</span>.running &amp;&amp; <span class="local-variable">this</span>.types.size &gt; <span class="integer">0</span>) {
-            await <span class="local-variable">this</span>.handleSubmit();
-        }
-    }
-
-    async handleSubmit() {
-        <span class="keyword">if</span> (!<span class="local-variable">this</span>.running) {
-            <span class="local-variable">this</span>.showButton(<span class="predefined-constant">true</span>);
-        }
-        await <span class="reserved">super</span>.handleSubmit();
-        <span class="comment">// only now it is no longer running</span>
-        <span class="local-variable">this</span>.updateButton();
-    }
-
-    busyText() {
-        <span class="keyword">return</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">generating SVG</span><span class="delimiter">&quot;</span></span>;
-    }
-
-    async onSubmit(Shapes) {
-        const value = id =&gt; <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).value;
-        const checked = id =&gt; String(<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#</span><span class="delimiter">'</span></span> + id).checked);
-        const flat = <span class="local-variable">this</span>.types.get(value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>))?.dimensions === <span class="integer">2</span>;
-        <span class="comment">// a round figure is not turned, so it is not animated either</span>
-        const period = <span class="local-variable">this</span>.turning() ? Number(<span class="local-variable">this</span>.chosenPeriod()) : <span class="integer">0</span>;
-        <span class="comment">// the picture there is no longer what the fields say: it stands still, and grey, until the next one is there</span>
-        const shown = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
-        shown?.pauseAnimations();
-        <span class="local-variable">this</span>.svg.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>);
-        const parameters = <span class="local-variable">this</span>.parameters();
-        <span class="keyword">try</span> {
-            await <span class="local-variable">this</span>.show(Shapes, value, checked, flat, period);
-            <span class="local-variable">this</span>.drawnParameters = parameters;
-        } <span class="keyword">finally</span> {
-            <span class="local-variable">this</span>.svg.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">busy</span><span class="delimiter">'</span></span>);
-            <span class="comment">// still there if that failed</span>
-            <span class="keyword">if</span> (<span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>) === shown &amp;&amp; !<span class="local-variable">this</span>.paused.checked) {
-                shown?.unpauseAnimations();
-            }
-        }
-    }
-
-    <span class="comment">/**
-     * Draws the shape the fields describe, and shows it.
-     */</span>
-    async show(Shapes, value, checked, flat, period) {
-        const svg = await BaseClass.exclusively(async () =&gt; flat ?
-            await Shapes.figure(
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
-                <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
-                <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_opaque</span><span class="delimiter">'</span></span>),
-                <span class="local-variable">this</span>.chosenPeriod(),
-                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
-                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_first_vertex</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.turnAround()) :
-            await Shapes.svg(
-                value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
-                <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
-                <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
-                <span class="local-variable">this</span>.chosenPeriod(), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
-                checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.turnAround()));
-        <span class="comment">// what is needed to draw it again, standing still, for a snapshot</span>
-        <span class="local-variable">this</span>.still = flat ? {
-            <span class="key">flat</span>: <span class="predefined-constant">true</span>, <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">ratio</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), <span class="key">seed</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
-            <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked, <span class="key">opaque</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_opaque</span><span class="delimiter">'</span></span>),
-            <span class="key">circle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">rectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>),
-            <span class="key">inscribed</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">firstVertex</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_first_vertex</span><span class="delimiter">'</span></span>), <span class="key">touching</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), <span class="key">grid</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
-            <span class="key">turnAround</span>: <span class="local-variable">this</span>.turnAround()
-        } : {
-            <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
-            <span class="key">hidden</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">filled</span>: <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked,
-            <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>),
-            <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), <span class="key">grid</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
-            <span class="key">circle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">rectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), <span class="key">touching</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>),
-            <span class="key">turnAround</span>: <span class="local-variable">this</span>.turnAround()
-        };
-        <span class="comment">// a paused shape stays at the same moment when it is drawn again</span>
-        const previous = <span class="local-variable">this</span>.turnable();
-        <span class="keyword">if</span> (previous) {
-            <span class="local-variable">this</span>.moment = previous.getCurrentTime();
-        }
-        <span class="comment">// as XML, so that the namespaces of the metadata stay</span>
-        const parsed = <span class="keyword">new</span> DOMParser().parseFromString(svg, <span class="string"><span class="delimiter">'</span><span class="content">image/svg+xml</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.generator = [...parsed.childNodes].find(node =&gt; node.nodeType === Node.COMMENT_NODE)?.data;
-        <span class="local-variable">this</span>.svg.replaceChildren(document.importNode(parsed.documentElement, <span class="predefined-constant">true</span>));
-        <span class="comment">// scale it to the width of the page</span>
-        const element = <span class="local-variable">this</span>.svg.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">svg</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.centroidAtOrigin = element.dataset.centroidAtOrigin === <span class="string"><span class="delimiter">'</span><span class="content">true</span><span class="delimiter">'</span></span>;
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_turn_around</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_turning</span><span class="delimiter">'</span></span>).checked || <span class="local-variable">this</span>.centroidAtOrigin;
-        element.setAttribute(<span class="string"><span class="delimiter">'</span><span class="content">viewBox</span><span class="delimiter">'</span></span>, <span class="error">`</span><span class="integer">0</span> <span class="integer">0</span> <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>)} <span class="predefined">$</span>{element.getAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>)}<span class="error">`</span>);
-        element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">width</span><span class="delimiter">'</span></span>);
-        element.removeAttribute(<span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>);
-        <span class="local-variable">this</span>.background(<span class="predefined-constant">false</span>);
-        <span class="local-variable">this</span>.lines(<span class="predefined-constant">false</span>);
-        <span class="local-variable">this</span>.period = period;
-        <span class="local-variable">this</span>.drag = <span class="predefined-constant">null</span>;
-        element.classList.toggle(<span class="string"><span class="delimiter">'</span><span class="content">turnable</span><span class="delimiter">'</span></span>, period &gt; <span class="integer">0</span>);
-        <span class="local-variable">this</span>.downloadButton.disabled = <span class="predefined-constant">false</span>;
-        <span class="keyword">if</span> (period &gt; <span class="integer">0</span> &amp;&amp; <span class="local-variable">this</span>.paused.checked) {
-            element.pauseAnimations();
-            element.setCurrentTime(<span class="local-variable">this</span>.moment % period);
-        }
-        <span class="local-variable">this</span>.updateUrl();
-        <span class="local-variable">this</span>.updateSizes();
-    }
-}</code></pre>
+<pre class="CodeRay highlight"><code data-lang="javascript">const svg = await BaseClass.exclusively(async () =&gt; flat ?
+    await Shapes.figure(
+        value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
+        <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_opaque</span><span class="delimiter">'</span></span>),
+        <span class="local-variable">this</span>.chosenPeriod(),
+        checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
+        checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_first_vertex</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.turnAround()) :
+    await Shapes.svg(
+        value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
+        <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
+        <span class="local-variable">this</span>.chosenPeriod(), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
+        checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.turnAround()));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Run by a server (see below), it calls the services of that instead, with the same arguments, by these names:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">// if the page is served by the demo server, it draws instead: the JAX-RS annotations of Shapes</span>
+BaseClass.service(<span class="string"><span class="delimiter">'</span><span class="content">org.meeuw.math.demo.Shapes</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes</span><span class="delimiter">'</span></span>, {
+    <span class="key">types</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">types</span><span class="delimiter">'</span></span>, <span class="key">parameters</span>: []},
+    <span class="key">figure</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">figure</span><span class="delimiter">'</span></span>, <span class="key">parameters</span>: [<span class="string"><span class="delimiter">'</span><span class="content">type</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">ratio</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">sides</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">seed</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">angle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">opaque</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">period</span><span class="delimiter">'</span></span>,
+        <span class="string"><span class="delimiter">'</span><span class="content">circumscribedCircle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">circumscribedRectangle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">inscribedCircle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">firstVertex</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">touching</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">info</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">grid</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">turnAround</span><span class="delimiter">'</span></span>]},
+    <span class="key">svg</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">solid</span><span class="delimiter">'</span></span>, <span class="key">parameters</span>: [<span class="string"><span class="delimiter">'</span><span class="content">type</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">sides</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">angle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">hiddenEdges</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">period</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">axis</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">eye</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">light</span><span class="delimiter">'</span></span>,
+        <span class="string"><span class="delimiter">'</span><span class="content">lightColor</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">info</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">grid</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">circumscribedSphere</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">circumscribedCuboid</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">touching</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">turnAround</span><span class="delimiter">'</span></span>]}
+});</code></pre>
 </div>
 </div>
 </div>
@@ -4135,7 +3108,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-25 21:55:12 UTC
+Last updated 2026-12-25 22:50:20 UTC
 </div>
 </div>
 </body>

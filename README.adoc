@@ -1910,113 +1910,60 @@ This project is compiled with java 17, and provides JPMS module info,  until ver
 
 = History
 
-I'm maintaining this mainly as a hobby project.
-
-These are the main new features of each version. What to change when upgrading is in the
+The main new features of each version, in short. All of them are in the
+link:https://github.com/mihxil/math/blob/main/HISTORY.adoc[full history], and what to change when upgrading is in the
 link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
-
 |===
-|Version |Date  |Remarks
+|Version |Date |Summary
 
 | 1.1
 | ?
-|
- New module `mihxil-extra`, with Egyptian, Greek, Roman, Babylonian, Japanese, Chinese and Maya units and numerals, Kaktovik and balanced ternary numerals, the units of the French Revolution (with decimal time), the furlong–firkin–fortnight system (`FFFUnits`), and the Potrzebie system of Donald Knuth (`PotrzebieUnits`). `AmsterdamUnits`, `DutchMetricUnits` and `SevenCUnits` moved to it from `mihxil-physics`.
-
- `PhysicalConstant` has the values of the 2022 CODATA adjustment, and 26 more constants.
-
- Units can be written with a division (`m/s`) instead of with negative powers (`m·s⁻¹`), see `UnitsConfiguration.Notation`.
-
- Exact doubles are formatted without rounding errors (`440` instead of `440.00000000000006`). Trailing zeros are not shown any more if the uncertainty consists of rounding errors only (`2.5` instead of `2.50000000000000`), and neither are the rounding errors themselves (`0.00033` instead of `0.0003300000000000001`).
-
- Values can be written with another base than ten, like hexadecimal or binary, see `RadixNumerals`.
-
- `UnitContext` is an enum now, instead of a set of strings. Several can be given, the first one with a preference for the quantity wins. There are more of them, like `ASTRONOMY`, `FARMING` and `WEATHER`. SI also has preferences (like km/h for `ROAD`). New units: `SI.month`, and the acre.
-
- All numerals are available via `NumeralsService`, and more can be added with a `NumeralsProvider`.
-
- `UnitsParser.symbolsOf` lists all symbols that can be parsed, and parsing units is much faster. The fluid ounce can be entered as `floz`.
-
- Descriptions of units and systems have links to their sources.
-
- `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.
-
- `mihxil-shapes` can project points in space on the paper, with a pluggable `Projection`: a `CentralProjection` (what an eye at a given point sees) or a `ParallelProjection`. Solids can be located in space with `LocatedSolid`, and polyhedra (rectangular cuboids and the platonic solids) have the coordinates of their vertices and edges. `SVGSolidsDocument` draws them as wire frames, with a grid, projected with its `Projection`. Edges fade out with depth, and edges hidden behind the solid are dashed (or left out). They can also slowly turn, with SVG animation. For that, polyhedra also have their faces, and vectors in space a cross product. Besides the cuboid and the platonic solids, there are the 13 Archimedean solids and their duals, the 13 Catalan solids (among them the rhombic dodecahedron and triacontahedron), prisms, antiprisms, pyramids, bipyramids, trapezohedra, frusta (also of cones, `ConicalFrustum`) and the convex hull of any points (`ConvexPolyhedron`); the volume and surface area of a polyhedron can be calculated from its faces. Faces can be filled, and shaded, and solids hide each other. The color of a solid is set only once, on its group, and its shading is a layer of black over it, so the color can be changed afterwards, e.g. with CSS, without drawing it again. Spheres are drawn like a globe (`SVGSphere`), and there are cylinders and cones (`Cylinder`, `Cone`, drawn by `SVGSolidOfRevolution`). Solids have a `circumscribedSphere()` and a `circumscribedCuboid()`. Their `info()` gives their volume and surface area (and for polyhedra their numbers of vertices, edges and faces), which `addInfo()` writes in the drawing, as for figures in the plane, also about other shapes than those drawn (`SVGInfo.Builder.shapes`); the demo writes it about the shape at size 1, and it can be switched off. The formulas for the area and perimeter of circles, ellipses, rectangles and regular polygons, and for the volume and surface area of the solids of revolution and the Platonic solids, are annotated, and written in the drawing with its info (`π r² h`), also in MathML, for viewers that can show that (`SVGInfo.Builder.mathml`). `Info.Key.method()` names the method that calculates what a key is about. Every shape has a `getDescription()`, with links to more about it (Wikipedia), which the demo shows. The light that shades filled solids can come from any direction (`SVGSolidsDocument.withLight`), and have a color (`withLightColor`): what is turned to it takes its color, what is turned away keeps its own (then the shading is a layer that multiplies, `mix-blend-mode: multiply`, instead of one of black); in the demo the turn axis, the distance of the eye and the light, and its color, can be chosen too. Every SVG document says it was made with `mihxil-shapes`, and can be given a title, author, license and source (`SVGMetadata`); the demo downloads drawings with its own address, with the shape in it, as their source. `SVGDocument.default2DDocument(field)` and `default3DDocument(field)` make documents for other fields, like the real numbers.
-
- There are more figures in the plane: triangles from their three sides (`Triangle`, with Heron's formula), parallelograms, rhombi, trapezoids and kites, regular star polygons (`StarPolygon`, like the pentagram `{5/2}`), the convex hull of any points (`ConvexPolygon`, with the shoelace formula), and, with arcs, annuli, circular sectors and segments, stadiums and the Reuleaux triangle. Those with arcs are `OutlinedFigure`s, of which the `Outline` (lines and arcs) is drawn as an SVG path (`SVGFiguresDocument.addOutlinedFigure`). `@Symbol` can also be on a method, like the central angle of a sector in radians. Figures can turn too, like solids (`period` of their builders): the figure and its circumscribed circle turn, the circumscribed rectangle changes with it, and what changes in the info (`SVGInfo.Builder.period`) is written at the bottom, changing with it. In the demo they can be turned by dragging around the middle, paused, and downloaded as a snapshot. The random points of the convex hull in the demo have a seed, so that others can be chosen. The info is written in a dark gray, or in another color (`SVGInfo.Builder.color`); `SVGInfo.colorFor` gives a darker shade of a fill color, which the demo uses for filled solids. The demo writes angles in degrees. Angles can also be written in gradians (`AngleConfiguration.Unit.GRADIANS`, like `100 gon`, and `Angle.gradians()`). How a figure is turned is part of where it is placed, as for solids: `LocatedFigure` has a location and an `Angle` (`Rectangle{1024x576} turned 45°`), and `LocatedSolid` a location and an orientation (a `Rotation`); both are `Located`. Figures have a `circumscribedRectangle(Angle)` (`Rectangle.around` points, and `Outline.rotate`), and solids a `circumscribedCuboid(Rotation)`; the located ones give them as they are placed. The 3D `Rotation` and `RotationGroup` are generic, like `Rotation2`, and `RotationGroup.rotation(axis, angle)` turns around any axis. Around solids, the sphere and the upright rectangular cuboid can be drawn, like the circle and rectangle around figures (`circumscribedSphere` and `circumscribedCuboid` of their builders): when the solid turns, the cuboid changes with it. Their info has the cuboid (`⧉`) and the sphere (`◍`) around them too, and that of turning solids changes like that of figures (`SVGInfo.Builder.axis`; how often it is calculated is `frames`). The info writes what the shape is at the top, and where it is placed, or how it is turned, on a line of its own, at the bottom if it changes. A grid in space can be a cube of its own size (`SVGCuboidGrid.Builder.size`). In the demo, the grid can be switched off, in space it is a cube around the solid, with as many lines in each direction, downloads are offered with the names of their files (`cube.svg`, `cube-animated.svg`), the drawing can be shown on the whole screen, like a video (also with `f`), and the colors of its lines and of its background (or none) can be chosen, without drawing it again. The info, and what is drawn around and in the shape, stand out against a dark background. In the SVG, what is drawn around or in a shape has the class `SVG.CIRCUMSCRIBED` or `SVG.INSCRIBED`, so that it can be styled. The edges of solids have round ends, so that they close their corners. The dashes of the circumscribed cuboid and of the 3D grid are measured along their lines in space, like those of hidden edges. The circumscribed circle and sphere are always the smallest around the shape (`Circle.around` and `Sphere.around` points, with Welzl's algorithm), so they always touch it. Where they touch it, and where it touches the rectangle and cuboid around it, can be shown as dots (`touchingPoints` of the builders, and `circumscribedCircleTouches()`, `circumscribedRectangleTouches(Angle)`, `circumscribedSphereTouches()` and `circumscribedCuboidTouches(Rotation)` of the shapes), also in the demo. Cylinders, cones and conical frusta touch their sphere along their circles (`circumscribedSphereTouchingCircles()`, a `CircleInSpace` each), which are then drawn on it, and a sphere touches its cube in the middle of its faces; those behind a solid are drawn behind it, as are the edges of the circumscribed cuboid that are behind it, which used to show through it. Every figure and solid has a `centroid()`, its center of gravity: for polygons from their vertices, for outlined figures exactly from their outline (`Outline.centroid()`, with Green's theorem), for polyhedra from their faces. Turning figures and solids turn around it, or around another point (`turningPoint` of their builders; `LocatedFigure.rotate(Angle, point)` and `LocatedSolid.rotate(Rotation, point)`), which can be chosen in the demo: the center of gravity or the origin, only if they differ. In the demo the point a shape turns around is in the middle of the drawing. The indicators of the axis and of the light are larger, more so on a touch screen, and dragging or clicking them only draws again if the direction changed. Whether a dot shows the first vertex of a polygon is a setting, `firstVertex`, of `SVGPolygon` and `SVGRegularPolygon` (still on by default), and a checkbox in the demo. In the demo, how far the top side of a parallelogram is shifted can be chosen, how long the top side of an isosceles trapezoid is, and how long the top part of the axis of a kite is. Triangles are not only right ones: above which point of its base the top is can be chosen. Figures in the plane can be filled too (`fill` of their builders, and how opaque, `fillOpacity`; the demo fills them only a little opaque, so the grid still shows, unless 'opaque' is checked), like solids: the color is only on a group, so it can be changed without drawing again. An annulus, like a circle, has no angle: turned, it is the same. Round figures are not turned in the demo, which would show nothing. Its settings are grouped (the shape, its orientation, the drawing, animating, the light), and whether the shape turns is a checkbox of its own.
-
- A new demo draws shapes, as large as fits: figures in the plane and solids in space.
-
- Methods can be annotated with the formula of what they calculate (`@Formula("pi * r^2 * h")`), in the names of the values they are calculated from (`@Symbol("r")` on a field), and `Formulas` reads them at runtime, with their sources (the `@see` links of their Javadoc) and whether they are an approximation (`@Formula(approximation = true)`, like Ramanujan's of the perimeter of an ellipse, written with `≈`). The formulas are in the syntax of the infix parser of `mihxil-math-parser`, which can now also have variables (`AST.formula`); `tan` and `cot` are operators (`BasicAlgebraicUnaryOperator.TAN`, `COT`) of complete fields, so they can be parsed too. `ExpressionFormatter` writes a parsed formula as it is usual (`π r² h`, with subscripts and superscripts), in Unicode, in LaTeX or in MathML. The absolute value of complex numbers has a formula too. `FormulaEvaluator` is a service to evaluate them with, which `mihxil-math-parser` provides, and `FormulaTheory` (in `mihxil-theories`) checks for random objects that each formula gives what its method calculates.
-
- See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
+| A new module `mihxil-extra` with historical and other units and numerals, the constants of CODATA 2022, and more ways to write and parse units and numbers. `mihxil-shapes` draws figures and solids as SVG, also turning, with what is around them, in a new demo, which can also run with a server.
 
 | 1.0
 | ?
-| Refactor physical units, to be agnostic about axes.
+| Physical units refactored, to be agnostic about axes.
 
 | 0.23
 | november, 2026
-|
- `mihxil-statistics` has a rate limiter based on `WindowedEventRate`: `WindowedRateLimiter` (at most n events per sliding window, with exact `retryAfter`, and optionally at most m per bucket to avoid bursts), and `KeyedWindowedRateLimiter` (one limiter per key, e.g. per user, which can be managed via JMX with its `KeyedWindowedRateLimiterMXBean`). An alternative for guava's (still `@Beta`) token bucket `RateLimiter`, more suited for quota.
-
- `mihxil-time` has `Sleeper`, an abstraction of `Thread.sleep`, which `TestClock` implements, so code that waits can be tested without actually waiting.
-
- Calculator improvements (parsing its own results, integer and fraction notation). Modules migrated to jspecify null annotations, fewer dependencies.
+| A rate limiter in `mihxil-statistics`, `Sleeper` in `mihxil-time` to test code that waits, and improvements of the calculator; jspecify null annotations.
 
 | 0.22
 | october, 2026
-|
- Some time related utilities ported from `vpro-shared-util` to `mihxil-time`. Fixed: `P1M` was parsed as one minute instead of one month.
-
+| Time utilities ported from `vpro-shared-util` to `mihxil-time`, and `P1M` parsed as a month again.
 
 | 0.21
 | september, 2026
-|
- Introduces `Angle` (backed by the `CircleGroup`, a 'fraction of a turn'), to represent how much a figure is turned.
-
- The test configuration annotations were renamed from `@Set...` to `@With...`, and are supported on package level too. Build simplified.
+| `Angle`, for how far a figure is turned; the test configuration annotations are renamed to `@With...`.
 
 | 0.20
 | september, 2026
-|
- For scalar fields the notion of 'completion' was introduced, so that e.g. trigonometry can be done on rational numbers. `ElementaryElement` for elements supporting elementary functions. Booleans as a proper ring.
-
- `Shape` is now the generalization of `Figure` (2d) and `Solid` (3d). Configurable formatting of rational numbers and of angles (radians/degrees).
-
+| Completions of scalar fields, so that, for example, trigonometry works on rational numbers, booleans as a ring, and `Shape` for both figures and solids.
 
 | 0.19
 | april, 2026
-|
- Introduces also the 'arithmetic' package, which contains an AST implementation to represent combination of operators and elements.
-
- `mihxil-time` now also has support for dynamic date parsing
-
-Set up running demo's with `cheerpj`
-
+| An AST for arithmetic expressions, dynamic date parsing in `mihxil-time`, and demos that run in the browser, with cheerpj.
 
 | 0.18
 | june, 2025
-| org.meeuw.math.time became org.meeuw.time, and a new module mihxil-time
+| `org.meeuw.math.time` became `org.meeuw.time`, in a new module `mihxil-time`.
 
-|0.17
+| 0.17
 | june, 2025
-| disband java 8 support, require at least java 17
+| Java 17 or later is required.
 
-|0.16
+| 0.16
 | june, 2025
-| Introduction of shapes.
+| Shapes.
 
-|0.15
-|2025
-|Refactoring related to uncertain duration/ instants
+| 0.15
+| 2025
+| Refactoring of uncertain durations and instants.
 
 | 0.14
-|2024-12
+| 2024-12
 |
-
-
 |===
 
 :leveloffset!:
