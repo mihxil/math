@@ -1,7 +1,3 @@
-# The image needs only the jar of the server, and the page of the demo with its resources
+# The image needs only the jar of the server with the page of the demo in it, see bundle-page.sh
 *
-!mihxil-demo-server/target/mihxil-demo-server-*.jar
-!docs/DEMO.html
-!docs/index.css
-!docs/coderay-asciidoctor.css
-!docs/resources
+!mihxil-demo-server/target/math-demo.jar

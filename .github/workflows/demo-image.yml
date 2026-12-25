@@ -1,7 +1,8 @@
 ---
 name: demo image
-# description: Builds the docker image of the demo with its server (mihxil-demo-server), and publishes it on GitHub
-# packages: after the server was built, or the page of the demo was published by 'publish documentation'.
+# description: Makes the jar of the demo with its server (mihxil-demo-server) and its page, publishes it on the release
+# 'demo', and as a docker image on GitHub packages: after the server was built, or the page of the demo was published by
+# 'publish documentation'.
 # It is not built again here: the jar is the one the build (its main job) keeps, the page is in docs/.
 on:
   push:
@@ -17,7 +18,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # for the release
+  contents: write
   packages: write
   # to download the jar kept by the build
   actions: read
@@ -49,6 +51,8 @@ jobs:
           echo "From build $run_id"
           gh run download "$run_id" --repo "${{ github.repository }}" --name demo-server --dir mihxil-demo-server/target
           ls -l mihxil-demo-server/target
+      - name: Bundle the page in it
+        run: mihxil-demo-server/bundle-page.sh mihxil-demo-server/target/mihxil-demo-server-*.jar docs mihxil-demo-server/target/math-demo.jar
       # the image is for arm too, like macs with apple silicon: the jar is the same, only the java under it differs
       - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4
@@ -72,3 +76,25 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+      - name: Publish the jar on the release 'demo'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view demo > /dev/null 2>&1; then
+            # not the latest release: that is the one of the library itself
+            gh release create demo --target main --prerelease --latest=false --title 'Demo' --notes "$(cat <<'EOF'
+          The demos of mihxil-math (https://mihxil.github.io/math/DEMO.html), with the java done on a server, to run yourself.
+          It is not a release of the library: math-demo.jar is replaced with every change of the demo.
+
+          Run it with java 17 or later, and open http://localhost:8080/:
+
+              java -jar math-demo.jar
+
+          or, without java, with https://www.jbang.dev/ (which gets java itself) or docker:
+
+              jbang https://github.com/mihxil/math/releases/download/demo/math-demo.jar
+              docker run -p 8080:8080 ghcr.io/mihxil/math-demo
+          EOF
+          )"
+          fi
+          gh release upload demo mihxil-demo-server/target/math-demo.jar --clobber

@@ -1,18 +1,36 @@
 = Demo server [[demo_server]]
 
-The xref:../mihxil-demo/README.adoc[demos] normally run entirely in the browser: https://cheerpj.com/[cheerpj] runs the java of `mihxil-demo` there. This module serves the same page, with the java done on the server instead, so far for the shapes, the unit converter and the solver. It is not published to a maven repository, but as a docker image, for amd64 and arm64 (like macs with apple silicon):
+The xref:../mihxil-demo/README.adoc[demos] normally run entirely in the browser: https://cheerpj.com/[cheerpj] runs the java of `mihxil-demo` there. This module serves the same page, with the java done on the server instead, so far for the shapes, the unit converter and the solver. It is not published to a maven repository, but as a jar with the page in it, on the https://github.com/mihxil/math/releases/tag/demo[release 'demo'], which is replaced with every change. With java 17 or later:
+
+[source,bash]
+----
+java -jar math-demo.jar
+----
+
+and then open http://localhost:8080/. Without java, https://www.jbang.dev/[JBang], which downloads a java itself, can run it, straight from the release:
+
+[source,bash]
+----
+jbang https://github.com/mihxil/math/releases/download/demo/math-demo.jar
+----
+
+And it is a docker image, for amd64 and arm64 (like macs with apple silicon):
 
 [source,bash]
 ----
 docker run -p 8080:8080 ghcr.io/mihxil/math-demo
 ----
 
-and then open http://localhost:8080/. Or, after building, run it from the project:
+Docker is the most isolated, but needs docker itself, which on a mac or on windows is a virtual machine. Java, or JBang, runs it directly.
+
+The arguments are `[port] [directory] [host]`, all optional: by default port 8080, the page in the jar, and only for this computer itself. To be reachable from others, give `-` (the default) for the directory, and `0.0.0.0` for the host, like the docker image does. In the project, run with a page that is not bundled, it serves that of `mihxil-demo`:
 
 [source,bash]
 ----
-java -jar mihxil-demo-server/target/mihxil-demo-server-*.jar [port] [directory] [host]
+java -jar mihxil-demo-server/target/mihxil-demo-server-*.jar
 ----
+
+The jar with the page is made by `bundle-page.sh`, from the published page in `docs/`.
 
 == How it works
 

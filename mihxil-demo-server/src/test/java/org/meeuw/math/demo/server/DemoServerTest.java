@@ -154,6 +154,26 @@ class DemoServerTest {
     }
 
     /**
+     * Without a directory, the page bundled in the jar: here a small one, in the resources of the test. Its backend.js
+     * is still replaced.
+     */
+    @Test
+    void bundledPage() throws Exception {
+        assertThat(DemoServer.bundled()).isTrue();
+        int port;
+        try (ServerSocket socket = new ServerSocket(0)) {
+            port = socket.getLocalPort();
+        }
+        try (DemoServer bundled = DemoServer.start(port, null)) {
+            String base = "http://localhost:" + bundled.getPort();
+            assertThat(CLIENT.send(HttpRequest.newBuilder(URI.create(base + "/")).build(), HttpResponse.BodyHandlers.ofString()).body())
+                .contains("a bundled page");
+            assertThat(CLIENT.send(HttpRequest.newBuilder(URI.create(base + "/resources/js/backend.js")).build(), HttpResponse.BodyHandlers.ofString()).body())
+                .contains("export const API = 'api';");
+        }
+    }
+
+    /**
      * The rest of the page is that of the demo itself, also what it links to elsewhere in the project.
      */
     @Test

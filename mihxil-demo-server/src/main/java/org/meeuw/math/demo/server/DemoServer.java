@@ -28,14 +28,15 @@ import org.jboss.resteasy.plugins.server.undertow.UndertowJaxrsServer;
 
 /**
  * Serves the demo, with the java work done here instead of in the browser: the services of {@link DemoApplication}
- * under {@value DemoApplication#PATH}, and the page of the demo from a directory, as it is. Only its
- * {@code resources/js/backend.js} is replaced by one that tells the frontend where the services are, so that it calls
- * them instead of running java itself, for as far as there are services for it.
+ * under {@value DemoApplication#PATH}, and the page of the demo, as it is: from a directory, or from the jar itself, if it
+ * was {@link #PAGE bundled} in it. Only its {@code resources/js/backend.js} is replaced by one that tells the frontend
+ * where the services are, so that it calls them instead of running java itself, for as far as there are services for it.
  * <p>
  * Run it with {@code java -jar mihxil-demo-server/target/mihxil-demo-server-<version>.jar [port] [directory] [host]}: by default
- * on port {@value #PORT}, and from the directory {@value #DIRECTORY} of the project, which it looks for where it is
- * started, and above that, see {@link #findDirectory(Path)}, only for this computer itself ({@value #HOST}). In a
- * container it listens to all its addresses, {@code 0.0.0.0}, see the {@code Dockerfile}.
+ * on port {@value #PORT}, only for this computer itself ({@value #HOST}), and with the page bundled in the jar, or else from
+ * the directory {@value #DIRECTORY} of the project, which it looks for where it is started, and above that, see
+ * {@link #findDirectory(Path)}. In a container it listens to all its addresses, {@code 0.0.0.0}: {@code java -jar <jar> 8080 - 0.0.0.0},
+ * see the {@code Dockerfile}.
  *
  * @since 1.1
  */
@@ -63,6 +64,16 @@ public final class DemoServer implements AutoCloseable {
      */
     static final String OWN = "org/meeuw/math/demo/server/static";
 
+    /**
+     * Where on the class path the page of the demo is, if it is bundled in the jar, by {@code bundle-page.sh}.
+     */
+    static final String PAGE = "org/meeuw/math/demo/server/page";
+
+    /**
+     * An argument that stands for the default.
+     */
+    static final String DEFAULT = "-";
+
     @Getter
     private final int port;
     private final UndertowJaxrsServer server;
@@ -76,7 +87,8 @@ public final class DemoServer implements AutoCloseable {
      * Starts serving, only for this computer itself.
      *
      * @param port      the port
-     * @param directory the directory of the page of the demo, with its {@code index.html}
+     * @param directory the directory of the page of the demo, with its {@code index.html}, or {@code null} for the
+     *                  page bundled in the jar
      */
     public static DemoServer start(int port, Path directory) {
         return start(HOST, port, directory);
@@ -87,27 +99,36 @@ public final class DemoServer implements AutoCloseable {
      *
      * @param host      the host, or address, to listen to, like {@code 0.0.0.0} for all
      * @param port      the port
-     * @param directory the directory of the page of the demo, with its {@code index.html}
+     * @param directory the directory of the page of the demo, with its {@code index.html}, or {@code null} for the
+     *                  page bundled in the jar
      */
     public static DemoServer start(String host, int port, Path directory) {
-        Path base = directory.toAbsolutePath().normalize();
-        // its resources link to the generated ones elsewhere in the project, like docs/resources/jars
-        ResourceManager files = PathResourceManager.builder()
-            .setBase(base)
-            .setFollowLinks(true)
-            .setSafePaths(new String[] {base.getParent().toString()})
-            .build();
+        ResourceManager page;
+        String from;
+        if (directory == null) {
+            page = new ClassPathResourceManager(DemoServer.class.getClassLoader(), PAGE);
+            from = "the page in the jar";
+        } else {
+            Path base = directory.toAbsolutePath().normalize();
+            // its resources link to the generated ones elsewhere in the project, like docs/resources/jars
+            page = PathResourceManager.builder()
+                .setBase(base)
+                .setFollowLinks(true)
+                .setSafePaths(new String[] {base.getParent().toString()})
+                .build();
+            from = base.toString();
+        }
         ClassPathResourceManager own = new ClassPathResourceManager(DemoServer.class.getClassLoader(), OWN);
         ResourceSupplier both = (exchange, path) -> {
             Resource replaced = own.getResource(path);
-            return replaced != null ? replaced : files.getResource(path);
+            return replaced != null ? replaced : page.getResource(path);
         };
         UndertowJaxrsServer server = new UndertowJaxrsServer();
         // in a context of its own, next to the files
         server.deploy(DemoApplication.class, DemoApplication.PATH);
         server.addResourcePrefixPath("/", new RangeResourceHandler(both).setWelcomeFiles("index.html"));
         server.start(Undertow.builder().addHttpListener(port, host));
-        log.info(() -> "Serving " + base + " on http://" + host + ":" + port + "/, with the services under " + DemoApplication.PATH);
+        log.info(() -> "Serving " + from + " on http://" + host + ":" + port + "/, with the services under " + DemoApplication.PATH);
         return new DemoServer(port, server);
     }
 
@@ -117,15 +138,30 @@ public final class DemoServer implements AutoCloseable {
     }
 
     /**
-     * @param args the port, the directory of the page of the demo, and the host to listen to, all optional
+     * @param args the port, the directory of the page of the demo ({@value #DEFAULT} for the default, to be able to give
+     *             a host), and the host to listen to, all optional
      */
     public static void main(String[] args) {
         int port = args.length > 0 ? Integer.parseInt(args[0]) : PORT;
-        Path directory = args.length > 1 ? Paths.get(args[1]) : findDirectory(Paths.get("").toAbsolutePath());
-        if (!Files.isRegularFile(directory.resolve("index.html"))) {
+        Path directory;
+        if (args.length > 1 && !args[1].equals(DEFAULT)) {
+            directory = Paths.get(args[1]);
+        } else if (bundled()) {
+            directory = null;
+        } else {
+            directory = findDirectory(Paths.get("").toAbsolutePath());
+        }
+        if (directory != null && !Files.isRegularFile(directory.resolve("index.html"))) {
             throw new IllegalArgumentException("No index.html in " + directory.toAbsolutePath().normalize() + ": give the directory of the page of the demo");
         }
         start(args.length > 2 ? args[2] : HOST, port, directory);
+    }
+
+    /**
+     * Whether the page of the demo is bundled in the jar.
+     */
+    static boolean bundled() {
+        return DemoServer.class.getClassLoader().getResource(PAGE + "/index.html") != null;
     }
 
     /**
