@@ -2,4 +2,6 @@
 *
 !mihxil-demo-server/target/mihxil-demo-server-*.jar
 !docs/DEMO.html
+!docs/index.css
+!docs/coderay-asciidoctor.css
 !docs/resources

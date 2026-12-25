@@ -9,6 +9,7 @@ RUN addgroup -S demo && adduser -S -G demo demo
 WORKDIR /app
 COPY mihxil-demo-server/target/mihxil-demo-server-*.jar demo-server.jar
 COPY docs/DEMO.html web/index.html
+COPY docs/index.css docs/coderay-asciidoctor.css web/
 COPY docs/resources web/resources
 
 USER demo

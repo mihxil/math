@@ -18,6 +18,14 @@ document.addEventListener('DOMContentLoaded',  () => {
             tocLinks[0].classList.add('active');
             location.hash = tocLinks[0].getAttribute('href');
         }
+        // after the demos are set up, also on DOMContentLoaded
+        setTimeout(showCheerpj);
+    }
+
+    // the mention of cheerpj only if the demo shown uses it, see demo.scss
+    function showCheerpj() {
+        const section = document.getElementById(decodeURIComponent(location.hash.substring(1)))?.parentElement;
+        document.documentElement.classList.toggle('without_cheerpj', section != null && !BaseClass.usesCheerpj(section));
     }
 
     window.addEventListener('hashchange', updateActive);
