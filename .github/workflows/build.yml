@@ -131,7 +131,7 @@ jobs:
           mvn_exit=${PIPESTATUS[0]}
           set -e
           exit "$mvn_exit"
-      - name: Keep the jar of the demo server, for its docker image (see demo-image.yml)
+      - name: Keep the jar of the demo server, for its docker image and release (see the job demo)
         if: ${{ matrix.rank == 'main' }}
         uses: actions/upload-artifact@v7
         with:
@@ -171,3 +171,16 @@ jobs:
           coverage: true
           determine_version: true
           maven_outcome: ${{ steps.maven.outcome }}
+
+  demo:
+    name: demo image and jar
+    needs: build
+    # also if another job failed (like a test on one of the systems): if the main job kept the jar, it is used
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+      packages: write
+      actions: read
+    uses: ./.github/workflows/demo-image.yml
+    with:
+      this-run: true

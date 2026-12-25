@@ -1,18 +1,20 @@
 ---
 name: demo image
 # description: Makes the jar of the demo with its server (mihxil-demo-server) and its page, publishes it on the release
-# 'demo', and as a docker image on GitHub packages: after the server was built, or the page of the demo was published by
-# 'publish documentation'.
-# It is not built again here: the jar is the one the build (its main job) keeps, the page is in docs/.
+# 'demo', and as a docker image on GitHub packages.
+# The jar is not built again here: it is the one the build (its main job) keeps; the page is in docs/.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/demo-image.yml'
+  # by the build, after its jobs, with the jar of that run: so after a change of the java
+  workflow_call:
+    inputs:
+      this-run:
+        description: Whether the jar is kept by the run that calls this
+        type: boolean
+        default: false
+  # after the page and its resources in docs/ are committed by 'publish documentation', with the token of the action,
+  # which triggers no push; with the last jar kept by the build
   workflow_run:
-    # the page and its resources in docs/ are committed by 'publish documentation', with the token of the action, which
-    # triggers no push
-    workflows: ['build', 'publish documentation']
+    workflows: ['publish documentation']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -24,22 +26,48 @@ permissions:
   # to download the jar kept by the build
   actions: read
 
-# a build is often followed by 'publish documentation': only the last image counts
-concurrency:
-  group: ${{ github.workflow }}
-  cancel-in-progress: true
-
 jobs:
-  image:
+  check:
     runs-on: ubuntu-latest
-    # the build fails if a test fails, but it may still have kept the jar; if not, the last one is used
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'build' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    outputs:
+      go: ${{ steps.build.outputs.go }}
+    steps:
+      - name: Whether a build is running, which makes the image itself, with its own jar
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = workflow_run ]; then
+            status=$(gh run list --repo "${{ github.repository }}" --workflow build.yml --branch main --limit 1 --json status --jq '.[0].status')
+            if [ "$status" != completed ]; then
+              echo "::notice::A build is $status: the image is made when it is done"
+              echo "go=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "go=true" >> "$GITHUB_OUTPUT"
+  image:
+    needs: check
+    if: ${{ needs.check.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    # one at a time, as they replace the same image and jar
+    concurrency:
+      group: demo-image
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
-          # after 'publish documentation': with what it committed
+          # with what 'publish documentation' committed last
           ref: main
-      - name: Download the last jar of the server
+      - name: Download the jar of the server kept by this run
+        if: ${{ inputs.this-run }}
+        uses: actions/download-artifact@v8
+        with:
+          name: demo-server
+          path: mihxil-demo-server/target
+      - name: Download the last jar of the server kept by a build
+        if: ${{ !inputs.this-run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
