@@ -21,6 +21,7 @@ const PARAMETERS = {
     shape_behind: 'shapes_hidden',
     shape_filled: 'shapes_filled',
     shape_fill: 'shapes_fill',
+    shape_opaque: 'shapes_opaque',
     shape_turning: 'shapes_turning',
     shape_turn: 'shapes_period',
     shape_turn_around: 'shapes_turn_around',
@@ -214,6 +215,8 @@ export class ShapesClass extends BaseClass {
         const turning = this.form.querySelector('#shapes_turning').checked;
         this.form.querySelector('#shapes_paused').closest('div').hidden = !this.turning();
         this.form.querySelectorAll('.shapes_period').forEach(div => div.hidden = !turning);
+        // turning around the origin or the center of gravity is only a choice if they are not the same point
+        this.form.querySelector('.shapes_turn_around').hidden = !turning || this.centroidAtOrigin;
         this.form.querySelector('#shapes_period').disabled = !turning;
         this.form.querySelector('#shapes_turn_around').disabled = !turning;
         // a circle is its own circumscribed circle, and only a regular polygon has an inscribed one here
@@ -287,6 +290,14 @@ export class ShapesClass extends BaseClass {
     /**
      * How many seconds it takes to turn around once, as chosen, or 0 if it does not turn.
      */
+    /**
+     * The point a turning shape turns around, which is put in the middle, or empty if it doesn't turn: then it is placed
+     * so that it fills the drawing best.
+     */
+    turnAround() {
+        return this.form.querySelector('#shapes_turning').checked ? this.form.querySelector('#shapes_turn_around').value : '';
+    }
+
     chosenPeriod() {
         return this.form.querySelector('#shapes_turning').checked ? this.form.querySelector('#shapes_period').value : '0';
     }
@@ -908,11 +919,11 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex, touching} = JSON.parse(snapshot.key);
+            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, opaque, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex, touching, turnAround} = JSON.parse(snapshot.key);
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, '0', circle, rectangle, inscribed, firstVertex, touching, info, grid, '') :
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle, touching, ''));
+                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, opaque, '0', circle, rectangle, inscribed, firstVertex, touching, info, grid, turnAround) :
+                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle, touching, turnAround));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -1053,7 +1064,8 @@ export class ShapesClass extends BaseClass {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
         const flat = this.types.get(value('shapes_type'))?.dimensions === 2;
-        const period = Number(this.chosenPeriod());
+        // a round figure is not turned, so it is not animated either
+        const period = this.turning() ? Number(this.chosenPeriod()) : 0;
         // the picture there is no longer what the fields say: it stands still, and grey, until the next one is there
         const shown = this.svg.querySelector('svg');
         shown?.pauseAnimations();
@@ -1079,28 +1091,30 @@ export class ShapesClass extends BaseClass {
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
                 this.turning() ? '0' : value('shapes_angle'),
-                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
+                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '', checked('shapes_opaque'),
                 this.chosenPeriod(),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
-                checked('shapes_first_vertex'), checked('shapes_touching'), checked('shapes_info'), checked('shapes_grid'), value('shapes_turn_around')) :
+                checked('shapes_first_vertex'), checked('shapes_touching'), checked('shapes_info'), checked('shapes_grid'), this.turnAround()) :
             await Shapes.svg(
                 value('shapes_type'), value('shapes_height'), value('shapes_sides'),
                 this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info'), checked('shapes_grid'),
-                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_touching'), value('shapes_turn_around')));
+                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_touching'), this.turnAround()));
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
-            filled: this.form.querySelector('#shapes_filled').checked,
+            filled: this.form.querySelector('#shapes_filled').checked, opaque: checked('shapes_opaque'),
             circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
-            inscribed: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex'), touching: checked('shapes_touching'), info: checked('shapes_info'), grid: checked('shapes_grid')
+            inscribed: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex'), touching: checked('shapes_touching'), info: checked('shapes_info'), grid: checked('shapes_grid'),
+            turnAround: this.turnAround()
         } : {
             type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
             hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
             axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
             lightColor: value('shapes_light_color'), info: checked('shapes_info'), grid: checked('shapes_grid'),
-            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'), touching: checked('shapes_touching')
+            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'), touching: checked('shapes_touching'),
+            turnAround: this.turnAround()
         };
         // a paused shape stays at the same moment when it is drawn again
         const previous = this.turnable();
@@ -1113,6 +1127,8 @@ export class ShapesClass extends BaseClass {
         this.svg.replaceChildren(document.importNode(parsed.documentElement, true));
         // scale it to the width of the page
         const element = this.svg.querySelector('svg');
+        this.centroidAtOrigin = element.dataset.centroidAtOrigin === 'true';
+        this.form.querySelector('.shapes_turn_around').hidden = !this.form.querySelector('#shapes_turning').checked || this.centroidAtOrigin;
         element.setAttribute('viewBox', `0 0 ${element.getAttribute('width')} ${element.getAttribute('height')}`);
         element.removeAttribute('width');
         element.removeAttribute('height');
