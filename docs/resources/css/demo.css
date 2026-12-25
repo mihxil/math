@@ -581,6 +581,10 @@ form#unitconverter output.outdated {
 #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span input[type=checkbox] {
   width: auto;
 }
+#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span.shapes_fill_color, #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span.shapes_background_color {
+  flex: 1;
+  min-width: 0;
+}
 #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span[hidden] {
   display: none;
 }
