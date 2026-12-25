@@ -2519,12 +2519,12 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     <fieldset>
       <legend>Drawing</legend>
       <div>
-        <label for="shapes_info">Info</label>
+        <label for="shapes_info">Information</label>
         <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
       </div>
       <div>
         <label for="shapes_background">Background</label>
-        <span><input type="checkbox" id="shapes_background_colored" title="a color behind the drawing, also in what is downloaded; without it, it is transparent" /> <input type="color" id="shapes_background" value="#ffffff" title="the color behind the drawing, also in what is downloaded" /></span>
+        <span><input type="checkbox" id="shapes_background_colored" title="a color behind the drawing, also in what is downloaded; without it, it is transparent" /> <span class="shapes_background_color"><input type="color" id="shapes_background" value="#ffffff" title="the color behind the drawing, also in what is downloaded" /></span></span>
       </div>
       <div>
         <label for="shapes_lines">Lines</label>
@@ -2545,8 +2545,8 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       </div>
       <div>
         <label for="shapes_fill">Fill</label>
-        <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" />
-          <label class="shapes_2d" title="whether the fill hides what is behind it, like the grid"><input type="checkbox" id="shapes_opaque" /> opaque</label></span>
+        <span><input type="checkbox" id="shapes_filled" /> <span class="shapes_fill_color"><input type="color" id="shapes_fill" value="#b3cce6" />
+          <label class="shapes_2d" title="whether the fill hides what is behind it, like the grid"><input type="checkbox" id="shapes_opaque" /> opaque</label></span></span>
       </div>
       <div class="shapes_3d">
         <label for="shapes_eye">Eye distance</label>
@@ -2961,7 +2961,10 @@ export class ShapesClass extends BaseClass {
             this.form.querySelector('#shapes_background_colored').checked = true;
             this.background(true);
         });
-        this.form.querySelector('#shapes_background_colored').addEventListener('change', () => this.background(true));
+        this.form.querySelector('#shapes_background_colored').addEventListener('change', () => {
+            this.background(true);
+            this.showParameters();
+        });
         this.form.querySelector('#shapes_lines').addEventListener('input', () => this.lines(true));
         this.downloadButton = this.form.querySelector('#shapes_download');
         this.downloadButton.addEventListener('click', () => this.download());
@@ -3088,6 +3091,9 @@ export class ShapesClass extends BaseClass {
         for (const element of this.form.querySelectorAll('.shapes_2d')) {
             element.hidden = !flat;
         }
+        // the color of the fill and of the background only if there is one
+        this.form.querySelector('.shapes_fill_color').hidden = !this.form.querySelector('#shapes_filled').checked;
+        this.form.querySelector('.shapes_background_color').hidden = !this.form.querySelector('#shapes_background_colored').checked;
         // only what is filled is lit
         this.form.querySelector('.shapes_lit').hidden = flat || !this.form.querySelector('#shapes_filled').checked;
         // How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the
