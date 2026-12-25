@@ -26,6 +26,11 @@ button.busy::after {
   to { opacity: 0.1; }
 }
 
+// the mention of cheerpj, if the demo shown doesn't use it (its java runs on the server), see demo-standalone.js
+html.without_cheerpj .cheerpj {
+  display: none;
+}
+
 button.cheerpjprogress {
   position:relative;
   overflow: hidden;

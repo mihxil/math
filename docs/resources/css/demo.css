@@ -15,6 +15,10 @@ button.busy::after {
     opacity: 0.1;
   }
 }
+html.without_cheerpj .cheerpj {
+  display: none;
+}
+
 button.cheerpjprogress {
   position: relative;
   overflow: hidden;
