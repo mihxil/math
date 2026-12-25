@@ -147,7 +147,7 @@ public abstract class SVGFigure<
             placed = createElement(g.getOwnerDocument(), "g");
             StringJoiner transform = new StringJoiner(" ");
             if (!location.isZero()) {
-                transform.add("translate(" + location.getX().doubleValue() + "," + location.getY().doubleValue() + ")");
+                transform.add("translate(" + format(location.getX().doubleValue()) + "," + format(location.getY().doubleValue()) + ")");
             }
             if (!located.angle().isZero()) {
                 // with the y-axis down, a positive angle turns the same way as an SVG rotation

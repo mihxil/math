@@ -49,6 +49,11 @@ final class Circumscribed {
      */
     private static final int OUTLINE_POINTS = 72;
 
+    /**
+     * The number of pieces of a circle along which the solid touches the sphere. Our choice.
+     */
+    private static final int TOUCHING_CIRCLE_PIECES = 36;
+
     private Circumscribed() {
     }
 
@@ -124,6 +129,9 @@ final class Circumscribed {
                     }
                     dot(svgDocument, behind, g, at, facing, svgDocument.stroke(), period);
                 }
+                for (CircleInSpace<C> touch : solid.shape().circumscribedSphereTouchingCircles().toList()) {
+                    touchingCircle(svgDocument, behind, g, placed, centers, touch, period);
+                }
             }
         }
         if (cuboid) {
@@ -189,6 +197,59 @@ final class Circumscribed {
             dot.setAttribute("fill-opacity", "0.6");
             return dot;
         }, behind, front, facing, period);
+    }
+
+    /**
+     * A circle along which the solid touches the sphere around it, moving with it: in pieces, each behind the solid or
+     * in front of it, like {@link #dot the dots}.
+     *
+     * @param placed  the solid at every frame
+     * @param centers the center of the sphere at every frame
+     * @param circle  the circle, around the solid's own origin
+     */
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void touchingCircle(
+        SVGSolidsDocument<E, C> svgDocument, Element behind, Element front, List<LocatedSolid<C, C, Solid<C, C>>> placed,
+        List<FieldVector3<C, C>> centers, CircleInSpace<C> circle, Duration period) {
+        Projection<C, C> projection = svgDocument.projection();
+        C one = circle.radius().getStructure().one();
+        List<Drawing.Circle> circles = placed.stream().map(p -> {
+            CircleInSpace<C> c = circle.place(p.orientation(), p.location().complete());
+            double[] axis = Drawing.doubles(c.axis());
+            double[][] uv = Drawing.perpendicular(axis);
+            return new Drawing.Circle(Drawing.doubles(c.center()), c.radius().doubleValue(), uv[0], uv[1]);
+        }).toList();
+        List<double[]> sphereCenters = centers.stream().map(Drawing::doubles).toList();
+        for (int piece = 0; piece < TOUCHING_CIRCLE_PIECES; piece++) {
+            double from = 2 * Math.PI * piece / TOUCHING_CIRCLE_PIECES;
+            double to = 2 * Math.PI * (piece + 1) / TOUCHING_CIRCLE_PIECES;
+            List<Boolean> facing = new ArrayList<>();
+            List<double[]> starts = new ArrayList<>();
+            List<double[]> ends = new ArrayList<>();
+            for (int f = 0; f < circles.size(); f++) {
+                Drawing.Circle c = circles.get(f);
+                double[] middle = c.at((from + to) / 2);
+                double[] outwards = Drawing.minus(middle, sphereCenters.get(f));
+                double[] towards = Drawing.doubles(projection.towardsViewer(FieldVector3.of(one.times(middle[0]), one.times(middle[1]), one.times(middle[2]))));
+                facing.add(Drawing.dot(outwards, towards) > 0);
+                starts.add(Drawing.project(c.at(from), projection, one));
+                ends.add(Drawing.project(c.at(to), projection, one));
+            }
+            place(() -> {
+                Element line = createElement(behind.getOwnerDocument(), "line");
+                set(line, "x1", starts, p -> p[0], period);
+                set(line, "y1", starts, p -> p[1], period);
+                set(line, "x2", ends, p -> p[0], period);
+                set(line, "y2", ends, p -> p[1], period);
+                line.setAttribute("class", SVG.CIRCUMSCRIBED);
+                line.setAttribute("stroke", svgDocument.stroke());
+                // a row of dots, as large as those where it touches in a point, which stands out on the edge there
+                line.setAttribute("stroke-opacity", "0.6");
+                line.setAttribute("stroke-width", "2.4");
+                line.setAttribute("stroke-dasharray", "0,4");
+                line.setAttribute("stroke-linecap", "round");
+                return line;
+            }, behind, front, facing, period);
+        }
     }
 
     private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void sphere(

@@ -72,7 +72,8 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       </div>
       <div>
         <label for="shapes_fill">Fill</label>
-        <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" /></span>
+        <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" />
+          <label class="shapes_2d" title="whether the fill hides what is behind it, like the grid"><input type="checkbox" id="shapes_opaque" /> opaque</label></span>
       </div>
       <div class="shapes_3d">
         <label for="shapes_eye">Eye distance</label>
@@ -103,9 +104,9 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
         <label for="shapes_period">Once around (s)</label>
         <input type="number" id="shapes_period" value="10" min="1" max="120" title="how many seconds it takes to turn around once" />
       </div>
-      <div class="shapes_period">
+      <div class="shapes_period shapes_turn_around">
         <label for="shapes_turn_around">Turning around</label>
-        <select id="shapes_turn_around" title="the point the shape turns around, or in space the point its axis goes through">
+        <select id="shapes_turn_around" title="the point the shape turns around, or in space the point its axis goes through, which is in the middle; only offered if they differ">
           <option value="centroid" selected>center of gravity</option>
           <option value="origin">origin</option>
         </select>
@@ -136,7 +137,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
     <button type="button" id="shapes_fullscreen" class="shapes_fullscreen" title="full screen (f)" aria-label="full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="exit" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   </div>
   <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
-  <output id="shapes_output" for="shapes_info shapes_grid shapes_background_colored shapes_background shapes_lines shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_turning shapes_period shapes_turn_around shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle shapes_first_vertex shapes_touching"></output>
+  <output id="shapes_output" for="shapes_info shapes_grid shapes_background_colored shapes_background shapes_lines shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_opaque shapes_turning shapes_period shapes_turn_around shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle shapes_first_vertex shapes_touching"></output>
 </form>
 ++++
 

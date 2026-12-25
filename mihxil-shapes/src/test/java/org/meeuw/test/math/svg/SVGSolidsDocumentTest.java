@@ -983,6 +983,19 @@ class SVGSolidsDocumentTest {
         assertThat(elements(without.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).isEmpty();
     }
 
+    @Test
+    void touchingCircles() {
+        Document document = straightOn()
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(1, 0, 0), 30)),
+                b -> b.circumscribedCuboid(true).circumscribedSphere(true).touchingPoints(true).fill("#6699cc"))
+            .buildDocument();
+        // the circles along which it touches the sphere, in pieces, some behind, some in front
+        List<Element> pieces = elements(document.getDocumentElement(), "line").stream()
+            .filter(l -> "round".equals(l.getAttribute("stroke-linecap"))).toList();
+        assertThat(pieces).hasSize(2 * 36);
+        assertThat(elements(document.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).hasSize(6);
+    }
+
     private static int gridLines(Document document) {
         return elements(document.getDocumentElement(), "g").stream()
             .filter(g -> "grid".equals(g.getAttribute("id")))

@@ -171,6 +171,17 @@ public class LocatedSolid<F extends ScalarFieldElement<F, C>, C extends Complete
     }
 
     /**
+     * The circles along which the solid, as it is placed, touches its {@link #circumscribedSphere() circumscribed
+     * sphere}.
+     *
+     * @see Solid#circumscribedSphereTouchingCircles()
+     * @since 1.1
+     */
+    public Stream<CircleInSpace<C>> circumscribedSphereTouchingCircles() {
+        return shape.circumscribedSphereTouchingCircles().map(c -> c.place(orientation, location.complete()));
+    }
+
+    /**
      * Where the solid, as it is placed, touches its {@link #circumscribedCuboid() circumscribed cuboid}: a point on each
      * of its faces.
      *

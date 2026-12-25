@@ -232,7 +232,9 @@ public class Shapes {
      * @param circumscribedSphere whether to draw the sphere around it
      * @param circumscribedCuboid whether to draw the rectangular cuboid around it, upright
      * @param touching    whether dots show where it touches the sphere and the cuboid around it
-     * @param turnAround  the point the axis it turns around goes through: {@code origin}, or else its center of gravity
+     * @param turnAround  the point the axis it turns around goes through, which is in the middle of the drawing:
+     *                    {@code origin}, or empty for the origin without the solid moved, so that it fills the drawing best
+     *                    when it stands still, or else its center of gravity
      * @return the SVG document, as a string
      */
     public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
@@ -248,7 +250,7 @@ public class Shapes {
                              String circumscribedSphere, String circumscribedCuboid, String touching, String turnAround) throws TransformerException {
         boolean touches = Boolean.parseBoolean(touching);
         // null for the default, the centroid
-        FieldVector3<RealNumber, RealNumber> around = "origin".equals(turnAround) ? FieldVector3.origin(RealField.INSTANCE) : null;
+        FieldVector3<RealNumber, RealNumber> around = "origin".equals(turnAround) || blank(turnAround) ? FieldVector3.origin(RealField.INSTANCE) : null;
         // a sphere is its own circumscribed sphere
         boolean sphere = Boolean.parseBoolean(circumscribedSphere) && !"SPHERE".equals(type);
         boolean cuboid = Boolean.parseBoolean(circumscribedCuboid);
@@ -277,7 +279,9 @@ public class Shapes {
         // turned around the axis, it turns further from there
         Rotation<RealNumber> orientation = startAngle == 0 ? null : RotationGroup.of(RealField.INSTANCE).rotation(turnAxis, RealNumber.of(Math.toRadians(startAngle)));
         double fitting = fittingRadius(distance);
-        double scale = fitting / reach(unit.circumscribedSphere());
+        // the point it turns around, of the unit solid, which is put in the middle
+        FieldVector3<RealNumber, RealNumber> middle = around == null ? unit.centroid() : around;
+        double scale = fitting / reach(unit.circumscribedSphere(), middle);
         if (Boolean.parseBoolean(grid)) {
             // a cube around the sphere the solid fits in, with as many lines in each direction
             RealNumber side = RealNumber.of(2 * fitting);
@@ -288,13 +292,15 @@ public class Shapes {
         }
         RealNumber s = RealNumber.of(scale);
         RealNumber h = RealNumber.of(scale * proportion);
+        // moved so that the point it turns around is in the middle
+        FieldVector3<RealNumber, RealNumber> shift = (orientation == null ? middle : orientation.rotate(middle)).times(s).negation();
         switch (type) {
-            case "SPHERE" -> document.addSphere(LocatedSolid.atOrigin(new Sphere<>(s), orientation), b -> b
+            case "SPHERE" -> document.addSphere(new LocatedSolid<>(new Sphere<>(s), shift, orientation), b -> b
                 .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid).touchingPoints(touches));
-            case "CYLINDER" -> document.addCylinder(LocatedSolid.atOrigin(new Cylinder<>(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-            case "CONE" -> document.addCone(LocatedSolid.atOrigin(new Cone<>(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(LocatedSolid.atOrigin(conicalFrustum(s, h), orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-            default -> document.addPolyhedron(LocatedSolid.atOrigin(polyhedron(type, s, h, n), orientation), b -> b
+            case "CYLINDER" -> document.addCylinder(new LocatedSolid<>(new Cylinder<>(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
+            case "CONE" -> document.addCone(new LocatedSolid<>(new Cone<>(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
+            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(new LocatedSolid<>(conicalFrustum(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
+            default -> document.addPolyhedron(new LocatedSolid<>(polyhedron(type, s, h, n), shift, orientation), b -> b
                 .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
         }
         if (Boolean.parseBoolean(info)) {
@@ -302,9 +308,7 @@ public class Shapes {
             // in a darker shade of the color of the solid, if it is filled
             document.addInfo(b -> b.shapes(List.of(LocatedSolid.atOrigin(unit, orientation))).period(turn).axis(turnAxis).frames(INFO_FRAMES).color(SVGInfo.colorFor(color)));
         }
-        StringWriter writer = new StringWriter();
-        SVG.marshal(document.buildDocument(), new StreamResult(writer));
-        return writer.toString();
+        return marshal(document.buildDocument(), unit.centroid().abs().doubleValue() < CLOSE);
     }
 
     /**
@@ -320,6 +324,7 @@ public class Shapes {
      * @param seed                   the seed of the random points, of a convex hull, or empty for 0
      * @param angle                  how far (in degrees) it is turned
      * @param fill                   the color to fill it with, like {@code #6699cc}, or empty not to fill it
+     * @param opaque                 whether the fill is opaque, or else lets through what is behind it
      * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
      * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
      * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
@@ -328,18 +333,20 @@ public class Shapes {
      * @param touching               whether dots show where it touches the circle and the rectangle around it
      * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
      * @param grid                   whether to draw a grid
-     * @param turnAround             what it turns around if it turns: {@code origin}, or else its center of gravity
+     * @param turnAround             what it turns around if it turns, which is in the middle of the drawing:
+     *                               {@code origin}, or empty for the origin without the figure moved, so that it fills
+     *                               the drawing best when it stands still, or else its center of gravity
      * @return the SVG document, as a string
      */
-    public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
+    public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String opaque, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex, String touching,
                                 String info, String grid, String turnAround) throws TransformerException {
         try (var reset = inDegrees()) {
-            return drawFigure(type, height, ratio, sides, seed, angle, fill, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
+            return drawFigure(type, height, ratio, sides, seed, angle, fill, opaque, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
         }
     }
 
-    private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String period,
+    private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String opaque, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex, String touching,
                                 String info, String grid, String turnAround) throws TransformerException {
         double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
@@ -355,16 +362,20 @@ public class Shapes {
         Figure<RealNumber, RealNumber> unitFigure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed);
         LocatedFigure<RealNumber, RealNumber, Figure<RealNumber, RealNumber>> placed = LocatedFigure.atOrigin(unitFigure, turned);
         LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = placed.circumscribedCircle();
+        // null for the default, the centroid
+        FieldVector2<RealNumber, RealNumber> around = "origin".equals(turnAround) || blank(turnAround) ? FieldVector2.origin(RealField.INSTANCE) : null;
+        // the point it turns around, which is put in the middle
+        FieldVector2<RealNumber, RealNumber> middle = placed.place(around == null ? unitFigure.centroid() : around);
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
-            / (unit.location().abs().doubleValue() + unit.shape().radius().doubleValue());
+            / (unit.location().minus(middle).abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
+        FieldVector2<RealNumber, RealNumber> shift = middle.times(s).negation();
+        Double opacity = Boolean.parseBoolean(opaque) ? null : FILL_OPACITY;
         // a round figure is its own circumscribed circle
         boolean circle = Boolean.parseBoolean(circumscribedCircle) && !round;
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         boolean dot = Boolean.parseBoolean(firstVertex);
         boolean touches = Boolean.parseBoolean(touching);
-        // null for the default, the centroid
-        FieldVector2<RealNumber, RealNumber> around = "origin".equals(turnAround) ? FieldVector2.origin(RealField.INSTANCE) : null;
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
             .withMetadata(metadata(unitFigure.getDescription()));
@@ -378,28 +389,43 @@ public class Shapes {
         }
         Figure<RealNumber, RealNumber> figure = unitFigure.times(s);
         if (figure instanceof Circle<RealNumber, RealNumber> c) {
-            document.addCircle(c, b -> b.angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addCircle(c, b -> b.location(shift).angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
         } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
-            document.addEllipse(ellipse, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addEllipse(ellipse, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
         } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
-            document.addRegularPolygon(polygon, b -> b.angle(turned)
-                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addRegularPolygon(polygon, b -> b.location(shift).angle(turned)
+                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
         } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
-            document.addOutlinedFigure(outlined, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addOutlinedFigure(outlined, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
         } else {
-            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(FILL_OPACITY));
+            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
         }
+        return marshal(document.buildDocument(), unitFigure.centroid().abs().doubleValue() < CLOSE);
+    }
+
+    /**
+     * How close, relative to the size of the unit shape, its center of gravity must be to its origin to be the same
+     * point. Our choice, for rounding.
+     */
+    static final double CLOSE = 1e-9;
+
+    /**
+     * The document as a string. Whether turning around the origin is the same as around the center of gravity is set
+     * on it, as {@code data-centroid-at-origin}, so that the choice between them need only be offered if it is not.
+     */
+    private static String marshal(org.w3c.dom.Document document, boolean centroidAtOrigin) throws TransformerException {
+        document.getDocumentElement().setAttribute("data-centroid-at-origin", String.valueOf(centroidAtOrigin));
         StringWriter writer = new StringWriter();
-        SVG.marshal(document.buildDocument(), new StreamResult(writer));
+        SVG.marshal(document, new StreamResult(writer));
         return writer.toString();
     }
 
     /**
-     * How far the solid can reach from the origin, around which it is turned: the distance of the center of its
-     * circumscribed sphere, plus its radius.
+     * How far the solid can reach from the point it turns around: the distance of the center of its circumscribed
+     * sphere to that, plus its radius.
      */
-    static double reach(LocatedSolid<RealNumber, RealNumber, Sphere<RealNumber, RealNumber>> sphere) {
-        return sphere.location().abs().doubleValue() + sphere.shape().radius().doubleValue();
+    static double reach(LocatedSolid<RealNumber, RealNumber, Sphere<RealNumber, RealNumber>> sphere, FieldVector3<RealNumber, RealNumber> around) {
+        return sphere.location().minus(around).abs().doubleValue() + sphere.shape().radius().doubleValue();
     }
 
     /**

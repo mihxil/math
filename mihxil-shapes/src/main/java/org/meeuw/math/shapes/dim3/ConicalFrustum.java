@@ -15,6 +15,9 @@
  */
 package org.meeuw.math.shapes.dim3;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import lombok.Getter;
 
 import org.meeuw.math.Formula;
@@ -98,6 +101,40 @@ public class ConicalFrustum<
     @Override
     public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
         return Polyhedra.sphereAroundTwoCircles(radius.complete(), topRadius.complete(), height.complete());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * None: it touches it along its circles.
+     */
+    @Override
+    public Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return Touching.pointsOnSphere(circumscribedSphere(), rims());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Both circles, or, if one of them is far wider, that one.
+     */
+    @Override
+    public Stream<CircleInSpace<C>> circumscribedSphereTouchingCircles() {
+        return Touching.circlesOnSphere(circumscribedSphere(), rims());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Where its circles reach furthest, turned.
+     */
+    @Override
+    public List<FieldVector3<C, C>> circumscribedCuboidTouches(Rotation<C> orientation) {
+        return Touching.onFaces(rims(), orientation);
+    }
+
+    private List<CircleInSpace<C>> rims() {
+        return Touching.rims(radius.complete(), topRadius.complete(), height.complete());
     }
 
     /**

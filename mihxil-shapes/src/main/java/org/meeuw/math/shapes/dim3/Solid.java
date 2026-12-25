@@ -81,12 +81,24 @@ public interface Solid<
     }
 
     /**
-     * Where it touches its {@link #circumscribedSphere() circumscribed sphere}, relative to its own origin. None if it
-     * touches it along a curve, like a cylinder, or all over, like a sphere, or if that is not known.
+     * Where it touches its {@link #circumscribedSphere() circumscribed sphere}, relative to its own origin. Where it
+     * touches it along a circle, like a cylinder, see {@link #circumscribedSphereTouchingCircles()}. None if it touches
+     * it all over, like a sphere, or if that is not known.
      *
      * @since 1.1
      */
     default Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return Stream.empty();
+    }
+
+    /**
+     * The circles along which it touches its {@link #circumscribedSphere() circumscribed sphere}, relative to its own
+     * origin, like the rims of a {@link Cylinder}. Besides the points of {@link #circumscribedSphereTouches()}. None if
+     * it touches it in points only, or all over, like a sphere, or if that is not known.
+     *
+     * @since 1.1
+     */
+    default Stream<CircleInSpace<C>> circumscribedSphereTouchingCircles() {
         return Stream.empty();
     }
 

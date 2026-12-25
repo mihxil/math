@@ -15,6 +15,9 @@
  */
 package org.meeuw.math.shapes.dim3;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import lombok.Getter;
 
 import org.meeuw.math.Formula;
@@ -89,6 +92,40 @@ public class Cone<
     @Override
     public LocatedSolid<C, C, Sphere<C, C>> circumscribedSphere() {
         return Polyhedra.sphereAroundApexAndBase(radius.complete(), height.complete());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The apex, unless the cone is so flat that the sphere is around the base only.
+     */
+    @Override
+    public Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return Touching.pointsOnSphere(circumscribedSphere(), rims());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The circle of the base.
+     */
+    @Override
+    public Stream<CircleInSpace<C>> circumscribedSphereTouchingCircles() {
+        return Touching.circlesOnSphere(circumscribedSphere(), rims());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Where its circles reach furthest, turned.
+     */
+    @Override
+    public List<FieldVector3<C, C>> circumscribedCuboidTouches(Rotation<C> orientation) {
+        return Touching.onFaces(rims(), orientation);
+    }
+
+    private List<CircleInSpace<C>> rims() {
+        return Touching.rims(radius.complete(), field().completedField().zero(), height.complete());
     }
 
     /**

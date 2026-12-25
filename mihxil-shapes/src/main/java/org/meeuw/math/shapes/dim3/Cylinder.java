@@ -15,11 +15,15 @@
  */
 package org.meeuw.math.shapes.dim3;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 import lombok.Getter;
 
 import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.Rotation;
 import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.validation.NotZero;
@@ -69,6 +73,40 @@ public class Cylinder<
         C r = radius.complete();
         C halfHeight = height.complete().dividedBy(2);
         return LocatedSolid.atOrigin(new Sphere<>(r.sqr().plus(halfHeight.sqr()).sqrt()));
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * None: it touches it along its circles.
+     */
+    @Override
+    public Stream<FieldVector3<C, C>> circumscribedSphereTouches() {
+        return Touching.pointsOnSphere(circumscribedSphere(), rims());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Its two circles.
+     */
+    @Override
+    public Stream<CircleInSpace<C>> circumscribedSphereTouchingCircles() {
+        return Touching.circlesOnSphere(circumscribedSphere(), rims());
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Where its circles reach furthest, turned.
+     */
+    @Override
+    public List<FieldVector3<C, C>> circumscribedCuboidTouches(Rotation<C> orientation) {
+        return Touching.onFaces(rims(), orientation);
+    }
+
+    private List<CircleInSpace<C>> rims() {
+        return Touching.rims(radius.complete(), radius.complete(), height.complete());
     }
 
     /**
