@@ -1,16 +1,17 @@
 ---
 name: demo image
 # description: Builds the docker image of the demo with its server (mihxil-demo-server), and publishes it on GitHub
-# packages: if the server changed, or the page of the demo, which is published by 'publish documentation'.
+# packages: after the server was built, or the page of the demo was published by 'publish documentation'.
+# It is not built again here: the jar is the one the build (its main job) keeps, the page is in docs/.
 on:
   push:
     branches: [main]
     paths:
-      - 'mihxil-demo-server/**'
       - '.github/workflows/demo-image.yml'
   workflow_run:
-    # the page and its resources in docs/ are committed by that, with the token of the action, which triggers no push
-    workflows: ['publish documentation']
+    # the page and its resources in docs/ are committed by 'publish documentation', with the token of the action, which
+    # triggers no push
+    workflows: ['build', 'publish documentation']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -18,25 +19,36 @@ on:
 permissions:
   contents: read
   packages: write
+  # to download the jar kept by the build
+  actions: read
+
+# a build is often followed by 'publish documentation': only the last image counts
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
 
 jobs:
   image:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
-    env:
-      MAVEN_ARGS: '--no-transfer-progress'
+    # the build fails if a test fails, but it may still have kept the jar; if not, the last one is used
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'build' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - uses: actions/checkout@v7
         with:
           # after 'publish documentation': with what it committed
           ref: main
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: 25
-          cache: maven
-      - name: Build the server
-        run: ./mvnw -B -pl mihxil-demo-server -am package -DskipTests=true
+      - name: Download the last jar of the server
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=demo-server&per_page=1" --jq '.artifacts[0] | select(.expired | not) | .workflow_run.id')
+          if [ -z "$run_id" ]; then
+            echo "::error::No jar of the demo server kept by a recent build. Run the build workflow first."
+            exit 1
+          fi
+          echo "From build $run_id"
+          gh run download "$run_id" --repo "${{ github.repository }}" --name demo-server --dir mihxil-demo-server/target
+          ls -l mihxil-demo-server/target
       # the image is for arm too, like macs with apple silicon: the jar is the same, only the java under it differs
       - uses: docker/setup-qemu-action@v4
       - uses: docker/setup-buildx-action@v4

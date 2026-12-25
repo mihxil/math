@@ -131,6 +131,17 @@ jobs:
           mvn_exit=${PIPESTATUS[0]}
           set -e
           exit "$mvn_exit"
+      - name: Keep the jar of the demo server, for its docker image (see demo-image.yml)
+        if: ${{ matrix.rank == 'main' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-server
+          # only the jar to run: the main job, deploying, also makes those of the sources and the javadoc
+          path: |
+            mihxil-demo-server/target/mihxil-demo-server-*.jar
+            !mihxil-demo-server/target/*-sources.jar
+            !mihxil-demo-server/target/*-javadoc.jar
+          if-no-files-found: warn
       - uses: codecov/codecov-action@v7
         if: ${{ matrix.rank == 'main' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.skip_tests == 'true') }}
         with:
