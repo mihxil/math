@@ -28,6 +28,7 @@
     <module>mihxil-math-parser</module>
     <module>mihxil-math-test</module>
     <module>mihxil-demo</module>
+    <module>mihxil-demo-server</module>
     <module>report-aggregation</module>
 
   </modules>

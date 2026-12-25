@@ -1,0 +1,57 @@
+= History
+
+The main new features of each version, in short. All of them are in the
+link:https://github.com/mihxil/math/blob/main/HISTORY.adoc[full history], and what to change when upgrading is in the
+link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
+
+|===
+|Version |Date |Summary
+
+| 1.1
+| ?
+| A new module `mihxil-extra` with historical and other units and numerals, the constants of CODATA 2022, and more ways to write and parse units and numbers. `mihxil-shapes` draws figures and solids as SVG, also turning, with what is around them, in a new demo, which can also run with a server.
+
+| 1.0
+| ?
+| Physical units refactored, to be agnostic about axes.
+
+| 0.23
+| november, 2026
+| A rate limiter in `mihxil-statistics`, `Sleeper` in `mihxil-time` to test code that waits, and improvements of the calculator; jspecify null annotations.
+
+| 0.22
+| october, 2026
+| Time utilities ported from `vpro-shared-util` to `mihxil-time`, and `P1M` parsed as a month again.
+
+| 0.21
+| september, 2026
+| `Angle`, for how far a figure is turned; the test configuration annotations are renamed to `@With...`.
+
+| 0.20
+| september, 2026
+| Completions of scalar fields, so that, for example, trigonometry works on rational numbers, booleans as a ring, and `Shape` for both figures and solids.
+
+| 0.19
+| april, 2026
+| An AST for arithmetic expressions, dynamic date parsing in `mihxil-time`, and demos that run in the browser, with cheerpj.
+
+| 0.18
+| june, 2025
+| `org.meeuw.math.time` became `org.meeuw.time`, in a new module `mihxil-time`.
+
+| 0.17
+| june, 2025
+| Java 17 or later is required.
+
+| 0.16
+| june, 2025
+| Shapes.
+
+| 0.15
+| 2025
+| Refactoring of uncertain durations and instants.
+
+| 0.14
+| 2024-12
+|
+|===

@@ -112,7 +112,7 @@ endif::[]
 
 include::COMPATIBILITY.adoc[leveloffset=1]
 
-include::HISTORY.adoc[leveloffset=1]
+include::HISTORY-SUMMARY.adoc[leveloffset=1]
 
 ifndef::htmled[]
 include::ADOC.adoc[leveloffset=1]

@@ -1,5 +1,8 @@
 package org.meeuw.math.demo;
 
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.*;
@@ -25,7 +28,11 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  * {@link SystemOfMeasurements}.
  * <p>
  * Everything is exchanged as plain strings (one entry per line), which is easy to use from javascript.
+ * <p>
+ * The methods the demo uses are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations,
+ * with the parameters by name. Without that server, like in the browser, the annotations are not there, and are ignored.
  */
+@Path("unitconverter")
 public class UnitConverter {
 
     public static final String ALL = "all";
@@ -35,7 +42,12 @@ public class UnitConverter {
      */
     public static final String OWN_NUMERALS = "own";
 
-    private UnitConverter() {
+    /**
+     * Only for JAX-RS, which makes an instance to call the methods on, though they are static.
+     *
+     * @since 1.1
+     */
+    public UnitConverter() {
     }
 
     /**
@@ -204,6 +216,9 @@ public class UnitConverter {
      *
      * @since 1.1
      */
+    @GET
+    @Path("examples")
+    @Produces(MediaType.APPLICATION_JSON)
     public static String examplesJson() {
         return Json.of(examples());
     }
@@ -226,6 +241,9 @@ public class UnitConverter {
      *
      * @since 1.1
      */
+    @GET
+    @Path("systems")
+    @Produces(MediaType.APPLICATION_JSON)
     public static String systemsJson() {
         return Json.of(systems());
     }
@@ -264,7 +282,11 @@ public class UnitConverter {
      *
      * @since 1.1
      */
-    public static String unitsJson(String preferredSystem) {
+    @GET
+    @Path("units")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String unitsJson(
+        @QueryParam("preferredSystem") @DefaultValue("") String preferredSystem) {
         return Json.of(units(preferredSystem));
     }
 
@@ -321,6 +343,9 @@ public class UnitConverter {
      *
      * @since 1.1
      */
+    @GET
+    @Path("preferableSystems")
+    @Produces(MediaType.APPLICATION_JSON)
     public static String preferableSystemsJson() {
         return Json.of(preferableSystems());
     }
@@ -334,7 +359,13 @@ public class UnitConverter {
      * @return one of {@link #systems()}, or empty for none
      * @since 1.1
      */
-    public static String preferredSystemFor(String system, String symbol, String preferredSystem) {
+    @GET
+    @Path("preferredSystemFor")
+    @Produces(MediaType.TEXT_PLAIN)
+    public static String preferredSystemFor(
+        @QueryParam("system") @DefaultValue("") String system,
+        @QueryParam("symbol") @DefaultValue("") String symbol,
+        @QueryParam("preferredSystem") @DefaultValue("") String preferredSystem) {
         Map<String, SystemOfMeasurements<?>> systems = systemsByName();
         Units unit = baseUnit(systems.get(system), symbol);
         return Stream.of(preferredSystem, "", system)
@@ -377,6 +408,9 @@ public class UnitConverter {
      *
      * @since 1.1
      */
+    @GET
+    @Path("contexts")
+    @Produces(MediaType.APPLICATION_JSON)
     public static String contextsJson() {
         return Json.of(contexts());
     }
@@ -401,6 +435,9 @@ public class UnitConverter {
      *
      * @since 1.1
      */
+    @GET
+    @Path("numerals")
+    @Produces(MediaType.APPLICATION_JSON)
     public static String numeralsJson() {
         return Json.of(numerals());
     }
@@ -458,7 +495,18 @@ public class UnitConverter {
      *
      * @since 1.1
      */
-    public static String tableJson(String input, String system, String context, String preferredSystem, String numerals, String notation, String uncertainty, int digits) {
+    @GET
+    @Path("table")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String tableJson(
+        @QueryParam("input") @DefaultValue("") String input,
+        @QueryParam("system") @DefaultValue("") String system,
+        @QueryParam("context") @DefaultValue("") String context,
+        @QueryParam("preferredSystem") @DefaultValue("") String preferredSystem,
+        @QueryParam("numerals") @DefaultValue("") String numerals,
+        @QueryParam("notation") @DefaultValue("") String notation,
+        @QueryParam("uncertainty") @DefaultValue("") String uncertainty,
+        @QueryParam("digits") @DefaultValue("0") int digits) {
         return Json.of(table(input, system, context, preferredSystem, numerals, notation, uncertainty, digits));
     }
 

@@ -1,0 +1,5 @@
+# The image needs only the jar of the server, and the page of the demo with its resources
+*
+!mihxil-demo-server/target/mihxil-demo-server-*.jar
+!docs/DEMO.html
+!docs/resources

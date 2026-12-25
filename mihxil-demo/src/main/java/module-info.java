@@ -16,6 +16,8 @@ module org.mihxil.demo {
 
     requires static lombok;
     requires static org.jspecify;
+    // the annotations that make classes like Shapes services of mihxil-demo-server; not needed without it
+    requires static jakarta.ws.rs;
 
     exports org.meeuw.math.demo;
 

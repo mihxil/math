@@ -49,6 +49,13 @@
       <artifactId>big-math</artifactId>
     </dependency>
     <dependency>
+      <!-- for the annotations that make Shapes a service of mihxil-demo-server; not needed to run it in the browser -->
+      <groupId>jakarta.ws.rs</groupId>
+      <artifactId>jakarta.ws.rs-api</artifactId>
+      <version>4.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <groupId>org.jspecify</groupId>
       <artifactId>jspecify</artifactId>
       <version>1.0.1</version>

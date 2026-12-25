@@ -5,7 +5,6 @@ import { BaseClass } from './base.js';
  */
 const DC = 'http://purl.org/dc/elements/1.1/';
 
-// tag::shapes[]
 /**
  * The parameters in the query of the URL, so that a shape can be bookmarked, and the fields they are of. All demos share
  * the query, so they all start with 'shape'.
@@ -40,6 +39,17 @@ const PARAMETERS = {
     shape_first_vertex: 'shapes_first_vertex',
     shape_touching: 'shapes_touching'
 };
+
+// tag::service[]
+// if the page is served by the demo server, it draws instead: the JAX-RS annotations of Shapes
+BaseClass.service('org.meeuw.math.demo.Shapes', 'shapes', {
+    types: {path: 'types', parameters: []},
+    figure: {path: 'figure', parameters: ['type', 'height', 'ratio', 'sides', 'seed', 'angle', 'fill', 'opaque', 'period',
+        'circumscribedCircle', 'circumscribedRectangle', 'inscribedCircle', 'firstVertex', 'touching', 'info', 'grid', 'turnAround']},
+    svg: {path: 'solid', parameters: ['type', 'height', 'sides', 'angle', 'hiddenEdges', 'fill', 'period', 'axis', 'eye', 'light',
+        'lightColor', 'info', 'grid', 'circumscribedSphere', 'circumscribedCuboid', 'touching', 'turnAround']}
+});
+// end::service[]
 
 /**
  * The shapes demo: draws a figure in the plane or a solid in space as SVG, with org.meeuw.math.demo.Shapes.
@@ -1092,6 +1102,7 @@ export class ShapesClass extends BaseClass {
      * Draws the shape the fields describe, and shows it.
      */
     async show(Shapes, value, checked, flat, period) {
+        // tag::draw[]
         const svg = await BaseClass.exclusively(async () => flat ?
             await Shapes.figure(
                 value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
@@ -1106,6 +1117,7 @@ export class ShapesClass extends BaseClass {
                 this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
                 this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info'), checked('shapes_grid'),
                 checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_touching'), this.turnAround()));
+        // end::draw[]
         // what is needed to draw it again, standing still, for a snapshot
         this.still = flat ? {
             flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
@@ -1151,7 +1163,6 @@ export class ShapesClass extends BaseClass {
         this.updateSizes();
     }
 }
-// end::shapes[]
 
 document.addEventListener("DOMContentLoaded", function() {
     new ShapesClass().setup();

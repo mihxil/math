@@ -15,6 +15,9 @@
  */
 package org.meeuw.math.demo;
 
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
 import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -52,10 +55,19 @@ import static org.meeuw.math.svg.SVGDocument.default3DDocument;
  * Draws a figure in the plane, or a solid in space, as SVG, for the shapes demo: a type, chosen from {@link #types()},
  * and its parameters, all as strings, so that they can be passed straight from the form. It calculates with {@link RealNumber}s: exact numbers, like
  * rational numbers with big decimals, are many times slower, which matters in the browser.
+ * <p>
+ * The same methods are services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations, with the
+ * parameters by name. Without that server, like in the browser, the annotations are not there, and are ignored.
  *
  * @since 1.1
  */
+@Path("shapes")
 public class Shapes {
+
+    /**
+     * The media type of an SVG document.
+     */
+    public static final String SVG_MEDIA_TYPE = "image/svg+xml";
 
     /**
      * The size of the drawing.
@@ -100,7 +112,10 @@ public class Shapes {
      */
     static final int INFO_FRAMES = 18;
 
-    private Shapes() {
+    /**
+     * Only for JAX-RS, which makes an instance to call the methods on, though they are static.
+     */
+    public Shapes() {
     }
 
     /**
@@ -160,6 +175,9 @@ public class Shapes {
     /**
      * All types of shapes that can be drawn, as JSON.
      */
+    @GET
+    @Path("types")
+    @Produces(MediaType.APPLICATION_JSON)
     public static String types() {
         return Json.of(typeList());
     }
@@ -237,9 +255,27 @@ public class Shapes {
      *                    when it stands still, or else its center of gravity
      * @return the SVG document, as a string
      */
-    public static String svg(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                             String axis, String eye, String light, String lightColor, String info, String grid,
-                             String circumscribedSphere, String circumscribedCuboid, String touching, String turnAround) throws TransformerException {
+    @GET
+    @Path("solid")
+    @Produces(SVG_MEDIA_TYPE)
+    public static String svg(
+        @QueryParam("type") String type,
+        @QueryParam("height") String height,
+        @QueryParam("sides") String sides,
+        @QueryParam("angle") String angle,
+        @QueryParam("hiddenEdges") @DefaultValue("dashed") String hiddenEdges,
+        @QueryParam("fill") String fill,
+        @QueryParam("period") String period,
+        @QueryParam("axis") String axis,
+        @QueryParam("eye") String eye,
+        @QueryParam("light") String light,
+        @QueryParam("lightColor") String lightColor,
+        @QueryParam("info") String info,
+        @QueryParam("grid") String grid,
+        @QueryParam("circumscribedSphere") String circumscribedSphere,
+        @QueryParam("circumscribedCuboid") String circumscribedCuboid,
+        @QueryParam("touching") String touching,
+        @QueryParam("turnAround") String turnAround) throws TransformerException {
         try (var reset = inDegrees()) {
             return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid, touching, turnAround);
         }
@@ -338,9 +374,27 @@ public class Shapes {
      *                               the drawing best when it stands still, or else its center of gravity
      * @return the SVG document, as a string
      */
-    public static String figure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String opaque, String period,
-                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex, String touching,
-                                String info, String grid, String turnAround) throws TransformerException {
+    @GET
+    @Path("figure")
+    @Produces(SVG_MEDIA_TYPE)
+    public static String figure(
+        @QueryParam("type") String type,
+        @QueryParam("height") String height,
+        @QueryParam("ratio") String ratio,
+        @QueryParam("sides") String sides,
+        @QueryParam("seed") String seed,
+        @QueryParam("angle") String angle,
+        @QueryParam("fill") String fill,
+        @QueryParam("opaque") String opaque,
+        @QueryParam("period") String period,
+        @QueryParam("circumscribedCircle") String circumscribedCircle,
+        @QueryParam("circumscribedRectangle") String circumscribedRectangle,
+        @QueryParam("inscribedCircle") String inscribedCircle,
+        @QueryParam("firstVertex") String firstVertex,
+        @QueryParam("touching") String touching,
+        @QueryParam("info") String info,
+        @QueryParam("grid") String grid,
+        @QueryParam("turnAround") String turnAround) throws TransformerException {
         try (var reset = inDegrees()) {
             return drawFigure(type, height, ratio, sides, seed, angle, fill, opaque, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
         }

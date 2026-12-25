@@ -1,0 +1,58 @@
+---
+name: demo image
+# description: Builds the docker image of the demo with its server (mihxil-demo-server), and publishes it on GitHub
+# packages: if the server changed, or the page of the demo, which is published by 'publish documentation'.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mihxil-demo-server/**'
+      - '.github/workflows/demo-image.yml'
+  workflow_run:
+    # the page and its resources in docs/ are committed by that, with the token of the action, which triggers no push
+    workflows: ['publish documentation']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    env:
+      MAVEN_ARGS: '--no-transfer-progress'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # after 'publish documentation': with what it committed
+          ref: main
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: 25
+          cache: maven
+      - name: Build the server
+        run: ./mvnw -B -pl mihxil-demo-server -am package -DskipTests=true
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/math-demo
+          tags: |
+            type=raw,value=latest
+            type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: mihxil-demo-server/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

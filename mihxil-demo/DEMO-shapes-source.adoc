@@ -151,9 +151,14 @@ include::src/main/java/org/meeuw/math/demo/Shapes.java[indent=-,tag=svg]
 ====
 [%collapsible, title=javascript]
 ====
-This is the source code for the above.
+Most of the link:https://github.com/mihxil/math/blob/main/mihxil-demo/resources/js/shapes.js[javascript,window=_blank] is about the form, and about showing the drawing: turning, pausing, colors. This is where it has java draw the shape:
 [source,javascript]
 ----
-include::resources/js/shapes.js[indent=-,tag=shapes]
+include::resources/js/shapes.js[indent=-,tag=draw]
+----
+Run by a server (see below), it calls the services of that instead, with the same arguments, by these names:
+[source,javascript]
+----
+include::resources/js/shapes.js[indent=-,tag=service]
 ----
 ====
