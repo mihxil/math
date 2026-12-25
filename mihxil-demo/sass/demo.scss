@@ -730,6 +730,12 @@ form#unitconverter output.outdated {
         width: auto;
       }
 
+      // what is only shown if the checkbox before it is checked, like the color of the fill, takes the rest of the room
+      &.shapes_fill_color, &.shapes_background_color {
+        flex: 1;
+        min-width: 0;
+      }
+
       // like the words of a label that are only for figures in the plane, or only for solids
       &[hidden] {
         display: none;
