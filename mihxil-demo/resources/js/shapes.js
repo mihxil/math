@@ -78,7 +78,10 @@ export class ShapesClass extends BaseClass {
             this.form.querySelector('#shapes_background_colored').checked = true;
             this.background(true);
         });
-        this.form.querySelector('#shapes_background_colored').addEventListener('change', () => this.background(true));
+        this.form.querySelector('#shapes_background_colored').addEventListener('change', () => {
+            this.background(true);
+            this.showParameters();
+        });
         this.form.querySelector('#shapes_lines').addEventListener('input', () => this.lines(true));
         this.downloadButton = this.form.querySelector('#shapes_download');
         this.downloadButton.addEventListener('click', () => this.download());
@@ -205,6 +208,9 @@ export class ShapesClass extends BaseClass {
         for (const element of this.form.querySelectorAll('.shapes_2d')) {
             element.hidden = !flat;
         }
+        // the color of the fill and of the background only if there is one
+        this.form.querySelector('.shapes_fill_color').hidden = !this.form.querySelector('#shapes_filled').checked;
+        this.form.querySelector('.shapes_background_color').hidden = !this.form.querySelector('#shapes_background_colored').checked;
         // only what is filled is lit
         this.form.querySelector('.shapes_lit').hidden = flat || !this.form.querySelector('#shapes_filled').checked;
         // How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the

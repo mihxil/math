@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.meeuw.math.abstractalgebra.reals.RealField.element;
 
 /**
- * Where cylinders, cones and conical frusta touch their circumscribed sphere and cuboid.
+ * Where cylinders, cones, conical frusta and spheres touch their circumscribed sphere and cuboid.
  */
 class RevolutionTouchingTest {
 
@@ -92,6 +92,21 @@ class RevolutionTouchingTest {
         assertThat(new ConicalFrustum<>(element(3), element(2), element(4)).circumscribedSphereTouchingCircles()).hasSize(2);
         // one far wider: around that one only
         assertThat(new ConicalFrustum<>(element(10), element(1), element(1)).circumscribedSphereTouchingCircles()).hasSize(1);
+    }
+
+    /**
+     * A sphere touches the cube around it in the middle of its faces, also when turned.
+     */
+    @Test
+    void sphere() {
+        Rotation<RealNumber> turned = RotationGroup.of(RealField.INSTANCE).rotation(FieldVector3.of(1, 1, 0), element(0.3));
+        List<FieldVector3<RealNumber, RealNumber>> touches = new LocatedSolid<>(new Sphere<>(element(2)), FieldVector3.of(1, 0, 0), turned)
+            .circumscribedCuboidTouches();
+        assertThat(touches).hasSize(6);
+        assertPoint(touches.get(0), -1, 0, 0);
+        assertPoint(touches.get(1), 3, 0, 0);
+        assertPoint(touches.get(4), 1, 0, -2);
+        assertPoint(touches.get(5), 1, 0, 2);
     }
 
     private static void assertPoint(FieldVector3<RealNumber, RealNumber> p, double x, double y, double z) {

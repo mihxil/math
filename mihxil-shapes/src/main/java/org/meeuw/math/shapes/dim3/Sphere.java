@@ -2,6 +2,8 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.meeuw.math.Formula;
@@ -72,6 +74,26 @@ public class Sphere<F extends ScalarFieldElement<F, C>, C extends CompleteScalar
     public LocatedSolid<C, C, RectangularCuboid<C, C>> circumscribedCuboid(Rotation<C> orientation) {
         C diameter = radius.complete().times(2);
         return LocatedSolid.atOrigin(new RectangularCuboid<>(diameter, diameter, diameter));
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The middle of each face of the cube, at a radius from the center along an axis, however it is turned.
+     *
+     * @since 1.1
+     */
+    @Override
+    public List<FieldVector3<C, C>> circumscribedCuboidTouches(Rotation<C> orientation) {
+        C r = radius.complete();
+        C zero = r.getStructure().zero();
+        List<FieldVector3<C, C>> result = new ArrayList<>();
+        for (int axis = 0; axis < 3; axis++) {
+            for (C value : List.of(r.negation(), r)) {
+                result.add(FieldVector3.of(axis == 0 ? value : zero, axis == 1 ? value : zero, axis == 2 ? value : zero));
+            }
+        }
+        return result;
     }
 
     @Override

@@ -996,6 +996,14 @@ class SVGSolidsDocumentTest {
         assertThat(elements(document.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).hasSize(6);
     }
 
+    @Test
+    void sphereTouchingPoints() {
+        Document document = straightOn()
+            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.circumscribedCuboid(true).touchingPoints(true).fill("#6699cc"))
+            .buildDocument();
+        assertThat(elements(document.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).hasSize(6);
+    }
+
     private static int gridLines(Document document) {
         return elements(document.getDocumentElement(), "g").stream()
             .filter(g -> "grid".equals(g.getAttribute("id")))
