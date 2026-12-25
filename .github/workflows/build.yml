@@ -103,7 +103,8 @@ jobs:
         id: maven
         # allow the build step to fail (e.g. test failures) without failing the entire job
         continue-on-error: true
-        timeout-minutes: 15
+        # the main job also signs, and publishes the snapshots at the end, which takes some minutes
+        timeout-minutes: 25
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}

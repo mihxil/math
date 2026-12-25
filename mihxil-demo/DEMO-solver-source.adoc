@@ -19,6 +19,8 @@ This combines several aspects of this project:
 [NOTE]
 ====
 This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.
+
+Served by the xref:../mihxil-demo-server/README.adoc[demo server], the server solves, and sends what it finds, and how far it is, as server-sent events.
 ====
 
 ++++
@@ -71,5 +73,10 @@ This is the source code for the above.
 [source,javascript]
 ----
 include::resources/js/solver.js[indent=-,tag=solver]
+----
+Run by the server, it receives the events instead:
+[source,javascript]
+----
+include::resources/js/solver.js[indent=-,tag=events]
 ----
 ====

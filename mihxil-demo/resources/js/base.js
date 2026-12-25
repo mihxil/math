@@ -495,7 +495,12 @@ export class BaseClass {
                     const input = e.target;
                     const parser = input.getAttribute("data-parser");
                     const model = input['model'];
+                    // the answers may come in another order than asked: only the one for the last value counts
+                    const check = input.checks = (input.checks ?? 0) + 1;
                     const error = await model[parser](input.value);
+                    if (check !== input.checks) {
+                        return;
+                    }
                     if (error !== null) {
                         const errorMessage = input.getAttribute("data-error-message") || "Invalid input";
                         input.setCustomValidity(errorMessage);

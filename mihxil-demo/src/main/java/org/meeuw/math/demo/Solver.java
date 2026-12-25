@@ -1,11 +1,17 @@
 package org.meeuw.math.demo;
 
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.sse.*;
 import lombok.Getter;
 import lombok.extern.java.Log;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import java.util.logging.Level;
@@ -29,9 +35,20 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 
 /**
  * A tool to evaluate all possible expressions (of a certain number of rational numbers) (and check if it equals a certain value)
+ * <p>
+ * Some static methods are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations: {@link #events}
+ * sends what it finds, and how far it is, while solving, as server-sent events. Without that server, like in the browser,
+ * the annotations are not there, and are ignored.
  */
 @Log
+@Path("solver")
 public  class Solver<E extends RingElement<E>> {
+
+    /**
+     * How often {@link #events} tells how far it is, at most. Our choice: often enough to see it going, without sending
+     * many thousands of events.
+     */
+    static final Duration PROGRESS_INTERVAL = Duration.ofMillis(100);
     private static final NavigableSet<AlgebraicBinaryOperator> OPERATORS = navigableSet(
         ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION
     );
@@ -188,6 +205,179 @@ public  class Solver<E extends RingElement<E>> {
         }
     }
 
+    /**
+     * What happens while {@link #solveWith solving}.
+     *
+     * @since 1.1
+     */
+    public interface Listener {
+
+        /**
+         * The algebraic structure that is calculated in, before starting.
+         */
+        default void field(String field) {
+        }
+
+        /**
+         * After each expression that is evaluated: how many were considered, and evaluated (the others are the same
+         * as one before), of how many.
+         */
+        default void progress(long considered, long tried, long total) {
+        }
+
+        /**
+         * An expression that has the desired outcome.
+         */
+        void match(String expression);
+
+        /**
+         * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
+         */
+        default boolean cancelled() {
+            return false;
+        }
+    }
+
+    /**
+     * What {@link #solveWith} found, in the end.
+     *
+     * @param field   the algebraic structure that was calculated in
+     * @param matches how many expressions have the desired outcome
+     * @param tries   how many expressions were evaluated
+     * @since 1.1
+     */
+    public record Summary(String field, long matches, long tries) {
+    }
+
+    /**
+     * Finds all expressions of the input with the given outcome, in the algebraic structure that {@link #algebraicStructureFor} chooses,
+     * telling the listener about it on the way.
+     *
+     * @throws NotParsable           if the outcome or the input cannot be parsed
+     * @throws CancellationException if the listener {@link Listener#cancelled() cancelled}
+     * @since 1.1
+     */
+    public static Summary solveWith(String outcome, String input, Listener listener) {
+        return solveWith(algebraicStructureFor(outcome, input), outcome, input, listener);
+    }
+
+    private static <F extends RingElement<F>> Summary solveWith(Ring<F> field, String outcome, String input, Listener listener) {
+        Solver<F> solver = new Solver<>(field) {
+            @Override
+            void callBack(long considered, long tried, long total, Expression<F> expression) {
+                listener.progress(considered, tried, total);
+            }
+
+            @Override
+            boolean cancelled() {
+                return listener.cancelled();
+            }
+        };
+        listener.field(field.toString());
+        SolverResult result = solver.solve(outcome, input);
+        result.stream().forEach(listener::match);
+        return new Summary(field.toString(), result.matches().get(), result.tries().get());
+    }
+
+    /**
+     * Why the outcome cannot be parsed, or empty if it can.
+     *
+     * @param input the input numbers too, as they matter for the algebraic structure to parse in
+     * @since 1.1
+     */
+    @GET
+    @Path("outcomeError")
+    @Produces(MediaType.TEXT_PLAIN)
+    public static String outcomeError(@QueryParam("outcome") @DefaultValue("") String outcome, @QueryParam("input") @DefaultValue("") String input) {
+        return Objects.requireNonNullElse(parseOutcome(algebraicStructureFor(outcome, input), outcome).error(), "");
+    }
+
+    /**
+     * Why the input numbers cannot be parsed, or empty if they can.
+     *
+     * @param outcome the outcome too, as it matters for the algebraic structure to parse in
+     * @since 1.1
+     */
+    @GET
+    @Path("inputError")
+    @Produces(MediaType.TEXT_PLAIN)
+    public static String inputError(@QueryParam("outcome") @DefaultValue("") String outcome, @QueryParam("input") @DefaultValue("") String input) {
+        return Objects.requireNonNullElse(parseInput(algebraicStructureFor(outcome, input), input).error(), "");
+    }
+
+    /**
+     * {@link #solveWith Solves}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
+     * {@code progress} (at most every {@link #PROGRESS_INTERVAL}), with {@code considered/total (tried)}, {@code match}, with
+     * each expression that has the outcome, and finally {@code done}, with the {@link Summary} as JSON, or {@code failure},
+     * with why it could not. When the client closes the connection, solving stops.
+     *
+     * @since 1.1
+     */
+    @GET
+    @Path("solve")
+    @Produces(MediaType.SERVER_SENT_EVENTS)
+    public static void events(
+        @QueryParam("outcome") @DefaultValue("") String outcome,
+        @QueryParam("input") @DefaultValue("") String input,
+        @Context SseEventSink sink,
+        @Context Sse sse) {
+        // not on the thread of the request, which would then be blocked until done
+        Thread thread = new Thread(() -> sendEvents(outcome, input, sink, sse), "solver");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static void sendEvents(String outcome, String input, SseEventSink sink, Sse sse) {
+        AtomicBoolean gone = new AtomicBoolean();
+        try (sink) {
+            var listener = new Listener() {
+                long next = 0;
+
+                void send(String name, String data) {
+                    sink.send(sse.newEvent(name, data)).whenComplete((r, t) -> {
+                        if (t != null) {
+                            gone.set(true);
+                        }
+                    });
+                }
+
+                @Override
+                public void field(String field) {
+                    send("field", field);
+                }
+
+                @Override
+                public void progress(long considered, long tried, long total) {
+                    long now = System.nanoTime();
+                    if (now >= next) {
+                        next = now + PROGRESS_INTERVAL.toNanos();
+                        send("progress", considered + "/" + total + " (" + tried + ")");
+                    }
+                }
+
+                @Override
+                public void match(String expression) {
+                    send("match", expression);
+                }
+
+                @Override
+                public boolean cancelled() {
+                    return gone.get() || sink.isClosed();
+                }
+            };
+            try {
+                Summary summary = solveWith(outcome, input, listener);
+                listener.send("done", Json.of(Json.fields("field", summary.field(), "matches", summary.matches(), "tries", summary.tries())));
+            } catch (CancellationException ce) {
+                log.fine(() -> "Cancelled solving " + outcome + " from " + input);
+            } catch (IllegalArgumentException | MathException e) {
+                listener.send("failure", e.getMessage());
+            }
+        } catch (IOException e) {
+            log.fine(() -> "Could not close " + e.getMessage());
+        }
+    }
+
     public record SolverResult(Stream<String> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
         /**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
@@ -227,7 +417,7 @@ public  class Solver<E extends RingElement<E>> {
         }
     }
 
-    static void main(String[] integers) {
+    public static void main(String[] integers) {
         if (integers.length < 3) {
             System.out.println();
             System.exit(1);

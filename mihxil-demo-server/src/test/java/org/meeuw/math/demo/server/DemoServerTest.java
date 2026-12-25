@@ -110,6 +110,30 @@ class DemoServerTest {
     }
 
     /**
+     * The solver sends what it finds as server-sent events, and closes them when done.
+     */
+    @Test
+    void solverEvents() throws Exception {
+        HttpResponse<String> response = get("/api/solver/solve?outcome=24&input=8%208%203%203");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(type -> assertThat(type).startsWith("text/event-stream"));
+        assertThat(response.body())
+            .contains("event: match\ndata: 8 / (3 - (8 / 3)) = 24")
+            .contains("event: done\ndata: {\"field\":\"ℚ\",\"matches\":1,");
+    }
+
+    @Test
+    void solverFailure() throws Exception {
+        assertThat(get("/api/solver/solve?outcome=24&input=8%20x").body()).contains("event: failure");
+    }
+
+    @Test
+    void solverValidation() throws Exception {
+        assertThat(get("/api/solver/outcomeError?outcome=24&input=8%208%203%203").body()).isEmpty();
+        assertThat(get("/api/solver/inputError?outcome=24&input=8%20x").body()).isNotEmpty();
+    }
+
+    /**
      * A wrong parameter is the fault of the request, and the message says what is wrong.
      */
     @Test

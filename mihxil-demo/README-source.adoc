@@ -22,9 +22,9 @@ endif::[]
 // shown by base.js: in the browser, how to run them with a server, and with a server, where they run in the browser
 ++++
 <p class="demo_backend" hidden>
-  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes and the unit converter: run
+  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes, the unit converter and the solver: run
     <code>docker run -p 8080:8080 ghcr.io/mihxil/math-demo</code>, see <a href="https://github.com/mihxil/math/pkgs/container/math-demo" target="_blank">the image</a>, and open <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a>.</span>
-  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes and the unit converter. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
+  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes, the unit converter and the solver. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
 </p>
 ++++
 

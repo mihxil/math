@@ -19,11 +19,13 @@ import jakarta.ws.rs.core.Application;
 
 import java.util.Set;
 
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.demo.Shapes;
+import org.meeuw.math.demo.Solver;
 import org.meeuw.math.demo.UnitConverter;
 
 /**
- * The services of the demo: the classes of {@code mihxil-demo} with JAX-RS annotations, like {@link Shapes} and {@link UnitConverter}. {@link DemoServer} deploys them under {@value #PATH}, in a context of its own, next to the
+ * The services of the demo: the classes of {@code mihxil-demo} with JAX-RS annotations, like {@link Shapes}, {@link UnitConverter} and {@link Solver}. {@link DemoServer} deploys them under {@value #PATH}, in a context of its own, next to the
  * files of the page.
  *
  * @since 1.1
@@ -38,5 +40,13 @@ public class DemoApplication extends Application {
     @Override
     public Set<Class<?>> getClasses() {
         return Set.of(Shapes.class, UnitConverter.class, IllegalArgumentMapper.class);
+    }
+
+    /**
+     * The {@link Solver}: its services are static, but JAX-RS wants an instance, which it can't make itself.
+     */
+    @Override
+    public Set<Object> getSingletons() {
+        return Set.of(new Solver<>(RationalNumbers.INSTANCE));
     }
 }
