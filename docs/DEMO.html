@@ -2607,12 +2607,12 @@ table(rows) {
     <fieldset>
       <legend>Drawing</legend>
       <div>
-        <label for="shapes_info">Info</label>
+        <label for="shapes_info">Information</label>
         <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
       </div>
       <div>
         <label for="shapes_background">Background</label>
-        <span><input type="checkbox" id="shapes_background_colored" title="a color behind the drawing, also in what is downloaded; without it, it is transparent" /> <input type="color" id="shapes_background" value="#ffffff" title="the color behind the drawing, also in what is downloaded" /></span>
+        <span><input type="checkbox" id="shapes_background_colored" title="a color behind the drawing, also in what is downloaded; without it, it is transparent" /> <span class="shapes_background_color"><input type="color" id="shapes_background" value="#ffffff" title="the color behind the drawing, also in what is downloaded" /></span></span>
       </div>
       <div>
         <label for="shapes_lines">Lines</label>
@@ -2633,8 +2633,8 @@ table(rows) {
       </div>
       <div>
         <label for="shapes_fill">Fill</label>
-        <span><input type="checkbox" id="shapes_filled" /> <input type="color" id="shapes_fill" value="#b3cce6" />
-          <label class="shapes_2d" title="whether the fill hides what is behind it, like the grid"><input type="checkbox" id="shapes_opaque" /> opaque</label></span>
+        <span><input type="checkbox" id="shapes_filled" /> <span class="shapes_fill_color"><input type="color" id="shapes_fill" value="#b3cce6" />
+          <label class="shapes_2d" title="whether the fill hides what is behind it, like the grid"><input type="checkbox" id="shapes_opaque" /> opaque</label></span></span>
       </div>
       <div class="shapes_3d">
         <label for="shapes_eye">Eye distance</label>
@@ -3053,7 +3053,10 @@ const PARAMETERS = {
             <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked = <span class="predefined-constant">true</span>;
             <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>);
         });
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>));
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">change</span><span class="delimiter">'</span></span>, () =&gt; {
+            <span class="local-variable">this</span>.background(<span class="predefined-constant">true</span>);
+            <span class="local-variable">this</span>.showParameters();
+        });
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_lines</span><span class="delimiter">'</span></span>).addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">input</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.lines(<span class="predefined-constant">true</span>));
         <span class="local-variable">this</span>.downloadButton = <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_download</span><span class="delimiter">'</span></span>);
         <span class="local-variable">this</span>.downloadButton.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">click</span><span class="delimiter">'</span></span>, () =&gt; <span class="local-variable">this</span>.download());
@@ -3180,6 +3183,9 @@ const PARAMETERS = {
         <span class="keyword">for</span> (const element of <span class="local-variable">this</span>.form.querySelectorAll(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_2d</span><span class="delimiter">'</span></span>)) {
             element.hidden = !flat;
         }
+        <span class="comment">// the color of the fill and of the background only if there is one</span>
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_fill_color</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked;
+        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_background_color</span><span class="delimiter">'</span></span>).hidden = !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_background_colored</span><span class="delimiter">'</span></span>).checked;
         <span class="comment">// only what is filled is lit</span>
         <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">.shapes_lit</span><span class="delimiter">'</span></span>).hidden = flat || !<span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked;
         <span class="comment">// How far a turning shape is turned depends only on the moment, which is set by pausing and dragging. So the</span>
@@ -4129,7 +4135,7 @@ const PARAMETERS = {
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-25 20:04:12 UTC
+Last updated 2026-12-25 21:52:37 UTC
 </div>
 </div>
 </body>
