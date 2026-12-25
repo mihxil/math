@@ -34,6 +34,14 @@ export class BaseClass {
     // the services of a server for java classes, by the name of the class, see service
     static services = new Map();
 
+    /**
+     * Whether the demo in the element runs java with cheerpj: not if the server does it.
+     */
+    static usesCheerpj(element) {
+        const demo = BaseClass.instances.find(instance => element.contains(instance.form));
+        return demo !== undefined && !(API && BaseClass.services.has(demo.className));
+    }
+
     constructor(formSelector, ...classes) {
 
         const [first, ...rest] = classes;
