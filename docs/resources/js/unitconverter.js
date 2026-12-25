@@ -21,6 +21,18 @@ function normal(mean, sd) {
     return mean + sd * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 }
 
+// if the page is served by the demo server, it converts instead: the JAX-RS annotations of UnitConverter
+BaseClass.service('org.meeuw.math.demo.UnitConverter', 'unitconverter', {
+    examplesJson: {path: 'examples', parameters: []},
+    systemsJson: {path: 'systems', parameters: []},
+    unitsJson: {path: 'units', parameters: ['preferredSystem']},
+    preferableSystemsJson: {path: 'preferableSystems', parameters: []},
+    preferredSystemFor: {path: 'preferredSystemFor', parameters: ['system', 'symbol', 'preferredSystem']},
+    contextsJson: {path: 'contexts', parameters: []},
+    numeralsJson: {path: 'numerals', parameters: []},
+    tableJson: {path: 'table', parameters: ['input', 'system', 'context', 'preferredSystem', 'numerals', 'notation', 'uncertainty', 'digits']}
+});
+
 export class UnitConverter extends BaseClass {
 
     constructor() {

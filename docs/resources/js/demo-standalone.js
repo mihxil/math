@@ -24,5 +24,5 @@ document.addEventListener('DOMContentLoaded',  () => {
     window.addEventListener('hashchange', updateActive);
 
     updateActive();
-    BaseClass.getCheerpj();
+    BaseClass.preload();
 });

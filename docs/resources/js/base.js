@@ -1,8 +1,26 @@
 /* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
 import { JARS, JAR_SIZES } from './jars.js';
+import { API } from './backend.js';
 
 export const NATIVES = {};
 
+
+/**
+ * Shows, on the page of the demos, the other way to run them: in the browser, how to run them with a server, and with a
+ * server, where they run in the browser only.
+ */
+function showBackend() {
+    for (const element of document.querySelectorAll('.demo_backend')) {
+        element.querySelector('.demo_backend_browser').hidden = !!API;
+        element.querySelector('.demo_backend_server').hidden = !API;
+        element.hidden = false;
+    }
+}
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showBackend);
+} else {
+    showBackend();
+}
 
 export class BaseClass {
     static instances = [];
@@ -13,6 +31,8 @@ export class BaseClass {
     static loggingInit = null;
     // the last of the calls done via exclusively
     static lastCall = Promise.resolve();
+    // the services of a server for java classes, by the name of the class, see service
+    static services = new Map();
 
     constructor(formSelector, ...classes) {
 
@@ -32,6 +52,17 @@ export class BaseClass {
         BaseClass.instances.push(this);
     }
 
+
+    /**
+     * Starts loading java in the browser already, so that it is ready sooner when a demo needs it. Not if the page is
+     * served by a server with services: the demos it has services for need no java here, and the others start it when
+     * they come into view.
+     */
+    static preload() {
+        if (!API) {
+            BaseClass.getCheerpj();
+        }
+    }
 
     static async getCheerpj() {
         if (BaseClass.cjInit === null) {
@@ -103,7 +134,55 @@ export class BaseClass {
         return result;
     }
 
+    /**
+     * Says that a server may have a service for a java class: if the page is served by one ({@code API} of backend.js is
+     * set), the demo calls that, instead of running java in the browser. It calls the same methods, with the same
+     * arguments, so the service gives the names of the parameters.
+     *
+     * @param className the name of the java class
+     * @param path      where the service is, relative to the services of the server
+     * @param methods   by the name of each static method of the class: the path of it, relative to that of the
+     *                  service, and the names of its parameters, in order
+     */
+    static service(className, path, methods) {
+        BaseClass.services.set(className, {path, methods});
+    }
+
+    /**
+     * Something like a java class, of which the methods call a service of the server: each a GET, with the arguments as
+     * the parameters of the query. What comes back is text. If it fails, the error has the text of the response.
+     */
+    static remote({path, methods}) {
+        const remote = {};
+        for (const [name, method] of Object.entries(methods)) {
+            remote[name] = async (...args) => {
+                const query = new URLSearchParams();
+                method.parameters.forEach((parameter, i) => {
+                    if (args[i] !== undefined && args[i] !== null) {
+                        query.set(parameter, String(args[i]));
+                    }
+                });
+                const response = await fetch(`${API}/${path}/${method.path}?${query}`);
+                const text = await response.text();
+                if (!response.ok) {
+                    const error = new Error(text);
+                    // shown instead of where it happened in javascript
+                    error.stack = text;
+                    throw error;
+                }
+                return text;
+            };
+        }
+        return remote;
+    }
+
     static async loadClassesForForm(className, classNames) {
+        // served by a server that does the java work: no java needed here
+        const service = API ? BaseClass.services.get(className) : undefined;
+        if (service) {
+            console.log("Using the service of the server for", className, service.path);
+            return BaseClass.remote(service);
+        }
         const cjj = await BaseClass.getCheerpj();
         const cacheKey = JSON.stringify([className, classNames]);
         const cached = BaseClass.classCache.get(cacheKey);
