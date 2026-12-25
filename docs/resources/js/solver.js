@@ -1,5 +1,6 @@
 /* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
 import { BaseClass, NATIVES } from './base.js';
+import { API } from './backend.js';
 
 let instant;
 
@@ -16,6 +17,12 @@ NATIVES['Java_org_meeuw_math_demo_Solver_cancelled'] = async function(lib, self)
 };
 
 
+// if the page is served by the demo server, it checks the input instead, and SolverClass#solveOnServer solves
+BaseClass.service('org.meeuw.math.demo.Solver', 'solver', {
+    outcomeError: {path: 'outcomeError', parameters: ['outcome', 'input']},
+    inputError: {path: 'inputError', parameters: ['outcome', 'input']}
+});
+
 export class SolverClass extends BaseClass {
 
     constructor() {
@@ -24,32 +31,22 @@ export class SolverClass extends BaseClass {
         this.input = this.form.querySelector("#solver_input");
         instant = this;
 
-        // model is used by BaseClass#setupValidation.
+        // model is used by BaseClass#setupValidation. The methods of Solver it calls are the same in java and on the server.
         this.model = {
             self: this,
-            field: null,
-            outcome: null,
-            input: null,
             // this is the 'data-parser' attribute of the 'outcome' input
             parseOutcome: async function (string) {
-                console.log("parsing outcome",  string);
                 await this.self.setupForm();
-                this.field = await this.self.Class.algebraicStructureFor(string, this.self.input.value)
-                this.outcome = await this.self.Class.parseOutcome(this.field, string);
+                const error = await this.self.Class.outcomeError(string, this.self.input.value);
                 this.self.readyToGo();
-                return await this.outcome.error();
+                return error ? error : null;
             },
             // this is the 'data-parser' attribute of the 'input' input
             parseInput: async function (string) {
-                console.log("parsing input",  string);
                 await this.self.setupForm();
-                this.field = await this.self.Class.algebraicStructureFor(this.self.outcome.value, string);
-                this.input = await this.self.Class.parseInput(this.field, string);
+                const error = await this.self.Class.inputError(this.self.outcome.value, string);
                 this.self.readyToGo();
-                return await this.input.error();
-            },
-            reset: function () {
-                this.outcome = null;
+                return error ? error : null;
             }
         };
         this.outcome['model'] = this.model;
@@ -59,10 +56,19 @@ export class SolverClass extends BaseClass {
     }
 
 
-// tag::solver[]
     async onSubmit(Solver) {
-        this.output.value += "using: " + await (this.model.field).toString();
-        const solver = await new Solver(await this.model.field);
+        if (API) {
+            await this.solveOnServer();
+        } else {
+            await this.solveInBrowser(Solver);
+        }
+    }
+
+// tag::solver[]
+    async solveInBrowser(Solver) {
+        const field = await Solver.algebraicStructureFor(this.outcome.value, this.input.value);
+        this.output.value += "using: " + await field.toString();
+        const solver = await new Solver(field);
         console.log(solver, this.outcome.value, this.input.value);
         const solverResult = await solver.solve(
             this.outcome.value, this.input.value
@@ -89,8 +95,53 @@ export class SolverClass extends BaseClass {
             this.output.value += `\nAnd cancelled`;
         }
     }
-}
 //end::solver[]
+
+// tag::events[]
+    /**
+     * The server sends what it finds, and how far it is, as server-sent events. Closing them stops it.
+     */
+    async solveOnServer() {
+        const query = new URLSearchParams({outcome: this.outcome.value, input: this.input.value});
+        const events = new EventSource(`${API}/solver/solve?${query}`);
+        let cancelling;
+        try {
+            await new Promise((resolve, reject) => {
+                events.addEventListener('field', e => this.output.value += `using: ${e.data}`);
+                events.addEventListener('progress', e => this.button.textContent = `executing.. ${e.data}`);
+                events.addEventListener('match', e => {
+                    this.output.value += `\n${e.data}`;
+                    this.output.scrollTop = this.output.scrollHeight;
+                });
+                events.addEventListener('done', e => {
+                    const {matches, tries} = JSON.parse(e.data);
+                    this.output.value += `\nFound: ${matches}\nTried: ${tries}`;
+                    resolve();
+                });
+                events.addEventListener('failure', e => reject(SolverClass.error(e.data)));
+                // also when the server closes the connection, but then it was done already
+                events.onerror = () => reject(SolverClass.error('The connection with the server failed'));
+                cancelling = setInterval(() => {
+                    if (this.cancelled) {
+                        this.output.value += `\nAnd cancelled`;
+                        resolve();
+                    }
+                }, 100);
+            });
+        } finally {
+            clearInterval(cancelling);
+            events.close();
+        }
+    }
+// end::events[]
+
+    static error(message) {
+        const error = new Error(message);
+        // shown instead of where it happened in javascript
+        error.stack = message;
+        return error;
+    }
+}
 document.addEventListener("DOMContentLoaded", function() {
     new SolverClass().setup();
 });

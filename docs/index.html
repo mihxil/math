@@ -2895,9 +2895,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p>These demos are also available on a <a href="https://mihxil.github.io/math/DEMO.html">dedicated page</a>.</p>
 </div>
 <p class="demo_backend" hidden>
-  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes and the unit converter: run
+  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes, the unit converter and the solver: run
     <code>docker run -p 8080:8080 ghcr.io/mihxil/math-demo</code>, see <a href="https://github.com/mihxil/math/pkgs/container/math-demo" target="_blank">the image</a>, and open <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a>.</span>
-  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes and the unit converter. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
+  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes, the unit converter and the solver. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
 </p>
 <div class="sect2 tips-aside">
 <h3 id="demo_calculator">13.1. Calculator</h3>
@@ -4176,6 +4176,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="paragraph">
 <p>This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.</p>
 </div>
+<div class="paragraph">
+<p>Served by the <a href="../mihxil-demo-server/README.html">demo server</a>, the server solves, and sends what it finds, and how far it is, as server-sent events.</p>
+</div>
 </td>
 </tr>
 </table>
@@ -4223,12 +4226,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">package</span> <span class="namespace">org.meeuw.math.demo</span>;
 
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs</span>.*;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.core.Context</span>;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.core.MediaType</span>;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.sse</span>.*;
 <span class="keyword">import</span> <span class="include">lombok.Getter</span>;
 <span class="keyword">import</span> <span class="include">lombok.extern.java.Log</span>;
 
+<span class="keyword">import</span> <span class="include">java.io.IOException</span>;
 <span class="keyword">import</span> <span class="include">java.time.Duration</span>;
 <span class="keyword">import</span> <span class="include">java.util</span>.*;
 <span class="keyword">import</span> <span class="include">java.util.concurrent.CancellationException</span>;
+<span class="keyword">import</span> <span class="include">java.util.concurrent.atomic.AtomicBoolean</span>;
 <span class="keyword">import</span> <span class="include">java.util.concurrent.atomic.AtomicLong</span>;
 <span class="keyword">import</span> <span class="include">java.util.function.Function</span>;
 <span class="keyword">import</span> <span class="include">java.util.logging.Level</span>;
@@ -4252,9 +4261,20 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
 <span class="comment">/**
  * A tool to evaluate all possible expressions (of a certain number of rational numbers) (and check if it equals a certain value)
+ * &lt;p&gt;
+ * Some static methods are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations: {@link #events}
+ * sends what it finds, and how far it is, while solving, as server-sent events. Without that server, like in the browser,
+ * the annotations are not there, and are ignored.
  */</span>
 <span class="annotation">@Log</span>
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solver</span><span class="delimiter">&quot;</span></span>)
 <span class="directive">public</span>  <span class="type">class</span> <span class="class">Solver</span>&lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; {
+
+    <span class="comment">/**
+     * How often {@link #events} tells how far it is, at most. Our choice: often enough to see it going, without sending
+     * many thousands of events.
+     */</span>
+    <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">Duration</span> PROGRESS_INTERVAL = <span class="predefined-type">Duration</span>.ofMillis(<span class="integer">100</span>);
     <span class="directive">private</span> <span class="directive">static</span> <span class="directive">final</span> NavigableSet&lt;AlgebraicBinaryOperator&gt; OPERATORS = navigableSet(
         ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION
     );
@@ -4411,6 +4431,179 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         }
     }
 
+    <span class="comment">/**
+     * What happens while {@link #solveWith solving}.
+     *
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="type">interface</span> <span class="class">Listener</span> {
+
+        <span class="comment">/**
+         * The algebraic structure that is calculated in, before starting.
+         */</span>
+        <span class="keyword">default</span> <span class="type">void</span> field(<span class="predefined-type">String</span> field) {
+        }
+
+        <span class="comment">/**
+         * After each expression that is evaluated: how many were considered, and evaluated (the others are the same
+         * as one before), of how many.
+         */</span>
+        <span class="keyword">default</span> <span class="type">void</span> progress(<span class="type">long</span> considered, <span class="type">long</span> tried, <span class="type">long</span> total) {
+        }
+
+        <span class="comment">/**
+         * An expression that has the desired outcome.
+         */</span>
+        <span class="type">void</span> match(<span class="predefined-type">String</span> expression);
+
+        <span class="comment">/**
+         * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
+         */</span>
+        <span class="keyword">default</span> <span class="type">boolean</span> cancelled() {
+            <span class="keyword">return</span> <span class="predefined-constant">false</span>;
+        }
+    }
+
+    <span class="comment">/**
+     * What {@link #solveWith} found, in the end.
+     *
+     * @param field   the algebraic structure that was calculated in
+     * @param matches how many expressions have the desired outcome
+     * @param tries   how many expressions were evaluated
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> record Summary(<span class="predefined-type">String</span> field, <span class="type">long</span> matches, <span class="type">long</span> tries) {
+    }
+
+    <span class="comment">/**
+     * Finds all expressions of the input with the given outcome, in the algebraic structure that {@link #algebraicStructureFor} chooses,
+     * telling the listener about it on the way.
+     *
+     * @throws NotParsable           if the outcome or the input cannot be parsed
+     * @throws CancellationException if the listener {@link Listener#cancelled() cancelled}
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> <span class="directive">static</span> Summary solveWith(<span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, Listener listener) {
+        <span class="keyword">return</span> solveWith(algebraicStructureFor(outcome, input), outcome, input, listener);
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> &lt;F <span class="directive">extends</span> RingElement&lt;F&gt;&gt; Summary solveWith(Ring&lt;F&gt; field, <span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, Listener listener) {
+        Solver&lt;F&gt; solver = <span class="keyword">new</span> Solver&lt;&gt;(field) {
+            <span class="annotation">@Override</span>
+            <span class="type">void</span> callBack(<span class="type">long</span> considered, <span class="type">long</span> tried, <span class="type">long</span> total, <span class="predefined-type">Expression</span>&lt;F&gt; expression) {
+                listener.progress(considered, tried, total);
+            }
+
+            <span class="annotation">@Override</span>
+            <span class="type">boolean</span> cancelled() {
+                <span class="keyword">return</span> listener.cancelled();
+            }
+        };
+        listener.field(field.toString());
+        SolverResult result = solver.solve(outcome, input);
+        result.stream().forEach(listener::match);
+        <span class="keyword">return</span> <span class="keyword">new</span> Summary(field.toString(), result.matches().get(), result.tries().get());
+    }
+
+    <span class="comment">/**
+     * Why the outcome cannot be parsed, or empty if it can.
+     *
+     * @param input the input numbers too, as they matter for the algebraic structure to parse in
+     * @since 1.1
+     */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">outcomeError</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.TEXT_PLAIN)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> outcomeError(<span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">outcome</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> outcome, <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">input</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> input) {
+        <span class="keyword">return</span> Objects.requireNonNullElse(parseOutcome(algebraicStructureFor(outcome, input), outcome).error(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+    }
+
+    <span class="comment">/**
+     * Why the input numbers cannot be parsed, or empty if they can.
+     *
+     * @param outcome the outcome too, as it matters for the algebraic structure to parse in
+     * @since 1.1
+     */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">inputError</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.TEXT_PLAIN)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> inputError(<span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">outcome</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> outcome, <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">input</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> input) {
+        <span class="keyword">return</span> Objects.requireNonNullElse(parseInput(algebraicStructureFor(outcome, input), input).error(), <span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>);
+    }
+
+    <span class="comment">/**
+     * {@link #solveWith Solves}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
+     * {@code progress} (at most every {@link #PROGRESS_INTERVAL}), with {@code considered/total (tried)}, {@code match}, with
+     * each expression that has the outcome, and finally {@code done}, with the {@link Summary} as JSON, or {@code failure},
+     * with why it could not. When the client closes the connection, solving stops.
+     *
+     * @since 1.1
+     */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solve</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.SERVER_SENT_EVENTS)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="type">void</span> events(
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">outcome</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> outcome,
+        <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">input</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> input,
+        <span class="annotation">@Context</span> SseEventSink sink,
+        <span class="annotation">@Context</span> Sse sse) {
+        <span class="comment">// not on the thread of the request, which would then be blocked until done</span>
+        <span class="predefined-type">Thread</span> thread = <span class="keyword">new</span> <span class="predefined-type">Thread</span>(() -&gt; sendEvents(outcome, input, sink, sse), <span class="string"><span class="delimiter">&quot;</span><span class="content">solver</span><span class="delimiter">&quot;</span></span>);
+        thread.setDaemon(<span class="predefined-constant">true</span>);
+        thread.start();
+    }
+
+    <span class="directive">private</span> <span class="directive">static</span> <span class="type">void</span> sendEvents(<span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, SseEventSink sink, Sse sse) {
+        <span class="predefined-type">AtomicBoolean</span> gone = <span class="keyword">new</span> <span class="predefined-type">AtomicBoolean</span>();
+        <span class="keyword">try</span> (sink) {
+            <span class="type">var</span> listener = <span class="keyword">new</span> Listener() {
+                <span class="type">long</span> next = <span class="integer">0</span>;
+
+                <span class="type">void</span> send(<span class="predefined-type">String</span> name, <span class="predefined-type">String</span> data) {
+                    sink.send(sse.newEvent(name, data)).whenComplete((r, t) -&gt; {
+                        <span class="keyword">if</span> (t != <span class="predefined-constant">null</span>) {
+                            gone.set(<span class="predefined-constant">true</span>);
+                        }
+                    });
+                }
+
+                <span class="annotation">@Override</span>
+                <span class="directive">public</span> <span class="type">void</span> field(<span class="predefined-type">String</span> field) {
+                    send(<span class="string"><span class="delimiter">&quot;</span><span class="content">field</span><span class="delimiter">&quot;</span></span>, field);
+                }
+
+                <span class="annotation">@Override</span>
+                <span class="directive">public</span> <span class="type">void</span> progress(<span class="type">long</span> considered, <span class="type">long</span> tried, <span class="type">long</span> total) {
+                    <span class="type">long</span> now = <span class="predefined-type">System</span>.nanoTime();
+                    <span class="keyword">if</span> (now &gt;= next) {
+                        next = now + PROGRESS_INTERVAL.toNanos();
+                        send(<span class="string"><span class="delimiter">&quot;</span><span class="content">progress</span><span class="delimiter">&quot;</span></span>, considered + <span class="string"><span class="delimiter">&quot;</span><span class="content">/</span><span class="delimiter">&quot;</span></span> + total + <span class="string"><span class="delimiter">&quot;</span><span class="content"> (</span><span class="delimiter">&quot;</span></span> + tried + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>);
+                    }
+                }
+
+                <span class="annotation">@Override</span>
+                <span class="directive">public</span> <span class="type">void</span> match(<span class="predefined-type">String</span> expression) {
+                    send(<span class="string"><span class="delimiter">&quot;</span><span class="content">match</span><span class="delimiter">&quot;</span></span>, expression);
+                }
+
+                <span class="annotation">@Override</span>
+                <span class="directive">public</span> <span class="type">boolean</span> cancelled() {
+                    <span class="keyword">return</span> gone.get() || sink.isClosed();
+                }
+            };
+            <span class="keyword">try</span> {
+                Summary summary = solveWith(outcome, input, listener);
+                listener.send(<span class="string"><span class="delimiter">&quot;</span><span class="content">done</span><span class="delimiter">&quot;</span></span>, Json.of(Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">field</span><span class="delimiter">&quot;</span></span>, summary.field(), <span class="string"><span class="delimiter">&quot;</span><span class="content">matches</span><span class="delimiter">&quot;</span></span>, summary.matches(), <span class="string"><span class="delimiter">&quot;</span><span class="content">tries</span><span class="delimiter">&quot;</span></span>, summary.tries())));
+            } <span class="keyword">catch</span> (<span class="exception">CancellationException</span> ce) {
+                log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Cancelled solving </span><span class="delimiter">&quot;</span></span> + outcome + <span class="string"><span class="delimiter">&quot;</span><span class="content"> from </span><span class="delimiter">&quot;</span></span> + input);
+            } <span class="keyword">catch</span> (<span class="exception">IllegalArgumentException</span> | MathException e) {
+                listener.send(<span class="string"><span class="delimiter">&quot;</span><span class="content">failure</span><span class="delimiter">&quot;</span></span>, e.getMessage());
+            }
+        } <span class="keyword">catch</span> (<span class="exception">IOException</span> e) {
+            log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Could not close </span><span class="delimiter">&quot;</span></span> + e.getMessage());
+        }
+    }
+
     <span class="directive">public</span> record SolverResult(Stream&lt;<span class="predefined-type">String</span>&gt; stream, <span class="predefined-type">AtomicLong</span> tries, <span class="predefined-type">AtomicLong</span> matches, Ring&lt;?&gt; field) {
         <span class="comment">/**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
@@ -4450,7 +4643,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         }
     }
 
-    <span class="directive">static</span> <span class="type">void</span> main(<span class="predefined-type">String</span><span class="type">[]</span> integers) {
+    <span class="directive">public</span> <span class="directive">static</span> <span class="type">void</span> main(<span class="predefined-type">String</span><span class="type">[]</span> integers) {
         <span class="keyword">if</span> (integers.length &lt; <span class="integer">3</span>) {
             <span class="predefined-type">System</span>.out.println();
             <span class="predefined-type">System</span>.exit(<span class="integer">1</span>);
@@ -4479,34 +4672,76 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="javascript">    async onSubmit(Solver) {
-        <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="content">using: </span><span class="delimiter">&quot;</span></span> + await (<span class="local-variable">this</span>.model.field).toString();
-        const solver = await <span class="keyword">new</span> Solver(await <span class="local-variable">this</span>.model.field);
-        console.log(solver, <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
-        const solverResult = await solver.solve(
-            <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value
-        );
-        <span class="comment">//console.log(&quot;solverResult&quot;, await (await solverResult.list()).toString());</span>
-        <span class="comment">// using iterator, because I can't figure out java lambda's here.</span>
-        <span class="keyword">try</span> {
-            const stream = await solverResult.iterator();
-            <span class="keyword">while</span>(await stream.hasNext() &amp;&amp; ! <span class="local-variable">this</span>.cancelled) {
-                const line = await stream.next();
-                <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span> + await line.toString();
+<pre class="CodeRay highlight"><code data-lang="javascript">async solveInBrowser(Solver) {
+    const field = await Solver.algebraicStructureFor(<span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
+    <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="content">using: </span><span class="delimiter">&quot;</span></span> + await field.toString();
+    const solver = await <span class="keyword">new</span> Solver(field);
+    console.log(solver, <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
+    const solverResult = await solver.solve(
+        <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value
+    );
+    <span class="comment">//console.log(&quot;solverResult&quot;, await (await solverResult.list()).toString());</span>
+    <span class="comment">// using iterator, because I can't figure out java lambda's here.</span>
+    <span class="keyword">try</span> {
+        const stream = await solverResult.iterator();
+        <span class="keyword">while</span>(await stream.hasNext() &amp;&amp; ! <span class="local-variable">this</span>.cancelled) {
+            const line = await stream.next();
+            <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span> + await line.toString();
+            <span class="local-variable">this</span>.output.scrollTop = <span class="local-variable">this</span>.output.scrollHeight;
+        }
+    } <span class="keyword">catch</span> (e) {
+        <span class="keyword">if</span> (! <span class="local-variable">this</span>.cancelled) {
+            <span class="keyword">throw</span> e;
+        }
+    }
+    const matches = await (await solverResult.matches()).get();
+    <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nFound: <span class="predefined">$</span>{matches}<span class="error">`</span>;
+    const tries = await (await solverResult.tries()).get();
+    <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nTried: <span class="predefined">$</span>{tries}<span class="error">`</span>;
+    <span class="keyword">if</span> (<span class="local-variable">this</span>.cancelled) {
+        <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nAnd cancelled<span class="error">`</span>;
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Run by the server, it receives the events instead:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">/**
+ * The server sends what it finds, and how far it is, as server-sent events. Closing them stops it.
+ */</span>
+async solveOnServer() {
+    const query = <span class="keyword">new</span> URLSearchParams({<span class="key">outcome</span>: <span class="local-variable">this</span>.outcome.value, <span class="key">input</span>: <span class="local-variable">this</span>.input.value});
+    const events = <span class="keyword">new</span> EventSource(<span class="error">`</span><span class="predefined">$</span>{API}/solver/solve?<span class="predefined">$</span>{query}<span class="error">`</span>);
+    let cancelling;
+    <span class="keyword">try</span> {
+        await <span class="keyword">new</span> Promise((resolve, reject) =&gt; {
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">field</span><span class="delimiter">'</span></span>, e =&gt; <span class="local-variable">this</span>.output.value += <span class="error">`</span>using: <span class="predefined">$</span>{e.data}<span class="error">`</span>);
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">progress</span><span class="delimiter">'</span></span>, e =&gt; <span class="local-variable">this</span>.button.textContent = <span class="error">`</span>executing.. <span class="predefined">$</span>{e.data}<span class="error">`</span>);
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">match</span><span class="delimiter">'</span></span>, e =&gt; {
+                <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span><span class="predefined">n$</span>{e.data}<span class="error">`</span>;
                 <span class="local-variable">this</span>.output.scrollTop = <span class="local-variable">this</span>.output.scrollHeight;
-            }
-        } <span class="keyword">catch</span> (e) {
-            <span class="keyword">if</span> (! <span class="local-variable">this</span>.cancelled) {
-                <span class="keyword">throw</span> e;
-            }
-        }
-        const matches = await (await solverResult.matches()).get();
-        <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nFound: <span class="predefined">$</span>{matches}<span class="error">`</span>;
-        const tries = await (await solverResult.tries()).get();
-        <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nTried: <span class="predefined">$</span>{tries}<span class="error">`</span>;
-        <span class="keyword">if</span> (<span class="local-variable">this</span>.cancelled) {
-            <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nAnd cancelled<span class="error">`</span>;
-        }
+            });
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">done</span><span class="delimiter">'</span></span>, e =&gt; {
+                const {matches, tries} = JSON.parse(e.data);
+                <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nFound: <span class="predefined">$</span>{matches}<span class="error">\</span>nTried: <span class="predefined">$</span>{tries}<span class="error">`</span>;
+                resolve();
+            });
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">failure</span><span class="delimiter">'</span></span>, e =&gt; reject(SolverClass.error(e.data)));
+            <span class="comment">// also when the server closes the connection, but then it was done already</span>
+            events.onerror = () =&gt; reject(SolverClass.error(<span class="string"><span class="delimiter">'</span><span class="content">The connection with the server failed</span><span class="delimiter">'</span></span>));
+            cancelling = setInterval(() =&gt; {
+                <span class="keyword">if</span> (<span class="local-variable">this</span>.cancelled) {
+                    <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nAnd cancelled<span class="error">`</span>;
+                    resolve();
+                }
+            }, <span class="integer">100</span>);
+        });
+    } <span class="keyword">finally</span> {
+        clearInterval(cancelling);
+        events.close();
     }
 }</code></pre>
 </div>
