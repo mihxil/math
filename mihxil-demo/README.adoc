@@ -20,7 +20,9 @@ Implemented with link:https://mihxil.github.io/math/[mihxil-math,window=_blank].
 <p class="demo_backend" hidden>
   <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster: download
     <a href="https://github.com/mihxil/math/releases/download/demo/math-demo.jar">math-demo.jar</a>, run <code>java -jar math-demo.jar</code>, and open <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a>. Without java, use <a href="https://www.jbang.dev/" target="_blank">JBang</a> or <a href="https://github.com/mihxil/math/pkgs/container/math-demo" target="_blank">docker</a>, see <a href="https://github.com/mihxil/math/releases/tag/demo" target="_blank">how</a>.</span>
-  <span class="demo_backend_server">Here the java work is done on a server. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
+  <span class="demo_backend_server"><label><input type="checkbox" class="demo_backend_on_server" checked /> User server</label>.
+
+  Online demo <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a> (cheerpj only).</span>
 </p>
 ++++
 
