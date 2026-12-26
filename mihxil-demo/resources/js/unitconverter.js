@@ -69,6 +69,8 @@ export class UnitConverter extends BaseClass {
         this.drawSomeone();
         this.setupTabs();
         this.filled = false;
+        // whether the system is chosen, from the URL or at random, see loadFromUrl
+        this.loaded = false;
         this.typingTimer = null;
         // whether there is something (new) to convert
         this.pending = false;
@@ -251,6 +253,7 @@ export class UnitConverter extends BaseClass {
             const systems = [...this.system.options].map(o => o.value).filter(name => name !== ALL);
             this.system.value = systems[Math.floor(Math.random() * systems.length)];
         }
+        this.loaded = true;
         this.showDescription();
         this.showBaseUnits();
         await this.handleSubmit();
@@ -260,6 +263,10 @@ export class UnitConverter extends BaseClass {
      * Only what differs from the default is added. Other parameters and the hash are left alone.
      */
     updateUrl() {
+        // before that, the system is only the first option, not chosen yet
+        if (!this.loaded) {
+            return;
+        }
         const url = new URL(location.href);
         const values = {
             system: this.system.value,
