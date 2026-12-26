@@ -20,8 +20,8 @@ Implemented with link:https://mihxil.github.io/math/[mihxil-math,window=_blank].
 <p class="demo_backend" hidden>
   <span class="demo_backend_browser">These can also run with the java work done <a href="https://github.com/mihxil/math/releases/tag/demo" target="_blank">on a server</a>, which is much faster.</span>
   <span class="demo_backend_server"><label><input type="checkbox" class="demo_backend_on_server" checked /> Use server</label>.
-
-  Online demo <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a> (cheerpj only).</span>
+  <br />
+  <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">online version</a> (cheerpj only).</span>
 </p>
 ++++
 
