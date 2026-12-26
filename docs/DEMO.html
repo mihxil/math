@@ -61,9 +61,9 @@
 <p>Implemented with <a href="https://mihxil.github.io/math/" target="_blank" rel="noopener">mihxil-math</a>.</p>
 </div>
 <p class="demo_backend" hidden>
-  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes, the unit converter and the solver: download
+  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster: download
     <a href="https://github.com/mihxil/math/releases/download/demo/math-demo.jar">math-demo.jar</a>, run <code>java -jar math-demo.jar</code>, and open <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a>. Without java, use <a href="https://www.jbang.dev/" target="_blank">JBang</a> or <a href="https://github.com/mihxil/math/pkgs/container/math-demo" target="_blank">docker</a>, see <a href="https://github.com/mihxil/math/releases/tag/demo" target="_blank">how</a>.</span>
-  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes, the unit converter and the solver. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
+  <span class="demo_backend_server">Here the java work is done on a server. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
 </p>
 </div>
 </div>
@@ -477,7 +477,11 @@
      * @return where to read more about the structure (e.g. a wikipedia page), see {@link Description#links()}, as JSON
      */</span>
     <span class="directive">public</span> <span class="predefined-type">String</span> linksJson() {
-        <span class="keyword">return</span> Json.of(field.getDescription().map(Description::links).orElse(<span class="predefined-type">List</span>.of()));
+        <span class="keyword">return</span> Json.of(links());
+    }
+
+    <span class="predefined-type">List</span>&lt;Link&gt; links() {
+        <span class="keyword">return</span> field.getDescription().map(Description::links).orElse(<span class="predefined-type">List</span>.of());
     }
 }
 
@@ -666,6 +670,8 @@
         <span class="local-variable">this</span>.fresh = <span class="predefined-constant">false</span>;
         <span class="local-variable">this</span>.previewTimer = <span class="predefined-constant">null</span>;
         <span class="local-variable">this</span>.previewSequence = <span class="integer">0</span>;
+        <span class="comment">// for the server, which remembers the previous results of this page (to use them with full precision)</span>
+        <span class="local-variable">this</span>.session = Math.random().toString(<span class="integer">36</span>).substring(<span class="integer">2</span>) + Date.now().toString(<span class="integer">36</span>);
     }
 
     get fieldInformation() {
@@ -677,6 +683,9 @@
      */</span>
     async calculator() {
         const name = <span class="local-variable">this</span>.field.value;
+        <span class="keyword">if</span> (API) {
+            <span class="keyword">return</span> <span class="local-variable">this</span>.remoteCalculator(name);
+        }
         <span class="keyword">if</span> (!<span class="local-variable">this</span>.calculators[name]) {
             const Calculator = <span class="local-variable">this</span>.Class;
             let calculator = await <span class="keyword">new</span> Calculator(<span class="local-variable">this</span>.fieldInformation.value);
@@ -688,6 +697,24 @@
             <span class="local-variable">this</span>.calculators[name] = calculator;
         }
         <span class="keyword">return</span> <span class="local-variable">this</span>.calculators[name];
+    }
+
+    <span class="comment">/**
+     * Like the Calculator of java, as far as it is used, but calculating on the server, with the current settings.
+     */</span>
+    remoteCalculator(name) {
+        <span class="keyword">return</span> {
+            <span class="key">calculate</span>: async input =&gt; {
+                const settings = <span class="local-variable">this</span>.settings;
+                const result = JSON.parse(await <span class="local-variable">this</span>.Class.calculateJson(<span class="local-variable">this</span>.session, name,
+                    settings.maximalPrecision, settings.maximalDuration, settings.rationalNotation, settings.padicNotation, input));
+                <span class="keyword">return</span> {
+                    <span class="key">error</span>: () =&gt; result.error,
+                    <span class="key">result</span>: () =&gt; result.result,
+                    <span class="key">operand</span>: () =&gt; result.operand
+                };
+            }
+        };
     }
 
     <span class="comment">/**
@@ -731,7 +758,8 @@
             }
         }
         <span class="local-variable">this</span>.saveSettings();
-        <span class="comment">// apply to the existing calculators, which remember the previous results (so they can be used with full precision)</span>
+        <span class="comment">// apply to the existing calculators, which remember the previous results (so they can be used with full precision). The server</span>
+        <span class="comment">// gets them with every calculation</span>
         <span class="keyword">for</span> (const [name, calculator] of Object.entries(<span class="local-variable">this</span>.calculators)) {
             <span class="local-variable">this</span>.calculators[name] = Promise.resolve(calculator).then(c =&gt; SETTINGS[setting].apply(c, <span class="local-variable">this</span>.settings[setting]));
         }
@@ -1054,26 +1082,28 @@
      */</span>
     async loadInformation() {
         <span class="local-variable">this</span>.information = {};
+        <span class="keyword">if</span> (API) {
+            <span class="keyword">for</span> (const field of JSON.parse(await <span class="local-variable">this</span>.Class.fieldsJson())) {
+                <span class="local-variable">this</span>.information[field.name] = {
+                    ...field,
+                    <span class="key">elementsSpans</span>: CalculatorClass.elementsSpans(field.elements),
+                    <span class="key">keys</span>: <span class="predefined-constant">null</span>,
+                    <span class="comment">// what the server knows it by</span>
+                    <span class="key">value</span>: field.name
+                };
+            }
+            <span class="keyword">return</span>;
+        }
         const fi = await (await BaseClass.cj)[<span class="string"><span class="delimiter">'</span><span class="content">org.meeuw.math.demo.Calculator$FieldInformation</span><span class="delimiter">'</span></span>];
         const values = await fi.values();
 
         <span class="keyword">for</span> (let i = <span class="integer">0</span>; i &lt; values.length; i++) {
             const value = await values[i];
             const elements = await BaseClass.awaitedArray(value.elements());
-            let elementsSpans = <span class="predefined-constant">null</span>;
-            <span class="keyword">if</span> (elements) {
-                elementsSpans = [];
-                <span class="keyword">for</span> (let j = <span class="integer">0</span>; j &lt; elements.length; j++) {
-                    const span = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">span</span><span class="delimiter">'</span></span>);
-                    span.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">element</span><span class="delimiter">'</span></span>);
-                    span.textContent = elements[j];
-                    elementsSpans[j] = span;
-                }
-            }
             <span class="local-variable">this</span>.information[await values[i].name()] = {
                 <span class="key">examples</span>: await BaseClass.awaitedArray(value.examples()),
                 <span class="key">elements</span>: elements,
-                <span class="key">elementsSpans</span>: elementsSpans,
+                <span class="key">elementsSpans</span>: CalculatorClass.elementsSpans(elements),
                 <span class="key">binaryOperators</span>: await BaseClass.awaitedArray(value.binaryOperators()),
                 <span class="key">finite</span>: await value.finite(),
                 <span class="key">description</span>: await value.description(),
@@ -1087,7 +1117,25 @@
         }
     }
 
+    <span class="comment">/**
+     * The elements of a structure, each in a span, to show them
+     */</span>
+    <span class="reserved">static</span> elementsSpans(elements) {
+        <span class="keyword">if</span> (!elements) {
+            <span class="keyword">return</span> <span class="predefined-constant">null</span>;
+        }
+        <span class="keyword">return</span> elements.map(element =&gt; {
+            const span = document.createElement(<span class="string"><span class="delimiter">'</span><span class="content">span</span><span class="delimiter">'</span></span>);
+            span.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">element</span><span class="delimiter">'</span></span>);
+            span.textContent = element;
+            <span class="keyword">return</span> span;
+        });
+    }
+
     async loadKeys(information) {
+        <span class="keyword">if</span> (information.keys === <span class="predefined-constant">null</span> &amp;&amp; API) {
+            information.keys = JSON.parse(await <span class="local-variable">this</span>.Class.keysJson(information.value));
+        }
         <span class="keyword">if</span> (information.keys === <span class="predefined-constant">null</span>) {
             const keys = await BaseClass.awaitedArray(information.value.keys());
             information.keys = [];
@@ -1458,6 +1506,17 @@
 
     <span class="directive">public</span> Solver(Ring&lt;E&gt; structure) {
         <span class="local-variable">this</span>.structure = structure;
+    }
+
+    <span class="comment">/**
+     * A solver in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
+     * another. For JAX-RS, which makes an instance to call the {@link #events services} on, though they are static.
+     *
+     * @since 1.1
+     */</span>
+    <span class="annotation">@SuppressWarnings</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">unchecked</span><span class="delimiter">&quot;</span></span>)
+    <span class="directive">public</span> Solver() {
+        <span class="local-variable">this</span>((Ring&lt;E&gt;) (Ring&lt;?&gt;) RationalNumbers.INSTANCE);
     }
 
     <span class="directive">native</span> <span class="type">void</span> callBack(<span class="type">long</span> considered, <span class="type">long</span> tried, <span class="type">long</span> total, <span class="predefined-type">Expression</span>&lt;E&gt; expression);
@@ -2014,6 +2073,63 @@ async solveOnServer() {
   <button name="submit" class="cheerpjprogress">go!</button>
 </form>
 <details>
+<summary class="title">java source code</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the java the demo calls, in the browser, or on the server.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="keyword">import</span> <span class="include">jakarta.ws.rs</span>.*;
+<span class="keyword">import</span> <span class="include">jakarta.ws.rs.core.MediaType</span>;
+
+<span class="keyword">import</span> <span class="include">java.time.DateTimeException</span>;
+<span class="keyword">import</span> <span class="include">java.time.ZoneId</span>;
+
+<span class="keyword">import</span> <span class="include">org.meeuw.time.parser.DynamicDateTime</span>;
+
+<span class="comment">/**
+ * Parses dates and times, like {@code tomorrow at noon}, with {@link DynamicDateTime}, for the date demo.
+ * &lt;p&gt;
+ * Also a service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations. Without that server, like in the
+ * browser, the annotations are not there, and are ignored.
+ *
+ * @since 1.1
+ */</span>
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">dateparser</span><span class="delimiter">&quot;</span></span>)
+<span class="directive">public</span> <span class="type">class</span> <span class="class">DateParser</span> {
+
+    <span class="comment">/**
+     * Only for JAX-RS, which makes an instance to call the {@link #parse service} on, though it is static.
+     */</span>
+    <span class="directive">public</span> DateParser() {
+    }
+
+    <span class="comment">/**
+     * @param input what to parse
+     * @param zone  the time zone, like {@code Europe/Amsterdam}, that of the page, as the server may be in another one. Empty for
+     *              that of the java that runs it.
+     * @return the date and time
+     * @throws IllegalArgumentException if it cannot be parsed, with the reason, and where
+     */</span>
+    <span class="annotation">@GET</span>
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">parse</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Produces</span>(MediaType.TEXT_PLAIN)
+    <span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> parse(<span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">input</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> input, <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">zone</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> zone) {
+        ZoneId zoneId;
+        <span class="keyword">try</span> {
+            zoneId = zone.isBlank() ? ZoneId.systemDefault() : ZoneId.of(zone);
+        } <span class="keyword">catch</span> (DateTimeException e) {
+            <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Not a time zone: </span><span class="delimiter">&quot;</span></span> + zone, e);
+        }
+        <span class="keyword">return</span> DynamicDateTime.parse(input, zoneId).toString();
+    }
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+<details>
 <summary class="title">javascript</summary>
 <div class="content">
 <div class="paragraph">
@@ -2021,17 +2137,16 @@ async solveOnServer() {
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(DynamicDateTime){
+<pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(DateParser){
     <span class="keyword">try</span> {
-        const parser = await <span class="keyword">new</span> DynamicDateTime();
-        const parseResult = await parser.applyWithException(
-            <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">&quot;</span><span class="content">#dynamicdate_toparse</span><span class="delimiter">&quot;</span></span>).value
-        );
-        <span class="local-variable">this</span>.output.value = await parseResult.toString();
+        <span class="comment">// in the time zone of the browser, also if a server parses</span>
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        <span class="local-variable">this</span>.output.value = await DateParser.parse(<span class="local-variable">this</span>.input.value, zone);
         <span class="local-variable">this</span>.input.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
     } <span class="keyword">catch</span> (error) {
         console.log(error);
-        <span class="local-variable">this</span>.output.value = await (await error.getMessage()).toString();
+        <span class="comment">// a java exception, or, from the server, an Error</span>
+        <span class="local-variable">this</span>.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
         <span class="local-variable">this</span>.input.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
     }
 }</code></pre>
@@ -3343,7 +3458,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-25 23:19:47 UTC
+Last updated 2026-12-26 10:54:12 UTC
 </div>
 </div>
 </body>
