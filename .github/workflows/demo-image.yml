@@ -110,20 +110,10 @@ jobs:
         run: |
           if ! gh release view demo > /dev/null 2>&1; then
             # not the latest release: that is the one of the library itself
-            gh release create demo --target main --prerelease --latest=false --title 'Demo' --notes "$(cat <<'EOF'
-          The demos of mihxil-math (https://mihxil.github.io/math/DEMO.html), with the java done on a server, to run yourself.
-          It is not a release of the library: math-demo.jar is replaced with every change of the demo.
-
-          Run it with java 17 or later, and open http://localhost:8080/:
-
-              java -jar math-demo.jar
-
-          or, without java, with https://www.jbang.dev/ (which gets java itself) or docker:
-
-              jbang https://github.com/mihxil/math/releases/download/demo/math-demo.jar
-              docker run -p 8080:8080 ghcr.io/mihxil/math-demo
-          EOF
-          )"
+            gh release create demo --target main --prerelease --latest=false --title 'Demo' --notes-file mihxil-demo-server/release-notes.md
+          else
+            # what it says may have changed too
+            gh release edit demo --notes-file mihxil-demo-server/release-notes.md
           fi
           gh release upload demo mihxil-demo-server/target/math-demo.jar --clobber
           # the tag of the release is that of what it is made of: the page of main, with the jar of it or of a commit before
