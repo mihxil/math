@@ -18,9 +18,9 @@ Implemented with link:https://mihxil.github.io/math/[mihxil-math,window=_blank].
 // shown by base.js: in the browser, how to run them with a server, and with a server, where they run in the browser
 ++++
 <p class="demo_backend" hidden>
-  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster, so far for the shapes, the unit converter and the solver: download
+  <span class="demo_backend_browser">They can also run with the java work done on a server, which is much faster: download
     <a href="https://github.com/mihxil/math/releases/download/demo/math-demo.jar">math-demo.jar</a>, run <code>java -jar math-demo.jar</code>, and open <a href="http://localhost:8080/" target="_blank">http://localhost:8080/</a>. Without java, use <a href="https://www.jbang.dev/" target="_blank">JBang</a> or <a href="https://github.com/mihxil/math/pkgs/container/math-demo" target="_blank">docker</a>, see <a href="https://github.com/mihxil/math/releases/tag/demo" target="_blank">how</a>.</span>
-  <span class="demo_backend_server">Here the java work is done on a server, so far for the shapes, the unit converter and the solver. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
+  <span class="demo_backend_server">Here the java work is done on a server. They also run entirely in your browser, on <a href="https://mihxil.github.io/math/DEMO.html" target="_blank">mihxil.github.io/math/DEMO.html</a>.</span>
 </p>
 ++++
 
@@ -438,7 +438,11 @@ public enum FieldInformation {
      * @return where to read more about the structure (e.g. a wikipedia page), see {@link Description#links()}, as JSON
      */
     public String linksJson() {
-        return Json.of(field.getDescription().map(Description::links).orElse(List.of()));
+        return Json.of(links());
+    }
+
+    List<Link> links() {
+        return field.getDescription().map(Description::links).orElse(List.of());
     }
 }
 
@@ -622,6 +626,8 @@ This is the source code for the above.
         this.fresh = false;
         this.previewTimer = null;
         this.previewSequence = 0;
+        // for the server, which remembers the previous results of this page (to use them with full precision)
+        this.session = Math.random().toString(36).substring(2) + Date.now().toString(36);
     }
 
     get fieldInformation() {
@@ -633,6 +639,9 @@ This is the source code for the above.
      */
     async calculator() {
         const name = this.field.value;
+        if (API) {
+            return this.remoteCalculator(name);
+        }
         if (!this.calculators[name]) {
             const Calculator = this.Class;
             let calculator = await new Calculator(this.fieldInformation.value);
@@ -644,6 +653,24 @@ This is the source code for the above.
             this.calculators[name] = calculator;
         }
         return this.calculators[name];
+    }
+
+    /**
+     * Like the Calculator of java, as far as it is used, but calculating on the server, with the current settings.
+     */
+    remoteCalculator(name) {
+        return {
+            calculate: async input => {
+                const settings = this.settings;
+                const result = JSON.parse(await this.Class.calculateJson(this.session, name,
+                    settings.maximalPrecision, settings.maximalDuration, settings.rationalNotation, settings.padicNotation, input));
+                return {
+                    error: () => result.error,
+                    result: () => result.result,
+                    operand: () => result.operand
+                };
+            }
+        };
     }
 
     /**
@@ -687,7 +714,8 @@ This is the source code for the above.
             }
         }
         this.saveSettings();
-        // apply to the existing calculators, which remember the previous results (so they can be used with full precision)
+        // apply to the existing calculators, which remember the previous results (so they can be used with full precision). The server
+        // gets them with every calculation
         for (const [name, calculator] of Object.entries(this.calculators)) {
             this.calculators[name] = Promise.resolve(calculator).then(c => SETTINGS[setting].apply(c, this.settings[setting]));
         }
@@ -1010,26 +1038,28 @@ This is the source code for the above.
      */
     async loadInformation() {
         this.information = {};
+        if (API) {
+            for (const field of JSON.parse(await this.Class.fieldsJson())) {
+                this.information[field.name] = {
+                    ...field,
+                    elementsSpans: CalculatorClass.elementsSpans(field.elements),
+                    keys: null,
+                    // what the server knows it by
+                    value: field.name
+                };
+            }
+            return;
+        }
         const fi = await (await BaseClass.cj)['org.meeuw.math.demo.Calculator$FieldInformation'];
         const values = await fi.values();
 
         for (let i = 0; i < values.length; i++) {
             const value = await values[i];
             const elements = await BaseClass.awaitedArray(value.elements());
-            let elementsSpans = null;
-            if (elements) {
-                elementsSpans = [];
-                for (let j = 0; j < elements.length; j++) {
-                    const span = document.createElement('span');
-                    span.classList.add('element');
-                    span.textContent = elements[j];
-                    elementsSpans[j] = span;
-                }
-            }
             this.information[await values[i].name()] = {
                 examples: await BaseClass.awaitedArray(value.examples()),
                 elements: elements,
-                elementsSpans: elementsSpans,
+                elementsSpans: CalculatorClass.elementsSpans(elements),
                 binaryOperators: await BaseClass.awaitedArray(value.binaryOperators()),
                 finite: await value.finite(),
                 description: await value.description(),
@@ -1043,7 +1073,25 @@ This is the source code for the above.
         }
     }
 
+    /**
+     * The elements of a structure, each in a span, to show them
+     */
+    static elementsSpans(elements) {
+        if (!elements) {
+            return null;
+        }
+        return elements.map(element => {
+            const span = document.createElement('span');
+            span.classList.add('element');
+            span.textContent = element;
+            return span;
+        });
+    }
+
     async loadKeys(information) {
+        if (information.keys === null && API) {
+            information.keys = JSON.parse(await this.Class.keysJson(information.value));
+        }
         if (information.keys === null) {
             const keys = await BaseClass.awaitedArray(information.value.keys());
             information.keys = [];
@@ -1382,6 +1430,17 @@ public  class Solver<E extends RingElement<E>> {
 
     public Solver(Ring<E> structure) {
         this.structure = structure;
+    }
+
+    /**
+     * A solver in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
+     * another. For JAX-RS, which makes an instance to call the {@link #events services} on, though they are static.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public Solver() {
+        this((Ring<E>) (Ring<?>) RationalNumbers.INSTANCE);
     }
 
     native void callBack(long considered, long tried, long total, Expression<E> expression);
@@ -1932,22 +1991,75 @@ The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module c
 </form>
 ++++
 
+[%collapsible, title=java source code]
+====
+This is the java the demo calls, in the browser, or on the server.
+[source,java]
+----
+
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+import java.time.DateTimeException;
+import java.time.ZoneId;
+
+import org.meeuw.time.parser.DynamicDateTime;
+
+/**
+ * Parses dates and times, like {@code tomorrow at noon}, with {@link DynamicDateTime}, for the date demo.
+ * <p>
+ * Also a service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations. Without that server, like in the
+ * browser, the annotations are not there, and are ignored.
+ *
+ * @since 1.1
+ */
+@Path("dateparser")
+public class DateParser {
+
+    /**
+     * Only for JAX-RS, which makes an instance to call the {@link #parse service} on, though it is static.
+     */
+    public DateParser() {
+    }
+
+    /**
+     * @param input what to parse
+     * @param zone  the time zone, like {@code Europe/Amsterdam}, that of the page, as the server may be in another one. Empty for
+     *              that of the java that runs it.
+     * @return the date and time
+     * @throws IllegalArgumentException if it cannot be parsed, with the reason, and where
+     */
+    @GET
+    @Path("parse")
+    @Produces(MediaType.TEXT_PLAIN)
+    public static String parse(@QueryParam("input") @DefaultValue("") String input, @QueryParam("zone") @DefaultValue("") String zone) {
+        ZoneId zoneId;
+        try {
+            zoneId = zone.isBlank() ? ZoneId.systemDefault() : ZoneId.of(zone);
+        } catch (DateTimeException e) {
+            throw new IllegalArgumentException("Not a time zone: " + zone, e);
+        }
+        return DynamicDateTime.parse(input, zoneId).toString();
+    }
+}
+----
+====
+
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
 [source,javascript]
 ----
-async onSubmit(DynamicDateTime){
+async onSubmit(DateParser){
     try {
-        const parser = await new DynamicDateTime();
-        const parseResult = await parser.applyWithException(
-            this.form.querySelector("#dynamicdate_toparse").value
-        );
-        this.output.value = await parseResult.toString();
+        // in the time zone of the browser, also if a server parses
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        this.output.value = await DateParser.parse(this.input.value, zone);
         this.input.classList.remove('invalid');
     } catch (error) {
         console.log(error);
-        this.output.value = await (await error.getMessage()).toString();
+        // a java exception, or, from the server, an Error
+        this.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
         this.input.classList.add('invalid');
     }
 }
