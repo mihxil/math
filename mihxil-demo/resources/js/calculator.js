@@ -1,5 +1,4 @@
-import { BaseClass } from './base.js';
-import { API } from './backend.js';
+import { API, BaseClass } from './base.js';
 
 // if the page is served by the demo server, it calculates instead: the JAX-RS annotations of Calculator
 BaseClass.service('org.meeuw.math.demo.Calculator', 'calculator', {
