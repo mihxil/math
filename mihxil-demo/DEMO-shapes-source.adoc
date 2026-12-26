@@ -81,7 +81,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
       </div>
       <div>
         <label>Around it</label>
-        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" checked /> <span class="shapes_2d">circle</span><span class="shapes_3d" hidden>sphere</span></label>
+        <span><label class="shapes_circumscribed_circle"><input type="checkbox" id="shapes_circumscribed_circle" /> <span class="shapes_2d">circle</span><span class="shapes_3d" hidden>sphere</span></label>
           <label><input type="checkbox" id="shapes_circumscribed_rectangle" checked /> <span class="shapes_2d">rectangle</span><span class="shapes_3d" hidden>cuboid</span></label>
           <label title="dots where the shape touches them"><input type="checkbox" id="shapes_touching" checked /> touching</label></span>
       </div>
