@@ -1,5 +1,7 @@
 package org.meeuw.math.demo;
 
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
 import lombok.*;
 import lombok.extern.java.Log;
 
@@ -33,6 +35,7 @@ import org.meeuw.math.exceptions.NotStreamable;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
+import org.meeuw.math.text.Link;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
@@ -43,6 +46,7 @@ import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notatio
 
 @Log
 @ToString
+@Path("calculator")
 public class Calculator<E extends MagmaElement<E>, F extends Magma<E>> {
 
     /**
@@ -52,6 +56,16 @@ public class Calculator<E extends MagmaElement<E>, F extends Magma<E>> {
 
     public Calculator(FieldInformation fi) {
         this((F) fi.field(), null, DEFAULT_MAXIMAL_DURATION);
+    }
+
+    /**
+     * A calculator of {@link FieldInformation#rational rational numbers}. For JAX-RS, which makes an instance to call the
+     * {@link #calculateJson services} on, though they are static.
+     *
+     * @since 1.1
+     */
+    public Calculator() {
+        this(FieldInformation.rational);
     }
 
     public Calculator(F field) {
@@ -147,7 +161,10 @@ public class Calculator<E extends MagmaElement<E>, F extends Magma<E>> {
     /**
      * @return whether {@link #parseMaximalDuration(String)} accepts the given string
      */
-    public static boolean isValidMaximalDuration(String duration) {
+    @GET
+    @Path("validMaximalDuration")
+    @Produces(MediaType.TEXT_PLAIN)
+    public static boolean isValidMaximalDuration(@QueryParam("duration") @DefaultValue("") String duration) {
         try {
             parseMaximalDuration(duration);
             return true;
@@ -543,7 +560,11 @@ public class Calculator<E extends MagmaElement<E>, F extends Magma<E>> {
          * @return where to read more about the structure (e.g. a wikipedia page), see {@link Description#links()}, as JSON
          */
         public String linksJson() {
-            return Json.of(field.getDescription().map(Description::links).orElse(List.of()));
+            return Json.of(links());
+        }
+
+        List<Link> links() {
+            return field.getDescription().map(Description::links).orElse(List.of());
         }
     }
 
@@ -701,6 +722,128 @@ public class Calculator<E extends MagmaElement<E>, F extends Magma<E>> {
         }
     }
     //end::eval[]
+
+    /**
+     * How many calculators {@link #calculateJson} remembers, each with its previous results. Our choice: plenty for a
+     * demo, while it can't fill the memory of the server.
+     */
+    static final int CALCULATORS = 1000;
+
+    /**
+     * The calculators of {@link #calculateJson}, by the session of the page, the structure and the settings: the least
+     * recently used is forgotten first.
+     */
+    private static final Map<String, Calculator<?, ?>> calculators = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Calculator<?, ?>> eldest) {
+            return size() > CALCULATORS;
+        }
+    });
+
+    /**
+     * All {@link FieldInformation structures} the calculator supports, with what the page shows of them, as JSON. Their
+     * keys are left out, see {@link #keysJson}.
+     *
+     * @since 1.1
+     */
+    @GET
+    @Path("fields")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String fieldsJson() {
+        List<Map<String, Object>> fields = new ArrayList<>();
+        for (FieldInformation fi : FieldInformation.values()) {
+            fields.add(Json.fields(
+                "name", fi.name(),
+                "examples", List.of(fi.examples()),
+                "elements", List.of(fi.elements()),
+                "binaryOperators", List.of(fi.binaryOperators()),
+                "finite", fi.finite(),
+                "description", fi.description(),
+                "help", fi.help(),
+                "links", fi.links(),
+                "settings", List.of(fi.settings()),
+                "repeatingDigits", fi.repeatingDigits()
+            ));
+        }
+        return Json.of(fields);
+    }
+
+    /**
+     * The {@link FieldInformation#keys() keys} of the keypad of a structure, as JSON.
+     *
+     * @param field the name of one of the {@link FieldInformation}
+     * @since 1.1
+     */
+    @GET
+    @Path("keys")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String keysJson(@QueryParam("field") @DefaultValue("rational") String field) {
+        List<Map<String, Object>> keys = new ArrayList<>();
+        for (Key key : FieldInformation.valueOf(field).keys()) {
+            keys.add(Json.fields("label", key.label(), "insert", key.insert(), "type", key.type(), "title", key.title()));
+        }
+        return Json.of(keys);
+    }
+
+    /**
+     * {@link #calculate(String) Calculates}, and gives the {@link Result} as JSON. The calculator it uses is remembered
+     * (see {@link #CALCULATORS}), so that a previous result is used with its full precision, like in the browser.
+     *
+     * @param session          something that is the same for all calculations of a page, and different for other pages, so that
+     *                         they don't share previous results
+     * @param field            the name of one of the {@link FieldInformation}
+     * @param maximalPrecision see {@link #withMaximalPrecision(int)}, or empty for the default
+     * @param maximalDuration  see {@link #withMaximalDurationText(String)}, or empty for the default
+     * @param rationalNotation see {@link #withRationalNotation(String)}, or empty for the default
+     * @param padicNotation    see {@link #withPAdicNotation(String)}, or empty for the default
+     * @since 1.1
+     */
+    @GET
+    @Path("calculate")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String calculateJson(
+        @QueryParam("session") @DefaultValue("") String session,
+        @QueryParam("field") @DefaultValue("rational") String field,
+        @QueryParam("maximalPrecision") @DefaultValue("") String maximalPrecision,
+        @QueryParam("maximalDuration") @DefaultValue("") String maximalDuration,
+        @QueryParam("rationalNotation") @DefaultValue("") String rationalNotation,
+        @QueryParam("padicNotation") @DefaultValue("") String padicNotation,
+        @QueryParam("input") @DefaultValue("") String input) {
+        String key = String.join("\n", session, field, maximalPrecision, maximalDuration, rationalNotation, padicNotation);
+        Calculator<?, ?> calculator = calculators.get(key);
+        if (calculator == null) {
+            // not in computeIfAbsent: if a setting is wrong, it throws
+            calculator = configured(FieldInformation.valueOf(field), maximalPrecision, maximalDuration, rationalNotation, padicNotation);
+            calculators.put(key, calculator);
+        }
+        Result result;
+        // it remembers its results
+        synchronized (calculator) {
+            result = calculator.calculate(input);
+        }
+        return Json.of(Json.fields("input", result.input(), "result", result.result(), "operand", result.operand(), "error", result.error()));
+    }
+
+    private static Calculator<?, ?> configured(FieldInformation field, String maximalPrecision, String maximalDuration, String rationalNotation, String padicNotation) {
+        Calculator<?, ?> calculator = new Calculator<>(field);
+        if (!maximalPrecision.isBlank()) {
+            try {
+                calculator = calculator.withMaximalPrecision(Integer.parseInt(maximalPrecision.strip()));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Not a maximal precision: " + maximalPrecision);
+            }
+        }
+        if (!maximalDuration.isBlank()) {
+            calculator = calculator.withMaximalDurationText(maximalDuration);
+        }
+        if (!rationalNotation.isBlank()) {
+            calculator = calculator.withRationalNotation(rationalNotation);
+        }
+        if (!padicNotation.isBlank()) {
+            calculator = calculator.withPAdicNotation(padicNotation);
+        }
+        return calculator;
+    }
 
     public static void main(String[] argv) {
         String arg = argv[0];

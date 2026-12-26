@@ -92,6 +92,15 @@ The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module c
 </form>
 ++++
 
+[%collapsible, title=java source code]
+====
+This is the java the demo calls, in the browser, or on the server.
+[source,java]
+----
+include::src/main/java/org/meeuw/math/demo/DateParser.java[indent=-,lines=17..-1]
+----
+====
+
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.

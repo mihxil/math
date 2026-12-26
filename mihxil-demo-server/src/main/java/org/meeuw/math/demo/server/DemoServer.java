@@ -154,7 +154,9 @@ public final class DemoServer implements AutoCloseable {
         if (directory != null && !Files.isRegularFile(directory.resolve("index.html"))) {
             throw new IllegalArgumentException("No index.html in " + directory.toAbsolutePath().normalize() + ": give the directory of the page of the demo");
         }
-        start(args.length > 2 ? args[2] : HOST, port, directory);
+        DemoServer server = start(args.length > 2 ? args[2] : HOST, port, directory);
+        // it serves until the process stops, like with ctrl-c
+        Runtime.getRuntime().addShutdownHook(new Thread(server::close, "stop"));
     }
 
     /**

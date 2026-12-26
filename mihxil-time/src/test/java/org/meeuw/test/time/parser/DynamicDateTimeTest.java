@@ -16,6 +16,7 @@ import org.meeuw.time.TestClock;
 import org.meeuw.time.parser.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Log
 class DynamicDateTimeTest {
@@ -48,6 +49,16 @@ class DynamicDateTimeTest {
             "2005-01-01 this \"spring\"",
             "\"easter sunday\""
         };
+    }
+
+    /**
+     * Not even words it knows: still not parsable, not an Error of the parser.
+     */
+    @Test
+    void unknownWords() {
+        assertThatThrownBy(() -> dt.applyWithException("blabla x"))
+            .isInstanceOf(DateTimeNotParsable.class)
+            .hasMessageContaining("Lexical error");
     }
 
     @ParameterizedTest

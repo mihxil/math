@@ -126,3 +126,5 @@ jobs:
           )"
           fi
           gh release upload demo mihxil-demo-server/target/math-demo.jar --clobber
+          # the tag of the release is that of what it is made of: the page of main, with the jar of it or of a commit before
+          gh api --method PATCH "repos/${{ github.repository }}/git/refs/tags/demo" -f sha="$(git rev-parse HEAD)" -F force=true --jq '"Moved the tag demo to " + .object.sha'

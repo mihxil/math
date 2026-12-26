@@ -1,4 +1,13 @@
 import { BaseClass } from './base.js';
+import { API } from './backend.js';
+
+// if the page is served by the demo server, it calculates instead: the JAX-RS annotations of Calculator
+BaseClass.service('org.meeuw.math.demo.Calculator', 'calculator', {
+    fieldsJson: {path: 'fields', parameters: []},
+    keysJson: {path: 'keys', parameters: ['field']},
+    isValidMaximalDuration: {path: 'validMaximalDuration', parameters: ['duration']},
+    calculateJson: {path: 'calculate', parameters: ['session', 'field', 'maximalPrecision', 'maximalDuration', 'rationalNotation', 'padicNotation', 'input']}
+});
 
 /**
  * In templates for unary operators, the place where the operand goes (Calculator.SLOT)
@@ -97,7 +106,8 @@ const SETTINGS = {
         // like '10s', '0.5s', '1m'. Parsed (and checked) in java
         value: async (input, Calculator) => {
             const value = input.value.trim();
-            return value !== '' && await Calculator.isValidMaximalDuration(value) ? value : undefined;
+            // a boolean, or from the server, its text
+            return value !== '' && String(await Calculator.isValidMaximalDuration(value)) === 'true' ? value : undefined;
         },
         apply: (calculator, value) => value === undefined ? calculator.withDefaultMaximalDuration() : calculator.withMaximalDurationText(value)
     },
@@ -134,6 +144,8 @@ export class CalculatorClass extends BaseClass {
         this.fresh = false;
         this.previewTimer = null;
         this.previewSequence = 0;
+        // for the server, which remembers the previous results of this page (to use them with full precision)
+        this.session = Math.random().toString(36).substring(2) + Date.now().toString(36);
     }
 
     get fieldInformation() {
@@ -145,6 +157,9 @@ export class CalculatorClass extends BaseClass {
      */
     async calculator() {
         const name = this.field.value;
+        if (API) {
+            return this.remoteCalculator(name);
+        }
         if (!this.calculators[name]) {
             const Calculator = this.Class;
             let calculator = await new Calculator(this.fieldInformation.value);
@@ -156,6 +171,24 @@ export class CalculatorClass extends BaseClass {
             this.calculators[name] = calculator;
         }
         return this.calculators[name];
+    }
+
+    /**
+     * Like the Calculator of java, as far as it is used, but calculating on the server, with the current settings.
+     */
+    remoteCalculator(name) {
+        return {
+            calculate: async input => {
+                const settings = this.settings;
+                const result = JSON.parse(await this.Class.calculateJson(this.session, name,
+                    settings.maximalPrecision, settings.maximalDuration, settings.rationalNotation, settings.padicNotation, input));
+                return {
+                    error: () => result.error,
+                    result: () => result.result,
+                    operand: () => result.operand
+                };
+            }
+        };
     }
 
     /**
@@ -199,7 +232,8 @@ export class CalculatorClass extends BaseClass {
             }
         }
         this.saveSettings();
-        // apply to the existing calculators, which remember the previous results (so they can be used with full precision)
+        // apply to the existing calculators, which remember the previous results (so they can be used with full precision). The server
+        // gets them with every calculation
         for (const [name, calculator] of Object.entries(this.calculators)) {
             this.calculators[name] = Promise.resolve(calculator).then(c => SETTINGS[setting].apply(c, this.settings[setting]));
         }
@@ -522,26 +556,28 @@ export class CalculatorClass extends BaseClass {
      */
     async loadInformation() {
         this.information = {};
+        if (API) {
+            for (const field of JSON.parse(await this.Class.fieldsJson())) {
+                this.information[field.name] = {
+                    ...field,
+                    elementsSpans: CalculatorClass.elementsSpans(field.elements),
+                    keys: null,
+                    // what the server knows it by
+                    value: field.name
+                };
+            }
+            return;
+        }
         const fi = await (await BaseClass.cj)['org.meeuw.math.demo.Calculator$FieldInformation'];
         const values = await fi.values();
 
         for (let i = 0; i < values.length; i++) {
             const value = await values[i];
             const elements = await BaseClass.awaitedArray(value.elements());
-            let elementsSpans = null;
-            if (elements) {
-                elementsSpans = [];
-                for (let j = 0; j < elements.length; j++) {
-                    const span = document.createElement('span');
-                    span.classList.add('element');
-                    span.textContent = elements[j];
-                    elementsSpans[j] = span;
-                }
-            }
             this.information[await values[i].name()] = {
                 examples: await BaseClass.awaitedArray(value.examples()),
                 elements: elements,
-                elementsSpans: elementsSpans,
+                elementsSpans: CalculatorClass.elementsSpans(elements),
                 binaryOperators: await BaseClass.awaitedArray(value.binaryOperators()),
                 finite: await value.finite(),
                 description: await value.description(),
@@ -555,7 +591,25 @@ export class CalculatorClass extends BaseClass {
         }
     }
 
+    /**
+     * The elements of a structure, each in a span, to show them
+     */
+    static elementsSpans(elements) {
+        if (!elements) {
+            return null;
+        }
+        return elements.map(element => {
+            const span = document.createElement('span');
+            span.classList.add('element');
+            span.textContent = element;
+            return span;
+        });
+    }
+
     async loadKeys(information) {
+        if (information.keys === null && API) {
+            information.keys = JSON.parse(await this.Class.keysJson(information.value));
+        }
         if (information.keys === null) {
             const keys = await BaseClass.awaitedArray(information.value.keys());
             information.keys = [];

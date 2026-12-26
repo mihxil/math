@@ -191,3 +191,6 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
   where they are located, may be different, and so what the info writes about them.
   The info of solids also has the cuboid and the sphere around them.
 * `AngleConfiguration.Unit` has a fourth unit, `GRADIANS`: a `switch` over its values needs a case for it.
+* `DynamicDateTime#applyWithException` throws `DateTimeNotParsable` for text it cannot even split into words, like
+  `blabla`, instead of the `TokenMgrException` of the parser, which is an `Error`. Its `getParseException()` is then
+  `null`.

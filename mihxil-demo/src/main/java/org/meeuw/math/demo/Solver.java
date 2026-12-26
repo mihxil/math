@@ -63,6 +63,17 @@ public  class Solver<E extends RingElement<E>> {
         this.structure = structure;
     }
 
+    /**
+     * A solver in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
+     * another. For JAX-RS, which makes an instance to call the {@link #events services} on, though they are static.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public Solver() {
+        this((Ring<E>) (Ring<?>) RationalNumbers.INSTANCE);
+    }
+
     native void callBack(long considered, long tried, long total, Expression<E> expression);
 
     native boolean cancelled();

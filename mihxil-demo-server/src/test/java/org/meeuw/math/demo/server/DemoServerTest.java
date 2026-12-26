@@ -21,16 +21,19 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.meeuw.math.demo.Shapes;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assumptions.assumeThat;
 
 /**
  * The demo server, on a free port, serving the page of {@code mihxil-demo}.
@@ -56,14 +59,19 @@ class DemoServerTest {
     }
 
     /**
-     * The page of the demo is found from anywhere in the project, like from where the jar is built.
+     * The page of the demo is found from anywhere in the project, like from where the jar is built. In a project of its
+     * own, as the index.html of the real one is generated, and not checked in.
      */
     @Test
-    void findDirectory() {
-        Path demo = Paths.get("..", DemoServer.DIRECTORY).toAbsolutePath().normalize();
-        assertThat(DemoServer.findDirectory(Paths.get("target"))).isEqualTo(demo);
-        assertThat(DemoServer.findDirectory(Paths.get(".."))).isEqualTo(demo);
-        assertThat(DemoServer.findDirectory(demo.resolve("resources"))).isEqualTo(demo);
+    void findDirectory(@TempDir Path project) throws IOException {
+        Path demo = Files.createDirectories(project.resolve(DemoServer.DIRECTORY));
+        Files.writeString(demo.resolve("index.html"), "<html></html>");
+        Path resources = Files.createDirectories(demo.resolve("resources"));
+        Path target = Files.createDirectories(project.resolve("mihxil-demo-server").resolve("target"));
+        assertThat(DemoServer.findDirectory(target)).isEqualTo(demo);
+        assertThat(DemoServer.findDirectory(project)).isEqualTo(demo);
+        assertThat(DemoServer.findDirectory(resources)).isEqualTo(demo);
+        assertThat(DemoServer.findDirectory(project.getParent())).isEqualTo(project.getParent().resolve(DemoServer.DIRECTORY));
     }
 
     @Test
@@ -133,6 +141,33 @@ class DemoServerTest {
         assertThat(get("/api/solver/inputError?outcome=24&input=8%20x").body()).isNotEmpty();
     }
 
+    @Test
+    void calculatorFields() throws Exception {
+        assertThat(get("/api/calculator/fields").body()).contains("\"name\":\"rational\"");
+        assertThat(get("/api/calculator/keys?field=integers").body()).contains("\"type\":\"element\"");
+        assertThat(get("/api/calculator/validMaximalDuration?duration=5s").body()).isEqualTo("true");
+    }
+
+    /**
+     * A shown result, rounded, is used with its full precision, like in the browser: but only by the same page.
+     */
+    @Test
+    void calculatorRemembers() throws Exception {
+        String calculate = "/api/calculator/calculate?field=real&maximalPrecision=3&session=";
+        assertThat(get(calculate + "one&input=1%2F3").body()).contains("\"result\":\"0.333\"");
+        assertThat(get(calculate + "one&input=0.333%20*%203").body()).contains("\"result\":\"1\"");
+        assertThat(get(calculate + "other&input=0.333%20*%203").body()).contains("\"result\":\"0.999\"");
+    }
+
+    @Test
+    void dateParser() throws Exception {
+        assertThat(get("/api/dateparser/parse?input=2000-01-01%2016:00&zone=Europe/Amsterdam").body())
+            .isEqualTo("2000-01-01T16:00+01:00[Europe/Amsterdam]");
+        HttpResponse<String> wrong = get("/api/dateparser/parse?input=blabla%20x");
+        assertThat(wrong.statusCode()).isEqualTo(400);
+        assertThat(wrong.body()).contains("Lexical error");
+    }
+
     /**
      * A wrong parameter is the fault of the request, and the message says what is wrong.
      */
@@ -174,14 +209,32 @@ class DemoServerTest {
     }
 
     /**
-     * The rest of the page is that of the demo itself, also what it links to elsewhere in the project.
+     * The rest of the page is that of the demo itself, also what it links to elsewhere in the project. Not its index.html,
+     * which is generated, and not checked in, but see {@link #bundledPage()}.
      */
     @Test
     void page() throws Exception {
-        assertThat(get("/").body()).contains("resources/js/shapes.js");
         assertThat(get("/resources/js/base.js").body()).contains("import { API } from './backend.js';");
         assertThat(get("/resources/js/jars.js").statusCode()).isEqualTo(200);
+    }
+
+    /**
+     * What the page links to elsewhere in the project, with symbolic links.
+     */
+    @Test
+    void linked() throws Exception {
+        assumeLinks();
         assertThat(get("/resources/css/demo.css").statusCode()).isEqualTo(200);
+    }
+
+    /**
+     * The page links to its css and jars in docs/, with symbolic links, which git on windows normally makes files with
+     * the path in them.
+     */
+    private static void assumeLinks() {
+        assumeThat(Paths.get("..", DemoServer.DIRECTORY, "resources", "jars"))
+            .as("resources/jars of the demo is a symbolic link, to docs/resources/jars")
+            .isDirectory();
     }
 
     /**
@@ -190,6 +243,7 @@ class DemoServerTest {
      */
     @Test
     void parts() throws Exception {
+        assumeLinks();
         String jar = "/resources/jars/" + JARS.matcher(get("/resources/js/jars.js").body()).results().findFirst().orElseThrow().group(1);
         HttpResponse<String> first = send(HttpRequest.newBuilder(uri(jar)).header("Range", "bytes=0-99").build());
         assertThat(first.statusCode()).isEqualTo(206);

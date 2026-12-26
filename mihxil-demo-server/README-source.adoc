@@ -1,6 +1,6 @@
 = Demo server [[demo_server]]
 
-The xref:../mihxil-demo/README.adoc[demos] normally run entirely in the browser: https://cheerpj.com/[cheerpj] runs the java of `mihxil-demo` there. This module serves the same page, with the java done on the server instead, so far for the shapes, the unit converter and the solver. It is not published to a maven repository, but as a jar with the page in it, on the https://github.com/mihxil/math/releases/tag/demo[release 'demo'], which is replaced with every change. With java 17 or later:
+The xref:../mihxil-demo/README.adoc[demos] normally run entirely in the browser: https://cheerpj.com/[cheerpj] runs the java of `mihxil-demo` there. This module serves the same page, with the java done on the server instead. It is not published to a maven repository, but as a jar with the page in it, on the https://github.com/mihxil/math/releases/tag/demo[release 'demo'], which is replaced with every change. With java 17 or later:
 
 [source,bash]
 ----
@@ -34,9 +34,13 @@ The jar with the page is made by `bundle-page.sh`, from the published page in `d
 
 == How it works
 
-The classes of `mihxil-demo` that the demos call, `Shapes`, `UnitConverter` and `Solver`, carry JAX-RS annotations themselves: with the parameters by name, their static methods are also services. In the browser the annotations are not there, and are ignored. The server (https://resteasy.dev/[RESTEasy] on https://undertow.io/[Undertow]) offers them under `/api`, and serves the page. Its own `resources/js/backend.js` tells the javascript of the page to call those services, instead of loading cheerpj.
+The classes of `mihxil-demo` that the demos call, `Calculator`, `DateParser`, `Shapes`, `UnitConverter` and `Solver`, carry JAX-RS annotations themselves: with the parameters by name, their static methods are also services. In the browser the annotations are not there, and are ignored. The server (https://resteasy.dev/[RESTEasy] on https://undertow.io/[Undertow]) offers them under `/api`, and serves the page. Its own `resources/js/backend.js` tells the javascript of the page to call those services, instead of loading cheerpj.
 
 The solver takes long enough to want to see how far it is, and what it found so far. So `Solver#events` sends that as https://html.spec.whatwg.org/multipage/server-sent-events.html[server-sent events], which the page receives with an `EventSource`. Closing that stops the solving on the server.
+
+The calculator remembers previous results, so that a result that is shown rounded is used with its full precision when it is typed again. On the server it does that for each page: the page sends a random id with every calculation, and the server keeps the calculator of the last 1000 of them (our choice).
+
+The date parser gets the time zone of the browser, as the server may be in another one.
 
 == Performance
 

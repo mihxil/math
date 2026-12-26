@@ -79,6 +79,10 @@ public class DynamicDateTime implements ThrowingFunction<String, ZonedDateTime, 
             String [] lines = string.split("\n");
             String value = lines[e.currentToken.beginLine -1] + "\n" + (" ".repeat(e.currentToken.beginColumn - 1)) + "^" + e.currentToken.image;
             throw new DateTimeNotParsable(e.getMessage() + "\n" + value, e, string);
+        } catch (TokenMgrException e) {
+            // like a character it knows no word with
+            log.log(DEBUG, e.getMessage());
+            throw new DateTimeNotParsable(e.getMessage(), e, string);
         }
     }
 
