@@ -1,18 +1,55 @@
 /* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
 import { JARS, JAR_SIZES } from './jars.js';
-import { API } from './backend.js';
+import { API as SERVER } from './backend.js';
 
 export const NATIVES = {};
 
+/**
+ * Where it is remembered that the java of the demos is to run in the browser, also if the page is served by a server that
+ * can do it.
+ */
+const IN_BROWSER = 'demo.inBrowser';
+
+function inBrowser() {
+    try {
+        return localStorage.getItem(IN_BROWSER) === 'true';
+    } catch (e) {
+        // like when storage is not allowed
+        return false;
+    }
+}
+
+/**
+ * Where the services are that do the java work: those of the server that serves the page (see backend.js), unless it
+ * was chosen to run it in the browser anyway. {@code null} if the java runs in the browser.
+ */
+export const API = SERVER && !inBrowser() ? SERVER : null;
 
 /**
  * Shows, on the page of the demos, the other way to run them: in the browser, how to run them with a server, and with a
- * server, where they run in the browser only.
+ * server, a choice to run them in the browser after all.
  */
 function showBackend() {
     for (const element of document.querySelectorAll('.demo_backend')) {
-        element.querySelector('.demo_backend_browser').hidden = !!API;
-        element.querySelector('.demo_backend_server').hidden = !API;
+        element.querySelector('.demo_backend_browser').hidden = !!SERVER;
+        element.querySelector('.demo_backend_server').hidden = !SERVER;
+        const onServer = element.querySelector('input.demo_backend_on_server');
+        if (onServer) {
+            onServer.checked = !!API;
+            // the demos set up their java once, so start again
+            onServer.addEventListener('change', () => {
+                try {
+                    if (onServer.checked) {
+                        localStorage.removeItem(IN_BROWSER);
+                    } else {
+                        localStorage.setItem(IN_BROWSER, 'true');
+                    }
+                } catch (e) {
+                    console.log("Cannot remember", e);
+                }
+                location.reload();
+            });
+        }
         element.hidden = false;
     }
 }

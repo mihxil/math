@@ -1,6 +1,5 @@
 /* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */
-import { BaseClass, NATIVES } from './base.js';
-import { API } from './backend.js';
+import { API, BaseClass, NATIVES } from './base.js';
 
 let instant;
 
