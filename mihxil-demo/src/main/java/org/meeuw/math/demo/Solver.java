@@ -36,9 +36,10 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 /**
  * A tool to evaluate all possible expressions (of a certain number of rational numbers) (and check if it equals a certain value)
  * <p>
- * Some static methods are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations: {@link #events}
- * sends what it finds, and how far it is, while solving, as server-sent events. Without that server, like in the browser,
- * the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, where
+ * {@link #events} sends what it finds, and how far it is, while solving, as server-sent events. cheerpj has no JAX-RS,
+ * so it ignores the annotations, which are only needed while compiling.
  */
 @Log
 @Path("solver")

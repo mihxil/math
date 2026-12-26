@@ -56,8 +56,10 @@ import static org.meeuw.math.svg.SVGDocument.default3DDocument;
  * and its parameters, all as strings, so that they can be passed straight from the form. It calculates with {@link RealNumber}s: exact numbers, like
  * rational numbers with big decimals, are many times slower, which matters in the browser.
  * <p>
- * The same methods are services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations, with the
- * parameters by name. Without that server, like in the browser, the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with the
+ * same methods, and their parameters by name. cheerpj has no JAX-RS, so it ignores the annotations, which are only
+ * needed while compiling.
  *
  * @since 1.1
  */
@@ -227,7 +229,6 @@ public class Shapes {
         return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
     }
 
-    // tag::svg[]
     /**
      * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
      * of the drawing, also when it is turned.
@@ -302,6 +303,7 @@ public class Shapes {
             throw new IllegalArgumentException("The eye must be in front of the drawing, at a positive distance, but it is " + eye);
         }
 
+        // tag::solid[]
         var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), n);
         var document = default3DDocument(RealField.INSTANCE)
             .withSize(SIZE)
@@ -339,6 +341,7 @@ public class Shapes {
             default -> document.addPolyhedron(new LocatedSolid<>(polyhedron(type, s, h, n), shift, orientation), b -> b
                 .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
         }
+        // end::solid[]
         if (Boolean.parseBoolean(info)) {
             // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
             // in a darker shade of the color of the solid, if it is filled
@@ -430,6 +433,7 @@ public class Shapes {
         boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
         boolean dot = Boolean.parseBoolean(firstVertex);
         boolean touches = Boolean.parseBoolean(touching);
+        // tag::figure[]
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
             .withMetadata(metadata(unitFigure.getDescription()));
@@ -454,6 +458,7 @@ public class Shapes {
         } else {
             document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
         }
+        // end::figure[]
         return marshal(document.buildDocument(), unitFigure.centroid().abs().doubleValue() < CLOSE);
     }
 
@@ -527,7 +532,6 @@ public class Shapes {
     }
 
 
-    // end::svg[]
 
     static Solid<RealNumber, RealNumber> solid(String type, RealNumber size, RealNumber height, int sides) {
         return switch (type) {

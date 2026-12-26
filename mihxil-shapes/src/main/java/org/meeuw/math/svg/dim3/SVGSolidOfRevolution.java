@@ -39,7 +39,9 @@ import static org.meeuw.math.svg.dim3.Drawing.*;
  * that the lines of sight touch), and a number of {@link #rulings}: lines along the side. The part of a circle that is
  * seen is where the side turns to the viewer, and if the circle's flat face turns to the viewer, the rest of it too.
  * What is behind the solid is drawn as {@link #hiddenEdges} says, and everything fades with depth like the edges of a
- * polyhedron. With a {@link #fill} color the faces are filled, the side shaded by a gradient along it.
+ * polyhedron. With a {@link #fill} color the faces are filled, the side shaded in strips, between every two of its
+ * {@link #points}, each by a gradient across it: it is equally bright along its rulings, also those of a cone, which meet
+ * at its apex.
  * <p>
  * When it stands still, the solid hides other solids, and is hidden by them, like a polyhedron.
  *
@@ -166,10 +168,14 @@ public class SVGSolidOfRevolution<
     }
 
     /**
-     * A face to fill: its outline in space, and the brightness at each point of it. For the side, the gradient goes
-     * from {@code from} to {@code to}, with the {@code stops} (offset, brightness) along it.
+     * A face to fill: its outline in space, and the brightness at each point of it: a gradient from {@code from} to
+     * {@code to}, with the {@code stops} (offset, brightness) along it. If {@code along} is given, the brightness is
+     * the same along the line from {@code from} to it (a ruling of the side), so the gradient goes perpendicular to
+     * that. The side is shaded in {@code strips}, one between every two points of its arc, as no single gradient can
+     * shade a cone: its brightness is the same along the lines to its apex, which are not parallel. Only the strips are
+     * shaded then, and the face is only filled.
      */
-    private record Face(List<double[]> outline, double[] from, double[] to, List<double[]> stops, double facing) {
+    private record Face(List<double[]> outline, double[] from, double[] to, double[] along, List<double[]> stops, double facing, List<Face> strips) {
         /**
          * Whether it is turned towards the viewer: {@code facing} is positive.
          */
@@ -340,12 +346,34 @@ public class SVGSolidOfRevolution<
             }
             group.appendChild(polygon);
             if (shaded) {
-                Element shadow = (Element) polygon.cloneNode(true);
-                gradient(g, shadow, faces, projection, shade);
-                group.appendChild(shadow);
-                shade.blend(shadow);
+                int stripCount = faces.get(0).strips().size();
+                if (stripCount == 0) {
+                    shadow(g, group, polygon, faces, projection, shade);
+                } else {
+                    for (int s = 0; s < stripCount; s++) {
+                        int strip = s;
+                        List<Face> strips = faces.stream().map(face -> face.strips().get(strip)).toList();
+                        Element stripPolygon = createElement(g.getOwnerDocument(), "polygon");
+                        stripPolygon.setAttribute("points", points(strips.get(0).outline(), projection, one()));
+                        stripPolygon.setAttribute("stroke", "none");
+                        if (frameList.size() > 1) {
+                            animate(stripPolygon, "points", strips.stream().map(face -> points(face.outline(), projection, one())).toList());
+                        }
+                        shadow(g, group, stripPolygon, strips, projection, shade);
+                    }
+                }
             }
         }
+    }
+
+    /**
+     * Adds the shading layer to the group of a face: the polygon, with the {@link #gradient}.
+     */
+    private void shadow(Element g, Element group, Element polygon, List<Face> faces, Projection<C, C> projection, Shade shade) {
+        Element shadow = (Element) polygon.cloneNode(true);
+        gradient(g, shadow, faces, projection, shade);
+        group.appendChild(shadow);
+        shade.blend(shadow);
     }
 
     /**
@@ -362,7 +390,7 @@ public class SVGSolidOfRevolution<
         for (int a = 0; a < attributes.length; a++) {
             int index = a;
             List<String> values = faces.stream().map(face -> {
-                double[] p = project(index < 2 ? face.from() : face.to(), projection, one());
+                double[] p = index < 2 ? project(face.from(), projection, one()) : gradientEnd(face, projection);
                 return SVG3DGroup.coordinate(p[index % 2]);
             }).toList();
             gradient.setAttribute(attributes[a], values.get(0));
@@ -386,6 +414,27 @@ public class SVGSolidOfRevolution<
         }
         defs(g).appendChild(gradient);
         polygon.setAttribute("fill", "url(#" + id + ")");
+    }
+
+    /**
+     * Where the gradient of a face ends, on the paper: at {@code to}, or, if the brightness is the same along a line,
+     * as far from that line as {@code to}, straight from {@code from}.
+     */
+    private double[] gradientEnd(Face face, Projection<C, C> projection) {
+        double[] to = project(face.to(), projection, one());
+        if (face.along() == null) {
+            return to;
+        }
+        double[] from = project(face.from(), projection, one());
+        double[] along = project(face.along(), projection, one());
+        double[] line = {along[0] - from[0], along[1] - from[1]};
+        double length2 = line[0] * line[0] + line[1] * line[1];
+        if (length2 < 1e-12) {
+            return to;
+        }
+        double[] d = {to[0] - from[0], to[1] - from[1]};
+        double t = (d[0] * line[0] + d[1] * line[1]) / length2;
+        return new double[]{to[0] - t * line[0], to[1] - t * line[1]};
     }
 
     /**
@@ -441,8 +490,8 @@ public class SVGSolidOfRevolution<
         }
 
         if (fill != null) {
-            faces.add(side(placed, frontTo, backTo, -1, projection, light));
-            faces.add(side(placed, frontFrom, frontTo, 1, projection, light));
+            faces.add(side(placed, frontTo, backTo, -1, light));
+            faces.add(side(placed, frontFrom, frontTo, 1, light));
             faces.add(cap(placed, placed.bottom(), placed.bottomRadius(), new double[]{-placed.up()[0], -placed.up()[1], -placed.up()[2]}, bottomFacing, light));
             if (!cone) {
                 faces.add(cap(placed, placed.top(), placed.topRadius(), placed.up(), topFacing, light));
@@ -453,36 +502,37 @@ public class SVGSolidOfRevolution<
 
     /**
      * The part of the side between the angles: the arc of the base, and back along the arc of the top (or the apex).
-     * It is shaded by a gradient from where the arc of the base starts to where it ends.
+     * It is shaded in strips, between every two points of the arc, each by a gradient across it, from the one ruling
+     * to the other.
      */
-    private Face side(Placed placed, double from, double to, double front, Projection<C, C> projection, double[] light) {
+    private Face side(Placed placed, double from, double to, double front, double[] light) {
+        boolean cone = placed.topRadius() == 0;
         List<double[]> bottomArc = arc(placed, placed.bottom(), placed.bottomRadius(), from, to);
+        List<double[]> topArc = cone ? null : arc(placed, placed.top(), placed.topRadius(), from, to);
         List<double[]> outline = new ArrayList<>(bottomArc);
-        if (placed.topRadius() == 0) {
+        if (cone) {
             outline.add(placed.top());
         } else {
-            List<double[]> topArc = arc(placed, placed.top(), placed.topRadius(), from, to);
-            Collections.reverse(topArc);
-            outline.addAll(topArc);
+            List<double[]> reversed = new ArrayList<>(topArc);
+            Collections.reverse(reversed);
+            outline.addAll(reversed);
         }
-        double[] start = project(bottomArc.get(0), projection, one());
-        double[] end = project(bottomArc.get(bottomArc.size() - 1), projection, one());
-        double[] chord = {end[0] - start[0], end[1] - start[1]};
-        double length2 = chord[0] * chord[0] + chord[1] * chord[1];
-        List<double[]> stops = new ArrayList<>();
-        double last = 0;
+        double[] brightness = new double[points];
         for (int i = 0; i < points; i++) {
-            double theta = from + (to - from) * i / (points - 1);
-            double offset = 0;
-            if (length2 > 1e-9) {
-                double[] p = project(bottomArc.get(i), projection, one());
-                offset = ((p[0] - start[0]) * chord[0] + (p[1] - start[1]) * chord[1]) / length2;
-            }
-            // offsets of stops must not decrease
-            last = Math.max(last, Math.min(1, Math.max(0, offset)));
-            stops.add(new double[]{last, brightness(placed.sideNormal(theta), light)});
+            brightness[i] = brightness(placed.sideNormal(from + (to - from) * i / (points - 1)), light);
         }
-        return new Face(outline, bottomArc.get(0), length2 > 1e-9 ? bottomArc.get(bottomArc.size() - 1) : add(bottomArc.get(0), placed.u()), stops, front);
+        List<Face> strips = new ArrayList<>();
+        for (int i = 0; i < points - 1; i++) {
+            double[] top = cone ? placed.top() : topArc.get(i);
+            List<double[]> strip = cone ?
+                List.of(bottomArc.get(i), bottomArc.get(i + 1), top) :
+                List.of(bottomArc.get(i), bottomArc.get(i + 1), topArc.get(i + 1), top);
+            // the gradient goes across the middle of the strip, which narrows towards the apex of a cone
+            double[] nextTop = cone ? placed.top() : topArc.get(i + 1);
+            strips.add(new Face(strip, halfway(bottomArc.get(i), top), halfway(bottomArc.get(i + 1), nextTop), top,
+                List.of(new double[]{0, brightness[i]}, new double[]{1, brightness[i + 1]}), front, List.of()));
+        }
+        return new Face(outline, bottomArc.get(0), bottomArc.get(bottomArc.size() - 1), null, List.of(), front, strips);
     }
 
     /**
@@ -495,7 +545,7 @@ public class SVGSolidOfRevolution<
         for (int i = 0; i < points; i++) {
             stops.add(new double[]{(double) i / (points - 1), brightness});
         }
-        return new Face(outline, center, add(center, placed.u()), stops, front);
+        return new Face(outline, center, add(center, placed.u()), null, stops, front, List.of());
     }
 
     private List<double[]> arc(Placed placed, double[] center, double radius, double from, double to) {
@@ -656,6 +706,10 @@ public class SVGSolidOfRevolution<
         double[] eye = eye(projection);
         double[] towards = eye == null ? doubles(projection.towardsViewer(solid.location().complete())) : null;
         return new ConvexOccluder(outward, p -> eye != null ? minus(eye, p) : towards);
+    }
+
+    private static double[] halfway(double[] a, double[] b) {
+        return new double[]{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2};
     }
 
     private static double[] add(double[] a, double[] b) {

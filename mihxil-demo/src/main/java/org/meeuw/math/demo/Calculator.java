@@ -44,6 +44,15 @@ import org.meeuw.time.TimeUtils;
 import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.PLUS_MINUS;
 import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notation.ROUND_VALUE;
 
+/**
+ * Backend of the calculator demo: parses and evaluates expressions, in one of the {@link FieldInformation structures}.
+ * <p>
+ * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with
+ * {@link #fieldsJson}, {@link #keysJson} and {@link #calculateJson}, which keeps a calculator for every page, so that
+ * it remembers its previous results. cheerpj has no JAX-RS, so it ignores the annotations, which are only needed while
+ * compiling.
+ */
 @Log
 @ToString
 @Path("calculator")

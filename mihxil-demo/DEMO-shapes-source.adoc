@@ -143,10 +143,15 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
 
 [%collapsible, title=java]
 ====
-This is the source code for the above.
+The link:https://github.com/mihxil/math/blob/main/mihxil-demo/src/main/java/org/meeuw/math/demo/Shapes.java[java,window=_blank] that draws the shapes is mostly about the settings of the form. This is where it has `mihxil-shapes` draw a solid, after it worked out how large and where, so that it fills the drawing:
 [source,java]
 ----
-include::src/main/java/org/meeuw/math/demo/Shapes.java[indent=-,tag=svg]
+include::src/main/java/org/meeuw/math/demo/Shapes.java[indent=-,tag=solid]
+----
+And a figure in the plane:
+[source,java]
+----
+include::src/main/java/org/meeuw/math/demo/Shapes.java[indent=-,tag=figure]
 ----
 ====
 [%collapsible, title=javascript]

@@ -29,8 +29,10 @@ import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
  * <p>
  * Everything is exchanged as plain strings (one entry per line), which is easy to use from javascript.
  * <p>
- * The methods the demo uses are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations,
- * with the parameters by name. Without that server, like in the browser, the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with the
+ * methods the demo uses, and their parameters by name. cheerpj has no JAX-RS, so it ignores the annotations, which are
+ * only needed while compiling.
  */
 @Path("unitconverter")
 public class UnitConverter {

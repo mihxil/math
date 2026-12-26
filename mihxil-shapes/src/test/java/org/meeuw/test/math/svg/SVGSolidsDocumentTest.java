@@ -689,14 +689,48 @@ class SVGSolidsDocumentTest {
             .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(0, 1, 0), 10)),
                 b -> b.fill("#336699").rulings(4).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN))
             .buildDocument();
-        // the back of the side and the two circles (seen edge on, so from behind), and the front of the side
-        // and their shading
-        assertThat(filled.getElementsByTagName("polygon").getLength()).isEqualTo(4 * 2);
-        assertThat(filled.getElementsByTagName("linearGradient").getLength()).isEqualTo(4);
+        // the back of the side and the two circles (seen edge on, so from behind), and the front of the side, and
+        // their shading: the sides in strips between the 24 points of their arcs
+        assertThat(filled.getElementsByTagName("polygon").getLength()).isEqualTo(4 + 2 + 2 * 23);
+        assertThat(filled.getElementsByTagName("linearGradient").getLength()).isEqualTo(2 + 2 * 23);
         // no dashes: the near halves, the outline, and the two of the four rulings that are in front
         List<Element> lines = elements(filled.getDocumentElement(), "polyline");
         assertThat(lines).noneMatch(l -> l.hasAttribute("stroke-dasharray"));
         assertThat(lines).hasSize(2 + 2 + 2);
+    }
+
+    /**
+     * The side of a solid of revolution is equally bright along its rulings: it is shaded in strips, each by a gradient
+     * perpendicular to them. Seen tilted, they are not perpendicular to the base, along which a single gradient would go.
+     */
+    @Test
+    void shadedAlongRulings() {
+        Document document = straightOn()
+            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(60)), turned(at(0, 0, 1), 30)),
+                b -> b.fill("#336699").rulings(4))
+            .buildDocument();
+        // a ruling, as drawn
+        double[] ruling = elements(document.getDocumentElement(), "polyline").stream()
+            .map(l -> l.getAttribute("points").trim().split("[ ,]+"))
+            .filter(p -> p.length == 4)
+            .map(p -> new double[]{Double.parseDouble(p[2]) - Double.parseDouble(p[0]), Double.parseDouble(p[3]) - Double.parseDouble(p[1])})
+            .filter(d -> Math.hypot(d[0], d[1]) > 30)
+            .findFirst().orElseThrow();
+        List<Element> strips = elements(document.getDocumentElement(), "linearGradient").stream()
+            .filter(g -> g.getAttribute("id").startsWith("shade-") && g.getElementsByTagName("stop").getLength() == 2)
+            .toList();
+        // the front and the back of the side, both in strips between the 24 points of their arcs
+        assertThat(strips).hasSize(2 * 23);
+        for (Element strip : strips) {
+            double[] across = {
+                Double.parseDouble(strip.getAttribute("x2")) - Double.parseDouble(strip.getAttribute("x1")),
+                Double.parseDouble(strip.getAttribute("y2")) - Double.parseDouble(strip.getAttribute("y1"))};
+            double length = Math.hypot(across[0], across[1]);
+            if (length > 0.5) {
+                double cos = (across[0] * ruling[0] + across[1] * ruling[1]) / length / Math.hypot(ruling[0], ruling[1]);
+                assertThat(cos).isCloseTo(0, within(0.03));
+            }
+        }
     }
 
     /**
@@ -800,7 +834,8 @@ class SVGSolidsDocumentTest {
             .buildDocument();
         List<String> attributes = elements(document.getDocumentElement(), "animate").stream()
             .map(a -> a.getAttribute("attributeName")).distinct().toList();
-        assertThat(attributes).contains("points", "visibility", "stroke-opacity", "x1", "offset", "stop-opacity");
+        // the stops of the strips of shading are at their two sides, only how dark they are changes
+        assertThat(attributes).contains("points", "visibility", "stroke-opacity", "x1", "stop-opacity").doesNotContain("offset");
         assertThat(elements(document.getDocumentElement(), "animate"))
             .allSatisfy(a -> assertThat(a.getAttribute("dur")).isEqualTo("4.0s"));
     }

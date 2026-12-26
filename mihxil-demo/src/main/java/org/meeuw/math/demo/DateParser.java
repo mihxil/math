@@ -26,8 +26,9 @@ import org.meeuw.time.parser.DynamicDateTime;
 /**
  * Parses dates and times, like {@code tomorrow at noon}, with {@link DynamicDateTime}, for the date demo.
  * <p>
- * Also a service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations. Without that server, like in the
- * browser, the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with
+ * {@link #parse}. cheerpj has no JAX-RS, so it ignores the annotations, which are only needed while compiling.
  *
  * @since 1.1
  */

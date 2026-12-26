@@ -191,6 +191,9 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
   where they are located, may be different, and so what the info writes about them.
   The info of solids also has the cuboid and the sphere around them.
 * `AngleConfiguration.Unit` has a fourth unit, `GRADIANS`: a `switch` over its values needs a case for it.
+* The side of a filled cylinder, cone or conical frustum is shaded in strips, each with a gradient of its own, instead of
+  by one gradient along it, which showed dark wedges at the outline of a cone, or of a tilted cylinder. The SVG has more
+  polygons and gradients, and is larger.
 * `DynamicDateTime#applyWithException` throws `DateTimeNotParsable` for text it cannot even split into words, like
   `blabla`, instead of the `TokenMgrException` of the parser, which is an `Error`. Its `getParseException()` is then
   `null`.
