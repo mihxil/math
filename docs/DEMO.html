@@ -1482,9 +1482,10 @@
 <span class="comment">/**
  * A tool to evaluate all possible expressions (of a certain number of rational numbers) (and check if it equals a certain value)
  * &lt;p&gt;
- * Some static methods are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations: {@link #events}
- * sends what it finds, and how far it is, while solving, as server-sent events. Without that server, like in the browser,
- * the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: &lt;a href=&quot;https://cheerpj.com/&quot;&gt;cheerpj&lt;/a&gt;
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, where
+ * {@link #events} sends what it finds, and how far it is, while solving, as server-sent events. cheerpj has no JAX-RS,
+ * so it ignores the annotations, which are only needed while compiling.
  */</span>
 <span class="annotation">@Log</span>
 <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solver</span><span class="delimiter">&quot;</span></span>)
@@ -2092,8 +2093,9 @@ async solveOnServer() {
 <span class="comment">/**
  * Parses dates and times, like {@code tomorrow at noon}, with {@link DynamicDateTime}, for the date demo.
  * &lt;p&gt;
- * Also a service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations. Without that server, like in the
- * browser, the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: &lt;a href=&quot;https://cheerpj.com/&quot;&gt;cheerpj&lt;/a&gt;
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with
+ * {@link #parse}. cheerpj has no JAX-RS, so it ignores the annotations, which are only needed while compiling.
  *
  * @since 1.1
  */</span>
@@ -2340,8 +2342,10 @@ async solveOnServer() {
  * &lt;p&gt;
  * Everything is exchanged as plain strings (one entry per line), which is easy to use from javascript.
  * &lt;p&gt;
- * The methods the demo uses are also services of a server ({@code mihxil-demo-server}), by their JAX-RS annotations,
- * with the parameters by name. Without that server, like in the browser, the annotations are not there, and are ignored.
+ * It is used in two ways. In the browser, the demo calls its java directly: &lt;a href=&quot;https://cheerpj.com/&quot;&gt;cheerpj&lt;/a&gt;
+ * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with the
+ * methods the demo uses, and their parameters by name. cheerpj has no JAX-RS, so it ignores the annotations, which are
+ * only needed while compiling.
  */</span>
 <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">unitconverter</span><span class="delimiter">&quot;</span></span>)
 <span class="directive">public</span> <span class="type">class</span> <span class="class">UnitConverter</span> {
@@ -3108,306 +3112,77 @@ table(rows) {
 <summary class="title">java</summary>
 <div class="content">
 <div class="paragraph">
-<p>This is the source code for the above.</p>
+<p>The <a href="https://github.com/mihxil/math/blob/main/mihxil-demo/src/main/java/org/meeuw/math/demo/Shapes.java" target="_blank" rel="noopener">java</a> that draws the shapes is mostly about the settings of the form. This is where it has <code>mihxil-shapes</code> draw a solid, after it worked out how large and where, so that it fills the drawing:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="comment">/**
- * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
- * of the drawing, also when it is turned.
- *
- * @param type        the {@link Type#name() name} of a type
- * @param height      for the types that have a height, how high they are relative to their edge or radius
- * @param sides       the number of sides, for the polyhedra that have one, like prisms
- * @param angle       how far (in degrees) it is turned around a tilted axis
- * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
- * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
- * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
- * @param axis        the axis it turns around, as {@code x, y, z}, or empty for {@link #AXIS}
- * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
- * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
- * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
- * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
- *                    {@code false}
- * @param grid        whether to draw a grid on the back, the floor and the left side of the space, {@code true} or
- *                    {@code false}
- * @param circumscribedSphere whether to draw the sphere around it
- * @param circumscribedCuboid whether to draw the rectangular cuboid around it, upright
- * @param touching    whether dots show where it touches the sphere and the cuboid around it
- * @param turnAround  the point the axis it turns around goes through, which is in the middle of the drawing:
- *                    {@code origin}, or empty for the origin without the solid moved, so that it fills the drawing best
- *                    when it stands still, or else its center of gravity
- * @return the SVG document, as a string
- */</span>
-<span class="annotation">@GET</span>
-<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solid</span><span class="delimiter">&quot;</span></span>)
-<span class="annotation">@Produces</span>(SVG_MEDIA_TYPE)
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> svg(
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">type</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> type,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">height</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> height,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">sides</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> sides,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">angle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> angle,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">hiddenEdges</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">dashed</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> hiddenEdges,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">fill</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> fill,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">period</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> period,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">axis</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> axis,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">eye</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> eye,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">light</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> light,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">lightColor</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> lightColor,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">info</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> info,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">grid</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> grid,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedSphere</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedSphere,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedCuboid</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedCuboid,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">touching</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> touching,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">turnAround</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
-    <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
-        <span class="keyword">return</span> drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid, touching, turnAround);
-    }
+<pre class="CodeRay highlight"><code data-lang="java"><span class="type">var</span> unit = solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n);
+<span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
+    .withSize(SIZE)
+    .withMetadata(metadata(unit.getDescription()))
+    .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(real(<span class="keyword">new</span> <span class="type">double</span><span class="type">[]</span>{<span class="integer">0</span>, <span class="integer">0</span>, distance})))
+    .withLight(direction(light, LIGHT, <span class="string"><span class="delimiter">&quot;</span><span class="content">The light</span><span class="delimiter">&quot;</span></span>));
+<span class="keyword">if</span> (!blank(lightColor)) {
+    document = document.withLightColor(lightColor.trim());
 }
-
-<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawSolid(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> hiddenEdges, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> period,
-                         <span class="predefined-type">String</span> axis, <span class="predefined-type">String</span> eye, <span class="predefined-type">String</span> light, <span class="predefined-type">String</span> lightColor, <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid,
-                         <span class="predefined-type">String</span> circumscribedSphere, <span class="predefined-type">String</span> circumscribedCuboid, <span class="predefined-type">String</span> touching, <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
-    <span class="type">boolean</span> touches = <span class="predefined-type">Boolean</span>.parseBoolean(touching);
-    <span class="comment">// null for the default, the centroid</span>
-    FieldVector3&lt;RealNumber, RealNumber&gt; around = <span class="string"><span class="delimiter">&quot;</span><span class="content">origin</span><span class="delimiter">&quot;</span></span>.equals(turnAround) || blank(turnAround) ? FieldVector3.origin(RealField.INSTANCE) : <span class="predefined-constant">null</span>;
-    <span class="comment">// a sphere is its own circumscribed sphere</span>
-    <span class="type">boolean</span> sphere = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedSphere) &amp;&amp; !<span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span>.equals(type);
-    <span class="type">boolean</span> cuboid = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedCuboid);
-    <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
-    <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
-    <span class="type">double</span> startAngle = blank(angle) ? <span class="integer">0</span> : <span class="predefined-type">Double</span>.parseDouble(angle.trim());
-    SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(<span class="predefined-type">Locale</span>.ROOT));
-    <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
-    <span class="predefined-type">Duration</span> turn = period(period);
-    FieldVector3&lt;RealNumber, RealNumber&gt; turnAxis = direction(axis, AXIS, <span class="string"><span class="delimiter">&quot;</span><span class="content">The axis</span><span class="delimiter">&quot;</span></span>);
-    <span class="type">double</span> distance = blank(eye) ? EYE : <span class="predefined-type">Double</span>.parseDouble(eye.trim());
-    <span class="keyword">if</span> (!(distance &gt; <span class="integer">0</span>)) {
-        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">The eye must be in front of the drawing, at a positive distance, but it is </span><span class="delimiter">&quot;</span></span> + eye);
-    }
-
-    <span class="type">var</span> unit = solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n);
-    <span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
-        .withSize(SIZE)
-        .withMetadata(metadata(unit.getDescription()))
-        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(real(<span class="keyword">new</span> <span class="type">double</span><span class="type">[]</span>{<span class="integer">0</span>, <span class="integer">0</span>, distance})))
-        .withLight(direction(light, LIGHT, <span class="string"><span class="delimiter">&quot;</span><span class="content">The light</span><span class="delimiter">&quot;</span></span>));
-    <span class="keyword">if</span> (!blank(lightColor)) {
-        document = document.withLightColor(lightColor.trim());
-    }
-    <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
-    <span class="comment">// turned around the axis, it turns further from there</span>
-    Rotation&lt;RealNumber&gt; orientation = startAngle == <span class="integer">0</span> ? <span class="predefined-constant">null</span> : RotationGroup.of(RealField.INSTANCE).rotation(turnAxis, RealNumber.of(<span class="predefined-type">Math</span>.toRadians(startAngle)));
-    <span class="type">double</span> fitting = fittingRadius(distance);
-    <span class="comment">// the point it turns around, of the unit solid, which is put in the middle</span>
-    FieldVector3&lt;RealNumber, RealNumber&gt; middle = around == <span class="predefined-constant">null</span> ? unit.centroid() : around;
-    <span class="type">double</span> scale = fitting / reach(unit.circumscribedSphere(), middle);
-    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
-        <span class="comment">// a cube around the sphere the solid fits in, with as many lines in each direction</span>
-        RealNumber side = RealNumber.of(<span class="integer">2</span> * fitting);
-        RealNumber spacing = RealNumber.of(<span class="integer">2</span> * fitting / GRID);
-        document.addGrid(b -&gt; b
-            .size(<span class="keyword">new</span> RectangularCuboid&lt;&gt;(side, side, side))
-            .spacing(<span class="keyword">new</span> RectangularCuboid&lt;&gt;(spacing, spacing, spacing)));
-    }
-    RealNumber s = RealNumber.of(scale);
-    RealNumber h = RealNumber.of(scale * proportion);
-    <span class="comment">// moved so that the point it turns around is in the middle</span>
-    FieldVector3&lt;RealNumber, RealNumber&gt; shift = (orientation == <span class="predefined-constant">null</span> ? middle : orientation.rotate(middle)).times(s).negation();
-    <span class="keyword">switch</span> (type) {
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(s), shift, orientation), b -&gt; b
-            .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid).touchingPoints(touches));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(<span class="keyword">new</span> LocatedSolid&lt;&gt;(conicalFrustum(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-        <span class="keyword">default</span> -&gt; document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(polyhedron(type, s, h, n), shift, orientation), b -&gt; b
-            .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
-    }
-    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
-        <span class="comment">// about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn</span>
-        <span class="comment">// in a darker shade of the color of the solid, if it is filled</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(LocatedSolid.atOrigin(unit, orientation))).period(turn).axis(turnAxis).frames(INFO_FRAMES).color(SVGInfo.colorFor(color)));
-    }
-    <span class="keyword">return</span> marshal(document.buildDocument(), unit.centroid().abs().doubleValue() &lt; CLOSE);
+<span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
+<span class="comment">// turned around the axis, it turns further from there</span>
+Rotation&lt;RealNumber&gt; orientation = startAngle == <span class="integer">0</span> ? <span class="predefined-constant">null</span> : RotationGroup.of(RealField.INSTANCE).rotation(turnAxis, RealNumber.of(<span class="predefined-type">Math</span>.toRadians(startAngle)));
+<span class="type">double</span> fitting = fittingRadius(distance);
+<span class="comment">// the point it turns around, of the unit solid, which is put in the middle</span>
+FieldVector3&lt;RealNumber, RealNumber&gt; middle = around == <span class="predefined-constant">null</span> ? unit.centroid() : around;
+<span class="type">double</span> scale = fitting / reach(unit.circumscribedSphere(), middle);
+<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
+    <span class="comment">// a cube around the sphere the solid fits in, with as many lines in each direction</span>
+    RealNumber side = RealNumber.of(<span class="integer">2</span> * fitting);
+    RealNumber spacing = RealNumber.of(<span class="integer">2</span> * fitting / GRID);
+    document.addGrid(b -&gt; b
+        .size(<span class="keyword">new</span> RectangularCuboid&lt;&gt;(side, side, side))
+        .spacing(<span class="keyword">new</span> RectangularCuboid&lt;&gt;(spacing, spacing, spacing)));
 }
-
-<span class="comment">/**
- * Draws a figure in the plane, on a grid, with what is known about it. It is as large as fits: its
- * {@link Figure#circumscribedCircle() circumscribed circle} fills the height of the drawing.
- *
- * @param type                   the {@link Type#name() name} of a type with 2 {@link Type#dimensions()}
- * @param height                 the second radius of an ellipse relative to the first, or the height of a
- *                               rectangle relative to its width
- * @param sides                  the number of sides of a regular polygon
- * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
- *                               side of a parallelogram relative to its base, or empty for {@value #RATIO}
- * @param seed                   the seed of the random points, of a convex hull, or empty for 0
- * @param angle                  how far (in degrees) it is turned
- * @param fill                   the color to fill it with, like {@code #6699cc}, or empty not to fill it
- * @param opaque                 whether the fill is opaque, or else lets through what is behind it
- * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
- * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
- * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
- * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
- * @param firstVertex            whether a dot shows the first vertex of a polygon
- * @param touching               whether dots show where it touches the circle and the rectangle around it
- * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
- * @param grid                   whether to draw a grid
- * @param turnAround             what it turns around if it turns, which is in the middle of the drawing:
- *                               {@code origin}, or empty for the origin without the figure moved, so that it fills
- *                               the drawing best when it stands still, or else its center of gravity
- * @return the SVG document, as a string
- */</span>
-<span class="annotation">@GET</span>
-<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">figure</span><span class="delimiter">&quot;</span></span>)
-<span class="annotation">@Produces</span>(SVG_MEDIA_TYPE)
-<span class="directive">public</span> <span class="directive">static</span> <span class="predefined-type">String</span> figure(
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">type</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> type,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">height</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> height,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">ratio</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> ratio,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">sides</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> sides,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">seed</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> seed,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">angle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> angle,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">fill</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> fill,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">opaque</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> opaque,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">period</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> period,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedCircle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedCircle,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">circumscribedRectangle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> circumscribedRectangle,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">inscribedCircle</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> inscribedCircle,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">firstVertex</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> firstVertex,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">touching</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> touching,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">info</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> info,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">grid</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> grid,
-    <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">turnAround</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
-    <span class="keyword">try</span> (<span class="type">var</span> reset = inDegrees()) {
-        <span class="keyword">return</span> drawFigure(type, height, ratio, sides, seed, angle, fill, opaque, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
-    }
+RealNumber s = RealNumber.of(scale);
+RealNumber h = RealNumber.of(scale * proportion);
+<span class="comment">// moved so that the point it turns around is in the middle</span>
+FieldVector3&lt;RealNumber, RealNumber&gt; shift = (orientation == <span class="predefined-constant">null</span> ? middle : orientation.rotate(middle)).times(s).negation();
+<span class="keyword">switch</span> (type) {
+    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(s), shift, orientation), b -&gt; b
+        .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid).touchingPoints(touches));
+    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
+    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
+    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(<span class="keyword">new</span> LocatedSolid&lt;&gt;(conicalFrustum(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
+    <span class="keyword">default</span> -&gt; document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(polyhedron(type, s, h, n), shift, orientation), b -&gt; b
+        .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And a figure in the plane:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
+    .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
+    .withMetadata(metadata(unitFigure.getDescription()));
+<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
+    document.addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
 }
-
-<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> drawFigure(<span class="predefined-type">String</span> type, <span class="predefined-type">String</span> height, <span class="predefined-type">String</span> ratio, <span class="predefined-type">String</span> sides, <span class="predefined-type">String</span> seed, <span class="predefined-type">String</span> angle, <span class="predefined-type">String</span> fill, <span class="predefined-type">String</span> opaque, <span class="predefined-type">String</span> period,
-                            <span class="predefined-type">String</span> circumscribedCircle, <span class="predefined-type">String</span> circumscribedRectangle, <span class="predefined-type">String</span> inscribedCircle, <span class="predefined-type">String</span> firstVertex, <span class="predefined-type">String</span> touching,
-                            <span class="predefined-type">String</span> info, <span class="predefined-type">String</span> grid, <span class="predefined-type">String</span> turnAround) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
-    <span class="type">double</span> proportion = blank(height) ? <span class="integer">1</span> : <span class="predefined-type">Double</span>.parseDouble(height.trim());
-    RealNumber second = RealNumber.of(blank(ratio) ? RATIO : <span class="predefined-type">Double</span>.parseDouble(ratio.trim()));
-    <span class="predefined-type">String</span> color = blank(fill) ? <span class="predefined-constant">null</span> : fill.trim();
-    <span class="type">int</span> n = blank(sides) ? <span class="integer">5</span> : <span class="predefined-type">Integer</span>.parseInt(sides.trim());
-    <span class="type">long</span> randomSeed = blank(seed) ? <span class="integer">0</span> : <span class="predefined-type">Long</span>.parseLong(seed.trim());
-    <span class="comment">// also parts of degrees, for a snapshot of a turning figure</span>
-    <span class="comment">// a round figure is not turned: that would show nothing</span>
-    <span class="type">boolean</span> round = ROUND.contains(type);
-    Angle turned = blank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(<span class="keyword">new</span> <span class="predefined-type">BigDecimal</span>(angle.trim())).dividedBy(<span class="integer">360</span>));
-    <span class="predefined-type">Duration</span> turn = round ? <span class="predefined-constant">null</span> : period(period);
-    Figure&lt;RealNumber, RealNumber&gt; unitFigure = figure(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), second, n, randomSeed);
-    LocatedFigure&lt;RealNumber, RealNumber, Figure&lt;RealNumber, RealNumber&gt;&gt; placed = LocatedFigure.atOrigin(unitFigure, turned);
-    LocatedFigure&lt;RealNumber, RealNumber, Circle&lt;RealNumber, RealNumber&gt;&gt; unit = placed.circumscribedCircle();
-    <span class="comment">// null for the default, the centroid</span>
-    FieldVector2&lt;RealNumber, RealNumber&gt; around = <span class="string"><span class="delimiter">&quot;</span><span class="content">origin</span><span class="delimiter">&quot;</span></span>.equals(turnAround) || blank(turnAround) ? FieldVector2.origin(RealField.INSTANCE) : <span class="predefined-constant">null</span>;
-    <span class="comment">// the point it turns around, which is put in the middle</span>
-    FieldVector2&lt;RealNumber, RealNumber&gt; middle = placed.place(around == <span class="predefined-constant">null</span> ? unitFigure.centroid() : around);
-    <span class="type">double</span> scale = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>
-        / (unit.location().minus(middle).abs().doubleValue() + unit.shape().radius().doubleValue());
-    RealNumber s = RealNumber.of(scale);
-    FieldVector2&lt;RealNumber, RealNumber&gt; shift = middle.times(s).negation();
-    <span class="predefined-type">Double</span> opacity = <span class="predefined-type">Boolean</span>.parseBoolean(opaque) ? <span class="predefined-constant">null</span> : FILL_OPACITY;
-    <span class="comment">// a round figure is its own circumscribed circle</span>
-    <span class="type">boolean</span> circle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedCircle) &amp;&amp; !round;
-    <span class="type">boolean</span> rectangle = <span class="predefined-type">Boolean</span>.parseBoolean(circumscribedRectangle);
-    <span class="type">boolean</span> dot = <span class="predefined-type">Boolean</span>.parseBoolean(firstVertex);
-    <span class="type">boolean</span> touches = <span class="predefined-type">Boolean</span>.parseBoolean(touching);
-    <span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
-        .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
-        .withMetadata(metadata(unitFigure.getDescription()));
-    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
-        document.addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
-    }
-    <span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
-        <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
-        <span class="comment">// in a darker shade of the color of the figure, if it is filled</span>
-        document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
-    }
-    Figure&lt;RealNumber, RealNumber&gt; figure = unitFigure.times(s);
-    <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
-        document.addCircle(c, b -&gt; b.location(shift).angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-    } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Ellipse&lt;RealNumber, RealNumber&gt; ellipse) {
-        document.addEllipse(ellipse, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-    } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> RegularPolygon&lt;RealNumber, RealNumber&gt; polygon) {
-        document.addRegularPolygon(polygon, b -&gt; b.location(shift).angle(turned)
-            .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-    } <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> OutlinedFigure&lt;RealNumber, RealNumber&gt; outlined) {
-        document.addOutlinedFigure(outlined, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-    } <span class="keyword">else</span> {
-        document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-    }
-    <span class="keyword">return</span> marshal(document.buildDocument(), unitFigure.centroid().abs().doubleValue() &lt; CLOSE);
+<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
+    <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
+    <span class="comment">// in a darker shade of the color of the figure, if it is filled</span>
+    document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
 }
-
-<span class="comment">/**
- * How close, relative to the size of the unit shape, its center of gravity must be to its origin to be the same
- * point. Our choice, for rounding.
- */</span>
-<span class="directive">static</span> <span class="directive">final</span> <span class="type">double</span> CLOSE = <span class="float">1e-9</span>;
-
-<span class="comment">/**
- * The document as a string. Whether turning around the origin is the same as around the center of gravity is set
- * on it, as {@code data-centroid-at-origin}, so that the choice between them need only be offered if it is not.
- */</span>
-<span class="directive">private</span> <span class="directive">static</span> <span class="predefined-type">String</span> marshal(org.w3c.dom.Document document, <span class="type">boolean</span> centroidAtOrigin) <span class="directive">throws</span> <span class="exception">TransformerException</span> {
-    document.getDocumentElement().setAttribute(<span class="string"><span class="delimiter">&quot;</span><span class="content">data-centroid-at-origin</span><span class="delimiter">&quot;</span></span>, <span class="predefined-type">String</span>.valueOf(centroidAtOrigin));
-    <span class="predefined-type">StringWriter</span> writer = <span class="keyword">new</span> <span class="predefined-type">StringWriter</span>();
-    SVG.marshal(document, <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(writer));
-    <span class="keyword">return</span> writer.toString();
-}
-
-<span class="comment">/**
- * How far the solid can reach from the point it turns around: the distance of the center of its circumscribed
- * sphere to that, plus its radius.
- */</span>
-<span class="directive">static</span> <span class="type">double</span> reach(LocatedSolid&lt;RealNumber, RealNumber, Sphere&lt;RealNumber, RealNumber&gt;&gt; sphere, FieldVector3&lt;RealNumber, RealNumber&gt; around) {
-    <span class="keyword">return</span> sphere.location().minus(around).abs().doubleValue() + sphere.shape().radius().doubleValue();
-}
-
-<span class="comment">/**
- * The radius of a sphere at the origin of which the projection fills the height of the drawing (less a margin for
- * the lines): seen from the eye at distance {@code D}, a sphere with radius {@code r} looks like a circle with
- * radius {@code r D / √(D² - r²)}. Calculated by us.
- */</span>
-<span class="directive">static</span> <span class="type">double</span> fittingRadius(<span class="type">double</span> eye) {
-    <span class="type">double</span> target = MARGIN * <span class="predefined-type">Math</span>.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / <span class="integer">2</span>;
-    <span class="keyword">return</span> target * eye / <span class="predefined-type">Math</span>.sqrt(eye * eye + target * target);
-}
-
-<span class="comment">/**
- * Three numbers, like {@code 1, 2, 0}, or the default if empty.
- */</span>
-<span class="directive">static</span> <span class="type">double</span><span class="type">[]</span> vector(<span class="predefined-type">String</span> text, <span class="predefined-type">String</span> defaultValue, <span class="predefined-type">String</span> name) {
-    <span class="predefined-type">String</span><span class="type">[]</span> parts = (blank(text) ? defaultValue : text).trim().split(<span class="string"><span class="delimiter">&quot;</span><span class="content">[</span><span class="char">\\</span><span class="content">s,;]+</span><span class="delimiter">&quot;</span></span>);
-    <span class="keyword">if</span> (parts.length != <span class="integer">3</span>) {
-        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(name + <span class="string"><span class="delimiter">&quot;</span><span class="content"> needs three numbers, x, y and z, like </span><span class="delimiter">&quot;</span></span> + defaultValue + <span class="string"><span class="delimiter">&quot;</span><span class="content">, but is '</span><span class="delimiter">&quot;</span></span> + text + <span class="string"><span class="delimiter">&quot;</span><span class="content">'</span><span class="delimiter">&quot;</span></span>);
-    }
-    <span class="type">double</span><span class="type">[]</span> result = <span class="keyword">new</span> <span class="type">double</span>[<span class="integer">3</span>];
-    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; <span class="integer">3</span>; i++) {
-        result[i] = <span class="predefined-type">Double</span>.parseDouble(parts[i]);
-    }
-    <span class="keyword">return</span> result;
-}
-
-<span class="comment">/**
- * Like {@link #vector}, but it must not be zero, since it is a direction.
- */</span>
-<span class="directive">static</span> FieldVector3&lt;RealNumber, RealNumber&gt; direction(<span class="predefined-type">String</span> text, <span class="predefined-type">String</span> defaultValue, <span class="predefined-type">String</span> name) {
-    <span class="type">double</span><span class="type">[]</span> v = vector(text, defaultValue, name);
-    <span class="keyword">if</span> (dot(v, v) == <span class="integer">0</span>) {
-        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(name + <span class="string"><span class="delimiter">&quot;</span><span class="content"> has no direction: </span><span class="delimiter">&quot;</span></span> + text);
-    }
-    <span class="keyword">return</span> real(v);
-}
-
-<span class="directive">private</span> <span class="directive">static</span> FieldVector3&lt;RealNumber, RealNumber&gt; real(<span class="type">double</span><span class="type">[]</span> v) {
-    <span class="keyword">return</span> FieldVector3.of(RealNumber.of(v[<span class="integer">0</span>]), RealNumber.of(v[<span class="integer">1</span>]), RealNumber.of(v[<span class="integer">2</span>]));
-}
-
-<span class="directive">private</span> <span class="directive">static</span> <span class="type">double</span> dot(<span class="type">double</span><span class="type">[]</span> a, <span class="type">double</span><span class="type">[]</span> b) {
-    <span class="keyword">return</span> a[<span class="integer">0</span>] * b[<span class="integer">0</span>] + a[<span class="integer">1</span>] * b[<span class="integer">1</span>] + a[<span class="integer">2</span>] * b[<span class="integer">2</span>];
+Figure&lt;RealNumber, RealNumber&gt; figure = unitFigure.times(s);
+<span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
+    document.addCircle(c, b -&gt; b.location(shift).angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
+} <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Ellipse&lt;RealNumber, RealNumber&gt; ellipse) {
+    document.addEllipse(ellipse, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
+} <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> RegularPolygon&lt;RealNumber, RealNumber&gt; polygon) {
+    document.addRegularPolygon(polygon, b -&gt; b.location(shift).angle(turned)
+        .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
+} <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> OutlinedFigure&lt;RealNumber, RealNumber&gt; outlined) {
+    document.addOutlinedFigure(outlined, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
+} <span class="keyword">else</span> {
+    document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
 }</code></pre>
 </div>
 </div>
@@ -3459,7 +3234,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-26 11:29:35 UTC
+Last updated 2026-12-26 11:42:36 UTC
 </div>
 </div>
 </body>
