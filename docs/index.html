@@ -2195,11 +2195,11 @@ the information about it (<code>addInfo()</code>), and the circles and the recta
         .withSize(size)
         .addGrid(b -&gt; b.spacing(spacing))
         .addInfo()
-        .addRegularPolygon(polygon, s -&gt; s
+        .addFigure(polygon, SVGRegularPolygon.regularPolygonSettings(s -&gt; s
             .circumscribedCircle(<span class="predefined-constant">true</span>)
             .circumscribedRectangle(<span class="predefined-constant">true</span>)
             .inscribedCircle(<span class="predefined-constant">true</span>)
-        )
+        ))
         ;
 
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest,  n +<span class="string"><span class="delimiter">&quot;</span><span class="content">-gon.svg</span><span class="delimiter">&quot;</span></span>))) {
@@ -2214,14 +2214,14 @@ the information about it (<code>addInfo()</code>), and the circles and the recta
             .withSize(size)
             .addGrid(b -&gt; b.spacing(spacing))
             .addInfo()
-            .addRegularPolygon(
+            .addFigure(
                 <span class="keyword">new</span> RegularPolygon&lt;&gt;(<span class="integer">3</span>, element(size.width().doubleValue() / <span class="integer">2</span>)),
-                s -&gt; s
+                SVGRegularPolygon.regularPolygonSettings(s -&gt; s
                     .angle(Angle.degrees(<span class="integer">10</span>))
                     .circumscribedCircle(<span class="predefined-constant">true</span>)
                     .circumscribedRectangle(<span class="predefined-constant">true</span>)
                     .inscribedCircle(<span class="predefined-constant">true</span>)
-            ), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
+            )), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
 }</code></pre>
 </div>
@@ -2256,7 +2256,7 @@ attributes of what is drawn can be changed, like the color of the rectangle arou
         .withSize(size)
         .addGrid(b -&gt; b.spacing( spacing))
         .addInfo()
-        .addPolygon(rectangle, s -&gt; {
+        .addFigure(rectangle, s -&gt; {
             s.angle(Angle.degrees(<span class="integer">10</span>));
             s.circumscribedCircle(<span class="predefined-constant">true</span>);
             s.circumscribedRectangle(<span class="predefined-constant">true</span>);
@@ -2274,7 +2274,7 @@ attributes of what is drawn can be changed, like the color of the rectangle arou
             .withSize(size)
             .addGrid(b -&gt; b.spacing(spacing))
             .addInfo()
-            .addCircle(<span class="keyword">new</span> Circle&lt;&gt;(RationalNumber.of(<span class="integer">100</span>)), s -&gt; s
+            .addFigure(<span class="keyword">new</span> Circle&lt;&gt;(RationalNumber.of(<span class="integer">100</span>)), s -&gt; s
                 .circumscribedRectangle(<span class="predefined-constant">true</span>)
                 .circumscribedRectangleAttributes(e -&gt; {
                     e.setAttribute(<span class="string"><span class="delimiter">&quot;</span><span class="content">stroke</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">red</span><span class="delimiter">&quot;</span></span>);
@@ -2297,7 +2297,7 @@ attributes of what is drawn can be changed, like the color of the rectangle arou
         .withSize(size)
         .addGrid(b -&gt; b.spacing(spacing))
         .addInfo()
-        .addEllipse(ellipse, s -&gt; s
+        .addFigure(ellipse, s -&gt; s
             .angle(Angle.degrees(<span class="integer">45</span>))
             .circumscribedCircle(<span class="predefined-constant">true</span>)
             .circumscribedRectangle(<span class="predefined-constant">true</span>)
@@ -2339,7 +2339,7 @@ hidden behind the solid itself are dashed.</p>
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(-<span class="integer">120</span>, -<span class="integer">120</span>, <span class="integer">220</span>)))
         .addGrid(b -&gt; b.spacing(RectangularCuboid.of(<span class="integer">20</span>, <span class="integer">20</span>, <span class="integer">20</span>)))
         .addInfo()
-        .addPolyhedron(cuboid, s -&gt; s.vertices(<span class="predefined-constant">true</span>));
+        .addSolid(cuboid, SVGPolyhedron.settings(s -&gt; s.vertices(<span class="predefined-constant">true</span>)));
 
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">cuboid.svg</span><span class="delimiter">&quot;</span></span>))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
@@ -2372,7 +2372,7 @@ orientation (a <code>Rotation</code>, here around an axis), a solid is drawn tur
     <span class="type">int</span><span class="type">[]</span> edges = {<span class="integer">50</span>, <span class="integer">40</span>, <span class="integer">45</span>, <span class="integer">25</span>, <span class="integer">35</span>};
     PlatonicSolidEnum<span class="type">[]</span> types = PlatonicSolidEnum.values();
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; types.length; i++) {
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> PlatonicSolid&lt;&gt;(types[i], RationalNumber.of(edges[i])),
             FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO),
             <span class="comment">// turned a bit, to show some depth</span>
@@ -2410,7 +2410,7 @@ orientation (a <code>Rotation</code>, here around an axis), a solid is drawn tur
     <span class="type">int</span><span class="type">[]</span> edges = {<span class="integer">50</span>, <span class="integer">40</span>, <span class="integer">45</span>, <span class="integer">25</span>, <span class="integer">35</span>};
     PlatonicSolidEnum<span class="type">[]</span> types = PlatonicSolidEnum.values();
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; types.length; i++) {
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> PlatonicSolid&lt;&gt;(types[i], RationalNumber.of(edges[i])),
             FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)), s -&gt; s
             <span class="comment">// once around in 20 seconds, around a slightly tilted axis</span>
@@ -2444,7 +2444,7 @@ orientation (a <code>Rotation</code>, here around an axis), a solid is drawn tur
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; types.length; i++) {
         <span class="comment">// the edge length that gives a circumradius of about 32</span>
         <span class="type">double</span> circumradius = <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(types[i], RealNumber.of(<span class="float">1.0</span>)).vertices().findFirst().orElseThrow().abs().doubleValue();
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(types[i], RationalNumber.of(<span class="predefined-type">Math</span>.round(<span class="integer">320</span> / circumradius), <span class="integer">10</span>)),
             FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * (i % <span class="integer">5</span>)), RationalNumber.of(-<span class="integer">80</span> + <span class="integer">80</span> * (i / <span class="integer">5</span>)), RationalNumber.ZERO),
             turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), s -&gt; {}
@@ -2477,7 +2477,7 @@ dodecahedron and the rhombic triacontahedron, of which all faces are rhombi.</p>
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; types.length; i++) {
         <span class="comment">// the shortest edge that gives a circumradius of about 32. The vertices are not all equally far away.</span>
         <span class="type">double</span> circumradius = <span class="keyword">new</span> CatalanSolid&lt;&gt;(types[i], RealNumber.of(<span class="float">1.0</span>)).vertices().mapToDouble(v -&gt; v.abs().doubleValue()).max().orElseThrow();
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             <span class="keyword">new</span> CatalanSolid&lt;&gt;(types[i], RationalNumber.of(<span class="predefined-type">Math</span>.round(<span class="integer">320</span> / circumradius), <span class="integer">10</span>)),
             FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * (i % <span class="integer">5</span>)), RationalNumber.of(-<span class="integer">80</span> + <span class="integer">80</span> * (i / <span class="integer">5</span>)), RationalNumber.ZERO),
             turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), s -&gt; {}
@@ -2519,7 +2519,7 @@ or left out (<code>HIDDEN</code>).</p>
             point(<span class="integer">0</span>, <span class="integer">30</span>, <span class="integer">0</span>))
     );
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; solids.size(); i++) {
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             solids.get(i),
             FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO)),
             s -&gt; s
@@ -2563,19 +2563,19 @@ die), and a frustum a pyramid or a cone with its top cut off.</p>
         <span class="keyword">new</span> Frustum&lt;&gt;(<span class="integer">6</span>, RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">15</span>), RationalNumber.of(<span class="integer">40</span>))
     );
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; polyhedra.size(); i++) {
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(polyhedra.get(i), point(-<span class="integer">120</span> + <span class="integer">80</span> * i, <span class="integer">0</span>, <span class="integer">0</span>)), s -&gt; s
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(polyhedra.get(i), point(-<span class="integer">120</span> + <span class="integer">80</span> * i, <span class="integer">0</span>, <span class="integer">0</span>)), s -&gt; s
             .period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>))
             .frames(<span class="integer">36</span>)
             .fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#cc9966</span><span class="delimiter">&quot;</span></span>)
             .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">5</span>), RationalNumber.ZERO)));
     }
-    document.addConicalFrustum(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> ConicalFrustum&lt;&gt;(RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">15</span>), RationalNumber.of(<span class="integer">40</span>)), point(<span class="integer">120</span>, <span class="integer">0</span>, <span class="integer">0</span>)), s -&gt; s
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> ConicalFrustum&lt;&gt;(RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">15</span>), RationalNumber.of(<span class="integer">40</span>)), point(<span class="integer">120</span>, <span class="integer">0</span>, <span class="integer">0</span>)), SVGSolidOfRevolution.settings(s -&gt; s
         .period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>))
         .frames(<span class="integer">36</span>)
         .fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#cc9966</span><span class="delimiter">&quot;</span></span>)
         .rulings(<span class="integer">12</span>)
-        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">5</span>), RationalNumber.ZERO)));
+        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">5</span>), RationalNumber.ZERO))));
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, <span class="string"><span class="delimiter">&quot;</span><span class="content">bipyramids-and-frusta.svg</span><span class="delimiter">&quot;</span></span>))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
@@ -2620,12 +2620,12 @@ changed afterwards, e.g. with CSS, without drawing the solid again.</p>
     <span class="predefined-type">String</span><span class="type">[]</span> colors = {<span class="string"><span class="delimiter">&quot;</span><span class="content">#3366cc</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#dc3912</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#ff9900</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#109618</span><span class="delimiter">&quot;</span></span>, <span class="string"><span class="delimiter">&quot;</span><span class="content">#990099</span><span class="delimiter">&quot;</span></span>};
     <span class="keyword">for</span> (<span class="type">int</span> i = <span class="integer">0</span>; i &lt; solids.size(); i++) {
         <span class="predefined-type">String</span> color = colors[i];
-        document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
             solids.get(i),
             FieldVector3.of(RationalNumber.of(-<span class="integer">160</span> + <span class="integer">80</span> * i), RationalNumber.ZERO, RationalNumber.ZERO),
-            turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), degrees)), s -&gt; how.accept(s
+            turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), degrees)), SVGPolyhedron.settings(s -&gt; how.accept(s
             .fill(color)
-            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))));
+            .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO)))));
     }
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
@@ -2661,12 +2661,12 @@ solids are only drawn from far to near.</p>
         .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
     Rotation&lt;BigDecimalElement&gt; turned = turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>);
-    document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(-<span class="integer">35</span>, -<span class="integer">10</span>, -<span class="integer">60</span>), turned), how);
-    document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(<span class="integer">35</span>)), point(<span class="integer">10</span>, <span class="integer">15</span>, <span class="integer">20</span>), turned), how);
-    document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(<span class="integer">20</span>)), point(<span class="integer">50</span>, -<span class="integer">25</span>, -<span class="integer">30</span>), turned), how);
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(-<span class="integer">35</span>, -<span class="integer">10</span>, -<span class="integer">60</span>), turned), SVGPolyhedron.settings(how));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.ICOSAHEDRON, RationalNumber.of(<span class="integer">35</span>)), point(<span class="integer">10</span>, <span class="integer">15</span>, <span class="integer">20</span>), turned), SVGPolyhedron.settings(how));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> ArchimedeanSolid&lt;&gt;(ArchimedeanSolidEnum.TRUNCATED_OCTAHEDRON, RationalNumber.of(<span class="integer">20</span>)), point(<span class="integer">50</span>, -<span class="integer">25</span>, -<span class="integer">30</span>), turned), SVGPolyhedron.settings(how));
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
@@ -2681,7 +2681,7 @@ solids are only drawn from far to near.</p>
 <div class="sect3">
 <h4 id="_spheres">11.2.10. Spheres</h4>
 <div class="paragraph">
-<p>Spheres are drawn like a globe, with meridians and parallels around an axis, with <code>addSphere</code>. They hide, and are
+<p>Spheres are drawn like a globe, with meridians and parallels around an axis (<code>SVGSphere.settings</code>). They hide, and are
 hidden by, other solids too. A turning sphere still hides others, but only the order of drawing hides it.</p>
 </div>
 <div class="listingblock">
@@ -2701,12 +2701,12 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
     <span class="type">var</span> document = default3DDocument()
         .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
-    document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">40</span>)), point(-<span class="integer">30</span>, <span class="integer">0</span>, <span class="integer">0</span>)), s -&gt; sphere.accept(s
-        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(-<span class="integer">3</span>), RationalNumber.of(<span class="integer">1</span>)))));
-    document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
-        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(<span class="integer">35</span>, <span class="integer">10</span>, -<span class="integer">40</span>), turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), p -&gt; polyhedron.accept(p
-        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO))));
-    document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">15</span>)), point(<span class="integer">45</span>, <span class="integer">5</span>, <span class="integer">40</span>)), sphere);
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">40</span>)), point(-<span class="integer">30</span>, <span class="integer">0</span>, <span class="integer">0</span>)), SVGSphere.settings(s -&gt; sphere.accept(s
+        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(-<span class="integer">3</span>), RationalNumber.of(<span class="integer">1</span>))))));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">60</span>)), point(<span class="integer">35</span>, <span class="integer">10</span>, -<span class="integer">40</span>), turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">30</span>)), SVGPolyhedron.settings(p -&gt; polyhedron.accept(p
+        .axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO)))));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">15</span>)), point(<span class="integer">45</span>, <span class="integer">5</span>, <span class="integer">40</span>)), SVGSphere.settings(sphere));
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
@@ -2722,8 +2722,8 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
 <div class="sect3">
 <h4 id="_cylinders_and_cones">11.2.11. Cylinders and cones</h4>
 <div class="paragraph">
-<p>Cylinders and cones are drawn with <code>addCylinder</code> and <code>addCone</code>: their circles, the outline of the side, and lines along
-the side (<code>rulings</code>). Like polyhedra, they can be turned, turn, be filled, and hide other solids.</p>
+<p>Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (<code>rulings</code>, one of
+the <code>SVGSolidOfRevolution.settings</code>). Like polyhedra, they can be turned, turn, be filled, and hide other solids.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2741,11 +2741,11 @@ the side (<code>rulings</code>). Like polyhedra, they can be turned, turn, be fi
         .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
         .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
     FieldVector3&lt;RationalNumber, BigDecimalElement&gt; axis = FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.ZERO, RationalNumber.of(<span class="integer">1</span>));
-    document.addCylinder(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(RationalNumber.of(<span class="integer">25</span>), RationalNumber.of(<span class="integer">70</span>)), point(-<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>), turned(axis, <span class="integer">25</span>)),
-        s -&gt; how.accept(s.axis(axis).rulings(<span class="integer">12</span>)));
-    document.addCone(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">70</span>)), point(<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>), turned(axis, -<span class="integer">30</span>)),
-        s -&gt; how.accept(s.axis(axis).rulings(<span class="integer">12</span>)));
-    document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">20</span>)), point(-<span class="integer">15</span>, <span class="integer">25</span>, <span class="integer">40</span>)), s -&gt; {});
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(RationalNumber.of(<span class="integer">25</span>), RationalNumber.of(<span class="integer">70</span>)), point(-<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>), turned(axis, <span class="integer">25</span>)),
+        SVGSolidOfRevolution.settings(s -&gt; how.accept(s.axis(axis).rulings(<span class="integer">12</span>))));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">70</span>)), point(<span class="integer">45</span>, <span class="integer">0</span>, -<span class="integer">20</span>), turned(axis, -<span class="integer">30</span>)),
+        SVGSolidOfRevolution.settings(s -&gt; how.accept(s.axis(axis).rulings(<span class="integer">12</span>))));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">20</span>)), point(-<span class="integer">15</span>, <span class="integer">25</span>, <span class="integer">40</span>)), s -&gt; {});
     <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
         SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
     }
@@ -5967,14 +5967,32 @@ RealNumber s = RealNumber.of(scale);
 RealNumber h = RealNumber.of(scale * proportion);
 <span class="comment">// moved so that the point it turns around is in the middle</span>
 FieldVector3&lt;RealNumber, RealNumber&gt; shift = (orientation == <span class="predefined-constant">null</span> ? middle : orientation.rotate(middle)).times(s).negation();
-<span class="keyword">switch</span> (type) {
-    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">SPHERE</span><span class="delimiter">&quot;</span></span> -&gt; document.addSphere(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(s), shift, orientation), b -&gt; b
-        .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid).touchingPoints(touches));
-    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CYLINDER</span><span class="delimiter">&quot;</span></span> -&gt; document.addCylinder(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cylinder&lt;&gt;(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONE</span><span class="delimiter">&quot;</span></span> -&gt; document.addCone(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Cone&lt;&gt;(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-    <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">CONICAL_FRUSTUM</span><span class="delimiter">&quot;</span></span> -&gt; document.addConicalFrustum(<span class="keyword">new</span> LocatedSolid&lt;&gt;(conicalFrustum(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-    <span class="keyword">default</span> -&gt; document.addPolyhedron(<span class="keyword">new</span> LocatedSolid&lt;&gt;(polyhedron(type, s, h, n), shift, orientation), b -&gt; b
-        .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
+document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(solid(type, s, h, n), shift, orientation), b -&gt; {
+    b.axis(turnAxis)
+        .hiddenEdges(hidden)
+        .fill(color)
+        .period(turn)
+        .frames(FRAMES)
+        .circumscribedSphere(sphere)
+        .circumscribedCuboid(cuboid)
+        .touchingPoints(touches)
+        .turningPoint(around);
+    <span class="keyword">if</span> (b <span class="keyword">instanceof</span> SVGSolidOfRevolution.Builder&lt;?, ?&gt; revolution) {
+        <span class="comment">// lines along the side, which show it turn</span>
+        revolution.rulings(RULINGS);
+    }
+});
+
+<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
+    <span class="comment">// about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn</span>
+    <span class="comment">// in a darker shade of the color of the solid, if it is filled</span>
+    document.addInfo(b -&gt; b
+        .shapes(<span class="predefined-type">List</span>.of(LocatedSolid.atOrigin(unit, orientation)))
+        .period(turn)
+        .axis(turnAxis)
+        .frames(INFO_FRAMES)
+        .color(SVGInfo.colorFor(color)))
+    ;
 }</code></pre>
 </div>
 </div>
@@ -5994,19 +6012,23 @@ FieldVector3&lt;RealNumber, RealNumber&gt; shift = (orientation == <span class="
     <span class="comment">// in a darker shade of the color of the figure, if it is filled</span>
     document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
 }
-Figure&lt;RealNumber, RealNumber&gt; figure = unitFigure.times(s);
-<span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Circle&lt;RealNumber, RealNumber&gt; c) {
-    document.addCircle(c, b -&gt; b.location(shift).angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> Ellipse&lt;RealNumber, RealNumber&gt; ellipse) {
-    document.addEllipse(ellipse, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> RegularPolygon&lt;RealNumber, RealNumber&gt; polygon) {
-    document.addRegularPolygon(polygon, b -&gt; b.location(shift).angle(turned)
-        .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} <span class="keyword">else</span> <span class="keyword">if</span> (figure <span class="keyword">instanceof</span> OutlinedFigure&lt;RealNumber, RealNumber&gt; outlined) {
-    document.addOutlinedFigure(outlined, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} <span class="keyword">else</span> {
-    document.addPolygon((<span class="predefined-type">Polygon</span>&lt;RealNumber, RealNumber&gt;) figure, b -&gt; b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-}</code></pre>
+document.addFigure(unitFigure.times(s), b -&gt; {
+    b.location(shift)
+        .angle(turned)
+        .circumscribedCircle(circle)
+        .circumscribedRectangle(rectangle)
+        .touchingPoints(touches)
+        .turningPoint(around)
+        .period(turn)
+        .fill(color)
+        .fillOpacity(opacity);
+    <span class="keyword">if</span> (b <span class="keyword">instanceof</span> SVGRegularPolygon.RegularPolygonBuilder&lt;?, ?&gt; polygon) {
+        polygon.inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle))
+            .firstVertex(dot);
+    } <span class="keyword">else</span> <span class="keyword">if</span> (b <span class="keyword">instanceof</span> SVGPolygon.Builder&lt;?, ?, ?&gt; polygon) {
+        polygon.firstVertex(dot);
+    }
+});</code></pre>
 </div>
 </div>
 </div>
