@@ -3052,14 +3052,32 @@ RealNumber s = RealNumber.of(scale);
 RealNumber h = RealNumber.of(scale * proportion);
 // moved so that the point it turns around is in the middle
 FieldVector3<RealNumber, RealNumber> shift = (orientation == null ? middle : orientation.rotate(middle)).times(s).negation();
-switch (type) {
-    case "SPHERE" -> document.addSphere(new LocatedSolid<>(new Sphere<>(s), shift, orientation), b -> b
-        .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid).touchingPoints(touches));
-    case "CYLINDER" -> document.addCylinder(new LocatedSolid<>(new Cylinder<>(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-    case "CONE" -> document.addCone(new LocatedSolid<>(new Cone<>(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-    case "CONICAL_FRUSTUM" -> document.addConicalFrustum(new LocatedSolid<>(conicalFrustum(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-    default -> document.addPolyhedron(new LocatedSolid<>(polyhedron(type, s, h, n), shift, orientation), b -> b
-        .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
+document.addSolid(new LocatedSolid<>(solid(type, s, h, n), shift, orientation), b -> {
+    b.axis(turnAxis)
+        .hiddenEdges(hidden)
+        .fill(color)
+        .period(turn)
+        .frames(FRAMES)
+        .circumscribedSphere(sphere)
+        .circumscribedCuboid(cuboid)
+        .touchingPoints(touches)
+        .turningPoint(around);
+    if (b instanceof SVGSolidOfRevolution.Builder<?, ?> revolution) {
+        // lines along the side, which show it turn
+        revolution.rulings(RULINGS);
+    }
+});
+
+if (Boolean.parseBoolean(info)) {
+    // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
+    // in a darker shade of the color of the solid, if it is filled
+    document.addInfo(b -> b
+        .shapes(List.of(LocatedSolid.atOrigin(unit, orientation)))
+        .period(turn)
+        .axis(turnAxis)
+        .frames(INFO_FRAMES)
+        .color(SVGInfo.colorFor(color)))
+    ;
 }
 ----
 And a figure in the plane:
@@ -3076,19 +3094,23 @@ if (Boolean.parseBoolean(info)) {
     // in a darker shade of the color of the figure, if it is filled
     document.addInfo(b -> b.shapes(List.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
 }
-Figure<RealNumber, RealNumber> figure = unitFigure.times(s);
-if (figure instanceof Circle<RealNumber, RealNumber> c) {
-    document.addCircle(c, b -> b.location(shift).angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
-    document.addEllipse(ellipse, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
-    document.addRegularPolygon(polygon, b -> b.location(shift).angle(turned)
-        .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
-    document.addOutlinedFigure(outlined, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-} else {
-    document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-}
+document.addFigure(unitFigure.times(s), b -> {
+    b.location(shift)
+        .angle(turned)
+        .circumscribedCircle(circle)
+        .circumscribedRectangle(rectangle)
+        .touchingPoints(touches)
+        .turningPoint(around)
+        .period(turn)
+        .fill(color)
+        .fillOpacity(opacity);
+    if (b instanceof SVGRegularPolygon.RegularPolygonBuilder<?, ?> polygon) {
+        polygon.inscribedCircle(Boolean.parseBoolean(inscribedCircle))
+            .firstVertex(dot);
+    } else if (b instanceof SVGPolygon.Builder<?, ?, ?> polygon) {
+        polygon.firstVertex(dot);
+    }
+});
 ----
 ====
 [%collapsible, title=javascript]
