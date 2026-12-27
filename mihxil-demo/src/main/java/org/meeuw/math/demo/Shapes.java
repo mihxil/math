@@ -23,7 +23,6 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Duration;
 import java.util.*;
-import java.util.function.Consumer;
 
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
@@ -44,6 +43,8 @@ import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.svg.SVGInfo;
 import org.meeuw.math.svg.SVGMetadata;
+import org.meeuw.math.svg.dim2.SVGPolygon;
+import org.meeuw.math.svg.dim2.SVGRegularPolygon;
 import org.meeuw.math.svg.dim3.*;
 import org.meeuw.math.text.Link;
 import org.meeuw.math.text.configuration.AngleConfiguration;
@@ -113,6 +114,11 @@ public class Shapes {
      * drawn at, as that takes time, and the numbers change little in between. Our choice.
      */
     static final int INFO_FRAMES = 18;
+
+    /**
+     * The number of lines along the side of a cylinder, cone or conical frustum, which show it turn. Our choice.
+     */
+    static final int RULINGS = 12;
 
     /**
      * Only for JAX-RS, which makes an instance to call the methods on, though they are static.
@@ -332,21 +338,34 @@ public class Shapes {
         RealNumber h = RealNumber.of(scale * proportion);
         // moved so that the point it turns around is in the middle
         FieldVector3<RealNumber, RealNumber> shift = (orientation == null ? middle : orientation.rotate(middle)).times(s).negation();
-        switch (type) {
-            case "SPHERE" -> document.addSphere(new LocatedSolid<>(new Sphere<>(s), shift, orientation), b -> b
-                .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedCuboid(cuboid).touchingPoints(touches));
-            case "CYLINDER" -> document.addCylinder(new LocatedSolid<>(new Cylinder<>(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-            case "CONE" -> document.addCone(new LocatedSolid<>(new Cone<>(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-            case "CONICAL_FRUSTUM" -> document.addConicalFrustum(new LocatedSolid<>(conicalFrustum(s, h), shift, orientation), revolution(turnAxis, hidden, color, turn, sphere, cuboid, touches, around));
-            default -> document.addPolyhedron(new LocatedSolid<>(polyhedron(type, s, h, n), shift, orientation), b -> b
-                .axis(turnAxis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around));
-        }
-        // end::solid[]
+        document.addSolid(new LocatedSolid<>(solid(type, s, h, n), shift, orientation), b -> {
+            b.axis(turnAxis)
+                .hiddenEdges(hidden)
+                .fill(color)
+                .period(turn)
+                .frames(FRAMES)
+                .circumscribedSphere(sphere)
+                .circumscribedCuboid(cuboid)
+                .touchingPoints(touches)
+                .turningPoint(around);
+            if (b instanceof SVGSolidOfRevolution.Builder<?, ?> revolution) {
+                // lines along the side, which show it turn
+                revolution.rulings(RULINGS);
+            }
+        });
+
         if (Boolean.parseBoolean(info)) {
             // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
             // in a darker shade of the color of the solid, if it is filled
-            document.addInfo(b -> b.shapes(List.of(LocatedSolid.atOrigin(unit, orientation))).period(turn).axis(turnAxis).frames(INFO_FRAMES).color(SVGInfo.colorFor(color)));
+            document.addInfo(b -> b
+                .shapes(List.of(LocatedSolid.atOrigin(unit, orientation)))
+                .period(turn)
+                .axis(turnAxis)
+                .frames(INFO_FRAMES)
+                .color(SVGInfo.colorFor(color)))
+            ;
         }
+        // end::solid[]
         return marshal(document.buildDocument(), unit.centroid().abs().doubleValue() < CLOSE);
     }
 
@@ -445,19 +464,23 @@ public class Shapes {
             // in a darker shade of the color of the figure, if it is filled
             document.addInfo(b -> b.shapes(List.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
         }
-        Figure<RealNumber, RealNumber> figure = unitFigure.times(s);
-        if (figure instanceof Circle<RealNumber, RealNumber> c) {
-            document.addCircle(c, b -> b.location(shift).angle(turned).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-        } else if (figure instanceof Ellipse<RealNumber, RealNumber> ellipse) {
-            document.addEllipse(ellipse, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-        } else if (figure instanceof RegularPolygon<RealNumber, RealNumber> polygon) {
-            document.addRegularPolygon(polygon, b -> b.location(shift).angle(turned)
-                .circumscribedCircle(circle).circumscribedRectangle(rectangle).inscribedCircle(Boolean.parseBoolean(inscribedCircle)).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-        } else if (figure instanceof OutlinedFigure<RealNumber, RealNumber> outlined) {
-            document.addOutlinedFigure(outlined, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-        } else {
-            document.addPolygon((Polygon<RealNumber, RealNumber>) figure, b -> b.location(shift).angle(turned).circumscribedCircle(circle).circumscribedRectangle(rectangle).firstVertex(dot).touchingPoints(touches).turningPoint(around).period(turn).fill(color).fillOpacity(opacity));
-        }
+        document.addFigure(unitFigure.times(s), b -> {
+            b.location(shift)
+                .angle(turned)
+                .circumscribedCircle(circle)
+                .circumscribedRectangle(rectangle)
+                .touchingPoints(touches)
+                .turningPoint(around)
+                .period(turn)
+                .fill(color)
+                .fillOpacity(opacity);
+            if (b instanceof SVGRegularPolygon.RegularPolygonBuilder<?, ?> polygon) {
+                polygon.inscribedCircle(Boolean.parseBoolean(inscribedCircle))
+                    .firstVertex(dot);
+            } else if (b instanceof SVGPolygon.Builder<?, ?, ?> polygon) {
+                polygon.firstVertex(dot);
+            }
+        });
         // end::figure[]
         return marshal(document.buildDocument(), unitFigure.centroid().abs().doubleValue() < CLOSE);
     }
@@ -652,13 +675,6 @@ public class Shapes {
             throw new IllegalArgumentException("The arc must be shorter than the whole circle: less than 2π times the radius, but is " + radians);
         }
         return Angle.turns(RationalNumber.of(BigDecimal.valueOf(turns)));
-    }
-
-    private static Consumer<SVGSolidOfRevolution.Builder<RealNumber, RealNumber>> revolution(
-        FieldVector3<RealNumber, RealNumber> axis, SVGPolyhedron.HiddenEdges hidden, String color, Duration turn, boolean sphere, boolean cuboid,
-        boolean touches, FieldVector3<RealNumber, RealNumber> around) {
-        return b -> b.axis(axis).hiddenEdges(hidden).fill(color).period(turn).frames(FRAMES).rulings(12)
-            .circumscribedSphere(sphere).circumscribedCuboid(cuboid).touchingPoints(touches).turningPoint(around);
     }
 
     static Polyhedron<RealNumber, RealNumber> polyhedron(String type, RealNumber size, RealNumber height, int sides) {

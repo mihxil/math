@@ -20,6 +20,33 @@ public class SVGRegularPolygon<
 
     private final boolean inscribedCircle;
 
+    /**
+     * Settings for only regular polygons, to pass to {@link SVGFiguresDocument#addFigure}: they are ignored for any
+     * other kind.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> Consumer<SVGFigureBuilder<E, C, ?>> regularPolygonSettings(
+        Consumer<RegularPolygonBuilder<E, C>> settings) {
+        return builder -> {
+            if (builder instanceof RegularPolygonBuilder<?, ?>) {
+                settings.accept((RegularPolygonBuilder<E, C>) builder);
+            }
+        };
+    }
+
+    /**
+     * Completed by lombok. It has the settings that all figures have, so that they can be set for any figure, see
+     * {@link SVGFiguresDocument#addFigure}.
+     *
+     * @since 1.1
+     */
+    public static class RegularPolygonBuilder<
+        E extends ScalarFieldElement<E, C>,
+        C extends CompleteScalarFieldElement<C>> implements SVGFigureBuilder<E, C, RegularPolygonBuilder<E, C>> {
+    }
+
     @lombok.Builder(builderMethodName = "regularPolygonBuilder", builderClassName = "RegularPolygonBuilder")
     private SVGRegularPolygon(
         RegularPolygon<E, C> polygon,

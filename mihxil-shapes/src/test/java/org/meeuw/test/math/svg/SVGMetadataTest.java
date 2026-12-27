@@ -61,7 +61,7 @@ class SVGMetadataTest {
                 .withLicense("https://creativecommons.org/licenses/by-sa/4.0/")
                 .withSource("https://example.org/cube?a=1&b=2"));
         // end::metadata[]
-        document.addPolyhedron(LocatedSolid.atOrigin(new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(20))), p -> {});
+        document.addSolid(LocatedSolid.atOrigin(new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(20))), p -> {});
         Document dom = document.buildDocument();
         assertThat(dom.getDocumentElement().getElementsByTagNameNS(SVG.SVG_NAMESPACE, "title").item(0).getTextContent()).isEqualTo("A cube");
         assertThat(dom.getElementsByTagNameNS(DC, "title").item(0).getTextContent()).isEqualTo("A cube");
@@ -81,7 +81,7 @@ class SVGMetadataTest {
         var document = SVGDocument.default2DDocument()
             .withSize(Rectangle.of(100, 100))
             .withMetadata(SVGMetadata.EMPTY.withSource("https://example.org"));
-        document.addCircle(new Circle<>(RationalNumber.of(10)));
+        document.addFigure(new Circle<>(RationalNumber.of(10)));
         String svg = marshal(document.buildDocument());
         assertThat(svg).contains("<!-- Created with").contains("<dc:source>https://example.org</dc:source>");
     }

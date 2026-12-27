@@ -28,6 +28,8 @@ import javax.xml.transform.stream.StreamResult;
 
 import org.junit.jupiter.api.Test;
 
+import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
+import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -43,6 +45,7 @@ import org.meeuw.math.shapes.dim3.Cone;
 import org.meeuw.math.shapes.dim3.Cylinder;
 import org.meeuw.math.shapes.dim3.Pyramid;
 import org.meeuw.math.shapes.dim3.RectangularCuboid;
+import org.meeuw.math.shapes.dim3.Solid;
 import org.meeuw.math.shapes.dim3.Sphere;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.shapes.dim3.projection.ParallelProjection;
@@ -50,7 +53,10 @@ import org.meeuw.math.svg.SVG;
 import org.meeuw.math.svg.dim2.SVGFiguresDocument;
 import org.meeuw.math.svg.dim3.SVGCuboidGrid;
 import org.meeuw.math.svg.dim3.SVGPolyhedron;
+import org.meeuw.math.svg.dim3.SVGSolidBuilder;
+import org.meeuw.math.svg.dim3.SVGSolidOfRevolution;
 import org.meeuw.math.svg.dim3.SVGSolidsDocument;
+import org.meeuw.math.svg.dim3.SVGSphere;
 import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -162,7 +168,7 @@ class SVGSolidsDocumentTest {
     void polyhedron() {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
             .withProjection(new ParallelProjection<>())
-            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(2, 4, 6), FieldVector3.of(RationalNumber.of(10), RationalNumber.ZERO, RationalNumber.ZERO)), b -> b.vertices(true));
+            .addSolid(new LocatedSolid<>(RectangularCuboid.of(2, 4, 6), FieldVector3.of(RationalNumber.of(10), RationalNumber.ZERO, RationalNumber.ZERO)), SVGPolyhedron.settings(b -> b.vertices(true)));
 
         assertThat(document.shapes()).hasSize(1);
         Element g = (Element) ((Element) document.buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
@@ -181,7 +187,7 @@ class SVGSolidsDocumentTest {
     @Test
     void perspective() {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
-            .addPolyhedron(RectangularCuboid.of(20, 20, 20));
+            .addSolid(RectangularCuboid.of(20, 20, 20));
 
         Element g = (Element) ((Element) document.buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
         // the eye is at z = 400. The front face (z = 10) comes out larger than the back face (z = -10)
@@ -376,7 +382,7 @@ class SVGSolidsDocumentTest {
         Function<FieldVector3<RationalNumber, BigDecimalElement>, List<String>> shadows = light -> {
             NodeList polygons = default3DDocument().withSize(size)
                 .withLight(light)
-                .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
+                .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
                 .buildDocument().getElementsByTagName("polygon");
             List<String> result = new ArrayList<>();
             for (int i = 0; i < polygons.getLength(); i++) {
@@ -402,7 +408,7 @@ class SVGSolidsDocumentTest {
         // the highlight of a sphere is where the light comes from
         Element gradient = (Element) default3DDocument().withSize(size)
             .withLight(point(1, 0, 1))
-            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.fill("#ff0000"))
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.fill("#ff0000"))
             .buildDocument().getElementsByTagName("radialGradient").item(0);
         assertThat(gradient.getAttribute("fx")).isEqualTo("0.85");
         assertThat(gradient.getAttribute("fy")).isEqualTo("0.50");
@@ -419,7 +425,7 @@ class SVGSolidsDocumentTest {
             SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
                 .withLight(point(0, 0, 1));
             return (color == null ? document : document.withLightColor(color))
-                .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
+                .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
                 .buildDocument();
         };
         NodeList polygons = cube.apply("#f00").getElementsByTagName("polygon");
@@ -441,7 +447,7 @@ class SVGSolidsDocumentTest {
         // a sphere, from the light to its edge
         NodeList stops = default3DDocument().withSize(size)
             .withLightColor("#0000ff")
-            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.fill("#ff0000"))
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.fill("#ff0000"))
             .buildDocument().getElementsByTagName("stop");
         assertThat(((Element) stops.item(0)).getAttribute("stop-color")).isEqualTo("#7373ff");
         assertThat(((Element) stops.item(1)).getAttribute("stop-color")).isEqualTo("#737373");
@@ -501,9 +507,9 @@ class SVGSolidsDocumentTest {
     SVGSolidsDocument<RationalNumber, BigDecimalElement> twoCubes(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> how) {
         return default3DDocument().withSize(size)
             .withProjection(new ParallelProjection<>())
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), how)
-            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20),
-                FieldVector3.of(RationalNumber.of(10), RationalNumber.of(5), RationalNumber.of(-40))), how);
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), SVGPolyhedron.settings(how))
+            .addSolid(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20),
+                FieldVector3.of(RationalNumber.of(10), RationalNumber.of(5), RationalNumber.of(-40))), SVGPolyhedron.settings(how));
     }
 
     @Test
@@ -545,8 +551,8 @@ class SVGSolidsDocumentTest {
         assertThat(document.getElementsByTagName("line").getLength()).isEqualTo(24);
         Document oneTurning = default3DDocument().withSize(size)
             .withProjection(new ParallelProjection<>())
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.period(Duration.ofSeconds(1)).frames(2))
-            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20),
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.period(Duration.ofSeconds(1)).frames(2))
+            .addSolid(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20),
                 FieldVector3.of(RationalNumber.of(10), RationalNumber.of(5), RationalNumber.of(-40))), b -> {})
             .buildDocument();
         // the standing cube is not split by the turning one
@@ -567,15 +573,15 @@ class SVGSolidsDocumentTest {
     @Test
     void sphere() {
         Document document = straightOn()
-            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))), b -> {})
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))), b -> {})
             .buildDocument();
         List<Element> polylines = elements(document.getDocumentElement(), "polyline");
         assertThat(polylines).hasSize((5 + 6) * 2 + 1);
         assertThat(polylines).filteredOn(l -> l.hasAttribute("stroke-dasharray")).hasSize(5 + 6);
 
         Document hidden = straightOn()
-            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))),
-                b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN).meridians(4).parallels(3).fill("#ffffff"))
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))),
+                SVGSphere.settings(b -> b.hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN).meridians(4).parallels(3).fill("#ffffff")))
             .buildDocument();
         assertThat(hidden.getElementsByTagName("polyline").getLength()).isEqualTo(4 + 3 + 1);
         // the sphere, and its shading
@@ -590,8 +596,8 @@ class SVGSolidsDocumentTest {
     @Test
     void sphereHidesCube() {
         Document document = straightOn()
-            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20), at(0, 0, -40)), b -> {})
-            .addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, -10, 0)), b -> {})
+            .addSolid(new LocatedSolid<>(RectangularCuboid.of(20, 20, 20), at(0, 0, -40)), b -> {})
+            .addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, -10, 0)), b -> {})
             .buildDocument();
         List<Element> lines = elements(document.getDocumentElement(), "line");
         assertThat(lines).anySatisfy(l -> {
@@ -612,11 +618,11 @@ class SVGSolidsDocumentTest {
     @Test
     void cubeHidesSphere() {
         Document alone = straightOn()
-            .addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, 0, -40)), b -> {})
+            .addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, 0, -40)), b -> {})
             .buildDocument();
         Document behind = straightOn()
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> {})
-            .addSphere(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, 0, -40)), b -> {})
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> {})
+            .addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(10)), at(10, 0, -40)), b -> {})
             .buildDocument();
         List<Element> visibleAlone = elements(alone.getDocumentElement(), "polyline").stream()
             .filter(l -> !l.hasAttribute("stroke-dasharray")).toList();
@@ -639,8 +645,8 @@ class SVGSolidsDocumentTest {
     @Test
     void turningSphere() {
         Document document = straightOn()
-            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))),
-                b -> b.period(Duration.ofSeconds(12)).meridians(6).parallels(0).frames(72))
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))),
+                SVGSphere.settings(b -> b.period(Duration.ofSeconds(12)).meridians(6).parallels(0).frames(72)))
             .buildDocument();
         List<Element> animations = elements(document.getDocumentElement(), "animate");
         // the points and the opacity of the visible and the hidden arc of every meridian
@@ -676,7 +682,7 @@ class SVGSolidsDocumentTest {
     @Test
     void cylinder() {
         Document document = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))), b -> {})
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))), b -> {})
             .buildDocument();
         List<Element> polylines = elements(document.getDocumentElement(), "polyline");
         assertThat(polylines).hasSize(6);
@@ -686,8 +692,8 @@ class SVGSolidsDocumentTest {
         assertThat(polylines).anySatisfy(l -> assertThat(l.getAttribute("points")).isEqualTo("-10,15 -10,-15"));
 
         Document filled = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(0, 1, 0), 10)),
-                b -> b.fill("#336699").rulings(4).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN))
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(0, 1, 0), 10)),
+                SVGSolidOfRevolution.settings(b -> b.fill("#336699").rulings(4).hiddenEdges(SVGPolyhedron.HiddenEdges.HIDDEN)))
             .buildDocument();
         // the back of the side and the two circles (seen edge on, so from behind), and the front of the side, and
         // their shading: the sides in strips between the 24 points of their arcs
@@ -700,14 +706,166 @@ class SVGSolidsDocumentTest {
     }
 
     /**
+     * Any solid can be added with the settings they all have: it is drawn as with the method for its kind.
+     */
+    @Test
+    void addSolid() throws TransformerException {
+        LocatedSolid<RationalNumber, BigDecimalElement, Sphere<RationalNumber, BigDecimalElement>> sphere =
+            LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20)));
+        LocatedSolid<RationalNumber, BigDecimalElement, Cone<RationalNumber, BigDecimalElement>> cone =
+            new LocatedSolid<>(new Cone<>(RationalNumber.of(10), RationalNumber.of(30)), at(0, 0, 0), turned(at(1, 0, 0), 20));
+        LocatedSolid<RationalNumber, BigDecimalElement, Pyramid<RationalNumber, BigDecimalElement>> pyramid =
+            LocatedSolid.atOrigin(new Pyramid<>(4, RationalNumber.of(20), RationalNumber.of(30)));
+
+        Consumer<SVGSolidBuilder<RationalNumber, BigDecimalElement, ?>> settings = b -> b
+            .fill("#336699")
+            .circumscribedCuboid(true);
+        for (LocatedSolid<RationalNumber, BigDecimalElement, ?> solid : List.of(sphere, cone, pyramid)) {
+            assertThat(xml(straightOn().addSolid(solid, settings).buildDocument()))
+                .isNotEqualTo(xml(straightOn().addSolid(solid, b -> {}).buildDocument()))
+                .contains("#336699", SVG.CIRCUMSCRIBED);
+        }
+
+        // with what only that kind of solid has
+        String plain = xml(straightOn().addSolid(cone, b -> {}).buildDocument());
+        String sixRulings = xml(straightOn().addSolid(cone, SVGSolidOfRevolution.settings(b -> b.rulings(6))).buildDocument());
+        assertThat(sixRulings).isNotEqualTo(plain);
+        assertThat(xml(straightOn().addSolid(cone, b -> {
+                if (b instanceof SVGSolidOfRevolution.Builder<?, ?> revolution) {
+                    revolution.rulings(6);
+                }
+            }).buildDocument()))
+            .isEqualTo(sixRulings);
+        // and that is ignored for other kinds
+        assertThat(xml(straightOn().addSolid(cone, SVGSphere.settings(b -> b.meridians(3))).buildDocument()))
+            .isEqualTo(plain);
+    }
+
+    /**
+     * A sphere of another class.
+     */
+    static class Ball<F extends ScalarFieldElement<F, C>, C extends CompleteScalarFieldElement<C>> extends Sphere<F, C> {
+        Ball(F radius) {
+            super(radius);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidBuilder<E, C, ?> redBall(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid) {
+        return SVGSphere.<E, C>builder()
+            .sphere((LocatedSolid<E, C, Sphere<E, C>>) (LocatedSolid<E, C, ?>) solid)
+            .fill("#ff0000");
+    }
+
+    @Test
+    void registeredDrawing() throws TransformerException {
+        LocatedSolid<RationalNumber, BigDecimalElement, Sphere<RationalNumber, BigDecimalElement>> ball =
+            LocatedSolid.atOrigin(new Ball<>(RationalNumber.of(20)));
+        LocatedSolid<RationalNumber, BigDecimalElement, Sphere<RationalNumber, BigDecimalElement>> sphere =
+            LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20)));
+
+        // drawn as the sphere it extends
+        assertThat(xml(straightOn().addSolid(ball, b -> {}).buildDocument()))
+            .isEqualTo(xml(straightOn().addSolid(sphere, b -> {}).buildDocument()));
+
+        SVGSolidsDocument.register(Ball.class, SVGSolidsDocumentTest::redBall);
+        assertThat(xml(straightOn().addSolid(ball, b -> {}).buildDocument()))
+            .isEqualTo(xml(straightOn().addSolid(sphere, b -> b.fill("#ff0000")).buildDocument()));
+
+        assertThatThrownBy(() -> SVGSolidsDocument.register(String.class, SVGSolidsDocumentTest::redBall))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
+     * A sphere that turns around another point than its center moves around it: its outline and its fill, and the
+     * cuboid around it with it. Seen straight on, its center is where the middle of its outline is drawn.
+     */
+    @Test
+    void sphereTurnsAroundAnotherPoint() {
+        BigDecimalElement zero = BigDecimalElement.of(0);
+        Document document = straightOn()
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(10))), b -> b
+                .turningPoint(FieldVector3.of(BigDecimalElement.of(20), zero, zero))
+                .period(Duration.ofSeconds(4)).frames(8).fill("#336699").circumscribedCuboid(true))
+            .buildDocument();
+        Element outline = elements(document.getDocumentElement(), "polyline").stream()
+            .filter(l -> l.getAttribute("points").trim().split(" ").length > 70)
+            .findFirst().orElseThrow();
+        List<String> frames = animated(outline, "points");
+        // the whole turn, and back where it started
+        assertThat(frames).hasSize(9);
+        assertThat(frames.get(8)).isEqualTo(frames.get(0));
+        // the turning point (20, 0, 0) stays where it is, the center goes around it
+        assertThat(middleX(frames.get(0))).isCloseTo(0, within(0.1));
+        assertThat(middleX(frames.get(2))).isCloseTo(20, within(0.1));
+        assertThat(middleX(frames.get(4))).isCloseTo(40, within(0.1));
+        // the fill moves along
+        Element polygon = elements(document.getDocumentElement(), "polygon").get(0);
+        assertThat(animated(polygon, "points")).isEqualTo(frames);
+
+        // the cuboid around it turns the same way: at a quarter turn, it is around the sphere too
+        Element cuboid = elements(document.getDocumentElement(), "g").stream()
+            .filter(e -> e.getAttribute("class").contains("mihxil-circumscribed") && !elements(e, "line").isEmpty())
+            .findFirst().orElseThrow();
+        double[] sphereAtQuarter = middle(frames.get(2));
+        double[] cuboidAtQuarter = new double[2];
+        List<Element> edges = elements(cuboid, "line");
+        for (Element edge : edges) {
+            for (String[] end : new String[][]{{"x1", "y1"}, {"x2", "y2"}}) {
+                cuboidAtQuarter[0] += Double.parseDouble(at(animated(edge, end[0]), 2)) / (2 * edges.size());
+                cuboidAtQuarter[1] += Double.parseDouble(at(animated(edge, end[1]), 2)) / (2 * edges.size());
+            }
+        }
+        assertThat(cuboidAtQuarter[0]).isCloseTo(sphereAtQuarter[0], within(0.1));
+        assertThat(cuboidAtQuarter[1]).isCloseTo(sphereAtQuarter[1], within(0.1));
+    }
+
+    /**
+     * The values of the animation of the attribute, or only its value if it isn't animated.
+     */
+    static List<String> animated(Element element, String attribute) {
+        return elements(element, "animate").stream()
+            .filter(a -> a.getAttribute("attributeName").equals(attribute))
+            .findFirst()
+            .map(a -> List.of(a.getAttribute("values").split(";")))
+            .orElse(List.of(element.getAttribute(attribute)));
+    }
+
+    /**
+     * The value at the frame, or the only value, if it doesn't change.
+     */
+    static String at(List<String> values, int frame) {
+        return values.size() == 1 ? values.get(0) : values.get(frame);
+    }
+
+    /**
+     * The average of the points, of which the last is the first again.
+     */
+    static double[] middle(String points) {
+        String[] coordinates = points.trim().split("[ ,]+");
+        int count = coordinates.length / 2 - 1;
+        double[] sum = new double[2];
+        for (int i = 0; i < count; i++) {
+            sum[0] += Double.parseDouble(coordinates[2 * i]) / count;
+            sum[1] += Double.parseDouble(coordinates[2 * i + 1]) / count;
+        }
+        return sum;
+    }
+
+    static double middleX(String points) {
+        return middle(points)[0];
+    }
+
+    /**
      * The side of a solid of revolution is equally bright along its rulings: it is shaded in strips, each by a gradient
      * perpendicular to them. Seen tilted, they are not perpendicular to the base, along which a single gradient would go.
      */
     @Test
     void shadedAlongRulings() {
         Document document = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(60)), turned(at(0, 0, 1), 30)),
-                b -> b.fill("#336699").rulings(4))
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(60)), turned(at(0, 0, 1), 30)),
+                SVGSolidOfRevolution.settings(b -> b.fill("#336699").rulings(4)))
             .buildDocument();
         // a ruling, as drawn
         double[] ruling = elements(document.getDocumentElement(), "polyline").stream()
@@ -741,7 +899,7 @@ class SVGSolidsDocumentTest {
     void cone() {
         Document document = default3DDocument().withSize(size)
             .withProjection(new CentralProjection<>(FieldVector3.of(BigDecimalElement.of(0), BigDecimalElement.of(-200), BigDecimalElement.of(1000))))
-            .addCone(LocatedSolid.atOrigin(new Cone<>(RationalNumber.of(10), RationalNumber.of(30))), b -> b.rulings(6))
+            .addSolid(LocatedSolid.atOrigin(new Cone<>(RationalNumber.of(10), RationalNumber.of(30))), SVGSolidOfRevolution.settings(b -> b.rulings(6)))
             .buildDocument();
         List<Element> polylines = elements(document.getDocumentElement(), "polyline");
         assertThat(polylines).hasSize(2 + 2 + 6);
@@ -755,9 +913,9 @@ class SVGSolidsDocumentTest {
     @Test
     void solidsOfRevolutionHideAndAreHidden() {
         Document document = straightOn()
-            .addPolyhedron(new LocatedSolid<>(RectangularCuboid.of(40, 20, 20), at(0, 0, -40)), b -> {})
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(5), RationalNumber.of(60))), b -> {})
-            .addCone(new LocatedSolid<>(new Cone<>(RationalNumber.of(10), RationalNumber.of(20)), at(20, 0, -80)), b -> {})
+            .addSolid(new LocatedSolid<>(RectangularCuboid.of(40, 20, 20), at(0, 0, -40)), b -> {})
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(5), RationalNumber.of(60))), b -> {})
+            .addSolid(new LocatedSolid<>(new Cone<>(RationalNumber.of(10), RationalNumber.of(20)), at(20, 0, -80)), b -> {})
             .buildDocument();
         List<Element> lines = elements(document.getDocumentElement(), "line");
         // the top edge of the cube's front face, from -20 to 20 at y = -10: hidden from -5 to 5
@@ -795,8 +953,8 @@ class SVGSolidsDocumentTest {
 
     private List<List<Double>> cylinderMoments(int frames) {
         Document document = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(1, 0, 0), 10)),
-                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(frames).rulings(6).fill("#336699"))
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(1, 0, 0), 10)),
+                SVGSolidOfRevolution.settings(b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(frames).rulings(6).fill("#336699")))
             .buildDocument();
         return elements(document.getDocumentElement(), "animate").stream()
             .filter(a -> "visibility".equals(a.getAttribute("attributeName")))
@@ -818,7 +976,7 @@ class SVGSolidsDocumentTest {
 
     private String turningPyramid(Pyramid<RationalNumber, BigDecimalElement> pyramid, FieldVector3<BigDecimalElement, BigDecimalElement> turningPoint) throws Exception {
         Document document = straightOn()
-            .addPolyhedron(LocatedSolid.atOrigin(pyramid),
+            .addSolid(LocatedSolid.atOrigin(pyramid),
                 b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(8).fill("#336699").circumscribedCuboid(true).turningPoint(turningPoint))
             .buildDocument();
         StringWriter writer = new StringWriter();
@@ -829,8 +987,8 @@ class SVGSolidsDocumentTest {
     @Test
     void turningCylinder() {
         Document document = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
-                b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(8).rulings(4).fill("#336699"))
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30))),
+                SVGSolidOfRevolution.settings(b -> b.axis(at(1, 0, 0)).period(Duration.ofSeconds(4)).frames(8).rulings(4).fill("#336699")))
             .buildDocument();
         List<String> attributes = elements(document.getDocumentElement(), "animate").stream()
             .map(a -> a.getAttribute("attributeName")).distinct().toList();
@@ -848,7 +1006,7 @@ class SVGSolidsDocumentTest {
         Document document = default3DDocument(RealField.INSTANCE)
             .withSize(new RectangularCuboid<>(RealNumber.of(100), RealNumber.of(100), RealNumber.of(100)))
             .withProjection(new ParallelProjection<>())
-            .addPolyhedron(new RectangularCuboid<>(RealNumber.of(20), RealNumber.of(20), RealNumber.of(20)))
+            .addSolid(new RectangularCuboid<>(RealNumber.of(20), RealNumber.of(20), RealNumber.of(20)))
             .buildDocument();
         List<Element> lines = elements(document.getDocumentElement(), "line");
         assertThat(lines).hasSize(12);
@@ -887,7 +1045,7 @@ class SVGSolidsDocumentTest {
 
     private Element group(Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder) {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), builder);
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), SVGPolyhedron.settings(builder));
         return (Element) ((Element) document.buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
     }
 
@@ -899,7 +1057,7 @@ class SVGSolidsDocumentTest {
     private boolean shadedFront(FieldVector3<RationalNumber, BigDecimalElement> light) {
         Element g = (Element) ((Element) default3DDocument().withSize(size)
             .withLight(light)
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.fill("#ff0000"))
             .buildDocument().getDocumentElement().getFirstChild()).getFirstChild();
         List<Element> faces = new ArrayList<>();
         for (int i = 0; i < g.getChildNodes().getLength(); i++) {
@@ -923,7 +1081,7 @@ class SVGSolidsDocumentTest {
      */
     private List<Element> lines(int degrees, Consumer<SVGPolyhedron.Builder<RationalNumber, BigDecimalElement>> builder, String tag) {
         SVGSolidsDocument<RationalNumber, BigDecimalElement> document = default3DDocument().withSize(size)
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), degrees == 0 ? null : turned(at(0, 1, 0), degrees)), builder);
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), degrees == 0 ? null : turned(at(0, 1, 0), degrees)), SVGPolyhedron.settings(builder));
         NodeList nodes = document.buildDocument().getElementsByTagName(tag);
         List<Element> result = new ArrayList<>();
         for (int i = 0; i < nodes.getLength(); i++) {
@@ -961,7 +1119,7 @@ class SVGSolidsDocumentTest {
     @Test
     void circumscribed() {
         Document still = straightOn()
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(0, 1, 0), 45)),
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(0, 1, 0), 45)),
                 b -> b.circumscribedCuboid(true).circumscribedSphere(true))
             .buildDocument();
         // the edges behind the cube before it, the others after it
@@ -987,7 +1145,7 @@ class SVGSolidsDocumentTest {
         assertThat(elements(still.getDocumentElement(), "animate")).isEmpty();
 
         Document turning = straightOn()
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)),
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)),
                 b -> b.circumscribedCuboid(true).period(Duration.ofSeconds(4)).frames(8))
             .buildDocument();
         assertThat(elements(turning.getDocumentElement(), "g").stream()
@@ -1002,7 +1160,7 @@ class SVGSolidsDocumentTest {
     @Test
     void touchingPoints() {
         Document document = straightOn()
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(1, 1, 0), 30)),
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20), turned(at(1, 1, 0), 30)),
                 b -> b.circumscribedCuboid(true).circumscribedSphere(true).touchingPoints(true).fill("#6699cc"))
             .buildDocument();
         List<Element> dots = elements(document.getDocumentElement(), "circle").stream()
@@ -1013,7 +1171,7 @@ class SVGSolidsDocumentTest {
         assertThat(behind).isGreaterThan(0).isLessThan(dots.size());
 
         Document without = straightOn()
-            .addPolyhedron(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.circumscribedCuboid(true).circumscribedSphere(true))
+            .addSolid(LocatedSolid.atOrigin(RectangularCuboid.of(20, 20, 20)), b -> b.circumscribedCuboid(true).circumscribedSphere(true))
             .buildDocument();
         assertThat(elements(without.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).isEmpty();
     }
@@ -1021,7 +1179,7 @@ class SVGSolidsDocumentTest {
     @Test
     void touchingCircles() {
         Document document = straightOn()
-            .addCylinder(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(1, 0, 0), 30)),
+            .addSolid(LocatedSolid.atOrigin(new Cylinder<>(RationalNumber.of(10), RationalNumber.of(30)), turned(at(1, 0, 0), 30)),
                 b -> b.circumscribedCuboid(true).circumscribedSphere(true).touchingPoints(true).fill("#6699cc"))
             .buildDocument();
         // the circles along which it touches the sphere, in pieces, some behind, some in front
@@ -1034,7 +1192,7 @@ class SVGSolidsDocumentTest {
     @Test
     void sphereTouchingPoints() {
         Document document = straightOn()
-            .addSphere(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.circumscribedCuboid(true).touchingPoints(true).fill("#6699cc"))
+            .addSolid(LocatedSolid.atOrigin(new Sphere<>(RationalNumber.of(20))), b -> b.circumscribedCuboid(true).touchingPoints(true).fill("#6699cc"))
             .buildDocument();
         assertThat(elements(document.getDocumentElement(), "circle").stream().filter(c -> "1.2".equals(c.getAttribute("r")))).hasSize(6);
     }

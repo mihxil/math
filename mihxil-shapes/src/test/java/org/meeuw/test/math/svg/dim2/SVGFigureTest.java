@@ -27,7 +27,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.shapes.dim2.Circle;
 import org.meeuw.math.shapes.dim2.Rectangle;
 import org.meeuw.math.svg.SVG;
-import org.meeuw.math.svg.dim2.SVGCircle;
+import org.meeuw.math.svg.dim2.SVGFigureBuilder;
 import org.meeuw.math.svg.dim2.SVGFiguresDocument;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,10 +52,10 @@ class SVGFigureTest {
             .isInstanceOf(IllegalArgumentException.class);
     }
 
-    private static String draw(Consumer<SVGCircle.Builder<RationalNumber, BigDecimalElement>> builder) throws Exception {
+    private static String draw(Consumer<SVGFigureBuilder<RationalNumber, BigDecimalElement, ?>> builder) throws Exception {
         SVGFiguresDocument<RationalNumber, BigDecimalElement> document = default2DDocument()
             .withSize(Rectangle.of(100, 100))
-            .addCircle(new Circle<>(RationalNumber.of(10)), builder);
+            .addFigure(new Circle<>(RationalNumber.of(10)), builder);
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
         return writer.toString();

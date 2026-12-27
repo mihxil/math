@@ -45,7 +45,7 @@ class SVGInfoTest {
         var document = default2DDocument()
             .withSize(Rectangle.of(100, 100))
             .addInfo(b -> b.color("#123456"))
-            .addCircle(new Circle<>(RationalNumber.of(10)));
+            .addFigure(new Circle<>(RationalNumber.of(10)));
         StringWriter writer = new StringWriter();
         SVG.marshal(document.buildDocument(), new StreamResult(writer));
         assertThat(writer.toString()).contains("fill=\"#123456\"", "color: #123456;").doesNotContain("blue\"");

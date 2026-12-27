@@ -16,6 +16,7 @@
 package org.meeuw.math.svg.dim3;
 
 import java.time.Duration;
+import java.util.function.Consumer;
 import java.util.*;
 import java.util.function.UnaryOperator;
 
@@ -53,6 +54,34 @@ import static org.meeuw.math.svg.dim3.Drawing.*;
 public class SVGSolidOfRevolution<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements SVGSolidGroup<E, C> {
+
+    /**
+     * Settings for only solids of revolution (cylinders, cones and conical frusta), to pass to
+     * {@link SVGSolidsDocument#addSolid}: they are ignored for any other kind.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> Consumer<SVGSolidBuilder<E, C, ?>> settings(
+        Consumer<Builder<E, C>> settings) {
+        return builder -> {
+            if (builder instanceof Builder<?, ?>) {
+                settings.accept((Builder<E, C>) builder);
+            }
+        };
+    }
+
+    /**
+     * Completed by lombok. It has the settings that all solids have, so that they can be set for any solid, see
+     * {@link SVGSolidsDocument#addSolid}.
+     *
+     * @since 1.1
+     */
+    public static class Builder<
+        E extends ScalarFieldElement<E, C>,
+        C extends CompleteScalarFieldElement<C>> implements SVGSolidBuilder<E, C, Builder<E, C>> {
+    }
+
 
     /**
      * The number of faces of the polyhedron that stands in for the solid when it hides others.
@@ -244,7 +273,7 @@ public class SVGSolidOfRevolution<
         lines(g, frameList, true, projection, occluders, stroke);
         faces(g, frameList, true, projection, svgDocument.shade());
         lines(g, frameList, false, projection, occluders, stroke);
-        Circumscribed.draw(svgDocument, behind, g, solid, circumscribedSphere, circumscribedCuboid, touchingPoints, axis, turningPoint, period, frames);
+        Circumscribed.draw(svgDocument, behind, g, solid, circumscribedSphere, circumscribedCuboid, touchingPoints, axis == null ? null : axis.complete(), turningPoint, period, frames);
     }
 
     /**

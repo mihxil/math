@@ -220,79 +220,91 @@ public class SVGSolidsDocument<
     }
 
     /**
-     * Adds a polyhedron, of which the projected edges are drawn.
+     * How a kind of solid is drawn: gives the builder of its drawing, see {@link #register}.
+     *
      * @since 1.1
      */
-    public SVGSolidsDocument<E, C> addPolyhedron(
-        LocatedSolid<E, C, ? extends Polyhedron<E, C>> polyhedron,
-        Consumer<SVGPolyhedron.Builder<E, C>> polyhedronConsumer) {
-        SVGPolyhedron.Builder<E, C> builder = SVGPolyhedron.<E, C>builder()
-            .polyhedron(polyhedron);
-        polyhedronConsumer.accept(builder);
-        add(polyhedron, builder.build());
-        return this;
+    @FunctionalInterface
+    public interface SolidDrawing {
+        /**
+         * @param solid a solid of the kind this drawing was {@link #register registered} for
+         * @return the builder of its drawing, with the solid already set
+         */
+        <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidBuilder<E, C, ?> builder(
+            LocatedSolid<E, C, ? extends Solid<E, C>> solid);
+    }
+
+    private static final DrawingRegistry<SolidDrawing> DRAWINGS = new DrawingRegistry<>(Solid.class);
+
+    static {
+        register(Sphere.class, SVGSolidsDocument::sphere);
+        register(Cylinder.class, SVGSolidsDocument::revolution);
+        register(Cone.class, SVGSolidsDocument::revolution);
+        register(ConicalFrustum.class, SVGSolidsDocument::revolution);
+        register(Polyhedron.class, SVGSolidsDocument::polyhedron);
     }
 
     /**
-     * Adds a sphere, see {@link SVGSphere}.
+     * Registers how to draw a kind of solid in {@link #addSolid}: spheres, cylinders, cones, conical frusta and
+     * polyhedra are registered already, see {@link DrawingRegistry}.
+     *
+     * @param type the class or interface of the solids, a {@link Solid}
+     * @param drawing how to draw them; it replaces the drawing registered for the type before, if any
+     * @throws IllegalArgumentException if the type is not a {@link Solid}
      * @since 1.1
      */
-    public SVGSolidsDocument<E, C> addSphere(
-        LocatedSolid<E, C, Sphere<E, C>> sphere,
-        Consumer<SVGSphere.Builder<E, C>> sphereConsumer) {
-        SVGSphere.Builder<E, C> builder = SVGSphere.<E, C>builder()
-            .sphere(sphere);
-        sphereConsumer.accept(builder);
-        add(sphere, builder.build());
-        return this;
+    public static void register(Class<?> type, SolidDrawing drawing) {
+        DRAWINGS.register(type, drawing);
     }
 
-    /**
-     * Adds a cylinder, see {@link SVGSolidOfRevolution}.
-     * @since 1.1
-     */
-    public SVGSolidsDocument<E, C> addCylinder(
-        LocatedSolid<E, C, Cylinder<E, C>> cylinder,
-        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
-        return addSolidOfRevolution(cylinder, consumer);
+    @SuppressWarnings("unchecked")
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidBuilder<E, C, ?> sphere(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid) {
+        return SVGSphere.<E, C>builder()
+            .sphere((LocatedSolid<E, C, Sphere<E, C>>) solid);
     }
 
-    /**
-     * Adds a cone, see {@link SVGSolidOfRevolution}.
-     * @since 1.1
-     */
-    public SVGSolidsDocument<E, C> addCone(
-        LocatedSolid<E, C, Cone<E, C>> cone,
-        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
-        return addSolidOfRevolution(cone, consumer);
-    }
-
-    /**
-     * Adds a frustum of a cone, see {@link SVGSolidOfRevolution}.
-     * @since 1.1
-     */
-    public SVGSolidsDocument<E, C> addConicalFrustum(
-        LocatedSolid<E, C, ConicalFrustum<E, C>> frustum,
-        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
-        return addSolidOfRevolution(frustum, consumer);
-    }
-
-    private SVGSolidsDocument<E, C> addSolidOfRevolution(
-        LocatedSolid<E, C, ? extends Solid<E, C>> solid,
-        Consumer<SVGSolidOfRevolution.Builder<E, C>> consumer) {
-        SVGSolidOfRevolution.Builder<E, C> builder = SVGSolidOfRevolution.<E, C>builder()
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidBuilder<E, C, ?> revolution(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid) {
+        return SVGSolidOfRevolution.<E, C>builder()
             .solid(solid);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidBuilder<E, C, ?> polyhedron(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid) {
+        return SVGPolyhedron.<E, C>builder()
+            .polyhedron((LocatedSolid<E, C, ? extends Polyhedron<E, C>>) solid);
+    }
+
+    /**
+     * Adds any solid, with the settings that all solids have, as the drawing {@link #register registered} for its
+     * kind: a {@link SVGSphere}, a {@link SVGSolidOfRevolution} (cylinders, cones and conical frusta) or a
+     * {@link SVGPolyhedron}. The settings of only one kind of solid are set with {@link SVGSphere#settings},
+     * {@link SVGSolidOfRevolution#settings} and {@link SVGPolyhedron#settings}, or by checking the kind of the builder,
+     * like {@code if (builder instanceof SVGSolidOfRevolution.Builder<?, ?> revolution)}.
+     *
+     * @throws IllegalArgumentException if no drawing is registered for the kind of solid
+     * @since 1.1
+     */
+    public SVGSolidsDocument<E, C> addSolid(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid,
+        Consumer<SVGSolidBuilder<E, C, ?>> consumer) {
+        SolidDrawing drawing = DRAWINGS.get(solid.shape().getClass())
+            .orElseThrow(() -> new IllegalArgumentException("Cannot draw " + solid.shape()));
+        SVGSolidBuilder<E, C, ?> builder = drawing.builder(solid);
         consumer.accept(builder);
         add(solid, builder.build());
         return this;
     }
 
     /**
-     * Adds a polyhedron at the origin.
+     * Adds a solid at the origin, with no settings.
+     *
      * @since 1.1
      */
-    public SVGSolidsDocument<E, C> addPolyhedron(Polyhedron<E, C> polyhedron) {
-        return addPolyhedron(LocatedSolid.atOrigin(polyhedron), builder -> {});
+    public SVGSolidsDocument<E, C> addSolid(Solid<E, C> solid) {
+        return addSolid(LocatedSolid.atOrigin(solid), builder -> {});
     }
 
     /**

@@ -74,7 +74,7 @@ final class Circumscribed {
      * both its faces are. Where that changes as the solid turns, it is drawn in both, and shown in one at a time.
      *
      * @param behind the group before the solid, see {@link #behind(Element)}
-     * @param axis   the axis the solid turns around, or {@code null} for the y-axis
+     * @param axis   the direction of the axis the solid turns around, in space, or {@code null} for the y-axis
      * @param turningPoint the point of the solid, around its own origin, the axis goes through, or {@code null} for its
      *                     centroid
      * @param period the time of a turn, or {@code null} if it doesn't turn
@@ -83,7 +83,7 @@ final class Circumscribed {
      */
     static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void draw(
         SVGSolidsDocument<E, C> svgDocument, Element behind, Element g, LocatedSolid<E, C, ? extends Solid<E, C>> solid,
-        boolean sphere, boolean cuboid, boolean touchingPoints, FieldVector3<E, C> axis, FieldVector3<C, C> turningPoint, Duration period, int frames) {
+        boolean sphere, boolean cuboid, boolean touchingPoints, FieldVector3<C, C> axis, FieldVector3<C, C> turningPoint, Duration period, int frames) {
         try {
             drawAround(svgDocument, behind, g, solid, sphere, cuboid, touchingPoints, axis, turningPoint == null ? solid.shape().centroid() : turningPoint, period, frames);
         } finally {
@@ -95,7 +95,7 @@ final class Circumscribed {
 
     private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> void drawAround(
         SVGSolidsDocument<E, C> svgDocument, Element behind, Element g, LocatedSolid<E, C, ? extends Solid<E, C>> solid,
-        boolean sphere, boolean cuboid, boolean touchingPoints, FieldVector3<E, C> axis, FieldVector3<C, C> turningPoint, Duration period, int frames) {
+        boolean sphere, boolean cuboid, boolean touchingPoints, FieldVector3<C, C> axis, FieldVector3<C, C> turningPoint, Duration period, int frames) {
         if (!sphere && !cuboid) {
             return;
         }
@@ -107,7 +107,7 @@ final class Circumscribed {
             RotationGroup<C> group = RotationGroup.of(field.completedField());
             C one = group.getField().one();
             C zero = group.getField().zero();
-            FieldVector3<C, C> direction = axis == null ? FieldVector3.of(zero, one, zero) : axis.complete();
+            FieldVector3<C, C> direction = axis == null ? FieldVector3.of(zero, one, zero) : axis;
             for (int f = 1; f < count; f++) {
                 C angle = field.pi().times(2 * f).dividedBy(count);
                 placed.add(solid.rotate(group.rotation(direction, angle), turningPoint));

@@ -168,7 +168,7 @@ image:{docs}/shapes/overlapping-solids-filled.svg[width=200,title="overlapping f
 
 === Spheres
 
-Spheres are drawn like a globe, with meridians and parallels around an axis, with `addSphere`. They hide, and are
+Spheres are drawn like a globe, with meridians and parallels around an axis (`SVGSphere.settings`). They hide, and are
 hidden by, other solids too. A turning sphere still hides others, but only the order of drawing hides it.
 
 [source,java]
@@ -182,8 +182,8 @@ image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="
 
 === Cylinders and cones
 
-Cylinders and cones are drawn with `addCylinder` and `addCone`: their circles, the outline of the side, and lines along
-the side (`rulings`). Like polyhedra, they can be turned, turn, be filled, and hide other solids.
+Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (`rulings`, one of
+the `SVGSolidOfRevolution.settings`). Like polyhedra, they can be turned, turn, be filled, and hide other solids.
 
 [source,java]
 ----

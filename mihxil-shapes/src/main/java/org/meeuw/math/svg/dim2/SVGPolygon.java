@@ -64,9 +64,30 @@ public class SVGPolygon<
             g.appendChild(dot);
         }
     }
+    /**
+     * Settings for only polygons (not regular polygons, see {@link SVGRegularPolygon#regularPolygonSettings}), to pass
+     * to {@link SVGFiguresDocument#addFigure}: they are ignored for any other kind.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> Consumer<SVGFigureBuilder<E, C, ?>> settings(
+        Consumer<Builder<E, C, ?>> settings) {
+        return builder -> {
+            if (builder instanceof Builder<?, ?, ?>) {
+                settings.accept((Builder<E, C, ?>) builder);
+            }
+        };
+    }
+
+    /**
+     * Completed by lombok. It has the settings that all figures have, so that they can be set for any figure, see
+     * {@link SVGFiguresDocument#addFigure}.
+     */
     public static class Builder<
         E extends ScalarFieldElement<E, C>,
-        C extends CompleteScalarFieldElement<C>, S extends Polygon<E, C>>  {
+        C extends CompleteScalarFieldElement<C>,
+        S extends Polygon<E, C>> implements SVGFigureBuilder<E, C, Builder<E, C, S>> {
 
         public Builder<E, C, S> polygon(S polygon) {
             this.polygon = polygon;

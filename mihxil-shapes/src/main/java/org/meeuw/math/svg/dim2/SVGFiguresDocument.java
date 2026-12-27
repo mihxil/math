@@ -107,54 +107,94 @@ public class SVGFiguresDocument <
         return addInfo((builder) -> {});
     }
 
-    public  SVGFiguresDocument<E, C> addPolygon(Polygon<E, C> polygon, Consumer<SVGPolygon.Builder<E, C, ?>> polygonConsumer) {
-        SVGPolygon.Builder<E, C, Polygon<E, C>> polygonBuilder = SVGPolygon.<E, C, Polygon<E, C>>builder();
-        polygonBuilder.polygon(polygon);
-        polygonConsumer.accept(polygonBuilder);
-        add(polygonBuilder.build());
-        return this;
+    /**
+     * How a kind of figure is drawn: gives the builder of its drawing, see {@link #register}.
+     *
+     * @since 1.1
+     */
+    @FunctionalInterface
+    public interface FigureDrawing {
+        /**
+         * @param figure a figure of the kind this drawing was {@link #register registered} for
+         * @return the builder of its drawing, with the figure already set
+         */
+        <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFigureBuilder<E, C, ?> builder(Figure<E, C> figure);
     }
 
-    public SVGFiguresDocument<E, C> addRegularPolygon(RegularPolygon<E, C> polygon, Consumer<SVGRegularPolygon.RegularPolygonBuilder<E, C>> polygonConsumer) {
+    private static final DrawingRegistry<FigureDrawing> DRAWINGS = new DrawingRegistry<>(Figure.class);
 
-        SVGRegularPolygon.RegularPolygonBuilder<E, C> polygonBuilder = SVGRegularPolygon.<E, C>regularPolygonBuilder();
-        polygonBuilder.polygon(polygon);
-        polygonConsumer.accept(polygonBuilder);
-        add(polygonBuilder.build());
+    static {
+        register(Circle.class, SVGFiguresDocument::circle);
+        register(Ellipse.class, SVGFiguresDocument::ellipse);
+        register(RegularPolygon.class, SVGFiguresDocument::regularPolygon);
+        register(Polygon.class, SVGFiguresDocument::polygon);
+        register(OutlinedFigure.class, SVGFiguresDocument::outlinedFigure);
+    }
+
+    /**
+     * Registers how to draw a kind of figure in {@link #addFigure}: circles, ellipses, regular polygons, polygons and
+     * outlined figures are registered already, see {@link DrawingRegistry}.
+     *
+     * @param type the class or interface of the figures, a {@link Figure}
+     * @param drawing how to draw them; it replaces the drawing registered for the type before, if any
+     * @throws IllegalArgumentException if the type is not a {@link Figure}
+     * @since 1.1
+     */
+    public static void register(Class<?> type, FigureDrawing drawing) {
+        DRAWINGS.register(type, drawing);
+    }
+
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFigureBuilder<E, C, ?> circle(Figure<E, C> figure) {
+        return SVGCircle.<E, C>builder()
+            .circle((Circle<E, C>) figure);
+    }
+
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFigureBuilder<E, C, ?> ellipse(Figure<E, C> figure) {
+        return SVGEllipse.<E, C>builder()
+            .ellipse((Ellipse<E, C>) figure);
+    }
+
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFigureBuilder<E, C, ?> regularPolygon(Figure<E, C> figure) {
+        return SVGRegularPolygon.<E, C>regularPolygonBuilder()
+            .polygon((RegularPolygon<E, C>) figure);
+    }
+
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFigureBuilder<E, C, ?> polygon(Figure<E, C> figure) {
+        return SVGPolygon.<E, C, Polygon<E, C>>builder()
+            .polygon((Polygon<E, C>) figure);
+    }
+
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGFigureBuilder<E, C, ?> outlinedFigure(Figure<E, C> figure) {
+        return SVGOutlinedFigure.<E, C>builder()
+            .figure((OutlinedFigure<E, C>) figure);
+    }
+
+    /**
+     * Adds any figure, with the settings that all figures have, as the drawing {@link #register registered} for its
+     * kind: a {@link SVGCircle}, {@link SVGEllipse}, {@link SVGRegularPolygon}, {@link SVGPolygon} or
+     * {@link SVGOutlinedFigure}. The settings of only one kind of figure are set with {@link SVGPolygon#settings} and
+     * {@link SVGRegularPolygon#regularPolygonSettings}, or by checking the kind of the builder, like
+     * {@code if (builder instanceof SVGPolygon.Builder<?, ?, ?> polygon)}.
+     *
+     * @throws IllegalArgumentException if no drawing is registered for the kind of figure
+     * @since 1.1
+     */
+    public SVGFiguresDocument<E, C> addFigure(Figure<E, C> figure, Consumer<SVGFigureBuilder<E, C, ?>> consumer) {
+        FigureDrawing drawing = DRAWINGS.get(figure.getClass())
+            .orElseThrow(() -> new IllegalArgumentException("Cannot draw " + figure));
+        SVGFigureBuilder<E, C, ?> builder = drawing.builder(figure);
+        consumer.accept(builder);
+        add(builder.build());
         return this;
     }
 
     /**
-     * Adds a figure of straight lines and arcs, like an {@link Annulus} or a {@link Stadium}, drawn by its outline.
+     * Adds a figure, with no settings.
      *
      * @since 1.1
      */
-    public SVGFiguresDocument<E, C> addOutlinedFigure(OutlinedFigure<E, C> figure, Consumer<SVGOutlinedFigure.Builder<E, C>> figureConsumer) {
-        SVGOutlinedFigure.Builder<E, C> builder = SVGOutlinedFigure.<E, C>builder().figure(figure);
-        figureConsumer.accept(builder);
-        add(builder.build());
-        return this;
-    }
-
-    public SVGFiguresDocument<E, C> addCircle(Circle<E, C> circle) {
-        return addCircle(circle, (builder) -> {
-        });
-    }
-
-    public  SVGFiguresDocument<E, C> addCircle(Circle<E, C> circle, Consumer<SVGCircle.Builder<E, C>> circleConsumer) {
-        SVGCircle.Builder<E, C> builder = SVGCircle.<E, C>builder()
-            .circle(circle);
-        circleConsumer.accept(builder);
-        add(builder.build());
-        return this;
-    }
-
-    public SVGFiguresDocument<E, C> addEllipse(Ellipse<E, C> ellipse, Consumer<SVGEllipse.Builder<E, C>> ellipseConsumer) {
-        SVGEllipse.Builder<E, C> ellipseBuilder = SVGEllipse.<E, C>builder();
-        ellipseBuilder.ellipse(ellipse);
-        ellipseConsumer.accept(ellipseBuilder);
-        add(ellipseBuilder.build());
-        return this;
+    public SVGFiguresDocument<E, C> addFigure(Figure<E, C> figure) {
+        return addFigure(figure, builder -> {});
     }
 
 }
