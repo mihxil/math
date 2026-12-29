@@ -3120,9 +3120,9 @@ table(rows) {
 <span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
     .withSize(SIZE)
     .withMetadata(metadata(unit.getDescription()))
-    .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(real(<span class="keyword">new</span> <span class="type">double</span><span class="type">[]</span>{<span class="integer">0</span>, <span class="integer">0</span>, distance})))
+    .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(FieldVector3.of(<span class="integer">0</span>, <span class="integer">0</span>, distance)))
     .withLight(direction(light, LIGHT, <span class="string"><span class="delimiter">&quot;</span><span class="content">The light</span><span class="delimiter">&quot;</span></span>));
-<span class="keyword">if</span> (!blank(lightColor)) {
+<span class="keyword">if</span> (!isBlank(lightColor)) {
     document = document.withLightColor(lightColor.trim());
 }
 <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
@@ -3256,7 +3256,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-27 19:27:05 UTC
+Last updated 2026-12-29 20:18:59 UTC
 </div>
 </div>
 </body>
