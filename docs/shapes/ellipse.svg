@@ -283,31 +283,35 @@
                         <math xmlns="http://www.w3.org/1998/Math/MathML">
                             <mfrac>
                                 <mrow>
-                                    <msqrt>
-                                        <mrow>
-                                            <mo>|</mo>
+                                    <mrow>
+                                        <mn>2</mn>
+                                        <mo>⁢</mo>
+                                        <msqrt>
                                             <mrow>
-                                                <msup>
-                                                    <mrow>
-                                                        <mi>a</mi>
-                                                    </mrow>
-                                                    <mrow>
-                                                        <mn>2</mn>
-                                                    </mrow>
-                                                </msup>
-                                                <mo>−</mo>
-                                                <msup>
-                                                    <mrow>
-                                                        <mi>b</mi>
-                                                    </mrow>
-                                                    <mrow>
-                                                        <mn>2</mn>
-                                                    </mrow>
-                                                </msup>
+                                                <mo>|</mo>
+                                                <mrow>
+                                                    <msup>
+                                                        <mrow>
+                                                            <mi>a</mi>
+                                                        </mrow>
+                                                        <mrow>
+                                                            <mn>2</mn>
+                                                        </mrow>
+                                                    </msup>
+                                                    <mo>−</mo>
+                                                    <msup>
+                                                        <mrow>
+                                                            <mi>b</mi>
+                                                        </mrow>
+                                                        <mrow>
+                                                            <mn>2</mn>
+                                                        </mrow>
+                                                    </msup>
+                                                </mrow>
+                                                <mo>|</mo>
                                             </mrow>
-                                            <mo>|</mo>
-                                        </mrow>
-                                    </msqrt>
+                                        </msqrt>
+                                    </mrow>
                                 </mrow>
                                 <mrow>
                                     <mrow>
@@ -345,7 +349,7 @@
                 <tspan dy="4.0" x="0">radiusx: 100</tspan>
                 <tspan dy="4.0" x="0">radiusy: 80</tspan>
                 <tspan dy="4.0" x="0">linear eccentricity: √|a² - b²| = 60</tspan>
-                <tspan dy="4.0" x="0">eccentricity: √|a² - b²| / (a + b + |a - b|) = 0.6</tspan>
+                <tspan dy="4.0" x="0">eccentricity: 2 √|a² - b²| / (a + b + |a - b|) = 0.6</tspan>
             </text>
         </switch>
     </g>

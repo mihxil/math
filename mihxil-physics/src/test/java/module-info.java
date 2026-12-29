@@ -11,6 +11,7 @@ open module org.meeuw.test.physics {
     requires transitive java.logging;
 
     requires org.meeuw.math;
+    requires org.meeuw.math.parser;
     requires lombok;
 
     requires org.meeuw.math.abstractalgebra.test;
@@ -22,6 +23,7 @@ open module org.meeuw.test.physics {
     requires org.meeuw.functional;
 
     uses ConfigurationAspect;
+    uses org.meeuw.math.FormulaEvaluator;
     uses AlgebraicElementFormatProvider;
     uses jakarta.validation.spi.ValidationProvider;
 }

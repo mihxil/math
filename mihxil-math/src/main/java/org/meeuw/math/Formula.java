@@ -31,6 +31,9 @@ import java.lang.annotation.*;
  * the name of the method. See {@link Formulas}. A method with parameters can have a formula too, if all its parameters
  * have a {@link Symbol}.
  * <p>
+ * On a constant, a static field, without {@link #of()}, it is the formula of its value, in the names of the other
+ * constants of its class: like {@code h / (2 * pi)} for the reduced Planck constant. See {@link Formulas#of(java.lang.reflect.Field)}.
+ * <p>
  * Its sources are the {@code @see <a href="...">} links in the Javadoc of where it is: of the method or the constant, or,
  * if that has none, of its class.
  *

@@ -19,13 +19,10 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.meeuw.math.operators.AlgebraicBinaryOperator;
-import org.meeuw.math.operators.AlgebraicUnaryOperator;
-import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
-import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
-import org.meeuw.math.operators.BasicFunction;
-import org.meeuw.math.operators.GenericFunction;
+import org.meeuw.math.numbers.SizeableScalar;
+import org.meeuw.math.operators.*;
 import org.meeuw.math.text.TextUtils;
+import org.meeuw.math.uncertainnumbers.Uncertain;
 
 /**
  * Writes an {@link Expression} as it is usual in mathematics, e.g. a {@link org.meeuw.math.Formula formula}: with as
@@ -42,7 +39,7 @@ import org.meeuw.math.text.TextUtils;
  *     names as variables of type {@code double}.</li>
  * </ul>
  * Names ending in digits are written with a subscript ({@code r1} as {@code r₁}), and the names of Greek letters as
- * the letters ({@code pi} as {@code π}).
+ * the letters ({@code pi} as {@code π}), and {@code hbar} as {@code ħ}.
  *
  * @since 1.1
  */
@@ -100,7 +97,9 @@ public final class ExpressionFormatter {
         Map.entry("iota", "ι"), Map.entry("kappa", "κ"), Map.entry("lambda", "λ"), Map.entry("mu", "μ"),
         Map.entry("nu", "ν"), Map.entry("xi", "ξ"), Map.entry("pi", "π"), Map.entry("rho", "ρ"),
         Map.entry("sigma", "σ"), Map.entry("tau", "τ"), Map.entry("upsilon", "υ"), Map.entry("phi", "φ"),
-        Map.entry("chi", "χ"), Map.entry("psi", "ψ"), Map.entry("omega", "ω")
+        Map.entry("chi", "χ"), Map.entry("psi", "ψ"), Map.entry("omega", "ω"),
+        // not greek, but written like them, and \hbar in LaTeX too
+        Map.entry("hbar", "ħ")
     );
 
     private static final Pattern INDEXED = Pattern.compile("(\\p{L}+)(\\d+)");
@@ -190,6 +189,17 @@ public final class ExpressionFormatter {
             .orElse(String.valueOf(letter));
     }
 
+    /**
+     * A number as it is written in a formula: an exact one by its decimal value ({@code 2}, {@code 0.5}), whatever the
+     * configuration says how many digits to show of a number.
+     */
+    private static String number(Object value) {
+        if (value instanceof SizeableScalar<?, ?> scalar && !(value instanceof Uncertain uncertain && !uncertain.isExact())) {
+            return scalar.bigDecimalValue().stripTrailingZeros().toPlainString();
+        }
+        return String.valueOf(value);
+    }
+
     private record Writer(Style style) {
 
         Written write(Expression<?> expression) {
@@ -197,7 +207,7 @@ public final class ExpressionFormatter {
                 return Written.of(name(variable.getName()), ATOM);
             }
             if (expression instanceof Value<?> value) {
-                String text = String.valueOf(value.getValue());
+                String text = number(value.getValue());
                 if (style == Style.JAVA) {
                     // an integer is kept, to multiply or divide by it as a long
                     return new Written(text, ATOM, false, text.matches("-?\\d+"));

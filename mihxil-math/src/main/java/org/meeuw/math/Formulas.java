@@ -129,6 +129,33 @@ public final class Formulas {
     }
 
     /**
+     * The formula of the value of a constant, a static field, if it has one: annotated on it without {@link Formula#of()}.
+     * Its names are those of the other constants of its class, see {@link #constants(Class)}.
+     */
+    public static Optional<Known> of(Field constant) {
+        return of(constant, "");
+    }
+
+    /**
+     * The values of the public constants (static final fields) of the class, by their names: the names a
+     * {@link #of(Field) formula of a constant} is in.
+     */
+    public static Map<String, Object> constants(Class<?> clazz) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        for (Field field : clazz.getFields()) {
+            int modifiers = field.getModifiers();
+            if (Modifier.isStatic(modifiers) && Modifier.isFinal(modifiers)) {
+                try {
+                    result.put(field.getName(), field.get(null));
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
      * The values of the {@link Symbol symbols} of the object: of its fields (and those of its super classes) that are
      * annotated with one, given by the public methods with the same names, or else by their getters (like
      * {@code getReal()} for a field {@code real}). Then those of its public methods that are annotated with one.
