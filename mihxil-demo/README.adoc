@@ -3028,9 +3028,9 @@ var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), n);
 var document = default3DDocument(RealField.INSTANCE)
     .withSize(SIZE)
     .withMetadata(metadata(unit.getDescription()))
-    .withProjection(new CentralProjection<>(real(new double[]{0, 0, distance})))
+    .withProjection(new CentralProjection<>(FieldVector3.of(0, 0, distance)))
     .withLight(direction(light, LIGHT, "The light"));
-if (!blank(lightColor)) {
+if (!isBlank(lightColor)) {
     document = document.withLightColor(lightColor.trim());
 }
 // the size that fills the drawing: as large as the unit solid fits
