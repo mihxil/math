@@ -70,7 +70,8 @@
 </li>
 <li><a href="#_utilities">3.3. Utilities</a>
 <ul class="sectlevel3">
-<li><a href="#_cartesian_product_of_streams">3.3.1. Cartesian product of streams</a></li>
+<li><a href="#_formulas">3.3.1. Formulas</a></li>
+<li><a href="#_cartesian_product_of_streams">3.3.2. Cartesian product of streams</a></li>
 </ul>
 </li>
 </ul>
@@ -824,53 +825,72 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <p>The 'statistics' module introduces uncertain numbers where the uncertainty is defined as the standard deviation in a collected set of values. These numbers are examples of elements that are actually stateful, because new values can be added to the set. This should not actually change the <em>value</em> represented by  the object though, only decrease its <em>uncertainty</em>. On performing operations on these kinds of objects you would receive unmodifiable stateless objects with frozen value and uncertainty.</p>
 </div>
 <div class="paragraph">
-<p>It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in <code>UncertaintyNumberOperations</code>.  This is not currently pluggable or configurable, but it may well be.</p>
+<p>It is not always absolutely defined how propagations must happen. Some interpretation may be needed sometimes. The choices made are currently collected in <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java"><code>UncertaintyNumberOperations</code></a>.  This is not currently pluggable or configurable, but it may well be.</p>
+</div>
+<div class="paragraph">
+<p>Its methods are annotated with their <a href="#_formulas">formulas</a>, in which <code>a</code> and <code>b</code> are what is operated on, <code>c</code> the result, <code>Δa</code> the uncertainty in <code>a</code> and <code>δa</code> its fractional uncertainty, \(\frac{\Delta a}{\left|a\right| + \Delta a}\): the uncertainty is added to the size, so that it is defined for zero too. They leave out what is done to not divide by zero, or to not get less than the rounding uncertainty. The table is generated from those annotations, and the formulas are tested against what the methods calculate.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 33.3333%;">
-<col style="width: 33.3333%;">
-<col style="width: 33.3334%;">
+<col style="width: 50%;">
+<col style="width: 50%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">operation</th>
-<th class="tableblock halign-left valign-top">formula</th>
-<th class="tableblock halign-left valign-top">current uncertainty propagation algorithm</th>
+<th class="tableblock halign-left valign-top">method</th>
+<th class="tableblock halign-left valign-top">uncertainty in the result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">summation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(a ± Δa + b ± Δb\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sqrt{Δa^2 + Δb^2}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>additionUncertainty(Δa, Δb)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sqrt{\Delta a^{2} + \Delta b^{2}}\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">multiplication</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(a ± Δa \cdot b ± Δb\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mid a \cdot b \mid \cdot \sqrt{\left(\frac{Δa}{\mid a \mid + Δa }\right)^2 + \left(\frac{Δb}{\mid b \mid + Δb }\right)^2}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expUncertainty(a, Δa, c)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \Delta a\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">exponentiation</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left(a ± Δa\right) ^ {e ± Δe}\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mid a ^ e\mid \cdot
-\sqrt{
-  \left(\frac{e \cdot Δa}{a}\right)^2 +
-  \left(\ln(a) \cdot Δe\right)^2
-}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lnUncertainty(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\left|a\right|}\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">sine</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sin(\alpha \pm \Delta\alpha)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mid \cos(\alpha) \mid \cdot \Delta\alpha\). For <code>double</code>s the largest deviation of the sine on \([\alpha - \Delta\alpha, \alpha + \Delta\alpha]\), which is also right near its maxima and minima, where the cosine is zero.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>multiplicationUncertainty(c, δa, δb)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \sqrt{\delta a^{2} + \delta b^{2}}\)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">cosine</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\cos(\alpha \pm \Delta\alpha)\)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\mid \sin(\alpha) \mid \cdot \Delta\alpha\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>powerUncertainty(a, Δa, b, Δb, c)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \sqrt{\left(\frac{b \Delta a}{a}\right)^{2} + \left(\ln\left(a\right) \Delta b\right)^{2}}\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>acos(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\sqrt{1 - a^{2}}}\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asin(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\sqrt{1 - a^{2}}}\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atan2(y, Δy, x, Δx)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\sqrt{\left(y \Delta x\right)^{2} + \left(x \Delta y\right)^{2}}}{x^{2} + y^{2}}\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cos(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\sin\left(a\right)\right| \Delta a\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sin(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\cos\left(a\right)\right| \Delta a\)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tan(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\cos\left(a\right)^{2}}\)</p></td>
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>The trigonometric ones are those of <code>BigDecimalOperations</code>: the uncertainty is the absolute value of the derivative times the uncertainty of the argument (and the rounding uncertainty of the value is added in quadrature). For <code>double</code>s it is the largest deviation of the function on \([a - \Delta a, a + \Delta a]\), which is also right near its maxima and minima, where the derivative is zero.</p>
+</div>
 <div class="sect4">
 <h5 id="_zero">Zero</h5>
 <div class="paragraph">
@@ -1007,7 +1027,45 @@ RadixNumerals.HEXADECIMAL.format(uncertain(<span class="integer">300</span>, <sp
 <p>To implement several aspects of the groups some utility classes are provided. We describe here a few which might be of particular interest.</p>
 </div>
 <div class="sect3">
-<h4 id="_cartesian_product_of_streams">3.3.1. Cartesian product of streams</h4>
+<h4 id="_formulas">3.3.1. Formulas</h4>
+<div class="paragraph">
+<p>A method can be annotated with the formula of what it calculates, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/Formula.java"><code>@Formula</code></a>, in the symbols of the
+fields it is calculated from, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/Symbol.java"><code>@Symbol</code></a>:</p>
+</div>
+<div class="listingblock">
+<div class="title">From <code>Cylinder</code>, in <code>mihxil-shapes</code></div>
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Symbol</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">r</span><span class="delimiter">&quot;</span></span>)
+<span class="directive">private</span> <span class="directive">final</span> E radius;
+<span class="annotation">@Symbol</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">h</span><span class="delimiter">&quot;</span></span>)
+<span class="directive">private</span> <span class="directive">final</span> E height;
+
+<span class="annotation">@Formula</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">pi * r^2 * h</span><span class="delimiter">&quot;</span></span>)
+<span class="directive">public</span> C volume() {
+    <span class="keyword">return</span> radius.sqr().times(height).complete().times(field().pi());
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>That makes the formula available at runtime: <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/Formulas.java"><code>Formulas</code></a> finds it (<code>Formulas.of(Cylinder.class, "volume")</code>, with
+its sources, the <code>@see</code> links of the method), and the values of the symbols of an object (<code>Formulas.symbols(cylinder)</code>).
+The formula is written as the parser of <a href="https://github.com/mihxil/math/tree/main/mihxil-math-parser"><code>mihxil-math-parser</code></a> reads it, so it can be shown nicely, as
+<code>π r² h</code>, in LaTeX or in MathML. The SVG drawings of <a href="https://github.com/mihxil/math/tree/main/mihxil-shapes"><code>mihxil-shapes</code></a> do so in the information about a shape.</p>
+</div>
+<div class="paragraph">
+<p>And it can be checked: <a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/FormulaTheory.java"><code>FormulaTheory</code></a> evaluates every formula of an object with the values of its
+symbols (with the <code>FormulaEvaluator</code> that <code>mihxil-math-parser</code> provides), and checks that it gives what the method
+calculates. So the formula is not just documentation that may get out of date.</p>
+</div>
+<div class="paragraph">
+<p>A method with parameters can have a formula too, with <code>@Symbol</code> on its parameters, like
+<code>@Formula("sqrt(Δa^2 + Δb^2)")</code> on <code>additionUncertainty(@Symbol("Δa") N uncertainty1, @Symbol("Δb") N uncertainty2)</code>.
+<code>FormulaTheory</code> then calls it with values for those symbols, that the test gives (<code>formulaArguments</code>). The
+<a href="#_numbers_and_propagation_of_uncertainties">table of how uncertainties propagate</a> is generated from such formulas.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cartesian_product_of_streams">3.3.2. Cartesian product of streams</h4>
 <div class="paragraph">
 <p>All countable, <code>Streamable</code> algebras need to implement a stream providing <em>all</em> elements. This is not always trivial. It may require producing all combinations of all elements of two or more underlying streams of objects.</p>
 </div>
@@ -1450,6 +1508,11 @@ much a figure is turned.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The <code>CharSequence</code> interface also has a few methods that can be tested generically</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>charAtIsConsistentWithToStringCharAt</code>
   <code>subSequenceIsConsistent</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-theories/src/main/java/org/meeuw/theories/FormulaTheory.java">FormulaTheory</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every <code>@Formula</code> of an object, evaluated with the values of its <code>@Symbol</code> fields (and for a method with parameters, with the values the test gives for them), gives what its method calculates. Needs <code>mihxil-math-parser</code> as a test dependency.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>formulas</code></p></td>
 </tr>
 </tbody>
 </table>
