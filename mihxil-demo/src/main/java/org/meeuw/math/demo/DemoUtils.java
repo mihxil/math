@@ -12,7 +12,7 @@ public class DemoUtils {
     public static void setupLogging(Level level) {
 
 
-        try (InputStream is = Application.class.getClassLoader().
+        try (InputStream is = DemoUtils.class.getClassLoader().
             getResourceAsStream("demo-logging.properties")) {
             LogManager.getLogManager().readConfiguration(is);
 

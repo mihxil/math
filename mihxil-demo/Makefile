@@ -1,5 +1,4 @@
 
-URL:=mihxil/mihxil-demo:latest
 VERSION:=$(shell mvn -o help:evaluate -Dexpression=project.version -q -DforceStdout)
 CP:=$(shell mvn -o dependency:build-classpath -DincludeScope=compile -Dmdep.outputFile=/dev/stdout -q)
 
@@ -38,25 +37,6 @@ jars: target/mihxil-demo-$(VERSION).jar  ## update the jars in resources/jars (t
 	  echo "};"; \
 	} > $(JARS_JS)
 	@echo "Wrote $(JARS_JS):" ; sed -n 's/^    /  /p' $(JARS_JS)
-
-docker: Dockerfile
-	docker build -t $(URL) --build-arg VERSION=$(VERSION) .
-
-localrun: target/mihxil-demo-$(VERSION).jar
-	java -jar $< prefs
-
-
-runro:
-	docker run -v $(HOME):/root:ro -it  $(URL) prefs
-
-dockerrun:
-	docker run -v $(HOME):/root -it  $(URL)
-
-runprefs:
-	docker run -v $(HOME):/root -it  $(URL) prefs mm
-
-explore:
-	docker run  -$(HOME):/root:ro -it --entrypoint /bin/bash $(URL)
 
 run: index.html  ## run with cheerpj
 	npx serve -l 3000

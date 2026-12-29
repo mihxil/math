@@ -53,6 +53,7 @@ import static org.meeuw.math.text.configuration.UncertaintyConfiguration.Notatio
  * it remembers its previous results. cheerpj has no JAX-RS, so it ignores the annotations, which are only needed while
  * compiling.
  */
+@SuppressWarnings("unchecked")
 @Log
 @ToString
 @Path("calculator")
