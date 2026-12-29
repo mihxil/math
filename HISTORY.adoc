@@ -30,6 +30,8 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  `DoubleUtils` has methods for vectors given as `double[]`, for where speed matters more than exactness: `plus`, `minus`, `times`, `midpoint`, `dot`, `cross`, `length`, `distance` and `normalize`.
 
+ Finite fields with pⁿ elements: `GaloisField.of(p, n)`, e.g. the field with 256 elements of AES. Its elements are polynomials in α, a root of an irreducible polynomial of degree n, which can be chosen with `GaloisField.of(p, modulus...)`.
+
  Descriptions of units and systems have links to their sources.
 
  `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.

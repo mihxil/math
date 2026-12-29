@@ -38,6 +38,7 @@ module org.meeuw.math.algebras {
     exports org.meeuw.math.abstractalgebra.complex;
     exports org.meeuw.math.abstractalgebra.dim3;
     exports org.meeuw.math.abstractalgebra.integers;
+    exports org.meeuw.math.abstractalgebra.galois;
     exports org.meeuw.math.abstractalgebra.permutations;
     exports org.meeuw.math.abstractalgebra.quaternions;
     exports org.meeuw.math.abstractalgebra.quaternions.q8;
