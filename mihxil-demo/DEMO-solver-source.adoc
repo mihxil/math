@@ -13,7 +13,8 @@ This combines several aspects of this project:
 - It uses the permutation group to permute all combinations of values
 - It uses the Abstract Syntax Tree feature to combine values and operators
 - It uses some features of the Field, e.g. to perform operators generically.
-- It will currently use the field of `RationalNumbers` _or_ `GaussianRationals` if the input contains a complex number. I might add also support for `RealField` (and for example also support the POW operator)
+- It will currently use the field of `RationalNumbers` _or_ `GaussianRationals` if the input contains a complex number.
+- Besides addition, subtraction, multiplication and division it uses powers, with an integer exponent of at most 100, like `2 ^ 3`.
 ====
 
 [NOTE]
@@ -50,13 +51,18 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
    <datalist id="solver_input-examples">
      <option value="8 8 3 3">a hard one to make 24 with</option>
      <option value="4 7 7 7 8" >a hard one to make 120 with</option>
+     <option value="6 6 9 9">makes 24 only with a power</option>
 
    </datalist>
   <br />
-  <output id="solver_output"  for="solver_result solver_numbers"> </output>
-  <br />
-  <ol id="solver_formulas" class="formulas" aria-label="found expressions"></ol>
+  <!-- above the results, which can be long, so that it stays in view -->
   <button name="submit" class="cheerpjprogress">go!</button>
+  <div class="results">
+    <output id="solver_output"  for="solver_result solver_numbers"> </output>
+    <div class="formulas">
+      <table id="solver_formulas" aria-label="found expressions"><tbody></tbody></table>
+    </div>
+  </div>
 </form>
 ++++
 

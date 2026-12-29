@@ -50,9 +50,19 @@ public  class Solver<E extends RingElement<E>> {
      * many thousands of events.
      */
     static final Duration PROGRESS_INTERVAL = Duration.ofMillis(100);
+    /**
+     * Addition, subtraction, multiplication, division, and the power with an integer exponent.
+     */
     private static final NavigableSet<AlgebraicBinaryOperator> OPERATORS = navigableSet(
-        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION
+        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION, POWER
     );
+
+    /**
+     * The largest exponent of a {@link #OPERATORS power}, so that something like {@code 9^(9^9)} is not calculated.
+     * Our choice: large enough for anything that could be meant, while the results stay small enough to calculate
+     * quickly.
+     */
+    static final int MAX_EXPONENT = 100;
 
     private final AtomicLong tries = new AtomicLong();
     private final AtomicLong considered = new AtomicLong();
@@ -100,7 +110,8 @@ public  class Solver<E extends RingElement<E>> {
             .flatMap(permuted ->
                 AST.stream(
                     permuted,
-                    OPERATORS
+                    OPERATORS,
+                    Solver::operation
                 )
             )
             .peek((p) -> {
@@ -119,6 +130,16 @@ public  class Solver<E extends RingElement<E>> {
     }
 
 
+
+    /**
+     * The power is that with an integer exponent: the structures the solver calculates in have no other.
+     */
+    private static <E extends RingElement<E>> BinaryOperation<E> operation(AlgebraicBinaryOperator operator, Expression<E> left, Expression<E> right) {
+        if (operator == POWER) {
+            return new IntPowerOperation<>(left, right, MAX_EXPONENT);
+        }
+        return new BinaryOperation<>(operator, left, right);
+    }
 
     @SafeVarargs
     public final Stream<EvaluatedExpression<E>> evaledStream(E... set) {
@@ -162,7 +183,7 @@ public  class Solver<E extends RingElement<E>> {
             .filter(e ->
                 e.result().eq(outcome)
             ).peek(e -> matches.getAndIncrement())
-                .map(e -> new Match(e.toString(), e.mathml())),
+                .map(e -> new Match(e.toString(), ExpressionFormatter.mathml(e.expression()))),
             tries, matches, structure
         );
     }
@@ -395,7 +416,8 @@ public  class Solver<E extends RingElement<E>> {
      * An expression with the desired outcome.
      *
      * @param text   as text, like {@code 8 / (3 - (8 / 3)) = 24}
-     * @param mathml the same, as a MathML {@code <math>} element
+     * @param mathml the expression, without the outcome, which is the same for all of them, as a MathML
+     *               {@code <math>} element
      * @since 1.1
      */
     public record Match(String text, String mathml) {

@@ -41,6 +41,17 @@ public class AST {
      */
     public static <E extends AlgebraicElement<E>> Stream<Expression<E>> stream(
         List<E> leaves, Collection<AlgebraicBinaryOperator> operators) {
+        return stream(leaves, operators, BinaryOperation::new);
+    }
+
+    /**
+     * Like {@link #stream(List, Collection)}, but the operations are made by {@code operation}, e.g. to make an
+     * {@link IntPowerOperation} for {@link org.meeuw.math.operators.BasicAlgebraicBinaryOperator#POWER}.
+     *
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Stream<Expression<E>> stream(
+        List<E> leaves, Collection<AlgebraicBinaryOperator> operators, Operation<E> operation) {
         if (leaves.size() == 1) {
             return Stream.of(new Value<>(leaves.get(0)));
         }
@@ -49,12 +60,22 @@ public class AST {
             .flatMap(i -> {
                 List<E> leftLeaves = leaves.subList(0, i);
                 List<E> rightLeaves = leaves.subList(i, leaves.size());
-                return stream(leftLeaves, operators)
-                    .flatMap(left -> stream(rightLeaves, operators)
+                return stream(leftLeaves, operators, operation)
+                    .flatMap(left -> stream(rightLeaves, operators, operation)
                         .flatMap(right -> operators.stream()
-                            .map(op -> new BinaryOperation<>(op, left, right)))
+                            .map(op -> operation.of(op, left, right)))
                     );
             });
+    }
+
+    /**
+     * Makes a {@link BinaryOperation} of an operator and its operands.
+     *
+     * @since 1.1
+     */
+    @FunctionalInterface
+    public interface Operation<E extends AlgebraicElement<E>> {
+        BinaryOperation<E> of(AlgebraicBinaryOperator operator, Expression<E> left, Expression<E> right);
     }
 
 

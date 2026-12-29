@@ -51,7 +51,7 @@ put in parentheses: `2 · (−3)`, where it was `2 −3`.
 ==== The solver of the demo gives `Match`es
 
 `Solver.SolverResult#stream()` (and `iterator()` and `list()`) give `Solver.Match`es now, rather than strings: their
-`text()`, which is also their `toString()`, is what they gave, and their `mathml()` is the same as a MathML formula.
+`text()`, which is also their `toString()`, is what they gave, and their `mathml()` is the expression as a MathML formula, without the outcome.
 `Solver.Listener#match` gets a `Match` too. The server sends a `mathml` event after each `match` event.
 
 ==== An `Angle` from radians keeps their uncertainty

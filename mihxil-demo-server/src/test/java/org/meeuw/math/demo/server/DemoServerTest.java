@@ -127,7 +127,7 @@ class DemoServerTest {
         assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(type -> assertThat(type).startsWith("text/event-stream"));
         assertThat(response.body())
             .contains("event: match\ndata: 8 / (3 - (8 / 3)) = 24")
-            .contains("event: mathml\ndata: <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac>")
+            .contains("event: mathml\ndata: <math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mfrac>")
             .contains("event: done\ndata: {\"field\":\"ℚ\",\"matches\":1,");
     }
 

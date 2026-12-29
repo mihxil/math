@@ -501,6 +501,54 @@ export class BaseClass {
     }
 
     /**
+     * Keeps the values of the inputs in the query of the URL, so that what is entered can be bookmarked: they are
+     * filled from it now, and it is updated when they change. Only values that differ from the default of the input
+     * are in it.
+     *
+     * @param parameters the inputs, by the names of their parameters
+     * @return whether a value was in the URL
+     */
+    urlParameters(parameters) {
+        this.parameters = parameters;
+        const params = new URLSearchParams(location.search);
+        let found = false;
+        for (const [name, input] of Object.entries(parameters)) {
+            const value = params.get(name);
+            if (value !== null) {
+                input.value = value;
+                found = true;
+            }
+            input.addEventListener('input', () => this.updateUrl());
+        }
+        return found;
+    }
+
+    /**
+     * Puts the values of the {@link #urlParameters inputs} in the query of the URL. Other parameters and the hash
+     * are left alone.
+     */
+    updateUrl() {
+        if (!this.parameters) {
+            return;
+        }
+        const url = new URL(location.href);
+        for (const [name, input] of Object.entries(this.parameters)) {
+            if (input.value !== input.defaultValue && input.value !== '') {
+                url.searchParams.set(name, input.value);
+            } else {
+                url.searchParams.delete(name);
+            }
+        }
+        if (url.href !== location.href) {
+            try {
+                history.replaceState(history.state, '', url);
+            } catch (e) { // some browsers limit how often this can be done
+                console.log("Could not update URL", e);
+            }
+        }
+    }
+
+    /**
      * Removes the query of the URL, and lets this demo put its own values in it, if it does that ({@code updateUrl}).
      */
     clearUrl() {

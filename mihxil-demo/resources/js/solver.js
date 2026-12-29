@@ -27,7 +27,7 @@ export class SolverClass extends BaseClass {
         super("#solver", 'org.meeuw.math.demo.Solver');
         this.outcome = this.form.querySelector("#solver_outcome");
         this.input = this.form.querySelector("#solver_input");
-        this.formulas = this.form.querySelector("#solver_formulas");
+        this.formulas = this.form.querySelector("#solver_formulas tbody");
         instant = this;
 
         // model is used by BaseClass#setupValidation. The methods of Solver it calls are the same in java and on the server.
@@ -51,9 +51,31 @@ export class SolverClass extends BaseClass {
         this.outcome['model'] = this.model;
         this.input['model'] = this.model;
 
+        // the results are of what was entered before
+        for (const input of [this.outcome, this.input]) {
+            input.addEventListener('input', () => {
+                if (!this.running) {
+                    this.output.value = '';
+                    this.formulas.replaceChildren();
+                }
+            });
+        }
+
+        // a bookmarked case is solved at once, if the link points to the solver
+        this.solveFromUrl = this.urlParameters({solver_outcome: this.outcome, solver_input: this.input})
+            && this.input.value.trim() !== '';
+
 
     }
 
+
+    async activate() {
+        await super.activate();
+        if (this.solveFromUrl && this.isTarget()) {
+            this.solveFromUrl = false;
+            await this.handleSubmit();
+        }
+    }
 
     async onSubmit(Solver) {
         this.formulas.replaceChildren();
@@ -138,13 +160,16 @@ export class SolverClass extends BaseClass {
 // end::events[]
 
     /**
-     * Shows a found expression as a formula, from the MathML {@code <math>} element that the solver made of it.
+     * Shows a found expression as a formula, in a row of the table, from the MathML {@code <math>} element that the
+     * solver made of it.
      */
     addFormula(mathml) {
         const math = new DOMParser().parseFromString(mathml, 'application/xml').documentElement;
-        const item = document.createElement('li');
-        item.append(document.importNode(math, true));
-        this.formulas.append(item);
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.append(document.importNode(math, true));
+        row.append(cell);
+        this.formulas.append(row);
     }
 
     static error(message) {

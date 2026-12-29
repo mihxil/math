@@ -945,18 +945,46 @@ form#unitconverter output.outdated {
   }
 }
 
-// the expressions the solver found, as formulas
-form#solver ol.formulas {
-  margin: 0.5em 0;
-  padding-left: 2.5em;
-  font-size: 120%;
-  &:empty {
-    display: none;
+// the text the solver writes, and the expressions it found, as formulas: side by side if there is room
+form#solver .results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  @media (min-width: 60em) {
+    flex-direction: row;
+    align-items: flex-start;
+    > * {
+      flex: 1 1 50%;
+      min-width: 0;
+    }
   }
-  li {
-    margin: 0.3em 0;
+  .formulas {
+    max-height: 20em;
+    overflow: auto;
+    border: 1px solid $field-border;
+    &:has(tbody:empty) {
+      display: none;
+    }
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 120%;
+  }
+  td {
+    padding: 0.3em 0.7em;
+    border-bottom: 1px solid $field-border;
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  tr:nth-child(even) td {
+    background-color: $row-stripe;
   }
   math {
-    display: inline;
+    // not just 'inline', which would make its contents blocks of the width of the cell
+    display: inline math;
+    // fractions as large as in a displayed formula
+    math-style: normal;
   }
 }
