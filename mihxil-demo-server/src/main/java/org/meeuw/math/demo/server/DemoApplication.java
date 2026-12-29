@@ -40,6 +40,13 @@ public class DemoApplication extends Application {
 
     @Override
     public Set<Class<?>> getClasses() {
-        return Set.of(Calculator.class, DateParser.class, Shapes.class, UnitConverter.class, Solver.class, IllegalArgumentMapper.class);
+        return Set.of(
+            Calculator.class,
+            DateParser.class,
+            Shapes.class,
+            UnitConverter.class,
+            Solver.class,
+            IllegalArgumentMapper.class
+        );
     }
 }

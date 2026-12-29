@@ -214,7 +214,7 @@ class DemoServerTest {
      */
     @Test
     void page() throws Exception {
-        assertThat(get("/resources/js/base.js").body()).contains("import { API } from './backend.js';");
+        assertThat(get("/resources/js/base.js").body()).contains("import { API as SERVER } from './backend.js';");
         assertThat(get("/resources/js/jars.js").statusCode()).isEqualTo(200);
     }
 
