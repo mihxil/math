@@ -23,8 +23,7 @@ import java.util.stream.Stream;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ConfigurationService;
-import org.meeuw.math.WithDoubleOperations;
-import org.meeuw.math.WithScalarOperations;
+import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
@@ -47,10 +46,12 @@ public class Vector2 implements
 
     @With
     @Getter
+    @Symbol("x")
     final double x;
 
     @With
     @Getter
+    @Symbol("y")
     final double y;
 
 
@@ -180,6 +181,12 @@ public class Vector2 implements
         return of(x * multiplier.x, y * multiplier.y);
     }
 
+    /**
+     * The length of the vector.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Norm_(mathematics)#Euclidean_norm">Wikipedia: Norm, Euclidean norm</a>
+     */
+    @Formula("sqrt(x^2 + y^2)")
     @Override
     public RealNumber abs() {
         return RealNumber.of(x * x + y * y).sqrt();

@@ -21,8 +21,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.NonAlgebraic;
-import org.meeuw.math.WithScalarOperations;
+import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.numbers.Sizeable;
 import org.meeuw.math.validation.NotZero;
@@ -39,10 +38,13 @@ public abstract class AbstractFieldVector3<E extends ScalarFieldElement<E,C>, C 
     WithScalarOperations<SELF, E> {
 
     @Getter
+    @Symbol("x")
     final E x;
     @Getter
+    @Symbol("y")
     final E y;
     @Getter
+    @Symbol("z")
     final E z;
 
     public AbstractFieldVector3(E x, E y, E z) {
@@ -68,6 +70,12 @@ public abstract class AbstractFieldVector3<E extends ScalarFieldElement<E,C>, C 
 
     @Override
     @NonAlgebraic
+    /**
+     * The length of the vector.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Norm_(mathematics)#Euclidean_norm">Wikipedia: Norm, Euclidean norm</a>
+     */
+    @Formula("sqrt(x^2 + y^2 + z^2)")
     public C abs() {
         C result  = (x.sqr().plus(y.sqr()).plus(z.sqr())).complete();
         return result.sqrt();

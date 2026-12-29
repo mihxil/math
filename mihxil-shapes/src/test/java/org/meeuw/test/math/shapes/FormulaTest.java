@@ -37,7 +37,7 @@ class FormulaTest {
     @Test
     void none() {
         // a polyhedron in general adds up its faces: there is no formula for it
-        assertThat(new RectangularCuboid<>(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.of(3))
+        assertThat(new Antiprism<>(5, RationalNumber.of(1))
             .formula("volume")).isEmpty();
     }
 

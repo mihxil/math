@@ -24,6 +24,7 @@ import org.meeuw.jupiter.WithRounding;
 import org.meeuw.math.abstractalgebra.dim3.Matrix3Group;
 import org.meeuw.math.abstractalgebra.dim3.Vector3;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.VectorSpaceTheory;
 import org.meeuw.theories.abstractalgebra.WithScalarTheory;
 import org.meeuw.theories.abstractalgebra.ElementTheory;
@@ -36,6 +37,7 @@ import static org.meeuw.math.abstractalgebra.dim3.Vector3.of;
  * @since 0.4
  */
 class Vector3Test implements
+    FormulaTheory<Vector3>,
     ElementTheory<Vector3>,
     VectorSpaceTheory<Vector3, RealNumber, RealNumber>,
     WithScalarTheory<Vector3, RealNumber> {

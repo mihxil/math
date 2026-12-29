@@ -106,16 +106,95 @@
         </g>
     </g>
     <g>
-        <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
-            <tspan dy="4.0" x="0">RectangularCuboid{60x40x30}</tspan>
-            <tspan dy="4.0" x="0">at (30,-20,0)</tspan>
-            <tspan dy="4.0" x="0">volume: 72000</tspan>
-            <tspan dy="4.0" x="0">surface area: 10800</tspan>
-            <tspan dy="4.0" x="0">⧉: 60x40x30</tspan>
-            <tspan dy="4.0" x="0">◍: 39.1</tspan>
-            <tspan dy="4.0" x="0"># vertices: 8</tspan>
-            <tspan dy="4.0" x="0"># edges: 12</tspan>
-            <tspan dy="4.0" x="0"># faces: 6</tspan>
-        </text>
+        <switch>
+            <foreignObject height="1000%" requiredExtensions="http://www.w3.org/1998/Math/MathML" transform="scale(0.1)" width="1000%" x="0" y="0">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="mihxil-info" style="font-size: 40.0px; line-height: 1.2; color: #444444; white-space: nowrap">
+                    <style>.mihxil-info math { math-style: normal }</style>
+                    <div>RectangularCuboid{60x40x30}</div>
+                    <div>at (30,-20,0)</div>
+                    <div>
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>w</mi>
+                        </math>
+                         = 60, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>h</mi>
+                        </math>
+                         = 40, 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mi>d</mi>
+                        </math>
+                         = 30
+                    </div>
+                    <div>
+                        volume: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mrow>
+                                    <mi>w</mi>
+                                    <mo>⁢</mo>
+                                    <mi>h</mi>
+                                </mrow>
+                                <mo>⁢</mo>
+                                <mi>d</mi>
+                            </mrow>
+                        </math>
+                         = 72000
+                    </div>
+                    <div>
+                        surface area: 
+                        <math xmlns="http://www.w3.org/1998/Math/MathML">
+                            <mrow>
+                                <mn>2</mn>
+                                <mo>⁢</mo>
+                                <mrow>
+                                    <mo>(</mo>
+                                    <mrow>
+                                        <mrow>
+                                            <mrow>
+                                                <mi>w</mi>
+                                                <mo>⁢</mo>
+                                                <mi>h</mi>
+                                            </mrow>
+                                            <mo>+</mo>
+                                            <mrow>
+                                                <mi>w</mi>
+                                                <mo>⁢</mo>
+                                                <mi>d</mi>
+                                            </mrow>
+                                        </mrow>
+                                        <mo>+</mo>
+                                        <mrow>
+                                            <mi>h</mi>
+                                            <mo>⁢</mo>
+                                            <mi>d</mi>
+                                        </mrow>
+                                    </mrow>
+                                    <mo>)</mo>
+                                </mrow>
+                            </mrow>
+                        </math>
+                         = 10800
+                    </div>
+                    <div>⧉: 60x40x30</div>
+                    <div>◍: 39.1</div>
+                    <div># vertices: 8</div>
+                    <div># edges: 12</div>
+                    <div># faces: 6</div>
+                </div>
+            </foreignObject>
+            <text fill="#444444" font-size="4.0" id="info" x="0" y="0">
+                <tspan dy="4.0" x="0">RectangularCuboid{60x40x30}</tspan>
+                <tspan dy="4.0" x="0">at (30,-20,0)</tspan>
+                <tspan dy="4.0" x="0">w = 60, h = 40, d = 30</tspan>
+                <tspan dy="4.0" x="0">volume: w h d = 72000</tspan>
+                <tspan dy="4.0" x="0">surface area: 2 (w h + w d + h d) = 10800</tspan>
+                <tspan dy="4.0" x="0">⧉: 60x40x30</tspan>
+                <tspan dy="4.0" x="0">◍: 39.1</tspan>
+                <tspan dy="4.0" x="0"># vertices: 8</tspan>
+                <tspan dy="4.0" x="0"># edges: 12</tspan>
+                <tspan dy="4.0" x="0"># faces: 6</tspan>
+            </text>
+        </switch>
     </g>
 </svg>

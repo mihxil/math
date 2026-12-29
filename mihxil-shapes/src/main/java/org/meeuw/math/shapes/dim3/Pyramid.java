@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -42,8 +44,11 @@ public class Pyramid<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a")
     private final E edge;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -94,16 +99,18 @@ public class Pyramid<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Circumradius">Wikipedia: Regular polygon, Circumradius</a>
      */
+    @Formula("a / (2 * sin(pi / n))")
     public C circumradius() {
         C e = edge.complete();
         return e.dividedBy(e.getStructure().pi().dividedBy(n).sin().times(2));
     }
 
     /**
-     * The distance of the middle of the sides of the base to its center: {@code a / (2 tan(π / n))}.
+     * The distance of the middle of the sides of the base to its center.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Apothem">Wikipedia: Apothem</a>
      */
+    @Formula("a / (2 * tan(pi / n))")
     public C apothem() {
         C e = edge.complete();
         return e.dividedBy(e.getStructure().pi().dividedBy(n).tan().times(2));
@@ -114,13 +121,18 @@ public class Pyramid<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Area">Wikipedia: Regular polygon, Area</a>
      */
+    @Symbol("A")
+    @Formula("n * a^2 * cot(pi / n) / 4")
     public C baseArea() {
         return apothem().times(edge.complete()).times(n).dividedBy(2);
     }
 
     /**
-     * The height of the triangles, from the middle of a side of the base to the apex.
+     * The height of the triangles, from the middle of a side of the base to the apex: by Pythagoras, from the height
+     * and the {@link #apothem()}.
      */
+    @Symbol("s")
+    @Formula("sqrt(h^2 + (a / (2 * tan(pi / n)))^2)")
     public C slantHeight() {
         return height.complete().sqr().plus(apothem().sqr()).sqrt();
     }
@@ -130,11 +142,17 @@ public class Pyramid<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Pyramid_(geometry)#Volume">Wikipedia: Pyramid, Volume</a>
      */
+    @Formula("A * h / 3")
     @Override
     public C volume() {
         return baseArea().times(height.complete()).dividedBy(3);
     }
 
+    /**
+     * The base and the {@code n} triangles of the sides, of which the height is the {@link #slantHeight()}. Calculated by
+     * us.
+     */
+    @Formula("A + n * a * s / 2")
     @Override
     public C surfaceArea() {
         return baseArea().plus(slantHeight().times(edge.complete()).times(n).dividedBy(2));

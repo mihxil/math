@@ -23,8 +23,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.NonAlgebraic;
-import org.meeuw.math.WithScalarOperations;
+import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -48,9 +47,11 @@ public class FieldVector2<E extends ScalarFieldElement<E, C>, C extends Complete
 
     @With
     @Getter
+    @Symbol("x")
     final E x;
     @With
     @Getter
+    @Symbol("y")
     final E y;
 
 
@@ -84,6 +85,12 @@ public class FieldVector2<E extends ScalarFieldElement<E, C>, C extends Complete
 
     @Override
     @NonAlgebraic
+    /**
+     * The length of the vector.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Norm_(mathematics)#Euclidean_norm">Wikipedia: Norm, Euclidean norm</a>
+     */
+    @Formula("sqrt(x^2 + y^2)")
     public C abs() {
         E result  = (x.sqr().plus(y.sqr()));
         return result.complete().sqrt();

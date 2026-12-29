@@ -26,6 +26,7 @@ import org.meeuw.math.abstractalgebra.dim2.FieldVector2Space;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.abstractalgebra.reals.*;
+import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
 import static java.math.BigDecimal.valueOf;
@@ -38,6 +39,7 @@ import static org.meeuw.math.uncertainnumbers.CompareConfiguration.withLooseEqua
  * @since 0.4
  */
 class FieldVector2Test implements
+    FormulaTheory<FieldVector2<RealNumber, RealNumber>>,
     WithScalarTheory<FieldVector2<RealNumber, RealNumber>, RealNumber>,
     VectorSpaceTheory<FieldVector2<RealNumber, RealNumber>, RealNumber, RealNumber>,
     ElementTheory<FieldVector2<RealNumber, RealNumber>> {

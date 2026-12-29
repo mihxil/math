@@ -15,14 +15,14 @@
  */
 package org.meeuw.math.abstractalgebra.dim3;
 
+import lombok.Getter;
 import lombok.With;
 
 import java.util.Iterator;
 import java.util.stream.Stream;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.WithDoubleOperations;
-import org.meeuw.math.WithScalarOperations;
+import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
@@ -41,13 +41,34 @@ public class Vector3 implements
     WithDoubleOperations<Vector3>,
     Sizeable<RealNumber> {
 
+    /**
+     * The x coordinate.
+     * -- GETTER --
+     * @since 1.1
+     */
     @With
+    @Getter
+    @Symbol("x")
     final double x;
 
+    /**
+     * The y coordinate.
+     * -- GETTER --
+     * @since 1.1
+     */
     @With
+    @Getter
+    @Symbol("y")
     final double y;
 
+    /**
+     * The z coordinate.
+     * -- GETTER --
+     * @since 1.1
+     */
     @With
+    @Getter
+    @Symbol("z")
     final double z;
 
     public static Vector3 of(double x, double y, double z) {
@@ -170,6 +191,12 @@ public class Vector3 implements
         return of(x * multiplier.x, y * multiplier.y, z * multiplier.z);
     }
 
+    /**
+     * The length of the vector.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Norm_(mathematics)#Euclidean_norm">Wikipedia: Norm, Euclidean norm</a>
+     */
+    @Formula("sqrt(x^2 + y^2 + z^2)")
     @Override
     public RealNumber abs() {
         return RealNumber.of(Math.sqrt(x * x + y * y + z * z));

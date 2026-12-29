@@ -22,8 +22,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.NonAlgebraic;
-import org.meeuw.math.WithScalarOperations;
+import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.exceptions.FieldIncompleteException;
@@ -47,9 +46,13 @@ public class Quaternion<E extends ScalarFieldElement<E, C>, C extends CompleteSc
     @Serial
     private static final long serialVersionUID = 0L;
 
+    @Symbol("a")
     final E a;
+    @Symbol("b")
     final E b;
+    @Symbol("c")
     final E c;
+    @Symbol("d")
     final E d;
 
     public Quaternion(E a, E b, E c, E d) {
@@ -145,9 +148,16 @@ public class Quaternion<E extends ScalarFieldElement<E, C>, C extends CompleteSc
     }
 
 
+    /**
+     * The norm of the quaternion.
+     *
+     * @throws FieldIncompleteException if the field of its components is not complete
+     * @see <a href="https://en.wikipedia.org/wiki/Quaternion#Conjugation,_the_norm,_and_reciprocal">Wikipedia: Quaternion, Conjugation, the norm, and reciprocal</a>
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     @Override
     @NonAlgebraic
+    @Formula("sqrt(a^2 + b^2 + c^2 + d^2)")
     public E abs() {
         if (getStructure().getElementStructure() instanceof CompleteField) {
             return (E) ((CompleteFieldElement) (a.sqr().plus(b.sqr()).plus(c.sqr()).plus(d.sqr()))).sqrt();

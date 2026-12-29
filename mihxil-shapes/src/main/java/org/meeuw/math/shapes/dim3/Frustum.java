@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -44,9 +46,13 @@ public class Frustum<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a1")
     private final E edge;
+    @Symbol("a2")
     private final E topEdge;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -95,10 +101,12 @@ public class Frustum<
     }
 
     /**
-     * {@code h (A₁ + A₂ + √(A₁ A₂)) / 3}, with {@code A₁} and {@code A₂} the areas of the base and the top.
+     * {@code h (A₁ + A₂ + √(A₁ A₂)) / 3}, with {@code A₁} and {@code A₂} the areas of the base and the top, which for
+     * regular polygons is the formula.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Frustum#Volume">Wikipedia: Frustum, Volume</a>
      */
+    @Formula("n * h * (a1^2 + a1 * a2 + a2^2) * cot(pi / n) / 12")
     @Override
     public C volume() {
         C base = area(edge.complete());

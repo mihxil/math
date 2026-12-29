@@ -23,6 +23,7 @@ import org.meeuw.jupiter.WithRounding;
 import org.meeuw.math.abstractalgebra.dim2.Matrix2Group;
 import org.meeuw.math.abstractalgebra.dim2.Vector2;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +34,7 @@ import static org.meeuw.math.abstractalgebra.dim2.Vector2.of;
  * @since 0.4
  */
 class Vector2Test implements
+    FormulaTheory<Vector2>,
     ElementTheory<Vector2>,
     VectorSpaceTheory<Vector2, RealNumber, RealNumber>,
     WithScalarTheory<Vector2, RealNumber> {

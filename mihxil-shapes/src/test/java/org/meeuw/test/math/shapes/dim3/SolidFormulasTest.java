@@ -79,4 +79,44 @@ class SolidFormulasTest {
             return Combinators.combine(Arbitraries.of(Arrays.asList(PlatonicSolidEnum.values())), sizes()).as(PlatonicSolid::new);
         }
     }
+
+    static Arbitrary<Integer> sides() {
+        return Arbitraries.integers().between(3, 12);
+    }
+
+    @Nested
+    @Group
+    class RectangularCuboidTest implements ShapeTheory<RectangularCuboid<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<RectangularCuboid<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sizes(), sizes(), sizes()).as(RectangularCuboid::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class PrismTest implements ShapeTheory<Prism<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Prism<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sides(), sizes(), sizes()).as(Prism::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class PyramidTest implements ShapeTheory<Pyramid<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Pyramid<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sides(), sizes(), sizes()).as(Pyramid::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class FrustumTest implements ShapeTheory<Frustum<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Frustum<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sides(), sizes(), sizes(), sizes()).as(Frustum::new);
+        }
+    }
 }

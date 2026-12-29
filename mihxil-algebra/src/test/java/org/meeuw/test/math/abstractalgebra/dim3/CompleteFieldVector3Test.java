@@ -26,6 +26,7 @@ import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
 import org.meeuw.math.abstractalgebra.dim3.CompleteFieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.CompleteFieldVector3Space;
 import org.meeuw.math.abstractalgebra.reals.*;
+import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,6 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@link CompleteFieldVector3} and its {@link CompleteFieldVector3Space}.
  */
 class CompleteFieldVector3Test implements
+    FormulaTheory<CompleteFieldVector3<RealNumber>>,
     WithScalarTheory<CompleteFieldVector3<RealNumber>, RealNumber>,
     VectorSpaceTheory<CompleteFieldVector3<RealNumber>, RealNumber, RealNumber>,
     ElementTheory<CompleteFieldVector3<RealNumber>> {

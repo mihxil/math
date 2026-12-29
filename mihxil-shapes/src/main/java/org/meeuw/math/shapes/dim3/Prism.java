@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -43,8 +45,11 @@ public class Prism<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a")
     private final E edge;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -94,26 +99,41 @@ public class Prism<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Circumradius">Wikipedia: Regular polygon, Circumradius</a>
      */
+    @Formula("a / (2 * sin(pi / n))")
     public C circumradius() {
         C e = edge.complete();
         return e.dividedBy(e.getStructure().pi().dividedBy(n).sin().times(2));
     }
 
     /**
-     * The area of one of the polygons: {@code n a² / (4 tan(π / n))}.
+     * The area of one of the polygons.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Area">Wikipedia: Regular polygon, Area</a>
      */
+    @Symbol("A")
+    @Formula("n * a^2 * cot(pi / n) / 4")
     public C baseArea() {
         C e = edge.complete();
         return e.sqr().times(n).dividedBy(e.getStructure().pi().dividedBy(n).tan().times(4));
     }
 
+    /**
+     * The base area times the height.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Prism_(geometry)#Volume">Wikipedia: Prism, Volume</a>
+     */
+    @Formula("A * h")
     @Override
     public C volume() {
         return baseArea().times(height.complete());
     }
 
+    /**
+     * The two polygons and the {@code n} rectangles of the sides.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Prism_(geometry)#Surface_area">Wikipedia: Prism, Surface area</a>
+     */
+    @Formula("2 * A + n * a * h")
     @Override
     public C surfaceArea() {
         return baseArea().times(2).plus(edge.times(height).times(n).complete());

@@ -17,6 +17,7 @@ package org.meeuw.theories;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -143,7 +144,7 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
     /**
      * The value of a symbol as an element of the structure: as it is, {@link ScalarFieldElement#complete()
      * completed}, or, if it is a number like an {@code int}, as the parser makes numbers: with
-     * {@link AlgebraicStructure#fromString(String)}.
+     * {@link AlgebraicStructure#fromString(String)}, written without an exponent.
      */
     private static <A extends AlgebraicElement<A>> A in(AlgebraicStructure<A> structure, Object value) {
         Class<A> elementClass = structure.getElementClass();
@@ -154,7 +155,8 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
             return elementClass.cast(scalar.complete());
         }
         if (value instanceof Number number) {
-            return structure.fromString(number.toString());
+            // without an exponent, like 1.0E-5, which the parser doesn't read
+            return structure.fromString(new BigDecimal(number.toString()).toPlainString());
         }
         throw new AssertionError(value + " is not in " + structure);
     }

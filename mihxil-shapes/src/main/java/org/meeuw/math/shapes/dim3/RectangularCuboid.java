@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -27,8 +29,11 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 @Getter
 public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends CompleteScalarFieldElement<C>> implements Polyhedron<F, C> {
 
+    @Symbol("w")
     private final F width;
+    @Symbol("h")
     private final F height;
+    @Symbol("d")
     private final F depth;
 
     /**
@@ -61,20 +66,24 @@ public class RectangularCuboid<F extends ScalarFieldElement<F, C>, C extends Com
         return new FieldVector3<>(width, height, depth);
     }
 
+    @Formula("w * h * d")
     @Override
     public C volume() {
         return exactVolume().complete();
     }
 
+    @Formula("w * h * d")
     public F exactVolume() {
         return  width.times(height).times(depth);
     }
 
+    @Formula("2 * (w * h + w * d + h * d)")
     @Override
     public C surfaceArea() {
         return exactSurfaceArea().complete();
     }
 
+    @Formula("2 * (w * h + w * d + h * d)")
     public F exactSurfaceArea() {
         return width.times(height).times(2)
             .plus(width.times(depth).times(2))
