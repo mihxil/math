@@ -48,7 +48,8 @@ public class RationalNumber extends Number
     implements
     ScalarFieldElement<RationalNumber, BigDecimalElement>,
     SignedNumber<RationalNumber>,
-    Ordered<RationalNumber> {
+    Ordered<RationalNumber>,
+    Quotient {
 
     public static final RationalNumber ONE = new RationalNumber(BigInteger.ONE, BigInteger.ONE);
     public static final RationalNumber ZERO = new RationalNumber(BigInteger.ZERO, BigInteger.ONE);
@@ -90,6 +91,22 @@ public class RationalNumber extends Number
             return of(bigDecimal.unscaledValue().multiply(BigInteger.TEN.pow(-bigDecimal.scale())));
         }
         return of(bigDecimal.unscaledValue(), BigInteger.TEN.pow(bigDecimal.scale()));
+    }
+
+    /**
+     * @since 1.1
+     */
+    @Override
+    public BigInteger quotientNumerator() {
+        return numerator;
+    }
+
+    /**
+     * @since 1.1
+     */
+    @Override
+    public BigInteger quotientDenominator() {
+        return denominator;
     }
 
     RationalNumber(@NonNull BigInteger numerator, @NonNull @NotZero BigInteger denominator) throws InvalidElementCreationException {

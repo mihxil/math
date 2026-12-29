@@ -55,6 +55,7 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
   <br />
   <output id="solver_output"  for="solver_result solver_numbers"> </output>
   <br />
+  <ol id="solver_formulas" class="formulas" aria-label="found expressions"></ol>
   <button name="submit" class="cheerpjprogress">go!</button>
 </form>
 ++++

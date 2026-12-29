@@ -162,7 +162,7 @@ public  class Solver<E extends RingElement<E>> {
             .filter(e ->
                 e.result().eq(outcome)
             ).peek(e -> matches.getAndIncrement())
-                .map(EvaluatedExpression::toString),
+                .map(e -> new Match(e.toString(), e.mathml())),
             tries, matches, structure
         );
     }
@@ -240,7 +240,7 @@ public  class Solver<E extends RingElement<E>> {
         /**
          * An expression that has the desired outcome.
          */
-        void match(String expression);
+        void match(Match match);
 
         /**
          * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
@@ -368,8 +368,9 @@ public  class Solver<E extends RingElement<E>> {
                 }
 
                 @Override
-                public void match(String expression) {
-                    send("match", expression);
+                public void match(Match match) {
+                    send("match", match.text());
+                    send("mathml", match.mathml());
                 }
 
                 @Override
@@ -390,15 +391,29 @@ public  class Solver<E extends RingElement<E>> {
         }
     }
 
-    public record SolverResult(Stream<String> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
+    /**
+     * An expression with the desired outcome.
+     *
+     * @param text   as text, like {@code 8 / (3 - (8 / 3)) = 24}
+     * @param mathml the same, as a MathML {@code <math>} element
+     * @since 1.1
+     */
+    public record Match(String text, String mathml) {
+        @Override
+        public String toString() {
+            return text;
+        }
+    }
+
+    public record SolverResult(Stream<Match> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
         /**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
          */
-        public Iterator<String> iterator() {
+        public Iterator<Match> iterator() {
             return stream().iterator();
         }
 
-        public List<String> list() {
+        public List<Match> list() {
             return stream().toList();
         }
     }

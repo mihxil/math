@@ -27,6 +27,7 @@ import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.*;
+import org.meeuw.math.numbers.Quotient;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.operators.BasicAlgebraicIntOperator;
 import org.meeuw.math.text.TextUtils;
@@ -46,7 +47,8 @@ import org.meeuw.math.validation.NotZero;
 public final class Fraction extends Number
     implements ScalarFieldElement<Fraction, RealNumber>,
     SignedNumber<Fraction>,
-    Ordered<Fraction> {
+    Ordered<Fraction>,
+    Quotient {
 
     public static final Fraction ZERO = new Fraction(0, 1);
     public static final Fraction ONE = new Fraction(1, 1);
@@ -55,6 +57,22 @@ public final class Fraction extends Number
     private final int numerator;
     @Getter
     private final int denominator;
+
+    /**
+     * @since 1.1
+     */
+    @Override
+    public BigInteger quotientNumerator() {
+        return BigInteger.valueOf(numerator);
+    }
+
+    /**
+     * @since 1.1
+     */
+    @Override
+    public BigInteger quotientDenominator() {
+        return BigInteger.valueOf(denominator);
+    }
 
     private Fraction(int numerator, int denominator) {
         this.numerator = numerator;

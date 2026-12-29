@@ -944,3 +944,19 @@ form#unitconverter output.outdated {
     display: none;
   }
 }
+
+// the expressions the solver found, as formulas
+form#solver ol.formulas {
+  margin: 0.5em 0;
+  padding-left: 2.5em;
+  font-size: 120%;
+  &:empty {
+    display: none;
+  }
+  li {
+    margin: 0.3em 0;
+  }
+  math {
+    display: inline;
+  }
+}

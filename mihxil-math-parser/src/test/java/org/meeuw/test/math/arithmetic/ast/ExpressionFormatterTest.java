@@ -30,12 +30,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.arithmetic.ast.AST;
-import org.meeuw.math.arithmetic.ast.Expression;
-import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
-import org.meeuw.math.arithmetic.ast.Variable;
+import org.meeuw.math.arithmetic.ast.*;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 
@@ -107,6 +105,19 @@ class ExpressionFormatterTest {
     void mathml(String formula, String expected) {
         assertThat(ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE)))
             .isEqualTo("<math xmlns=\"http://www.w3.org/1998/Math/MathML\">" + expected.translateEscapes() + "</math>");
+    }
+
+    /**
+     * A {@link org.meeuw.math.numbers.Quotient quotient} of integers is written as a fraction, not as a decimal number.
+     */
+    @Test
+    void quotients() {
+        Value<Fraction> third = new Value<>(Fraction.of(-40, 3));
+        Value<Fraction> two = new Value<>(Fraction.of(2, 1));
+        assertThat(ExpressionFormatter.mathml(two.times(third), Fraction.of(-80, 3))).isEqualTo(
+            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mrow><mn>2</mn><mo>⁢</mo><mrow><mo>(</mo><mrow><mo>−</mo><mfrac><mn>40</mn><mn>3</mn></mfrac></mrow><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mo>−</mo><mfrac><mn>80</mn><mn>3</mn></mfrac></mrow></mrow></math>");
+        assertThat(ExpressionFormatter.latex(third)).isEqualTo("-\\frac{40}{3}");
+        assertThat(ExpressionFormatter.unicode(two)).isEqualTo("2");
     }
 
     /**

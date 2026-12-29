@@ -27,6 +27,7 @@ export class SolverClass extends BaseClass {
         super("#solver", 'org.meeuw.math.demo.Solver');
         this.outcome = this.form.querySelector("#solver_outcome");
         this.input = this.form.querySelector("#solver_input");
+        this.formulas = this.form.querySelector("#solver_formulas");
         instant = this;
 
         // model is used by BaseClass#setupValidation. The methods of Solver it calls are the same in java and on the server.
@@ -55,6 +56,7 @@ export class SolverClass extends BaseClass {
 
 
     async onSubmit(Solver) {
+        this.formulas.replaceChildren();
         if (API) {
             await this.solveOnServer();
         } else {
@@ -76,9 +78,10 @@ export class SolverClass extends BaseClass {
         try {
             const stream = await solverResult.iterator();
             while(await stream.hasNext() && ! this.cancelled) {
-                const line = await stream.next();
-                this.output.value += "\n" + await line.toString();
+                const match = await stream.next();
+                this.output.value += "\n" + await match.text();
                 this.output.scrollTop = this.output.scrollHeight;
+                this.addFormula(await match.mathml());
             }
         } catch (e) {
             if (! this.cancelled) {
@@ -111,6 +114,7 @@ export class SolverClass extends BaseClass {
                     this.output.value += `\n${e.data}`;
                     this.output.scrollTop = this.output.scrollHeight;
                 });
+                events.addEventListener('mathml', e => this.addFormula(e.data));
                 events.addEventListener('done', e => {
                     const {matches, tries} = JSON.parse(e.data);
                     this.output.value += `\nFound: ${matches}\nTried: ${tries}`;
@@ -132,6 +136,16 @@ export class SolverClass extends BaseClass {
         }
     }
 // end::events[]
+
+    /**
+     * Shows a found expression as a formula, from the MathML {@code <math>} element that the solver made of it.
+     */
+    addFormula(mathml) {
+        const math = new DOMParser().parseFromString(mathml, 'application/xml').documentElement;
+        const item = document.createElement('li');
+        item.append(document.importNode(math, true));
+        this.formulas.append(item);
+    }
 
     static error(message) {
         const error = new Error(message);

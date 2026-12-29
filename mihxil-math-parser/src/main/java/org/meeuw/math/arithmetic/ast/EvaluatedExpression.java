@@ -11,6 +11,15 @@ public record EvaluatedExpression<E extends AlgebraicElement<E>>(
 
     Expression<E> expression,
     E result) {
+    /**
+     * The equation of the expression and its result, as a MathML {@code <math>} element.
+     *
+     * @since 1.1
+     */
+    public String mathml() {
+        return ExpressionFormatter.mathml(expression, result);
+    }
+
     @Override
     @NonNull
     public String toString() {

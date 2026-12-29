@@ -35,6 +35,18 @@ Chains of addition or multiplication in a structure where they are associative a
 whole: their operands are sorted and combined from the left, so `(7 ⋅ 7) ⋅ 4` and `7 ⋅ (4 ⋅ 7)` both become
 `(4 ⋅ 7) ⋅ 7`. The solver of the demo therefore no longer gives solutions that only differ in that.
 
+==== `ExpressionFormatter` writes quotients as fractions
+
+In MathML and LaTeX a value that is a `Quotient` of integers (a `RationalNumber` or a `Fraction`) that isn't an integer
+is now written as a fraction, like `40/3`, rather than as `13.333…`. In MathML something negative after an operator is
+put in parentheses: `2 · (−3)`, where it was `2 −3`.
+
+==== The solver of the demo gives `Match`es
+
+`Solver.SolverResult#stream()` (and `iterator()` and `list()`) give `Solver.Match`es now, rather than strings: their
+`text()`, which is also their `toString()`, is what they gave, and their `mathml()` is the same as a MathML formula.
+`Solver.Listener#match` gets a `Match` too. The server sends a `mathml` event after each `match` event.
+
 ==== An `Angle` from radians keeps their uncertainty
 
 `Angle.radians(RealNumber)` made an exact fraction of a turn of it, so that the angle was shown with a hundred digits.

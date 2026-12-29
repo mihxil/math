@@ -15,10 +15,13 @@
  */
 package org.meeuw.math.arithmetic.ast;
 
+import java.math.BigInteger;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.meeuw.math.abstractalgebra.AlgebraicElement;
+import org.meeuw.math.numbers.Quotient;
 import org.meeuw.math.numbers.SizeableScalar;
 import org.meeuw.math.operators.*;
 import org.meeuw.math.text.TextUtils;
@@ -123,6 +126,19 @@ public final class ExpressionFormatter {
     }
 
     /**
+     * The equation of an expression and its value, as a MathML {@code <math>} element: like
+     * {@code ((8/7) − 4) · 7 · 7 = −140}.
+     *
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> String mathml(Expression<E> expression, E value) {
+        Writer writer = new Writer(Style.MATHML);
+        return "<math xmlns=\"" + MATHML_NAMESPACE + "\">"
+            + Writer.row(writer.write(expression).text() + Writer.mo("=") + writer.write(new Value<>(value)).text())
+            + "</math>";
+    }
+
+    /**
      * As a Java expression on the elements of a field, see {@link Style#JAVA}.
      *
      * @since 1.1
@@ -207,6 +223,11 @@ public final class ExpressionFormatter {
                 return Written.of(name(variable.getName()), ATOM);
             }
             if (expression instanceof Value<?> value) {
+                if (value.getValue() instanceof Quotient quotient
+                    && !quotient.quotientDenominator().equals(BigInteger.ONE)
+                    && (style == Style.MATHML || style == Style.LATEX)) {
+                    return quotient(quotient);
+                }
                 String text = number(value.getValue());
                 if (style == Style.JAVA) {
                     // an integer is kept, to multiply or divide by it as a long
@@ -233,6 +254,21 @@ public final class ExpressionFormatter {
                 return function(application.getFunction(), write(application.getArgument()));
             }
             return Written.of(String.valueOf(expression), ATOM);
+        }
+
+        /**
+         * A quotient of integers that isn't an integer, as a fraction: {@code 40/3} rather than {@code 13.333…}.
+         */
+        private Written quotient(Quotient quotient) {
+            BigInteger numerator = quotient.quotientNumerator();
+            String n = numerator.abs().toString();
+            String d = quotient.quotientDenominator().toString();
+            boolean negative = numerator.signum() < 0;
+            if (style == Style.MATHML) {
+                String fraction = "<mfrac><mn>" + n + "</mn><mn>" + d + "</mn></mfrac>";
+                return Written.of(negative ? row(mo("−") + fraction) : fraction, PRODUCT);
+            }
+            return Written.of((negative ? "-" : "") + "\\frac{" + n + "}{" + d + "}", PRODUCT);
         }
 
         private Written binary(AlgebraicBinaryOperator operator, Written left, Written right) {
@@ -279,14 +315,16 @@ public final class ExpressionFormatter {
         }
 
         private Written mathml(AlgebraicBinaryOperator operator, Written left, Written right) {
+            // something negative after an operator, or a number, is put in parentheses: 2 · (−3), not 2 −3
+            boolean negative = right.text().startsWith("<mrow>" + mo("−"));
             if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
-                return Written.of(row(left.text() + mo("+") + right.text()), SUM);
+                return Written.of(row(left.text() + mo("+") + (negative ? brackets(right.text()) : right.text())), SUM);
             }
             if (operator == BasicAlgebraicBinaryOperator.SUBTRACTION) {
-                return Written.of(row(left.text() + mo("−") + bracketed(right, PRODUCT)), SUM);
+                return Written.of(row(left.text() + mo("−") + (negative ? brackets(right.text()) : bracketed(right, PRODUCT))), SUM);
             }
             if (operator == BasicAlgebraicBinaryOperator.MULTIPLICATION || operator == BasicAlgebraicBinaryOperator.OPERATION) {
-                String r = bracketed(right, PRODUCT);
+                String r = negative ? brackets(right.text()) : bracketed(right, PRODUCT);
                 // a number can't be written right after something else; otherwise the invisible times
                 String times = right.numeral() && !r.startsWith("<mrow><mo>(</mo>") ? mo("·") : mo("\u2062");
                 return new Written(row(bracketed(left, PRODUCT) + times + r), PRODUCT, false, left.numeral());

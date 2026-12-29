@@ -27,13 +27,14 @@ class SolverTest {
     @Test
     void solve1() {
         Solver.SolverResult solve = solver.solve("24", "8 8 3 3");
-        List<String> list = solve.stream().toList();
+        List<Solver.Match> list = solve.stream().toList();
         log.info(() -> "Solved %s -> %s".formatted(solve, list));
     }
 
     @Test
     void solveWith() {
         List<String> found = new ArrayList<>();
+        List<String> mathml = new ArrayList<>();
         long[] progress = new long[1];
         Solver.Summary summary = Solver.solveWith("24", "8 8 3 3", new Solver.Listener() {
             @Override
@@ -42,11 +43,14 @@ class SolverTest {
             }
 
             @Override
-            public void match(String expression) {
-                found.add(expression);
+            public void match(Solver.Match match) {
+                found.add(match.text());
+                mathml.add(match.mathml());
             }
         });
         assertThat(found).containsExactly("8 / (3 - (8 / 3)) = 24");
+        assertThat(mathml).containsExactly(
+            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mfrac><mrow><mn>8</mn></mrow><mrow><mrow><mn>3</mn><mo>−</mo><mfrac><mrow><mn>8</mn></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></mrow></mfrac><mo>=</mo><mn>24</mn></mrow></math>");
         assertThat(summary.field()).isEqualTo("ℚ");
         assertThat(summary.matches()).isEqualTo(1);
         assertThat(summary.tries()).isEqualTo(progress[0]);
@@ -56,7 +60,7 @@ class SolverTest {
     void solveWithCancelled() {
         assertThatThrownBy(() -> Solver.solveWith("24", "8 8 3 3", new Solver.Listener() {
             @Override
-            public void match(String expression) {
+            public void match(Solver.Match match) {
             }
 
             @Override
@@ -73,7 +77,7 @@ class SolverTest {
         for (int i = 0; i < 5; i++) {
             Instant start = Instant.now();
             Solver.SolverResult solve = solver.solve("120", "4 7 7 7 8");
-            List<String> list = solve.stream()
+            List<Solver.Match> list = solve.stream()
                 .toList();
             Duration d = Duration.between(start, Instant.now());
             duration.enter(d);
