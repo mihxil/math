@@ -67,11 +67,39 @@ public final class Formulas {
      * @param method the name of the method
      */
     public static Optional<Known> of(AnnotatedElement element, String method) {
+        return all(element, method).stream().findFirst();
+    }
+
+    /**
+     * All formulas of the method on the element, like one for each {@link Formula#property() property} of what it
+     * calculates: the real and the imaginary part of a complex number.
+     *
+     * @param element a method, or e.g. an enum constant
+     * @param method the name of the method
+     * @see #of(AnnotatedElement, String)
+     * @since 1.1
+     */
+    public static List<Known> all(AnnotatedElement element, String method) {
         String own = element instanceof Method m ? m.getName() : "";
         return Arrays.stream(element.getAnnotationsByType(Formula.class))
             .filter(f -> (f.of().isEmpty() ? own : f.of()).equals(method))
             .map(f -> new Known(f.value(), f.approximation(), sources(element), f.property()))
-            .findFirst();
+            .toList();
+    }
+
+    /**
+     * All formulas on the public method of the class without parameters.
+     *
+     * @param method the name of the method, like {@code exp}
+     * @see #of(Class, String)
+     * @since 1.1
+     */
+    public static List<Known> all(Class<?> clazz, String method) {
+        try {
+            return all(clazz.getMethod(method), method);
+        } catch (NoSuchMethodException e) {
+            return List.of();
+        }
     }
 
     private static List<Link> sources(AnnotatedElement element) {

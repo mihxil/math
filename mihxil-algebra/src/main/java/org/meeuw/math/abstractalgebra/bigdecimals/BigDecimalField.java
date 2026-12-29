@@ -80,7 +80,7 @@ public class BigDecimalField
     }
 
     public BigDecimalElement atan2(BigDecimalElement y, BigDecimalElement x) {
-        UncertainNumber<BigDecimal> uncertainNumber = BigDecimalOperations.INSTANCE.atan2(y.getValue(), x.getValue());
+        UncertainNumber<BigDecimal> uncertainNumber = BigDecimalOperations.INSTANCE.atan2(y.getValue(), y.getUncertainty(), x.getValue(), x.getUncertainty());
         return new BigDecimalElement(uncertainNumber.getValue(), uncertainNumber.getUncertainty());
     }
 

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.Formula;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.text.JavadocLinks;
@@ -94,6 +95,13 @@ public final class StoneyUnits implements SystemOfMeasurements<StoneyDimension> 
         G(StoneyDimension.GRAVITATION, "G", "gravitational constant", exactly(StoneyUnits.G)),
         e(StoneyDimension.CHARGE, "e", "elementary charge", exactly(E)),
         k(StoneyDimension.PERMITTIVITY, "4πε₀", "Coulomb constant inverse", exactly(FOUR_PI_EPSILON0)),
+        /**
+         * The Stoney energy {@code m c²}, with the Stoney mass {@code m = e √(kₑ / G) = e / √(4π ε₀ G)}, as a temperature.
+         * That temperature is calculated by us.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Natural_units#Stoney_units">Wikipedia: Natural units, Stoney units</a>
+         */
+        @Formula(of = "getSIFactor", value = "e * c^2 / (sqrt(4 * pi * epsilon0 * G) * kB)")
         Ts(StoneyDimension.TEMPERATURE, "Tₛ", "Stoney temperature", exactly(STONEY_TEMPERATURE)),
         mol(StoneyDimension.AMOUNT, "mol", "mole", exactly(1d)),
         cd(StoneyDimension.INTENSITY, "cd", "candela", exactly(1d));

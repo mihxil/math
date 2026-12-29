@@ -180,10 +180,10 @@ class BigDecimalOperationsTest {
 
     @Test
     void cosWithUncertainty() {
-        // the derivative of cos in 0 is 0, so only the rounding uncertainty remains
+        // the derivative of cos in 0 is 0, but cos(0.01) is still about 1 - 0.01²/2: the second order term remains
         UncertainNumber<BigDecimal> cos = operations.cos(BigDecimal.ZERO, new BigDecimal("0.01"));
         assertThat(cos.getValue()).isEqualByComparingTo("1");
-        assertThat(cos.getUncertainty().doubleValue()).isLessThan(1e-20);
+        assertThat(cos.getUncertainty().doubleValue()).isCloseTo(0.01 * 0.01 / 2, withinPercentage(5));
     }
 
     @Test

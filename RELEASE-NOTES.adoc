@@ -9,6 +9,37 @@ each version are in link:HISTORY.adoc[].
 
 === Upgrading from 1.0
 
+==== Uncertainties of roots and trigonometric functions are propagated
+
+The square root and other roots of a `DoubleElement` kept the uncertainty of their argument as it was, and those of a
+`BigDecimalElement` took its square root: far too small or far too large, depending on the size of the number. Their
+sine, arcsine, arccosine (and of a `DoubleElement` also tangent; its cosine already did) took the larger of the uncertainty of the argument and the rounding.
+They now propagate the uncertainty with the derivative, like the other operations, so results have other, smaller or larger,
+uncertainties: e.g. `√(ħG/c³)`, the Planck length, now has the uncertainty CODATA lists. Comparisons with `eq`, which
+consider the uncertainties, may therefore give other results.
+
+The same goes for `atan2` of `RealField` and `BigDecimalField`, which ignored the uncertainties of its arguments, and so
+for the argument and logarithm of complex numbers. The sine and cosine of a `BigDecimalElement` now add `Δa²/2` too,
+so that their uncertainty isn't zero where the derivative is, like the cosine of 0. Their arcsine and arccosine no
+longer divide by zero in -1 and 1: their uncertainty is at most π there.
+
+==== `FormulaTheory#formula` is now `formulas`
+
+`FormulaTheory#formula(E, String)`, which gave the formula of a method, is replaced by `formulas(E, String)`, which gives
+all of them, as `Formulas.Known`, since a method can have one for each property of what it calculates (like the real and
+the imaginary part of a complex number). Override that instead.
+
+==== `Expression#canonize` also uses associativity
+
+Chains of addition or multiplication in a structure where they are associative and commutative are now canonized as a
+whole: their operands are sorted and combined from the left, so `(7 ⋅ 7) ⋅ 4` and `7 ⋅ (4 ⋅ 7)` both become
+`(4 ⋅ 7) ⋅ 7`. The solver of the demo therefore no longer gives solutions that only differ in that.
+
+==== An `Angle` from radians keeps their uncertainty
+
+`Angle.radians(RealNumber)` made an exact fraction of a turn of it, so that the angle was shown with a hundred digits.
+It now keeps the uncertainty (`Angle#uncertainty()`), shows only the significant digits, and `Angle#radians()` has it.
+
 ==== Units moved to `mihxil-extra`
 
 `AmsterdamUnits`, `DutchMetricUnits`, `SevenCUnits` and `SevenCDimension` moved from `mihxil-physics` to the new

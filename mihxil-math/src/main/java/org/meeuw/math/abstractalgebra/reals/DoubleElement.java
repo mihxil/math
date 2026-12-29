@@ -316,7 +316,18 @@ public class DoubleElement
         if (value < 0) {
             throw new IllegalSqrtException("Cannot take square root of negative number", Double.toString(value));
         }
-        return of(Math.sqrt(value), uncertainty);
+        return of(Math.sqrt(value), rootUncertainty(2, Math.sqrt(value)));
+    }
+
+    /**
+     * The uncertainty of a root of this, propagated with its derivative, see
+     * {@link org.meeuw.math.numbers.UncertaintyNumberOperations#powerUncertainty powerUncertainty}. That is infinite at
+     * zero, so it is never more than the root of the uncertainty, the most it can be off there.
+     */
+    private double rootUncertainty(int n, double root) {
+        double propagated = operations.powerUncertainty(value, uncertainty, 1d / n, 0d, root);
+        double bound = Math.pow(uncertainty, 1d / n);
+        return Math.max(uncertaintyForDouble(root), Double.isNaN(propagated) ? bound : Math.min(propagated, bound));
     }
 
 
@@ -327,21 +338,19 @@ public class DoubleElement
         if (Double.isNaN(result)) {
             throw new IllegalPowerException("Cannot take fractional root of negative number", Double.toString(value));
         }
-        return of(result, uncertainty);
+        return of(result, rootUncertainty(i, result));
     }
 
     @Override
     public DoubleElement sin() {
-        UncertainNumber<Double> sin = operations().sin(value);
-        return of(sin.getValue(),
-            Math.max(uncertainty, sin.getUncertainty())
-        );
+        UncertainNumber<Double> sin = operations().sin(value, Math.max(uncertainty, uncertaintyForDouble(value)));
+        return of(sin.getValue(), sin.getUncertainty());
     }
 
     @Override
     public RealNumber asin() {
-        UncertainNumber<Double> asin = operations().asin(value);
-        return of(asin.getValue(), Math.max(uncertainty, asin.getUncertainty()));
+        UncertainNumber<Double> asin = operations().asin(value, Math.max(uncertainty, uncertaintyForDouble(value)));
+        return of(asin.getValue(), asin.getUncertainty());
     }
 
     @Override
@@ -355,14 +364,14 @@ public class DoubleElement
 
     @Override
     public DoubleElement acos() {
-        UncertainNumber<Double> acos = operations().acos(value);
-        return of(acos.getValue(), Math.max(uncertainty, acos.getUncertainty()));
+        UncertainNumber<Double> acos = operations().acos(value, Math.max(uncertainty, uncertaintyForDouble(value)));
+        return of(acos.getValue(), acos.getUncertainty());
     }
 
     @Override
     public DoubleElement tan() {
-        UncertainNumber<Double> tan = operations().tan(value);
-        return of(tan.getValue(), Math.max(uncertainty, tan.getUncertainty()));
+        UncertainNumber<Double> tan = operations().tan(value, Math.max(uncertainty, uncertaintyForDouble(value)));
+        return of(tan.getValue(), tan.getUncertainty());
     }
 
     @Override

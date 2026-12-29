@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.Formula;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.text.JavadocLinks;
@@ -94,6 +95,13 @@ public final class AtomicUnits implements SystemOfMeasurements<AtomicDimension> 
         e(AtomicDimension.CHARGE, "e", "elementary charge", exactly(E)),
         hbar(AtomicDimension.ACTION, "ħ", "reduced Planck constant", exactly(HBAR)),
         k(AtomicDimension.PERMITTIVITY, "4πε₀", "Coulomb constant inverse", exactly(FOUR_PI_EPSILON0)),
+        /**
+         * The Hartree energy as a temperature, calculated by us from the defining constants of atomic units. Its
+         * formula is in the Hartree energy itself, so it is checked against that.
+         *
+         * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?hr">NIST: Hartree energy</a>
+         */
+        @Formula(of = "getSIFactor", value = "Eh / kB")
         Th(AtomicDimension.TEMPERATURE, "Tₕ", "Hartree temperature", exactly(HARTREE_TEMPERATURE)),
         mol(AtomicDimension.AMOUNT, "mol", "mole", exactly(1d)),
         cd(AtomicDimension.INTENSITY, "cd", "candela", exactly(1d));

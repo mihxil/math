@@ -15,6 +15,7 @@
  */
 package org.meeuw.theories;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.math.BigDecimal;
@@ -28,6 +29,7 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.FormulaEvaluator;
 import org.meeuw.math.Formulas;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.exceptions.MathException;
 import org.meeuw.math.numbers.Scalar;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,7 +40,9 @@ import static org.assertj.core.api.Assertions.withinPercentage;
  * object's {@link org.meeuw.math.Symbol symbols}, in the structure of what the method returns. Also if it is an
  * {@link Formula#approximation() approximation}: then the method calculates that too.
  * <p>
- * If the formula is of a {@link Formula#property() property} of what the method calculates, that is compared.
+ * If the formula is of a {@link Formula#property() property} of what the method calculates, that is compared. A method
+ * can have several, like one for each part of a complex number. Where the method is not defined, and throws a
+ * {@link MathException}, like the logarithm of zero, there is nothing to check.
  * <p>
  * A method with parameters is called with the values that {@link #formulaArguments(Object, Method)} gives for the
  * symbols of its parameters, and its formula is evaluated with them too.
@@ -64,29 +68,37 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
                 if (!checked.add(method.getName())) {
                     continue;
                 }
-                Optional<String> formula = formula(object, method.getName());
-                if (formula.isPresent()) {
-                    Object calculated = method.invoke(object);
-                    Object of = Formulas.of(method)
-                        .map(known -> known.of(calculated))
-                        .orElse(calculated);
-                    check(evaluator, object, method, formula.get(), of, symbols);
+                List<Formulas.Known> formulas = formulas(object, method.getName());
+                if (!formulas.isEmpty()) {
+                    Object calculated;
+                    try {
+                        calculated = method.invoke(object);
+                    } catch (InvocationTargetException e) {
+                        if (e.getCause() instanceof MathException) {
+                            // not defined for this object, like the logarithm of zero: so neither is the formula
+                            continue;
+                        }
+                        throw e;
+                    }
+                    for (Formulas.Known formula : formulas) {
+                        check(evaluator, object, method, formula.formula(), formula.of(calculated), symbols);
+                    }
                 }
             } else {
-                Optional<Formulas.Known> formula = Formulas.of(method);
-                if (formula.isPresent()) {
-                    checkWithArguments(evaluator, object, method, formula.get(), symbols);
+                for (Formulas.Known formula : Formulas.all(method, method.getName())) {
+                    checkWithArguments(evaluator, object, method, formula, symbols);
                 }
             }
         }
     }
 
     /**
-     * The formula of the method of the object. By default as it is annotated on the method itself; override for
-     * objects that have it elsewhere.
+     * The formulas of the method of the object, like one for each {@link Formula#property() property} of what it
+     * calculates. By default as they are annotated on the method itself; override for objects that have them
+     * elsewhere.
      */
-    default Optional<String> formula(E object, String method) {
-        return Formulas.of(object.getClass(), method).map(Formulas.Known::formula);
+    default List<Formulas.Known> formulas(E object, String method) {
+        return Formulas.all(object.getClass(), method);
     }
 
     /**

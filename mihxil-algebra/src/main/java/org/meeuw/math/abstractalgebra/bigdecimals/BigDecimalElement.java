@@ -153,17 +153,26 @@ public class BigDecimalElement implements
     @Override
     public BigDecimalElement sqrt() {
         UncertainNumber<BigDecimal> sqrt = operations().sqrt(value);
-        return new BigDecimalElement(sqrt.getValue(),
-            operations().sqrt(uncertainty).getValue().max(sqrt.getUncertainty())
+        return new BigDecimalElement(sqrt.getValue(), rootUncertainty(2, sqrt));
+    }
+
+    /**
+     * The uncertainty of a root of this, propagated with its derivative, see
+     * {@link org.meeuw.math.numbers.UncertaintyNumberOperations#powerUncertainty powerUncertainty}. That is infinite at
+     * zero, so it is never more than the root of the uncertainty, the most it can be off there.
+     */
+    private BigDecimal rootUncertainty(int n, UncertainNumber<BigDecimal> root) {
+        BigDecimal bound = operations().root(uncertainty, n).getValue();
+        BigDecimal propagated = value.signum() == 0 ? bound : operations().powerUncertainty(
+            value, uncertainty, BigDecimal.ONE.divide(BigDecimal.valueOf(n), operations().context()), BigDecimal.ZERO, root.getValue()
         );
+        return propagated.min(bound).max(root.getUncertainty());
     }
 
     @Override
     public BigDecimalElement root(int i) {
-        UncertainNumber<BigDecimal> sqrt = operations().root(value,  i);
-        return new BigDecimalElement(sqrt.getValue(),
-            operations().sqrt(uncertainty).getValue().max(sqrt.getUncertainty())
-        );
+        UncertainNumber<BigDecimal> root = operations().root(value, i);
+        return new BigDecimalElement(root.getValue(), rootUncertainty(i, root));
     }
 
     @Override
@@ -197,7 +206,7 @@ public class BigDecimalElement implements
         UncertainNumber<BigDecimal> sin = operations().sin(value);
         return new BigDecimalElement(
             sin.getValue(),
-            uncertainty.max(sin.getUncertainty())
+            operations().sin(value, uncertainty).getUncertainty().max(sin.getUncertainty())
         );
     }
 
@@ -206,7 +215,7 @@ public class BigDecimalElement implements
         UncertainNumber<BigDecimal> asin = operations().asin(value);
         return new BigDecimalElement(
             asin.getValue(),
-            uncertainty.max(asin.getUncertainty())
+            operations().asin(value, uncertainty).getUncertainty().max(asin.getUncertainty())
         );
     }
 
@@ -214,7 +223,7 @@ public class BigDecimalElement implements
     public BigDecimalElement cos() {
         UncertainNumber<BigDecimal> cos = operations().cos(value);
         return new BigDecimalElement(cos.getValue(),
-            uncertainty.max(cos.getUncertainty())
+            operations().cos(value, uncertainty).getUncertainty().max(cos.getUncertainty())
         );
     }
 
@@ -223,7 +232,7 @@ public class BigDecimalElement implements
         UncertainNumber<BigDecimal> acos = operations().acos(value);
         return new BigDecimalElement(
             acos.getValue(),
-            uncertainty.max(acos.getUncertainty())
+            operations().acos(value, uncertainty).getUncertainty().max(acos.getUncertainty())
         );
     }
 

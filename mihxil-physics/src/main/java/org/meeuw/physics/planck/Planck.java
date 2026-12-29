@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.Formula;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 
@@ -98,27 +99,54 @@ public class Planck  implements SystemOfMeasurements<SIDimension> {
 
     enum PlanckUnit implements BaseUnit<SIDimension> {
 
+        /**
+         * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?plkl">NIST: Planck length</a>
+         * @see <a href="https://en.wikipedia.org/wiki/Planck_units#History_and_definition">Wikipedia: Planck units, History and definition</a>
+         */
+        @Formula(of = "getSIFactor", value = "sqrt(hbar * G / c^3)")
         PlanckLength(
             L, "ℓ" + sub,
             "Planck length",
             uncertain(1.616_255e-35, 0.000_018e-35)
         ),
+        /**
+         * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?plkm">NIST: Planck mass</a>
+         * @see <a href="https://en.wikipedia.org/wiki/Planck_units#History_and_definition">Wikipedia: Planck units, History and definition</a>
+         */
+        @Formula(of = "getSIFactor", value = "sqrt(hbar * c / G)")
         PlanckMass(
             M, "m" + sub,
             "Planck mass",
             uncertain(2.176_434e-8, 0.000_024e-8)
         ),
+        /**
+         * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?plkt">NIST: Planck time</a>
+         * @see <a href="https://en.wikipedia.org/wiki/Planck_units#History_and_definition">Wikipedia: Planck units, History and definition</a>
+         */
+        @Formula(of = "getSIFactor", value = "sqrt(hbar * G / c^5)")
         PlanckTime(
             T, "t" + sub,
             "Planck time",
             uncertain(5.391_247e-44, 0.000_060e-44)
         ),
+        /**
+         * @see <a href="https://physics.nist.gov/cgi-bin/cuu/Value?plktmp">NIST: Planck temperature</a>
+         * @see <a href="https://en.wikipedia.org/wiki/Planck_units#History_and_definition">Wikipedia: Planck units, History and definition</a>
+         */
+        @Formula(of = "getSIFactor", value = "sqrt(hbar * c^5 / (G * kB^2))")
         PlanckTemperature(
             Θ, "T" + sub,
             "Planck temperature",
             uncertain(1.416_784e32, 0.000_016e32)
         ),
-        // qP / tP
+        /**
+         * The Planck charge divided by the {@link #PlanckTime}. CODATA lists neither the Planck charge nor the Planck
+         * current, so this is calculated by us. Its formula is that of the Planck charge, {@code √(4π ε₀ ħ c)}, divided by
+         * that of the Planck time.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Planck_units#History_and_definition">Wikipedia: Planck units, History and definition</a>
+         */
+        @Formula(of = "getSIFactor", value = "sqrt(4 * pi * epsilon0 * hbar * c) / sqrt(hbar * G / c^5)")
         PlanckCurrent(
             I, "I" + sub,
             "Planck current",

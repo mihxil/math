@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.Formula;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -72,11 +73,38 @@ public final class NaturalUnits implements SystemOfMeasurements<NaturalDimension
     private static final double KB = PhysicalConstant.kB.get().doubleValue();
     private static final double EPSILON0 = PhysicalConstant.epsilon0.get().doubleValue();
 
-    // SI value of one eV^n, for the dimension that n is the energy power of
+    // The SI value of one eV^n, for the dimension that n is the energy power of. With ħ = c = 1, calculated by us.
+
+    /**
+     * Of one eV⁻¹: {@code ħ c} divided by one eV.
+     */
+    @Formula("hbar * c / e")
     private static final double LENGTH = HBAR * C / E;
+
+    /**
+     * Of one eV: one eV divided by {@code c²}.
+     */
+    @Formula("e / c^2")
     private static final double MASS = E / (C * C);
+
+    /**
+     * Of one eV⁻¹: {@code ħ} divided by one eV.
+     */
+    @Formula("hbar / e")
     private static final double TIME = HBAR / E;
+
+    /**
+     * Of one eV: the Heaviside–Lorentz unit of charge {@code √(ε₀ ħ c)}, divided by the {@link #TIME}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Natural_units#Natural_units_(particle_and_atomic_physics)">Wikipedia: Natural units, Natural units (particle and atomic physics)</a>
+     */
+    @Formula("sqrt(epsilon0 * hbar * c) * e / hbar")
     private static final double CURRENT = Math.sqrt(EPSILON0 * HBAR * C) * E / HBAR;
+
+    /**
+     * Of one eV: one eV divided by {@code k}.
+     */
+    @Formula("e / kB")
     private static final double TEMPERATURE = E / KB;
 
     private NaturalUnits() {

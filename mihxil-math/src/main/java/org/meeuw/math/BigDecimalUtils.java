@@ -1,5 +1,7 @@
 package org.meeuw.math;
 
+import ch.obermuhlner.math.big.BigDecimalMath;
+
 import java.math.*;
 
 import org.meeuw.math.exceptions.IllegalPowerException;
@@ -30,6 +32,42 @@ public final class BigDecimalUtils {
         }
 
         return ONE.scaleByPowerOfTen(-1 * context.getPrecision()).stripTrailingZeros();
+    }
+
+    /**
+     * The square root, like {@link BigDecimalMath#sqrt(BigDecimal, MathContext)}, but also of numbers too small or too
+     * large for a {@code double}, like {@code 10⁻⁴⁰⁰}, of which that gives zero. See {@link #root(BigDecimal, int, MathContext)}.
+     *
+     * @since 1.1
+     */
+    public static BigDecimal sqrt(BigDecimal radicand, MathContext context) {
+        return root(radicand, 2, context);
+    }
+
+    /**
+     * The {@code n}th root, like {@link BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)}, but also of positive
+     * numbers too small or too large for a {@code double}, like {@code 10⁻⁴⁰⁰}, of which that gives zero, or fails with
+     * a division by zero. It is taken of the number shifted by a multiple of {@code n} powers of ten, so it falls within
+     * the range of a {@code double}, and then shifted back by that multiple.
+     *
+     * @since 1.1
+     */
+    public static BigDecimal root(BigDecimal radicand, int n, MathContext context) {
+        if (radicand.signum() == 0) {
+            return ZERO;
+        }
+        if (radicand.signum() < 0) {
+            // fails as it should
+            return BigDecimalMath.root(radicand, BigDecimal.valueOf(n), context);
+        }
+        // the power of ten of the radicand, made a multiple of n
+        long magnitude = (long) radicand.precision() - radicand.scale() - 1;
+        long shift = magnitude - Math.floorMod(magnitude, n);
+        BigDecimal shifted = radicand.scaleByPowerOfTen((int) -shift);
+        BigDecimal root = n == 2
+            ? BigDecimalMath.sqrt(shifted, context)
+            : BigDecimalMath.root(shifted, BigDecimal.valueOf(n), context);
+        return root.scaleByPowerOfTen((int) (shift / n));
     }
 
     /**

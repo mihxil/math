@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.Formula;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.physics.BaseUnit;
@@ -89,6 +90,10 @@ public final class PlanckSystem implements SystemOfMeasurements<PlanckSystemDime
         G(PlanckSystemDimension.GRAVITATION, "G", "gravitational constant", exactly(PlanckSystem.G)),
         hbar(PlanckSystemDimension.ACTION, "ħ", "reduced Planck constant", exactly(HBAR)),
         k(PlanckSystemDimension.PERMITTIVITY, "4πε₀", "Coulomb constant inverse", exactly(FOUR_PI_EPSILON0)),
+        /**
+         * @see <a href="https://en.wikipedia.org/wiki/Natural_units#Planck_units">Wikipedia: Natural units, Planck units</a>
+         */
+        @Formula(of = "getSIFactor", value = "sqrt(hbar * c^5 / G) / kB")
         Tp(PlanckSystemDimension.TEMPERATURE, "Tₚ", "Planck temperature", exactly(PLANCK_TEMPERATURE)),
         mol(PlanckSystemDimension.AMOUNT, "mol", "mole", exactly(1d)),
         cd(PlanckSystemDimension.INTENSITY, "cd", "candela", exactly(1d));

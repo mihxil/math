@@ -81,6 +81,37 @@ class ASTTest {
             ).canonize(INSTANCE));
     }
 
+    /**
+     * Products and sums that only differ in how they are grouped, are not essentially different either. Built like the
+     * solver of the demo builds them: {@code *} is parsed as the group operation, not as multiplication.
+     */
+    @Test
+    void associativity() {
+        Value<RealNumber> one = new Value<>(exactly(1d));
+        Value<RealNumber> two = new Value<>(exactly(2d));
+        Value<RealNumber> three = new Value<>(exactly(3d));
+        Value<RealNumber> four = new Value<>(exactly(4d));
+        Value<RealNumber> seven = new Value<>(exactly(7d));
+        Value<RealNumber> eight = new Value<>(exactly(8d));
+
+        String expected = AST.toInfix(four.times(seven).times(seven));
+        assertThat(AST.toInfix(seven.times(seven).times(four).canonize(INSTANCE))).isEqualTo(expected);
+        assertThat(AST.toInfix(seven.times(seven.times(four)).canonize(INSTANCE))).isEqualTo(expected);
+        assertThat(AST.toInfix(four.times(seven).times(seven).canonize(INSTANCE))).isEqualTo(expected);
+
+        var difference = eight.dividedBy(seven).minus(four);
+        assertThat(difference.times(seven.times(seven)).canonize(INSTANCE))
+            .isEqualTo(difference.times(seven).times(seven).canonize(INSTANCE));
+        assertThat(one.plus(two).plus(three).canonize(INSTANCE))
+            .isEqualTo(one.plus(three.plus(two)).canonize(INSTANCE));
+
+        // but not when the operator differs within the chain
+        assertThat(one.plus(two).times(three).canonize(INSTANCE))
+            .isNotEqualTo(one.plus(two.times(three)).canonize(INSTANCE));
+        assertThat(eight.minus(three).minus(two).canonize(INSTANCE))
+            .isNotEqualTo(eight.minus(three.minus(two)).canonize(INSTANCE));
+    }
+
     @Test
     void parseInfix() {
         Expression<RealNumber> exp = AST.parse("(3 * (8 - 3)) + 8", INSTANCE);

@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.shapes;
 
+import lombok.Getter;
+
 import java.math.BigDecimal;
 
 import org.meeuw.configuration.ConfigurationService;
@@ -25,6 +27,7 @@ import org.meeuw.math.abstractalgebra.circlegroup.CircleElement;
 import org.meeuw.math.abstractalgebra.dim2.Rotation2;
 import org.meeuw.math.abstractalgebra.dim2.Rotation2Group;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.text.configuration.AngleConfiguration;
 
@@ -74,16 +77,21 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
         return new Angle(turns);
     }
     /**
-     * An angle in radians, as a fraction of a turn.
+     * An angle in radians, as a fraction of a turn. That fraction is not exact: the angle keeps the uncertainty of
+     * {@code radians}, and that of the division by {@code 2π}, so that it is not presented more precisely than it is
+     * known.
      *
      * @throws IllegalArgumentException if it is not less than a whole turn
      */
     public static Angle radians(RealNumber radians) {
-        double turns = radians.doubleValue() / (2 * Math.PI);
-        if (turns <= 0 || turns >= 1) {
+        RealNumber turns = radians.dividedBy(radians.getStructure().pi().times(2));
+        if (turns.doubleValue() <= 0 || turns.doubleValue() >= 1) {
             throw new IllegalArgumentException("The arc must be shorter than the whole circle: less than 2π times the radius, but is " + radians);
         }
-        return Angle.turns(RationalNumber.of(BigDecimal.valueOf(turns)));
+        return new Angle(
+            RationalNumber.of(BigDecimal.valueOf(turns.doubleValue())),
+            BigDecimal.valueOf(turns.doubleUncertainty())
+        );
     }
 
 
@@ -98,8 +106,28 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
      * @param turns the fraction of a complete turn
      */
     protected Angle(RationalNumber turns) {
-        super(TurnsGroup.INSTANCE, turns);
+        this(turns, BigDecimal.ZERO);
     }
+
+    /**
+     * Creates an angle from a turn fraction that is known up to an uncertainty.
+     *
+     * @param turns the fraction of a complete turn
+     * @param uncertainty the uncertainty of {@code turns}
+     */
+    protected Angle(RationalNumber turns, BigDecimal uncertainty) {
+        super(TurnsGroup.INSTANCE, turns);
+        this.uncertainty = uncertainty;
+    }
+
+    /**
+     * The uncertainty of the {@link #turns() fraction of a turn}: zero, unless the angle was made from an
+     * {@link #radians(RealNumber) uncertain number of radians}.
+     *
+     * @since 1.1
+     */
+    @Getter
+    private final BigDecimal uncertainty;
 
     /**
      * Returns this angle in radians, approximated by a {@link BigDecimalElement}.
@@ -107,11 +135,26 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
      * @return the angle in radians
      */
     public BigDecimalElement radians() {
-        return radians(BigDecimalField.INSTANCE);
+        BigDecimalElement radians = radians(BigDecimalField.INSTANCE);
+        if (uncertainty.signum() == 0) {
+            return radians;
+        }
+        BigDecimal propagated = uncertainty.multiply(BigDecimalField.INSTANCE.pi().times(2).getValue());
+        return new BigDecimalElement(radians.getValue(), radians.getUncertainty().max(propagated));
     }
 
     @Override
     public String toString() {
+        if (uncertainty.signum() != 0) {
+            // known to the precision of a double only, so formatted like one, with only its significant digits
+            RealNumber turns = DoubleElement.of(value.doubleValue(), uncertainty.doubleValue());
+            return switch (ConfigurationService.getConfigurationAspect(AngleConfiguration.class).getUnit()) {
+                case RADIANS -> "" + turns.times(turns.getStructure().pi().times(2));
+                case TURNS -> turns + " turns";
+                case DEGREES -> turns.times(360) + "°";
+                case GRADIANS -> turns.times(400) + " gon";
+            };
+        }
         return switch (ConfigurationService.getConfigurationAspect(AngleConfiguration.class).getUnit()) {
             case RADIANS -> "" + radians();
             case TURNS -> turns() + " turns";
@@ -265,7 +308,7 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
      * @return the normalized sum
      */
     public Angle plus(Angle other) {
-        return new Angle(value.plus(other.value));
+        return new Angle(value.plus(other.value), uncertainty.add(other.uncertainty));
     }
 
 

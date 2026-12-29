@@ -23,6 +23,7 @@ import java.util.Random;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.numbers.DoubleOperations;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.text.JavadocLinks;
 
@@ -133,11 +134,11 @@ public class RealField
     }
 
     public RealNumber atan2(RealNumber y, RealNumber x) {
-        double value = Math.atan2(y.doubleValue(), x.doubleValue());
-        return DoubleElement.of(
-            value,
-            uncertaintyForDouble(value) // TODO
+        var atan2 = DoubleOperations.INSTANCE.atan2(
+            y.doubleValue(), Math.max(y.doubleUncertainty(), uncertaintyForDouble(y.doubleValue())),
+            x.doubleValue(), Math.max(x.doubleUncertainty(), uncertaintyForDouble(x.doubleValue()))
         );
+        return DoubleElement.of(atan2.getValue(), Math.max(atan2.getUncertainty(), uncertaintyForDouble(atan2.getValue())));
     }
 
     @Override

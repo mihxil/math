@@ -57,7 +57,14 @@ public abstract class CompleteComplexNumber<
     public abstract @NonNull CompleteComplexNumbers<S, E, ES> getStructure();
 
 
+    /**
+     * The principal square root. Its real part has a formula in {@code x} and {@code y}; its imaginary part has the
+     * sign of {@code y}, for which the formulas have no function.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Square_root#Algebraic_formula">Wikipedia: Square root, algebraic formula</a>
+     */
     @Override
+    @Formula(value = "sqrt((sqrt(x^2 + y^2) + x) / 2)", property = "real")
     public S sqrt() {
         if (imaginary.isZero()) {
             E z = getStructure().getElementStructure().zero();
@@ -79,7 +86,12 @@ public abstract class CompleteComplexNumber<
         return pow(getStructure().one().dividedBy(i));
     }
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Sine_and_cosine#Complex_exponential_function_definitions">Wikipedia: Sine and cosine, complex exponential function definitions</a>
+     */
     @Override
+    @Formula(value = "sin(x) * cosh(y)", property = "real")
+    @Formula(value = "cos(x) * sinh(y)", property = "imaginary")
     public S sin() {
         return _of(
             real.sin().times(imaginary.cosh()),
@@ -107,7 +119,12 @@ public abstract class CompleteComplexNumber<
         return LN(plus).times(i.negation());
     }
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Sine_and_cosine#Complex_exponential_function_definitions">Wikipedia: Sine and cosine, complex exponential function definitions</a>
+     */
     @Override
+    @Formula(value = "cos(x) * cosh(y)", property = "real")
+    @Formula(value = "-sin(x) * sinh(y)", property = "imaginary")
     public S cos() {
         return _of(
             real.cos().times(imaginary.cosh()),
@@ -129,7 +146,12 @@ public abstract class CompleteComplexNumber<
         return LN(plus).times(i.negation());
     }
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Exponential_function#Relationship_with_trigonometry">Wikipedia: Exponential function, relationship with trigonometry</a>
+     */
     @Override
+    @Formula(value = "exp(x) * cos(y)", property = "real")
+    @Formula(value = "exp(x) * sin(y)", property = "imaginary")
     public S exp() throws OverflowException {
         if (real.intValue() > ConfigurationService.getConfigurationAspect(NumberConfiguration.class).getMaximalScale()) {
             throw new OverflowException(this.toString(), "too big for exp()");
@@ -142,9 +164,13 @@ public abstract class CompleteComplexNumber<
     }
 
     /**
-     * Principal value logarithm
+     * Principal value logarithm. Its imaginary part is the argument, {@code atan2(y, x)}, for which the formulas have
+     * no function.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm#Definition">Wikipedia: Complex logarithm, definition</a>
      */
     @Override
+    @Formula(value = "ln(sqrt(x^2 + y^2))", property = "real")
     @NonAlgebraic(reason = NonAlgebraic.Reason.NON_ALL_ELEMENTS, value="Cannot take logarithm of zero")
     public S ln() throws IllegalLogarithmException {
         E abs = abs();

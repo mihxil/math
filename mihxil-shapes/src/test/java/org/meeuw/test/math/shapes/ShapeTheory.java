@@ -15,7 +15,7 @@
  */
 package org.meeuw.test.math.shapes;
 
-import java.util.Optional;
+import java.util.List;
 
 import org.meeuw.math.Formulas;
 import org.meeuw.math.shapes.Shape;
@@ -30,7 +30,7 @@ import org.meeuw.theories.FormulaTheory;
 public interface ShapeTheory<S extends Shape<?, ?, ?, ?>> extends FormulaTheory<S> {
 
     @Override
-    default Optional<String> formula(S shape, String method) {
-        return shape.formula(method).map(Formulas.Known::formula);
+    default List<Formulas.Known> formulas(S shape, String method) {
+        return shape.formula(method).stream().toList();
     }
 }
