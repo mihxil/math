@@ -23,6 +23,8 @@ import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
 import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
 import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
+import org.meeuw.math.operators.BasicFunction;
+import org.meeuw.math.operators.GenericFunction;
 import org.meeuw.math.text.TextUtils;
 
 /**
@@ -126,6 +128,22 @@ public final class ExpressionFormatter {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
+    private static boolean isGreek(char c) {
+        return Character.UnicodeBlock.of(c) == Character.UnicodeBlock.GREEK && Character.isLetter(c);
+    }
+
+    /**
+     * The greek letter in LaTeX, like {@code \Delta} for Δ.
+     */
+    private static String latex(char letter) {
+        String lower = String.valueOf(Character.toLowerCase(letter));
+        return GREEK.entrySet().stream()
+            .filter(e -> e.getValue().equals(lower))
+            .findFirst()
+            .map(e -> "\\" + (Character.isUpperCase(letter) ? Character.toUpperCase(e.getKey().charAt(0)) + e.getKey().substring(1) : e.getKey()))
+            .orElse(String.valueOf(letter));
+    }
+
     private record Writer(Style style) {
 
         Written write(Expression<?> expression) {
@@ -147,6 +165,9 @@ public final class ExpressionFormatter {
             }
             if (expression instanceof UnaryOperation<?> operation) {
                 return unary(operation.getOperator(), write(operation.getOperand()));
+            }
+            if (expression instanceof FunctionApplication<?> application) {
+                return function(application.getFunction(), write(application.getArgument()));
             }
             return Written.of(String.valueOf(expression), ATOM);
         }
@@ -170,7 +191,8 @@ public final class ExpressionFormatter {
             }
             if (operator == BasicAlgebraicBinaryOperator.DIVISION) {
                 if (style == Style.LATEX) {
-                    return Written.of("\\frac{" + left.text() + "}{" + right.text() + "}", ATOM);
+                    // binds as a product: a power of it needs parentheses
+                    return Written.of("\\frac{" + left.text() + "}{" + right.text() + "}", PRODUCT);
                 }
                 return new Written(bracketed(left, PRODUCT) + " / " + bracketed(right, POWER), PRODUCT, true, left.numeral());
             }
@@ -201,7 +223,7 @@ public final class ExpressionFormatter {
                 return new Written(row(bracketed(left, PRODUCT) + times + r), PRODUCT, false, left.numeral());
             }
             if (operator == BasicAlgebraicBinaryOperator.DIVISION) {
-                return Written.of("<mfrac>" + row(left.text()) + row(right.text()) + "</mfrac>", ATOM);
+                return Written.of("<mfrac>" + row(left.text()) + row(right.text()) + "</mfrac>", PRODUCT);
             }
             if (operator == BasicAlgebraicBinaryOperator.POWER) {
                 return Written.of("<msup>" + row(bracketed(left, ATOM)) + row(right.text()) + "</msup>", POWER);
@@ -252,6 +274,20 @@ public final class ExpressionFormatter {
             return Written.of(operator.stringify(operand.text()), ATOM);
         }
 
+        private Written function(GenericFunction function, Written argument) {
+            if (function == BasicFunction.ABS) {
+                return Written.of(switch (style) {
+                    case LATEX -> "\\left|" + argument.text() + "\\right|";
+                    case MATHML -> row(mo("|") + argument.text() + mo("|"));
+                    default -> "|" + argument.text() + "|";
+                }, ATOM);
+            }
+            if (style == Style.MATHML) {
+                return Written.of(row("<mi>" + escape(function.name().toLowerCase()) + "</mi>" + mo("\u2061") + brackets(argument.text())), ATOM);
+            }
+            return Written.of(function.stringify(argument.text()), ATOM);
+        }
+
         private String bracketed(Written written, int precedence) {
             return written.precedence() < precedence ? brackets(written.text()) : written.text();
         }
@@ -277,12 +313,17 @@ public final class ExpressionFormatter {
             String base = indexed.matches() ? indexed.group(1) : name;
             String index = indexed.matches() ? indexed.group(2) : null;
             String greek = GREEK.get(base.toLowerCase());
+            // a greek letter before a name, like Δa for the uncertainty in a
+            String letter = greek == null && base.length() > 1 && isGreek(base.charAt(0)) ? base.substring(0, 1) : null;
             if (style == Style.MATHML) {
-                String written = "<mi>" + escape(greek != null ? greek : base) + "</mi>";
+                String written = letter == null ? "<mi>" + escape(greek != null ? greek : base) + "</mi>"
+                    : row("<mi>" + letter + "</mi><mi>" + escape(base.substring(1)) + "</mi>");
                 return index == null ? written : "<msub>" + written + "<mn>" + index + "</mn></msub>";
             }
             if (style == Style.LATEX) {
-                String written = greek != null ? "\\" + base.toLowerCase() + " " : base;
+                String written = greek != null ? "\\" + base.toLowerCase() + " "
+                    : letter != null ? latex(letter.charAt(0)) + " " + base.substring(1)
+                    : base;
                 return index == null ? written.strip() : written.strip() + "_{" + index + "}";
             }
             String written = greek != null ? greek : base;

@@ -64,6 +64,9 @@ class ExpressionFormatterTest {
         "phi * alpha2                                                   | φ α₂",
         "n * a^2 * cot(pi / n) / 4                                      | n a² cot(π / n) / 4",
         "tan(x)^2                                                       | tan(x)²",
+        "sqrt(Δa^2 + Δb^2)                                              | √(Δa² + Δb²)",
+        "abs(c) * sqrt(δa^2 + δb^2)                                     | '|c| √(δa² + δb²)'",
+        "Δa1 / abs(a1)                                                  | 'Δa₁ / |a₁|'",
     })
     void unicode(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
@@ -76,6 +79,9 @@ class ExpressionFormatterTest {
         "pi * (r1^2 + r1 * r2 + r2^2) * h / 3                           | \\frac{\\pi \\left(r_{1}^{2} + r_{1} r_{2} + r_{2}^{2}\\right) h}{3}",
         "2 * 3                                                          | 2 \\cdot 3",
         "n * a^2 * cot(pi / n) / 4                                      | \\frac{n a^{2} \\cot\\left(\\frac{\\pi}{n}\\right)}{4}",
+        "abs(c) * sqrt(δa^2 + Δb^2)                                     | '\\left|c\\right| \\sqrt{\\delta a^{2} + \\Delta b^{2}}'",
+        "Δa1 / abs(a1)                                                  | '\\frac{\\Delta a_{1}}{\\left|a_{1}\\right|}'",
+        "(a / b)^2 * c                                                  | \\left(\\frac{a}{b}\\right)^{2} c",
     })
     void latex(String formula, String expected) {
         assertThat(ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
@@ -90,6 +96,7 @@ class ExpressionFormatterTest {
         "2 * 3              | <mrow><mn>2</mn><mo>·</mo><mn>3</mn></mrow>",
         "a - (b - c)        | <mrow><mi>a</mi><mo>−</mo><mrow><mo>(</mo><mrow><mi>b</mi><mo>−</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>",
         "cot(x)             | <mrow><mi>cot</mi><mo>\u2061</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
+        "abs(Δa)            | '<mrow><mo>|</mo><mrow><mi>Δ</mi><mi>a</mi></mrow><mo>|</mo></mrow>'",
     })
     void mathml(String formula, String expected) {
         assertThat(ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE)))
@@ -109,6 +116,7 @@ class ExpressionFormatterTest {
         "-2 * a",
         "n * a^2 * cot(pi / n) / 4",
         "sqrt(x^2 + y^2)",
+        "abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δb)^2)",
     })
     void mathmlIsWellFormed(String formula) throws Exception {
         String mathml = ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE));
@@ -134,5 +142,12 @@ class ExpressionFormatterTest {
         // only to write it, the names have no values
         assertThatThrownBy(() -> AST.formula("r", RealField.INSTANCE).eval()).isInstanceOf(IllegalStateException.class);
         assertThat(AST.formula("r", RealField.INSTANCE)).isInstanceOf(Variable.class);
+    }
+
+    @Test
+    void evaluateFunctionsAndGreekNames() {
+        Map<String, RealNumber> values = Map.of("a", RealNumber.of(-4), "Δa", RealNumber.of(3), "δa", RealNumber.of(2));
+        Expression<RealNumber> formula = AST.formula("abs(a) * sqrt(Δa^2 + δa^2) / Δa", RealField.INSTANCE, name -> Optional.ofNullable(values.get(name)));
+        assertThat(formula.eval().doubleValue()).isCloseTo(4 * Math.sqrt(13) / 3, within(1e-9));
     }
 }

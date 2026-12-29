@@ -21,16 +21,20 @@ import java.lang.annotation.*;
  * The symbol of a field of an object in its {@link Formula formulas}: e.g. {@code r} for a radius. The public method with
  * the same name as the field gives its value. It can also be on a public method without parameters, of which the value
  * is not a field, like an angle in radians.
+ * <p>
+ * Or it is on a parameter of a method with a formula: then the formula is in the symbols of its parameters (and of the
+ * object, if it has any), like {@code sqrt(Δa^2 + Δb^2)} for a method with the parameters {@code @Symbol("Δa")} and
+ * {@code @Symbol("Δb")}.
  *
  * @since 1.1
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.FIELD, ElementType.METHOD})
+@Target({ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER})
 public @interface Symbol {
 
     /**
-     * The symbol, as it is written in the formulas, like {@code r} or {@code r1}.
+     * The symbol, as it is written in the formulas, like {@code r}, {@code r1} or {@code Δa}.
      */
     String value();
 }

@@ -18,6 +18,7 @@ package org.meeuw.theories;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.*;
+import java.util.stream.Stream;
 
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;
@@ -36,6 +37,9 @@ import static org.assertj.core.api.Assertions.withinPercentage;
  * object's {@link org.meeuw.math.Symbol symbols}, in the structure of what the method returns. Also if it is an
  * {@link Formula#approximation() approximation}: then the method calculates that too.
  * <p>
+ * A method with parameters is called with the values that {@link #formulaArguments(Object, Method)} gives for the
+ * symbols of its parameters, and its formula is evaluated with them too.
+ * <p>
  * Evaluating needs a {@link FormulaEvaluator}: add {@code mihxil-math-parser} as a test dependency.
  *
  * @param <E> the type of the objects
@@ -50,12 +54,22 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
         Map<String, Object> symbols = Formulas.symbols(object);
         Set<String> checked = new HashSet<>();
         for (Method method : object.getClass().getMethods()) {
-            if (method.getParameterCount() != 0 || Modifier.isStatic(method.getModifiers()) || !checked.add(method.getName())) {
+            if (Modifier.isStatic(method.getModifiers()) || method.isBridge()) {
                 continue;
             }
-            Optional<String> formula = formula(object, method.getName());
-            if (formula.isPresent()) {
-                check(evaluator, object, formula.get(), method.invoke(object), symbols);
+            if (method.getParameterCount() == 0) {
+                if (!checked.add(method.getName())) {
+                    continue;
+                }
+                Optional<String> formula = formula(object, method.getName());
+                if (formula.isPresent()) {
+                    check(evaluator, object, method, formula.get(), method.invoke(object), symbols);
+                }
+            } else {
+                Optional<Formulas.Known> formula = Formulas.of(method);
+                if (formula.isPresent()) {
+                    checkWithArguments(evaluator, object, method, formula.get().formula(), symbols);
+                }
             }
         }
     }
@@ -68,19 +82,58 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
         return Formulas.of(object.getClass(), method).map(Formulas.Known::formula);
     }
 
+    /**
+     * The values to call a method with parameters with, to check its formula: each by the
+     * {@link org.meeuw.math.Symbol symbol} of its parameter. None by default, which fails the check of such a method:
+     * override for objects that have them.
+     */
+    default Stream<Map<String, ?>> formulaArguments(E object, Method method) {
+        return Stream.empty();
+    }
+
+    /**
+     * The structure to evaluate the formula of the method in. By default that of what it calculates, which must be an
+     * algebraic element then: override for methods that calculate something else, like a {@code double}.
+     */
+    default AlgebraicStructure<?> formulaStructure(E object, Method method, Object calculated) {
+        assertThat(calculated).as(method + " calculates an algebraic element").isInstanceOf(AlgebraicElement.class);
+        return ((AlgebraicElement<?>) calculated).getStructure();
+    }
+
+    /**
+     * How much, in percents, the value of a formula may differ from what the method calculates, when that is a number.
+     * They are calculated in another order, so by default only a little.
+     */
+    default double formulaTolerance() {
+        return 1e-9;
+    }
+
+    private void checkWithArguments(FormulaEvaluator evaluator, E object, Method method, String formula, Map<String, Object> symbols) throws ReflectiveOperationException {
+        List<String> parameters = Formulas.parameters(method);
+        List<Map<String, ?>> arguments = formulaArguments(object, method).toList();
+        assertThat(arguments).as("values to check " + formula + " of " + method + " with").isNotEmpty();
+        for (Map<String, ?> values : arguments) {
+            assertThat(values).as("values for " + method).containsKeys(parameters.toArray(String[]::new));
+            Map<String, Object> all = new LinkedHashMap<>(symbols);
+            all.putAll(values);
+            Object calculated = method.invoke(object, parameters.stream().map(values::get).toArray());
+            check(evaluator, object, method, formula, calculated, all);
+        }
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void check(FormulaEvaluator evaluator, E object, String formula, Object calculated, Map<String, Object> symbols) {
-        assertThat(calculated).as(formula + " is about an algebraic element").isInstanceOf(AlgebraicElement.class);
-        Object evaluated = evaluate(evaluator, formula, ((AlgebraicElement) calculated).getStructure(), symbols);
-        String description = object + ": " + formula + " with " + symbols;
-        if (calculated instanceof Scalar<?> scalar && evaluated instanceof Scalar<?> evaluatedScalar) {
+    private void check(FormulaEvaluator evaluator, E object, Method method, String formula, Object calculated, Map<String, Object> symbols) {
+        AlgebraicStructure structure = formulaStructure(object, method, calculated);
+        Object evaluated = evaluate(evaluator, formula, structure, symbols);
+        String description = object + "." + method.getName() + ": " + formula + " with " + symbols;
+        if (evaluated instanceof Scalar<?> evaluatedScalar && (calculated instanceof Scalar<?> || calculated instanceof Number)) {
             // calculated in another order, so only about the same
-            assertThat(evaluatedScalar.doubleValue()).as(description).isCloseTo(scalar.doubleValue(), withinPercentage(1e-9));
+            double value = calculated instanceof Scalar<?> scalar ? scalar.doubleValue() : ((Number) calculated).doubleValue();
+            assertThat(evaluatedScalar.doubleValue()).as(description).isCloseTo(value, withinPercentage(formulaTolerance()));
         } else {
             assertThat(((AlgebraicElement) evaluated).eq((AlgebraicElement) calculated)).as(description + " = " + evaluated + " ≠ " + calculated).isTrue();
         }
     }
-
     private static <A extends AlgebraicElement<A>> A evaluate(FormulaEvaluator evaluator, String formula, AlgebraicStructure<A> structure, Map<String, Object> symbols) {
         return evaluator.evaluate(formula, structure,
             name -> Optional.ofNullable(symbols.get(name)).map(value -> in(structure, value))

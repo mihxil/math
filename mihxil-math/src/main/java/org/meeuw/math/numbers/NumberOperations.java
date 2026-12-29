@@ -47,6 +47,10 @@ public interface NumberOperations<N extends Number> {
         }
     }
 
+    /**
+     * The uncertainty relative to the size of the value, about {@code Δa / (|a| + Δa)}. That the uncertainty is added to
+     * the size is our choice: so it is also defined for zero, and at most 1.
+     */
     N  getFractionalUncertainty(N value, N unc);
 
     N sqr(N v);

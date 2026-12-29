@@ -18,12 +18,19 @@ package org.meeuw.math.numbers;
 import java.math.BigDecimal;
 import java.util.function.Supplier;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
 /**
- *  See <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Linear_combinations">propagation of uncertainty</a>
-
+ * Operations on numbers, and how uncertainties propagate through them. The {@link Formula formulas} of that are written
+ * with {@code a} and {@code b} for what is operated on, {@code c} for the result, {@code Δa} for the uncertainty in
+ * {@code a}, and {@code δa} for its fractional uncertainty. They leave out what is done to not divide by zero or to not
+ * get less than the rounding uncertainty: the formulas hold if {@code a} and the uncertainties are positive and not
+ * too small.
+ *
  * @author Michiel Meeuwissen
+ * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulae">Propagation of uncertainty, example formulae</a>
  * @since 0.4
  */
 public interface UncertaintyNumberOperations<N extends Number> extends NumberOperations<N> {
@@ -43,11 +50,17 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
 
     /**
      * The uncertainty propagation for multiplication (and division).
+     *
+     * @param newValue the product (or quotient)
+     * @param fractionUncertainty1 the {@link #getFractionalUncertainty(Number, Number) fractional uncertainty} of the
+     *                             first operand
+     * @param fractionalUncertainty2 the fractional uncertainty of the second operand
      */
+    @Formula("abs(c) * sqrt(δa^2 + δb^2)")
     default N multiplicationUncertainty(
-        N newValue,
-        N fractionUncertainty1,
-        N fractionalUncertainty2) {
+        @Symbol("c") N newValue,
+        @Symbol("δa") N fractionUncertainty1,
+        @Symbol("δb") N fractionalUncertainty2) {
         return withUncertaintyContext(
             () -> multiply(
                 abs(newValue),
@@ -64,7 +77,8 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     /**
      * The uncertainty propagation for addition (and subtraction)
      */
-    default N additionUncertainty(N uncertainty1, N uncertainty2) {
+    @Formula("sqrt(Δa^2 + Δb^2)")
+    default N additionUncertainty(@Symbol("Δa") N uncertainty1, @Symbol("Δb") N uncertainty2) {
         return withUncertaintyContext(
             () -> sqrt(
                 add(sqr(uncertainty1), sqr(uncertainty2))
@@ -75,12 +89,16 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     N roundingUncertainty(N n);
 
 
+    /**
+     * The uncertainty propagation for exponentiation, {@code c = a^b}.
+     */
+    @Formula("abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δb)^2)")
     default N powerUncertainty(
-        final N base,
-        final N baseUncertainty,
-        final N exponent,
-        final N exponentUncertainty,
-        final N result){
+        @Symbol("a") final N base,
+        @Symbol("Δa") final N baseUncertainty,
+        @Symbol("b") final N exponent,
+        @Symbol("Δb") final N exponentUncertainty,
+        @Symbol("c") final N result){
         //
         if (isZero(base) && isZero(baseUncertainty)) {
             return base;
@@ -99,17 +117,25 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
         );
     }
 
+    /**
+     * The uncertainty propagation for the natural logarithm.
+     */
+    @Formula("Δa / abs(a)")
     default N lnUncertainty(
-        final N argument,
-        final N argumentUncertainty
+        @Symbol("a") final N argument,
+        @Symbol("Δa") final N argumentUncertainty
     ) {
         return withUncertaintyContext(() -> divide(argumentUncertainty, abs(max(argument, roundingUncertainty(argument)))).getValue());
     }
 
+    /**
+     * The uncertainty propagation for the exponential function, {@code c = exp(a)}.
+     */
+    @Formula("abs(c) * Δa")
     default N expUncertainty(
-        final N argument,
-        final N argumentUncertainty,
-        final N result
+        @Symbol("a") final N argument,
+        @Symbol("Δa") final N argumentUncertainty,
+        @Symbol("c") final N result
     ) {
         return withUncertaintyContext(() ->
             max(roundingUncertainty(result),

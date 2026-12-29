@@ -103,6 +103,23 @@ public class InfixParser<E extends AlgebraicElement<E>> {
         });
     }
 
+    /**
+     * The unary operator with the name, like {@code sqrt}, or else the {@link GenericFunction function}, like
+     * {@code abs}, applied to the argument.
+     */
+    Expression<E> applied(Token name, Expression<E> argument) {
+        Optional<AlgebraicUnaryOperator> operator = structure.getUnaryOperationBySymbol(name.image);
+        if (operator.isPresent()) {
+            return new UnaryOperation<>(operator.get(), argument);
+        }
+        for (GenericFunction function : structure.getSupportedFunctions()) {
+            if (function.name().equalsIgnoreCase(name.image)) {
+                return new FunctionApplication<>(function, argument);
+            }
+        }
+        return new UnaryOperation<>(getUnaryOperationBySymbol(name), argument);
+    }
+
     AlgebraicUnaryOperator getUnaryOperationBySymbol(Token  string) {
         return structure.getUnaryOperationBySymbol(string.image).orElseThrow(
               new Supplier<IllegalArgumentException>() {
@@ -173,7 +190,8 @@ TOKEN : {
 |   < RPAREN: ")" >
 |   < FUNCTION: (["a"-"z"]) (["a"-"z", "0"-"9"])* >
 |   < UNARY_POSTFIX: ( "!!" | "!" | "'" ) >
-|   < SYMBOLS: "𝜋" |  "𝜑" | ["\u03b1"-"\u03c9"] >
+    // a greek letter may be followed by more letters: Δa, the uncertainty in a
+|   < SYMBOLS: "𝜋" |  "𝜑" | ["\u03b1"-"\u03c9"] (["a"-"z", "0"-"9"])* >
 
 }
 
@@ -311,7 +329,7 @@ UnaryOperation<E> signedBrackets() :
     }
 }
 
-UnaryOperation<E> function() :
+Expression<E> function() :
 {
       Token functionName;
       Expression<E> functionArgument;
@@ -320,7 +338,7 @@ UnaryOperation<E> function() :
     functionName = <FUNCTION>
     "(" functionArgument = sum() ")"
    {
-     return new UnaryOperation<>(getUnaryOperationBySymbol(functionName), functionArgument);
+     return applied(functionName, functionArgument);
    }
 }
 

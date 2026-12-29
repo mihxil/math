@@ -38,4 +38,8 @@ See link:{ght}org/meeuw/theories[`org.meeuw.theories`] for theories not directly
 |The `CharSequence` interface also has a few methods that can be tested generically
 | `charAtIsConsistentWithToStringCharAt`
   `subSequenceIsConsistent`
+
+|link:{ght}org/meeuw/theories/FormulaTheory.java[FormulaTheory]
+|Every `@Formula` of an object, evaluated with the values of its `@Symbol` fields (and for a method with parameters, with the values the test gives for them), gives what its method calculates. Needs `mihxil-math-parser` as a test dependency.
+| `formulas`
 |===

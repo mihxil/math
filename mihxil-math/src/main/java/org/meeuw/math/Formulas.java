@@ -22,7 +22,8 @@ import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.Link;
 
 /**
- * Finds the {@link Formula formulas} and the values of the {@link Symbol symbols} of objects, by reflection.
+ * Finds the {@link Formula formulas}, and the values of the {@link Symbol symbols} of objects and the symbols of the
+ * parameters of methods, by reflection.
  *
  * @since 1.1
  */
@@ -64,6 +65,26 @@ public final class Formulas {
             return own;
         }
         return element instanceof Member member ? JavadocLinks.of(member.getDeclaringClass()) : List.of();
+    }
+
+    /**
+     * The formula on the method itself, if it has one.
+     */
+    public static Optional<Known> of(Method method) {
+        return of(method, method.getName());
+    }
+
+    /**
+     * The {@link Symbol symbols} of the parameters of the method, in their order.
+     *
+     * @throws IllegalArgumentException if a parameter has none
+     */
+    public static List<String> parameters(Method method) {
+        return Arrays.stream(method.getParameters())
+            .map(parameter -> Optional.ofNullable(parameter.getAnnotation(Symbol.class))
+                .map(Symbol::value)
+                .orElseThrow(() -> new IllegalArgumentException("The parameter " + parameter + " of " + method + " has no symbol")))
+            .toList();
     }
 
     /**

@@ -87,6 +87,8 @@ public class AST {
             } else {
                 return "(" + stringify + ")";
             }
+        } else if (expr instanceof FunctionApplication<?> application) {
+            return application.getFunction().stringify(toInfix(application.getArgument(), level + 1));
         }
         throw new IllegalArgumentException("Unknown Expression type");
     }

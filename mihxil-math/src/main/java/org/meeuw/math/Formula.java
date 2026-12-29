@@ -28,7 +28,8 @@ import java.lang.annotation.*;
  * calculates.
  * <p>
  * On the method itself, or, if a class has several kinds of objects, on the constant of the kind, with {@link #of()}
- * the name of the method. See {@link Formulas}.
+ * the name of the method. See {@link Formulas}. A method with parameters can have a formula too, if all its parameters
+ * have a {@link Symbol}.
  * <p>
  * Its sources are the {@code @see <a href="...">} links in the Javadoc of where it is: of the method or the constant, or,
  * if that has none, of its class.
