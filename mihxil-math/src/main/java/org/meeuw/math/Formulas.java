@@ -38,8 +38,25 @@ public final class Formulas {
      * @param formula the formula, see {@link Formula#value()}
      * @param approximation see {@link Formula#approximation()}
      * @param sources the {@code @see} links of the Javadoc of where it is annotated, or, if there are none, of its class
+     * @param property see {@link Formula#property()}
      */
-    public record Known(String formula, boolean approximation, List<Link> sources) {
+    public record Known(String formula, boolean approximation, List<Link> sources, String property) {
+
+        /**
+         * What the formula is of, of what the method calculated: that itself, or its {@link Formula#property()}.
+         *
+         * @throws IllegalStateException if it has no such property
+         */
+        public Object of(Object calculated) {
+            if (property.isEmpty()) {
+                return calculated;
+            }
+            try {
+                return getter(calculated.getClass(), property).invoke(calculated);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("No public method " + property + "() or its getter in " + calculated.getClass(), e);
+            }
+        }
     }
 
     /**
@@ -53,7 +70,7 @@ public final class Formulas {
         String own = element instanceof Method m ? m.getName() : "";
         return Arrays.stream(element.getAnnotationsByType(Formula.class))
             .filter(f -> (f.of().isEmpty() ? own : f.of()).equals(method))
-            .map(f -> new Known(f.value(), f.approximation(), sources(element)))
+            .map(f -> new Known(f.value(), f.approximation(), sources(element), f.property()))
             .findFirst();
     }
 

@@ -128,7 +128,7 @@ Its methods are annotated with their <<_formulas,formulas>>, in which `a` and `b
 
 include::uncertainty-propagation.adoc[]
 
-The uncertainty in the sine is latexmath:[\left|\cos(\alpha)\right| \Delta\alpha], and in the cosine latexmath:[\left|\sin(\alpha)\right| \Delta\alpha]. For ``double``s it is the largest deviation of the sine (or cosine) on latexmath:[[\alpha - \Delta\alpha, \alpha + \Delta\alpha\]], which is also right near its maxima and minima, where the derivative is zero.
+The trigonometric ones are those of `BigDecimalOperations`: the uncertainty is the absolute value of the derivative times the uncertainty of the argument (and the rounding uncertainty of the value is added in quadrature). For ``double``s it is the largest deviation of the function on latexmath:[[a - \Delta a, a + \Delta a\]], which is also right near its maxima and minima, where the derivative is zero.
 
 ==== Zero
 

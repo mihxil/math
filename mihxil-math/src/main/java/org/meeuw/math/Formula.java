@@ -59,6 +59,13 @@ public @interface Formula {
     boolean approximation() default false;
 
     /**
+     * The property of what the method calculates that the formula is of, like {@code uncertainty} for the uncertainty
+     * of an {@link org.meeuw.math.uncertainnumbers.UncertainNumber}: the value of its public method with that name, or
+     * else of its getter. Empty, the default, for what the method calculates itself.
+     */
+    String property() default "";
+
+    /**
      * Several formulas, of several methods.
      */
     @Documented

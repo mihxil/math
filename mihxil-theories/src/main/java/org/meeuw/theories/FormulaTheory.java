@@ -38,6 +38,8 @@ import static org.assertj.core.api.Assertions.withinPercentage;
  * object's {@link org.meeuw.math.Symbol symbols}, in the structure of what the method returns. Also if it is an
  * {@link Formula#approximation() approximation}: then the method calculates that too.
  * <p>
+ * If the formula is of a {@link Formula#property() property} of what the method calculates, that is compared.
+ * <p>
  * A method with parameters is called with the values that {@link #formulaArguments(Object, Method)} gives for the
  * symbols of its parameters, and its formula is evaluated with them too.
  * <p>
@@ -64,12 +66,16 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
                 }
                 Optional<String> formula = formula(object, method.getName());
                 if (formula.isPresent()) {
-                    check(evaluator, object, method, formula.get(), method.invoke(object), symbols);
+                    Object calculated = method.invoke(object);
+                    Object of = Formulas.of(method)
+                        .map(known -> known.of(calculated))
+                        .orElse(calculated);
+                    check(evaluator, object, method, formula.get(), of, symbols);
                 }
             } else {
                 Optional<Formulas.Known> formula = Formulas.of(method);
                 if (formula.isPresent()) {
-                    checkWithArguments(evaluator, object, method, formula.get().formula(), symbols);
+                    checkWithArguments(evaluator, object, method, formula.get(), symbols);
                 }
             }
         }
@@ -109,16 +115,16 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
         return 1e-9;
     }
 
-    private void checkWithArguments(FormulaEvaluator evaluator, E object, Method method, String formula, Map<String, Object> symbols) throws ReflectiveOperationException {
+    private void checkWithArguments(FormulaEvaluator evaluator, E object, Method method, Formulas.Known formula, Map<String, Object> symbols) throws ReflectiveOperationException {
         List<String> parameters = Formulas.parameters(method);
         List<Map<String, ?>> arguments = formulaArguments(object, method).toList();
-        assertThat(arguments).as("values to check " + formula + " of " + method + " with").isNotEmpty();
+        assertThat(arguments).as("values to check " + formula.formula() + " of " + method + " with").isNotEmpty();
         for (Map<String, ?> values : arguments) {
             assertThat(values).as("values for " + method).containsKeys(parameters.toArray(String[]::new));
             Map<String, Object> all = new LinkedHashMap<>(symbols);
             all.putAll(values);
             Object calculated = method.invoke(object, parameters.stream().map(values::get).toArray());
-            check(evaluator, object, method, formula, calculated, all);
+            check(evaluator, object, method, formula.formula(), formula.of(calculated), all);
         }
     }
 

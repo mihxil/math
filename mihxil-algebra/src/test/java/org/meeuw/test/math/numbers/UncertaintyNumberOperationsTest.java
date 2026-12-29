@@ -62,6 +62,8 @@ class UncertaintyNumberOperationsTest {
             .append(UncertaintyNumberOperationsTest.class.getSimpleName())
             .append(" in mihxil-algebra, from the @Formula annotations of ")
             .append(UncertaintyNumberOperations.class.getName())
+            .append(" and ")
+            .append(BigDecimalOperations.class.getName())
             .append("\n|===\n| method | uncertainty in the result\n");
         List<Method> methods = methods();
         assertThat(methods).isNotEmpty();
@@ -83,18 +85,20 @@ class UncertaintyNumberOperationsTest {
     }
 
     /**
-     * The methods with a formula, by name.
+     * The methods with a formula, by name: first those of {@link UncertaintyNumberOperations}, then the trigonometric
+     * ones of {@link BigDecimalOperations}.
      */
     static List<Method> methods() {
-        return Arrays.stream(UncertaintyNumberOperations.class.getDeclaredMethods())
-            .filter(m -> Formulas.of(m).isPresent())
-            .sorted(Comparator.comparing(Method::getName))
+        return Stream.of(UncertaintyNumberOperations.class, BigDecimalOperations.class)
+            .flatMap(c -> Arrays.stream(c.getDeclaredMethods())
+                .filter(m -> !m.isBridge() && Formulas.of(m).isPresent())
+                .sorted(Comparator.comparing(Method::getName)))
             .toList();
     }
 
     /**
-     * Positive values for the parameters of the method, with not too many digits, so that they are written as the
-     * parser reads them.
+     * Values between 0.1 and 1 for the parameters of the method, where all formulas hold: the arcsine is only defined
+     * up to 1, and the uncertainties must not be so small that the rounding uncertainty is taken instead.
      */
     static Stream<Map<String, ?>> arguments(Method method, Function<String, ?> number) {
         Random random = new Random(method.getName().hashCode());
@@ -103,7 +107,7 @@ class UncertaintyNumberOperationsTest {
             .mapToObj(i -> {
                 Map<String, Object> values = new LinkedHashMap<>();
                 for (String symbol : symbols) {
-                    values.put(symbol, number.apply(BigDecimal.valueOf(1 + random.nextInt(99_999), 3).toPlainString()));
+                    values.put(symbol, number.apply(BigDecimal.valueOf(100_000 + random.nextInt(900_000), 6).toPlainString()));
                 }
                 return values;
             });

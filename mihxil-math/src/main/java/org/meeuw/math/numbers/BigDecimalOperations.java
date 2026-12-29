@@ -22,7 +22,7 @@ import java.util.OptionalInt;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-import org.meeuw.math.BigDecimalUtils;
+import org.meeuw.math.*;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
 import org.meeuw.math.operators.BasicAlgebraicIntOperator;
@@ -392,15 +392,28 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
         return BigDecimalUtils.uncertaintyForBigDecimal(bigDecimal, context());
     }
 
+    /**
+     * The uncertainty is the absolute value of the derivative times the uncertainty of the argument. The rounding uncertainty of the value is added to it, in quadrature.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulae">Propagation of uncertainty, example formulae</a>
+     */
     @Override
-    public UncertainNumber<BigDecimal> sin(BigDecimal bigDecimal, BigDecimal dN) {
+    @Formula(value = "abs(cos(a)) * Δa", property = "uncertainty")
+    public UncertainNumber<BigDecimal> sin(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dN) {
         BigDecimal value = BigDecimalMath.sin(bigDecimal, context());
         BigDecimal derivative = BigDecimalMath.cos(bigDecimal, context()).abs();
         return uncertain(value, propagatedUncertainty(dN, derivative));
     }
 
+    /**
+     * The uncertainty is the absolute value of the derivative times the uncertainty of the argument. The rounding uncertainty of the value is added to it, in quadrature.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Non-linear_combinations">Propagation of uncertainty, non-linear combinations</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Derivatives">Inverse trigonometric functions, derivatives</a>
+     */
     @Override
-    public UncertainNumber<BigDecimal> asin(BigDecimal bigDecimal, BigDecimal dn) {
+    @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty")
+    public UncertainNumber<BigDecimal> asin(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         BigDecimal value = BigDecimalMath.asin(bigDecimal, context());
         BigDecimal denominator = BigDecimalMath.sqrt(
             BigDecimal.ONE.subtract(bigDecimal.multiply(bigDecimal, context()), context()),
@@ -410,15 +423,28 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
         return uncertain(value, propagatedUncertainty(dn, derivative));
     }
 
+    /**
+     * The uncertainty is the absolute value of the derivative times the uncertainty of the argument. The rounding uncertainty of the value is added to it, in quadrature.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulae">Propagation of uncertainty, example formulae</a>
+     */
     @Override
-    public UncertainNumber<BigDecimal> cos(BigDecimal bigDecimal, BigDecimal dn) {
+    @Formula(value = "abs(sin(a)) * Δa", property = "uncertainty")
+    public UncertainNumber<BigDecimal> cos(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         BigDecimal value = BigDecimalMath.cos(bigDecimal, context());
         BigDecimal derivative = BigDecimalMath.sin(bigDecimal, context()).abs();
         return uncertain(value, propagatedUncertainty(dn, derivative));
     }
 
+    /**
+     * The uncertainty is the absolute value of the derivative times the uncertainty of the argument. The rounding uncertainty of the value is added to it, in quadrature.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Non-linear_combinations">Propagation of uncertainty, non-linear combinations</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Derivatives">Inverse trigonometric functions, derivatives</a>
+     */
     @Override
-    public UncertainNumber<BigDecimal> acos(BigDecimal bigDecimal, BigDecimal dn) {
+    @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty")
+    public UncertainNumber<BigDecimal> acos(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         BigDecimal value = BigDecimalMath.acos(bigDecimal, context());
         BigDecimal denominator = BigDecimalMath.sqrt(
             BigDecimal.ONE.subtract(bigDecimal.multiply(bigDecimal, context()), context()),
@@ -428,16 +454,30 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
         return uncertain(value, propagatedUncertainty(dn, derivative));
     }
 
+    /**
+     * The uncertainty is the absolute value of the derivative times the uncertainty of the argument. The rounding uncertainty of the value is added to it, in quadrature.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulae">Propagation of uncertainty, example formulae</a>
+     */
     @Override
-    public UncertainNumber<BigDecimal> tan(BigDecimal bigDecimal, BigDecimal dn) {
+    @Formula(value = "Δa / cos(a)^2", property = "uncertainty")
+    public UncertainNumber<BigDecimal> tan(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         BigDecimal value = BigDecimalMath.tan(bigDecimal, context());
         BigDecimal cosine = BigDecimalMath.cos(bigDecimal, context());
         BigDecimal derivative = BigDecimal.ONE.divide(cosine.multiply(cosine, context()), context()).abs();
         return uncertain(value, propagatedUncertainty(dn, derivative));
     }
 
+    /**
+     * The uncertainties of {@code y} and {@code x}, each times the absolute value of the partial derivative to it,
+     * added in quadrature. The rounding uncertainty of the value is added to it, in quadrature.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Non-linear_combinations">Propagation of uncertainty, non-linear combinations</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Atan2#Derivative">Atan2, derivative</a>
+     */
     @Override
-    public UncertainNumber<BigDecimal> atan2(BigDecimal y, BigDecimal dy, BigDecimal x, BigDecimal dx) {
+    @Formula(value = "sqrt((y * Δx)^2 + (x * Δy)^2) / (x^2 + y^2)", property = "uncertainty")
+    public UncertainNumber<BigDecimal> atan2(@Symbol("y") BigDecimal y, @Symbol("Δy") BigDecimal dy, @Symbol("x") BigDecimal x, @Symbol("Δx") BigDecimal dx) {
         BigDecimal value = BigDecimalMath.atan2(y, x, context());
         BigDecimal denominator = x.multiply(x, context()).add(y.multiply(y, context()), context());
         if (denominator.signum() == 0) {
