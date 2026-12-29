@@ -37,7 +37,7 @@ class FormulaTest {
     @Test
     void none() {
         // a polyhedron in general adds up its faces: there is no formula for it
-        assertThat(new Bipyramid<>(5, RationalNumber.of(1), RationalNumber.of(2))
+        assertThat(new ConvexPolyhedron<>(new Trapezohedron<>(5, RationalNumber.of(1)).vertices().toList())
             .formula("volume")).isEmpty();
     }
 

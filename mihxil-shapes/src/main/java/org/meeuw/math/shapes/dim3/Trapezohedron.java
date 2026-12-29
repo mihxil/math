@@ -20,6 +20,8 @@ import lombok.Getter;
 
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -30,7 +32,16 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
 /**
  * A trapezohedron: the dual of the uniform {@link Antiprism} with {@link #n()} sides, of {@code 2n} kites, with the
  * given length of its shortest edges ({@link #edge()}). It stands upright, like the antiprism. With 3 sides it is the
- * cube; with 5, the shape of a ten-sided die. The volume and surface area are calculated from its faces.
+ * cube; with 5, the shape of a ten-sided die. The volume and surface area are calculated from its faces, and their
+ * formulas are checked against that.
+ * <p>
+ * Those formulas were derived by us, as there seem to be none published. With {@code s = sin(π / 2n)}, and the
+ * antiprism of edge 1 reciprocated in the unit sphere: the apices are at height {@code 2 / h}, with {@code h} the
+ * height of the antiprism, and the other vertices zigzag around the middle. The edges of that zigzag are the shortest,
+ * {@code 16 s² / √(4 cos²(π / 2n) - 1)}. All faces are kites at the same distance from the center, the reciprocal of
+ * the circumradius of the antiprism, so the volume is a third of that times the surface area; the area of a kite is
+ * half the product of its diagonals. Scaled so that the shortest edges are {@link #edge()}, that gives the formulas of
+ * {@link #volume()} and {@link #surfaceArea()}.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Trapezohedron">Wikipedia: Trapezohedron</a>
  * @since 1.1
@@ -40,7 +51,9 @@ public class Trapezohedron<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a")
     private final E edge;
 
     /**
@@ -94,6 +107,24 @@ public class Trapezohedron<
             this.hull = result;
         }
         return result;
+    }
+
+    /**
+     * Calculated from the faces, see {@link Polyhedron#volume()}. The formula is derived by us, see the class.
+     */
+    @Formula("n * (1 + 2 * cos(pi / n)) * a^3 / (48 * sin(pi / (2 * n))^3)")
+    @Override
+    public C volume() {
+        return Polyhedron.super.volume();
+    }
+
+    /**
+     * Calculated from the faces, see {@link Polyhedron#surfaceArea()}. The formula is derived by us, see the class.
+     */
+    @Formula("n * a^2 * sqrt((1 + 2 * cos(pi / n)) * (3 - 2 * cos(pi / n))) / (4 * sin(pi / (2 * n))^2)")
+    @Override
+    public C surfaceArea() {
+        return Polyhedron.super.surfaceArea();
     }
 
     @Override

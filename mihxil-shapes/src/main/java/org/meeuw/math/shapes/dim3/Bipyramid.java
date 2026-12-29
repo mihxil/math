@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -33,7 +35,7 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  * A right bipyramid: two {@link Pyramid pyramids} on the same regular {@link #n()}-gon with edge {@link #edge()}, the one
  * pointing up, the other down, {@link #height()} from apex to apex. It stands upright, with the polygon horizontal
  * through the origin. With 4 sides and a height of {@code edge √2} it is the octahedron. It is the dual of the
- * {@link Prism}. The volume and surface area are calculated from the faces.
+ * {@link Prism}. The volume and surface area are calculated from the faces, and their formulas are checked against that.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Bipyramid">Wikipedia: Bipyramid</a>
  * @since 1.1
@@ -43,8 +45,11 @@ public class Bipyramid<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a")
     private final E edge;
+    @Symbol("h")
     private final E height;
 
     /**
@@ -93,6 +98,29 @@ public class Bipyramid<
     public C circumradius() {
         C e = edge.complete();
         return e.dividedBy(e.getStructure().pi().dividedBy(n).sin().times(2));
+    }
+
+    /**
+     * Calculated from the faces, see {@link Polyhedron#volume()}. Our {@code h} is from apex to apex, twice that of
+     * the source, which is from the base to either apex.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Bipyramid#Definition_and_properties">Wikipedia: Bipyramid, Definition and properties</a>
+     */
+    @Formula("n * h * a^2 * cot(pi / n) / 12")
+    @Override
+    public C volume() {
+        return Polyhedron.super.volume();
+    }
+
+    /**
+     * Calculated from the faces, see {@link Polyhedron#surfaceArea()}. The formula is calculated by us: {@code 2n}
+     * triangles with base {@code a}, of which the height follows by Pythagoras from half {@code h} and the apothem of the
+     * polygon, {@code a cot(π / n) / 2}.
+     */
+    @Formula("n * a * sqrt(h^2 + (a * cot(pi / n))^2) / 2")
+    @Override
+    public C surfaceArea() {
+        return Polyhedron.super.surfaceArea();
     }
 
     @Override

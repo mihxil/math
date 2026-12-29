@@ -128,4 +128,22 @@ class SolidFormulasTest {
             return Combinators.combine(sides(), sizes()).as(Antiprism::new);
         }
     }
+
+    @Nested
+    @Group
+    class BipyramidTest implements ShapeTheory<Bipyramid<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Bipyramid<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sides(), sizes(), sizes()).as(Bipyramid::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class TrapezohedronTest implements ShapeTheory<Trapezohedron<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Trapezohedron<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sides(), sizes()).as(Trapezohedron::new);
+        }
+    }
 }
