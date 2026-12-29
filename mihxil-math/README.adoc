@@ -156,10 +156,10 @@ Its methods are annotated with their <<_formulas,formulas>>, in which `a` and `b
 | latexmath:[\frac{\sqrt{\left(y \Delta x\right)^{2} + \left(x \Delta y\right)^{2}}}{x^{2} + y^{2}}]
 
 | `cos(a, Δa)`
-| latexmath:[\left\|\sin\left(a\right)\right\| \Delta a]
+| latexmath:[\left\|\sin\left(a\right)\right\| \Delta a + \frac{\Delta a^{2}}{2}]
 
 | `sin(a, Δa)`
-| latexmath:[\left\|\cos\left(a\right)\right\| \Delta a]
+| latexmath:[\left\|\cos\left(a\right)\right\| \Delta a + \frac{\Delta a^{2}}{2}]
 
 | `tan(a, Δa)`
 | latexmath:[\frac{\Delta a}{\cos\left(a\right)^{2}}]
