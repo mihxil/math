@@ -24,8 +24,7 @@ import java.util.stream.Stream;
 
 import org.meeuw.math.*;
 import org.meeuw.math.exceptions.*;
-import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
-import org.meeuw.math.operators.BasicAlgebraicIntOperator;
+import org.meeuw.math.operators.*;
 import org.meeuw.math.uncertainnumbers.ImmutableUncertainNumber;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
@@ -341,7 +340,8 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
 
     @Override
     public UncertainNumber<BigDecimal> asin(BigDecimal bigDecimal) {
-          return uncertain(BigDecimalMath.asin(bigDecimal, context()));
+        inDomain(bigDecimal, BasicAlgebraicUnaryOperator.ASIN);
+        return uncertain(BigDecimalMath.asin(bigDecimal, context()));
     }
 
     @Override
@@ -351,6 +351,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
 
     @Override
     public UncertainNumber<BigDecimal> acos(BigDecimal bigDecimal) {
+        inDomain(bigDecimal, BasicAlgebraicUnaryOperator.ACOS);
         return uncertain(BigDecimalMath.acos(bigDecimal, context()));
     }
 
@@ -414,6 +415,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
     @Override
     @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty")
     public UncertainNumber<BigDecimal> asin(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
+        inDomain(bigDecimal, BasicAlgebraicUnaryOperator.ASIN);
         BigDecimal value = BigDecimalMath.asin(bigDecimal, context());
         BigDecimal denominator = BigDecimalMath.sqrt(
             BigDecimal.ONE.subtract(bigDecimal.multiply(bigDecimal, context()), context()),
@@ -445,6 +447,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
     @Override
     @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty")
     public UncertainNumber<BigDecimal> acos(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
+        inDomain(bigDecimal, BasicAlgebraicUnaryOperator.ACOS);
         BigDecimal value = BigDecimalMath.acos(bigDecimal, context());
         BigDecimal denominator = BigDecimalMath.sqrt(
             BigDecimal.ONE.subtract(bigDecimal.multiply(bigDecimal, context()), context()),

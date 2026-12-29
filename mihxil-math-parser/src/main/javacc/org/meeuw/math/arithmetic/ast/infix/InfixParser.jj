@@ -308,6 +308,7 @@ Expression<E> term() :
 
  |  <LPAREN> expr = sum() <RPAREN>
  |  expr = signedBrackets()
+ |  LOOKAHEAD(<SIGN> <FUNCTION> <LPAREN>) expr = signedFunction()
 |   expr = function()
 | expr = constant()
 )
@@ -324,6 +325,21 @@ UnaryOperation<E> signedBrackets() :
 }
 {
     sign = <SIGN> <LPAREN> expr = sum() <RPAREN>
+    {
+      return new UnaryOperation<>(getUnaryOperationBySymbol(sign), expr);
+    }
+}
+
+/**
+ * -sqrt(a)
+ */
+UnaryOperation<E> signedFunction() :
+{
+      Token sign;
+      Expression<E> expr;
+}
+{
+    sign = <SIGN> expr = function()
     {
       return new UnaryOperation<>(getUnaryOperationBySymbol(sign), expr);
     }

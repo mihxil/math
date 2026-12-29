@@ -162,6 +162,28 @@ public enum BasicAlgebraicUnaryOperator implements AlgebraicUnaryOperator {
         getDeclaredMethod(TranscendentalFunctionsNumber.class, "cot"),
         (s) -> "cot(" + s + ")",
         "cot"
+    ),
+
+    /**
+     * The arcsine: only defined from -1 to 1.
+     * @see TranscendentalFunctionsNumber#asin()
+     * @since 1.1
+     */
+    ASIN(
+        getDeclaredMethod(TranscendentalFunctionsNumber.class, "asin"),
+        (s) -> "asin(" + s + ")",
+        "asin"
+    ),
+
+    /**
+     * The arccosine: only defined from -1 to 1.
+     * @see TranscendentalFunctionsNumber#acos()
+     * @since 1.1
+     */
+    ACOS(
+        getDeclaredMethod(TranscendentalFunctionsNumber.class, "acos"),
+        (s) -> "acos(" + s + ")",
+        "acos"
     )
 
     ;

@@ -36,6 +36,10 @@ import org.meeuw.math.text.TextUtils;
  *     LaTeX.</li>
  *     <li>{@link Style#MATHML}: presentation MathML, for HTML (and SVG, in a {@code foreignObject}), as browsers render
  *     it.</li>
+ *     <li>{@link Style#JAVA}: {@code field.pi().times(r.sqr()).times(h)}, a Java expression on the elements of a
+ *     field, that compiles, with the names as variables of their type, and {@code field} as one of the field.</li>
+ *     <li>{@link Style#JAVA_DOUBLE}: {@code Math.PI * Math.pow(r, 2) * h}, a Java expression that compiles, with the
+ *     names as variables of type {@code double}.</li>
  * </ul>
  * Names ending in digits are written with a subscript ({@code r1} as {@code r₁}), and the names of Greek letters as
  * the letters ({@code pi} as {@code π}).
@@ -54,8 +58,31 @@ public final class ExpressionFormatter {
          * @see <a href="https://www.w3.org/TR/mathml-core/">MathML Core</a>
          * @since 1.1
          */
-        MATHML
+        MATHML,
+        /**
+         * A Java expression, in {@code double}s: with the functions of {@link Math}, and {@code Math.PI} for
+         * {@code pi}. The other names are written as they are, as variables (Java allows Greek letters in them, as in
+         * {@code Δa}). An integer numerator is written as a {@code double}, so it is not divided as an integer.
+         *
+         * @since 1.1
+         */
+        JAVA_DOUBLE,
+        /**
+         * A Java expression on the elements of a {@link org.meeuw.math.abstractalgebra.CompleteField complete field}:
+         * with their methods ({@code a.plus(b)}, {@code a.sqrt()}, ...), the names as variables of the type of the
+         * elements, and {@value #FIELD} as a variable of the field, for {@code field.pi()} and for the numbers (an
+         * integer as {@code field.one().times(15)}, or as the argument of {@code times} and {@code dividedBy}: so
+         * {@code r.times(2)}).
+         *
+         * @since 1.1
+         */
+        JAVA
     }
+
+    /**
+     * The name of the variable for the field in {@link Style#JAVA}.
+     */
+    public static final String FIELD = "field";
 
     /**
      * The namespace of MathML.
@@ -94,6 +121,25 @@ public final class ExpressionFormatter {
      */
     public static String mathml(Expression<?> expression) {
         return format(expression, Style.MATHML);
+    }
+
+    /**
+     * As a Java expression on the elements of a field, see {@link Style#JAVA}.
+     *
+     * @since 1.1
+     */
+    public static String java(Expression<?> expression) {
+        return format(expression, Style.JAVA);
+    }
+
+    /**
+     * As a Java expression on {@code double}s, see {@link Style#JAVA_DOUBLE}.
+     *
+     * @throws IllegalArgumentException if it contains something Java has no expression for
+     * @since 1.1
+     */
+    public static String javaDouble(Expression<?> expression) {
+        return format(expression, Style.JAVA_DOUBLE);
     }
 
     public static String format(Expression<?> expression, Style style) {
@@ -152,6 +198,13 @@ public final class ExpressionFormatter {
             }
             if (expression instanceof Value<?> value) {
                 String text = String.valueOf(value.getValue());
+                if (style == Style.JAVA) {
+                    // an integer is kept, to multiply or divide by it as a long
+                    return new Written(text, ATOM, false, text.matches("-?\\d+"));
+                }
+                if (style == Style.JAVA_DOUBLE && !text.matches("-?\\d+(\\.\\d+)?")) {
+                    throw new IllegalArgumentException("Can't write " + text + " in Java");
+                }
                 if (style == Style.MATHML) {
                     boolean negative = text.startsWith("-");
                     String number = negative ? text.substring(1) : text;
@@ -175,6 +228,12 @@ public final class ExpressionFormatter {
         private Written binary(AlgebraicBinaryOperator operator, Written left, Written right) {
             if (style == Style.MATHML) {
                 return mathml(operator, left, right);
+            }
+            if (style == Style.JAVA_DOUBLE) {
+                return javaDouble(operator, left, right);
+            }
+            if (style == Style.JAVA) {
+                return java(operator, left, right);
             }
             if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
                 return Written.of(left.text() + " + " + right.text(), SUM);
@@ -231,6 +290,93 @@ public final class ExpressionFormatter {
             return Written.of(row(bracketed(left, ATOM) + mo(operator.getSymbol()) + bracketed(right, ATOM)), PRODUCT);
         }
 
+        /**
+         * The binary operation as a method of the left element. An integer is multiplied and divided by as a
+         * {@code long}, and multiplied by from the other side too: {@code 2 * r} as {@code r.times(2)}.
+         */
+        private Written java(AlgebraicBinaryOperator operator, Written left, Written right) {
+            boolean multiplication = operator == BasicAlgebraicBinaryOperator.MULTIPLICATION || operator == BasicAlgebraicBinaryOperator.OPERATION;
+            if ((multiplication || operator == BasicAlgebraicBinaryOperator.DIVISION) && right.numeral()) {
+                return Written.of(element(left) + "." + (multiplication ? "times" : "dividedBy") + "(" + right.text() + ")", ATOM);
+            }
+            if (multiplication && left.numeral()) {
+                return Written.of(element(right) + ".times(" + left.text() + ")", ATOM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.DIVISION && left.numeral()) {
+                return Written.of(element(right) + ".reciprocal().times(" + left.text() + ")", ATOM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.POWER && right.numeral()) {
+                return Written.of(element(left) + ("2".equals(right.text()) ? ".sqr()" : ".pow(" + right.text() + ")"), ATOM);
+            }
+            String method = multiplication ? "times" : operator.getMethod().getName();
+            return Written.of(element(left) + "." + method + "(" + element(right) + ")", ATOM);
+        }
+
+        /**
+         * An element: a number as one of the field.
+         */
+        private String element(Written written) {
+            if (!written.numeral()) {
+                String text = written.text();
+                return text.matches("-?\\d+(\\.\\d+)?") ? FIELD + ".fromString(\"" + text + "\")" : text;
+            }
+            return switch (written.text()) {
+                case "0" -> FIELD + ".zero()";
+                case "1" -> FIELD + ".one()";
+                default -> FIELD + ".one().times(" + written.text() + ")";
+            };
+        }
+
+        private Written javaDouble(AlgebraicBinaryOperator operator, Written left, Written right) {
+            if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
+                return Written.of(left.text() + " + " + right.text(), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.SUBTRACTION) {
+                return Written.of(left.text() + " - " + bracketed(right, PRODUCT), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.MULTIPLICATION || operator == BasicAlgebraicBinaryOperator.OPERATION) {
+                String r = right.division() ? brackets(right.text()) : bracketed(right, PRODUCT);
+                return Written.of(bracketed(left, PRODUCT) + " * " + r, PRODUCT);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.DIVISION) {
+                String l = bracketed(left, PRODUCT);
+                // 1 / 3 would be an integer division
+                if (left.text().matches("[-\\d\\s+*/()]+")) {
+                    l = left.text().matches("-?\\d+") ? left.text() + ".0" : "(double) " + brackets(left.text());
+                }
+                return new Written(l + " / " + bracketed(right, POWER), PRODUCT, true, false);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.POWER) {
+                return Written.of("Math.pow(" + left.text() + ", " + right.text() + ")", ATOM);
+            }
+            throw new IllegalArgumentException("Can't write " + operator + " in Java");
+        }
+
+        private Written javaDouble(AlgebraicUnaryOperator operator, Written operand) {
+            if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
+                // --x would be a decrement
+                String negated = operand.text().startsWith("-") ? brackets(operand.text()) : bracketed(operand, PRODUCT);
+                return Written.of("-" + negated, PRODUCT);
+            }
+            if (operator == BasicAlgebraicUnaryOperator.SQR) {
+                return Written.of("Math.pow(" + operand.text() + ", 2)", ATOM);
+            }
+            if (operator == BasicAlgebraicUnaryOperator.COT) {
+                return new Written("1.0 / Math.tan(" + operand.text() + ")", PRODUCT, true, false);
+            }
+            if (operator instanceof BasicAlgebraicUnaryOperator basic) {
+                String method = switch (basic) {
+                    case SQRT, SIN, COS, TAN, ASIN, ACOS, EXP, SINH, COSH -> basic.name().toLowerCase();
+                    case LN -> "log";
+                    default -> null;
+                };
+                if (method != null) {
+                    return Written.of("Math." + method + "(" + operand.text() + ")", ATOM);
+                }
+            }
+            throw new IllegalArgumentException("Can't write " + operator + " in Java");
+        }
+
         private Written mathml(AlgebraicUnaryOperator operator, Written operand) {
             if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
                 return Written.of(row(mo("−") + bracketed(operand, PRODUCT)), PRODUCT);
@@ -249,6 +395,12 @@ public final class ExpressionFormatter {
             if (style == Style.MATHML) {
                 return mathml(operator, operand);
             }
+            if (style == Style.JAVA_DOUBLE) {
+                return javaDouble(operator, operand);
+            }
+            if (style == Style.JAVA) {
+                return Written.of(element(operand) + "." + operator.getMethod().getName() + "()", ATOM);
+            }
             if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
                 return Written.of("-" + bracketed(operand, PRODUCT), PRODUCT);
             }
@@ -265,6 +417,8 @@ public final class ExpressionFormatter {
             if (style == Style.LATEX && operator instanceof BasicAlgebraicUnaryOperator basic) {
                 String name = switch (basic) {
                     case SIN, COS, TAN, COT, EXP, LN, SINH, COSH -> "\\" + basic.name().toLowerCase();
+                    case ASIN -> "\\arcsin";
+                    case ACOS -> "\\arccos";
                     default -> null;
                 };
                 if (name != null) {
@@ -275,6 +429,15 @@ public final class ExpressionFormatter {
         }
 
         private Written function(GenericFunction function, Written argument) {
+            if (style == Style.JAVA) {
+                return Written.of(element(argument) + "." + function.getMethod().getName() + "()", ATOM);
+            }
+            if (style == Style.JAVA_DOUBLE) {
+                if (function != BasicFunction.ABS) {
+                    throw new IllegalArgumentException("Can't write " + function + " in Java");
+                }
+                return Written.of("Math.abs(" + argument.text() + ")", ATOM);
+            }
             if (function == BasicFunction.ABS) {
                 return Written.of(switch (style) {
                     case LATEX -> "\\left|" + argument.text() + "\\right|";
@@ -315,6 +478,20 @@ public final class ExpressionFormatter {
             String greek = GREEK.get(base.toLowerCase());
             // a greek letter before a name, like Δa for the uncertainty in a
             String letter = greek == null && base.length() > 1 && isGreek(base.charAt(0)) ? base.substring(0, 1) : null;
+            if (style == Style.JAVA) {
+                return switch (name) {
+                    case "pi" -> FIELD + ".pi()";
+                    case "phi" -> FIELD + ".getConstant(\"phi\").orElseThrow()";
+                    default -> name;
+                };
+            }
+            if (style == Style.JAVA_DOUBLE) {
+                return switch (name) {
+                    case "pi" -> "Math.PI";
+                    case "phi" -> "((1 + Math.sqrt(5)) / 2)";
+                    default -> name;
+                };
+            }
             if (style == Style.MATHML) {
                 String written = letter == null ? "<mi>" + escape(greek != null ? greek : base) + "</mi>"
                     : row("<mi>" + letter + "</mi><mi>" + escape(base.substring(1)) + "</mi>");

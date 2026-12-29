@@ -184,7 +184,9 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
      * The diagonal is computed as the square root of the sum of the squares of the width and height.
      *
      * @return the length of the diagonal
+     * @see <a href="https://en.wikipedia.org/wiki/Rectangle#Formulae">Wikipedia: Rectangle, Formulae</a>
      */
+    @Formula("sqrt(w^2 + h^2)")
     public C diagonal() {
         return  width.sqr().plus(height.sqr()).sqrt();
     }

@@ -16,12 +16,16 @@
 package org.meeuw.test.math.arithmetic.ast;
 
 import java.io.StringReader;
-import java.util.Map;
-import java.util.Optional;
+import java.lang.reflect.Method;
+import java.net.URLClassLoader;
+import java.nio.file.*;
+import java.util.*;
 
+import javax.tools.ToolProvider;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -67,6 +71,7 @@ class ExpressionFormatterTest {
         "sqrt(Δa^2 + Δb^2)                                              | √(Δa² + Δb²)",
         "abs(c) * sqrt(δa^2 + δb^2)                                     | '|c| √(δa² + δb²)'",
         "Δa1 / abs(a1)                                                  | 'Δa₁ / |a₁|'",
+        "acos(-sqrt(5) / 3)                                             | acos(-√5 / 3)",
     })
     void unicode(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
@@ -82,6 +87,7 @@ class ExpressionFormatterTest {
         "abs(c) * sqrt(δa^2 + Δb^2)                                     | '\\left|c\\right| \\sqrt{\\delta a^{2} + \\Delta b^{2}}'",
         "Δa1 / abs(a1)                                                  | '\\frac{\\Delta a_{1}}{\\left|a_{1}\\right|}'",
         "(a / b)^2 * c                                                  | \\left(\\frac{a}{b}\\right)^{2} c",
+        "acos(-sqrt(5) / 3)                                             | \\arccos\\left(\\frac{-\\sqrt{5}}{3}\\right)",
     })
     void latex(String formula, String expected) {
         assertThat(ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
@@ -149,5 +155,149 @@ class ExpressionFormatterTest {
         Map<String, RealNumber> values = Map.of("a", RealNumber.of(-4), "Δa", RealNumber.of(3), "δa", RealNumber.of(2));
         Expression<RealNumber> formula = AST.formula("abs(a) * sqrt(Δa^2 + δa^2) / Δa", RealField.INSTANCE, name -> Optional.ofNullable(values.get(name)));
         assertThat(formula.eval().doubleValue()).isCloseTo(4 * Math.sqrt(13) / 3, within(1e-9));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "pi * r^2 * h                                                   | Math.PI * Math.pow(r, 2) * h",
+        "(15 + 7 * sqrt(5)) * a^3 / 4                                   | (15 + 7 * Math.sqrt(5)) * Math.pow(a, 3) / 4",
+        "a / (b * c)                                                    | a / (b * c)",
+        "a / b * c                                                      | a / b * c",
+        "a * (b / c)                                                    | a * (b / c)",
+        "a - (b - c)                                                    | a - (b - c)",
+        "1 / 3                                                          | 1.0 / 3",
+        "(1 + 2) / 3                                                    | (double) (1 + 2) / 3",
+        "acos(-1 / 3)                                                   | Math.acos(-1.0 / 3)",
+        "-(-a)                                                          | -(-a)",
+        "phi * a                                                        | ((1 + Math.sqrt(5)) / 2) * a",
+        "n * a^2 * cot(pi / n) / 4                                      | n * Math.pow(a, 2) * (1.0 / Math.tan(Math.PI / n)) / 4",
+        "abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δb)^2)                 | Math.abs(c) * Math.sqrt(Math.pow(b * Δa / a, 2) + Math.pow(Math.log(a) * Δb, 2))",
+    })
+    void javaDouble(String formula, String expected) {
+        assertThat(ExpressionFormatter.javaDouble(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
+    }
+
+    /**
+     * The Java on doubles compiles, and calculates what the formula evaluates to.
+     */
+    @Test
+    void javaDoubleCompiles(@TempDir Path directory) throws Exception {
+        Map<String, Double> values = new LinkedHashMap<>();
+        values.put("a", 1.7);
+        values.put("b", 0.4);
+        values.put("c", -2.5);
+        values.put("n", 5.0);
+        values.put("Δa", 0.01);
+        List<String> formulas = List.of(
+            "(15 + 7 * sqrt(5)) * a^3 / 4",
+            "n * a^2 * cot(pi / n) / 4",
+            "acos(-sqrt(5) / 3) + asin(b) - 1 / 3",
+            "abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δa)^2)",
+            "a / b * c - -(a / (b * c)) + exp(b) * sin(a) * cos(c) * tan(b)",
+            "2 * sqrt(abs(a^2 - b^2)) / (a + b + abs(a - b))"
+        );
+        String parameters = String.join(", ", values.keySet().stream().map(name -> "double " + name).toList());
+        StringBuilder source = new StringBuilder("public class Formulas {\n");
+        for (int i = 0; i < formulas.size(); i++) {
+            source.append("    public static double f").append(i).append("(").append(parameters).append(") {\n")
+                .append("        return ").append(ExpressionFormatter.javaDouble(AST.formula(formulas.get(i), RealField.INSTANCE))).append(";\n")
+                .append("    }\n");
+        }
+        source.append("}\n");
+        Path file = Files.writeString(directory.resolve("Formulas.java"), source);
+        assertThat(ToolProvider.getSystemJavaCompiler().run(null, null, null, "-d", directory.toString(), file.toString()))
+            .as(source.toString())
+            .isZero();
+
+        Object[] arguments = values.values().toArray();
+        Class<?>[] types = new Class<?>[arguments.length];
+        Arrays.fill(types, double.class);
+        try (URLClassLoader loader = new URLClassLoader(new java.net.URL[] {directory.toUri().toURL()})) {
+            Class<?> compiled = loader.loadClass("Formulas");
+            for (int i = 0; i < formulas.size(); i++) {
+                Method method = compiled.getMethod("f" + i, types);
+                double expected = AST.formula(formulas.get(i), RealField.INSTANCE, name -> Optional.ofNullable(values.get(name)).map(RealNumber::of))
+                    .eval()
+                    .doubleValue();
+                assertThat((double) method.invoke(null, arguments)).as(formulas.get(i)).isCloseTo(expected, within(1e-9));
+            }
+        }
+    }
+
+    @Test
+    void javaDoubleHasNoExpressionFor() {
+        assertThatThrownBy(() -> ExpressionFormatter.javaDouble(AST.formula("a!", RealField.INSTANCE))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "pi * r^2 * h                                                   | field.pi().times(r.sqr()).times(h)",
+        "(15 + 7 * sqrt(5)) * a^3 / 4                                   | field.one().times(15).plus(field.one().times(5).sqrt().times(7)).times(a.pow(3)).dividedBy(4)",
+        "a - (b - c)                                                    | a.minus(b.minus(c))",
+        "1 / a                                                          | a.reciprocal().times(1)",
+        "-a + a^b                                                       | a.negation().plus(a.pow(b))",
+        "acos(-1 / 3)                                                   | field.one().times(-1).dividedBy(3).acos()",
+        "n * a^2 * cot(pi / n) / 4                                      | n.times(a.sqr()).times(field.pi().dividedBy(n).cot()).dividedBy(4)",
+        "abs(c) * sqrt(Δa^2 + 0.5)                                      | c.abs().times(Δa.sqr().plus(field.fromString(\"0.5\")).sqrt())",
+    })
+    void java(String formula, String expected) {
+        assertThat(ExpressionFormatter.java(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
+    }
+
+    /**
+     * The Java on the elements compiles, and calculates what the formula evaluates to.
+     */
+    @Test
+    void javaCompiles(@TempDir Path directory) throws Exception {
+        Map<String, Double> values = new LinkedHashMap<>();
+        values.put("a", 1.7);
+        values.put("b", 0.4);
+        values.put("c", -2.5);
+        values.put("n", 5.0);
+        values.put("Δa", 0.01);
+        List<String> formulas = List.of(
+            "(15 + 7 * sqrt(5)) * a^3 / 4",
+            "n * a^2 * cot(pi / n) / 4",
+            "acos(-sqrt(5) / 3) + asin(b) - 1 / 3",
+            "abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δa)^2)",
+            "a / b * c - -(a / (b * c)) + exp(b) * sin(a) * cos(c) * tan(b) + a^b + 0.5",
+            "2 * sqrt(abs(a^2 - b^2)) / (a + b + abs(a - b))"
+        );
+        String parameters = String.join(", ", values.keySet().stream().map(name -> "RealNumber " + name).toList());
+        StringBuilder source = new StringBuilder("""
+            import org.meeuw.math.abstractalgebra.reals.*;
+            public class Formulas {
+            """);
+        for (int i = 0; i < formulas.size(); i++) {
+            source.append("    public static RealNumber f").append(i).append("(RealField field, ").append(parameters).append(") {\n")
+                .append("        return ").append(ExpressionFormatter.java(AST.formula(formulas.get(i), RealField.INSTANCE))).append(";\n")
+                .append("    }\n");
+        }
+        source.append("}\n");
+        Path file = Files.writeString(directory.resolve("Formulas.java"), source);
+        assertThat(ToolProvider.getSystemJavaCompiler().run(null, null, null,
+            "-classpath", System.getProperty("java.class.path"),
+            "-d", directory.toString(),
+            file.toString()))
+            .as(source.toString())
+            .isZero();
+
+        List<Object> arguments = new ArrayList<>();
+        arguments.add(RealField.INSTANCE);
+        values.values().forEach(value -> arguments.add(RealNumber.of(value)));
+        Class<?>[] types = new Class<?>[arguments.size()];
+        Arrays.fill(types, RealNumber.class);
+        types[0] = RealField.class;
+        try (URLClassLoader loader = new URLClassLoader(new java.net.URL[] {directory.toUri().toURL()}, getClass().getClassLoader())) {
+            Class<?> compiled = loader.loadClass("Formulas");
+            for (int i = 0; i < formulas.size(); i++) {
+                Method method = compiled.getMethod("f" + i, types);
+                double expected = AST.formula(formulas.get(i), RealField.INSTANCE, name -> Optional.ofNullable(values.get(name)).map(RealNumber::of))
+                    .eval()
+                    .doubleValue();
+                RealNumber calculated = (RealNumber) method.invoke(null, arguments.toArray());
+                assertThat(calculated.doubleValue()).as(formulas.get(i)).isCloseTo(expected, within(1e-9));
+            }
+        }
     }
 }

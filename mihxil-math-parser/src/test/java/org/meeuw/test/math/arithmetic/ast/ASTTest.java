@@ -151,6 +151,9 @@ class ASTTest {
         Expression<RealNumber> nested = AST.parse("2 * -(1 + 2)", INSTANCE);
         assertThat(AST.toInfix(nested)).isEqualTo("2 * (-(1 + 2))");
         assertThat(nested.eval().doubleValue()).isEqualTo(-6d);
+        Expression<RealNumber> function = AST.parse("-sqrt(4) + 1", INSTANCE);
+        assertThat(AST.toInfix(function)).isEqualTo("(-(√4)) + 1");
+        assertThat(function.eval().doubleValue()).isEqualTo(-1d);
     }
 
     /**

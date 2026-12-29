@@ -93,14 +93,19 @@ public class Antiprism<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Circumradius">Wikipedia: Regular polygon, Circumradius</a>
      */
+    @Formula("a / (2 * sin(pi / n))")
     public C circumradius() {
         C e = edge.complete();
         return e.dividedBy(e.getStructure().pi().dividedBy(n).sin().times(2));
     }
 
     /**
-     * The distance between the polygons.
+     * The distance between the polygons. The source has the vertices on a circle with radius 1; we scaled that to the
+     * {@link #circumradius()}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Antiprism#Right_antiprism">Wikipedia: Antiprism, Right antiprism</a>
      */
+    @Formula("a * sqrt(2 * (cos(pi / n) - cos(2 * pi / n))) / (2 * sin(pi / n))")
     public C height() {
         C e = edge.complete();
         C horizontal = circumradius().times(e.getStructure().pi().dividedBy(2L * n).sin()).times(2);

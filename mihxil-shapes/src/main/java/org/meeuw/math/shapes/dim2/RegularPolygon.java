@@ -70,6 +70,7 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
         return exactPerimeter().complete();
     }
 
+    @Formula("n * a")
     public E exactPerimeter() {
         return size.times(n);
     }
@@ -113,10 +114,20 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
         return field;
     }
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Angles">Wikipedia: Regular polygon, Angles</a>
+     */
+    @Formula("(n - 2) * pi / n")
     public C interiorAngle() {
         return field.pi().times(n - 2).dividedBy(n);
     }
 
+    /**
+     * The apothem. The source gives twice that, the distance from a side to the opposite one.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon">Wikipedia: Regular polygon</a>
+     */
+    @Formula("a * cot(pi / n) / 2")
     public C inscribedRadius() {
         return field.pi().dividedBy(n).cot().times(size.complete()).dividedBy(2);
     }
@@ -125,6 +136,10 @@ public  class RegularPolygon<E extends ScalarFieldElement<E, C>, C extends Compl
         return new Circle<>(inscribedRadius());
     }
 
+    /**
+     * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Circumradius">Wikipedia: Regular polygon, Circumradius</a>
+     */
+    @Formula("a / (2 * sin(pi / n))")
     public C circumscribedRadius() {
         return size.complete().dividedBy(field.pi().dividedBy(n).sin().times(2));
     }

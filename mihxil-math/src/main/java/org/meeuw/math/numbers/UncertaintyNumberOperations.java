@@ -19,6 +19,8 @@ import java.math.BigDecimal;
 import java.util.function.Supplier;
 
 import org.meeuw.math.Formula;
+import org.meeuw.math.exceptions.OperationException;
+import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
@@ -155,6 +157,18 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     UncertainNumber<N> tan(N n, N dn);
 
     UncertainNumber<N> atan2(N y, N dy, N x, N dx);
+
+    /**
+     * Checks that the argument of the arcsine or the arccosine is from -1 to 1.
+     *
+     * @throws OperationException if it is not
+     * @since 1.1
+     */
+    default void inDomain(N argument, BasicAlgebraicUnaryOperator operator) {
+        if (isNaN(argument) || gt(abs(argument), fromString("1"))) {
+            throw new OperationException("Not from -1 to 1", operator.stringify(String.valueOf(argument)));
+        }
+    }
 
     /**
      * Runs some code in a context for calculating uncertainties.

@@ -24,6 +24,7 @@ import java.util.stream.Stream;
 import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.operators.BasicAlgebraicIntOperator;
+import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.uncertainnumbers.ImmutableUncertainNumber;
 import org.meeuw.math.uncertainnumbers.UncertainNumber;
 
@@ -239,6 +240,7 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
 
     @Override
     public UncertainNumber<Double> asin(Double aDouble) {
+        inDomain(aDouble, BasicAlgebraicUnaryOperator.ASIN);
         double value = Math.asin(aDouble);
         double denominator = Math.sqrt(1d - (aDouble * aDouble));
         double derivative = Math.abs(1d / denominator);
@@ -255,6 +257,7 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
 
     @Override
     public UncertainNumber<Double> acos(Double aDouble) {
+        inDomain(aDouble, BasicAlgebraicUnaryOperator.ACOS);
         double value = Math.acos(aDouble);
         double denominator = Math.sqrt(1d - (aDouble * aDouble));
         double derivative = Math.abs(1d / denominator);
@@ -385,6 +388,7 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
      */
     @Override
     public UncertainNumber<Double> asin(Double aDouble, Double dn) {
+        inDomain(aDouble, BasicAlgebraicUnaryOperator.ASIN);
         final double value = Math.asin(aDouble);
         return uncertain(value, Math.min(Math.PI, Math.abs(dn) / Math.sqrt(1d - aDouble * aDouble)));
     }
@@ -402,6 +406,7 @@ public class DoubleOperations implements UncertaintyNumberOperations<Double> {
      */
     @Override
     public UncertainNumber<Double> acos(Double aDouble, Double dn) {
+        inDomain(aDouble, BasicAlgebraicUnaryOperator.ACOS);
         final double value = Math.acos(aDouble);
         return uncertain(value, Math.min(Math.PI, Math.abs(dn) / Math.sqrt(1d - aDouble * aDouble)));
     }

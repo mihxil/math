@@ -95,6 +95,7 @@ public class Bipyramid<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Regular_polygon#Circumradius">Wikipedia: Regular polygon, Circumradius</a>
      */
+    @Formula("a / (2 * sin(pi / n))")
     public C circumradius() {
         C e = edge.complete();
         return e.dividedBy(e.getStructure().pi().dividedBy(n).sin().times(2));

@@ -44,7 +44,7 @@ public interface CompleteField<E extends CompleteFieldElement<E>> extends Field<
 
     NavigableSet<AlgebraicUnaryOperator> UNARY_OPERATORS = navigableSet(
         ScalarField.UNARY_OPERATORS,
-        SQRT, SIN, COS, EXP, LN, SINH, COSH, TAN, COT
+        SQRT, SIN, COS, EXP, LN, SINH, COSH, TAN, COT, ASIN, ACOS
     );
 
     NavigableSet<AlgebraicIntOperator> INT_OPERATORS = navigableSet(

@@ -81,12 +81,26 @@ public class Ellipse <E extends ScalarFieldElement<E, C>, C extends CompleteScal
         return new Ellipse<>(radiusx.times(multiplier), radiusy.times(multiplier));
     }
 
-    public C linearEccentricity() { // linear eccentricity is the distance from the center to a focus
+    /**
+     * The distance from the center to a focus. The source has it for {@code a ≥ b}; we take the absolute value, so it
+     * holds for either.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Ellipse#Linear_eccentricity">Wikipedia: Ellipse, Linear eccentricity</a>
+     */
+    @Formula("sqrt(abs(a^2 - b^2))")
+    public C linearEccentricity() {
         E maxRadius = ComparableUtils.max(radiusx, radiusy);
         E minRadius = maxRadius == radiusx ? radiusy : radiusx;
         return  maxRadius.sqr().minus(minRadius.sqr()).sqrt();
     }
 
+    /**
+     * The {@link #linearEccentricity()} divided by the larger radius. The source has it for {@code a ≥ b}; we write
+     * the larger radius as {@code (a + b + |a - b|) / 2}, so it holds for either.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Ellipse#Eccentricity">Wikipedia: Ellipse, Eccentricity</a>
+     */
+    @Formula("2 * sqrt(abs(a^2 - b^2)) / (a + b + abs(a - b))")
     public C eccentricity() {
         E maxRadius = ComparableUtils.max(radiusx, radiusy);
         E minRadius = maxRadius == radiusx ? radiusy : radiusx;
