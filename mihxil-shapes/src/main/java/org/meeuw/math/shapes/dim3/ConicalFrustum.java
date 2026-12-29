@@ -63,8 +63,11 @@ public class ConicalFrustum<
     }
 
     /**
-     * The distance between the circles, along the side: {@code √(h² + (r₁ - r₂)²)}.
+     * The distance between the circles, along the side.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Frustum#Surface_area">Wikipedia: Frustum, Surface area</a>
      */
+    @Formula("sqrt((r1 - r2)^2 + h^2)")
     public C slantHeight() {
         return height.sqr().plus(radius.minus(topRadius).sqr()).complete().sqrt();
     }

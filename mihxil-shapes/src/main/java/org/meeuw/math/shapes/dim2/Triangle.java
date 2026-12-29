@@ -100,8 +100,12 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
 
     /**
      * The radius of its circumscribed circle in the narrow sense: through all three vertices, around the origin. For
-     * an obtuse triangle that is larger than its {@link #circumscribedCircle()}, the smallest circle around it.
+     * an obtuse triangle that is larger than its {@link #circumscribedCircle()}, the smallest circle around it. It is
+     * the product of the sides divided by four times the {@link #area()}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Circumcircle#Other_properties">Wikipedia: Circumcircle, Other properties</a>
      */
+    @Formula("a * b * c / sqrt((a + b + c) * (-a + b + c) * (a - b + c) * (a + b - c))")
     public C circumradius() {
         return a.times(b).times(c).complete().dividedBy(area().times(4));
     }

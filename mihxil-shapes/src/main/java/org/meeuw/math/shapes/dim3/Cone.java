@@ -62,6 +62,7 @@ public class Cone<
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cone#Slant_height">Wikipedia: Cone, Slant height</a>
      */
+    @Formula("sqrt(r^2 + h^2)")
     public C slantHeight() {
         return radius.sqr().plus(height.sqr()).complete().sqrt();
     }

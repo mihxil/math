@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formula;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -36,7 +38,7 @@ import static org.meeuw.math.uncertainnumbers.UncertainUtils.strictlyEqual;
  * <p>
  * Its {@link #height()} follows from the edge: each side edge spans half a side of the polygons horizontally, so
  * {@code height² = edge² - (2 R sin(π / 2n))²}, with {@code R} the {@link #circumradius()} (calculated by us). The volume
- * and surface area are calculated from the faces.
+ * and surface area are calculated from the faces, and their formulas are checked against that.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Antiprism">Wikipedia: Antiprism</a>
  * @since 1.1
@@ -46,7 +48,9 @@ public class Antiprism<
     E extends ScalarFieldElement<E, C>,
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
+    @Symbol("n")
     private final int n;
+    @Symbol("a")
     private final E edge;
 
     /**
@@ -101,6 +105,28 @@ public class Antiprism<
         C e = edge.complete();
         C horizontal = circumradius().times(e.getStructure().pi().dividedBy(2L * n).sin()).times(2);
         return e.sqr().minus(horizontal.sqr()).sqrt();
+    }
+
+    /**
+     * Calculated from the faces, see {@link Polyhedron#volume()}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Antiprism#Volume_and_surface_area">Wikipedia: Antiprism, Volume and surface area</a>
+     */
+    @Formula("n * sqrt(4 * cos(pi / (2 * n))^2 - 1) * sin(3 * pi / (2 * n)) * a^3 / (12 * sin(pi / n)^2)")
+    @Override
+    public C volume() {
+        return Polyhedron.super.volume();
+    }
+
+    /**
+     * Calculated from the faces, see {@link Polyhedron#surfaceArea()}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Antiprism#Volume_and_surface_area">Wikipedia: Antiprism, Volume and surface area</a>
+     */
+    @Formula("n * (cot(pi / n) + sqrt(3)) * a^2 / 2")
+    @Override
+    public C surfaceArea() {
+        return Polyhedron.super.surfaceArea();
     }
 
     @Override

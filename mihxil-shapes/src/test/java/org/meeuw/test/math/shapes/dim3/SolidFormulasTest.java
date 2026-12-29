@@ -119,4 +119,13 @@ class SolidFormulasTest {
             return Combinators.combine(sides(), sizes(), sizes(), sizes()).as(Frustum::new);
         }
     }
+
+    @Nested
+    @Group
+    class AntiprismTest implements ShapeTheory<Antiprism<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<Antiprism<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(sides(), sizes()).as(Antiprism::new);
+        }
+    }
 }

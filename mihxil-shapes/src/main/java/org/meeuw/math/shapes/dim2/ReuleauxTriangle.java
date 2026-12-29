@@ -98,8 +98,11 @@ public class ReuleauxTriangle<E extends ScalarFieldElement<E, C>, C extends Comp
     }
 
     /**
-     * The radius of the circle through its corners.
+     * The radius of the circle through its corners: that of the equilateral triangle of its corners.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Equilateral_triangle#Incircle_and_circumcircle">Wikipedia: Equilateral triangle, Incircle and circumcircle</a>
      */
+    @Formula("s / sqrt(3)")
     public C circumradius() {
         return width.complete().dividedBy(field.completedField().one().times(3).sqrt());
     }
