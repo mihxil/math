@@ -1359,6 +1359,7 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
   <br />
   <output id="solver_output"  for="solver_result solver_numbers"> </output>
   <br />
+  <ol id="solver_formulas" class="formulas" aria-label="found expressions"></ol>
   <button name="submit" class="cheerpjprogress">go!</button>
 </form>
 ++++
@@ -1532,7 +1533,7 @@ public  class Solver<E extends RingElement<E>> {
             .filter(e ->
                 e.result().eq(outcome)
             ).peek(e -> matches.getAndIncrement())
-                .map(EvaluatedExpression::toString),
+                .map(e -> new Match(e.toString(), e.mathml())),
             tries, matches, structure
         );
     }
@@ -1610,7 +1611,7 @@ public  class Solver<E extends RingElement<E>> {
         /**
          * An expression that has the desired outcome.
          */
-        void match(String expression);
+        void match(Match match);
 
         /**
          * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
@@ -1738,8 +1739,9 @@ public  class Solver<E extends RingElement<E>> {
                 }
 
                 @Override
-                public void match(String expression) {
-                    send("match", expression);
+                public void match(Match match) {
+                    send("match", match.text());
+                    send("mathml", match.mathml());
                 }
 
                 @Override
@@ -1760,15 +1762,29 @@ public  class Solver<E extends RingElement<E>> {
         }
     }
 
-    public record SolverResult(Stream<String> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
+    /**
+     * An expression with the desired outcome.
+     *
+     * @param text   as text, like {@code 8 / (3 - (8 / 3)) = 24}
+     * @param mathml the same, as a MathML {@code <math>} element
+     * @since 1.1
+     */
+    public record Match(String text, String mathml) {
+        @Override
+        public String toString() {
+            return text;
+        }
+    }
+
+    public record SolverResult(Stream<Match> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
         /**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
          */
-        public Iterator<String> iterator() {
+        public Iterator<Match> iterator() {
             return stream().iterator();
         }
 
-        public List<String> list() {
+        public List<Match> list() {
             return stream().toList();
         }
     }
@@ -1836,9 +1852,10 @@ async solveInBrowser(Solver) {
     try {
         const stream = await solverResult.iterator();
         while(await stream.hasNext() && ! this.cancelled) {
-            const line = await stream.next();
-            this.output.value += "\n" + await line.toString();
+            const match = await stream.next();
+            this.output.value += "\n" + await match.text();
             this.output.scrollTop = this.output.scrollHeight;
+            this.addFormula(await match.mathml());
         }
     } catch (e) {
         if (! this.cancelled) {
@@ -1872,6 +1889,7 @@ async solveOnServer() {
                 this.output.value += `\n${e.data}`;
                 this.output.scrollTop = this.output.scrollHeight;
             });
+            events.addEventListener('mathml', e => this.addFormula(e.data));
             events.addEventListener('done', e => {
                 const {matches, tries} = JSON.parse(e.data);
                 this.output.value += `\nFound: ${matches}\nTried: ${tries}`;
