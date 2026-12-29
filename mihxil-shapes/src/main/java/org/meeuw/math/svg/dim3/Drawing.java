@@ -28,6 +28,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 import static org.meeuw.math.svg.SVG.createElement;
+import static org.meeuw.math.DoubleUtils.*;
 
 /**
  * What drawing solids in SVG shares: animations, colors and light, the {@code <defs>} of a group, and geometry in
@@ -417,7 +418,7 @@ final class Drawing {
     static Circle outline(double[] c, double r, Projection<?, ?> projection, double[] towardsViewer) {
         double[] eye = eye(projection);
         double[] w = eye != null ? minus(eye, c) : towardsViewer;
-        double distance = Math.sqrt(dot(w, w));
+        double distance = length(w);
         double[] unit = {w[0] / distance, w[1] / distance, w[2] / distance};
         double[][] perpendicular = perpendicular(unit);
         if (eye == null) {
@@ -484,24 +485,7 @@ final class Drawing {
         return new double[][]{u, cross(k, u)};
     }
 
-    static double[] normalize(double[] v) {
-        double length = Math.sqrt(dot(v, v));
-        return new double[]{v[0] / length, v[1] / length, v[2] / length};
-    }
-
     static double[] doubles(FieldVector3<?, ?> v) {
         return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
-    }
-
-    static double[] minus(double[] a, double[] b) {
-        return new double[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-    }
-
-    static double[] cross(double[] a, double[] b) {
-        return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
-    }
-
-    static double dot(double[] a, double[] b) {
-        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     }
 }

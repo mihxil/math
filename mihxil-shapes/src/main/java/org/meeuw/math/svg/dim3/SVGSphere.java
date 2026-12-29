@@ -21,6 +21,7 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.DoubleFunction;
 
+import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -437,14 +438,14 @@ public class SVGSphere<
         double[] eye = Drawing.eye(projection);
         if (eye != null) {
             // (p - c)·(e - p) = (p - c)·(e - c) - r²
-            w = Drawing.minus(eye, c);
-            constant = Drawing.dot(Drawing.minus(circle.center(), c), w) - r * r;
+            w = DoubleUtils.minus(eye, c);
+            constant = DoubleUtils.dot(DoubleUtils.minus(circle.center(), c), w) - r * r;
         } else {
             w = towardsViewer(projection);
-            constant = Drawing.dot(Drawing.minus(circle.center(), c), w);
+            constant = DoubleUtils.dot(DoubleUtils.minus(circle.center(), c), w);
         }
-        double a = circle.radius() * Drawing.dot(circle.u(), w);
-        double b = circle.radius() * Drawing.dot(circle.v(), w);
+        double a = circle.radius() * DoubleUtils.dot(circle.u(), w);
+        double b = circle.radius() * DoubleUtils.dot(circle.v(), w);
         double amplitude = Math.sqrt(a * a + b * b);
         double phase = Math.atan2(b, a);
         double halfWidth;
@@ -483,8 +484,8 @@ public class SVGSphere<
      */
     private List<double[]> onOutline(double[] point, int count, double[] center, Projection<C, C> projection) {
         Circle outline = outline(center, projection);
-        double[] d = Drawing.minus(point, outline.center());
-        double[] nearest = outline.at(Math.atan2(Drawing.dot(d, outline.v()), Drawing.dot(d, outline.u())));
+        double[] d = DoubleUtils.minus(point, outline.center());
+        double[] nearest = outline.at(Math.atan2(DoubleUtils.dot(d, outline.v()), DoubleUtils.dot(d, outline.u())));
         return java.util.Collections.nCopies(count, nearest);
     }
 
@@ -554,8 +555,8 @@ public class SVGSphere<
         boolean far = false;
         for (int i = 0; i < m.size() && !far; i++) {
             double[] straight = {(a.get(i)[0] + b.get(i)[0]) / 2, (a.get(i)[1] + b.get(i)[1]) / 2, (a.get(i)[2] + b.get(i)[2]) / 2};
-            double[] d = Drawing.minus(straight, m.get(i));
-            far = Drawing.dot(d, d) > tolerance * tolerance;
+            double[] d = DoubleUtils.minus(straight, m.get(i));
+            far = DoubleUtils.dot(d, d) > tolerance * tolerance;
         }
         if (far) {
             moments.add(middle);
@@ -568,9 +569,9 @@ public class SVGSphere<
      * Whether the middle of the arc moved more than a quarter of the way around the sphere, seen from its center.
      */
     private boolean otherSide(Arc from, Arc to) {
-        double[] a = Drawing.minus(middle(from.points()), from.center());
-        double[] b = Drawing.minus(middle(to.points()), to.center());
-        return Drawing.dot(a, b) < 0;
+        double[] a = DoubleUtils.minus(middle(from.points()), from.center());
+        double[] b = DoubleUtils.minus(middle(to.points()), to.center());
+        return DoubleUtils.dot(a, b) < 0;
     }
 
     private static double[] middle(List<double[]> arc) {
@@ -724,7 +725,7 @@ public class SVGSphere<
         C one = one();
         FieldVector3<C, C> first = FieldVector3.of(one.times(basis[1][0]), one.times(basis[1][1]), one.times(basis[1][2]));
         FieldVector3<C, C> turned = rotation(Math.PI / 2).rotate(first);
-        return Drawing.dot(Drawing.doubles(turned), basis[2]) >= 0 ? 1 : -1;
+        return DoubleUtils.dot(Drawing.doubles(turned), basis[2]) >= 0 ? 1 : -1;
     }
 
     /**
@@ -748,7 +749,7 @@ public class SVGSphere<
     public double distance(Projection<C, C> projection) {
         double[] eye = Drawing.eye(projection);
         double[] c = center();
-        return eye != null ? Math.sqrt(Drawing.dot(Drawing.minus(eye, c), Drawing.minus(eye, c))) : -c[2];
+        return eye != null ? DoubleUtils.distance(eye, c) : -c[2];
     }
 
     /**

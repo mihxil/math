@@ -28,6 +28,7 @@ import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.Projection;
 import org.w3c.dom.Element;
 
+import static org.meeuw.math.DoubleUtils.*;
 import static org.meeuw.math.svg.SVG.createElement;
 import static org.meeuw.math.svg.dim3.Drawing.*;
 
@@ -558,7 +559,7 @@ public class SVGSolidOfRevolution<
                 List.of(bottomArc.get(i), bottomArc.get(i + 1), topArc.get(i + 1), top);
             // the gradient goes across the middle of the strip, which narrows towards the apex of a cone
             double[] nextTop = cone ? placed.top() : topArc.get(i + 1);
-            strips.add(new Face(strip, halfway(bottomArc.get(i), top), halfway(bottomArc.get(i + 1), nextTop), top,
+            strips.add(new Face(strip, midpoint(bottomArc.get(i), top), midpoint(bottomArc.get(i + 1), nextTop), top,
                 List.of(new double[]{0, brightness[i]}, new double[]{1, brightness[i + 1]}), front, List.of()));
         }
         return new Face(outline, bottomArc.get(0), bottomArc.get(bottomArc.size() - 1), null, List.of(), front, strips);
@@ -574,7 +575,7 @@ public class SVGSolidOfRevolution<
         for (int i = 0; i < points; i++) {
             stops.add(new double[]{(double) i / (points - 1), brightness});
         }
-        return new Face(outline, center, add(center, placed.u()), null, stops, front, List.of());
+        return new Face(outline, center, plus(center, placed.u()), null, stops, front, List.of());
     }
 
     private List<double[]> arc(Placed placed, double[] center, double radius, double from, double to) {
@@ -656,10 +657,10 @@ public class SVGSolidOfRevolution<
         for (int i = 0; i < 3; i++) {
             oriented[i] = around[0] * axes[0][i] + around[1] * axes[1][i] + around[2] * axes[2][i];
         }
-        double[] location = add(doubles(solid.location().complete()), minus(oriented, rotate.apply(around)));
+        double[] location = plus(doubles(solid.location().complete()), minus(oriented, rotate.apply(around)));
         return new Placed(
-            add(location, rotate.apply(new double[]{0, height / 2, 0})),
-            add(location, rotate.apply(new double[]{0, -height / 2, 0})),
+            plus(location, rotate.apply(new double[]{0, height / 2, 0})),
+            plus(location, rotate.apply(new double[]{0, -height / 2, 0})),
             rotate.apply(new double[]{0, -1, 0}),
             rotate.apply(new double[]{1, 0, 0}),
             rotate.apply(new double[]{0, 0, 1}),
@@ -691,7 +692,7 @@ public class SVGSolidOfRevolution<
     public double distance(Projection<C, C> projection) {
         double[] eye = eye(projection);
         double[] c = doubles(solid.location().complete());
-        return eye != null ? Math.sqrt(dot(minus(eye, c), minus(eye, c))) : -c[2];
+        return eye != null ? length(minus(eye, c)) : -c[2];
     }
 
     /**
@@ -735,13 +736,5 @@ public class SVGSolidOfRevolution<
         double[] eye = eye(projection);
         double[] towards = eye == null ? doubles(projection.towardsViewer(solid.location().complete())) : null;
         return new ConvexOccluder(outward, p -> eye != null ? minus(eye, p) : towards);
-    }
-
-    private static double[] halfway(double[] a, double[] b) {
-        return new double[]{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2};
-    }
-
-    private static double[] add(double[] a, double[] b) {
-        return new double[]{a[0] + b[0], a[1] + b[1], a[2] + b[2]};
     }
 }

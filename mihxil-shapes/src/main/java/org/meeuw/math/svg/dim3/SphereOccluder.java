@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.svg.dim3;
 
+import static org.meeuw.math.DoubleUtils.*;
+
 /**
  * The region of space hidden by a sphere: the points from which the line of sight to the viewer passes through the
  * sphere. The ends of the hidden part of a segment are found by sampling it, and then bisecting.
@@ -46,7 +48,7 @@ final class SphereOccluder implements Occluder {
         this.center = center;
         this.radius = radius;
         this.eye = eye;
-        double length = direction == null ? 1 : Math.sqrt(dot(direction, direction));
+        double length = direction == null ? 1 : length(direction);
         this.direction = direction == null ? null : new double[]{direction[0] / length, direction[1] / length, direction[2] / length};
         this.tolerance = 1e-9 * Math.max(radius, 1);
     }
@@ -59,7 +61,7 @@ final class SphereOccluder implements Occluder {
         if (eye != null) {
             // from the eye towards the point: hidden if the sphere is hit before it
             double[] w = minus(point, eye);
-            distance = Math.sqrt(dot(w, w));
+            distance = length(w);
             if (distance == 0) {
                 return false;
             }
@@ -123,13 +125,5 @@ final class SphereOccluder implements Occluder {
 
     private static double[] at(double[] from, double[] to, double t) {
         return new double[]{from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t};
-    }
-
-    private static double[] minus(double[] a, double[] b) {
-        return new double[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-    }
-
-    private static double dot(double[] a, double[] b) {
-        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     }
 }

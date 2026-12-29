@@ -47,6 +47,7 @@ public class FieldVector3<E extends ScalarFieldElement<E,C>, C extends CompleteS
         return new FieldVector3<>(RealNumber.of(x), RealNumber.of(y), RealNumber.of(z));
     }
 
+
     public static FieldVector3<BigDecimalElement, BigDecimalElement> of(BigDecimal x, BigDecimal y, BigDecimal z) {
         return new FieldVector3<>(new BigDecimalElement(x, ZERO), new BigDecimalElement(y, ZERO), new BigDecimalElement(z, ZERO));
     }

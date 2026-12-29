@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
+import static org.meeuw.math.DoubleUtils.*;
+
 /**
  * The region of space hidden by a convex polyhedron: the points that the viewer sees behind (or in) it. For a convex solid
  * this region is convex too. It is bounded by the planes of the faces that turn to the viewer, and by the planes
@@ -160,21 +162,5 @@ final class ConvexOccluder implements Occluder {
             }
         }
         return true;
-    }
-
-    private static double[] minus(double[] a, double[] b) {
-        return new double[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-    }
-
-    private static double[] cross(double[] a, double[] b) {
-        return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
-    }
-
-    private static double dot(double[] a, double[] b) {
-        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    }
-
-    private static double length(double[] a) {
-        return Math.sqrt(dot(a, a));
     }
 }

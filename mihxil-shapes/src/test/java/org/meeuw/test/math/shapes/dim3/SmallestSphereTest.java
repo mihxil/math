@@ -27,6 +27,7 @@ import org.meeuw.math.shapes.dim3.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.meeuw.math.DoubleUtils.*;
 
 /**
  * The circumscribed sphere of a solid is the smallest sphere around it.
@@ -63,24 +64,24 @@ class SmallestSphereTest {
         int n = p.length;
         for (int i = 0; i < n; i++) {
             for (int j = i + 1; j < n; j++) {
-                best = Math.min(best, containing(p, mid(p[i], p[j]), dist(p[i], mid(p[i], p[j]))));
+                best = Math.min(best, containing(p, midpoint(p[i], p[j]), distance(p[i], midpoint(p[i], p[j]))));
                 for (int k = j + 1; k < n; k++) {
-                    double[] a = sub(p[i], p[k]), b = sub(p[j], p[k]), axb = cross(a, b);
+                    double[] a = minus(p[i], p[k]), b = minus(p[j], p[k]), axb = cross(a, b);
                     double den = 2 * dot(axb, axb);
                     if (den > 1e-12) {
-                        double[] u = cross(sub(mul(b, dot(a, a)), mul(a, dot(b, b))), axb);
-                        double[] c = add(p[k], mul(u, 1 / den));
-                        best = Math.min(best, containing(p, c, dist(c, p[k])));
+                        double[] u = cross(minus(times(b, dot(a, a)), times(a, dot(b, b))), axb);
+                        double[] c = plus(p[k], times(u, 1 / den));
+                        best = Math.min(best, containing(p, c, distance(c, p[k])));
                     }
                     for (int l = k + 1; l < n; l++) {
-                        double[] r1 = sub(p[j], p[i]), r2 = sub(p[k], p[i]), r3 = sub(p[l], p[i]);
+                        double[] r1 = minus(p[j], p[i]), r2 = minus(p[k], p[i]), r3 = minus(p[l], p[i]);
                         double det = dot(r1, cross(r2, r3));
                         if (Math.abs(det) < 1e-12) {
                             continue;
                         }
-                        double[] o = mul(add(add(mul(cross(r2, r3), dot(r1, r1)), mul(cross(r3, r1), dot(r2, r2))), mul(cross(r1, r2), dot(r3, r3))), 1 / (2 * det));
-                        double[] c = add(p[i], o);
-                        best = Math.min(best, containing(p, c, dist(c, p[i])));
+                        double[] o = times(plus(plus(times(cross(r2, r3), dot(r1, r1)), times(cross(r3, r1), dot(r2, r2))), times(cross(r1, r2), dot(r3, r3))), 1 / (2 * det));
+                        double[] c = plus(p[i], o);
+                        best = Math.min(best, containing(p, c, distance(c, p[i])));
                     }
                 }
             }
@@ -90,39 +91,10 @@ class SmallestSphereTest {
 
     private static double containing(double[][] p, double[] center, double radius) {
         for (double[] q : p) {
-            if (dist(q, center) > radius + 1e-9) {
+            if (distance(q, center) > radius + 1e-9) {
                 return Double.POSITIVE_INFINITY;
             }
         }
         return radius;
-    }
-
-    private static double[] mid(double[] p, double[] q) {
-        return mul(add(p, q), 0.5);
-    }
-
-    private static double dist(double[] p, double[] q) {
-        double[] d = sub(p, q);
-        return Math.sqrt(dot(d, d));
-    }
-
-    private static double[] sub(double[] p, double[] q) {
-        return new double[]{p[0] - q[0], p[1] - q[1], p[2] - q[2]};
-    }
-
-    private static double[] add(double[] p, double[] q) {
-        return new double[]{p[0] + q[0], p[1] + q[1], p[2] + q[2]};
-    }
-
-    private static double[] mul(double[] p, double f) {
-        return new double[]{p[0] * f, p[1] * f, p[2] * f};
-    }
-
-    private static double dot(double[] p, double[] q) {
-        return p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-    }
-
-    private static double[] cross(double[] p, double[] q) {
-        return new double[]{p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]};
     }
 }

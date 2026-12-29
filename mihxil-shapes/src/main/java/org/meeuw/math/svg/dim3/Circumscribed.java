@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -228,9 +229,9 @@ final class Circumscribed {
             for (int f = 0; f < circles.size(); f++) {
                 Drawing.Circle c = circles.get(f);
                 double[] middle = c.at((from + to) / 2);
-                double[] outwards = Drawing.minus(middle, sphereCenters.get(f));
+                double[] outwards = DoubleUtils.minus(middle, sphereCenters.get(f));
                 double[] towards = Drawing.doubles(projection.towardsViewer(FieldVector3.of(one.times(middle[0]), one.times(middle[1]), one.times(middle[2]))));
-                facing.add(Drawing.dot(outwards, towards) > 0);
+                facing.add(DoubleUtils.dot(outwards, towards) > 0);
                 starts.add(Drawing.project(c.at(from), projection, one));
                 ends.add(Drawing.project(c.at(to), projection, one));
             }

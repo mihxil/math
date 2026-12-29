@@ -125,6 +125,151 @@ public final class DoubleUtils {
     }
 
     /**
+     * The sum of two vectors, given as arrays of their coordinates.
+     * <p>
+     * This and the other vector methods here work on plain {@code double[]}s, for calculations where speed matters more
+     * than exactness, like drawing. They suppose that the arrays have the same length.
+     *
+     * @param a a vector
+     * @param b a vector of the same dimension
+     * @return a + b
+     * @since 1.1
+     */
+    public static double[] plus(double[] a, double[] b) {
+        double[] result = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = a[i] + b[i];
+        }
+        return result;
+    }
+
+    /**
+     * The difference of two vectors.
+     *
+     * @param a a vector
+     * @param b a vector of the same dimension
+     * @return a - b
+     * @see #plus(double[], double[])
+     * @since 1.1
+     */
+    public static double[] minus(double[] a, double[] b) {
+        double[] result = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = a[i] - b[i];
+        }
+        return result;
+    }
+
+    /**
+     * A vector times a scalar.
+     *
+     * @param a a vector
+     * @param factor the factor to multiply every coordinate with
+     * @return factor · a
+     * @see #plus(double[], double[])
+     * @since 1.1
+     */
+    public static double[] times(double[] a, double factor) {
+        double[] result = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = a[i] * factor;
+        }
+        return result;
+    }
+
+    /**
+     * The point halfway two points.
+     *
+     * @param a a point
+     * @param b a point of the same dimension
+     * @return (a + b) / 2
+     * @see #plus(double[], double[])
+     * @since 1.1
+     */
+    public static double[] midpoint(double[] a, double[] b) {
+        double[] result = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = (a[i] + b[i]) / 2;
+        }
+        return result;
+    }
+
+    /**
+     * The dot product (inner product) of two vectors.
+     *
+     * @param a a vector
+     * @param b a vector of the same dimension
+     * @return a · b
+     * @see #plus(double[], double[])
+     * @see <a href="https://en.wikipedia.org/wiki/Dot_product">Dot product</a>
+     * @since 1.1
+     */
+    public static double dot(double[] a, double[] b) {
+        // not starting from 0, since 0 + -0.0 would lose the sign of a zero product
+        double result = a[0] * b[0];
+        for (int i = 1; i < a.length; i++) {
+            result += a[i] * b[i];
+        }
+        return result;
+    }
+
+    /**
+     * The cross product of two vectors in three dimensions.
+     *
+     * @param a a vector of three coordinates
+     * @param b a vector of three coordinates
+     * @return a × b
+     * @see #plus(double[], double[])
+     * @see <a href="https://en.wikipedia.org/wiki/Cross_product">Cross product</a>
+     * @since 1.1
+     */
+    public static double[] cross(double[] a, double[] b) {
+        return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
+    }
+
+    /**
+     * The (euclidean) length of a vector.
+     *
+     * @param a a vector
+     * @return |a|
+     * @see #plus(double[], double[])
+     * @since 1.1
+     */
+    public static double length(double[] a) {
+        return Math.sqrt(dot(a, a));
+    }
+
+    /**
+     * The (euclidean) distance between two points.
+     *
+     * @param a a point
+     * @param b a point of the same dimension
+     * @return |a - b|
+     * @see #plus(double[], double[])
+     * @since 1.1
+     */
+    public static double distance(double[] a, double[] b) {
+        return length(minus(a, b));
+    }
+
+    /**
+     * The vector with the same direction, and length 1.
+     *
+     * @param a a vector, not zero
+     * @return a / |a|
+     * @see #plus(double[], double[])
+     * @since 1.1
+     */
+    public static double[] normalize(double[] a) {
+        double length = length(a);
+        double[] result = new double[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = a[i] / length;
+        }
+        return result;
+    }
+
+    /**
      * @see Math#round(double)
      * @throws IllegalArgumentException if {@code value} is {@code NaN}
      */

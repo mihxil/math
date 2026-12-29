@@ -22,6 +22,8 @@ import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.dim3.Rotation;
 
+import static org.meeuw.math.DoubleUtils.*;
+
 /**
  * Calculations shared by the {@link Polyhedron}s. Deciding what lies on which side of a plane, and what is an edge, is
  * done in doubles, with a relative tolerance; the results are in the exact (or uncertain) coordinates.
@@ -50,7 +52,7 @@ final class Polyhedra {
         for (int[] triple : triples) {
             double[] origin = p[triple[0]];
             double[] normal = cross(minus(p[triple[1]], origin), minus(p[triple[2]], origin));
-            double length = Math.sqrt(dot(normal, normal));
+            double length = length(normal);
             if (length <= TOLERANCE * size * size) {
                 // on one line
                 continue;
@@ -346,7 +348,7 @@ final class Polyhedra {
                 return Math.atan2(dot(d, w), dot(d, u));
             })
             .thenComparing(i -> -distance(p[i], center)));
-        double length = Math.sqrt(dot(normal, normal));
+        double length = length(normal);
         boolean removed = true;
         while (removed && result.size() > 3) {
             removed = false;
@@ -380,7 +382,7 @@ final class Polyhedra {
     private static double size(double[][] p) {
         double size = 0;
         for (double[] v : p) {
-            size = Math.max(size, Math.sqrt(dot(v, v)));
+            size = Math.max(size, length(v));
         }
         return size == 0 ? 1 : size;
     }
@@ -393,23 +395,6 @@ final class Polyhedra {
             }
         }
         return best;
-    }
-
-    private static double[] minus(double[] a, double[] b) {
-        return new double[]{a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-    }
-
-    private static double[] cross(double[] a, double[] b) {
-        return new double[]{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
-    }
-
-    private static double dot(double[] a, double[] b) {
-        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    }
-
-    private static double distance(double[] a, double[] b) {
-        double[] d = minus(a, b);
-        return Math.sqrt(dot(d, d));
     }
 
     /**

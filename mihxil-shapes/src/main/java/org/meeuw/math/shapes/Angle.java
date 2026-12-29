@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.shapes;
 
+import java.math.BigDecimal;
+
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
@@ -23,6 +25,7 @@ import org.meeuw.math.abstractalgebra.circlegroup.CircleElement;
 import org.meeuw.math.abstractalgebra.dim2.Rotation2;
 import org.meeuw.math.abstractalgebra.dim2.Rotation2Group;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.text.configuration.AngleConfiguration;
 
 /**
@@ -69,6 +72,18 @@ public class Angle extends CircleElement<RationalNumber, BigDecimalElement>  {
      */
     public static Angle turns(RationalNumber turns) {
         return new Angle(turns);
+    }
+    /**
+     * An angle in radians, as a fraction of a turn.
+     *
+     * @throws IllegalArgumentException if it is not less than a whole turn
+     */
+    public static Angle radians(RealNumber radians) {
+        double turns = radians.doubleValue() / (2 * Math.PI);
+        if (turns <= 0 || turns >= 1) {
+            throw new IllegalArgumentException("The arc must be shorter than the whole circle: less than 2π times the radius, but is " + radians);
+        }
+        return Angle.turns(RationalNumber.of(BigDecimal.valueOf(turns)));
     }
 
 

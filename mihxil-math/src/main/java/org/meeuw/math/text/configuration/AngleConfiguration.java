@@ -50,6 +50,13 @@ public class AngleConfiguration implements ConfigurationAspect {
         return List.of(Scalar.class);
     }
 
+    /**
+     * Angles are written in degrees here, like they are chosen: e.g. how far a figure is turned, in its info.
+     */
+    public static ConfigurationService.Reset inDegrees() {
+        return ConfigurationService.setConfiguration(b -> b.configure(AngleConfiguration.class, c -> c.withUnit(AngleConfiguration.Unit.DEGREES)));
+    }
+
 
     /**
      * The units angles can be written in.

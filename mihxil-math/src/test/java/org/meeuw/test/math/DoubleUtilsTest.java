@@ -137,4 +137,20 @@ public class DoubleUtilsTest {
         assertThat(DoubleUtils.isExactProduct(1.0, null)).isFalse();
     }
 
+    @Test
+    void vectors() {
+        double[] a = {1, 2, 3};
+        double[] b = {4, 6, 8};
+        assertThat(DoubleUtils.plus(a, b)).containsExactly(5, 8, 11);
+        assertThat(DoubleUtils.minus(b, a)).containsExactly(3, 4, 5);
+        assertThat(DoubleUtils.times(a, 2)).containsExactly(2, 4, 6);
+        assertThat(DoubleUtils.midpoint(a, b)).containsExactly(2.5, 4, 5.5);
+        assertThat(DoubleUtils.dot(a, b)).isEqualTo(40);
+        assertThat(DoubleUtils.cross(new double[]{1, 0, 0}, new double[]{0, 1, 0})).containsExactly(0, 0, 1);
+        assertThat(DoubleUtils.cross(a, b)).containsExactly(-2, 4, -2);
+        assertThat(DoubleUtils.length(new double[]{3, 4})).isEqualTo(5);
+        assertThat(DoubleUtils.distance(a, new double[]{4, 6, 3})).isEqualTo(5);
+        assertThat(DoubleUtils.normalize(new double[]{0, 3, 4})).containsExactly(0, 0.6, 0.8);
+    }
+
 }

@@ -20,6 +20,8 @@ import java.util.*;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 
+import static org.meeuw.math.DoubleUtils.*;
+
 /**
  * The smallest sphere around points in space. It is determined by at most four of them, on it. Which ones is found
  * with Welzl's algorithm, like the smallest circle in the plane, in doubles, in an order that is shuffled (with a fixed
@@ -123,13 +125,13 @@ final class SmallestSphere {
         double[] b = minus(p[j], p[k]);
         double[] axb = cross(a, b);
         double denominator = 2 * dot(axb, axb);
-        double scale = Math.max(1, Math.max(Math.sqrt(dot(a, a)), Math.sqrt(dot(b, b))));
+        double scale = Math.max(1, Math.max(length(a), length(b)));
         if (denominator <= 1e-12 * Math.pow(scale, 4)) {
             return largest(of(p, i, j), of(p, i, k), of(p, j, k));
         }
         double[] u = cross(minus(times(b, dot(a, a)), times(a, dot(b, b))), axb);
         double[] offset = times(u, 1 / denominator);
-        return new Candidate(plus(p[k], offset), Math.sqrt(dot(offset, offset)), new int[]{i, j, k});
+        return new Candidate(plus(p[k], offset), length(offset), new int[]{i, j, k});
     }
 
     /**
@@ -141,7 +143,7 @@ final class SmallestSphere {
         double[] r2 = minus(p[k], p[i]);
         double[] r3 = minus(p[l], p[i]);
         double determinant = dot(r1, cross(r2, r3));
-        double scale = Math.max(1, Math.max(Math.sqrt(dot(r1, r1)), Math.max(Math.sqrt(dot(r2, r2)), Math.sqrt(dot(r3, r3)))));
+        double scale = Math.max(1, Math.max(length(r1), Math.max(length(r2), length(r3))));
         if (Math.abs(determinant) <= 1e-12 * Math.pow(scale, 3)) {
             int[] all = {i, j, k, l};
             return List.of(of(p, i, j, k), of(p, i, j, l), of(p, i, k, l), of(p, j, k, l),
@@ -155,7 +157,7 @@ final class SmallestSphere {
                 times(cross(r3, r1), dot(r2, r2))),
                 times(cross(r1, r2), dot(r3, r3))),
             1 / (2 * determinant));
-        return new Candidate(plus(p[i], offset), Math.sqrt(dot(offset, offset)), new int[]{i, j, k, l});
+        return new Candidate(plus(p[i], offset), length(offset), new int[]{i, j, k, l});
     }
 
     private static Candidate largest(Candidate... candidates) {
@@ -200,30 +202,5 @@ final class SmallestSphere {
                 yield new LocatedSolid<>(new Sphere<>(offset.abs()), first.plus(offset));
             }
         };
-    }
-
-    private static double distance(double[] p, double[] q) {
-        double[] d = minus(p, q);
-        return Math.sqrt(dot(d, d));
-    }
-
-    private static double[] minus(double[] p, double[] q) {
-        return new double[]{p[0] - q[0], p[1] - q[1], p[2] - q[2]};
-    }
-
-    private static double[] plus(double[] p, double[] q) {
-        return new double[]{p[0] + q[0], p[1] + q[1], p[2] + q[2]};
-    }
-
-    private static double[] times(double[] p, double factor) {
-        return new double[]{p[0] * factor, p[1] * factor, p[2] * factor};
-    }
-
-    private static double dot(double[] p, double[] q) {
-        return p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-    }
-
-    private static double[] cross(double[] p, double[] q) {
-        return new double[]{p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]};
     }
 }

@@ -27,12 +27,9 @@ import java.util.*;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
 
-import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
-import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
-import org.meeuw.math.abstractalgebra.dim3.Rotation;
-import org.meeuw.math.abstractalgebra.dim3.RotationGroup;
+import org.meeuw.math.abstractalgebra.dim3.*;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -40,17 +37,17 @@ import org.meeuw.math.shapes.Angle;
 import org.meeuw.math.shapes.dim2.*;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
-import org.meeuw.math.svg.SVG;
-import org.meeuw.math.svg.SVGInfo;
-import org.meeuw.math.svg.SVGMetadata;
+import org.meeuw.math.svg.*;
 import org.meeuw.math.svg.dim2.SVGPolygon;
 import org.meeuw.math.svg.dim2.SVGRegularPolygon;
-import org.meeuw.math.svg.dim3.*;
+import org.meeuw.math.svg.dim3.SVGPolyhedron;
+import org.meeuw.math.svg.dim3.SVGSolidOfRevolution;
 import org.meeuw.math.text.Link;
 import org.meeuw.math.text.configuration.AngleConfiguration;
 
 import static org.meeuw.math.svg.SVGDocument.default2DDocument;
 import static org.meeuw.math.svg.SVGDocument.default3DDocument;
+import static org.meeuw.math.text.TextUtils.isBlank;
 
 /**
  * Draws a figure in the plane, or a solid in space, as SVG, for the shapes demo: a type, chosen from {@link #types()},
@@ -283,7 +280,7 @@ public class Shapes {
         @QueryParam("circumscribedCuboid") String circumscribedCuboid,
         @QueryParam("touching") String touching,
         @QueryParam("turnAround") String turnAround) throws TransformerException {
-        try (var reset = inDegrees()) {
+        try (var reset = AngleConfiguration.inDegrees()) {
             return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid, touching, turnAround);
         }
     }
@@ -293,18 +290,18 @@ public class Shapes {
                              String circumscribedSphere, String circumscribedCuboid, String touching, String turnAround) throws TransformerException {
         boolean touches = Boolean.parseBoolean(touching);
         // null for the default, the centroid
-        FieldVector3<RealNumber, RealNumber> around = "origin".equals(turnAround) || blank(turnAround) ? FieldVector3.origin(RealField.INSTANCE) : null;
+        FieldVector3<RealNumber, RealNumber> around = "origin".equals(turnAround) || isBlank(turnAround) ? FieldVector3.origin(RealField.INSTANCE) : null;
         // a sphere is its own circumscribed sphere
         boolean sphere = Boolean.parseBoolean(circumscribedSphere) && !"SPHERE".equals(type);
         boolean cuboid = Boolean.parseBoolean(circumscribedCuboid);
-        double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
-        int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
-        double startAngle = blank(angle) ? 0 : Double.parseDouble(angle.trim());
+        double proportion = isBlank(height) ? 1 : Double.parseDouble(height.trim());
+        int n = isBlank(sides) ? 5 : Integer.parseInt(sides.trim());
+        double startAngle = isBlank(angle) ? 0 : Double.parseDouble(angle.trim());
         SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
-        String color = blank(fill) ? null : fill.trim();
+        String color = isBlank(fill) ? null : fill.trim();
         Duration turn = period(period);
         FieldVector3<RealNumber, RealNumber> turnAxis = direction(axis, AXIS, "The axis");
-        double distance = blank(eye) ? EYE : Double.parseDouble(eye.trim());
+        double distance = isBlank(eye) ? EYE : Double.parseDouble(eye.trim());
         if (!(distance > 0)) {
             throw new IllegalArgumentException("The eye must be in front of the drawing, at a positive distance, but it is " + eye);
         }
@@ -314,9 +311,9 @@ public class Shapes {
         var document = default3DDocument(RealField.INSTANCE)
             .withSize(SIZE)
             .withMetadata(metadata(unit.getDescription()))
-            .withProjection(new CentralProjection<>(real(new double[]{0, 0, distance})))
+            .withProjection(new CentralProjection<>(FieldVector3.of(0, 0, distance)))
             .withLight(direction(light, LIGHT, "The light"));
-        if (!blank(lightColor)) {
+        if (!isBlank(lightColor)) {
             document = document.withLightColor(lightColor.trim());
         }
         // the size that fills the drawing: as large as the unit solid fits
@@ -417,7 +414,7 @@ public class Shapes {
         @QueryParam("info") String info,
         @QueryParam("grid") String grid,
         @QueryParam("turnAround") String turnAround) throws TransformerException {
-        try (var reset = inDegrees()) {
+        try (var reset = AngleConfiguration.inDegrees()) {
             return drawFigure(type, height, ratio, sides, seed, angle, fill, opaque, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
         }
     }
@@ -425,21 +422,21 @@ public class Shapes {
     private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String opaque, String period,
                                 String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex, String touching,
                                 String info, String grid, String turnAround) throws TransformerException {
-        double proportion = blank(height) ? 1 : Double.parseDouble(height.trim());
-        RealNumber second = RealNumber.of(blank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
-        String color = blank(fill) ? null : fill.trim();
-        int n = blank(sides) ? 5 : Integer.parseInt(sides.trim());
-        long randomSeed = blank(seed) ? 0 : Long.parseLong(seed.trim());
+        double proportion = isBlank(height) ? 1 : Double.parseDouble(height.trim());
+        RealNumber second = RealNumber.of(isBlank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
+        String color = isBlank(fill) ? null : fill.trim();
+        int n = isBlank(sides) ? 5 : Integer.parseInt(sides.trim());
+        long randomSeed = isBlank(seed) ? 0 : Long.parseLong(seed.trim());
         // also parts of degrees, for a snapshot of a turning figure
         // a round figure is not turned: that would show nothing
         boolean round = ROUND.contains(type);
-        Angle turned = blank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
+        Angle turned = isBlank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
         Duration turn = round ? null : period(period);
         Figure<RealNumber, RealNumber> unitFigure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed);
         LocatedFigure<RealNumber, RealNumber, Figure<RealNumber, RealNumber>> placed = LocatedFigure.atOrigin(unitFigure, turned);
         LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = placed.circumscribedCircle();
         // null for the default, the centroid
-        FieldVector2<RealNumber, RealNumber> around = "origin".equals(turnAround) || blank(turnAround) ? FieldVector2.origin(RealField.INSTANCE) : null;
+        FieldVector2<RealNumber, RealNumber> around = "origin".equals(turnAround) || isBlank(turnAround) ? FieldVector2.origin(RealField.INSTANCE) : null;
         // the point it turns around, which is put in the middle
         FieldVector2<RealNumber, RealNumber> middle = placed.place(around == null ? unitFigure.centroid() : around);
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
@@ -524,7 +521,7 @@ public class Shapes {
      * Three numbers, like {@code 1, 2, 0}, or the default if empty.
      */
     static double[] vector(String text, String defaultValue, String name) {
-        String[] parts = (blank(text) ? defaultValue : text).trim().split("[\\s,;]+");
+        String[] parts = (isBlank(text) ? defaultValue : text).trim().split("[\\s,;]+");
         if (parts.length != 3) {
             throw new IllegalArgumentException(name + " needs three numbers, x, y and z, like " + defaultValue + ", but is '" + text + "'");
         }
@@ -540,18 +537,11 @@ public class Shapes {
      */
     static FieldVector3<RealNumber, RealNumber> direction(String text, String defaultValue, String name) {
         double[] v = vector(text, defaultValue, name);
-        if (dot(v, v) == 0) {
+        FieldVector3<RealNumber, RealNumber> direction = FieldVector3.of(v[0], v[1], v[2]);
+        if (direction.isZero()) {
             throw new IllegalArgumentException(name + " has no direction: " + text);
         }
-        return real(v);
-    }
-
-    private static FieldVector3<RealNumber, RealNumber> real(double[] v) {
-        return FieldVector3.of(RealNumber.of(v[0]), RealNumber.of(v[1]), RealNumber.of(v[2]));
-    }
-
-    private static double dot(double[] a, double[] b) {
-        return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        return direction;
     }
 
 
@@ -616,26 +606,20 @@ public class Shapes {
             case "KITE" -> new Kite<>(ratio.times(size), height.times(size), size);
             case "CONVEX_POLYGON" -> convexPolygon(sides, seed, size);
             case "ANNULUS" -> new Annulus<>(size.times(height.plus(1)), size);
-            case "CIRCULAR_SECTOR" -> new CircularSector<>(size, radians(height));
-            case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, radians(height));
+            case "CIRCULAR_SECTOR" -> new CircularSector<>(size, Angle.radians(height));
+            case "CIRCULAR_SEGMENT" -> new CircularSegment<>(size, Angle.radians(height));
             case "STADIUM" -> new Stadium<>(size, height.times(size));
             case "REULEAUX_TRIANGLE" -> new ReuleauxTriangle<>(size);
             default -> throw new IllegalArgumentException("Not a figure in the plane: " + type);
         };
     }
 
-    /**
-     * Angles are written in degrees here, like they are chosen: e.g. how far a figure is turned, in its info.
-     */
-    static ConfigurationService.Reset inDegrees() {
-        return ConfigurationService.setConfiguration(b -> b.configure(AngleConfiguration.class, c -> c.withUnit(AngleConfiguration.Unit.DEGREES)));
-    }
 
     /**
      * How long a turn takes, from a number of seconds, or {@code null} to stand still.
      */
     static Duration period(String seconds) {
-        return blank(seconds) || Double.parseDouble(seconds.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(seconds.trim()) * 1000));
+        return isBlank(seconds) || Double.parseDouble(seconds.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(seconds.trim()) * 1000));
     }
 
     /**
@@ -664,18 +648,7 @@ public class Shapes {
         return new ConvexPolygon<>(list);
     }
 
-    /**
-     * An angle in radians, as a fraction of a turn.
-     *
-     * @throws IllegalArgumentException if it is not less than a whole turn
-     */
-    static Angle radians(RealNumber radians) {
-        double turns = radians.doubleValue() / (2 * Math.PI);
-        if (turns <= 0 || turns >= 1) {
-            throw new IllegalArgumentException("The arc must be shorter than the whole circle: less than 2π times the radius, but is " + radians);
-        }
-        return Angle.turns(RationalNumber.of(BigDecimal.valueOf(turns)));
-    }
+
 
     static Polyhedron<RealNumber, RealNumber> polyhedron(String type, RealNumber size, RealNumber height, int sides) {
         return switch (type) {
@@ -699,9 +672,5 @@ public class Shapes {
                 yield new CatalanSolid<>(CatalanSolidEnum.valueOf(type), size);
             }
         };
-    }
-
-    private static boolean blank(String value) {
-        return value == null || value.isBlank();
     }
 }
