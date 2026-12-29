@@ -49,7 +49,8 @@ public class RationalNumber extends Number
     ScalarFieldElement<RationalNumber, BigDecimalElement>,
     SignedNumber<RationalNumber>,
     Ordered<RationalNumber>,
-    Quotient {
+    Quotient,
+    ExactSquareRootElement<RationalNumber> {
 
     public static final RationalNumber ONE = new RationalNumber(BigInteger.ONE, BigInteger.ONE);
     public static final RationalNumber ZERO = new RationalNumber(BigInteger.ZERO, BigInteger.ONE);
@@ -220,6 +221,25 @@ public class RationalNumber extends Number
     @NonAlgebraic
     public BigDecimalElement sqrt() {
         return BigDecimalElement.of(BigDecimalOperations.INSTANCE.sqrt(bigDecimalValue()).getValue());
+    }
+
+    /**
+     * The square root, exactly: if numerator and denominator are squares of integers.
+     *
+     * @since 1.1
+     */
+    @Override
+    @NonAlgebraic(reason = NonAlgebraic.Reason.NON_ALL_ELEMENTS, value = "Only for squares of rational numbers")
+    public RationalNumber exactSqrt() throws IllegalSqrtException {
+        if (numerator.signum() < 0) {
+            throw new IllegalSqrtException("Cannot take the square root of a negative number", "√(" + this + ")");
+        }
+        BigInteger n = numerator.sqrt();
+        BigInteger d = denominator.sqrt();
+        if (!n.multiply(n).equals(numerator) || !d.multiply(d).equals(denominator)) {
+            throw new IllegalSqrtException("Not the square of a rational number", "√(" + this + ")");
+        }
+        return new RationalNumber(n, d);
     }
 
     @Override

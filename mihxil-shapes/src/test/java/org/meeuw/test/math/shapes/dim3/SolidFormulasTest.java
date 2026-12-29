@@ -15,6 +15,7 @@
  */
 package org.meeuw.test.math.shapes.dim3;
 
+import java.math.BigInteger;
 import java.util.Arrays;
 
 import net.jqwik.api.*;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.Nested;
 
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.squareroots.SquareRootNumber;
 import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.test.math.shapes.ShapeTheory;
 
@@ -77,6 +79,26 @@ class SolidFormulasTest {
         @Override
         public Arbitrary<PlatonicSolid<RationalNumber, BigDecimalElement>> datapoints() {
             return Combinators.combine(Arbitraries.of(Arrays.asList(PlatonicSolidEnum.values())), sizes()).as(PlatonicSolid::new);
+        }
+    }
+
+    /**
+     * Like {@link #sizes()}, but possibly times the square root of 2, 3 or 5.
+     */
+    static Arbitrary<SquareRootNumber> squareRootSizes() {
+        return Combinators.combine(sizes(), Arbitraries.of(1L, 2L, 3L, 5L))
+            .as((size, radicand) -> SquareRootNumber.of(size, BigInteger.valueOf(radicand)));
+    }
+
+    /**
+     * Checks also the exact methods, like {@link PlatonicSolid#exactVolume()}, which need square roots.
+     */
+    @Nested
+    @Group
+    class ExactPlatonicSolidTest implements ShapeTheory<PlatonicSolid<SquareRootNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<PlatonicSolid<SquareRootNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(Arbitraries.of(Arrays.asList(PlatonicSolidEnum.values())), squareRootSizes()).as(PlatonicSolid::new);
         }
     }
 

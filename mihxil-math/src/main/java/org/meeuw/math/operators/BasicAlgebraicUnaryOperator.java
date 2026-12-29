@@ -22,6 +22,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.exceptions.IllegalSqrtException;
 import org.meeuw.math.exceptions.NoSuchOperatorException;
 import org.meeuw.math.numbers.TranscendentalFunctionsNumber;
 
@@ -206,6 +207,18 @@ public enum BasicAlgebraicUnaryOperator implements AlgebraicUnaryOperator {
     @Override
     @SneakyThrows
     public <E extends AlgebraicElement<E>> E apply(E e) {
+        if (this == SQRT && e instanceof ExactSquareRootElement<?> exact) {
+            if (e.getStructure().getSupportedUnaryOperators().contains(SQRT)) {
+                // an operator of the structure, so only if the square root is in it
+                return (E) exact.exactSqrt();
+            }
+            // in its own structure, if it is there
+            try {
+                return (E) exact.exactSqrt();
+            } catch (IllegalSqrtException ise) {
+                // not there, so in the completion, as sqrt() does
+            }
+        }
         try {
             return (E) method.invoke(e);
         } catch (IllegalArgumentException iae) {

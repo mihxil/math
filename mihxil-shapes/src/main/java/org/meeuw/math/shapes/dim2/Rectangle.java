@@ -192,6 +192,19 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
     }
 
     /**
+     * The {@link #diagonal()}, exactly: in the field of the sides, if it has the square root, like
+     * {@link org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers}, which always has it if the sides are
+     * rational.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if the square root is not in the field
+     * @since 1.1
+     */
+    @Formula("sqrt(w^2 + h^2)")
+    public E exactDiagonal() {
+        return ExactSquareRootElement.exactSqrt(width.sqr().plus(height.sqr()));
+    }
+
+    /**
      * Checks if the rectangle is a square, meaning its width and height are equal.
      *
      * @return true if the rectangle is a square, false otherwise

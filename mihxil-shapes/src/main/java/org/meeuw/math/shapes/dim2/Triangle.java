@@ -111,6 +111,36 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
     }
 
     /**
+     * The {@link #area()}, exactly: in the field of the sides, if it has the square root, like
+     * {@link org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers}, which always has it if the sides are
+     * rational.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if the square root is not in the field
+     * @see <a href="https://en.wikipedia.org/wiki/Heron%27s_formula">Wikipedia: Heron's formula</a>
+     * @since 1.1
+     */
+    @Formula("sqrt((a + b + c) * (-a + b + c) * (a - b + c) * (a + b - c)) / 4")
+    public E exactArea() {
+        return ExactSquareRootElement.exactSqrt(
+            a.plus(b).plus(c)
+                .times(b.plus(c).minus(a))
+                .times(a.minus(b).plus(c))
+                .times(a.plus(b).minus(c))
+        ).dividedBy(4);
+    }
+
+    /**
+     * The {@link #circumradius()}, exactly, like {@link #exactArea()}.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if the square root is not in the field
+     * @since 1.1
+     */
+    @Formula("a * b * c / sqrt((a + b + c) * (-a + b + c) * (a - b + c) * (a + b - c))")
+    public E exactCircumradius() {
+        return a.times(b).times(c).dividedBy(exactArea().times(4));
+    }
+
+    /**
      * {@inheritDoc}
      * <p>
      * For a triangle that is not obtuse, that is the circle through its vertices, around the origin. For an obtuse one,

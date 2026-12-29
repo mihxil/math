@@ -104,6 +104,18 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * {@code a^b}: the power of two elements, or, if the structure has no such power, like the rational numbers, the
+     * integer power, for which {@code b} must be an integer.
+     */
+    Expression<E> power(Token op, Expression<E> left, Expression<E> right) {
+        if (structure.getOperationBySymbol(op.image).isEmpty()
+            && structure.getSupportedIntOperators().contains(BasicAlgebraicIntOperator.POWER)) {
+            return new IntPowerOperation<>(left, right);
+        }
+        return new BinaryOperation<>(getOperationBySymbol(op), left, right);
+    }
+
+    /**
      * The unary operator with the name, like {@code sqrt}, or else the {@link GenericFunction function}, like
      * {@code abs}, applied to the argument.
      */
@@ -251,7 +263,7 @@ Expression<E> power() :
      (
         op = <POW>
         right = factor()
-        {left = new BinaryOperation<>(getOperationBySymbol(op), left, right);}
+        {left = power(op, left, right);}
      )*
     { return left; }
 }

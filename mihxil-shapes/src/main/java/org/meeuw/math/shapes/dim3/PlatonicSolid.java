@@ -168,11 +168,104 @@ public class PlatonicSolid<
     }
 
     /**
-     * The formulas are on the {@link #type() kind} of Platonic solid, in its edge {@code a}, the {@link #size()}.
+     * The formulas are on the {@link #type() kind} of Platonic solid, in its edge {@code a}, the {@link #size()}. Those
+     * of the exact methods, like {@link #exactVolume()}, are those of the others, like {@link #volume()}.
      */
     @Override
     public Optional<Formulas.Known> formula(String method) {
+        if (method.startsWith(EXACT) && method.length() > EXACT.length()) {
+            String rest = method.substring(EXACT.length());
+            method = Character.toLowerCase(rest.charAt(0)) + rest.substring(1);
+        }
         return Formulas.of(type, method);
+    }
+
+    private static final String EXACT = "exact";
+
+    /**
+     * The {@link #volume()}, exactly, in the field of the {@link #size() edge}, if it has the square roots needed,
+     * like {@link org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers}. The formulas are on the
+     * {@link #type()}.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if a square root is not in the field
+     * @since 1.1
+     */
+    public E exactVolume() {
+        E a3 = size.sqr().times(size);
+        return switch (type) {
+            case TETRAHEDRON -> a3.dividedBy(root(2).times(6));
+            case CUBE -> a3;
+            case OCTAHEDRON -> root(2).times(a3).dividedBy(3);
+            case DODECAHEDRON -> integer(15).plus(root(5).times(7)).times(a3).dividedBy(4);
+            case ICOSAHEDRON -> integer(3).plus(root(5)).times(5).times(a3).dividedBy(12);
+        };
+    }
+
+    /**
+     * The {@link #surfaceArea()}, exactly, like {@link #exactVolume()}. That of the dodecahedron needs the square root
+     * of {@code 25 + 10√5}, which is not in {@link org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers}.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if a square root is not in the field
+     * @since 1.1
+     */
+    public E exactSurfaceArea() {
+        E a2 = size.sqr();
+        return switch (type) {
+            case TETRAHEDRON -> root(3).times(a2);
+            case CUBE -> a2.times(6);
+            case OCTAHEDRON -> root(3).times(2).times(a2);
+            case DODECAHEDRON -> ExactSquareRootElement.exactSqrt(integer(25).plus(root(5).times(10))).times(3).times(a2);
+            case ICOSAHEDRON -> root(3).times(5).times(a2);
+        };
+    }
+
+    /**
+     * The {@link #inradius()}, exactly, like {@link #exactVolume()}. That of the dodecahedron needs the square root of
+     * {@code √5 φ⁵ / 20}, which is not in {@link org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers}.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if a square root is not in the field
+     * @since 1.1
+     */
+    public E exactInradius() {
+        return switch (type) {
+            case TETRAHEDRON -> size.dividedBy(root(24));
+            case CUBE -> size.dividedBy(2);
+            case OCTAHEDRON -> root(6).times(size).dividedBy(6);
+            case DODECAHEDRON -> ExactSquareRootElement.exactSqrt(root(5).times(phi().pow(5)).dividedBy(20)).times(size);
+            case ICOSAHEDRON -> phi().sqr().times(size).dividedBy(root(3).times(2));
+        };
+    }
+
+    /**
+     * The {@link #circumradius()}, exactly, like {@link #exactVolume()}. That of the icosahedron needs the square root
+     * of {@code φ² + 1}, which is not in {@link org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers}.
+     *
+     * @throws org.meeuw.math.exceptions.IllegalSqrtException if a square root is not in the field
+     * @since 1.1
+     */
+    public E exactCircumradius() {
+        return switch (type) {
+            case TETRAHEDRON -> root(6).times(size).dividedBy(4);
+            case CUBE -> root(3).times(size).dividedBy(2);
+            case OCTAHEDRON -> root(2).times(size).dividedBy(2);
+            case DODECAHEDRON -> root(3).times(integer(1).plus(root(5))).times(size).dividedBy(4);
+            case ICOSAHEDRON -> ExactSquareRootElement.exactSqrt(phi().sqr().plus(integer(1))).times(size).dividedBy(2);
+        };
+    }
+
+    private E integer(long n) {
+        return field.one().times(n);
+    }
+
+    private E root(long n) {
+        return ExactSquareRootElement.exactSqrt(integer(n));
+    }
+
+    /**
+     * The golden ratio, {@code (1 + √5)/2}.
+     */
+    private E phi() {
+        return integer(1).plus(root(5)).dividedBy(2);
     }
 
     @Override

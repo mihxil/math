@@ -23,6 +23,13 @@ for the argument and logarithm of complex numbers. The sine and cosine of a `Big
 so that their uncertainty isn't zero where the derivative is, like the cosine of 0. Their arcsine and arccosine no
 longer divide by zero in -1 and 1: their uncertainty is at most π there.
 
+==== The square root operator is exact where it can be
+
+`BasicAlgebraicUnaryOperator.SQRT`, which the parser uses for `sqrt`, now gives the square root in the structure of the
+element itself if it is an `ExactSquareRootElement` and the root is there: `sqrt(9/4)` of rational numbers is the
+`RationalNumber` `3/2`, where it was the `BigDecimalElement` `1.5`. If the root is not there, it is as before. In
+structures that have it as an operator, like the new `SquareRootNumbers`, it throws an `IllegalSqrtException` then.
+
 ==== `FormulaTheory#formula` is now `formulas`
 
 `FormulaTheory#formula(E, String)`, which gave the formula of a method, is replaced by `formulas(E, String)`, which gives

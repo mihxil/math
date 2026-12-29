@@ -32,6 +32,8 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  Finite fields with pⁿ elements: `GaloisField.of(p, n)`, e.g. the field with 256 elements of AES. Its elements are polynomials in α, a root of an irreducible polynomial of degree n, which can be chosen with `GaloisField.of(p, modulus...)`.
 
+ The field of sums of rational multiples of square roots, like `(15 + 7√5)/4`: `SquareRootNumbers`, in which calculations are exact. Square roots that are in it are taken exactly with `exactSqrt()` (of `ExactSquareRootElement`), which also denests some, like `√(3 + 2√2) = 1 + √2`; `RationalNumber` has it too, for squares of rational numbers. Shapes use it in their exact methods: `PlatonicSolid` has `exactVolume()`, `exactSurfaceArea()`, `exactInradius()` and `exactCircumradius()`, `Triangle` `exactArea()` and `exactCircumradius()`, and `Rectangle` `exactDiagonal()`, which give e.g. the volume of a dodecahedron with edge 2 as `30 + 14√5`. In formulas, `a^3` can be used in fields with only integer powers, like the rational numbers.
+
  Descriptions of units and systems have links to their sources.
 
  `BasicUncertainInstant` and `BasicUncertainDuration` hold an `Instant` and a `Duration`. Statistics of instants and durations have their own classes, `StatisticalInstantImpl` and `StatisticalDurationImpl`, which are also uncertain instants and durations. Their windowed versions are `WindowedStatisticalInstant` and `WindowedStatisticalDuration`. The modes of `StatisticalLong` are deprecated.

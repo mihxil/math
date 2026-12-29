@@ -12,12 +12,17 @@ import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.abstractalgebra.squareroots.SquareRootNumber;
+import org.meeuw.math.abstractalgebra.squareroots.SquareRootNumbers;
+import org.meeuw.math.exceptions.IllegalSqrtException;
 import org.meeuw.math.shapes.Info;
 import org.meeuw.math.shapes.dim3.Edge;
 import org.meeuw.math.shapes.dim3.PlatonicSolid;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.meeuw.assertj.Assertions.assertThat;
+import static org.meeuw.assertj.Assertions.assertThatAlgebraically;
 import static org.meeuw.math.shapes.dim3.PlatonicSolidEnum.*;
 
 @Log
@@ -108,6 +113,40 @@ public class PlatonSolidTest {
     @MethodSource("platonics")
     void info(PlatonicSolid<RealNumber, RealNumber> platonicSolid) {
         assertThat(platonicSolid.info().map(Info::key)).contains(Info.Key.VERTICES, Info.Key.EDGES, Info.Key.FACES);
+    }
+
+    @Test
+    void exact() {
+        SquareRootNumbers field = SquareRootNumbers.INSTANCE;
+        PlatonicSolid<SquareRootNumber, BigDecimalElement> tetrahedron = new PlatonicSolid<>(TETRAHEDRON, SquareRootNumber.of(1));
+        assertThatAlgebraically(tetrahedron.exactVolume()).isEqTo(field.fromString("√2/12"));
+        assertThatAlgebraically(tetrahedron.exactSurfaceArea()).isEqTo(field.fromString("√3"));
+        assertThatAlgebraically(tetrahedron.exactInradius()).isEqTo(field.fromString("√6/12"));
+        assertThatAlgebraically(tetrahedron.exactCircumradius()).isEqTo(field.fromString("√6/4"));
+
+        PlatonicSolid<SquareRootNumber, BigDecimalElement> dodecahedron = new PlatonicSolid<>(DODECAHEDRON, SquareRootNumber.of(2));
+        assertThatAlgebraically(dodecahedron.exactVolume()).isEqTo(field.fromString("30 + 14√5"));
+        assertThatAlgebraically(dodecahedron.exactCircumradius()).isEqTo(field.fromString("(√3 + √15)/2"));
+        assertThatThrownBy(dodecahedron::exactSurfaceArea).isInstanceOf(IllegalSqrtException.class);
+        assertThatThrownBy(dodecahedron::exactInradius).isInstanceOf(IllegalSqrtException.class);
+
+        PlatonicSolid<SquareRootNumber, BigDecimalElement> icosahedron = new PlatonicSolid<>(ICOSAHEDRON, SquareRootNumber.sqrt(3));
+        assertThatAlgebraically(icosahedron.exactVolume()).isEqTo(field.fromString("(15√3 + 5√15)/4"));
+        assertThatAlgebraically(icosahedron.exactInradius()).isEqTo(field.fromString("(3 + √5)/4"));
+        assertThatThrownBy(icosahedron::exactCircumradius).isInstanceOf(IllegalSqrtException.class);
+
+        for (PlatonicSolid<SquareRootNumber, BigDecimalElement> solid : List.of(tetrahedron, dodecahedron, icosahedron)) {
+            assertThat(solid.exactVolume().doubleValue()).isCloseTo(solid.volume().doubleValue(), within(1e-12));
+        }
+    }
+
+    @Test
+    void rationalCubeIsExact() {
+        PlatonicSolid<RationalNumber, BigDecimalElement> cube = new PlatonicSolid<>(CUBE, RationalNumber.of(1, 2));
+        assertThatAlgebraically(cube.exactVolume()).isEqTo(RationalNumber.of(1, 8));
+        assertThatAlgebraically(cube.exactInradius()).isEqTo(RationalNumber.of(1, 4));
+        // √3 / 4 is not rational
+        assertThatThrownBy(cube::exactCircumradius).isInstanceOf(IllegalSqrtException.class);
     }
 
     @Test

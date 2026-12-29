@@ -34,6 +34,7 @@ import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.exceptions.IllegalPowerException;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
 
@@ -118,6 +119,22 @@ class ExpressionFormatterTest {
             "<math xmlns=\"http://www.w3.org/1998/Math/MathML\"><mrow><mrow><mn>2</mn><mo>⁢</mo><mrow><mo>(</mo><mrow><mo>−</mo><mfrac><mn>40</mn><mn>3</mn></mfrac></mrow><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mo>−</mo><mfrac><mn>80</mn><mn>3</mn></mfrac></mrow></mrow></math>");
         assertThat(ExpressionFormatter.latex(third)).isEqualTo("-\\frac{40}{3}");
         assertThat(ExpressionFormatter.unicode(two)).isEqualTo("2");
+    }
+
+    /**
+     * In a field without a power of two of its elements, like the fractions, {@code ^} is the integer power.
+     */
+    @Test
+    void integerPower() {
+        var fractions = Fraction.of(1, 2).getStructure();
+        Map<String, Fraction> values = Map.of("x", Fraction.of(2, 3));
+        Expression<Fraction> cube = AST.formula("x^3 / 2", fractions, name -> Optional.ofNullable(values.get(name)));
+        assertThat(cube).isInstanceOf(BinaryOperation.class);
+        assertThat(cube.eval()).isEqualTo(Fraction.of(4, 27));
+        assertThat(ExpressionFormatter.unicode(cube)).startsWith("x³");
+        assertThat(AST.formula("x^-2", fractions, name -> Optional.ofNullable(values.get(name))).eval()).isEqualTo(Fraction.of(9, 4));
+        assertThatThrownBy(() -> AST.formula("x^(1 / 2)", fractions, name -> Optional.ofNullable(values.get(name))).eval())
+            .isInstanceOf(IllegalPowerException.class);
     }
 
     /**
