@@ -70,6 +70,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     static final int MAX_EXPONENT = 1000;
 
+    /**
+     * The root of sums over roots, of which the polynomials are compared with this name for their roots.
+     */
+    private final Variable<E> bound = new Variable<>("·", () -> {
+        throw new UnsupportedOperationException("A root");
+    });
+
     private final AlgebraicStructure<E> structure;
     private final E zero;
     private final E one;
@@ -304,7 +311,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The sum, written as an expression: as {@link #together(Map) one fraction} if more than one of its terms is a
      * fraction, and else as a sum of terms.
      */
-    private Expression<E> written(Map<Monomial<E>, E> sum) {
+    private Expression<E> written(Map<Monomial<E>, E> terms) {
+        Map<Monomial<E>, E> sum = rootSums(terms);
         if (divisible) {
             long fractions = sum.keySet().stream()
                 .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))
@@ -314,6 +322,51 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return expression(sum);
+    }
+
+    /**
+     * Terms that are numbers times sums over the roots of the same polynomial, as one such sum:
+     * {@code c₁ Σ s₁(α) + c₂ Σ s₂(α) = Σ (c₁ s₁(α) + c₂ s₂(α))}. As a {@link LogarithmicSum} if it is one. Not if some of
+     * them are, but the sum is not, as that could not be evaluated any more.
+     */
+    @SuppressWarnings("unchecked")
+    private Map<Monomial<E>, E> rootSums(Map<Monomial<E>, E> sum) {
+        Map<Expression<E>, List<Map.Entry<Monomial<E>, E>>> byPolynomial = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Expression<E>, Long> factors = term.getKey().factors();
+            if (factors.size() == 1 && factors.values().iterator().next() == 1
+                && factors.keySet().iterator().next() instanceof RootSum<E> rootSum) {
+                Expression<E> polynomial = Integrator.replace(rootSum.getPolynomial(), rootSum.getRoot(), bound);
+                byPolynomial.computeIfAbsent(polynomial, k -> new ArrayList<>()).add(term);
+            }
+        }
+        Map<Monomial<E>, E> result = sum;
+        for (List<Map.Entry<Monomial<E>, E>> group : byPolynomial.values()) {
+            if (group.size() < 2) {
+                continue;
+            }
+            RootSum<E> first = (RootSum<E>) group.get(0).getKey().factors().keySet().iterator().next();
+            Expression<E> summand = null;
+            boolean logarithmic = false;
+            for (Map.Entry<Monomial<E>, E> term : group) {
+                RootSum<E> rootSum = (RootSum<E>) term.getKey().factors().keySet().iterator().next();
+                logarithmic |= rootSum instanceof LogarithmicSum<E>;
+                Expression<E> s = new BinaryOperation<>(MULTIPLICATION, new Value<>(term.getValue()),
+                    Integrator.replace(rootSum.getSummand(), rootSum.getRoot(), first.getRoot()));
+                summand = summand == null ? s : new BinaryOperation<>(ADDITION, summand, s);
+            }
+            RootSum<E> merged = new RootSum<>(first.getRoot(), first.getPolynomial(), summand);
+            Optional<Expression<E>> logarithmicSum = Integrator.logarithmicSum(merged, structure);
+            if (logarithmicSum.isEmpty() && logarithmic) {
+                continue;
+            }
+            result = new LinkedHashMap<>(result);
+            for (Map.Entry<Monomial<E>, E> term : group) {
+                result.remove(term.getKey());
+            }
+            result = plus(result, atom(logarithmicSum.orElseGet(() -> new RootSum<>(first.getRoot(), first.getPolynomial(), simplify(merged.getSummand())))));
+        }
+        return result;
     }
 
     private Map<Monomial<E>, E> constant(E value) {

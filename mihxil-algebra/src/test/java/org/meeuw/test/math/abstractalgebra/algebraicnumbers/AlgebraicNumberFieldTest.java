@@ -24,6 +24,7 @@ import org.meeuw.jupiter.WithNumberConfiguration;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumberField;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.exceptions.InvalidElementException;
 import org.meeuw.math.exceptions.InvalidStructureCreationException;
 import org.meeuw.theories.abstractalgebra.FieldTheory;
 import org.meeuw.theories.abstractalgebra.SignedNumberTheory;
@@ -95,6 +96,75 @@ class AlgebraicNumberFieldTest implements
             .isInstanceOf(InvalidStructureCreationException.class);
         assertThatThrownBy(() -> AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.fromString("x^2 + 1"), 0))
             .isInstanceOf(InvalidStructureCreationException.class);
+    }
+
+    static AlgebraicNumber root(String polynomial, int index) {
+        return AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.fromString(polynomial), index).generator();
+    }
+
+    /**
+     * Numbers of different fields are calculated with in their compositum.
+     */
+    @Test
+    void compositum() {
+        AlgebraicNumber sqrt2 = root("x^2 - 2", 1);
+        AlgebraicNumber sqrt3 = root("x^2 - 3", 1);
+        AlgebraicNumber sum = sqrt2.plus(sqrt3);
+        assertThat(sum.getStructure().getDegree()).isEqualTo(4);
+        assertThat(sum.minimalPolynomial()).isEqualTo(RATIONAL_POLYNOMIALS.fromString("x^4 - 10x^2 + 1"));
+        assertThat(sum.doubleValue()).isCloseTo(Math.sqrt(2) + Math.sqrt(3), within(1e-15));
+        assertThat(sum.minus(sqrt3)).isEqualTo(sqrt2);
+        assertThat(sum.minus(sqrt3).hashCode()).isEqualTo(sqrt2.hashCode());
+        assertThat(sqrt2.times(sqrt3).times(sqrt2.times(sqrt3)).toRational()).isEqualTo(RationalNumber.of(6));
+        assertThat(sum.reciprocal().doubleValue()).isCloseTo(1 / (Math.sqrt(2) + Math.sqrt(3)), within(1e-15));
+        assertThat(sqrt2).isLessThan(sqrt3);
+        assertThat(sqrt2.getStructure().compositum(sqrt3.getStructure())).isSameAs(sum.getStructure());
+        assertThat(sqrt2.in(sum.getStructure()).doubleValue()).isCloseTo(Math.sqrt(2), within(1e-15));
+
+        AlgebraicNumber cubeRootPlusSqrt3 = CUBE_ROOT.plus(sqrt3);
+        assertThat(cubeRootPlusSqrt3.getStructure().getDegree()).isEqualTo(6);
+        assertThat(cubeRootPlusSqrt3.doubleValue()).isCloseTo(Math.cbrt(2) + Math.sqrt(3), within(1e-15));
+
+        AlgebraicNumber sqrt5 = root("x^2 - 5", 1);
+        AlgebraicNumber three = sum.plus(sqrt5);
+        assertThat(three.getStructure().getDegree()).isEqualTo(8);
+        // √2 is known to be in it, via ℚ(√2 + √3)
+        assertThat(three.plus(sqrt2).getStructure()).isSameAs(three.getStructure());
+        assertThat(three.minus(sqrt2).minus(sqrt3).minus(sqrt5).isZero()).isTrue();
+    }
+
+    /**
+     * If one field contains the other, that is the compositum.
+     */
+    @Test
+    void compositumContainsOther() {
+        AlgebraicNumber sqrt2 = root("x^2 - 2", 1);
+        AlgebraicNumber fourthRoot2 = root("x^4 - 2", 1);
+        assertThat(sqrt2.getStructure().compositum(fourthRoot2.getStructure())).isSameAs(fourthRoot2.getStructure());
+        assertThat(sqrt2.plus(fourthRoot2)).isEqualTo(fourthRoot2.plus(fourthRoot2.times(fourthRoot2)));
+        assertThat(sqrt2.in(fourthRoot2.getStructure())).hasToString("α²");
+        // the negative square root of 2 is -α² too
+        assertThat(root("x^2 - 2", 0).plus(fourthRoot2).getStructure()).isSameAs(fourthRoot2.getStructure());
+        assertThat(root("x^2 - 2", 0)).isEqualTo(fourthRoot2.times(fourthRoot2).negation());
+        assertThatThrownBy(() -> fourthRoot2.in(sqrt2.getStructure())).isInstanceOf(InvalidElementException.class);
+    }
+
+    @Property(tries = 50)
+    void compositumOfRandomNumbers(@ForAll("elements") AlgebraicNumber a, @ForAll("squareRootOfThree") AlgebraicNumber b) {
+        AlgebraicNumber sum = a.plus(b);
+        assertThat(sum.minus(b)).isEqualTo(a);
+        assertThat(sum.doubleValue()).isCloseTo(a.doubleValue() + b.doubleValue(), within(1e-12 * (1 + Math.abs(sum.doubleValue()))));
+        AlgebraicNumber product = a.times(b);
+        assertThat(product.doubleValue()).isCloseTo(a.doubleValue() * b.doubleValue(), within(1e-12 * (1 + Math.abs(product.doubleValue()))));
+        if (!b.isZero()) {
+            assertThat(product.dividedBy(b)).isEqualTo(a);
+        }
+    }
+
+    @Provide
+    Arbitrary<AlgebraicNumber> squareRootOfThree() {
+        AlgebraicNumberField field = AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.fromString("x^2 - 3"), 1);
+        return Arbitraries.randomValue(field::nextRandom).dontShrink();
     }
 
     @Override

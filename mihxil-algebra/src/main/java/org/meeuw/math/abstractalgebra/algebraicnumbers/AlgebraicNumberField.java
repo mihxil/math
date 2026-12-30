@@ -58,6 +58,8 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
 
     private static final Map<List<Object>, AlgebraicNumberField> INSTANCES = new ConcurrentHashMap<>();
 
+    private static final Map<Set<AlgebraicNumberField>, AlgebraicNumberField> COMPOSITA = new ConcurrentHashMap<>();
+
     /**
      * The field of the real cube root of {@code 2}, the root of {@code x³ - 2}.
      */
@@ -80,6 +82,11 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     private RationalNumber upper;
 
     /**
+     * The fields that are known to be contained in this one, with what their {@link #generator()} is in this one.
+     */
+    private final Map<AlgebraicNumberField, AlgebraicNumber> embeddings = new ConcurrentHashMap<>();
+
+    /**
      * The field of a real root of an irreducible polynomial.
      *
      * @param polynomial an irreducible polynomial with rational coefficients
@@ -87,7 +94,7 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
      * @throws InvalidStructureCreationException if it is not irreducible, or has no such root
      */
     public static AlgebraicNumberField of(Polynomial<RationalNumber> polynomial, int index) {
-        Polynomial<RationalNumber> monic = polynomial.monic();
+        Polynomial<RationalNumber> monic = PolynomialRing.RATIONAL_POLYNOMIALS.newElement(coefficients(polynomial)).monic();
         return INSTANCES.computeIfAbsent(List.of(monic, index), k -> new AlgebraicNumberField(monic, index));
     }
 
@@ -131,6 +138,50 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         this.upper = intervals.get(index)[1];
         this.zero = new AlgebraicNumber(this, ring.zero());
         this.one = new AlgebraicNumber(this, ring.one());
+    }
+
+    /**
+     * The smallest field that contains this one and the other: their compositum {@code ℚ(α, β)}, as a field
+     * {@code ℚ(γ)} of a primitive element {@code γ = α + k β}, in which the {@link AlgebraicNumber numbers} of both can be
+     * {@link AlgebraicNumber#in(AlgebraicNumberField) written}. If one of them contains the other, it is that one.
+     * Numbers of different fields are calculated with in their compositum.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Compositum">Wikipedia: Compositum</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Primitive_element_theorem">Wikipedia: Primitive element theorem</a>
+     * @since 1.1
+     */
+    public AlgebraicNumberField compositum(AlgebraicNumberField other) {
+        if (equals(other) || other.getDegree() == 1 || image(other).isPresent()) {
+            return this;
+        }
+        if (getDegree() == 1 || other.image(this).isPresent()) {
+            return other;
+        }
+        return COMPOSITA.computeIfAbsent(Set.of(this, other), k -> Composita.of(this, other));
+    }
+
+    /**
+     * What the {@link #generator()} of an other field is in this one, if this one is known to contain it: directly, or
+     * via a field that it contains.
+     */
+    Optional<AlgebraicNumber> image(AlgebraicNumberField source) {
+        AlgebraicNumber direct = embeddings.get(source);
+        if (direct != null) {
+            return Optional.of(direct);
+        }
+        for (Map.Entry<AlgebraicNumberField, AlgebraicNumber> e : embeddings.entrySet()) {
+            Optional<AlgebraicNumber> via = e.getKey().image(source);
+            if (via.isPresent()) {
+                AlgebraicNumber image = via.get().in(this);
+                embeddings.put(source, image);
+                return Optional.of(image);
+            }
+        }
+        return Optional.empty();
+    }
+
+    void embed(AlgebraicNumberField source, AlgebraicNumber image) {
+        embeddings.put(source, image);
     }
 
     /**

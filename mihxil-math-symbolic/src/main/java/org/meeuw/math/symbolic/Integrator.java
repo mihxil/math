@@ -557,7 +557,8 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             throw new UnsupportedOperationException(ROOT + " is a root of " + f);
         });
         Expression<E> polynomial = Simplifier.simplify(polynomial(f, alpha), structure);
-        Expression<E> summand = Simplifier.simplify(times(polynomial(c, alpha), ln(minus(variable, alpha))), structure);
+        // factored, so that c is not multiplied out with the logarithm
+        Expression<E> summand = Simplifier.factor(times(polynomial(c, alpha), ln(minus(variable, alpha))), structure);
         return new LogarithmicSum<>(alpha, polynomial, summand, f, c, variable, fraction(a, f));
     }
 
@@ -638,7 +639,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     /**
      * The expression, with {@code target} replaced by {@code replacement} everywhere in it.
      */
-    private static <E extends AlgebraicElement<E>> Expression<E> replace(Expression<E> expression, Expression<E> target, Expression<E> replacement) {
+    static <E extends AlgebraicElement<E>> Expression<E> replace(Expression<E> expression, Expression<E> target, Expression<E> replacement) {
         if (expression.equals(target)) {
             return replacement;
         }

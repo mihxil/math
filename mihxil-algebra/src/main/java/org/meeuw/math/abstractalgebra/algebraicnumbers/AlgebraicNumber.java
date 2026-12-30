@@ -16,7 +16,7 @@
 package org.meeuw.math.abstractalgebra.algebraicnumbers;
 
 import java.math.*;
-import java.util.Optional;
+import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ConfigurationService;
@@ -34,12 +34,15 @@ import org.meeuw.math.exceptions.*;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.numbers.SignedNumber;
 
+import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_POLYNOMIALS;
+
 /**
  * A number of an {@link AlgebraicNumberField}, {@code c₀ + c₁ α + ... + cₙ₋₁ αⁿ⁻¹}, with rational coefficients, kept as
  * that polynomial in {@code α}, of lower degree than the minimal polynomial of {@code α}, so that every number has one
  * representation.
  * <p>
- * Numbers of different fields can only be combined if one of them is rational.
+ * Numbers of different fields are combined in their {@link AlgebraicNumberField#compositum(AlgebraicNumberField)
+ * compositum}, so {@code √2 + √3} is a number of {@code ℚ(√2 + √3)}, and they are equal if they are the same number.
  *
  * @since 1.1
  */
@@ -50,6 +53,8 @@ public class AlgebraicNumber extends Number implements
 
     private final AlgebraicNumberField field;
     private final Polynomial<RationalNumber> polynomial;
+
+    private Polynomial<RationalNumber> minimalPolynomial;
 
     AlgebraicNumber(AlgebraicNumberField field, Polynomial<RationalNumber> polynomial) {
         this.field = field;
@@ -93,38 +98,94 @@ public class AlgebraicNumber extends Number implements
     }
 
     /**
-     * The other number in this field: itself, if it is of this field, or else if it is rational.
+     * This number as a number of an other field, that contains it: one of which this field is known to be a part, like
+     * its {@link AlgebraicNumberField#compositum(AlgebraicNumberField) compositum} with an other field. A rational number
+     * is in every field.
+     *
+     * @throws InvalidElementException if it is not known to be in that field
+     * @since 1.1
      */
-    private AlgebraicNumber here(AlgebraicNumber other) {
-        if (other.field.equals(field)) {
-            return other;
+    public AlgebraicNumber in(AlgebraicNumberField target) {
+        if (field.equals(target)) {
+            return this;
         }
-        if (other.isRational()) {
-            return field.element(other.toRational());
+        if (isRational()) {
+            return target.element(toRational());
         }
-        throw new InvalidElementException(other + " is not in " + field);
+        AlgebraicNumber image = target.image(field)
+            .orElseThrow(() -> new InvalidElementException(this + " of " + field + " is not known to be in " + target));
+        AlgebraicNumber result = target.zero();
+        for (int i = polynomial.degree(); i >= 0; i--) {
+            result = result.times(image).plus(target.element(polynomial.getCoefficient(i)));
+        }
+        return result;
     }
 
     /**
-     * The field of an operation on this and an other number: this one's, unless this is rational and the other is not.
+     * The minimal polynomial of this number, monic, which does not depend on the field it is a number of: the
+     * polynomial of lowest degree with rational coefficients of which it is a root. Of {@code √2 + √3} it is
+     * {@code x⁴ - 10 x² + 1}. It is the square-free part of its characteristic polynomial
+     * {@code res_y(m(y), x - p(y))}, for {@code p(α)} this number, and {@code m} the minimal polynomial of {@code α},
+     * which is a power of it.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)">Wikipedia: Minimal polynomial (field
+     * theory)</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Resultant">Wikipedia: Resultant</a>
+     * @since 1.1
      */
-    private AlgebraicNumber common(AlgebraicNumber other) {
-        if (!other.field.equals(field) && isRational() && !other.isRational()) {
-            return other.field.element(toRational());
+    public Polynomial<RationalNumber> minimalPolynomial() {
+        if (minimalPolynomial == null) {
+            if (isRational()) {
+                minimalPolynomial = RATIONAL_POLYNOMIALS.newElement(toRational().negation(), RationalNumber.ONE);
+            } else {
+                Polynomial<RationalNumber> m = field.getMinimalPolynomial();
+                Polynomial<RationalNumber> p = RATIONAL_POLYNOMIALS.newElement(coefficients(polynomial));
+                List<RationalNumber> points = new ArrayList<>();
+                List<RationalNumber> values = new ArrayList<>();
+                for (int x = 0; x <= m.degree(); x++) {
+                    RationalNumber point = RationalNumber.of(x);
+                    points.add(point);
+                    values.add(m.resultant(RATIONAL_POLYNOMIALS.newElement(point).minus(p)));
+                }
+                Polynomial<RationalNumber> characteristic = RATIONAL_POLYNOMIALS.interpolate(points, values);
+                minimalPolynomial = characteristic.squareFree().keySet().iterator().next().monic();
+            }
         }
-        return this;
+        return minimalPolynomial;
+    }
+
+    private static RationalNumber[] coefficients(Polynomial<RationalNumber> polynomial) {
+        RationalNumber[] result = new RationalNumber[Math.max(polynomial.degree() + 1, 0)];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = polynomial.getCoefficient(i);
+        }
+        return result;
+    }
+
+    /**
+     * The field of an operation on this and an other number: of both, if they are of the same field, or if one is
+     * rational, of the other, or else their compositum.
+     */
+    private AlgebraicNumberField common(AlgebraicNumber other) {
+        if (other.field.equals(field) || other.isRational()) {
+            return field;
+        }
+        if (isRational()) {
+            return other.field;
+        }
+        return field.compositum(other.field);
     }
 
     @Override
     public AlgebraicNumber plus(AlgebraicNumber summand) {
-        AlgebraicNumber a = common(summand);
-        return new AlgebraicNumber(a.field, a.polynomial.plus(a.here(summand).polynomial));
+        AlgebraicNumberField f = common(summand);
+        return new AlgebraicNumber(f, in(f).polynomial.plus(summand.in(f).polynomial));
     }
 
     @Override
     public AlgebraicNumber minus(AlgebraicNumber subtrahend) {
-        AlgebraicNumber a = common(subtrahend);
-        return new AlgebraicNumber(a.field, a.polynomial.minus(a.here(subtrahend).polynomial));
+        AlgebraicNumberField f = common(subtrahend);
+        return new AlgebraicNumber(f, in(f).polynomial.minus(subtrahend.in(f).polynomial));
     }
 
     @Override
@@ -134,8 +195,8 @@ public class AlgebraicNumber extends Number implements
 
     @Override
     public AlgebraicNumber times(AlgebraicNumber multiplier) {
-        AlgebraicNumber a = common(multiplier);
-        return new AlgebraicNumber(a.field, a.field.reduce(a.polynomial.times(a.here(multiplier).polynomial)));
+        AlgebraicNumberField f = common(multiplier);
+        return new AlgebraicNumber(f, f.reduce(in(f).polynomial.times(multiplier.in(f).polynomial)));
     }
 
     /**
@@ -197,8 +258,7 @@ public class AlgebraicNumber extends Number implements
         if (divisor.isZero()) {
             throw new DivisionByZeroException(this, divisor);
         }
-        AlgebraicNumber a = common(divisor);
-        return a.times(a.here(divisor).reciprocal());
+        return times(divisor.reciprocal());
     }
 
     @Override
@@ -423,22 +483,28 @@ public class AlgebraicNumber extends Number implements
     }
 
     /**
-     * Equal if it is the same number: in the same field, or both rational.
+     * Equal if it is the same number, also if it is in an other field.
      */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof AlgebraicNumber that)) {
             return false;
         }
-        if (isRational() && that.isRational()) {
-            return toRational().equals(that.toRational());
+        if (isRational() || that.isRational()) {
+            return isRational() && that.isRational() && toRational().equals(that.toRational());
         }
-        return field.equals(that.field) && polynomial.equals(that.polynomial);
+        if (field.equals(that.field)) {
+            return polynomial.equals(that.polynomial);
+        }
+        return minimalPolynomial().equals(that.minimalPolynomial()) && minus(that).isZero();
     }
 
+    /**
+     * That of its {@link #minimalPolynomial()}, which does not depend on the field.
+     */
     @Override
     public int hashCode() {
-        return isRational() ? toRational().hashCode() : polynomial.hashCode();
+        return isRational() ? toRational().hashCode() : minimalPolynomial().hashCode();
     }
 
     /**

@@ -195,6 +195,11 @@ class IntegratorTest {
         "RootSum[2 * α^3 + 2 * α + 2, ln(-α + x)]          | RootSum[α³ + α + 1, ln(x - α)]",
         "RootSum[α^2 - 2, α^2]                             | RootSum[α² - 2, α²]",
         "RootSum[α^2 - 2, 0 * ln(x - α)]                   | 0",
+        "RootSum[α^3 + α + 1, ln(x - α)] + 2 * RootSum[β^3 + β + 1, β * ln(x - β)] | RootSum[α³ + α + 1, (2 α + 1) ln(x - α)]",
+        "RootSum[α^3 + α + 1, ln(x - α)] - RootSum[α^3 + α + 1, ln(x - α)]           | 0",
+        "RootSum[α^2 - 2, α^2] + RootSum[β^2 - 2, β]                                 | RootSum[α² - 2, α² + α]",
+        "RootSum[α^3 + α + 1, ln(x - α)] + RootSum[α^3 + α + 1, ln(y - α)]           | RootSum[α³ + α + 1, ln(x - α)] + RootSum[α³ + α + 1, ln(y - α)]",
+        "RootSum[α^3 + α + 1, ln(x - α)] + RootSum[α^4 + 1, ln(x - α)]               | RootSum[α³ + α + 1, ln(x - α)] + RootSum[α⁴ + 1, ln(x - α)]",
     })
     void rootSumSimplified(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(Simplifier.simplify(formula(formula, 2.5), RealField.INSTANCE))).isEqualTo(expected);
