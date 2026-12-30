@@ -45,7 +45,10 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
  *     <li>the common factors of a polynomial and a polynomial it is divided by are cancelled: {@code (x² - 1) / (x - 1)} is
  *     {@code x + 1}, by their greatest common divisor, and {@code (x² - y²) / (x - y)} is {@code x + y}, by factoring them
  *     (see {@link #factor(Expression, AlgebraicStructure)}), if their coefficients are rational,</li>
- *     <li>the terms are sorted by their degree, highest first, like those of a polynomial.</li>
+ *     <li>the terms are sorted by their degree, highest first, like those of a polynomial,</li>
+ *     <li>if more than one of the terms is a fraction, they are written as one fraction, as by
+ *     {@link #together(Expression, AlgebraicStructure)}: {@code 1 / x + 1 / y} is {@code (x + y) / (x y)}, but
+ *     {@code x + 1 / x} stays what it is. A denominator that is a product stays a product of its factors.</li>
  * </ul>
  * Otherwise, only the identities and the calculation of numbers are applied. That a structure has no commutative
  * multiplication, like the quaternions, is so taken into account: {@code a b - b a} is not {@code 0} then.
@@ -90,7 +93,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     public static <E extends AlgebraicElement<E>> Expression<E> simplify(Expression<E> expression, AlgebraicStructure<E> structure) {
         Simplifier<E> simplifier = new Simplifier<>(structure);
-        return simplifier.collect ? simplifier.expression(simplifier.sum(expression)) : simplifier.local(expression);
+        return simplifier.collect ? simplifier.written(simplifier.sum(expression)) : simplifier.local(expression);
     }
 
     /**
@@ -245,7 +248,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return times(sum(binary.getLeft()), sum(binary.getRight()));
             }
             if (operator == DIVISION && divisible) {
-                return divide(sum(binary.getLeft()), sum(binary.getRight()));
+                Map<Monomial<E>, E> numerator = sum(binary.getLeft());
+                return reciprocal(binary.getRight())
+                    .map(reciprocal -> times(numerator, reciprocal))
+                    .orElseGet(() -> divide(numerator, sum(binary.getRight())));
             }
             return atom(new BinaryOperation<>(operator, simplify(binary.getLeft()), simplify(binary.getRight())));
         }
@@ -261,7 +267,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return power(sum(unary.getOperand()), 2);
             }
             if (operator == RECIPROCAL && divisible) {
-                return power(sum(unary.getOperand()), -1);
+                return reciprocal(unary.getOperand()).orElseGet(() -> power(sum(unary.getOperand()), -1));
             }
             Expression<E> argument = simplify(unary.getOperand());
             if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP) {
@@ -277,7 +283,23 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     private Expression<E> simplify(Expression<E> expression) {
-        return expression(sum(expression));
+        return written(sum(expression));
+    }
+
+    /**
+     * The sum, written as an expression: as {@link #together(Map) one fraction} if more than one of its terms is a
+     * fraction, and else as a sum of terms.
+     */
+    private Expression<E> written(Map<Monomial<E>, E> sum) {
+        if (divisible) {
+            long fractions = sum.keySet().stream()
+                .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))
+                .count();
+            if (fractions > 1) {
+                return together(sum);
+            }
+        }
+        return expression(sum);
     }
 
     private Map<Monomial<E>, E> constant(E value) {
@@ -953,6 +975,42 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return atom(new BinaryOperation<>(DIVISION, expression(a), expression(b)));
         }
         return times(a, power(b, -1));
+    }
+
+    /**
+     * The reciprocal of a product, or of a power (or square) of one, as the product of the reciprocals of its factors, so that a
+     * denominator like {@code x (x + 1)} stays a product of those factors, and is not multiplied out (to {@code x² + x}).
+     * Empty if it is not a product, or a factor is {@code 0}.
+     */
+    private Optional<Map<Monomial<E>, E>> reciprocal(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == SQR) {
+            return reciprocal(unary.getOperand()).map(reciprocal -> power(reciprocal, 2));
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            AlgebraicBinaryOperator operator = binary.getOperator();
+            if (isMultiplication(operator, structure)) {
+                Optional<Map<Monomial<E>, E>> left = reciprocalOfFactor(binary.getLeft());
+                Optional<Map<Monomial<E>, E>> right = reciprocalOfFactor(binary.getRight());
+                if (left.isPresent() && right.isPresent()) {
+                    return Optional.of(times(left.get(), right.get()));
+                }
+            } else if (binary instanceof IntPowerOperation<E> || operator == POWER) {
+                Optional<Long> exponent = integer(sum(binary.getRight()));
+                if (exponent.isPresent() && exponent.get() > 0) {
+                    return reciprocal(binary.getLeft()).map(reciprocal -> power(reciprocal, exponent.get()));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<Map<Monomial<E>, E>> reciprocalOfFactor(Expression<E> factor) {
+        Optional<Map<Monomial<E>, E>> reciprocal = reciprocal(factor);
+        if (reciprocal.isPresent()) {
+            return reciprocal;
+        }
+        Map<Monomial<E>, E> sum = sum(factor);
+        return sum.isEmpty() ? Optional.empty() : Optional.of(power(sum, -1));
     }
 
     /**
