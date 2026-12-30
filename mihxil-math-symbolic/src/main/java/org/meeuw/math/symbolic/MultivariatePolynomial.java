@@ -283,7 +283,8 @@ final class MultivariatePolynomial {
      * content as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables), and
      * factors {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as
      * polynomials in {@code v}, like in the rational root theorem. What remains, and is not linear in any of its
-     * variables, is factored by {@link Zassenhaus} (after a Kronecker substitution, if it has more variables), like
+     * variables, is factored by the algorithm of Zassenhaus, see
+     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization} (after a Kronecker substitution, if it has more variables), like
      * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}. Only that is not done for polynomials too large for it (of which the
      * substitution would have a degree over 400, our choice), so some of their factors may be not found.
      *
@@ -565,8 +566,8 @@ final class MultivariatePolynomial {
     /**
      * A factor of this primitive, square-free polynomial, of which no factor is linear in one of its variables, if it has
      * one. By Kronecker's substitution: its variables are substituted by {@code t}, {@code t^D}, {@code t^(D²)}, ...,
-     * with {@code D} larger than its degree in each of them, and that polynomial in {@code t} is factored by
-     * {@link Zassenhaus}. As {@code D} is larger than the degree of every factor in each variable, the substitution of
+     * with {@code D} larger than its degree in each of them, and that polynomial in {@code t} is factored, see
+     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}. As {@code D} is larger than the degree of every factor in each variable, the substitution of
      * every factor can be undone: the products of subsets of the factors in {@code t} are substituted back, and tried.
      * That argument, and this use of the substitution for factoring, are ours: the sources only give the substitution
      * (one-to-one for polynomials of lower degrees), and that Kronecker reduced factoring in more variables to factoring
@@ -611,20 +612,14 @@ final class MultivariatePolynomial {
             }
             substituted.merge(new Exponents(new int[]{exponent}), term.getValue(), RationalNumber::plus);
         }
-        MultivariatePolynomial univariate = new MultivariatePolynomial(1, substituted);
+        Polynomial<RationalNumber> univariate = new MultivariatePolynomial(1, substituted).univariate();
         // its irreducible factors, as often as they occur
-        List<BigInteger[]> factors = new ArrayList<>();
+        List<Polynomial<RationalNumber>> factors = new ArrayList<>();
         List<Integer> multiplicities = new ArrayList<>();
-        for (Map.Entry<MultivariatePolynomial, Integer> part : squareFree(univariate).entrySet()) {
-            int degree = part.getKey().degree(0);
-            BigInteger[] coefficients = new BigInteger[degree + 1];
-            Arrays.fill(coefficients, BigInteger.ZERO);
-            part.getKey().terms.forEach((exponents, coefficient) -> coefficients[exponents.exponents()[0]] = coefficient.getNumerator());
-            for (BigInteger[] factor : Zassenhaus.factor(coefficients)) {
-                factors.add(factor);
-                multiplicities.add(part.getValue());
-            }
-        }
+        org.meeuw.math.abstractalgebra.polynomial.Factorization.of(univariate).factors().forEach((factor, multiplicity) -> {
+            factors.add(factor);
+            multiplicities.add(multiplicity);
+        });
         if (factors.size() == 1 && multiplicities.get(0) == 1) {
             return Optional.empty();
         }
@@ -640,11 +635,9 @@ final class MultivariatePolynomial {
                 break;
             }
             counts[i]++;
-            BigInteger[] product = {BigInteger.ONE};
+            Polynomial<RationalNumber> product = PolynomialRing.RATIONAL_POLYNOMIALS.one();
             for (int j = 0; j < counts.length; j++) {
-                for (int c = 0; c < counts[j]; c++) {
-                    product = multiply(product, factors.get(j));
-                }
+                product = product.times(factors.get(j).pow(counts[j]));
             }
             Optional<MultivariatePolynomial> candidate = backSubstituted(product, occurring, base, limit);
             if (candidate.isPresent() && !candidate.get().isConstant() && dividedBy(candidate.get()).isPresent()) {
@@ -657,10 +650,11 @@ final class MultivariatePolynomial {
         return Optional.empty();
     }
 
-    private Optional<MultivariatePolynomial> backSubstituted(BigInteger[] univariate, List<Integer> occurring, int base, long limit) {
+    private Optional<MultivariatePolynomial> backSubstituted(Polynomial<RationalNumber> univariate, List<Integer> occurring, int base, long limit) {
         Map<Exponents, RationalNumber> result = new HashMap<>();
-        for (int e = 0; e < univariate.length; e++) {
-            if (univariate[e].signum() == 0) {
+        for (int e = 0; e <= univariate.degree(); e++) {
+            RationalNumber coefficient = univariate.getCoefficient(e);
+            if (coefficient.isZero()) {
                 continue;
             }
             if (e >= limit) {
@@ -672,20 +666,9 @@ final class MultivariatePolynomial {
                 exponents[v] = rest % base;
                 rest /= base;
             }
-            result.put(new Exponents(exponents), RationalNumber.of(univariate[e]));
+            result.put(new Exponents(exponents), coefficient);
         }
         return Optional.of(new MultivariatePolynomial(variables, result));
-    }
-
-    private static BigInteger[] multiply(BigInteger[] a, BigInteger[] b) {
-        BigInteger[] result = new BigInteger[a.length + b.length - 1];
-        Arrays.fill(result, BigInteger.ZERO);
-        for (int i = 0; i < a.length; i++) {
-            for (int j = 0; j < b.length; j++) {
-                result[i + j] = result[i + j].add(a[i].multiply(b[j]));
-            }
-        }
-        return result;
     }
 
     /**

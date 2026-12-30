@@ -44,6 +44,7 @@ module org.meeuw.math.algebras {
     exports org.meeuw.math.abstractalgebra.quaternions.q8;
     exports org.meeuw.math.abstractalgebra.rationalnumbers;
     exports org.meeuw.math.abstractalgebra.squareroots;
+    exports org.meeuw.math.abstractalgebra.algebraicnumbers;
     exports org.meeuw.math.abstractalgebra.bigdecimals;
     exports org.meeuw.math.abstractalgebra.strings;
     exports org.meeuw.math.abstractalgebra.trivial;

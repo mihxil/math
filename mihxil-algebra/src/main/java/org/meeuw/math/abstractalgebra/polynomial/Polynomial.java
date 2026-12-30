@@ -1,8 +1,9 @@
 package org.meeuw.math.abstractalgebra.polynomial;
 
 import java.lang.reflect.Array;
-import java.util.Arrays;
-import java.util.Objects;
+import java.math.BigInteger;
+import java.util.*;
+import java.util.function.Function;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.ArrayUtils;
@@ -214,6 +215,119 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         }
         Polynomial<E> inverse = ring.newElement(inverse(r0.getLeadingCoefficient()));
         return new Bezout<>(r0.times(inverse), s0.times(inverse), t0.times(inverse));
+    }
+
+    /**
+     * This polynomial divided by its leading coefficient, so that that is {@code 1}. The polynomial {@code 0} stays
+     * {@code 0}.
+     *
+     * @throws NotInvertibleException if the leading coefficient is not invertible
+     * @since 1.1
+     */
+    public Polynomial<E> monic() {
+        if (degree() < 0 || getLeadingCoefficient().isOne()) {
+            return this;
+        }
+        return times(inverse(getLeadingCoefficient()));
+    }
+
+    /**
+     * This polynomial with every coefficient multiplied by a number.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public Polynomial<E> times(E multiplier) {
+        E[] result = (E[]) Array.newInstance(ring.getCoefficientRing().getElementClass(), coefficients.length);
+        for (int i = 0; i < coefficients.length; i++) {
+            result[i] = coefficients[i].times(multiplier);
+        }
+        return ring.newElement(result);
+    }
+
+    /**
+     * The value of the polynomial at {@code x}, by Horner's method.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Horner%27s_method">Wikipedia: Horner's method</a>
+     * @since 1.1
+     */
+    public E apply(E x) {
+        E result = ring.getCoefficientRing().zero();
+        for (int i = coefficients.length - 1; i >= 0; i--) {
+            result = result.times(x).plus(coefficients[i]);
+        }
+        return result;
+    }
+
+    /**
+     * The polynomial with the same variable, of which the coefficients are the function of those of this one, in an
+     * other ring of coefficients, like the integers modulo a prime.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public <F extends AbelianRingElement<F>> Polynomial<F> map(AbelianRing<F> coefficientRing, Function<E, F> function) {
+        PolynomialRing<F> target = PolynomialRing.of(coefficientRing, ring.getVariable());
+        F[] result = (F[]) Array.newInstance(coefficientRing.getElementClass(), coefficients.length);
+        for (int i = 0; i < coefficients.length; i++) {
+            result[i] = function.apply(coefficients[i]);
+        }
+        return target.newElement(result);
+    }
+
+    /**
+     * This polynomial to the power {@code exponent}, modulo an other polynomial {@code modulus} (the remainder of the
+     * division by it), by repeated squaring, of which every result is taken modulo {@code modulus}, so that the degrees
+     * stay small.
+     *
+     * @throws NotInvertibleException if the leading coefficient of the modulus is not invertible
+     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation_by_squaring">Wikipedia: Exponentiation by squaring</a>
+     * @since 1.1
+     */
+    public Polynomial<E> powMod(BigInteger exponent, Polynomial<E> modulus) {
+        Polynomial<E> result = ring.one().dividedWithRemainder(modulus).remainder();
+        Polynomial<E> base = dividedWithRemainder(modulus).remainder();
+        for (int i = exponent.bitLength() - 1; i >= 0; i--) {
+            result = result.times(result).dividedWithRemainder(modulus).remainder();
+            if (exponent.testBit(i)) {
+                result = result.times(base).dividedWithRemainder(modulus).remainder();
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Its square-free decomposition: monic polynomials without repeated factors, which are coprime, with how often they
+     * occur, of which the product (to those powers) is this polynomial divided by its leading coefficient. By Yun's
+     * algorithm, by greatest common divisors with the derivative, which is only right if the coefficients are those of a
+     * field of characteristic zero, like the rational numbers. A constant polynomial has none.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Square-free_polynomial#Yun's_algorithm">Wikipedia: Square-free
+     * polynomial, Yun's algorithm</a>
+     * @since 1.1
+     */
+    public Map<Polynomial<E>, Integer> squareFree() {
+        Map<Polynomial<E>, Integer> result = new LinkedHashMap<>();
+        if (degree() < 1) {
+            return result;
+        }
+        Polynomial<E> derivative = derivative();
+        Polynomial<E> a = gcd(derivative);
+        Polynomial<E> b = dividedWithRemainder(a).quotient();
+        Polynomial<E> c = derivative.dividedWithRemainder(a).quotient();
+        Polynomial<E> d = c.minus(b.derivative());
+        int i = 1;
+        while (b.degree() > 0) {
+            a = b.gcd(d);
+            if (a.degree() > 0) {
+                result.put(a, i);
+            }
+            b = b.dividedWithRemainder(a).quotient();
+            c = d.dividedWithRemainder(a).quotient();
+            d = c.minus(b.derivative());
+            i++;
+        }
+        return result;
     }
 
     @SuppressWarnings("unchecked")

@@ -1,9 +1,12 @@
 package org.meeuw.test.math.abstractalgebra.polynomial;
 
+import java.math.BigInteger;
+
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.integers.IntegerElement;
+import org.meeuw.math.abstractalgebra.polynomial.Factorization;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial.Bezout;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -104,6 +107,59 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
             assertThat(a.dividedWithRemainder(bezout.gcd()).remainder().degree()).isEqualTo(-1);
             assertThat(b.dividedWithRemainder(bezout.gcd()).remainder().degree()).isEqualTo(-1);
         }
+    }
+
+    @Property
+    void squareFree(@ForAll("rationalPolynomials") Polynomial<RationalNumber> a, @ForAll("rationalPolynomials") Polynomial<RationalNumber> b) {
+        Assume.that(a.degree() > 0 && !b.isZero());
+        Polynomial<RationalNumber> f = a.times(a).times(b);
+        Polynomial<RationalNumber> product = RATIONAL_POLYNOMIALS.one();
+        for (var part : f.squareFree().entrySet()) {
+            assertThat(part.getKey().getLeadingCoefficient()).isEqualTo(RationalNumber.ONE);
+            assertThat(part.getKey().gcd(part.getKey().derivative()).degree()).isZero();
+            product = product.times(part.getKey().pow(part.getValue()));
+        }
+        assertThat(product).isEqualTo(f.monic());
+    }
+
+    @Property
+    void factorization(@ForAll("rationalPolynomials") Polynomial<RationalNumber> a, @ForAll("rationalPolynomials") Polynomial<RationalNumber> b) {
+        Polynomial<RationalNumber> f = a.times(b);
+        Factorization factorization = Factorization.of(f);
+        assertThat(factorization.product(RATIONAL_POLYNOMIALS)).isEqualTo(f);
+        for (Polynomial<RationalNumber> factor : factorization.factors().keySet()) {
+            assertThat(factor.degree()).isPositive();
+            assertThat(factor.getLeadingCoefficient().isPositive()).isTrue();
+        }
+    }
+
+    @Test
+    void factor() {
+        assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("x^4 + 4")).toString())
+            .isEqualTo("(2 + 2·x + x²) (2 - 2·x + x²)");
+        assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("x^5 - x^4 - x + 1")).toString())
+            .isEqualTo("(1 + x) (1 + x²) (-1 + x)²");
+        assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("1/2 x^2 - 1/8")).toString())
+            .isEqualTo("¹⁄₈ (1 + 2·x) (-1 + 2·x)");
+        assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("x^3 + x")).toString())
+            .isEqualTo("(x) (1 + x²)");
+        // irreducible, according to sympy
+        assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("6x^4 + 5x^3 - 33x^2 - 26x + 8")).factors()).hasSize(1);
+        assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("-3")).toString()).isEqualTo("-3");
+    }
+
+    @Test
+    void monicAndApply() {
+        Polynomial<RationalNumber> f = RATIONAL_POLYNOMIALS.fromString("2x^2 - 4");
+        assertThat(f.monic().toString()).isEqualTo("-2 + x²");
+        assertThat(f.apply(RationalNumber.of(3))).isEqualTo(RationalNumber.of(14));
+    }
+
+    @Test
+    void powMod() {
+        // x^5 modulo x^2 + 1 is x, since x^4 = 1
+        Polynomial<RationalNumber> x = RATIONAL_POLYNOMIALS.fromString("x");
+        assertThat(x.powMod(BigInteger.valueOf(5), RATIONAL_POLYNOMIALS.fromString("x^2 + 1"))).isEqualTo(x);
     }
 
     @Provide

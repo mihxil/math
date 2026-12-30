@@ -1,0 +1,476 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.abstractalgebra.algebraicnumbers;
+
+import java.math.BigInteger;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import org.checkerframework.checker.nullness.qual.NonNull;
+import org.meeuw.math.Example;
+import org.meeuw.math.Randomizable;
+import org.meeuw.math.Synonym;
+import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
+import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
+import org.meeuw.math.abstractalgebra.polynomial.Factorization;
+import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
+import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
+import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.exceptions.InvalidStructureCreationException;
+import org.meeuw.math.text.JavadocLinks;
+
+/**
+ * The field {@code ℚ(α)} of the rational numbers extended with a real root {@code α} of an irreducible polynomial
+ * {@code m} with rational coefficients, its minimal polynomial: the numbers {@code c₀ + c₁ α + ... + cₙ₋₁ αⁿ⁻¹}, with
+ * rational coefficients {@code cᵢ}, of which {@code n} is the degree of {@code m}. They are calculated with exactly:
+ * multiplied modulo {@code m}, as {@code m(α) = 0}, and divided by the inverse modulo {@code m}, which exists, as
+ * {@code m} is irreducible.
+ * <p>
+ * Which root {@code α} is, is kept as an interval with rational bounds that contains only that root of {@code m}, found
+ * with a Sturm sequence, and made smaller when that is needed to tell the sign of a number, or to approximate it.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Algebraic_number_field">Wikipedia: Algebraic number field</a>
+ * @see <a href="https://en.wikipedia.org/wiki/Minimal_polynomial_(field_theory)">Wikipedia: Minimal polynomial (field
+ * theory)</a>
+ * @see <a href="https://en.wikipedia.org/wiki/Sturm%27s_theorem">Wikipedia: Sturm's theorem</a>
+ * @since 1.1
+ */
+public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNumber>
+    implements ScalarField<AlgebraicNumber, BigDecimalElement>, Streamable<AlgebraicNumber>, Randomizable<AlgebraicNumber> {
+
+    private static final Map<List<Object>, AlgebraicNumberField> INSTANCES = new ConcurrentHashMap<>();
+
+    /**
+     * The field of the real cube root of {@code 2}, the root of {@code x³ - 2}.
+     */
+    @Example(Field.class)
+    public static final AlgebraicNumberField CUBE_ROOT_OF_TWO = of(
+        PolynomialRing.RATIONAL_POLYNOMIALS.fromString("x^3 - 2"), 0);
+
+    private final Polynomial<RationalNumber> minimal;
+    private final int index;
+    private final List<Polynomial<RationalNumber>> sturm;
+    private final PolynomialRing<RationalNumber> ring;
+    private final AlgebraicNumber zero;
+    private final AlgebraicNumber one;
+
+    /**
+     * The interval {@code (lower, upper]} that contains {@code α} and no other root of the minimal polynomial. For a
+     * minimal polynomial of degree 1, {@code α} is rational, and both are {@code α}.
+     */
+    private RationalNumber lower;
+    private RationalNumber upper;
+
+    /**
+     * The field of a real root of an irreducible polynomial.
+     *
+     * @param polynomial an irreducible polynomial with rational coefficients
+     * @param index      which of its real roots, counted from {@code 0}, from small to large
+     * @throws InvalidStructureCreationException if it is not irreducible, or has no such root
+     */
+    public static AlgebraicNumberField of(Polynomial<RationalNumber> polynomial, int index) {
+        Polynomial<RationalNumber> monic = polynomial.monic();
+        return INSTANCES.computeIfAbsent(List.of(monic, index), k -> new AlgebraicNumberField(monic, index));
+    }
+
+    /**
+     * The fields of the real roots of a polynomial with rational coefficients: of every root of every irreducible
+     * factor of it, so not those with a rational root (which are the rational numbers themselves) and not those
+     * without real roots.
+     */
+    public static List<AlgebraicNumber> realRoots(Polynomial<RationalNumber> polynomial) {
+        List<AlgebraicNumber> result = new ArrayList<>();
+        for (Polynomial<RationalNumber> factor : Factorization.of(polynomial).factors().keySet()) {
+            if (factor.degree() < 2) {
+                continue;
+            }
+            int count = rootCount(sturm(factor.monic()));
+            for (int i = 0; i < count; i++) {
+                result.add(of(factor, i).generator());
+            }
+        }
+        return result;
+    }
+
+    private AlgebraicNumberField(Polynomial<RationalNumber> minimal, int index) {
+        super(AlgebraicNumber.class);
+        if (minimal.degree() < 1) {
+            throw new InvalidStructureCreationException(minimal + " has no roots");
+        }
+        Factorization factorization = Factorization.of(minimal);
+        if (factorization.factors().size() != 1 || factorization.factors().values().iterator().next() != 1) {
+            throw new InvalidStructureCreationException(minimal + " is not irreducible: " + factorization);
+        }
+        this.minimal = minimal;
+        this.index = index;
+        this.sturm = sturm(minimal);
+        this.ring = PolynomialRing.of(RationalNumbers.INSTANCE, name(minimal, index));
+        List<RationalNumber[]> intervals = isolate(sturm, rootCount(sturm));
+        if (index < 0 || index >= intervals.size()) {
+            throw new InvalidStructureCreationException(minimal + " has no real root " + index + ", it has " + intervals.size());
+        }
+        this.lower = intervals.get(index)[0];
+        this.upper = intervals.get(index)[1];
+        this.zero = new AlgebraicNumber(this, ring.zero());
+        this.one = new AlgebraicNumber(this, ring.one());
+    }
+
+    /**
+     * The minimal polynomial of {@link #generator() α}, monic.
+     */
+    public Polynomial<RationalNumber> getMinimalPolynomial() {
+        return minimal;
+    }
+
+    /**
+     * Which of the real roots of the minimal polynomial {@link #generator() α} is, counted from {@code 0}, from small to
+     * large.
+     */
+    public int getIndex() {
+        return index;
+    }
+
+    /**
+     * The degree of the field over the rational numbers, which is that of its minimal polynomial.
+     */
+    public int getDegree() {
+        return minimal.degree();
+    }
+
+    /**
+     * The root {@code α} of the minimal polynomial that generates the field.
+     */
+    @Synonym("α")
+    public AlgebraicNumber generator() {
+        if (minimal.degree() == 1) {
+            return element(lower);
+        }
+        return new AlgebraicNumber(this, ring.newElement(RationalNumber.ZERO, RationalNumber.ONE));
+    }
+
+    /**
+     * A rational number, as an element of this field.
+     */
+    public AlgebraicNumber element(RationalNumber rational) {
+        return new AlgebraicNumber(this, ring.newElement(rational));
+    }
+
+    /**
+     * The polynomial in {@code α}, with rational coefficients, as an element of the field: its remainder after division
+     * by the minimal polynomial.
+     */
+    public AlgebraicNumber element(Polynomial<RationalNumber> polynomial) {
+        return new AlgebraicNumber(this, reduce(polynomial));
+    }
+
+    Polynomial<RationalNumber> reduce(Polynomial<RationalNumber> polynomial) {
+        return ring(polynomial).dividedWithRemainder(ring(minimal)).remainder();
+    }
+
+    Polynomial<RationalNumber> ring(Polynomial<RationalNumber> polynomial) {
+        return polynomial.getStructure().equals(ring) ? polynomial : ring.newElement(coefficients(polynomial));
+    }
+
+    private static RationalNumber[] coefficients(Polynomial<RationalNumber> polynomial) {
+        RationalNumber[] result = new RationalNumber[Math.max(polynomial.degree() + 1, 0)];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = polynomial.getCoefficient(i);
+        }
+        return result;
+    }
+
+    PolynomialRing<RationalNumber> getRing() {
+        return ring;
+    }
+
+    @Override
+    @Synonym("0")
+    public AlgebraicNumber zero() {
+        return zero;
+    }
+
+    @Override
+    @Synonym("1")
+    public AlgebraicNumber one() {
+        return one;
+    }
+
+    @Override
+    public boolean multiplicationIsCommutative() {
+        return true;
+    }
+
+    @Override
+    public Cardinality getCardinality() {
+        return Cardinality.ALEPH_0;
+    }
+
+    @Override
+    public CompleteScalarField<BigDecimalElement> completedField() {
+        return BigDecimalField.INSTANCE;
+    }
+
+    /**
+     * The rational number nearest to it, see {@link RationalNumbers#approx(BigDecimalElement)}.
+     */
+    @Override
+    public AlgebraicNumber approx(BigDecimalElement bigDecimalElement) {
+        return element(RationalNumbers.INSTANCE.approx(bigDecimalElement));
+    }
+
+    @Override
+    public BigDecimalElement complete(AlgebraicNumber algebraicNumber) {
+        return algebraicNumber.bigDecimalElement();
+    }
+
+    @Override
+    public Set<AlgebraicStructure<?>> getSuperGroups() {
+        return Set.of(BigDecimalField.INSTANCE, RealField.INSTANCE);
+    }
+
+    /**
+     * All of them, in levels: level {@code n} has the polynomials in {@code α} with coefficients among the first
+     * {@code n} rational numbers of {@link RationalNumbers#stream()}, which were not in an earlier level.
+     */
+    @Override
+    public Stream<AlgebraicNumber> stream() {
+        return IntStream.iterate(1, n -> n + 1)
+            .boxed()
+            .flatMap(this::level);
+    }
+
+    private Stream<AlgebraicNumber> level(int n) {
+        List<RationalNumber> coefficients = RationalNumbers.INSTANCE.stream()
+            .limit(n)
+            .toList();
+        int degree = minimal.degree();
+        return Stream.iterate(new int[degree], Objects::nonNull, counters -> next(counters, n))
+            .filter(counters -> Arrays.stream(counters).anyMatch(i -> i == n - 1))
+            .map(counters -> {
+                RationalNumber[] c = new RationalNumber[degree];
+                for (int i = 0; i < degree; i++) {
+                    c[i] = coefficients.get(counters[i]);
+                }
+                return new AlgebraicNumber(this, ring.newElement(c));
+            });
+    }
+
+    /**
+     * The next array of digits in base {@code base}, or {@code null} after the last one.
+     */
+    private static int[] next(int[] counters, int base) {
+        int[] result = counters.clone();
+        for (int i = 0; i < result.length; i++) {
+            if (++result[i] < base) {
+                return result;
+            }
+            result[i] = 0;
+        }
+        return null;
+    }
+
+    /**
+     * Polynomials in {@code α} of up to the degree of the field, with coefficients with small numerators and
+     * denominators.
+     */
+    @Override
+    public AlgebraicNumber nextRandom(Random random) {
+        RationalNumber[] coefficients = new RationalNumber[minimal.degree()];
+        for (int i = 0; i < coefficients.length; i++) {
+            coefficients[i] = random.nextInt(3) == 0 ? RationalNumber.ZERO : RationalNumber.of(random.nextInt(21) - 10, 1 + random.nextInt(6));
+        }
+        return new AlgebraicNumber(this, ring.newElement(coefficients));
+    }
+
+    /**
+     * Parses a polynomial in {@code α}, like {@code 1 + 2α}, written with the name of {@code α} (see
+     * {@link #toString()}).
+     */
+    @Override
+    public AlgebraicNumber fromString(String string) {
+        return element(ring.fromString(string));
+    }
+
+    /**
+     * The interval of rational numbers {@code (lower, upper]} that contains {@code α}, and is smaller than
+     * {@code width}.
+     */
+    synchronized RationalNumber[] interval(RationalNumber width) {
+        if (minimal.degree() > 1) {
+            int sign = minimal.apply(upper).signum();
+            while (upper.minus(lower).compareTo(width) > 0) {
+                RationalNumber middle = lower.plus(upper).dividedBy(2);
+                if (minimal.apply(middle).signum() == sign) {
+                    upper = middle;
+                } else {
+                    lower = middle;
+                }
+            }
+        }
+        return new RationalNumber[]{lower, upper};
+    }
+
+    synchronized RationalNumber[] interval() {
+        return new RationalNumber[]{lower, upper};
+    }
+
+    /**
+     * The Sturm sequence of a polynomial without repeated roots: the polynomial, its derivative, and the negated
+     * remainders of the divisions of each by the next.
+     */
+    static List<Polynomial<RationalNumber>> sturm(Polynomial<RationalNumber> polynomial) {
+        List<Polynomial<RationalNumber>> result = new ArrayList<>();
+        result.add(polynomial);
+        Polynomial<RationalNumber> next = polynomial.derivative();
+        while (next.degree() >= 0) {
+            result.add(next);
+            next = result.get(result.size() - 2).dividedWithRemainder(next).remainder().negation();
+        }
+        return result;
+    }
+
+    /**
+     * The number of sign changes in the values of a Sturm sequence at {@code x}, of which zeros are skipped.
+     */
+    private static int variations(List<Polynomial<RationalNumber>> sturm, RationalNumber x) {
+        int result = 0;
+        int previous = 0;
+        for (Polynomial<RationalNumber> p : sturm) {
+            int sign = p.apply(x).signum();
+            if (sign != 0) {
+                if (previous != 0 && sign != previous) {
+                    result++;
+                }
+                previous = sign;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The number of sign changes of a Sturm sequence at {@code -∞} minus those at {@code ∞}: the number of real roots.
+     */
+    private static int rootCount(List<Polynomial<RationalNumber>> sturm) {
+        int atMinusInfinity = 0;
+        int atInfinity = 0;
+        int previousMinus = 0;
+        int previousPlus = 0;
+        for (Polynomial<RationalNumber> p : sturm) {
+            int plus = p.getLeadingCoefficient().signum();
+            int minus = p.degree() % 2 == 0 ? plus : -plus;
+            if (previousPlus != 0 && plus != previousPlus) {
+                atInfinity++;
+            }
+            if (previousMinus != 0 && minus != previousMinus) {
+                atMinusInfinity++;
+            }
+            previousPlus = plus;
+            previousMinus = minus;
+        }
+        return atMinusInfinity - atInfinity;
+    }
+
+    /**
+     * Intervals {@code (lower, upper]}, from small to large, each of which contains one of the real roots of the
+     * polynomial of the Sturm sequence, by bisection of an interval that contains them all: from minus to plus the
+     * Cauchy bound, {@code 1 + max |cᵢ / cₙ|}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Geometrical_properties_of_polynomial_roots#Lagrange's_and_Cauchy's_bounds">Wikipedia:
+     * Geometrical properties of polynomial roots, Lagrange's and Cauchy's bounds</a>
+     */
+    private static List<RationalNumber[]> isolate(List<Polynomial<RationalNumber>> sturm, int count) {
+        Polynomial<RationalNumber> polynomial = sturm.get(0);
+        List<RationalNumber[]> result = new ArrayList<>();
+        if (polynomial.degree() == 1) {
+            RationalNumber root = polynomial.getCoefficient(0).negation().dividedBy(polynomial.getCoefficient(1));
+            result.add(new RationalNumber[]{root, root});
+            return result;
+        }
+        RationalNumber bound = RationalNumber.ZERO;
+        for (int i = 0; i < polynomial.degree(); i++) {
+            RationalNumber c = polynomial.getCoefficient(i).dividedBy(polynomial.getLeadingCoefficient()).abs();
+            if (c.compareTo(bound) > 0) {
+                bound = c;
+            }
+        }
+        bound = bound.plus(RationalNumber.ONE);
+        Deque<RationalNumber[]> todo = new ArrayDeque<>();
+        todo.push(new RationalNumber[]{bound.negation(), bound});
+        while (!todo.isEmpty()) {
+            RationalNumber[] interval = todo.pop();
+            int roots = variations(sturm, interval[0]) - variations(sturm, interval[1]);
+            if (roots == 1) {
+                result.add(interval);
+            } else if (roots > 1) {
+                RationalNumber middle = interval[0].plus(interval[1]).dividedBy(2);
+                todo.push(new RationalNumber[]{middle, interval[1]});
+                todo.push(new RationalNumber[]{interval[0], middle});
+            }
+        }
+        result.sort(Comparator.comparing(i -> i[0]));
+        assert result.size() == count;
+        return result;
+    }
+
+    /**
+     * The name of {@code α}: {@code √c} for the positive root of {@code x² - c}, and {@code α} otherwise.
+     */
+    private static String name(Polynomial<RationalNumber> minimal, int index) {
+        if (minimal.degree() == 2 && minimal.getCoefficient(1).isZero() && index == 1) {
+            RationalNumber c = minimal.getCoefficient(0).negation();
+            String radicand = c.getDenominator().equals(BigInteger.ONE) ? c.getNumerator().toString() : "(" + c + ")";
+            return "√" + radicand;
+        }
+        return "α";
+    }
+
+    @Override
+    public Optional<Description> getDescription() {
+        return Optional.of(Description.of(
+            "The rational numbers extended with %s, the %s real root of %s, with exact arithmetic."
+                .formatted(ring.getVariable(), ordinal(index + 1), minimal),
+            JavadocLinks.of(AlgebraicNumberField.class)));
+    }
+
+    private static String ordinal(int n) {
+        return switch (n) {
+            case 1 -> "first";
+            case 2 -> "second";
+            case 3 -> "third";
+            default -> n + "th";
+        };
+    }
+
+    @Override
+    public @NonNull String toString() {
+        return "ℚ(" + ring.getVariable() + ")";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof AlgebraicNumberField that && minimal.equals(that.minimal) && index == that.index;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(minimal, index);
+    }
+}

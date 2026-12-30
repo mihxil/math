@@ -87,8 +87,9 @@ class RealFieldComparedWithBigDecimalFieldTest {
                 }
                 RealNumber a = exactly(r1.doubleValue());
                 RealNumber b = exactly(big2.doubleValue());
-                BigDecimalElement ba = BigDecimalElement.of(r1);
-                BigDecimalElement bb = BigDecimalElement.of(big2);
+                // the same numbers as the doubles: those are exact, and their sum may be exact too
+                BigDecimalElement ba = BigDecimalElement.of(new BigDecimal(a.doubleValue()));
+                BigDecimalElement bb = BigDecimalElement.of(new BigDecimal(b.doubleValue()));
 
                 try {
                     RealNumber applied = operator.apply(a, b);
