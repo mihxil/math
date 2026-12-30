@@ -46,9 +46,11 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
  *     {@code x + 1}, by their greatest common divisor, and {@code (x² - y²) / (x - y)} is {@code x + y}, by factoring them
  *     (see {@link #factor(Expression, AlgebraicStructure)}), if their coefficients are rational,</li>
  *     <li>the terms are sorted by their degree, highest first, like those of a polynomial,</li>
- *     <li>if more than one of the terms is a fraction, they are written as one fraction, as by
- *     {@link #together(Expression, AlgebraicStructure)}: {@code 1 / x + 1 / y} is {@code (x + y) / (x y)}, but
- *     {@code x + 1 / x} stays what it is. A denominator that is a product stays a product of its factors.</li>
+ *     <li>if more than one of the terms is a fraction, they are written as one fraction, with its numerator and
+ *     denominator factored, as by {@link #factor(Expression, AlgebraicStructure)}: {@code 1 / x + 1 / y} is
+ *     {@code (x + y) / (x y)}, and {@code (x² + 2 x + 1) / (x + y)} is {@code (x + 1)² / (x + y)}, but
+ *     {@code x + 1 / x} stays what it is, and so does a polynomial, like {@code x² + 2 x + 1}. A denominator that is a
+ *     product stays a product of its factors.</li>
  * </ul>
  * Otherwise, only the identities and the calculation of numbers are applied. That a structure has no commutative
  * multiplication, like the quaternions, is so taken into account: {@code a b - b a} is not {@code 0} then.
@@ -296,7 +298,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))
                 .count();
             if (fractions > 1) {
-                return together(sum);
+                return negatable ? factorized(sum) : together(sum);
             }
         }
         return expression(sum);
