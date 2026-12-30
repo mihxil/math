@@ -1587,7 +1587,8 @@ writes an expression back with the necessary brackets. The <a href="https://mihx
 </div>
 <div class="paragraph">
 <p><code>Simplifier</code> simplifies them: numbers are calculated, as long as the result is exact, like terms are collected, terms are
-multiplied out, common factors of polynomials are cancelled (like <code>(x^2 - y^2) / (x - y)</code>, which is <code>x + y</code>), and <code>sin(x)^2 + cos(x)^2</code> is <code>1</code>. It can
+multiplied out, common factors of polynomials are cancelled (like <code>(x^2 - y^2) / (x - y)</code>, which is <code>x + y</code>), and <code>sin(x)^2 + cos(x)^2</code> is <code>1</code>. If more than one of its terms is a fraction, they are
+written as one, so <code>1 / x + 1 / y</code> is <code>(x + y) / (x y)</code>. It can
 also put the terms of an expression together as one fraction (<code>together</code>), multiply it out (<code>expand</code>), and factor it
 (<code>factor</code>), for polynomials with rational coefficients, in one or more variables. <code>Differentiator</code> gives derivatives.</p>
 </div>
