@@ -7,7 +7,7 @@ image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-symbolic.svg?color
 Calculates with the expressions of <<_math_parser,math parser>> themselves, symbolically (`org.meeuw.math.symbolic`).
 
 `Simplifier` simplifies them: numbers are calculated, as long as the result is exact, like terms are collected, terms are
-multiplied out, common factors of polynomials in one variable are cancelled, and `sin(x)^2 + cos(x)^2` is `1`. It can
+multiplied out, common factors of polynomials are cancelled (like `(x^2 - y^2) / (x - y)`, which is `x + y`), and `sin(x)^2 + cos(x)^2` is `1`. It can
 also put the terms of an expression together as one fraction (`together`), multiply it out (`expand`), and factor it
 (`factor`), for polynomials with rational coefficients, in one or more variables. `Differentiator` gives derivatives.
 
