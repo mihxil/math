@@ -562,6 +562,43 @@ image:{docs}/shapes/ellipsoids.svg[width=200,title="ellipsoids", link="{docs}/sh
 image:{docs}/shapes/ellipsoids-filled.svg[width=200,title="filled ellipsoids", link="{docs}/shapes/ellipsoids-filled.svg"]
 image:{docs}/shapes/ellipsoids-turning.svg[width=200,title="turning ellipsoid", link="{docs}/shapes/ellipsoids-turning.svg"]
 
+=== Tori
+
+A ring torus (`Torus`, with its major radius `R` and its minor radius `r`, around the y-axis) is not convex, so it
+hides parts of itself, and other solids may be seen through its hole (`SVGTorus.settings`). Its outline is
+calculated exactly, and what is behind it by marching along the lines of sight. Filled, it is painted in small, shaded
+faces. It does not turn yet.
+
+[source,java]
+----
+@Test
+void tori() throws Exception {
+    tori("tori.svg", t -> {});
+    tori("tori-filled.svg", t -> t.fill("#cc9944"));
+}
+/**
+ * A tilted torus, with a sphere in its hole, and a cube behind it, and a small one in front.
+ */
+void tori(String file, Consumer<SVGTorus.Builder<RationalNumber, BigDecimalElement>> torus) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    document.addSolid(new LocatedSolid<>(
+        new Torus<>(RationalNumber.of(45), RationalNumber.of(15)), point(-20, 0, 0), turned(point(1, 0, 0), 60)),
+        SVGTorus.settings(torus));
+    document.addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(22)), point(-20, 0, 0)), b -> {});
+    document.addSolid(new LocatedSolid<>(new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(40)), point(55, -20, -60)), b -> {});
+    document.addSolid(new LocatedSolid<>(
+        new Torus<>(RationalNumber.of(14), RationalNumber.of(5)), point(60, 40, 30), turned(point(1, 1, 0), 30)), SVGTorus.settings(torus));
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/tori.svg[width=200,title="tori", link="{docs}/shapes/tori.svg"]
+image:{docs}/shapes/tori-filled.svg[width=200,title="filled tori", link="{docs}/shapes/tori-filled.svg"]
+
 === Cylinders and cones
 
 Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (`rulings`, one of
