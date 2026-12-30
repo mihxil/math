@@ -30,8 +30,8 @@ export const JAR_SIZES = {
     "mihxil-math-1.1-SNAPSHOT.jar": 356948,
     "mihxil-math-parser-1.1-SNAPSHOT.jar": 85968,
     "mihxil-physics-1.1-SNAPSHOT.jar": 197849,
-    "mihxil-shapes-1.1-SNAPSHOT.jar": 447561,
+    "mihxil-shapes-1.1-SNAPSHOT.jar": 482564,
     "mihxil-statistics-1.1-SNAPSHOT.jar": 86365,
     "mihxil-time-1.1-SNAPSHOT.jar": 114504,
-    "original-mihxil-demo-1.1-SNAPSHOT.jar": 95730,
+    "original-mihxil-demo-1.1-SNAPSHOT.jar": 95842,
 };
