@@ -1860,7 +1860,8 @@ image:{docs}/shapes/ellipsoids-turning.svg[width=200,title="turning ellipsoid", 
 A ring torus (`Torus`, with its major radius `R` and its minor radius `r`, around the y-axis) is not convex, so it
 hides parts of itself, and other solids may be seen through its hole (`SVGTorus.settings`). Its outline is
 calculated exactly, and what is behind it by marching along the lines of sight. Filled, it is painted in small, shaded
-faces. It does not turn yet.
+faces. With a period it turns: then the parts of its lines that are seen, and that are hidden, are followed from frame
+to frame, and its fill is the union of the balls around its central circle that sweep it.
 
 [source,java]
 ----
@@ -1868,6 +1869,8 @@ faces. It does not turn yet.
 void tori() throws Exception {
     tori("tori.svg", t -> {});
     tori("tori-filled.svg", t -> t.fill("#cc9944"));
+    tori("tori-turning.svg", t -> t.period(Duration.ofSeconds(20)));
+    tori("tori-turning-filled.svg", t -> t.period(Duration.ofSeconds(20)).fill("#cc9944"));
 }
 /**
  * A tilted torus, with a sphere in its hole, and a cube behind it, and a small one in front.
@@ -1891,6 +1894,8 @@ void tori(String file, Consumer<SVGTorus.Builder<RationalNumber, BigDecimalEleme
 
 image:{docs}/shapes/tori.svg[width=200,title="tori", link="{docs}/shapes/tori.svg"]
 image:{docs}/shapes/tori-filled.svg[width=200,title="filled tori", link="{docs}/shapes/tori-filled.svg"]
+image:{docs}/shapes/tori-turning.svg[width=200,title="turning tori", link="{docs}/shapes/tori-turning.svg"]
+image:{docs}/shapes/tori-turning-filled.svg[width=200,title="turning filled tori", link="{docs}/shapes/tori-turning-filled.svg"]
 
 === Cylinders and cones
 
