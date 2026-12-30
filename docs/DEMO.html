@@ -2041,7 +2041,7 @@ async solveOnServer() {
 <h2 id="demo_notebook">Notebook</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A notebook, a bit like Mathematica&#8217;s, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see <a href="./#_math_parser" target="_blank" rel="noopener"><code>mihxil-math-parser</code></a>. Enter one, and it is simplified, or ask for something else:</p>
+<p>A notebook, a bit like Mathematica&#8217;s, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see <a href="./#_math_symbolic" target="_blank" rel="noopener"><code>mihxil-math-symbolic</code></a>. Enter one, and it is simplified, or ask for something else:</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -2120,7 +2120,7 @@ async solveOnServer() {
     }
     <span class="predefined-type">Matcher</span> function = FUNCTION.matcher(trimmed);
     <span class="keyword">if</span> (!function.matches() || closing(trimmed, function.start(<span class="integer">2</span>) - <span class="integer">1</span>) != trimmed.length() - <span class="integer">1</span>) {
-        <span class="keyword">return</span> parse(trimmed).simplify(FIELD);
+        <span class="keyword">return</span> Simplifier.simplify(parse(trimmed), FIELD);
     }
     <span class="predefined-type">String</span> name = function.group(<span class="integer">1</span>);
     <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; arguments = arguments(function.group(<span class="integer">2</span>));
@@ -2135,19 +2135,19 @@ async solveOnServer() {
             <span class="keyword">if</span> (!variable.matches(<span class="string"><span class="delimiter">&quot;</span><span class="char">\\</span><span class="content">p{Alpha}</span><span class="char">\\</span><span class="content">w*</span><span class="delimiter">&quot;</span></span>)) {
                 <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Not a variable: </span><span class="delimiter">&quot;</span></span> + variable);
             }
-            yield expression(arguments.get(<span class="integer">0</span>)).derivative(variable, FIELD);
+            yield Differentiator.derivative(expression(arguments.get(<span class="integer">0</span>)), variable, FIELD);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Expand</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield expression(arguments.get(<span class="integer">0</span>)).expand(FIELD);
+            yield Simplifier.expand(expression(arguments.get(<span class="integer">0</span>)), FIELD);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Factor</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield expression(arguments.get(<span class="integer">0</span>)).factor(FIELD);
+            yield Simplifier.factor(expression(arguments.get(<span class="integer">0</span>)), FIELD);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Together</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield expression(arguments.get(<span class="integer">0</span>)).together(FIELD);
+            yield Simplifier.together(expression(arguments.get(<span class="integer">0</span>)), FIELD);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
@@ -3490,7 +3490,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 15:21:13 UTC
+Last updated 2026-12-30 15:25:53 UTC
 </div>
 </div>
 </body>
