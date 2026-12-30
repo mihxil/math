@@ -1987,6 +1987,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
     <option value="Expand[(x + 1)^3]">multiplied out</option>
     <option value="Factor[x^4 - 1]">factors</option>
+    <option value="Factor[x^4 + 4]">irreducible factors</option>
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
