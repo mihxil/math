@@ -6,12 +6,16 @@ image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-symbolic.svg?color
 
 Calculates with the expressions of <<_math_parser,math parser>> themselves, symbolically (`org.meeuw.math.symbolic`).
 
-`Simplifier` simplifies them: numbers are calculated, as long as the result is exact, like terms are collected, terms are
+`Simplifier` simplifies them: numbers are calculated, as long as the result is exact (and a coefficient that is a
+fraction is written as one, so `x / 2` stays `x / 2`, and is not `0.5 x`), like terms are collected, terms are
 multiplied out, common factors of polynomials are cancelled (like `(x^2 - y^2) / (x - y)`, which is `x + y`), and `sin(x)^2 + cos(x)^2` is `1`. If more than one of its terms is a fraction, they are
 written as one, with its numerator and denominator factored, so `1 / x + 1 / y` is `(x + y) / (x y)`, and
 `(x^2 + 2 * x + 1) / (x + y)` is `(x + 1)² / (x + y)`. It can
 also put the terms of an expression together as one fraction (`together`), multiply it out (`expand`), and factor it
-(`factor`), for polynomials with rational coefficients, in one or more variables. `Differentiator` gives derivatives.
+(`factor`), for polynomials with rational coefficients, in one or more variables. `Differentiator` gives derivatives,
+and `Integrator` integrals: of quotients of polynomials (by partial fractions), of elementary functions of linear
+arguments, and of polynomials times those (by parts). Its rational numbers and polynomials are the `RationalNumber` and
+`Polynomial` of <<_algebra,mihxil-algebra>>.
 
 [source,java]
 ----
@@ -19,6 +23,7 @@ Expression<RealNumber> expression = AST.formula("2 * x * (x + 1) - x^2", RealFie
 ExpressionFormatter.unicode(Simplifier.simplify(expression, RealField.INSTANCE));               // x² + 2 x
 ExpressionFormatter.unicode(Differentiator.derivative(expression, "x", RealField.INSTANCE));    // 2 x + 2
 ExpressionFormatter.unicode(Simplifier.factor(AST.formula("x^2 - y^2", RealField.INSTANCE), RealField.INSTANCE)); // (x + y) (x - y)
+ExpressionFormatter.unicode(Integrator.integral(AST.formula("x * exp(x)", RealField.INSTANCE), "x", RealField.INSTANCE)); // x exp(x) - exp(x)
 ----
 
 The link:https://mihxil.github.io/math/DEMO.html#demo_notebook[notebook demo] uses these, a bit like Mathematica.

@@ -1953,11 +1953,12 @@ async solveOnServer() {
 [#demo_notebook]
 = Notebook
 
-A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see link:{site}#_math_symbolic[`mihxil-math-symbolic`,window=_blank]. Enter one, and it is simplified, or ask for something else:
+A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, integrated, multiplied out, factored and put together as one fraction, see link:{site}#_math_symbolic[`mihxil-math-symbolic`,window=_blank]. Enter one, and it is simplified, or ask for something else:
 
 [TIP]
 ====
 - `D[x^2 * sin(x), x]` is the derivative to `x`, and they can be nested: `D[D[x^3, x], x]`
+- `Integrate[x * exp(x), x]` is an integral to `x` (without a constant), of quotients of polynomials, like `Integrate[1 / (x^2 + 1), x]`, and of elementary functions, also times polynomials
 - `Expand[...]` multiplies it out, like `Expand[(x + 1)^3]`, and `Factor[...]` makes a product of factors of it, like `Factor[x^3 - x]`
 - `Together[...]` makes one fraction of it, like `Together[1 / x + 1 / (x + 1)]`
 - `N[...]` gives the value, if there are no variables, like `N[sin(pi / 4)]`
@@ -1985,6 +1986,8 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="D[x^x, x]"></option>
     <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="Integrate[x^2 * sin(x), x]">an integral</option>
+    <option value="Integrate[1 / (x^2 - 1), x]">an integral by partial fractions</option>
     <option value="Expand[(x + 1)^3]">multiplied out</option>
     <option value="Factor[x^4 - 1]">factors</option>
     <option value="Factor[x^4 + 4]">irreducible factors</option>
@@ -2021,11 +2024,11 @@ static Expression<RealNumber> expression(String input) {
         }
         case "D" -> {
             arity(name, arguments, 2);
-            String variable = arguments.get(1).strip();
-            if (!variable.matches("\\p{Alpha}\\w*")) {
-                throw new IllegalArgumentException("Not a variable: " + variable);
-            }
-            yield Differentiator.derivative(expression(arguments.get(0)), variable, FIELD);
+            yield Differentiator.derivative(expression(arguments.get(0)), variable(arguments.get(1)), FIELD);
+        }
+        case "Integrate" -> {
+            arity(name, arguments, 2);
+            yield Integrator.integral(expression(arguments.get(0)), variable(arguments.get(1)), FIELD);
         }
         case "Expand" -> {
             arity(name, arguments, 1);
@@ -2043,7 +2046,7 @@ static Expression<RealNumber> expression(String input) {
             arity(name, arguments, 1);
             yield new Value<>(value(expression(arguments.get(0))));
         }
-        default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, N, Simplify and Together");
+        default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Simplify and Together");
     };
 }
 ----
