@@ -233,6 +233,12 @@ final class MultivariatePolynomial {
      * the terms only works out if it is divisible.
      */
     Optional<MultivariatePolynomial> dividedBy(MultivariatePolynomial divisor) {
+        if (divisor.isZero()) {
+            throw new ArithmeticException("Division by zero");
+        }
+        if (isZero()) {
+            return Optional.of(this);
+        }
         for (int v = 0; v < variables; v++) {
             if (divisor.degree(v) > degree(v)) {
                 return Optional.empty();
@@ -288,11 +294,13 @@ final class MultivariatePolynomial {
 
     /**
      * The polynomial as a product of factors, that are irreducible, if they are linear in one of their variables, or
-     * if none of them has a factor that is: its content, the powers of variables it can be divided by, the content of it
-     * as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables), and factors
-     * {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as polynomials in
-     * {@code v}, like in the rational root theorem. A factor that is not linear in any of its variables, and has no factor
-     * that is, is not found, like the factors of {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}.
+     * if none of them has a factor that is: its content, the powers of variables it can be divided by, its
+     * {@link #squareFree(MultivariatePolynomial) square-free parts}, which give the repeated factors, and of those the
+     * content as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables), and
+     * factors {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as
+     * polynomials in {@code v}, like in the rational root theorem. A factor that occurs once, is not linear in any of its
+     * variables, and has no factor that is, is not found, like the factors of
+     * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: Rational root theorem</a>
      * @see <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">Wikipedia: Gauss's lemma (polynomials)</a>
@@ -322,27 +330,198 @@ final class MultivariatePolynomial {
         }
         rest = rest.dividedBy(new MultivariatePolynomial(polynomial.variables, Map.of(new Exponents(minimal), Rational.ONE))).orElseThrow();
 
-        Deque<MultivariatePolynomial> queue = new ArrayDeque<>();
         if (rest.isConstant()) {
-            content = content.times(rest.leading().getValue());
-        } else {
-            queue.add(rest);
+            return new Factorization(content.times(rest.leading().getValue()), factors);
         }
-        while (!queue.isEmpty()) {
-            MultivariatePolynomial next = queue.pop();
-            Optional<MultivariatePolynomial> factor = next.factor();
-            if (factor.isEmpty()) {
-                factors.merge(next, 1, Integer::sum);
-                continue;
+        // its square-free parts, and the number they are multiplied by
+        Map<MultivariatePolynomial, Integer> squareFree = squareFree(rest);
+        MultivariatePolynomial product = constant(polynomial.variables, Rational.ONE);
+        for (Map.Entry<MultivariatePolynomial, Integer> part : squareFree.entrySet()) {
+            for (int i = 0; i < part.getValue(); i++) {
+                product = product.times(part.getKey());
             }
-            MultivariatePolynomial other = next.dividedBy(factor.get()).orElseThrow();
-            for (MultivariatePolynomial part : List.of(factor.get(), other)) {
-                Rational c = part.content();
-                content = content.times(c);
-                queue.push(part.times(Rational.ONE.dividedBy(c)));
+        }
+        content = content.times(rest.dividedBy(product).orElseThrow().leading().getValue());
+
+        for (Map.Entry<MultivariatePolynomial, Integer> part : squareFree.entrySet()) {
+            int multiplicity = part.getValue();
+            Deque<MultivariatePolynomial> queue = new ArrayDeque<>();
+            queue.add(part.getKey());
+            while (!queue.isEmpty()) {
+                MultivariatePolynomial next = queue.pop();
+                Optional<MultivariatePolynomial> factor = next.factor();
+                if (factor.isEmpty()) {
+                    factors.merge(next, multiplicity, Integer::sum);
+                    continue;
+                }
+                MultivariatePolynomial other = next.dividedBy(factor.get()).orElseThrow();
+                for (MultivariatePolynomial p : List.of(factor.get(), other)) {
+                    Rational c = p.content();
+                    for (int i = 0; i < multiplicity; i++) {
+                        content = content.times(c);
+                    }
+                    queue.push(p.times(Rational.ONE.dividedBy(c)));
+                }
             }
         }
         return new Factorization(content, factors);
+    }
+
+    /**
+     * Its square-free decomposition: polynomials without repeated factors, with how often they occur, of which the
+     * product (to those powers) is this one, but for a number. First its content as a polynomial in one of its variables
+     * is taken out (and decomposed in the same way), and then its primitive part is decomposed by Yun's algorithm, by
+     * greatest common divisors with its derivative.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Square-free_polynomial#Yun's_algorithm">Wikipedia: Square-free
+     * polynomial, Yun's algorithm</a>
+     */
+    static Map<MultivariatePolynomial, Integer> squareFree(MultivariatePolynomial polynomial) {
+        Map<MultivariatePolynomial, Integer> result = new LinkedHashMap<>();
+        if (polynomial.isConstant()) {
+            return result;
+        }
+        int v = polynomial.mainVariable();
+        MultivariatePolynomial content = polynomial.content(v);
+        if (!content.isConstant()) {
+            squareFree(content).forEach((part, multiplicity) -> result.merge(part, multiplicity, Integer::sum));
+            squareFree(polynomial.dividedBy(content).orElseThrow()).forEach((part, multiplicity) -> result.merge(part, multiplicity, Integer::sum));
+            return result;
+        }
+        // Yun's algorithm
+        MultivariatePolynomial derivative = polynomial.derivative(v);
+        MultivariatePolynomial a = gcd(polynomial, derivative);
+        MultivariatePolynomial b = polynomial.dividedBy(a).orElseThrow();
+        MultivariatePolynomial c = derivative.dividedBy(a).orElseThrow();
+        MultivariatePolynomial d = c.minus(b.derivative(v));
+        int i = 1;
+        while (!b.isConstant()) {
+            a = gcd(b, d);
+            if (!a.isConstant()) {
+                result.merge(a, i, Integer::sum);
+            }
+            b = b.dividedBy(a).orElseThrow();
+            c = d.dividedBy(a).orElseThrow();
+            d = c.minus(b.derivative(v));
+            i++;
+        }
+        return result;
+    }
+
+    /**
+     * The greatest common divisor of two polynomials, primitive, with a positive leading coefficient: as polynomials in
+     * one of their variables, the greatest common divisor of their contents (with fewer variables), times that of their
+     * primitive parts, by the Euclidean algorithm with pseudo-remainders, keeping only the primitive parts of those.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Primitive_pseudo-remainder_sequence">Wikipedia:
+     * Polynomial greatest common divisor, Primitive pseudo-remainder sequence</a>
+     */
+    static MultivariatePolynomial gcd(MultivariatePolynomial a, MultivariatePolynomial b) {
+        if (a.isZero()) {
+            return b.isZero() ? b : b.normalized();
+        }
+        if (b.isZero()) {
+            return a.normalized();
+        }
+        if (a.isConstant() || b.isConstant()) {
+            return constant(a.variables, Rational.ONE);
+        }
+        int v = a.mainVariable();
+        if (b.degree(v) == 0) {
+            return gcd(a.content(v), b);
+        }
+        MultivariatePolynomial contentA = a.content(v);
+        MultivariatePolynomial contentB = b.content(v);
+        MultivariatePolynomial content = gcd(contentA, contentB);
+        MultivariatePolynomial pa = a.dividedBy(contentA).orElseThrow();
+        MultivariatePolynomial pb = b.dividedBy(contentB).orElseThrow();
+        if (pa.degree(v) < pb.degree(v)) {
+            MultivariatePolynomial swap = pa;
+            pa = pb;
+            pb = swap;
+        }
+        while (!pb.isZero()) {
+            if (pb.degree(v) == 0) {
+                pa = constant(a.variables, Rational.ONE);
+                break;
+            }
+            MultivariatePolynomial remainder = pa.pseudoRemainder(pb, v);
+            pa = pb;
+            pb = remainder.isZero() ? remainder : remainder.dividedBy(remainder.content(v)).orElseThrow();
+        }
+        return content.times(pa.dividedBy(pa.content(v)).orElseThrow()).normalized();
+    }
+
+    /**
+     * The remainder of {@code c a} divided by {@code b}, as polynomials in {@code variable}, for some {@code c}, a power
+     * of the leading coefficient of {@code b}, so that no fractions of the other variables are needed.
+     */
+    private MultivariatePolynomial pseudoRemainder(MultivariatePolynomial b, int variable) {
+        int degree = b.degree(variable);
+        List<MultivariatePolynomial> coefficients = b.coefficients(variable);
+        MultivariatePolynomial leading = coefficients.get(coefficients.size() - 1);
+        MultivariatePolynomial remainder = this;
+        while (!remainder.isZero() && remainder.degree(variable) >= degree) {
+            List<MultivariatePolynomial> rc = remainder.coefficients(variable);
+            MultivariatePolynomial lr = rc.get(rc.size() - 1);
+            MultivariatePolynomial shift = variable(variables, variable, remainder.degree(variable) - degree);
+            remainder = remainder.times(leading).minus(lr.times(shift).times(b));
+        }
+        return remainder;
+    }
+
+    /**
+     * As a polynomial in {@code variable}, the greatest common divisor of its coefficients, which are polynomials in the
+     * other variables.
+     */
+    MultivariatePolynomial content(int variable) {
+        MultivariatePolynomial result = null;
+        for (MultivariatePolynomial coefficient : coefficients(variable)) {
+            if (!coefficient.isZero()) {
+                result = result == null ? coefficient.normalized() : gcd(result, coefficient);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The derivative to {@code variable}.
+     */
+    MultivariatePolynomial derivative(int variable) {
+        Map<Exponents, Rational> result = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> {
+            int exponent = exponents.exponents()[variable];
+            if (exponent > 0) {
+                int[] lowered = exponents.exponents().clone();
+                lowered[variable]--;
+                result.merge(new Exponents(lowered), coefficient.times(Rational.of(BigInteger.valueOf(exponent))), Rational::plus);
+            }
+        });
+        return new MultivariatePolynomial(variables, result);
+    }
+
+    MultivariatePolynomial minus(MultivariatePolynomial other) {
+        return plus(other.times(Rational.ONE.negation()));
+    }
+
+    /**
+     * Primitive, with integer coefficients without common divisors, and a positive leading coefficient.
+     */
+    MultivariatePolynomial normalized() {
+        return times(Rational.ONE.dividedBy(content()));
+    }
+
+    /**
+     * The variable of which it has the highest degree (the first of those), which it depends on if it isn't constant.
+     */
+    private int mainVariable() {
+        int result = 0;
+        for (int v = 1; v < variables; v++) {
+            if (degree(v) > degree(result)) {
+                result = v;
+            }
+        }
+        return result;
     }
 
     /**

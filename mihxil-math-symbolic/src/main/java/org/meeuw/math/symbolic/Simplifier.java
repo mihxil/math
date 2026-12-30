@@ -141,9 +141,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * which the numerator and the denominator are factored, if they are polynomials with rational coefficients, and their
      * common factors cancelled. Its variables are the factors of its terms that are not numbers, like {@code x}, {@code y},
      * or {@code sin(x)}. So {@code x³ - x} is {@code x (x + 1) (x - 1)}, and {@code x² - y²} is {@code (x + y) (x - y)}.
-     * The factors found are those that are linear in one of their variables, and the factors of their coefficients as
+     * Repeated factors are found by a square-free decomposition, so {@code x⁴ + 2 x² + 1} is {@code (x² + 1)²}. The other
+     * factors found are those that are linear in one of their variables, and the factors of their coefficients as
      * polynomials in one of their variables (see {@link MultivariatePolynomial#factor(MultivariatePolynomial)}), so a
-     * factor that is not linear in any of its variables may be not found, like the factors of
+     * factor that occurs once, and is not linear in any of its variables, may be not found, like the factors of
      * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}.
      *
      * @param structure the structure of its elements, in which it must be possible to divide
