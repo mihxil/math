@@ -129,12 +129,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * The expression as a product of factors, like {@code Factor} of Mathematica: as {@link #together one fraction}, of
-     * which the numerator and the denominator are factored, if they are polynomials in one variable with rational
-     * coefficients. So {@code x³ - x} is {@code x (x + 1) (x - 1)}. Its factors are those of the form {@code q x - p}, with
-     * a rational root {@code p / q}, see the <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">rational root
-     * theorem</a>, and what remains, which is irreducible if its degree is not more than three (a polynomial of a higher
-     * degree may also be the product of factors of degree two, like {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}, which
-     * are not found).
+     * which the numerator and the denominator are factored, if they are polynomials with rational coefficients, and their
+     * common factors cancelled. Its variables are the factors of its terms that are not numbers, like {@code x}, {@code y},
+     * or {@code sin(x)}. So {@code x³ - x} is {@code x (x + 1) (x - 1)}, and {@code x² - y²} is {@code (x + y) (x - y)}.
+     * The factors found are those that are linear in one of their variables, and the factors of their coefficients as
+     * polynomials in one of their variables (see {@link MultivariatePolynomial#factor(MultivariatePolynomial)}), so a
+     * factor that is not linear in any of its variables may be not found, like the factors of
+     * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}.
      *
      * @param structure the structure of its elements, in which it must be possible to divide
      * @return an expression of the same value, for any values of its variables (that it has a value for)
@@ -527,7 +528,22 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 denominators.add(new Denominator<>(f.polynomial(), f.exponent() * d.exponent()));
             }
         }
-        Expression<E> product = product(numerator.factors());
+        // common factors
+        List<Denominator<E>> numerators = new ArrayList<>(numerator.factors());
+        for (int i = 0; i < numerators.size(); i++) {
+            for (int j = 0; j < denominators.size(); j++) {
+                Denominator<E> n = numerators.get(i);
+                Denominator<E> d = denominators.get(j);
+                if (n.polynomial().equals(d.polynomial())) {
+                    long common = Math.min(n.exponent(), d.exponent());
+                    numerators.set(i, new Denominator<>(n.polynomial(), n.exponent() - common));
+                    denominators.set(j, new Denominator<>(d.polynomial(), d.exponent() - common));
+                }
+            }
+        }
+        numerators.removeIf(d -> d.exponent() == 0);
+        denominators.removeIf(d -> d.exponent() == 0);
+        Expression<E> product = product(numerators);
         Expression<E> result;
         if (product == null) {
             result = new Value<>(coefficient);
@@ -543,8 +559,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The polynomial as a number times its factors, if it is one in one variable with rational coefficients, and else
-     * as itself.
+     * The polynomial as a number times its factors, if it is one with rational coefficients, see
+     * {@link MultivariatePolynomial#factor(MultivariatePolynomial)}, of which the variables are the factors of its terms
+     * that are not numbers (like {@code x}, or {@code sin(x)}), and else as itself.
      */
     private Factored<E> factored(Map<Monomial<E>, E> given) {
         Map<Monomial<E>, E> polynomial = numbersFolded(given);
@@ -552,75 +569,52 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (polynomial.size() == 1 && polynomial.keySet().iterator().next().isOne()) {
             return new Factored<>(polynomial.values().iterator().next(), List.of());
         }
-        Optional<Expression<E>> variable = variable(polynomial, polynomial);
-        if (variable.isEmpty()) {
-            return itself;
-        }
-        // as integers: the coefficients times the least common multiple of their denominators
-        List<E> coefficients = coefficients(polynomial, variable.get());
-        List<BigInteger[]> rationals = new ArrayList<>();
-        BigInteger lcm = BigInteger.ONE;
-        for (E c : coefficients) {
-            Optional<BigInteger[]> rational = rational(c);
+        // the variables, in the order of the factors of a term
+        List<Expression<E>> variables = polynomial.keySet().stream()
+            .flatMap(m -> m.factors().keySet().stream())
+            .distinct()
+            .sorted(Comparator.comparingInt((Expression<E> f) -> kind(f, structure)).thenComparing(ExpressionFormatter::unicode))
+            .toList();
+        Map<MultivariatePolynomial.Exponents, MultivariatePolynomial.Rational> terms = new HashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : polynomial.entrySet()) {
+            int[] exponents = new int[variables.size()];
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getKey() instanceof Value<E> || factor.getValue() < 0 || factor.getValue() > Integer.MAX_VALUE) {
+                    return itself;
+                }
+                exponents[variables.indexOf(factor.getKey())] = factor.getValue().intValue();
+            }
+            Optional<BigInteger[]> rational = rational(term.getValue());
             if (rational.isEmpty()) {
                 return itself;
             }
-            rationals.add(rational.get());
-            BigInteger d = rational.get()[1];
-            lcm = lcm.divide(lcm.gcd(d)).multiply(d);
+            terms.put(new MultivariatePolynomial.Exponents(exponents), MultivariatePolynomial.Rational.of(rational.get()[0], rational.get()[1]));
         }
-        List<BigInteger> integers = new ArrayList<>();
-        for (BigInteger[] rational : rationals) {
-            integers.add(rational[0].multiply(lcm).divide(rational[1]));
-        }
-        // the content, with the sign of the highest coefficient
-        BigInteger content = BigInteger.ZERO;
-        for (BigInteger i : integers) {
-            content = content.gcd(i);
-        }
-        if (integers.get(integers.size() - 1).signum() < 0) {
-            content = content.negate();
-        }
-        List<BigInteger> primitive = new ArrayList<>();
-        for (BigInteger i : integers) {
-            primitive.add(i.divide(content));
-        }
-        BigInteger reduced = content.gcd(lcm);
-        E numerator = integer(content.divide(reduced));
-        BigInteger denominator = lcm.divide(reduced);
-        E coefficient = denominator.equals(BigInteger.ONE) ? numerator : DIVISION.apply(numerator, integer(denominator));
+        MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(new MultivariatePolynomial(variables.size(), terms));
+        E coefficient = element(factorization.content());
         if (!acceptable(coefficient)) {
             return itself;
         }
         List<Denominator<E>> factors = new ArrayList<>();
-        // x to a power
-        int zeros = 0;
-        while (primitive.get(zeros).signum() == 0) {
-            zeros++;
-        }
-        if (zeros > 0) {
-            factors.add(new Denominator<>(Map.of(Monomial.of(variable.get(), 1), one), zeros));
-            primitive = new ArrayList<>(primitive.subList(zeros, primitive.size()));
-        }
-        // q x - p for the rational roots p / q
-        Map<List<BigInteger>, Long> found = new LinkedHashMap<>();
-        Optional<BigInteger[]> root;
-        while (primitive.size() > 2 && (root = rationalRoot(primitive)).isPresent()) {
-            BigInteger p = root.get()[0];
-            BigInteger q = root.get()[1];
-            primitive = dividedByLinear(primitive, p, q);
-            found.merge(List.of(p.negate(), q), 1L, Long::sum);
-        }
-        if (primitive.size() == 2) {
-            // what remains is linear itself
-            found.merge(List.of(primitive.get(0), primitive.get(1)), 1L, Long::sum);
-            primitive = List.of(BigInteger.ONE);
-        }
-        found.forEach((linear, multiplicity) -> factors.add(new Denominator<>(integerPolynomial(linear, variable.get()), multiplicity)));
-        if (primitive.size() > 1) {
-            factors.add(new Denominator<>(integerPolynomial(primitive, variable.get()), 1));
-        }
+        factorization.factors().forEach((factor, exponent) -> {
+            Map<Monomial<E>, E> sum = new LinkedHashMap<>();
+            factor.terms().forEach((exponents, c) -> {
+                Map<Expression<E>, Long> monomial = new LinkedHashMap<>();
+                for (int v = 0; v < variables.size(); v++) {
+                    if (exponents.exponents()[v] != 0) {
+                        monomial.put(variables.get(v), (long) exponents.exponents()[v]);
+                    }
+                }
+                sum.put(new Monomial<>(Collections.unmodifiableMap(monomial)), element(c));
+            });
+            factors.add(new Denominator<>(sum, exponent));
+        });
         return new Factored<>(coefficient, factors);
+    }
+
+    private E element(MultivariatePolynomial.Rational rational) {
+        E numerator = integer(rational.numerator());
+        return rational.denominator().equals(BigInteger.ONE) ? numerator : DIVISION.apply(numerator, integer(rational.denominator()));
     }
 
     /**
@@ -674,79 +668,6 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return Optional.of(new BigInteger[]{decimal.unscaledValue(), BigInteger.TEN.pow(decimal.scale())});
         }
         return Optional.empty();
-    }
-
-    /**
-     * The largest number of which the divisors are tried as numerators and denominators of roots. Our choice, to keep
-     * that cheap.
-     */
-    private static final BigInteger MAX_DIVIDED = BigInteger.valueOf(1_000_000_000_000L);
-
-    /**
-     * A root {@code p / q} of the polynomial with integer coefficients, of which the lowest isn't {@code 0}, if it has
-     * a rational one: {@code p} divides the lowest coefficient, and {@code q} the highest.
-     */
-    private static Optional<BigInteger[]> rationalRoot(List<BigInteger> polynomial) {
-        BigInteger lowest = polynomial.get(0).abs();
-        BigInteger highest = polynomial.get(polynomial.size() - 1).abs();
-        if (lowest.compareTo(MAX_DIVIDED) > 0 || highest.compareTo(MAX_DIVIDED) > 0) {
-            return Optional.empty();
-        }
-        for (BigInteger q : divisors(highest)) {
-            for (BigInteger p : divisors(lowest)) {
-                if (!p.gcd(q).equals(BigInteger.ONE)) {
-                    continue;
-                }
-                for (BigInteger signed : List.of(p, p.negate())) {
-                    // the value at p / q, times q^n
-                    BigInteger value = BigInteger.ZERO;
-                    int n = polynomial.size() - 1;
-                    for (int i = 0; i <= n; i++) {
-                        value = value.add(polynomial.get(i).multiply(signed.pow(i)).multiply(q.pow(n - i)));
-                    }
-                    if (value.signum() == 0) {
-                        return Optional.of(new BigInteger[]{signed, q});
-                    }
-                }
-            }
-        }
-        return Optional.empty();
-    }
-
-    private static List<BigInteger> divisors(BigInteger n) {
-        List<BigInteger> result = new ArrayList<>();
-        long value = n.longValueExact();
-        for (long d = 1; d * d <= value; d++) {
-            if (value % d == 0) {
-                result.add(BigInteger.valueOf(d));
-                if (d * d != value) {
-                    result.add(BigInteger.valueOf(value / d));
-                }
-            }
-        }
-        result.sort(Comparator.naturalOrder());
-        return result;
-    }
-
-    /**
-     * The polynomial divided by {@code q x - p}, of which {@code p / q} is a root.
-     */
-    private static List<BigInteger> dividedByLinear(List<BigInteger> polynomial, BigInteger p, BigInteger q) {
-        int n = polynomial.size() - 1;
-        BigInteger[] quotient = new BigInteger[n];
-        quotient[n - 1] = polynomial.get(n).divide(q);
-        for (int j = n - 1; j >= 1; j--) {
-            quotient[j - 1] = polynomial.get(j).add(p.multiply(quotient[j])).divide(q);
-        }
-        return new ArrayList<>(List.of(quotient));
-    }
-
-    private Map<Monomial<E>, E> integerPolynomial(List<BigInteger> coefficients, Expression<E> variable) {
-        List<E> elements = new ArrayList<>();
-        for (BigInteger c : coefficients) {
-            elements.add(integer(c));
-        }
-        return sum(elements, variable);
     }
 
     /**

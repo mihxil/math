@@ -1,0 +1,456 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.arithmetic.ast;
+
+import java.math.BigInteger;
+import java.util.*;
+
+/**
+ * A polynomial in a number of variables (numbered from {@code 0}) with rational coefficients, calculated exactly, to
+ * {@link #factor(MultivariatePolynomial) factor} it.
+ * <p>
+ * Its terms are ordered by their degree, and then lexicographically by their exponents (graded lexicographic order), so
+ * that its {@link #leading() leading} term is the one with the highest degree.
+ *
+ * @see <a href="https://en.wikipedia.org/wiki/Monomial_order#Graded_lexicographic_order">Wikipedia: Graded
+ * lexicographic order</a>
+ * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials">Wikipedia: Factorization of
+ * polynomials</a>
+ */
+final class MultivariatePolynomial {
+
+    /**
+     * The largest number of which the divisors are tried, and the largest number of factors tried in one variable. Our
+     * choice, to keep that cheap.
+     */
+    private static final BigInteger MAX_DIVIDED = BigInteger.valueOf(1_000_000_000_000L);
+    private static final int MAX_CANDIDATES = 10_000;
+
+    /**
+     * A rational number, with a positive denominator, and no common divisors.
+     */
+    record Rational(BigInteger numerator, BigInteger denominator) {
+        static final Rational ZERO = new Rational(BigInteger.ZERO, BigInteger.ONE);
+        static final Rational ONE = new Rational(BigInteger.ONE, BigInteger.ONE);
+
+        static Rational of(BigInteger numerator, BigInteger denominator) {
+            if (denominator.signum() == 0) {
+                throw new ArithmeticException("Division by zero");
+            }
+            if (denominator.signum() < 0) {
+                numerator = numerator.negate();
+                denominator = denominator.negate();
+            }
+            BigInteger gcd = numerator.gcd(denominator);
+            if (gcd.signum() == 0) {
+                return ZERO;
+            }
+            return new Rational(numerator.divide(gcd), denominator.divide(gcd));
+        }
+
+        static Rational of(BigInteger integer) {
+            return new Rational(integer, BigInteger.ONE);
+        }
+
+        Rational plus(Rational other) {
+            return of(numerator.multiply(other.denominator).add(other.numerator.multiply(denominator)), denominator.multiply(other.denominator));
+        }
+
+        Rational times(Rational other) {
+            return of(numerator.multiply(other.numerator), denominator.multiply(other.denominator));
+        }
+
+        Rational dividedBy(Rational other) {
+            return of(numerator.multiply(other.denominator), denominator.multiply(other.numerator));
+        }
+
+        Rational negation() {
+            return new Rational(numerator.negate(), denominator);
+        }
+
+        int signum() {
+            return numerator.signum();
+        }
+
+        boolean isOne() {
+            return numerator.equals(BigInteger.ONE) && denominator.equals(BigInteger.ONE);
+        }
+    }
+
+    /**
+     * The exponents of the variables of a term.
+     */
+    record Exponents(int[] exponents) implements Comparable<Exponents> {
+
+        int degree() {
+            return Arrays.stream(exponents).sum();
+        }
+
+        Exponents times(Exponents other) {
+            int[] result = new int[exponents.length];
+            for (int i = 0; i < result.length; i++) {
+                result[i] = exponents[i] + other.exponents[i];
+            }
+            return new Exponents(result);
+        }
+
+        /**
+         * This divided by {@code other}, if all exponents of {@code other} are not larger.
+         */
+        Optional<Exponents> dividedBy(Exponents other) {
+            int[] result = new int[exponents.length];
+            for (int i = 0; i < result.length; i++) {
+                result[i] = exponents[i] - other.exponents[i];
+                if (result[i] < 0) {
+                    return Optional.empty();
+                }
+            }
+            return Optional.of(new Exponents(result));
+        }
+
+        /**
+         * Highest degree first, then lexicographically, highest first.
+         */
+        @Override
+        public int compareTo(Exponents other) {
+            int compared = Integer.compare(other.degree(), degree());
+            if (compared != 0) {
+                return compared;
+            }
+            for (int i = 0; i < exponents.length; i++) {
+                compared = Integer.compare(other.exponents[i], exponents[i]);
+                if (compared != 0) {
+                    return compared;
+                }
+            }
+            return 0;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return o instanceof Exponents other && Arrays.equals(exponents, other.exponents);
+        }
+
+        @Override
+        public int hashCode() {
+            return Arrays.hashCode(exponents);
+        }
+
+        @Override
+        public String toString() {
+            return Arrays.toString(exponents);
+        }
+    }
+
+    /**
+     * The polynomial as a number times polynomials (that are primitive, with integer coefficients, of which the leading
+     * one is positive) to powers.
+     */
+    record Factorization(Rational content, Map<MultivariatePolynomial, Integer> factors) {
+    }
+
+    private final int variables;
+    private final SortedMap<Exponents, Rational> terms;
+
+    MultivariatePolynomial(int variables, Map<Exponents, Rational> terms) {
+        this.variables = variables;
+        SortedMap<Exponents, Rational> map = new TreeMap<>();
+        terms.forEach((exponents, coefficient) -> {
+            if (coefficient.signum() != 0) {
+                map.put(exponents, coefficient);
+            }
+        });
+        this.terms = Collections.unmodifiableSortedMap(map);
+    }
+
+    static MultivariatePolynomial constant(int variables, Rational value) {
+        return new MultivariatePolynomial(variables, Map.of(new Exponents(new int[variables]), value));
+    }
+
+    static MultivariatePolynomial variable(int variables, int variable, int exponent) {
+        int[] exponents = new int[variables];
+        exponents[variable] = exponent;
+        return new MultivariatePolynomial(variables, Map.of(new Exponents(exponents), Rational.ONE));
+    }
+
+    SortedMap<Exponents, Rational> terms() {
+        return terms;
+    }
+
+    boolean isZero() {
+        return terms.isEmpty();
+    }
+
+    boolean isConstant() {
+        return terms.isEmpty() || (terms.size() == 1 && terms.firstKey().degree() == 0);
+    }
+
+    Map.Entry<Exponents, Rational> leading() {
+        return Map.entry(terms.firstKey(), terms.get(terms.firstKey()));
+    }
+
+    int degree(int variable) {
+        int degree = 0;
+        for (Exponents exponents : terms.keySet()) {
+            degree = Math.max(degree, exponents.exponents()[variable]);
+        }
+        return degree;
+    }
+
+    MultivariatePolynomial plus(MultivariatePolynomial other) {
+        Map<Exponents, Rational> result = new HashMap<>(terms);
+        other.terms.forEach((exponents, coefficient) -> result.merge(exponents, coefficient, Rational::plus));
+        return new MultivariatePolynomial(variables, result);
+    }
+
+    MultivariatePolynomial times(MultivariatePolynomial other) {
+        Map<Exponents, Rational> result = new HashMap<>();
+        terms.forEach((e1, c1) -> other.terms.forEach((e2, c2) -> result.merge(e1.times(e2), c1.times(c2), Rational::plus)));
+        return new MultivariatePolynomial(variables, result);
+    }
+
+    MultivariatePolynomial times(Rational factor) {
+        Map<Exponents, Rational> result = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> result.put(exponents, coefficient.times(factor)));
+        return new MultivariatePolynomial(variables, result);
+    }
+
+    /**
+     * This divided by {@code divisor}, if that leaves no remainder: by dividing the leading terms, which in the order of
+     * the terms only works out if it is divisible.
+     */
+    Optional<MultivariatePolynomial> dividedBy(MultivariatePolynomial divisor) {
+        for (int v = 0; v < variables; v++) {
+            if (divisor.degree(v) > degree(v)) {
+                return Optional.empty();
+            }
+        }
+        Map.Entry<Exponents, Rational> leading = divisor.leading();
+        MultivariatePolynomial remainder = this;
+        Map<Exponents, Rational> quotient = new HashMap<>();
+        while (!remainder.isZero()) {
+            Map.Entry<Exponents, Rational> term = remainder.leading();
+            Optional<Exponents> exponents = term.getKey().dividedBy(leading.getKey());
+            if (exponents.isEmpty()) {
+                return Optional.empty();
+            }
+            Rational coefficient = term.getValue().dividedBy(leading.getValue());
+            quotient.put(exponents.get(), coefficient);
+            remainder = remainder.plus(divisor.times(new MultivariatePolynomial(variables, Map.of(exponents.get(), coefficient.negation()))));
+        }
+        return Optional.of(new MultivariatePolynomial(variables, quotient));
+    }
+
+    /**
+     * The coefficients of the powers of {@code variable} (from {@code 0}), which are polynomials in the other variables.
+     */
+    List<MultivariatePolynomial> coefficients(int variable) {
+        List<Map<Exponents, Rational>> result = new ArrayList<>();
+        for (int i = 0; i <= degree(variable); i++) {
+            result.add(new HashMap<>());
+        }
+        terms.forEach((exponents, coefficient) -> {
+            int[] rest = exponents.exponents().clone();
+            int power = rest[variable];
+            rest[variable] = 0;
+            result.get(power).put(new Exponents(rest), coefficient);
+        });
+        return result.stream().map(m -> new MultivariatePolynomial(variables, m)).toList();
+    }
+
+    /**
+     * The number by which this is divided to make it primitive, with integer coefficients without common divisors, and
+     * with a positive leading coefficient.
+     */
+    Rational content() {
+        BigInteger numerators = BigInteger.ZERO;
+        BigInteger denominators = BigInteger.ONE;
+        for (Rational coefficient : terms.values()) {
+            numerators = numerators.gcd(coefficient.numerator());
+            denominators = denominators.divide(denominators.gcd(coefficient.denominator())).multiply(coefficient.denominator());
+        }
+        Rational content = Rational.of(numerators, denominators);
+        return leading().getValue().signum() < 0 ? content.negation() : content;
+    }
+
+    /**
+     * The polynomial as a product of factors, that are irreducible, if they are linear in one of their variables, or
+     * if none of them has a factor that is: its content, the powers of variables it can be divided by, the content of it
+     * as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables), and factors
+     * {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as polynomials in
+     * {@code v}, like in the rational root theorem. A factor that is not linear in any of its variables, and has no factor
+     * that is, is not found, like the factors of {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: Rational root theorem</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">Wikipedia: Gauss's lemma (polynomials)</a>
+     */
+    static Factorization factor(MultivariatePolynomial polynomial) {
+        if (polynomial.isZero()) {
+            return new Factorization(Rational.ZERO, Map.of());
+        }
+        Rational content = polynomial.content();
+        MultivariatePolynomial rest = polynomial.times(Rational.ONE.dividedBy(content));
+        Map<MultivariatePolynomial, Integer> factors = new LinkedHashMap<>();
+        // the powers of variables
+        int[] minimal = null;
+        for (Exponents exponents : rest.terms.keySet()) {
+            if (minimal == null) {
+                minimal = exponents.exponents().clone();
+            } else {
+                for (int v = 0; v < minimal.length; v++) {
+                    minimal[v] = Math.min(minimal[v], exponents.exponents()[v]);
+                }
+            }
+        }
+        for (int v = 0; v < polynomial.variables; v++) {
+            if (minimal[v] > 0) {
+                factors.merge(variable(polynomial.variables, v, 1), minimal[v], Integer::sum);
+            }
+        }
+        rest = rest.dividedBy(new MultivariatePolynomial(polynomial.variables, Map.of(new Exponents(minimal), Rational.ONE))).orElseThrow();
+
+        Deque<MultivariatePolynomial> queue = new ArrayDeque<>();
+        if (rest.isConstant()) {
+            content = content.times(rest.leading().getValue());
+        } else {
+            queue.add(rest);
+        }
+        while (!queue.isEmpty()) {
+            MultivariatePolynomial next = queue.pop();
+            Optional<MultivariatePolynomial> factor = next.factor();
+            if (factor.isEmpty()) {
+                factors.merge(next, 1, Integer::sum);
+                continue;
+            }
+            MultivariatePolynomial other = next.dividedBy(factor.get()).orElseThrow();
+            for (MultivariatePolynomial part : List.of(factor.get(), other)) {
+                Rational c = part.content();
+                content = content.times(c);
+                queue.push(part.times(Rational.ONE.dividedBy(c)));
+            }
+        }
+        return new Factorization(content, factors);
+    }
+
+    /**
+     * A factor of this primitive polynomial, that is not a number or the polynomial itself, if one is found.
+     */
+    private Optional<MultivariatePolynomial> factor() {
+        List<Integer> occurring = new ArrayList<>();
+        for (int v = 0; v < variables; v++) {
+            if (degree(v) > 0) {
+                occurring.add(v);
+            }
+        }
+        if (occurring.size() > 1) {
+            // a factor of all coefficients as polynomial in one variable
+            for (int v : occurring) {
+                MultivariatePolynomial smallest = coefficients(v).stream()
+                    .filter(c -> !c.isZero())
+                    .min(Comparator.comparingInt(c -> c.terms.size()))
+                    .orElseThrow();
+                for (MultivariatePolynomial factor : factor(smallest).factors().keySet()) {
+                    if (!factor.isConstant() && dividedBy(factor).isPresent()) {
+                        return Optional.of(factor);
+                    }
+                }
+            }
+        }
+        // a factor a v + b
+        for (int v : occurring) {
+            List<MultivariatePolynomial> coefficients = coefficients(v);
+            if (coefficients.size() < 3) {
+                continue;
+            }
+            Optional<List<MultivariatePolynomial>> as = divisors(coefficients.get(coefficients.size() - 1));
+            Optional<List<MultivariatePolynomial>> bs = divisors(coefficients.get(0));
+            if (as.isEmpty() || bs.isEmpty() || (long) as.get().size() * bs.get().size() > MAX_CANDIDATES) {
+                continue;
+            }
+            for (MultivariatePolynomial a : as.get()) {
+                MultivariatePolynomial av = a.times(variable(variables, v, 1));
+                for (MultivariatePolynomial b : bs.get()) {
+                    for (MultivariatePolynomial candidate : List.of(av.plus(b), av.plus(b.times(Rational.ONE.negation())))) {
+                        if (dividedBy(candidate).isPresent()) {
+                            return Optional.of(candidate);
+                        }
+                    }
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The divisors of a polynomial with integer coefficients, with a positive number, if there are not too many.
+     */
+    private static Optional<List<MultivariatePolynomial>> divisors(MultivariatePolynomial polynomial) {
+        Factorization factorization = factor(polynomial);
+        BigInteger number = factorization.content().numerator().abs();
+        if (!factorization.content().denominator().equals(BigInteger.ONE) || number.compareTo(MAX_DIVIDED) > 0) {
+            return Optional.empty();
+        }
+        List<MultivariatePolynomial> result = new ArrayList<>();
+        for (BigInteger divisor : divisors(number)) {
+            result.add(constant(polynomial.variables, Rational.of(divisor)));
+        }
+        for (Map.Entry<MultivariatePolynomial, Integer> factor : factorization.factors().entrySet()) {
+            List<MultivariatePolynomial> next = new ArrayList<>();
+            for (MultivariatePolynomial divisor : result) {
+                MultivariatePolynomial power = divisor;
+                for (int i = 0; i <= factor.getValue(); i++) {
+                    next.add(power);
+                    power = power.times(factor.getKey());
+                }
+            }
+            result = next;
+            if (result.size() > MAX_CANDIDATES) {
+                return Optional.empty();
+            }
+        }
+        return Optional.of(result);
+    }
+
+    private static List<BigInteger> divisors(BigInteger n) {
+        List<BigInteger> result = new ArrayList<>();
+        long value = n.longValueExact();
+        for (long d = 1; d * d <= value; d++) {
+            if (value % d == 0) {
+                result.add(BigInteger.valueOf(d));
+                if (d * d != value) {
+                    result.add(BigInteger.valueOf(value / d));
+                }
+            }
+        }
+        result.sort(Comparator.naturalOrder());
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof MultivariatePolynomial other && variables == other.variables && terms.equals(other.terms);
+    }
+
+    @Override
+    public int hashCode() {
+        return terms.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return terms.toString();
+    }
+}
