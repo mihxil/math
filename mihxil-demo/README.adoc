@@ -1958,6 +1958,7 @@ Expressions can be simplified and differentiated, see link:{site}#_math_parser[`
 [TIP]
 ====
 - `D[x^2 * sin(x), x]` is the derivative to `x`, and they can be nested: `D[D[x^3, x], x]`
+- `Together[...]` makes one fraction of it, like `Together[1 / x + 1 / (x + 1)]`
 - `N[...]` gives the value, if there are no variables, like `N[sin(pi / 4)]`
 - `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it.
 - the arrow keys bring back what was entered before
@@ -1983,6 +1984,7 @@ Expressions can be simplified and differentiated, see link:{site}#_math_parser[`
     <option value="D[x^x, x]"></option>
     <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
@@ -2020,11 +2022,15 @@ static Expression<RealNumber> expression(String input) {
             }
             yield expression(arguments.get(0)).derivative(variable, FIELD);
         }
+        case "Together" -> {
+            arity(name, arguments, 1);
+            yield expression(arguments.get(0)).together(FIELD);
+        }
         case "N" -> {
             arity(name, arguments, 1);
             yield new Value<>(value(expression(arguments.get(0))));
         }
-        default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Simplify and N");
+        default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, N, Simplify and Together");
     };
 }
 ----
