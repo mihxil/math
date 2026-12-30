@@ -524,6 +524,44 @@ image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/s
 image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
 image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
 
+=== Ellipsoids
+
+An ellipsoid (`Ellipsoid`, with its three semi-axes) is drawn like a sphere stretched along its axes, with meridians and
+parallels around its own y-axis (`SVGEllipsoid.settings`). Its surface area is calculated exactly, with Carlson's
+symmetric elliptic integral `R_G`.
+
+[source,java]
+----
+@Test
+void ellipsoids() throws Exception {
+    ellipsoids("ellipsoids.svg", e -> {});
+    ellipsoids("ellipsoids-filled.svg", e -> e.fill("#66aa88"));
+    ellipsoids("ellipsoids-turning.svg", e -> e.period(Duration.ofSeconds(20)));
+}
+/**
+ * A turned ellipsoid, partly behind a sphere, and a flat one in front of a cube.
+ */
+void ellipsoids(String file, Consumer<SVGEllipsoid.Builder<RationalNumber, BigDecimalElement>> ellipsoid) throws Exception {
+    var document = default3DDocument()
+        .withSize(RectangularCuboid.of(200, 140, 100))
+        .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+    document.addSolid(new LocatedSolid<>(
+        new Ellipsoid<>(RationalNumber.of(50), RationalNumber.of(30), RationalNumber.of(20)), point(-25, 0, 0), turned(point(1, 2, 0), 40)),
+        SVGEllipsoid.settings(e -> ellipsoid.accept(e.axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO)))));
+    document.addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(10, 20, 40)), b -> {});
+    document.addSolid(new LocatedSolid<>(new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(40)), point(55, -20, -40)), b -> {});
+    document.addSolid(new LocatedSolid<>(
+        new Ellipsoid<>(RationalNumber.of(25), RationalNumber.of(8), RationalNumber.of(25)), point(55, 30, 20)), SVGEllipsoid.settings(ellipsoid));
+    try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+        SVG.marshal(document.buildDocument(), new StreamResult(fos));
+    }
+}
+----
+
+image:{docs}/shapes/ellipsoids.svg[width=200,title="ellipsoids", link="{docs}/shapes/ellipsoids.svg"]
+image:{docs}/shapes/ellipsoids-filled.svg[width=200,title="filled ellipsoids", link="{docs}/shapes/ellipsoids-filled.svg"]
+image:{docs}/shapes/ellipsoids-turning.svg[width=200,title="turning ellipsoid", link="{docs}/shapes/ellipsoids-turning.svg"]
+
 === Cylinders and cones
 
 Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (`rulings`, one of
