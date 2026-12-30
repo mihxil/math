@@ -239,6 +239,7 @@ public class SVGSolidsDocument<
     static {
         register(Sphere.class, SVGSolidsDocument::sphere);
         register(Ellipsoid.class, SVGSolidsDocument::ellipsoid);
+        register(Torus.class, SVGSolidsDocument::torus);
         register(Cylinder.class, SVGSolidsDocument::revolution);
         register(Cone.class, SVGSolidsDocument::revolution);
         register(ConicalFrustum.class, SVGSolidsDocument::revolution);
@@ -246,7 +247,7 @@ public class SVGSolidsDocument<
     }
 
     /**
-     * Registers how to draw a kind of solid in {@link #addSolid}: spheres, ellipsoids, cylinders, cones, conical frusta
+     * Registers how to draw a kind of solid in {@link #addSolid}: spheres, ellipsoids, tori, cylinders, cones, conical frusta
      * and polyhedra are registered already, see {@link DrawingRegistry}.
      *
      * @param type the class or interface of the solids, a {@link Solid}
@@ -263,6 +264,13 @@ public class SVGSolidsDocument<
         LocatedSolid<E, C, ? extends Solid<E, C>> solid) {
         return SVGSphere.<E, C>builder()
             .sphere((LocatedSolid<E, C, Sphere<E, C>>) solid);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends ScalarFieldElement<E, C>, C extends CompleteScalarFieldElement<C>> SVGSolidBuilder<E, C, ?> torus(
+        LocatedSolid<E, C, ? extends Solid<E, C>> solid) {
+        return SVGTorus.<E, C>builder()
+            .torus((LocatedSolid<E, C, Torus<E, C>>) solid);
     }
 
     @SuppressWarnings("unchecked")
@@ -287,7 +295,7 @@ public class SVGSolidsDocument<
 
     /**
      * Adds any solid, with the settings that all solids have, as the drawing {@link #register registered} for its
-     * kind: a {@link SVGSphere}, a {@link SVGEllipsoid}, a {@link SVGSolidOfRevolution} (cylinders, cones and conical frusta) or a
+     * kind: a {@link SVGSphere}, a {@link SVGEllipsoid}, a {@link SVGTorus}, a {@link SVGSolidOfRevolution} (cylinders, cones and conical frusta) or a
      * {@link SVGPolyhedron}. The settings of only one kind of solid are set with {@link SVGSphere#settings},
      * {@link SVGSolidOfRevolution#settings} and {@link SVGPolyhedron#settings}, or by checking the kind of the builder,
      * like {@code if (builder instanceof SVGSolidOfRevolution.Builder<?, ?> revolution)}.

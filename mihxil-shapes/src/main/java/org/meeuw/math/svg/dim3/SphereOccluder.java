@@ -15,18 +15,18 @@
  */
 package org.meeuw.math.svg.dim3;
 
+import java.util.List;
+
 import static org.meeuw.math.DoubleUtils.*;
 
 /**
  * The region of space hidden by a sphere: the points from which the line of sight to the viewer passes through the
- * sphere. The ends of the hidden part of a segment are found by sampling it, and then bisecting.
+ * sphere. The ends of the hidden part of a segment are found by sampling it, and then bisecting, see
+ * {@link Occluder#sampled}.
  *
  * @since 1.1
  */
 final class SphereOccluder implements Occluder {
-
-    private static final int SAMPLES = 128;
-    private static final int BISECTIONS = 40;
 
     private final double[] center;
     private final double radius;
@@ -89,41 +89,7 @@ final class SphereOccluder implements Occluder {
     }
 
     @Override
-    public double[] hidden(double[] from, double[] to) {
-        int first = -1;
-        int last = -1;
-        for (int i = 0; i <= SAMPLES; i++) {
-            if (hides(at(from, to, (double) i / SAMPLES))) {
-                if (first < 0) {
-                    first = i;
-                }
-                last = i;
-            }
-        }
-        if (first < 0) {
-            return null;
-        }
-        double start = first == 0 ? 0 : bisect(from, to, (double) (first - 1) / SAMPLES, (double) first / SAMPLES);
-        double end = last == SAMPLES ? 1 : bisect(from, to, (double) (last + 1) / SAMPLES, (double) last / SAMPLES);
-        return end - start > 1e-9 ? new double[]{start, end} : null;
-    }
-
-    /**
-     * Where between {@code visible} and {@code hidden} (parameters along the segment) it becomes hidden.
-     */
-    private double bisect(double[] from, double[] to, double visible, double hidden) {
-        for (int i = 0; i < BISECTIONS; i++) {
-            double middle = (visible + hidden) / 2;
-            if (hides(at(from, to, middle))) {
-                hidden = middle;
-            } else {
-                visible = middle;
-            }
-        }
-        return (visible + hidden) / 2;
-    }
-
-    private static double[] at(double[] from, double[] to, double t) {
-        return new double[]{from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t};
+    public List<double[]> hidden(double[] from, double[] to) {
+        return Occluder.sampled(this, from, to);
     }
 }

@@ -125,7 +125,15 @@ final class ConvexOccluder implements Occluder {
     }
 
     @Override
-    public double[] hidden(double[] from, double[] to) {
+    public List<double[]> hidden(double[] from, double[] to) {
+        double[] interval = interval(from, to);
+        return interval == null ? List.of() : List.<double[]>of(interval);
+    }
+
+    /**
+     * The one part of the segment that is hidden, as it is convex, or {@code null}.
+     */
+    private double[] interval(double[] from, double[] to) {
         double start = 0;
         double end = 1;
         double[] direction = minus(to, from);

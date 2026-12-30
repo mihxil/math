@@ -377,10 +377,7 @@ public class SVGPolyhedron<
         }
         List<double[]> hidden = new ArrayList<>();
         for (Occluder occluder : occluders) {
-            double[] interval = occluder.hidden(edge.from3(), edge.to3());
-            if (interval != null) {
-                hidden.add(interval);
-            }
+            hidden.addAll(occluder.hidden(edge.from3(), edge.to3()));
         }
         if (hidden.isEmpty()) {
             return List.of(edge);

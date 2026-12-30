@@ -650,7 +650,7 @@ public class SVGEllipsoid<
         SphereOccluder sphere = new SphereOccluder(new double[]{0, 0, 0}, 1, view[0], view[1]);
         return new Occluder() {
             @Override
-            public double[] hidden(double[] from, double[] to) {
+            public List<double[]> hidden(double[] from, double[] to) {
                 return sphere.hidden(p.toSphere(from), p.toSphere(to));
             }
 

@@ -195,6 +195,21 @@ image:{docs}/shapes/ellipsoids.svg[width=200,title="ellipsoids", link="{docs}/sh
 image:{docs}/shapes/ellipsoids-filled.svg[width=200,title="filled ellipsoids", link="{docs}/shapes/ellipsoids-filled.svg"]
 image:{docs}/shapes/ellipsoids-turning.svg[width=200,title="turning ellipsoid", link="{docs}/shapes/ellipsoids-turning.svg"]
 
+=== Tori
+
+A ring torus (`Torus`, with its major radius `R` and its minor radius `r`, around the y-axis) is not convex, so it
+hides parts of itself, and other solids may be seen through its hole (`SVGTorus.settings`). Its outline is
+calculated exactly, and what is behind it by marching along the lines of sight. Filled, it is painted in small, shaded
+faces. It does not turn yet.
+
+[source,java]
+----
+include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=tori;toriHelper,indent=0]
+----
+
+image:{docs}/shapes/tori.svg[width=200,title="tori", link="{docs}/shapes/tori.svg"]
+image:{docs}/shapes/tori-filled.svg[width=200,title="filled tori", link="{docs}/shapes/tori-filled.svg"]
+
 === Cylinders and cones
 
 Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (`rulings`, one of

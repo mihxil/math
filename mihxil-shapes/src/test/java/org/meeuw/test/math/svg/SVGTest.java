@@ -556,6 +556,35 @@ public class SVGTest {
     }
     // end::ellipsoidsHelper[]
 
+    // tag::tori[]
+    @Test
+    void tori() throws Exception {
+        tori("tori.svg", t -> {});
+        tori("tori-filled.svg", t -> t.fill("#cc9944"));
+    }
+    // end::tori[]
+
+    // tag::toriHelper[]
+    /**
+     * A tilted torus, with a sphere in its hole, and a cube behind it, and a small one in front.
+     */
+    void tori(String file, Consumer<SVGTorus.Builder<RationalNumber, BigDecimalElement>> torus) throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(200, 140, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+        document.addSolid(new LocatedSolid<>(
+            new Torus<>(RationalNumber.of(45), RationalNumber.of(15)), point(-20, 0, 0), turned(point(1, 0, 0), 60)),
+            SVGTorus.settings(torus));
+        document.addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(22)), point(-20, 0, 0)), b -> {});
+        document.addSolid(new LocatedSolid<>(new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(40)), point(55, -20, -60)), b -> {});
+        document.addSolid(new LocatedSolid<>(
+            new Torus<>(RationalNumber.of(14), RationalNumber.of(5)), point(60, 40, 30), turned(point(1, 1, 0), 30)), SVGTorus.settings(torus));
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+    // end::toriHelper[]
+
     // tag::cylindersAndCones[]
     @Test
     void cylindersAndCones() throws Exception {

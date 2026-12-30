@@ -50,6 +50,8 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  Ellipsoids (`Ellipsoid`), with their exact surface area, calculated with Carlson's symmetric elliptic integrals (`Ellipsoid.carlsonRF`, `carlsonRD`, `carlsonRG`). They are drawn in SVG, like spheres, with meridians and parallels (`SVGEllipsoid`), also turning, and can be drawn in the demo, with the ratios of their semi-axes.
 
+ Ring tori (`Torus`), with their volume and surface area, and their circumscribed sphere and cuboid, also turned. They are drawn in SVG (`SVGTorus`), standing still: they hide parts of themselves, and other solids may be seen through their holes.
+
  See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
 | 1.0
