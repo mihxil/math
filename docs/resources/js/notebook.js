@@ -37,6 +37,7 @@ export class Notebook extends BaseClass {
             this.cell(this.outputs.length, entered, result);
             this.input.value = '';
             this.input.classList.remove('invalid');
+            this.output.value = '';
         } catch (error) {
             console.log(error);
             // a java exception, or, from the server, an Error

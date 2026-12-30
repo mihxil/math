@@ -2097,12 +2097,13 @@ async solveOnServer() {
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
     <option value="Expand[(x + 1)^3]">multiplied out</option>
     <option value="Factor[x^4 - 1]">factors</option>
+    <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
   <br />
-  <output id="notebook_output" for="notebook_input"> </output>
+  <output id="notebook_output" for="notebook_input"></output>
 </form>
 <details>
 <summary class="title">java source code</summary>
@@ -2176,6 +2177,7 @@ async solveOnServer() {
         <span class="local-variable">this</span>.cell(<span class="local-variable">this</span>.outputs.length, entered, result);
         <span class="local-variable">this</span>.input.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
         <span class="local-variable">this</span>.input.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
+        <span class="local-variable">this</span>.output.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
     } <span class="keyword">catch</span> (error) {
         console.log(error);
         <span class="comment">// a java exception, or, from the server, an Error</span>
@@ -3488,7 +3490,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 15:12:41 UTC
+Last updated 2026-12-30 15:21:13 UTC
 </div>
 </div>
 </body>

@@ -830,4 +830,8 @@ form#notebook input[type=text] {
   font-family: monospace;
 }
 
+#demo_section div:is(.sect1, .sect2) form#notebook.demo output:empty {
+  display: none;
+}
+
 /*# sourceMappingURL=demo.css.map */

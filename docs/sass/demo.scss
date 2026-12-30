@@ -1039,4 +1039,10 @@ form#notebook {
     width: 60%;
     font-family: monospace;
   }
+
+}
+
+// only for errors
+#demo_section div:is(.sect1, .sect2) form#notebook.demo output:empty {
+  display: none;
 }
