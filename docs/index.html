@@ -5055,6 +5055,9 @@ async solveOnServer() {
 <p><code>D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code>D[D[x^3, x], x]</code></p>
 </li>
 <li>
+<p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code>Together[1 / x + 1 / (x + 1)]</code></p>
+</li>
+<li>
 <p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code>N[sin(pi / 4)]</code></p>
 </li>
 <li>
@@ -5088,6 +5091,7 @@ async solveOnServer() {
     <option value="D[x^x, x]"></option>
     <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
@@ -5126,11 +5130,15 @@ async solveOnServer() {
             }
             yield expression(arguments.get(<span class="integer">0</span>)).derivative(variable, FIELD);
         }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Together</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield expression(arguments.get(<span class="integer">0</span>)).together(FIELD);
+        }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
             yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>))));
         }
-        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Simplify and N</span><span class="delimiter">&quot;</span></span>);
+        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, N, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
     };
 }</code></pre>
 </div>
