@@ -187,7 +187,7 @@
 <ul class="sectlevel2">
 <li><a href="#demo_calculator">13.1. Calculator</a></li>
 <li><a href="#demo_solver">13.2. Solver</a></li>
-<li><a href="#demo_notebook">13.3. Expressions</a></li>
+<li><a href="#demo_notebook">13.3. Notebook</a></li>
 <li><a href="#demo_dynamicdate">13.4. Dynamic date parsing</a></li>
 <li><a href="#demo_unitconverter">13.5. Physical value converter</a></li>
 <li><a href="#demo_shapes">13.6. Shapes</a></li>
@@ -5038,9 +5038,9 @@ async solveOnServer() {
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_notebook">13.3. Expressions</h3>
+<h3 id="demo_notebook">13.3. Notebook</h3>
 <div class="paragraph">
-<p>Expressions can be simplified and differentiated, see <a href="#_math_parser" target="_blank" rel="noopener"><code>mihxil-math-parser</code></a>. Enter one, and it is simplified, or ask for a derivative, a bit like in Mathematica:</p>
+<p>A notebook, a bit like Mathematica&#8217;s, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see <a href="#_math_parser" target="_blank" rel="noopener"><code>mihxil-math-parser</code></a>. Enter one, and it is simplified, or ask for something else:</p>
 </div>
 <div class="admonitionblock tip">
 <table>
@@ -5053,6 +5053,9 @@ async solveOnServer() {
 <ul>
 <li>
 <p><code>D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code>D[D[x^3, x], x]</code></p>
+</li>
+<li>
+<p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code>Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code>Factor[x^3 - x]</code></p>
 </li>
 <li>
 <p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code>Together[1 / x + 1 / (x + 1)]</code></p>
@@ -5091,6 +5094,8 @@ async solveOnServer() {
     <option value="D[x^x, x]"></option>
     <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="Expand[(x + 1)^3]">multiplied out</option>
+    <option value="Factor[x^4 - 1]">factors</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
   </datalist>
@@ -5130,6 +5135,14 @@ async solveOnServer() {
             }
             yield expression(arguments.get(<span class="integer">0</span>)).derivative(variable, FIELD);
         }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Expand</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield expression(arguments.get(<span class="integer">0</span>)).expand(FIELD);
+        }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Factor</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield expression(arguments.get(<span class="integer">0</span>)).factor(FIELD);
+        }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Together</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
             yield expression(arguments.get(<span class="integer">0</span>)).together(FIELD);
@@ -5138,7 +5151,7 @@ async solveOnServer() {
             arity(name, arguments, <span class="integer">1</span>);
             yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>))));
         }
-        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, N, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
+        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Expand, Factor, N, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
     };
 }</code></pre>
 </div>
