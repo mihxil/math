@@ -16,6 +16,7 @@
 package org.meeuw.math.arithmetic.ast;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -246,6 +247,12 @@ public final class ExpressionFormatter {
                     && (style == Style.MATHML || style == Style.LATEX)) {
                     return quotient(quotient);
                 }
+                if (value.getValue() instanceof Quotient quotient && !terminates(quotient.quotientDenominator())
+                    && (style == Style.UNICODE || style == Style.FORMULA)) {
+                    // its decimals would not be exact: 1/3, not 0.3333333333333333
+                    String separator = style == Style.FORMULA ? " / " : "/";
+                    return Written.of(quotient.quotientNumerator() + separator + quotient.quotientDenominator(), PRODUCT);
+                }
                 if (style == Style.FORMULA) {
                     String text = value.getValue() instanceof SizeableScalar<?, ?> scalar ?
                         scalar.bigDecimalValue().stripTrailingZeros().toPlainString() :
@@ -283,6 +290,20 @@ public final class ExpressionFormatter {
         /**
          * A quotient of integers that isn't an integer, as a fraction: {@code 40/3} rather than {@code 13.333…}.
          */
+        /**
+         * Whether a fraction with this denominator has finitely many decimals: if it has no prime factors other than
+         * {@code 2} and {@code 5}.
+         */
+        private static boolean terminates(BigInteger denominator) {
+            BigInteger d = denominator.abs();
+            for (BigInteger factor : List.of(BigInteger.TWO, BigInteger.valueOf(5))) {
+                while (d.signum() != 0 && d.mod(factor).signum() == 0) {
+                    d = d.divide(factor);
+                }
+            }
+            return d.equals(BigInteger.ONE);
+        }
+
         private Written quotient(Quotient quotient) {
             BigInteger numerator = quotient.quotientNumerator();
             String n = numerator.abs().toString();

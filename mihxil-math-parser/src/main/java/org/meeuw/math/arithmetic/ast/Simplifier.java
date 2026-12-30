@@ -315,22 +315,36 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * If the sum is a multiple of a sum that the term divides by, the product without that: {@code (2 x + 2) / (x + 1)²} is
-     * {@code 2 / (x + 1)}. Otherwise, the sum would be multiplied out, after which that can't be seen any more.
+     * If {@code b} is a term that divides by a sum (like {@code 1 / (x² - 1)}), and {@code a} is, or has as a factor, a
+     * sum with which that has a common divisor (like {@code x - 1}), the product with that cancelled:
+     * {@code (x - 1) / (x² - 1)} is {@code 1 / (x + 1)}. The common divisor is the greatest common divisor of the sums as
+     * polynomials in the same variable, see {@link #gcd(List, List)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor">Wikipedia: Polynomial greatest common divisor</a>
      */
-    private Optional<Map<Monomial<E>, E>> cancel(Map<Monomial<E>, E> sum, Map<Monomial<E>, E> term) {
-        if (sum.size() <= 1 || term.size() != 1 || !divisible) {
+    private Optional<Map<Monomial<E>, E>> cancel(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        if (b.size() != 1 || a.isEmpty() || !divisible || !negatable) {
             return Optional.empty();
         }
-        Map.Entry<Monomial<E>, E> t = term.entrySet().iterator().next();
-        for (Map.Entry<Expression<E>, Long> factor : t.getKey().factors().entrySet()) {
-            if (factor.getValue() < 0) {
-                Optional<E> ratio = ratio(sum, sum(factor.getKey()));
-                if (ratio.isPresent()) {
-                    Map<Monomial<E>, E> result = new LinkedHashMap<>();
-                    E coefficient = MULTIPLICATION.apply(t.getValue(), ratio.get());
-                    result.put(t.getKey().times(Monomial.of(factor.getKey(), 1)), coefficient);
-                    return Optional.of(result);
+        Map.Entry<Monomial<E>, E> term = b.entrySet().iterator().next();
+        for (Map.Entry<Expression<E>, Long> divisor : term.getKey().factors().entrySet()) {
+            long q = divisor.getValue();
+            if (q >= 0) {
+                continue;
+            }
+            Map<Monomial<E>, E> denominator = sum(divisor.getKey());
+            if (denominator.size() < 2) {
+                continue;
+            }
+            Map<Monomial<E>, E> restB = new LinkedHashMap<>();
+            restB.put(term.getKey().times(Monomial.of(divisor.getKey(), -q)), term.getValue());
+            for (Numerator<E> numerator : numerators(a)) {
+                Optional<Split<E>> split = split(numerator.sum(), denominator);
+                if (split.isPresent()) {
+                    long p = numerator.exponent();
+                    return Optional.of(times(
+                        times(times(numerator.rest(), power(split.get().a(), p)), times(restB, power(split.get().b(), q))),
+                        power(split.get().gcd(), p + q)));
                 }
             }
         }
@@ -338,21 +352,181 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The number that {@code b} is to be multiplied by to make {@code a}, if there is one.
+     * A sum to the power {@code exponent}, times {@code rest}.
      */
-    private Optional<E> ratio(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
-        if (!a.keySet().equals(b.keySet())) {
+    private record Numerator<E extends AlgebraicElement<E>>(Map<Monomial<E>, E> sum, long exponent, Map<Monomial<E>, E> rest) {
+    }
+
+    /**
+     * The ways in which {@code a} is a sum times something: it is a sum itself, or it is a term with sums as factors.
+     */
+    private List<Numerator<E>> numerators(Map<Monomial<E>, E> a) {
+        if (a.size() > 1) {
+            return List.of(new Numerator<>(a, 1, constant(one)));
+        }
+        Map.Entry<Monomial<E>, E> term = a.entrySet().iterator().next();
+        List<Numerator<E>> result = new ArrayList<>();
+        for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+            if (factor.getValue() > 0) {
+                Map<Monomial<E>, E> sum = sum(factor.getKey());
+                if (sum.size() > 1) {
+                    Map<Monomial<E>, E> rest = new LinkedHashMap<>();
+                    rest.put(term.getKey().times(Monomial.of(factor.getKey(), -factor.getValue())), term.getValue());
+                    result.add(new Numerator<>(sum, factor.getValue(), rest));
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * {@code a = gcd · a'} and {@code b = gcd · b'}.
+     */
+    private record Split<E extends AlgebraicElement<E>>(Map<Monomial<E>, E> gcd, Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+    }
+
+    /**
+     * The greatest common divisor of two sums, if they are polynomials in the same variable with numbers as coefficients,
+     * it is not a number, and it could be calculated exactly, and what remains of them when divided by it.
+     */
+    private Optional<Split<E>> split(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Optional<Expression<E>> variable = variable(a, b);
+        if (variable.isEmpty()) {
             return Optional.empty();
         }
-        E ratio = null;
-        for (Map.Entry<Monomial<E>, E> entry : a.entrySet()) {
-            E quotient = DIVISION.apply(entry.getValue(), b.get(entry.getKey()));
-            if (!acceptable(quotient) || (ratio != null && !ratio.equals(quotient))) {
+        List<E> pa = coefficients(a, variable.get());
+        List<E> pb = coefficients(b, variable.get());
+        Optional<List<E>> gcd = gcd(pa, pb);
+        if (gcd.isEmpty() || gcd.get().size() < 2) {
+            return Optional.empty();
+        }
+        Optional<Division<E>> da = divide(pa, gcd.get());
+        Optional<Division<E>> db = divide(pb, gcd.get());
+        if (da.isEmpty() || db.isEmpty() || !da.get().remainder().isEmpty() || !db.get().remainder().isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Split<>(
+            sum(gcd.get(), variable.get()),
+            sum(da.get().quotient(), variable.get()),
+            sum(db.get().quotient(), variable.get())));
+    }
+
+    /**
+     * The one factor of which all terms of both sums are powers, or numbers.
+     */
+    private Optional<Expression<E>> variable(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Expression<E> variable = null;
+        for (Map<Monomial<E>, E> sum : List.of(a, b)) {
+            for (Monomial<E> monomial : sum.keySet()) {
+                for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+                    if (factor.getValue() < 0 || (variable != null && !variable.equals(factor.getKey()))) {
+                        return Optional.empty();
+                    }
+                    variable = factor.getKey();
+                }
+            }
+        }
+        return Optional.ofNullable(variable);
+    }
+
+    /**
+     * The coefficients of a polynomial, that of {@code x⁰} first.
+     */
+    private List<E> coefficients(Map<Monomial<E>, E> sum, Expression<E> variable) {
+        int degree = sum.keySet().stream().mapToInt(m -> m.factors().getOrDefault(variable, 0L).intValue()).max().orElse(0);
+        List<E> result = new ArrayList<>(Collections.nCopies(degree + 1, zero));
+        sum.forEach((monomial, coefficient) -> result.set(monomial.factors().getOrDefault(variable, 0L).intValue(), coefficient));
+        return result;
+    }
+
+    /**
+     * The polynomial as a sum.
+     */
+    private Map<Monomial<E>, E> sum(List<E> coefficients, Expression<E> variable) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (int i = coefficients.size() - 1; i >= 0; i--) {
+            if (!isZero(coefficients.get(i))) {
+                result.put(i == 0 ? Monomial.one() : Monomial.of(variable, i), coefficients.get(i));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The greatest common divisor of two polynomials, with {@code 1} as its highest coefficient, by the algorithm of
+     * Euclid. Empty if a coefficient could not be calculated exactly.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Euclid's_algorithm">Wikipedia: Polynomial greatest common divisor, Euclid's algorithm</a>
+     */
+    private Optional<List<E>> gcd(List<E> a, List<E> b) {
+        a = trimmed(a);
+        b = trimmed(b);
+        while (!b.isEmpty()) {
+            Optional<Division<E>> division = divide(a, b);
+            if (division.isEmpty()) {
                 return Optional.empty();
             }
-            ratio = quotient;
+            a = b;
+            b = division.get().remainder();
         }
-        return Optional.ofNullable(ratio);
+        if (a.isEmpty()) {
+            return Optional.empty();
+        }
+        E highest = a.get(a.size() - 1);
+        List<E> monic = new ArrayList<>();
+        for (E coefficient : a) {
+            E c = DIVISION.apply(coefficient, highest);
+            if (!acceptable(c)) {
+                return Optional.empty();
+            }
+            monic.add(c);
+        }
+        return Optional.of(monic);
+    }
+
+    private record Division<E extends AlgebraicElement<E>>(List<E> quotient, List<E> remainder) {
+    }
+
+    /**
+     * Long division of polynomials: {@code a = quotient · b + remainder}. Empty if a coefficient could not be calculated
+     * exactly.
+     */
+    private Optional<Division<E>> divide(List<E> a, List<E> b) {
+        List<E> remainder = trimmed(a);
+        List<E> divisor = trimmed(b);
+        int degree = divisor.size() - 1;
+        E highest = divisor.get(degree);
+        List<E> quotient = new ArrayList<>(Collections.nCopies(Math.max(1, remainder.size() - degree), zero));
+        while (remainder.size() - 1 >= degree) {
+            int shift = remainder.size() - 1 - degree;
+            E factor = DIVISION.apply(remainder.get(remainder.size() - 1), highest);
+            if (!acceptable(factor)) {
+                return Optional.empty();
+            }
+            quotient.set(shift, factor);
+            for (int i = 0; i < degree; i++) {
+                E c = ADDITION.apply(remainder.get(i + shift), NEGATION.apply(MULTIPLICATION.apply(factor, divisor.get(i))));
+                if (!acceptable(c)) {
+                    return Optional.empty();
+                }
+                remainder.set(i + shift, c);
+            }
+            // the highest one is gone, by construction
+            remainder.remove(remainder.size() - 1);
+            remainder = trimmed(remainder);
+        }
+        return Optional.of(new Division<>(trimmed(quotient), remainder));
+    }
+
+    /**
+     * Without the zeros of the highest powers. The zero polynomial is empty.
+     */
+    private List<E> trimmed(List<E> polynomial) {
+        List<E> result = new ArrayList<>(polynomial);
+        while (!result.isEmpty() && isZero(result.get(result.size() - 1))) {
+            result.remove(result.size() - 1);
+        }
+        return result;
     }
 
     /**
