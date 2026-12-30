@@ -23,11 +23,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.fractions.Fractions;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -156,6 +158,84 @@ class SimplifierTest {
         Map<String, RealNumber> values = Map.of("x", RealNumber.of(0.7), "y", RealNumber.of(1.3));
         Function<String, Optional<RealNumber>> lookup = name -> Optional.ofNullable(values.get(name));
         assertThat(AST.formula(ExpressionFormatter.formula(together), RealField.INSTANCE, lookup).eval().doubleValue())
+            .isCloseTo(AST.formula(formula, RealField.INSTANCE, lookup).eval().doubleValue(), within(1e-9));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "(x + 1)^2                      | x² + 2 x + 1",
+        "(x + 1) * (x - 1)              | x² - 1",
+        "(x + y)^3                      | x³ + 3 x² y + 3 x y² + y³",
+        "(x - 1)^2 * (x + 1)            | x³ - x² - x + 1",
+        "(x + 1)^2 / x                  | x + 2 + 1 / x",
+        "sin(x) * (sin(x) + 1)          | sin(x)² + sin(x)",
+    })
+    void expand(String formula, String expected) {
+        check(formula, AST.formula(formula, RealField.INSTANCE).expand(RealField.INSTANCE), expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 - 1                        | (x + 1) (x - 1)",
+        "2 * x^2 - 2                    | 2 (x + 1) (x - 1)",
+        "x^3 - x                        | x (x + 1) (x - 1)",
+        "x^2 + 2 * x + 1                | (x + 1)²",
+        "x^4 - 1                        | (x + 1) (x - 1) (x² + 1)",
+        "x^2 + 1                        | x² + 1",
+        "6 * x^2 - 5 * x + 1            | (2 x - 1) (3 x - 1)",
+        "1 - x^2                        | -(x + 1) (x - 1)",
+        "3 * x^2                        | 3 x²",
+        "1 / (x^2 - 1)                  | 1 / ((x + 1) (x - 1))",
+        "(x^2 - 1) / (x^2 + 2 * x + 1)  | (x - 1) / (x + 1)",
+        "1 / x + 1 / (x + 1)            | (2 x + 1) / (x (x + 1))",
+        "x^2 - y^2                      | x² - y²",
+        "2.5 * x^2 - 2.5                | 2.5 (x + 1) (x - 1)",
+        "7                              | 7",
+    })
+    void factor(String formula, String expected) {
+        check(formula, AST.formula(formula, RealField.INSTANCE).factor(RealField.INSTANCE), expected);
+    }
+
+    /**
+     * The numbers it makes itself, like exponents, are exact, also if the configuration would read {@code 3} as
+     * {@code 3 ± 0.5}.
+     */
+    @Test
+    void exactWithRoundValueNotation() {
+        Expression<RealNumber> derivative = AST.formula("x^3 / 3 - x", RealField.INSTANCE).simplify(RealField.INSTANCE).derivative("x", RealField.INSTANCE);
+        String factored = ConfigurationService.withAspect(UncertaintyConfiguration.class,
+            c -> c.withNotation(UncertaintyConfiguration.Notation.ROUND_VALUE),
+            () -> ExpressionFormatter.unicode(derivative.simplify(RealField.INSTANCE).factor(RealField.INSTANCE))
+        );
+        assertThat(factored).isEqualTo("(x + 1) (x - 1)");
+    }
+
+    /**
+     * The derivative has {@code 3} as a factor, because {@code 1/3} of reals is not exact.
+     */
+    @Test
+    void factorOfDerivative() {
+        Expression<RealNumber> derivative = AST.formula("x^3 / 3 - x", RealField.INSTANCE).derivative("x", RealField.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(derivative.factor(RealField.INSTANCE))).isEqualTo("(x + 1) (x - 1)");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 / 4 - 1                    | 0.25 (x + 2) (x - 2)",
+        "x^2 - 1 / 9                    | 1/9 (3 x + 1) (3 x - 1)",
+    })
+    void factorFractions(String formula, String expected) {
+        assertThat(ExpressionFormatter.unicode(AST.formula(formula, Fractions.INSTANCE).factor(Fractions.INSTANCE))).isEqualTo(expected);
+    }
+
+    /**
+     * The result is as expected, and has the same value.
+     */
+    private static void check(String formula, Expression<RealNumber> result, String expected) {
+        assertThat(ExpressionFormatter.unicode(result)).isEqualTo(expected);
+        Map<String, RealNumber> values = Map.of("x", RealNumber.of(0.7), "y", RealNumber.of(1.3));
+        Function<String, Optional<RealNumber>> lookup = name -> Optional.ofNullable(values.get(name));
+        assertThat(AST.formula(ExpressionFormatter.formula(result), RealField.INSTANCE, lookup).eval().doubleValue())
             .isCloseTo(AST.formula(formula, RealField.INSTANCE, lookup).eval().doubleValue(), within(1e-9));
     }
 

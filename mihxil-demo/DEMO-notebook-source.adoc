@@ -1,11 +1,12 @@
 [#demo_notebook]
-= Expressions
+= Notebook
 
-Expressions can be simplified and differentiated, see link:{site}#_math_parser[`mihxil-math-parser`,window=_blank]. Enter one, and it is simplified, or ask for a derivative, a bit like in Mathematica:
+A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see link:{site}#_math_parser[`mihxil-math-parser`,window=_blank]. Enter one, and it is simplified, or ask for something else:
 
 [TIP]
 ====
 - `D[x^2 * sin(x), x]` is the derivative to `x`, and they can be nested: `D[D[x^3, x], x]`
+- `Expand[...]` multiplies it out, like `Expand[(x + 1)^3]`, and `Factor[...]` makes a product of factors of it, like `Factor[x^3 - x]`
 - `Together[...]` makes one fraction of it, like `Together[1 / x + 1 / (x + 1)]`
 - `N[...]` gives the value, if there are no variables, like `N[sin(pi / 4)]`
 - `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it.
@@ -32,6 +33,8 @@ Expressions can be simplified and differentiated, see link:{site}#_math_parser[`
     <option value="D[x^x, x]"></option>
     <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="Expand[(x + 1)^3]">multiplied out</option>
+    <option value="Factor[x^4 - 1]">factors</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
   </datalist>

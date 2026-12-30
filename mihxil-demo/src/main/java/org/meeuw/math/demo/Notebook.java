@@ -23,9 +23,11 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 /**
  * A notebook for the expression demo, a bit like that of Mathematica: what is entered is simplified, see
@@ -33,6 +35,8 @@ import org.meeuw.math.arithmetic.ast.*;
  * <ul>
  *     <li>{@code D[expression, x]}, the derivative to {@code x}, see {@link Differentiator},</li>
  *     <li>{@code Simplify[expression]}, which is what happens anyway,</li>
+ *     <li>{@code Expand[expression]}, multiplied out, see {@link Simplifier#expand},</li>
+ *     <li>{@code Factor[expression]}, as a product of factors, see {@link Simplifier#factor},</li>
  *     <li>{@code Together[expression]}, as one fraction, see {@link Simplifier#together},</li>
  *     <li>{@code N[expression]}, its value, if it has no variables.</li>
  * </ul>
@@ -99,6 +103,14 @@ public class Notebook {
                 }
                 yield expression(arguments.get(0)).derivative(variable, FIELD);
             }
+            case "Expand" -> {
+                arity(name, arguments, 1);
+                yield expression(arguments.get(0)).expand(FIELD);
+            }
+            case "Factor" -> {
+                arity(name, arguments, 1);
+                yield expression(arguments.get(0)).factor(FIELD);
+            }
             case "Together" -> {
                 arity(name, arguments, 1);
                 yield expression(arguments.get(0)).together(FIELD);
@@ -107,14 +119,21 @@ public class Notebook {
                 arity(name, arguments, 1);
                 yield new Value<>(value(expression(arguments.get(0))));
             }
-            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, N, Simplify and Together");
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, N, Simplify and Together");
         };
     }
     // end::evaluate[]
 
+    /**
+     * The formula parsed, with its numbers exact, whatever the {@link UncertaintyConfiguration#getNotation() notation of
+     * uncertainties} is ({@link UncertaintyConfiguration.Notation#ROUND_VALUE} would read {@code 2} as {@code 2 ± 0.5}).
+     */
     private static Expression<RealNumber> parse(String formula) {
         try {
-            return AST.formula(formula, FIELD);
+            return ConfigurationService.withAspect(UncertaintyConfiguration.class,
+                c -> c.withNotation(UncertaintyConfiguration.Notation.PLUS_MINUS),
+                () -> AST.formula(formula, FIELD)
+            );
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (RuntimeException e) {
