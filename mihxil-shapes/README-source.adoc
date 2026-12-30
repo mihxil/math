@@ -180,6 +180,21 @@ image:{docs}/shapes/spheres.svg[width=200,title="spheres", link="{docs}/shapes/s
 image:{docs}/shapes/spheres-filled.svg[width=200,title="filled spheres", link="{docs}/shapes/spheres-filled.svg"]
 image:{docs}/shapes/spheres-turning.svg[width=200,title="turning sphere", link="{docs}/shapes/spheres-turning.svg"]
 
+=== Ellipsoids
+
+An ellipsoid (`Ellipsoid`, with its three semi-axes) is drawn like a sphere stretched along its axes, with meridians and
+parallels around its own y-axis (`SVGEllipsoid.settings`). Its surface area is calculated exactly, with Carlson's
+symmetric elliptic integral `R_G`.
+
+[source,java]
+----
+include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=ellipsoids;ellipsoidsHelper,indent=0]
+----
+
+image:{docs}/shapes/ellipsoids.svg[width=200,title="ellipsoids", link="{docs}/shapes/ellipsoids.svg"]
+image:{docs}/shapes/ellipsoids-filled.svg[width=200,title="filled ellipsoids", link="{docs}/shapes/ellipsoids-filled.svg"]
+image:{docs}/shapes/ellipsoids-turning.svg[width=200,title="turning ellipsoid", link="{docs}/shapes/ellipsoids-turning.svg"]
+
 === Cylinders and cones
 
 Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (`rulings`, one of

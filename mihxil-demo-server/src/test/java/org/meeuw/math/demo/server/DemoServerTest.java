@@ -98,6 +98,13 @@ class DemoServerTest {
     }
 
     @Test
+    void formulas() throws Exception {
+        HttpResponse<String> response = get("/api/shapes/formulas?type=ELLIPSOID&height=0.8&ratio=0.4");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).contains("<math", "volume: ");
+    }
+
+    @Test
     void unitConverter() throws Exception {
         HttpResponse<String> systems = get("/api/unitconverter/systems");
         assertThat(systems.statusCode()).isEqualTo(200);
@@ -177,6 +184,9 @@ class DemoServerTest {
         HttpResponse<String> response = get("/api/shapes/solid?type=CUBE&axis=1,2");
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.body()).contains("three numbers");
+        HttpResponse<String> unknown = get("/api/shapes/solid?type=CUBE&colour=red");
+        assertThat(unknown.statusCode()).isEqualTo(400);
+        assertThat(unknown.body()).contains("colour");
     }
 
     /**

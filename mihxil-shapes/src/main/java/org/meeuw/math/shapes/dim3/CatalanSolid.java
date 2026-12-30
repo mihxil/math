@@ -18,8 +18,11 @@ package org.meeuw.math.shapes.dim3;
 import lombok.AccessLevel;
 import lombok.Getter;
 
+import java.util.Optional;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formulas;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -41,6 +44,7 @@ public class CatalanSolid<
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
     private final CatalanSolidEnum type;
+    @Symbol("a")
     private final E size;
 
     /**
@@ -166,7 +170,7 @@ public class CatalanSolid<
 
     @Override
     public String toString() {
-        return String.format("%s, shortest edge: %s", type.name(), size);
+        return String.format("%s, shortest edge: %s", Shape.name(type.name()), size);
     }
 
     /**
@@ -175,6 +179,15 @@ public class CatalanSolid<
     @Override
     public Description getDescription() {
         return Description.of(Shape.name(type.name()), JavadocLinks.merge(JavadocLinks.of(type), JavadocLinks.of(getClass())));
+    }
+
+    /**
+     * The formulas are on the {@link #type() kind} of solid, in the length {@code a} of its shortest edges, the
+     * {@link #size()}.
+     */
+    @Override
+    public Optional<Formulas.Known> formula(String method) {
+        return Formulas.of(type, method);
     }
 
     @Override

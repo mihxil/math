@@ -29,6 +29,7 @@ const PARAMETERS = {
     shape_light: 'shapes_light',
     shape_light_color: 'shapes_light_color',
     shape_info: 'shapes_info',
+    shape_formulas: 'shapes_formulas',
     shape_grid: 'shapes_grid',
     shape_background_colored: 'shapes_background_colored',
     shape_background: 'shapes_background',
@@ -44,10 +45,10 @@ const PARAMETERS = {
 // if the page is served by the demo server, it draws instead: the JAX-RS annotations of Shapes
 BaseClass.service('org.meeuw.math.demo.Shapes', 'shapes', {
     types: {path: 'types', parameters: []},
-    figure: {path: 'figure', parameters: ['type', 'height', 'ratio', 'sides', 'seed', 'angle', 'fill', 'opaque', 'period',
-        'circumscribedCircle', 'circumscribedRectangle', 'inscribedCircle', 'firstVertex', 'touching', 'info', 'grid', 'turnAround']},
-    svg: {path: 'solid', parameters: ['type', 'height', 'sides', 'angle', 'hiddenEdges', 'fill', 'period', 'axis', 'eye', 'light',
-        'lightColor', 'info', 'grid', 'circumscribedSphere', 'circumscribedCuboid', 'touching', 'turnAround']}
+    // each gets the parameters as one query, like type=CUBE&info=true, see Shapes.Parameters
+    figure: {path: 'figure', query: true},
+    svg: {path: 'solid', query: true},
+    formulas: {path: 'formulas', query: true}
 });
 // end::service[]
 
@@ -60,6 +61,7 @@ export class ShapesClass extends BaseClass {
         super("#shapes", 'org.meeuw.math.demo.Shapes');
         this.type = this.form.querySelector("#shapes_type");
         this.svg = this.form.querySelector("#shapes_svg");
+        this.formulas = this.form.querySelector("#shapes_formulas_list");
         this.types = new Map();
         // the type of the first option, before the others are added
         this.defaultType = this.type.value;
@@ -75,6 +77,7 @@ export class ShapesClass extends BaseClass {
         this.form.querySelector('#shapes_period').addEventListener('input', () => this.showParameters());
         this.form.querySelector('#shapes_turning').addEventListener('change', () => this.showParameters());
         this.form.querySelector('#shapes_filled').addEventListener('change', () => this.showParameters());
+        this.form.querySelector('#shapes_info').addEventListener('change', () => this.showParameters());
         this.showAngle();
         // drawing again on every change, once java is ready
         for (const input of this.form.querySelectorAll('input:not(#shapes_fill):not(#shapes_background):not(#shapes_background_colored):not(#shapes_lines):not(#shapes_paused), select:not(#shapes_type)')) {
@@ -220,6 +223,8 @@ export class ShapesClass extends BaseClass {
         }
         // the color of the fill and of the background only if there is one
         this.form.querySelector('.shapes_fill_color').hidden = !this.form.querySelector('#shapes_filled').checked;
+        // the formulas in the info, only with the info
+        this.form.querySelector('#shapes_formulas').disabled = !this.form.querySelector('#shapes_info').checked;
         this.form.querySelector('.shapes_background_color').hidden = !this.form.querySelector('#shapes_background_colored').checked;
         // only what is filled is lit
         this.form.querySelector('.shapes_lit').hidden = flat || !this.form.querySelector('#shapes_filled').checked;
@@ -821,7 +826,7 @@ export class ShapesClass extends BaseClass {
      * and z to the eye). If the axis points at the eye, the front doesn't move, but the top, (0, -1, 0), does.
      */
     dragDirection() {
-        const [ax, ay, az] = (this.still?.axis || '1, 2, 0').trim().split(/[\s,;]+/).map(Number);
+        const [ax, ay, az] = (this.still?.query.axis || '1, 2, 0').trim().split(/[\s,;]+/).map(Number);
         const length = Math.hypot(ax, ay, az) || 1;
         let [vx, vy] = [ay / length, -ax / length];
         if (Math.hypot(vx, vy) < 0.2) {
@@ -934,11 +939,12 @@ export class ShapesClass extends BaseClass {
      */
     calculateSnapshot(snapshot) {
         snapshot.promise ??= (async () => {
-            const {flat, type, height, ratio, sides, seed, hidden, angle, fill, opaque, axis, eye, light, lightColor, info, grid, circle, rectangle, inscribed, firstVertex, touching, turnAround} = JSON.parse(snapshot.key);
+            const {flat, query, angle, fill} = JSON.parse(snapshot.key);
+            const still = ShapesClass.query({...query, angle, fill, period: '0'});
             try {
                 snapshot.text = await BaseClass.exclusively(async () => flat ?
-                    await this.Class.figure(type, height, ratio, sides, seed, angle, fill, opaque, '0', circle, rectangle, inscribed, firstVertex, touching, info, grid, turnAround) :
-                    await this.Class.svg(type, height, sides, angle, hidden, fill, '0', axis, eye, light, lightColor, info, grid, circle, rectangle, touching, turnAround));
+                    await this.Class.figure(still) :
+                    await this.Class.svg(still));
                 return snapshot.text;
             } catch (e) {
                 console.log("Could not draw the snapshot", e);
@@ -1075,6 +1081,14 @@ export class ShapesClass extends BaseClass {
         return "generating SVG";
     }
 
+    /**
+     * The parameters as a query, like {@code type=CUBE&info=true}, as Shapes.Parameters reads them: without the empty
+     * ones, which are the defaults.
+     */
+    static query(parameters) {
+        return new URLSearchParams(Object.entries(parameters).filter(([, value]) => value !== '' && value !== undefined && value !== null)).toString();
+    }
+
     async onSubmit(Shapes) {
         const value = id => this.form.querySelector('#' + id).value;
         const checked = id => String(this.form.querySelector('#' + id).checked);
@@ -1102,37 +1116,38 @@ export class ShapesClass extends BaseClass {
      * Draws the shape the fields describe, and shows it.
      */
     async show(Shapes, value, checked, flat, period) {
+        const filled = this.form.querySelector('#shapes_filled').checked;
         // tag::draw[]
-        const svg = await BaseClass.exclusively(async () => flat ?
-            await Shapes.figure(
-                value('shapes_type'), value('shapes_height'), value('shapes_ratio'), value('shapes_sides'), value('shapes_seed'),
-                this.turning() ? '0' : value('shapes_angle'),
-                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '', checked('shapes_opaque'),
-                this.chosenPeriod(),
-                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_inscribed_circle'),
-                checked('shapes_first_vertex'), checked('shapes_touching'), checked('shapes_info'), checked('shapes_grid'), this.turnAround()) :
-            await Shapes.svg(
-                value('shapes_type'), value('shapes_height'), value('shapes_sides'),
-                this.turning() ? '0' : value('shapes_angle'), value('shapes_hidden'),
-                this.form.querySelector('#shapes_filled').checked ? value('shapes_fill') : '',
-                this.chosenPeriod(), value('shapes_axis'), value('shapes_eye'), value('shapes_light'), value('shapes_light_color'), checked('shapes_info'), checked('shapes_grid'),
-                checked('shapes_circumscribed_circle'), checked('shapes_circumscribed_rectangle'), checked('shapes_touching'), this.turnAround()));
-        // end::draw[]
-        // what is needed to draw it again, standing still, for a snapshot
-        this.still = flat ? {
-            flat: true, type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'), seed: value('shapes_seed'),
-            filled: this.form.querySelector('#shapes_filled').checked, opaque: checked('shapes_opaque'),
-            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'),
-            inscribed: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex'), touching: checked('shapes_touching'), info: checked('shapes_info'), grid: checked('shapes_grid'),
-            turnAround: this.turnAround()
-        } : {
-            type: value('shapes_type'), height: value('shapes_height'), sides: value('shapes_sides'),
-            hidden: value('shapes_hidden'), filled: this.form.querySelector('#shapes_filled').checked,
-            axis: value('shapes_axis'), eye: value('shapes_eye'), light: value('shapes_light'),
-            lightColor: value('shapes_light_color'), info: checked('shapes_info'), grid: checked('shapes_grid'),
-            circle: checked('shapes_circumscribed_circle'), rectangle: checked('shapes_circumscribed_rectangle'), touching: checked('shapes_touching'),
-            turnAround: this.turnAround()
+        // the parameters by name, see Shapes.Parameters; those of the other kind of shape are ignored
+        const query = {
+            type: value('shapes_type'), height: value('shapes_height'), ratio: value('shapes_ratio'), sides: value('shapes_sides'),
+            seed: flat ? value('shapes_seed') : '',
+            angle: this.turning() ? '0' : value('shapes_angle'),
+            fill: filled ? value('shapes_fill') : '',
+            period: this.chosenPeriod(),
+            info: checked('shapes_info'), formulas: checked('shapes_formulas'), grid: checked('shapes_grid'),
+            touching: checked('shapes_touching'), turnAround: this.turnAround(),
+            ...(flat ? {
+                opaque: checked('shapes_opaque'),
+                circumscribedCircle: checked('shapes_circumscribed_circle'), circumscribedRectangle: checked('shapes_circumscribed_rectangle'),
+                inscribedCircle: checked('shapes_inscribed_circle'), firstVertex: checked('shapes_first_vertex')
+            } : {
+                hiddenEdges: value('shapes_hidden'), axis: value('shapes_axis'), eye: value('shapes_eye'),
+                light: value('shapes_light'), lightColor: value('shapes_light_color'),
+                circumscribedSphere: checked('shapes_circumscribed_circle'), circumscribedCuboid: checked('shapes_circumscribed_rectangle')
+            })
         };
+        const svg = await BaseClass.exclusively(async () => flat ?
+            await Shapes.figure(ShapesClass.query(query)) :
+            await Shapes.svg(ShapesClass.query(query)));
+        // end::draw[]
+        // the formulas apart, below the drawing, where they take no room from it
+        const formulas = await BaseClass.exclusively(async () => await Shapes.formulas(ShapesClass.query(
+            {type: query.type, height: query.height, ratio: query.ratio, sides: query.sides, seed: query.seed})));
+        const parsedFormulas = new DOMParser().parseFromString(formulas, 'application/xhtml+xml');
+        this.formulas.replaceChildren(document.importNode(parsedFormulas.documentElement, true));
+        // what is needed to draw it again, standing still, for a snapshot
+        this.still = {flat, filled, query};
         // a paused shape stays at the same moment when it is drawn again
         const previous = this.turnable();
         if (previous) {

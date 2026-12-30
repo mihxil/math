@@ -27,7 +27,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
             </defs>
-            <!--TETRAHEDRON, edge size: 50 at (-160,0,0)-->
+            <!--Tetrahedron, edge size: 50 at (-160,0,0)-->
             <line pathLength="50.00" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="-149.02" x2="-182.11" y1="-11.98" y2="20.14"/>
             <line pathLength="50.00" stroke="url(#fade-1)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" x1="-136.92" x2="-149.02" y1="14.36" y2="-11.98"/>
             <line pathLength="50.00" stroke="url(#fade-2)" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" x1="-136.92" x2="-182.11" y1="14.36" y2="20.14"/>
@@ -142,7 +142,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.56"/>
                 </linearGradient>
             </defs>
-            <!--ICOSAHEDRON, edge size: 35 at (160,0,0)-->
+            <!--Icosahedron, edge size: 35 at (160,0,0)-->
             <line pathLength="35.00" stroke="url(#fade-6)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="142.35" y1="22.89" y2="-10.4"/>
             <line pathLength="35.00" stroke="url(#fade-7)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="176.88" y1="22.89" y2="28.45"/>
             <line pathLength="35.00" stroke="url(#fade-8)" stroke-dasharray="3,2" stroke-width="1" x1="145.28" x2="147.99" y1="22.89" y2="27"/>
@@ -225,7 +225,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.43"/>
                 </linearGradient>
             </defs>
-            <!--CUBE, edge size: 40 at (-80,0,0)-->
+            <!--Cube, edge size: 40 at (-80,0,0)-->
             <line pathLength="40.00" stroke="url(#fade-32)" stroke-dasharray="3,2" stroke-width="1" x1="-68.52" x2="-70.01" y1="24.47" y2="-13.51"/>
             <line pathLength="40.00" stroke="url(#fade-33)" stroke-dasharray="3,2" stroke-width="1" x1="-54.48" x2="-70.01" y1="-22.95" y2="-13.51"/>
             <line pathLength="40.00" stroke="url(#fade-34)" stroke-dasharray="3,2" stroke-width="1" x1="-70.01" x2="-106.5" y1="-13.51" y2="-15.86"/>
@@ -314,7 +314,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.65"/>
                 </linearGradient>
             </defs>
-            <!--DODECAHEDRON, edge size: 25 at (80,0,0)-->
+            <!--Dodecahedron, edge size: 25 at (80,0,0)-->
             <line pathLength="25.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.29" stroke-width="1" x1="88.15" x2="64.39" y1="24.74" y2="19"/>
             <line pathLength="25.00" stroke="url(#fade-44)" stroke-dasharray="3,2" stroke-width="1" x1="88.15" x2="93.07" y1="24.74" y2="32.57"/>
             <line pathLength="25.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.29" stroke-width="1" x1="88.15" x2="101.05" y1="24.74" y2="4.44"/>
@@ -397,7 +397,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="1.00"/>
                 </linearGradient>
             </defs>
-            <!--OCTAHEDRON, edge size: 45-->
+            <!--Octahedron, edge size: 45-->
             <line pathLength="45.00" stroke="url(#fade-62)" stroke-dasharray="3,2" stroke-width="1" x1="28.01" x2="-13.85" y1="1.68" y2="6.92"/>
             <line pathLength="45.00" stroke="url(#fade-63)" stroke-dasharray="3,2" stroke-width="1" x1="-28.82" x2="-13.85" y1="-1.73" y2="6.92"/>
             <line pathLength="45.00" stroke="url(#fade-64)" stroke-dasharray="3,2" stroke-width="1" x1="1.72" x2="-13.85" y1="31.19" y2="6.92"/>

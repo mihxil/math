@@ -15,8 +15,7 @@
  */
 package org.meeuw.math;
 
-import java.util.Optional;
-import java.util.ServiceLoader;
+import java.util.*;
 import java.util.function.Function;
 
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
@@ -42,6 +41,20 @@ public interface FormulaEvaluator {
     /**
      * The evaluator that is available, if one is.
      */
+    /**
+     * Evaluates a known formula: first its {@link Formula#where() definitions}, in order, then the formula itself, with
+     * those as values too.
+     *
+     * @param values the values of the other symbols
+     * @since 1.1
+     */
+    default <E extends AlgebraicElement<E>> E evaluate(Formulas.Known formula, AlgebraicStructure<E> field, Function<String, Optional<E>> values) {
+        Map<String, E> defined = new HashMap<>();
+        Function<String, Optional<E>> all = name -> Optional.ofNullable(defined.get(name)).or(() -> values.apply(name));
+        formula.definitions().forEach((name, expression) -> defined.put(name, evaluate(expression, field, all)));
+        return evaluate(formula.formula(), field, all);
+    }
+
     static Optional<FormulaEvaluator> get() {
         return ServiceLoader.load(FormulaEvaluator.class).findFirst();
     }

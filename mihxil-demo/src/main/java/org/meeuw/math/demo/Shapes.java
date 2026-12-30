@@ -15,12 +15,11 @@
  */
 package org.meeuw.math.demo;
 
-import jakarta.ws.rs.*;
-import jakarta.ws.rs.core.MediaType;
-
 import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 
@@ -55,13 +54,12 @@ import static org.meeuw.math.text.TextUtils.isBlank;
  * rational numbers with big decimals, are many times slower, which matters in the browser.
  * <p>
  * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
- * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, with the
- * same methods, and their parameters by name. cheerpj has no JAX-RS, so it ignores the annotations, which are only
- * needed while compiling.
+ * runs it there. And a server ({@code mihxil-demo-server}) offers the same methods as a REST service. Both pass what to
+ * draw as one string, a query like {@code type=CUBE&height=1.5&info=true}, of named {@link Parameters}: so a call stays
+ * readable, and new parameters need no other changes than in the {@link Parameters}.
  *
  * @since 1.1
  */
-@Path("shapes")
 public class Shapes {
 
     /**
@@ -117,10 +115,179 @@ public class Shapes {
      */
     static final int RULINGS = 12;
 
+    private Shapes() {
+    }
+
     /**
-     * Only for JAX-RS, which makes an instance to call the methods on, though they are static.
+     * What to draw, and how: the parameters of {@link #svg(Parameters)} and {@link #figure(Parameters)}, by name. Some
+     * are only for solids, some only for figures in the plane; the others ignore them. What is not given has its
+     * default. Make them with the {@link #builder()}, or read them from a query, with {@link #parse(String)}.
+     *
+     * @param type                   the {@link Type#name() name} of a type
+     * @param height                 for the types that have a height, how high they are relative to their edge or
+     *                               radius; the second radius of an ellipse, or semi-axis of an ellipsoid, relative to the
+     *                               first. Defaults to 1
+     * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
+     *                               side of a parallelogram relative to its base, or the third semi-axis of an ellipsoid
+     *                               relative to the first. Defaults to {@value #RATIO}
+     * @param sides                  the number of sides, for the shapes that have one, like prisms and regular polygons,
+     *                               or the number of random points of a convex hull. Defaults to 5
+     * @param seed                   the seed of the random points of a convex hull. Defaults to 0
+     * @param angle                  how far (in degrees) it is turned: a solid around its {@link #axis}. Defaults to 0
+     * @param hiddenEdges            how to draw what is behind a solid. Defaults to {@link SVGPolyhedron.HiddenEdges#DASHED}
+     * @param fill                   the color to fill it with, like {@code #6699cc}, or {@code null} (the default) not to
+     *                               fill it
+     * @param opaque                 whether the fill of a figure is opaque, or else lets through what is behind it
+     * @param period                 the number of seconds it takes to turn around once, or {@code null} (or 0) to stand
+     *                               still
+     * @param axis                   the axis a solid turns around, as {@code x, y, z}. Defaults to {@value #AXIS}
+     * @param eye                    the distance of the eye, right in front of the middle of the drawing of a solid.
+     *                               Defaults to {@value #EYE}
+     * @param light                  the direction the light comes from, as {@code x, y, z}. Defaults to {@value #LIGHT}
+     * @param lightColor             the color of the light, like {@code #ffcc88}, or {@code null} for white
+     * @param info                   whether to write what it is in the corner, with its volume and surface area, or its
+     *                               area and perimeter, ...
+     * @param formulas               whether that info has the formulas too. See {@link #formulas(Parameters)} for them
+     *                               apart
+     * @param grid                   whether to draw a grid; for a solid on the back, the floor and the left side of the
+     *                               space
+     * @param circumscribedSphere    whether to draw the sphere around a solid
+     * @param circumscribedCuboid    whether to draw the rectangular cuboid around a solid, upright
+     * @param circumscribedCircle    whether to draw the smallest circle around a figure
+     * @param circumscribedRectangle whether to draw the smallest upright rectangle around a figure
+     * @param inscribedCircle        whether to draw the largest circle in a regular polygon
+     * @param firstVertex            whether a dot shows the first vertex of a polygon
+     * @param touching               whether dots show where it touches what is drawn around it
+     * @param turnAround             what it turns around, which is in the middle of the drawing: {@code origin}, or
+     *                               {@code null} for the origin without the shape moved, so that it fills the drawing best
+     *                               when it stands still, or else ({@code centroid}) its center of gravity
      */
-    public Shapes() {
+    @lombok.Builder
+    public record Parameters(
+        String type,
+        Double height,
+        Double ratio,
+        Integer sides,
+        Long seed,
+        BigDecimal angle,
+        SVGPolyhedron.HiddenEdges hiddenEdges,
+        String fill,
+        boolean opaque,
+        Double period,
+        String axis,
+        Double eye,
+        String light,
+        String lightColor,
+        boolean info,
+        boolean formulas,
+        boolean grid,
+        boolean circumscribedSphere,
+        boolean circumscribedCuboid,
+        boolean circumscribedCircle,
+        boolean circumscribedRectangle,
+        boolean inscribedCircle,
+        boolean firstVertex,
+        boolean touching,
+        String turnAround) {
+
+        /**
+         * Fills in the defaults of what is not given.
+         */
+        public Parameters {
+            if (isBlank(type)) {
+                throw new IllegalArgumentException("Which type of shape to draw is not given");
+            }
+            height = height == null ? 1.0 : height;
+            ratio = ratio == null ? RATIO : ratio;
+            sides = sides == null ? 5 : sides;
+            seed = seed == null ? 0L : seed;
+            angle = angle == null ? BigDecimal.ZERO : angle;
+            hiddenEdges = hiddenEdges == null ? SVGPolyhedron.HiddenEdges.DASHED : hiddenEdges;
+            fill = isBlank(fill) ? null : fill.trim();
+            eye = eye == null ? EYE : eye;
+            if (!(eye > 0)) {
+                throw new IllegalArgumentException("The eye must be in front of the drawing, at a positive distance, but it is " + eye);
+            }
+            lightColor = isBlank(lightColor) ? null : lightColor.trim();
+            turnAround = isBlank(turnAround) ? null : turnAround.trim();
+        }
+
+        /**
+         * Reads them from a query, like {@code type=CUBE&height=1.5&info=true}, as a form sends it: the names and values
+         * URL-encoded, separated by {@code &}. An empty value is the default, and a name without a value, like
+         * {@code info}, is {@code true}.
+         *
+         * @throws IllegalArgumentException if a name is unknown, or a value is not what it should be
+         */
+        public static Parameters parse(String query) {
+            Builder builder = builder();
+            for (String pair : (query == null ? "" : query).split("&")) {
+                if (pair.isEmpty()) {
+                    continue;
+                }
+                int equals = pair.indexOf('=');
+                String name = decode(equals < 0 ? pair : pair.substring(0, equals));
+                String value = equals < 0 ? "true" : decode(pair.substring(equals + 1)).trim();
+                if (value.isEmpty()) {
+                    continue;
+                }
+                try {
+                    set(builder, name, value);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("The " + name + " must be a number, but is '" + value + "'");
+                }
+            }
+            return builder.build();
+        }
+
+        private static void set(Builder builder, String name, String value) {
+            switch (name) {
+                case "type" -> builder.type(value);
+                case "height" -> builder.height(Double.parseDouble(value));
+                case "ratio" -> builder.ratio(Double.parseDouble(value));
+                case "sides" -> builder.sides(Integer.parseInt(value));
+                case "seed" -> builder.seed(Long.parseLong(value));
+                case "angle" -> builder.angle(new BigDecimal(value));
+                case "hiddenEdges" -> builder.hiddenEdges(SVGPolyhedron.HiddenEdges.valueOf(value.toUpperCase(Locale.ROOT)));
+                case "fill" -> builder.fill(value);
+                case "opaque" -> builder.opaque(Boolean.parseBoolean(value));
+                case "period" -> builder.period(Double.parseDouble(value));
+                case "axis" -> builder.axis(value);
+                case "eye" -> builder.eye(Double.parseDouble(value));
+                case "light" -> builder.light(value);
+                case "lightColor" -> builder.lightColor(value);
+                case "info" -> builder.info(Boolean.parseBoolean(value));
+                case "formulas" -> builder.formulas(Boolean.parseBoolean(value));
+                case "grid" -> builder.grid(Boolean.parseBoolean(value));
+                case "circumscribedSphere" -> builder.circumscribedSphere(Boolean.parseBoolean(value));
+                case "circumscribedCuboid" -> builder.circumscribedCuboid(Boolean.parseBoolean(value));
+                case "circumscribedCircle" -> builder.circumscribedCircle(Boolean.parseBoolean(value));
+                case "circumscribedRectangle" -> builder.circumscribedRectangle(Boolean.parseBoolean(value));
+                case "inscribedCircle" -> builder.inscribedCircle(Boolean.parseBoolean(value));
+                case "firstVertex" -> builder.firstVertex(Boolean.parseBoolean(value));
+                case "touching" -> builder.touching(Boolean.parseBoolean(value));
+                case "turnAround" -> builder.turnAround(value);
+                default -> throw new IllegalArgumentException("Unknown parameter '" + name + "'");
+            }
+        }
+
+        private static String decode(String text) {
+            return URLDecoder.decode(text, StandardCharsets.UTF_8);
+        }
+
+        /**
+         * How long it takes to turn around once, or {@code null} if it stands still.
+         */
+        Duration turn() {
+            return period == null || period <= 0 ? null : Duration.ofMillis(Math.round(period * 1000));
+        }
+
+        /**
+         * The point it turns around, of the shape of size 1: the origin, or {@code null} for its center of gravity.
+         */
+        boolean aroundOrigin() {
+            return turnAround == null || "origin".equals(turnAround);
+        }
     }
 
     /**
@@ -173,16 +340,13 @@ public class Shapes {
          */
         private static List<Link> links(String name, int dimensions) {
             RealNumber one = RealNumber.of(1.0);
-            return (dimensions == 2 ? figure(name, one, one, RealNumber.of(RATIO), 5, 0) : solid(name, one, one, 5)).getDescription().links();
+            return (dimensions == 2 ? figure(name, one, one, RealNumber.of(RATIO), 5, 0) : solid(name, one, one, RealNumber.of(RATIO), 5)).getDescription().links();
         }
     }
 
     /**
      * All types of shapes that can be drawn, as JSON.
      */
-    @GET
-    @Path("types")
-    @Produces(MediaType.APPLICATION_JSON)
     public static String types() {
         return Json.of(typeList());
     }
@@ -221,6 +385,7 @@ public class Shapes {
         result.add(new Type("TRAPEZOHEDRON", "Trapezohedron", "Other polyhedra", 3, true, false, null));
         result.add(new Type("FRUSTUM", "Frustum (top half the base)", "Other polyhedra", 3, true, true, "Height / edge"));
         result.add(new Type("SPHERE", "Sphere", "Round solids", 3, false, false, null));
+        result.add(new Type("ELLIPSOID", "Ellipsoid", "Round solids", 3, false, true, "Semi-axis b / a", false, "Semi-axis c / a", 0.1));
         result.add(new Type("CYLINDER", "Cylinder", "Round solids", 3, false, true, "Height / radius"));
         result.add(new Type("CONE", "Cone", "Round solids", 3, false, true, "Height / radius"));
         result.add(new Type("CONICAL_FRUSTUM", "Frustum of a cone (top half the base)", "Round solids", 3, false, true, "Height / radius"));
@@ -236,85 +401,50 @@ public class Shapes {
      * Draws the solid, as large as fits: its {@link Solid#circumscribedSphere() circumscribed sphere} fills the height
      * of the drawing, also when it is turned.
      *
-     * @param type        the {@link Type#name() name} of a type
-     * @param height      for the types that have a height, how high they are relative to their edge or radius
-     * @param sides       the number of sides, for the polyhedra that have one, like prisms
-     * @param angle       how far (in degrees) it is turned around a tilted axis
-     * @param hiddenEdges how to draw what is behind it: a {@link SVGPolyhedron.HiddenEdges}
-     * @param fill        the color to fill it with, like {@code #6699cc}, or empty not to fill it
-     * @param period      the number of seconds it takes to turn around once, or empty (or 0) to stand still
-     * @param axis        the axis it turns around, as {@code x, y, z}, or empty for {@link #AXIS}
-     * @param eye         the distance of the eye, right in front of the middle of the drawing, or empty for {@link #EYE}
-     * @param light       the direction the light comes from, as {@code x, y, z}, or empty for {@link #LIGHT}
-     * @param lightColor  the color of the light, like {@code #ffcc88}, or empty for white
-     * @param info        whether to write what it is in the corner, with its volume and surface area, {@code true} or
-     *                    {@code false}
-     * @param grid        whether to draw a grid on the back, the floor and the left side of the space, {@code true} or
-     *                    {@code false}
-     * @param circumscribedSphere whether to draw the sphere around it
-     * @param circumscribedCuboid whether to draw the rectangular cuboid around it, upright
-     * @param touching    whether dots show where it touches the sphere and the cuboid around it
-     * @param turnAround  the point the axis it turns around goes through, which is in the middle of the drawing:
-     *                    {@code origin}, or empty for the origin without the solid moved, so that it fills the drawing best
-     *                    when it stands still, or else its center of gravity
+     * @param query the {@link Parameters}, as a query, like {@code type=CUBE&period=10&info=true}, see
+     *              {@link Parameters#parse(String)}
      * @return the SVG document, as a string
      */
-    @GET
-    @Path("solid")
-    @Produces(SVG_MEDIA_TYPE)
-    public static String svg(
-        @QueryParam("type") String type,
-        @QueryParam("height") String height,
-        @QueryParam("sides") String sides,
-        @QueryParam("angle") String angle,
-        @QueryParam("hiddenEdges") @DefaultValue("dashed") String hiddenEdges,
-        @QueryParam("fill") String fill,
-        @QueryParam("period") String period,
-        @QueryParam("axis") String axis,
-        @QueryParam("eye") String eye,
-        @QueryParam("light") String light,
-        @QueryParam("lightColor") String lightColor,
-        @QueryParam("info") String info,
-        @QueryParam("grid") String grid,
-        @QueryParam("circumscribedSphere") String circumscribedSphere,
-        @QueryParam("circumscribedCuboid") String circumscribedCuboid,
-        @QueryParam("touching") String touching,
-        @QueryParam("turnAround") String turnAround) throws TransformerException {
+    public static String svg(String query) throws TransformerException {
+        return svg(Parameters.parse(query));
+    }
+
+    /**
+     * Draws the solid of the {@link Parameters#type() type}, as large as fits: its
+     * {@link Solid#circumscribedSphere() circumscribed sphere} fills the height of the drawing, also when it is turned.
+     *
+     * @return the SVG document, as a string
+     */
+    public static String svg(Parameters parameters) throws TransformerException {
         try (var reset = AngleConfiguration.inDegrees()) {
-            return drawSolid(type, height, sides, angle, hiddenEdges, fill, period, axis, eye, light, lightColor, info, grid, circumscribedSphere, circumscribedCuboid, touching, turnAround);
+            return drawSolid(parameters);
         }
     }
 
-    private static String drawSolid(String type, String height, String sides, String angle, String hiddenEdges, String fill, String period,
-                             String axis, String eye, String light, String lightColor, String info, String grid,
-                             String circumscribedSphere, String circumscribedCuboid, String touching, String turnAround) throws TransformerException {
-        boolean touches = Boolean.parseBoolean(touching);
+    private static String drawSolid(Parameters p) throws TransformerException {
+        String type = p.type();
         // null for the default, the centroid
-        FieldVector3<RealNumber, RealNumber> around = "origin".equals(turnAround) || isBlank(turnAround) ? FieldVector3.origin(RealField.INSTANCE) : null;
+        FieldVector3<RealNumber, RealNumber> around = p.aroundOrigin() ? FieldVector3.origin(RealField.INSTANCE) : null;
         // a sphere is its own circumscribed sphere
-        boolean sphere = Boolean.parseBoolean(circumscribedSphere) && !"SPHERE".equals(type);
-        boolean cuboid = Boolean.parseBoolean(circumscribedCuboid);
-        double proportion = isBlank(height) ? 1 : Double.parseDouble(height.trim());
-        int n = isBlank(sides) ? 5 : Integer.parseInt(sides.trim());
-        double startAngle = isBlank(angle) ? 0 : Double.parseDouble(angle.trim());
-        SVGPolyhedron.HiddenEdges hidden = SVGPolyhedron.HiddenEdges.valueOf(hiddenEdges.trim().toUpperCase(Locale.ROOT));
-        String color = isBlank(fill) ? null : fill.trim();
-        Duration turn = period(period);
-        FieldVector3<RealNumber, RealNumber> turnAxis = direction(axis, AXIS, "The axis");
-        double distance = isBlank(eye) ? EYE : Double.parseDouble(eye.trim());
-        if (!(distance > 0)) {
-            throw new IllegalArgumentException("The eye must be in front of the drawing, at a positive distance, but it is " + eye);
-        }
+        boolean sphere = p.circumscribedSphere() && !"SPHERE".equals(type);
+        double proportion = p.height();
+        double third = p.ratio();
+        int n = p.sides();
+        double startAngle = p.angle().doubleValue();
+        String color = p.fill();
+        Duration turn = p.turn();
+        FieldVector3<RealNumber, RealNumber> turnAxis = direction(p.axis(), AXIS, "The axis");
+        double distance = p.eye();
 
         // tag::solid[]
-        var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), n);
+        var unit = solid(type, RealNumber.of(1), RealNumber.of(proportion), RealNumber.of(third), n);
         var document = default3DDocument(RealField.INSTANCE)
             .withSize(SIZE)
             .withMetadata(metadata(unit.getDescription()))
             .withProjection(new CentralProjection<>(FieldVector3.of(0, 0, distance)))
-            .withLight(direction(light, LIGHT, "The light"));
-        if (!isBlank(lightColor)) {
-            document = document.withLightColor(lightColor.trim());
+            .withLight(direction(p.light(), LIGHT, "The light"));
+        if (p.lightColor() != null) {
+            document = document.withLightColor(p.lightColor());
         }
         // the size that fills the drawing: as large as the unit solid fits
         // turned around the axis, it turns further from there
@@ -323,7 +453,7 @@ public class Shapes {
         // the point it turns around, of the unit solid, which is put in the middle
         FieldVector3<RealNumber, RealNumber> middle = around == null ? unit.centroid() : around;
         double scale = fitting / reach(unit.circumscribedSphere(), middle);
-        if (Boolean.parseBoolean(grid)) {
+        if (p.grid()) {
             // a cube around the sphere the solid fits in, with as many lines in each direction
             RealNumber side = RealNumber.of(2 * fitting);
             RealNumber spacing = RealNumber.of(2 * fitting / GRID);
@@ -335,15 +465,15 @@ public class Shapes {
         RealNumber h = RealNumber.of(scale * proportion);
         // moved so that the point it turns around is in the middle
         FieldVector3<RealNumber, RealNumber> shift = (orientation == null ? middle : orientation.rotate(middle)).times(s).negation();
-        document.addSolid(new LocatedSolid<>(solid(type, s, h, n), shift, orientation), b -> {
+        document.addSolid(new LocatedSolid<>(solid(type, s, h, RealNumber.of(scale * third), n), shift, orientation), b -> {
             b.axis(turnAxis)
-                .hiddenEdges(hidden)
+                .hiddenEdges(p.hiddenEdges())
                 .fill(color)
                 .period(turn)
                 .frames(FRAMES)
                 .circumscribedSphere(sphere)
-                .circumscribedCuboid(cuboid)
-                .touchingPoints(touches)
+                .circumscribedCuboid(p.circumscribedCuboid())
+                .touchingPoints(p.touching())
                 .turningPoint(around);
             if (b instanceof SVGSolidOfRevolution.Builder<?, ?> revolution) {
                 // lines along the side, which show it turn
@@ -351,7 +481,7 @@ public class Shapes {
             }
         });
 
-        if (Boolean.parseBoolean(info)) {
+        if (p.info()) {
             // about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn
             // in a darker shade of the color of the solid, if it is filled
             document.addInfo(b -> b
@@ -359,6 +489,7 @@ public class Shapes {
                 .period(turn)
                 .axis(turnAxis)
                 .frames(INFO_FRAMES)
+                .formulas(p.formulas())
                 .color(SVGInfo.colorFor(color)))
             ;
         }
@@ -367,115 +498,82 @@ public class Shapes {
     }
 
     /**
-     * Draws a figure in the plane, on a grid, with what is known about it. It is as large as fits: its
-     * {@link Figure#circumscribedCircle() circumscribed circle} fills the height of the drawing.
+     * Draws a figure in the plane, with what is known about it.
      *
-     * @param type                   the {@link Type#name() name} of a type with 2 {@link Type#dimensions()}
-     * @param height                 the second radius of an ellipse relative to the first, or the height of a
-     *                               rectangle relative to its width
-     * @param sides                  the number of sides of a regular polygon
-     * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
-     *                               side of a parallelogram relative to its base, or empty for {@value #RATIO}
-     * @param seed                   the seed of the random points, of a convex hull, or empty for 0
-     * @param angle                  how far (in degrees) it is turned
-     * @param fill                   the color to fill it with, like {@code #6699cc}, or empty not to fill it
-     * @param opaque                 whether the fill is opaque, or else lets through what is behind it
-     * @param period                 the number of seconds it takes to turn around once, or empty (or 0) to stand still
-     * @param circumscribedCircle    whether to draw the smallest circle around it, {@code true} or {@code false}
-     * @param circumscribedRectangle whether to draw the smallest upright rectangle around it
-     * @param inscribedCircle        whether to draw the largest circle in it, for a regular polygon
-     * @param firstVertex            whether a dot shows the first vertex of a polygon
-     * @param touching               whether dots show where it touches the circle and the rectangle around it
-     * @param info                   whether to write what it is in the corner, with its area, perimeter, ...
-     * @param grid                   whether to draw a grid
-     * @param turnAround             what it turns around if it turns, which is in the middle of the drawing:
-     *                               {@code origin}, or empty for the origin without the figure moved, so that it fills
-     *                               the drawing best when it stands still, or else its center of gravity
+     * @param query the {@link Parameters}, as a query, like {@code type=TRIANGLE&height=0.75&grid=true}, see
+     *              {@link Parameters#parse(String)}
      * @return the SVG document, as a string
      */
-    @GET
-    @Path("figure")
-    @Produces(SVG_MEDIA_TYPE)
-    public static String figure(
-        @QueryParam("type") String type,
-        @QueryParam("height") String height,
-        @QueryParam("ratio") String ratio,
-        @QueryParam("sides") String sides,
-        @QueryParam("seed") String seed,
-        @QueryParam("angle") String angle,
-        @QueryParam("fill") String fill,
-        @QueryParam("opaque") String opaque,
-        @QueryParam("period") String period,
-        @QueryParam("circumscribedCircle") String circumscribedCircle,
-        @QueryParam("circumscribedRectangle") String circumscribedRectangle,
-        @QueryParam("inscribedCircle") String inscribedCircle,
-        @QueryParam("firstVertex") String firstVertex,
-        @QueryParam("touching") String touching,
-        @QueryParam("info") String info,
-        @QueryParam("grid") String grid,
-        @QueryParam("turnAround") String turnAround) throws TransformerException {
+    public static String figure(String query) throws TransformerException {
+        return figure(Parameters.parse(query));
+    }
+
+    /**
+     * Draws a figure in the plane, of a {@link Parameters#type() type} with 2 {@link Type#dimensions()}, with what is
+     * known about it. It is as large as fits: its {@link Figure#circumscribedCircle() circumscribed circle} fills the
+     * height of the drawing.
+     *
+     * @return the SVG document, as a string
+     */
+    public static String figure(Parameters parameters) throws TransformerException {
         try (var reset = AngleConfiguration.inDegrees()) {
-            return drawFigure(type, height, ratio, sides, seed, angle, fill, opaque, period, circumscribedCircle, circumscribedRectangle, inscribedCircle, firstVertex, touching, info, grid, turnAround);
+            return drawFigure(parameters);
         }
     }
 
-    private static String drawFigure(String type, String height, String ratio, String sides, String seed, String angle, String fill, String opaque, String period,
-                                String circumscribedCircle, String circumscribedRectangle, String inscribedCircle, String firstVertex, String touching,
-                                String info, String grid, String turnAround) throws TransformerException {
-        double proportion = isBlank(height) ? 1 : Double.parseDouble(height.trim());
-        RealNumber second = RealNumber.of(isBlank(ratio) ? RATIO : Double.parseDouble(ratio.trim()));
-        String color = isBlank(fill) ? null : fill.trim();
-        int n = isBlank(sides) ? 5 : Integer.parseInt(sides.trim());
-        long randomSeed = isBlank(seed) ? 0 : Long.parseLong(seed.trim());
+    private static String drawFigure(Parameters p) throws TransformerException {
+        String type = p.type();
+        double proportion = p.height();
+        RealNumber second = RealNumber.of(p.ratio());
+        String color = p.fill();
+        int n = p.sides();
+        long randomSeed = p.seed();
         // also parts of degrees, for a snapshot of a turning figure
         // a round figure is not turned: that would show nothing
         boolean round = ROUND.contains(type);
-        Angle turned = isBlank(angle) || round ? Angle.ZERO : Angle.turns(RationalNumber.of(new BigDecimal(angle.trim())).dividedBy(360));
-        Duration turn = round ? null : period(period);
+        Angle turned = round ? Angle.ZERO : Angle.turns(RationalNumber.of(p.angle()).dividedBy(360));
+        Duration turn = round ? null : p.turn();
         Figure<RealNumber, RealNumber> unitFigure = figure(type, RealNumber.of(1), RealNumber.of(proportion), second, n, randomSeed);
         LocatedFigure<RealNumber, RealNumber, Figure<RealNumber, RealNumber>> placed = LocatedFigure.atOrigin(unitFigure, turned);
         LocatedFigure<RealNumber, RealNumber, Circle<RealNumber, RealNumber>> unit = placed.circumscribedCircle();
         // null for the default, the centroid
-        FieldVector2<RealNumber, RealNumber> around = "origin".equals(turnAround) || isBlank(turnAround) ? FieldVector2.origin(RealField.INSTANCE) : null;
+        FieldVector2<RealNumber, RealNumber> around = p.aroundOrigin() ? FieldVector2.origin(RealField.INSTANCE) : null;
         // the point it turns around, which is put in the middle
         FieldVector2<RealNumber, RealNumber> middle = placed.place(around == null ? unitFigure.centroid() : around);
         double scale = MARGIN * Math.min(SIZE.width().doubleValue(), SIZE.height().doubleValue()) / 2
             / (unit.location().minus(middle).abs().doubleValue() + unit.shape().radius().doubleValue());
         RealNumber s = RealNumber.of(scale);
         FieldVector2<RealNumber, RealNumber> shift = middle.times(s).negation();
-        Double opacity = Boolean.parseBoolean(opaque) ? null : FILL_OPACITY;
+        Double opacity = p.opaque() ? null : FILL_OPACITY;
         // a round figure is its own circumscribed circle
-        boolean circle = Boolean.parseBoolean(circumscribedCircle) && !round;
-        boolean rectangle = Boolean.parseBoolean(circumscribedRectangle);
-        boolean dot = Boolean.parseBoolean(firstVertex);
-        boolean touches = Boolean.parseBoolean(touching);
+        boolean circle = p.circumscribedCircle() && !round;
         // tag::figure[]
         var document = default2DDocument(RealField.INSTANCE)
             .withSize(new Rectangle<>(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
             .withMetadata(metadata(unitFigure.getDescription()));
-        if (Boolean.parseBoolean(grid)) {
+        if (p.grid()) {
             document.addGrid(b -> b.spacing(new Rectangle<>(RealNumber.of(10), RealNumber.of(10))));
         }
-        if (Boolean.parseBoolean(info)) {
+        if (p.info()) {
             // about the figure of size 1, which the height is relative to, and not about how large it is drawn
             // in a darker shade of the color of the figure, if it is filled
-            document.addInfo(b -> b.shapes(List.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
+            document.addInfo(b -> b.shapes(List.of(placed)).period(turn).formulas(p.formulas()).color(SVGInfo.colorFor(color)));
         }
         document.addFigure(unitFigure.times(s), b -> {
             b.location(shift)
                 .angle(turned)
                 .circumscribedCircle(circle)
-                .circumscribedRectangle(rectangle)
-                .touchingPoints(touches)
+                .circumscribedRectangle(p.circumscribedRectangle())
+                .touchingPoints(p.touching())
                 .turningPoint(around)
                 .period(turn)
                 .fill(color)
                 .fillOpacity(opacity);
             if (b instanceof SVGRegularPolygon.RegularPolygonBuilder<?, ?> polygon) {
-                polygon.inscribedCircle(Boolean.parseBoolean(inscribedCircle))
-                    .firstVertex(dot);
+                polygon.inscribedCircle(p.inscribedCircle())
+                    .firstVertex(p.firstVertex());
             } else if (b instanceof SVGPolygon.Builder<?, ?, ?> polygon) {
-                polygon.firstVertex(dot);
+                polygon.firstVertex(p.firstVertex());
             }
         });
         // end::figure[]
@@ -546,9 +644,44 @@ public class Shapes {
 
 
 
-    static Solid<RealNumber, RealNumber> solid(String type, RealNumber size, RealNumber height, int sides) {
+    /**
+     * The formulas of what is known about a shape of the type, of size 1, like it is drawn by {@link #figure} and
+     * {@link #svg}: to show them apart from the drawing, where they take a lot of room.
+     *
+     * @param query the {@link Parameters}, as a query, see {@link Parameters#parse(String)}: of which only the type,
+     *              height, ratio, sides and seed matter
+     * @return XHTML, with the formulas in MathML; an empty {@code div} if there are none
+     */
+    public static String formulas(String query) {
+        return formulas(Parameters.parse(query));
+    }
+
+    /**
+     * The formulas of what is known about a shape of the type, of size 1, like it is drawn by {@link #figure} and
+     * {@link #svg}: to show them apart from the drawing, where they take a lot of room. Of the parameters only the type,
+     * height, ratio, sides and seed matter.
+     *
+     * @return XHTML, with the formulas in MathML; an empty {@code div} if there are none
+     */
+    public static String formulas(Parameters p) {
+        try (var reset = AngleConfiguration.inDegrees()) {
+            RealNumber one = RealNumber.of(1);
+            RealNumber proportion = RealNumber.of(p.height());
+            RealNumber ratio = RealNumber.of(p.ratio());
+            boolean flat = typeList().stream().anyMatch(t -> t.name().equals(p.type()) && t.dimensions() == 2);
+            return SVGInfo.formulasXhtml(flat
+                ? figure(p.type(), one, proportion, ratio, p.sides(), p.seed())
+                : solid(p.type(), one, proportion, ratio, p.sides()));
+        }
+    }
+
+    /**
+     * @param third the third size, of those that have one, like the third semi-axis of an ellipsoid
+     */
+    static Solid<RealNumber, RealNumber> solid(String type, RealNumber size, RealNumber height, RealNumber third, int sides) {
         return switch (type) {
             case "SPHERE" -> new Sphere<>(size);
+            case "ELLIPSOID" -> new Ellipsoid<>(size, height, third);
             case "CYLINDER" -> new Cylinder<>(size, height);
             case "CONE" -> new Cone<>(size, height);
             case "CONICAL_FRUSTUM" -> conicalFrustum(size, height);
@@ -614,13 +747,6 @@ public class Shapes {
         };
     }
 
-
-    /**
-     * How long a turn takes, from a number of seconds, or {@code null} to stand still.
-     */
-    static Duration period(String seconds) {
-        return isBlank(seconds) || Double.parseDouble(seconds.trim()) <= 0 ? null : Duration.ofMillis(Math.round(Double.parseDouble(seconds.trim()) * 1000));
-    }
 
     /**
      * The largest step {@code m} for a regular star polygon <code>{n/m}</code>: less than half of {@code n}, and without

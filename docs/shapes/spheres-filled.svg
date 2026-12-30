@@ -51,7 +51,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.64"/>
                 </linearGradient>
             </defs>
-            <!--CUBE, edge size: 60 at (35,10,-40)-->
+            <!--Cube, edge size: 60 at (35,10,-40)-->
             <g opacity="0.60">
                 <polygon points="44.58,42.38 74.24,32.96 69.63,-22.99 40.89,-9.51" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="44.58,42.38 74.24,32.96 69.63,-22.99 40.89,-9.51" stroke="none"/>

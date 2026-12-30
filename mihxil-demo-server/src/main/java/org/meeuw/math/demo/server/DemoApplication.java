@@ -19,14 +19,10 @@ import jakarta.ws.rs.core.Application;
 
 import java.util.Set;
 
-import org.meeuw.math.demo.Calculator;
-import org.meeuw.math.demo.DateParser;
-import org.meeuw.math.demo.Shapes;
-import org.meeuw.math.demo.Solver;
-import org.meeuw.math.demo.UnitConverter;
+import org.meeuw.math.demo.*;
 
 /**
- * The services of the demo: the classes of {@code mihxil-demo} with JAX-RS annotations, like {@link Calculator}, {@link DateParser}, {@link Shapes}, {@link UnitConverter} and {@link Solver}. {@link DemoServer} deploys them under {@value #PATH}, in a context of its own, next to the
+ * The services of the demo: the classes of {@code mihxil-demo} with JAX-RS annotations, like {@link Calculator}, {@link DateParser}, {@link UnitConverter} and {@link Solver}, and {@link ShapesResource} for {@code Shapes}. {@link DemoServer} deploys them under {@value #PATH}, in a context of its own, next to the
  * files of the page.
  *
  * @since 1.1
@@ -43,7 +39,7 @@ public class DemoApplication extends Application {
         return Set.of(
             Calculator.class,
             DateParser.class,
-            Shapes.class,
+            ShapesResource.class,
             UnitConverter.class,
             Solver.class,
             IllegalArgumentMapper.class

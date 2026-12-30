@@ -18,6 +18,12 @@
   `getDescription()` (`Description.of(text, JavadocLinks.of(...))`; `JavadocLinks.merge` combines them
   with explicit `Link`s). A fact that is not in the description is not sourced. Likewise, state in the
   description text what was estimated or chosen by us.
+- When a method calculates something that has a formula (a volume, an area, a propagated uncertainty, ...),
+  consider annotating it with `@Formula` (`org.meeuw.math.Formula`), in the names of the `@Symbol`s of the values it
+  is calculated from, like `@Formula("pi * r^2 * h")`. Use `where` for named parts of a long formula, and
+  `approximation = true` if it is one. The formula is then shown with the shape (or other thing), and `FormulaTheory`
+  checks it against the method, so it must be the same calculation: if it is not, fix the formula or the method.
+  Give its source as an `@see <a href="...">` link, like any other fact.
 - Use Lombok (`@Getter`, `@RequiredArgsConstructor`, `@With`, ...) to avoid boilerplate such as
   plain getters and field-assigning constructors, as is already done in much of the code base.
 - Note every incompatible change, deprecation or change in behaviour of the public API in `RELEASE-NOTES.adoc`, under

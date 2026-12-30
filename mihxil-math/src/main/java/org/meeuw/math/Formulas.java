@@ -39,8 +39,36 @@ public final class Formulas {
      * @param approximation see {@link Formula#approximation()}
      * @param sources the {@code @see} links of the Javadoc of where it is annotated, or, if there are none, of its class
      * @param property see {@link Formula#property()}
+     * @param where see {@link Formula#where()}
      */
-    public record Known(String formula, boolean approximation, List<Link> sources, String property) {
+    public record Known(String formula, boolean approximation, List<Link> sources, String property, List<String> where) {
+
+        public Known {
+            where = List.copyOf(where);
+            definitions(where);
+        }
+
+        /**
+         * The {@link #where() definitions}, by the names they define, in their order.
+         *
+         * @throws IllegalArgumentException if one is not a name, {@code =}, and an expression
+         */
+        public Map<String, String> definitions() {
+            return definitions(where);
+        }
+
+        private static Map<String, String> definitions(List<String> where) {
+            Map<String, String> result = new LinkedHashMap<>();
+            for (String definition : where) {
+                int is = definition.indexOf('=');
+                String name = is < 0 ? "" : definition.substring(0, is).strip();
+                if (name.isEmpty() || !name.chars().allMatch(Character::isLetterOrDigit) || !Character.isLetter(name.charAt(0))) {
+                    throw new IllegalArgumentException("Not a definition like 'x = 1 + y': '" + definition + "'");
+                }
+                result.put(name, definition.substring(is + 1).strip());
+            }
+            return result;
+        }
 
         /**
          * What the formula is of, of what the method calculated: that itself, or its {@link Formula#property()}.
@@ -83,7 +111,7 @@ public final class Formulas {
         String own = element instanceof Method m ? m.getName() : "";
         return Arrays.stream(element.getAnnotationsByType(Formula.class))
             .filter(f -> (f.of().isEmpty() ? own : f.of()).equals(method))
-            .map(f -> new Known(f.value(), f.approximation(), sources(element), f.property()))
+            .map(f -> new Known(f.value(), f.approximation(), sources(element), f.property(), List.of(f.where())))
             .toList();
     }
 

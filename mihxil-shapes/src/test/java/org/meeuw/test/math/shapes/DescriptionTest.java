@@ -74,7 +74,9 @@ class DescriptionTest {
         Description description = shape.getDescription();
         assertThat(description.text()).isNotBlank();
         assertThat(description.links()).isNotEmpty();
-        assertThat(description.links()).allSatisfy(link -> assertThat(link.url()).startsWith("https://en.wikipedia.org/wiki/"));
+        // its own page first; then e.g. Visual Polyhedra, for the formulas of the Catalan solids
+        assertThat(description.links().get(0).url()).startsWith("https://en.wikipedia.org/wiki/");
+        assertThat(description.links()).allSatisfy(link -> assertThat(link.url()).startsWith("https://"));
     }
 
     @Test
@@ -83,6 +85,7 @@ class DescriptionTest {
         assertThat(description.text()).isEqualTo("Rhombic dodecahedron");
         assertThat(description.links().stream().map(Link::url)).containsExactly(
             "https://en.wikipedia.org/wiki/Rhombic_dodecahedron",
+            "https://dmccooey.com/polyhedra/RhombicDodecahedron.html",
             "https://en.wikipedia.org/wiki/Catalan_solid");
     }
 

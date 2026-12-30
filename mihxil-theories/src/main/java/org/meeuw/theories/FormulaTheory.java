@@ -81,7 +81,7 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
                         throw e;
                     }
                     for (Formulas.Known formula : formulas) {
-                        check(evaluator, object, method, formula.formula(), formula.of(calculated), symbols);
+                        check(evaluator, object, method, formula, formula.of(calculated), symbols);
                     }
                 }
             } else {
@@ -136,15 +136,16 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
             Map<String, Object> all = new LinkedHashMap<>(symbols);
             all.putAll(values);
             Object calculated = method.invoke(object, parameters.stream().map(values::get).toArray());
-            check(evaluator, object, method, formula.formula(), formula.of(calculated), all);
+            check(evaluator, object, method, formula, formula.of(calculated), all);
         }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private void check(FormulaEvaluator evaluator, E object, Method method, String formula, Object calculated, Map<String, Object> symbols) {
+    private void check(FormulaEvaluator evaluator, E object, Method method, Formulas.Known formula, Object calculated, Map<String, Object> symbols) {
         AlgebraicStructure structure = formulaStructure(object, method, calculated);
         Object evaluated = evaluate(evaluator, formula, structure, symbols);
-        String description = object + "." + method.getName() + ": " + formula + " with " + symbols;
+        String description = object + "." + method.getName() + ": " + formula.formula()
+            + (formula.where().isEmpty() ? "" : " where " + String.join(", ", formula.where())) + " with " + symbols;
         if (evaluated instanceof Scalar<?> evaluatedScalar && (calculated instanceof Scalar<?> || calculated instanceof Number)) {
             // calculated in another order, so only about the same
             double value = calculated instanceof Scalar<?> scalar ? scalar.doubleValue() : ((Number) calculated).doubleValue();
@@ -153,7 +154,7 @@ public interface FormulaTheory<E> extends BasicObjectTheory<E> {
             assertThat(((AlgebraicElement) evaluated).eq((AlgebraicElement) calculated)).as(description + " = " + evaluated + " ≠ " + calculated).isTrue();
         }
     }
-    private static <A extends AlgebraicElement<A>> A evaluate(FormulaEvaluator evaluator, String formula, AlgebraicStructure<A> structure, Map<String, Object> symbols) {
+    private static <A extends AlgebraicElement<A>> A evaluate(FormulaEvaluator evaluator, Formulas.Known formula, AlgebraicStructure<A> structure, Map<String, Object> symbols) {
         return evaluator.evaluate(formula, structure,
             name -> Optional.ofNullable(symbols.get(name)).map(value -> in(structure, value))
         );

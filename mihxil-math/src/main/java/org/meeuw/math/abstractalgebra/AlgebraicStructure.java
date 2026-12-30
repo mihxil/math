@@ -119,12 +119,23 @@ public interface AlgebraicStructure<E extends AlgebraicElement<E>> extends Rando
     }
 
     /**
+     * The letters of constants as they are usually written, by the names of the methods that give them: so that
+     * {@link #getConstant(String)} finds {@code π} as {@code pi()}, and {@code φ} (or {@code ϕ}) as {@code phi()}.
+     *
+     * @since 1.1
+     */
+    Map<String, String> CONSTANT_LETTERS = Map.of("π", "pi", "φ", "phi", "ϕ", "phi");
+
+    /**
+     * The constant with the given name: of the method of that name without parameters, like {@code pi()}, also
+     * written as its {@link #CONSTANT_LETTERS letter}, like {@code π}, or else the element it is the text of.
+     *
      * since 0.19
      */
     @SuppressWarnings("unchecked")
     default Optional<E> getConstant(String symbol) {
         try {
-            Method m = getClass().getMethod(symbol);
+            Method m = getClass().getMethod(CONSTANT_LETTERS.getOrDefault(symbol, symbol));
             return Optional.of((E) m.invoke(this));
         } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException ignored) {
 

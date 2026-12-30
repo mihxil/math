@@ -17,10 +17,11 @@ package org.meeuw.math.shapes.dim3;
 
 import lombok.Getter;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Stream;
 
+import org.meeuw.math.Formulas;
+import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
 import org.meeuw.math.shapes.Shape;
@@ -43,6 +44,7 @@ public class ArchimedeanSolid<
     C extends CompleteScalarFieldElement<C>> implements Polyhedron<E, C> {
 
     private final ArchimedeanSolidEnum type;
+    @Symbol("a")
     private final E size;
 
     /**
@@ -230,7 +232,7 @@ public class ArchimedeanSolid<
 
     @Override
     public String toString() {
-        return String.format("%s, edge size: %s", type.name(), size);
+        return String.format("%s, edge size: %s", Shape.name(type.name()), size);
     }
 
     /**
@@ -239,6 +241,15 @@ public class ArchimedeanSolid<
     @Override
     public Description getDescription() {
         return Description.of(Shape.name(type.name()), JavadocLinks.merge(JavadocLinks.of(type), JavadocLinks.of(getClass())));
+    }
+
+    /**
+     * The formulas are on the {@link #type() kind} of solid, in the length {@code a} of its edge, the
+     * {@link #size()}.
+     */
+    @Override
+    public Optional<Formulas.Known> formula(String method) {
+        return Formulas.of(type, method);
     }
 
     @Override

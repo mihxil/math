@@ -221,24 +221,6 @@ public abstract class AbstractStatisticalLong<SELF extends AbstractStatisticalLo
     }
 
     @Override
-    public RealNumber exp() {
-        return immutableInstance(Math.exp(getValue()), getUncertainty()/* TODO */);
-    }
-
-    @Override
-    @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="Can't be taken of non positive values")
-    public RealNumber ln() throws IllegalLogarithmException {
-        var ln = operations().ln(getValue());
-        return immutableInstance(
-            ln.getValue(),
-            Math.max(
-                ln.getUncertainty(),
-                operations.lnUncertainty(ln.getValue(), getUncertainty())
-            )
-        );
-    }
-
-    @Override
     public DoubleElement reciprocal() {
         var reciprocal = operations().reciprocal(getValue());
         double v = 1d / getValue();

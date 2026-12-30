@@ -24,8 +24,7 @@ import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
-import org.meeuw.math.exceptions.DivisionByZeroException;
-import org.meeuw.math.exceptions.IllegalPowerException;
+import org.meeuw.math.exceptions.*;
 import org.meeuw.math.numbers.DoubleOperations;
 import org.meeuw.math.numbers.UncertaintyNumberOperations;
 import org.meeuw.math.text.FormatService;
@@ -152,46 +151,60 @@ public abstract class AbstractStatisticalDouble
         return immutableInstanceOfPrimitives(value, uncertainty);
     }
 
+    /**
+     * The value with its uncertainty, as an immutable {@link DoubleElement}, which the elementary functions are
+     * calculated with, propagating the uncertainty.
+     *
+     * @since 1.1
+     */
+    public DoubleElement toDoubleElement() {
+        return immutableInstance(getValue(), getUncertainty());
+    }
+
     @Override
     public RealNumber sqrt() {
-        UncertainNumber<Double> sqrt = operations.sqrt(doubleValue());
-        return immutableInstance(sqrt.getValue(), Math.max(doubleUncertainty(), sqrt.getValue()));
+        return toDoubleElement().sqrt();
     }
 
     @Override
     public RealNumber root(int base) {
-        UncertainNumber<Double> sqrt = operations.root(doubleValue(), base);
-        return immutableInstance(sqrt.getValue(), Math.max(doubleUncertainty(), sqrt.getValue()));
+        return toDoubleElement().root(base);
     }
 
     @Override
     public RealNumber sin() {
-        UncertainNumber<Double> sin = operations.sin(doubleValue());
-        return immutableInstance(sin.getValue(), Math.max(doubleUncertainty(), sin.getValue()));
+        return toDoubleElement().sin();
     }
 
     @Override
     public RealNumber asin() {
-        UncertainNumber<Double> asin = operations.asin(doubleValue());
-        return immutableInstance(asin.getValue(), Math.max(doubleUncertainty(), asin.getValue()));
+        return toDoubleElement().asin();
     }
 
     @Override
     public RealNumber cos() {
-        UncertainNumber<Double> cos = operations.cos(doubleValue());
-        return immutableInstance(cos.getValue(), Math.max(doubleUncertainty(), cos.getValue()));
+        return toDoubleElement().cos();
     }
 
     @Override
     public RealNumber acos() {
-        UncertainNumber<Double> acos = operations.acos(doubleValue());
-        return immutableInstance(acos.getValue(), Math.max(doubleUncertainty(), acos.getValue()));
+        return toDoubleElement().acos();
     }
 
     @Override
     public RealNumber tan() {
-        UncertainNumber<Double> tan = operations.tan(doubleValue());
-        return immutableInstance(tan.getValue(), Math.max(doubleUncertainty(), tan.getValue()));
+        return toDoubleElement().tan();
+    }
+
+    @Override
+    public RealNumber exp() {
+        return toDoubleElement().exp();
+    }
+
+    @Override
+    @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="Can't be taken of non positive values")
+    public RealNumber ln() throws IllegalLogarithmException {
+        return toDoubleElement().ln();
     }
 
     @Override

@@ -417,7 +417,7 @@ class PolyhedronTest {
         assertThat(cuboctahedron.strictlyEquals(new ArchimedeanSolid<>(ArchimedeanSolidEnum.CUBOCTAHEDRON, two))).isTrue();
         assertThat(cuboctahedron.complete().type()).isEqualTo(ArchimedeanSolidEnum.CUBOCTAHEDRON);
         assertThat(cuboctahedron.field()).isEqualTo(two.getStructure());
-        assertThat(cuboctahedron.toString()).isEqualTo("CUBOCTAHEDRON, edge size: 2");
+        assertThat(cuboctahedron.toString()).isEqualTo("Cuboctahedron, edge size: 2");
         assertThat(cuboctahedron.parametersString()).isEqualTo("CUBOCTAHEDRON");
     }
 

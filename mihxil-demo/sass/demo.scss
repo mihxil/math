@@ -830,6 +830,15 @@ form#unitconverter output.outdated {
     }
   }
 
+  // the formulas of the shape, below the drawing
+  .shapes_formulas {
+    margin-top: 0.5em;
+
+    math {
+      math-style: normal;
+    }
+  }
+
   .shapes_svg {
     // the chosen background, set by shapes.js
     background-color: var(--shapes-background, white);

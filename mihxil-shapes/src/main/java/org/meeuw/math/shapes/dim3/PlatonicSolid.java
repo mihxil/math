@@ -311,7 +311,7 @@ public class PlatonicSolid<
 
     @Override
     public String toString() {
-        return String.format("%s, edge size: %s", type.name(), size);
+        return String.format("%s, edge size: %s", Shape.name(type.name()), size);
     }
 
     /**

@@ -46,6 +46,7 @@ public class SVGInfo<
     private final List<? extends Located<E, C, ?>> shapes;
 
     private final boolean mathml;
+    private final boolean formulas;
 
     private static final int MATHML_SCALE = 10;
 
@@ -81,6 +82,8 @@ public class SVGInfo<
      *               shapes as large as they are, while they are drawn larger (since 1.1)
      * @param mathml whether to write the formulas also in MathML, for viewers that can show it, or {@code null} for
      *               {@code true} (since 1.1)
+     * @param formulas whether to write the {@link Formulas formulas} of what is known, or only its value, or
+     *               {@code null} for {@code true}. They take room (since 1.1)
      * @param period if not {@code null}, the figures turn in this time, like they are drawn, and what changes with that
      *               (like the rectangle around them) is written apart, at the bottom, changing with it (since 1.1)
      * @param color  the color of the text, or {@code null} for {@link #DEFAULT_COLOR}. See also
@@ -91,7 +94,7 @@ public class SVGInfo<
      *               Fewer are calculated faster (since 1.1)
      */
     @lombok.Builder
-    private SVGInfo(Predicate<Info> filter, List<? extends Located<E, C, ?>> shapes, Boolean mathml, Duration period, String color, FieldVector3<E, C> axis, Integer frames) {
+    private SVGInfo(Predicate<Info> filter, List<? extends Located<E, C, ?>> shapes, Boolean mathml, Boolean formulas, Duration period, String color, FieldVector3<E, C> axis, Integer frames) {
         this.color = color == null ? DEFAULT_COLOR : color;
         if (period != null && (period.isNegative() || period.isZero())) {
             throw new IllegalArgumentException("The period of a turn must be positive, but is " + period);
@@ -105,6 +108,7 @@ public class SVGInfo<
         this.filter = filter == null ? i -> true : filter;
         this.shapes = shapes;
         this.mathml = mathml == null || mathml;
+        this.formulas = formulas == null || formulas;
     }
 
     /**
@@ -266,8 +270,10 @@ public class SVGInfo<
         List<Info> infos = located.info().filter(filter).toList();
         Map<Info.Key, Formulas.Known> formulas = (Map<Info.Key, Formulas.Known>) cache.computeIfAbsent(List.of("formulas", shape), k -> {
             Map<Info.Key, Formulas.Known> result = new EnumMap<>(Info.Key.class);
-            for (Info i : infos) {
-                i.key().method().flatMap(shape::formula).ifPresent(f -> result.put(i.key(), f));
+            if (this.formulas) {
+                for (Info i : infos) {
+                    i.key().method().flatMap(shape::formula).ifPresent(f -> result.put(i.key(), f));
+                }
             }
             return result;
         });
@@ -281,15 +287,39 @@ public class SVGInfo<
                 lines.add(Line.of(i.key() + ": " + i.descriptionString()));
             } else {
                 String description = i.descriptionString();
-                lines.add((Line) cache.computeIfAbsent(List.of(i.key(), formula, description), k -> formulaLine(i.key(), formula, description)));
+                lines.addAll((List<Line>) cache.computeIfAbsent(List.of(i.key(), formula, description), k -> formulaLines(i.key(), formula, description)));
             }
         }
     }
 
     /**
+     * The formulas of what is known about the shape, as XHTML, with MathML, for a page that shows them next to a
+     * drawing whose info has none, see {@link SVGInfoBuilder#formulas(Boolean)}: a line that says what the symbols
+     * are, and then one for each formula, with its value, and its {@link org.meeuw.math.Formula#where() definitions}.
+     *
+     * @return a {@code div}, empty if the shape has no formulas
+     * @since 1.1
+     */
+    public static String formulasXhtml(Shape<?, ?, ?, ?> shape) {
+        List<Line> lines = new ArrayList<>();
+        for (Info info : shape.info().toList()) {
+            Optional<Formulas.Known> formula = info.key().method().flatMap(shape::formula);
+            if (formula.isPresent()) {
+                lines.addAll(formulaLines(info.key(), formula.get(), info.descriptionString()));
+            }
+        }
+        if (!lines.isEmpty()) {
+            lines.add(0, symbols(shape));
+        }
+        return "<div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"mihxil-formulas\">"
+            + lines.stream().map(l -> "<div>" + l.xhtml() + "</div>").collect(Collectors.joining())
+            + "</div>";
+    }
+
+    /**
      * The line that says what the symbols in the formulas of the shape are.
      */
-    private Line symbols(Shape<E, C, ?, ?> shape) {
+    private static Line symbols(Shape<?, ?, ?, ?> shape) {
         Map<String, Object> symbols = Formulas.symbols(shape);
         return new Line(
                 symbols.entrySet().stream()
@@ -302,12 +332,20 @@ public class SVGInfo<
     }
 
     /**
-     * The line of an info with a formula: the formula, and its value.
+     * The lines of an info with a formula: the formula, and its value, and then a line for each of its
+     * {@link org.meeuw.math.Formula#where() definitions}.
      */
-    private Line formulaLine(Info.Key key, Formulas.Known formula, String description) {
-        Expression<RealNumber> expression = AST.formula(formula.formula(), RealField.INSTANCE);
-        String before = key + ": " + (formula.approximation() ? "≈ " : "");
-        String after = " = " + description;
+    private static List<Line> formulaLines(Info.Key key, Formulas.Known formula, String description) {
+        List<Line> result = new ArrayList<>();
+        result.add(formulaLine(key + ": " + (formula.approximation() ? "≈ " : ""), formula.formula(), " = " + description));
+        formula.definitions().forEach((name, definition) ->
+            result.add(formulaLine("    where " + ExpressionFormatter.name(name, ExpressionFormatter.Style.UNICODE) + " = ", definition, ""))
+        );
+        return result;
+    }
+
+    private static Line formulaLine(String before, String formula, String after) {
+        Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
         return new Line(
             before + ExpressionFormatter.unicode(expression) + after,
             escape(before) + ExpressionFormatter.mathml(expression) + escape(after),

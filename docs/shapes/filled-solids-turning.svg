@@ -271,7 +271,7 @@
                     <animate attributeName="y2" dur="20.0s" repeatCount="indefinite" values="-19.61;-18.18;-16.92;-15.86;-15.04;-14.49;-14.22;-14.25;-14.57;-15.19;-16.08;-17.23;-18.58;-20.12;-21.77;-23.5;-25.25;-26.96;-28.57;-30.04;-31.31;-32.35;-33.13;-33.62;-33.82;-33.72;-33.33;-32.65;-31.72;-30.57;-29.23;-27.73;-26.13;-24.47;-22.8;-21.16;-19.61"/>
                 </line>
             </defs>
-            <!--CUBE, edge size: 40 at (-160,0,0)-->
+            <!--Cube, edge size: 40 at (-160,0,0)-->
             <use href="#face-2" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.0247;0.5205" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
@@ -1887,7 +1887,7 @@
                     <animate attributeName="y2" dur="20.0s" repeatCount="indefinite" values="0;1.17;1.98;2.39;2.39;1.97;1.13;-0.1;-1.69;-3.59;-5.75;-8.09;-10.53;-13.01;-15.43;-17.71;-19.79;-21.59;-23.06;-24.15;-24.84;-25.11;-24.96;-24.4;-23.46;-22.16;-20.55;-18.68;-16.6;-14.38;-12.07;-9.74;-7.46;-5.28;-3.28;-1.5;0"/>
                 </line>
             </defs>
-            <!--ICOSAHEDRON, edge size: 35 at (-80,0,0)-->
+            <!--Icosahedron, edge size: 35 at (-80,0,0)-->
             <use href="#face-26" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.2057;0.7123" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>
@@ -4313,7 +4313,7 @@
                     <animate attributeName="y2" dur="20.0s" repeatCount="indefinite" values="0;0.31;0.23;-0.24;-1.1;-2.32;-3.88;-5.71;-7.77;-10;-12.31;-14.63;-16.88;-19;-20.9;-22.54;-23.86;-24.83;-25.41;-25.59;-25.38;-24.79;-23.84;-22.57;-21;-19.2;-17.22;-15.1;-12.92;-10.73;-8.59;-6.57;-4.71;-3.08;-1.73;-0.69;0"/>
                 </line>
             </defs>
-            <!--TRUNCATED_ICOSAHEDRON, edge size: 13-->
+            <!--Truncated icosahedron, edge size: 13-->
             <use href="#face-56" visibility="hidden">
                 <animate attributeName="visibility" calcMode="discrete" dur="20.0s" keyTimes="0.0000;0.1928;0.7024" repeatCount="indefinite" values="hidden;visible;hidden"/>
             </use>

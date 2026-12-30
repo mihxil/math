@@ -203,7 +203,7 @@ TOKEN : {
 |   < FUNCTION: (["a"-"z"]) (["a"-"z", "0"-"9"])* >
 |   < UNARY_POSTFIX: ( "!!" | "!" | "'" ) >
     // a greek letter may be followed by more letters: Δa, the uncertainty in a
-|   < SYMBOLS: "𝜋" |  "𝜑" | ["\u03b1"-"\u03c9"] (["a"-"z", "0"-"9"])* >
+|   < SYMBOLS: "𝜋" |  "𝜑" | "\u03d5" | ["\u03b1"-"\u03c9"] (["a"-"z", "0"-"9"])* >
 
 }
 

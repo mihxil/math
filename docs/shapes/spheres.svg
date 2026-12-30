@@ -51,7 +51,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.64"/>
                 </linearGradient>
             </defs>
-            <!--CUBE, edge size: 60 at (35,10,-40)-->
+            <!--Cube, edge size: 60 at (35,10,-40)-->
             <line pathLength="60.00" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="44.58" x2="40.89" y1="42.38" y2="-9.51"/>
             <line pathLength="60.00" stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="69.63" x2="40.89" y1="-22.99" y2="-9.51"/>
             <line pathLength="60.00" stroke="url(#fade-2)" stroke-dasharray="3,2" stroke-width="1" x1="40.89" x2="-6.2" y1="-9.51" y2="-12.83"/>

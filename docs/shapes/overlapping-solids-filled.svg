@@ -51,7 +51,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.43"/>
                 </linearGradient>
             </defs>
-            <!--CUBE, edge size: 60 at (-35,-10,-60)-->
+            <!--Cube, edge size: 60 at (-35,-10,-60)-->
             <g opacity="0.60">
                 <polygon points="-17.34,23.83 6.38,13.2 3.3,-40.63 -19.75,-26.24" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="-17.34,23.83 6.38,13.2 3.3,-40.63 -19.75,-26.24" stroke="none"/>
@@ -191,7 +191,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.72"/>
                 </linearGradient>
             </defs>
-            <!--TRUNCATED_OCTAHEDRON, edge size: 20 at (50,-25,-30)-->
+            <!--Truncated octahedron, edge size: 20 at (50,-25,-30)-->
             <g opacity="0.60">
                 <polygon points="77.64,-25.36 73.82,-29.98 61.01,-44.45 52.69,-53.54 57.06,-48.33 69.21,-34.61" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.54" points="77.64,-25.36 73.82,-29.98 61.01,-44.45 52.69,-53.54 57.06,-48.33 69.21,-34.61" stroke="none"/>
@@ -392,7 +392,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.56"/>
                 </linearGradient>
             </defs>
-            <!--ICOSAHEDRON, edge size: 35 at (10,15,20)-->
+            <!--Icosahedron, edge size: 35 at (10,15,20)-->
             <g opacity="0.60">
                 <polygon points="-3.55,4.24 -1.72,38.32 27.1,20.17" stroke="none"/>
                 <polygon fill="black" fill-opacity="0.55" points="-3.55,4.24 -1.72,38.32 27.1,20.17" stroke="none"/>

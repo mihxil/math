@@ -80,6 +80,17 @@ public class SquareRootNumbers extends AbstractAlgebraicStructure<SquareRootNumb
         return SquareRootNumber.ONE;
     }
 
+    /**
+     * The golden ratio, (1 + √5) / 2, exactly.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Golden_ratio">Wikipedia: Golden ratio</a>
+     * @since 1.1
+     */
+    @Synonym("𝜑")
+    public SquareRootNumber phi() {
+        return one().plus(SquareRootNumber.of(5).exactSqrt()).dividedBy(2);
+    }
+
 
     @Override
     public NavigableSet<AlgebraicComparisonOperator> getSupportedComparisonOperators() {

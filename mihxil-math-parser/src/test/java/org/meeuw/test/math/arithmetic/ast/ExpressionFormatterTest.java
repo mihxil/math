@@ -122,6 +122,25 @@ class ExpressionFormatterTest {
     }
 
     /**
+     * The constants π and φ can be written as their letters too, also as the mathematical italic ones.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "2 * pi  | 6.283185307179586",
+        "2 * π   | 6.283185307179586",
+        "2 * 𝜋   | 6.283185307179586",
+        "phi^2   | 2.618033988749895",
+        "φ^2     | 2.618033988749895",
+        "ϕ^2     | 2.618033988749895",
+        "𝜑^2     | 2.618033988749895",
+    })
+    void constantLetters(String formula, double expected) {
+        Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
+        assertThat(expression.eval().doubleValue()).isCloseTo(expected, within(1e-12));
+        assertThat(ExpressionFormatter.javaDouble(expression)).doesNotContain("π", "φ", "ϕ", "𝜋", "𝜑");
+    }
+
+    /**
      * In a field without a power of two of its elements, like the fractions, {@code ^} is the integer power.
      */
     @Test

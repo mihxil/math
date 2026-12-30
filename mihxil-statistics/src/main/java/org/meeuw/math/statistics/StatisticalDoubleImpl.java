@@ -24,8 +24,6 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.reals.*;
 import org.meeuw.math.exceptions.DivisionByZeroException;
-import org.meeuw.math.exceptions.IllegalLogarithmException;
-import org.meeuw.math.uncertainnumbers.UncertainNumber;
 import org.meeuw.math.validation.NotZero;
 
 /**
@@ -147,19 +145,6 @@ public class StatisticalDoubleImpl
     @Override
     public @NonNull RealField getStructure() {
         return RealField.INSTANCE;
-    }
-
-    @Override
-    public RealNumber exp() {
-        double value = Math.exp(getValue());
-        return new DoubleElement(value, getUncertainty()); /// todo);
-    }
-
-    @Override
-    @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="Can't be taken of non positive values")
-    public RealNumber ln()  throws IllegalLogarithmException {
-        UncertainNumber<Double> value = operations().ln(getValue());
-        return new DoubleElement(value.getValue(), value.getUncertainty());
     }
 
     @Override

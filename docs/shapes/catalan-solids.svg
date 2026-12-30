@@ -63,7 +63,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.34"/>
                 </linearGradient>
             </defs>
-            <!--TRIAKIS_TETRAHEDRON, shortest edge: 31²⁄₅ at (-160,-80,0)-->
+            <!--Triakis tetrahedron, shortest edge: 31²⁄₅ at (-160,-80,0)-->
             <line pathLength="31.40" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="-136.69" x2="-153.04" y1="-101.52" y2="-86.26"/>
             <line pathLength="31.40" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.23" stroke-width="1" x1="-153.04" x2="-147.78" y1="-86.26" y2="-55.74"/>
             <line pathLength="31.40" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.29" stroke-width="1" x1="-183.6" x2="-153.04" y1="-93.75" y2="-86.26"/>
@@ -214,7 +214,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.50"/>
                 </linearGradient>
             </defs>
-            <!--DELTOIDAL_ICOSITETRAHEDRON, shortest edge: 18⁹⁄₁₀ at (160,-80,0)-->
+            <!--Deltoidal icositetrahedron, shortest edge: 18⁹⁄₁₀ at (160,-80,0)-->
             <line pathLength="24.44" stroke="url(#fade-15)" stroke-dasharray="3,2" stroke-width="1" x1="192.07" x2="185.85" y1="-84.64" y2="-77.19"/>
             <line pathLength="24.44" stroke="url(#fade-16)" stroke-dasharray="3,2" stroke-width="1" x1="185.85" x2="180.45" y1="-77.19" y2="-56.53"/>
             <line pathLength="24.44" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="176.28" x2="185.85" y1="-99.26" y2="-77.19"/>
@@ -467,7 +467,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.78"/>
                 </linearGradient>
             </defs>
-            <!--DELTOIDAL_HEXECONTAHEDRON, shortest edge: 11¹⁄₅ at (-160,80,0)-->
+            <!--Deltoidal hexecontahedron, shortest edge: 11¹⁄₅ at (-160,80,0)-->
             <line pathLength="17.24" stroke="url(#fade-47)" stroke-dasharray="3,2" stroke-width="1" x1="-158.26" x2="-152.43" y1="99.04" y2="84.35"/>
             <line pathLength="17.24" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.23" stroke-width="1" x1="-152.43" x2="-169.35" y1="84.35" y2="84.68"/>
             <line pathLength="11.20" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.28" stroke-width="1" x1="-169.35" x2="-168.43" y1="84.68" y2="94.88"/>
@@ -784,7 +784,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.81"/>
                 </linearGradient>
             </defs>
-            <!--DISDYAKIS_DODECAHEDRON, shortest edge: 17³⁄₁₀ at (-160,0,0)-->
+            <!--Disdyakis dodecahedron, shortest edge: 17³⁄₁₀ at (-160,0,0)-->
             <line pathLength="23.14" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.45" stroke-width="1" x1="-160.56" x2="-141.71" y1="-30.84" y2="-17.77"/>
             <line pathLength="17.30" stroke="url(#fade-97)" stroke-dasharray="3,2" stroke-width="1" x1="-141.71" x2="-138.75" y1="-17.77" y2="-19.35"/>
             <line pathLength="23.14" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.40" stroke-width="1" x1="-141.71" x2="-129.65" y1="-17.77" y2="1.69"/>
@@ -1093,7 +1093,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.45"/>
                 </linearGradient>
             </defs>
-            <!--PENTAKIS_DODECAHEDRON, shortest edge: 20³⁄₁₀ at (160,0,0)-->
+            <!--Pentakis dodecahedron, shortest edge: 20³⁄₁₀ at (160,0,0)-->
             <line pathLength="22.88" stroke="url(#fade-145)" stroke-dasharray="3,2" stroke-width="1" x1="188.04" x2="185.35" y1="15.05" y2="12.6"/>
             <line pathLength="20.30" stroke="url(#fade-146)" stroke-dasharray="3,2" stroke-width="1" x1="185.35" x2="175.84" y1="12.6" y2="26.7"/>
             <line pathLength="20.30" stroke="url(#fade-147)" stroke-dasharray="3,2" stroke-width="1" x1="191.52" x2="185.35" y1="-2.25" y2="12.6"/>
@@ -1260,7 +1260,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.85"/>
                 </linearGradient>
             </defs>
-            <!--RHOMBIC_DODECAHEDRON, shortest edge: 27⁷⁄₁₀ at (-80,-80,0)-->
+            <!--Rhombic dodecahedron, shortest edge: 27⁷⁄₁₀ at (-80,-80,0)-->
             <line pathLength="27.70" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.37" stroke-width="1" x1="-50.72" x2="-70.78" y1="-77.18" y2="-58.98"/>
             <line pathLength="27.70" stroke="url(#fade-203)" stroke-dasharray="3,2" stroke-width="1" x1="-70.78" x2="-78.85" y1="-58.98" y2="-49.22"/>
             <line pathLength="27.70" stroke="url(#fade-204)" stroke-dasharray="3,2" stroke-width="1" x1="-91.76" x2="-70.78" y1="-70.88" y2="-58.98"/>
@@ -1409,7 +1409,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.55"/>
                 </linearGradient>
             </defs>
-            <!--TETRAKIS_HEXAHEDRON, shortest edge: 27⁷⁄₁₀ at (80,-80,0)-->
+            <!--Tetrakis hexahedron, shortest edge: 27⁷⁄₁₀ at (80,-80,0)-->
             <line pathLength="27.70" stroke="url(#fade-221)" stroke-dasharray="3,2" stroke-width="1" x1="103.45" x2="107.01" y1="-77.55" y2="-65.95"/>
             <line pathLength="27.70" stroke="url(#fade-222)" stroke-dasharray="3,2" stroke-width="1" x1="104.13" x2="103.45" y1="-101.48" y2="-77.55"/>
             <line pathLength="27.70" stroke="url(#fade-223)" stroke-dasharray="3,2" stroke-width="1" x1="103.45" x2="87.46" y1="-77.55" y2="-55.79"/>
@@ -1802,7 +1802,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.71"/>
                 </linearGradient>
             </defs>
-            <!--DISDYAKIS_TRIACONTAHEDRON, shortest edge: 10⁴⁄₅ at (-80,80,0)-->
+            <!--Disdyakis triacontahedron, shortest edge: 10⁴⁄₅ at (-80,80,0)-->
             <line pathLength="19.95" stroke="url(#fade-251)" stroke-dasharray="3,2" stroke-width="1" x1="-89.99" x2="-74.83" y1="94.61" y2="84.36"/>
             <line pathLength="16.96" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.24" stroke-width="1" x1="-74.83" x2="-90.86" y1="84.36" y2="84.43"/>
             <line pathLength="10.80" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.30" stroke-width="1" x1="-90.86" x2="-89.99" y1="84.43" y2="94.61"/>
@@ -2107,7 +2107,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.50"/>
                 </linearGradient>
             </defs>
-            <!--TRIAKIS_OCTAHEDRON, shortest edge: 26¹⁄₂ at (0,-80,0)-->
+            <!--Triakis octahedron, shortest edge: 26¹⁄₂ at (0,-80,0)-->
             <line pathLength="45.24" stroke="url(#fade-339)" stroke-dasharray="3,2" stroke-width="1" x1="-13.92" x2="1.73" y1="-70.88" y2="-49.22"/>
             <line pathLength="26.50" stroke="url(#fade-340)" stroke-dasharray="3,2" stroke-width="1" x1="1.73" x2="6.52" y1="-49.22" y2="-62.53"/>
             <line pathLength="26.50" stroke="url(#fade-341)" stroke-dasharray="3,2" stroke-width="1" x1="6.52" x2="-13.92" y1="-62.53" y2="-70.88"/>
@@ -2280,7 +2280,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.57"/>
                 </linearGradient>
             </defs>
-            <!--PENTAGONAL_ICOSITETRAHEDRON, shortest edge: 13⁹⁄₁₀ at (-80,0,0)-->
+            <!--Pentagonal icositetrahedron, shortest edge: 13⁹⁄₁₀ at (-80,0,0)-->
             <line pathLength="13.90" stroke="url(#fade-369)" stroke-dasharray="3,2" stroke-width="1" x1="-62.97" x2="-60.66" y1="-23.35" y2="-14.17"/>
             <line pathLength="19.73" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.38" stroke-width="1" x1="-60.66" x2="-50.81" y1="-14.17" y2="1.68"/>
             <line pathLength="13.90" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.24" stroke-width="1" x1="-64.49" x2="-73.34" y1="9.91" y2="1.27"/>
@@ -2585,7 +2585,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.58"/>
                 </linearGradient>
             </defs>
-            <!--TRIAKIS_ICOSAHEDRON, shortest edge: 19¹⁄₂ at (80,0,0)-->
+            <!--Triakis icosahedron, shortest edge: 19¹⁄₂ at (80,0,0)-->
             <line pathLength="19.50" stroke="url(#fade-402)" stroke-dasharray="3,2" stroke-width="1" x1="108.91" x2="106.83" y1="-5.26" y2="-0.81"/>
             <line pathLength="19.50" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.53" stroke-width="1" x1="106.83" x2="104.3" y1="-0.81" y2="17.66"/>
             <line pathLength="33.61" stroke="url(#fade-403)" stroke-dasharray="3,2" stroke-width="1" x1="108.91" x2="101.76" y1="-5.26" y2="-14.66"/>
@@ -2808,7 +2808,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.66"/>
                 </linearGradient>
             </defs>
-            <!--PENTAGONAL_HEXECONTAHEDRON, shortest edge: 8²⁄₅ at (0,80,0)-->
+            <!--Pentagonal hexecontahedron, shortest edge: 8²⁄₅ at (0,80,0)-->
             <line pathLength="8.40" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.30" stroke-width="1" x1="-11.9" x2="-3.98" y1="94.86" y2="95.7"/>
             <line pathLength="14.70" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.24" stroke-width="1" x1="-3.98" x2="2.76" y1="95.7" y2="84.36"/>
             <line pathLength="14.70" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.22" stroke-width="1" x1="2.76" x2="-10.9" y1="84.36" y2="81.55"/>
@@ -3123,7 +3123,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.58"/>
                 </linearGradient>
             </defs>
-            <!--RHOMBIC_TRIACONTAHEDRON, shortest edge: 19⁴⁄₅-->
+            <!--Rhombic triacontahedron, shortest edge: 19⁴⁄₅-->
             <line pathLength="19.80" stroke="url(#fade-494)" stroke-dasharray="3,2" stroke-width="1" x1="21.74" x2="23.06" y1="-19.32" y2="-14.7"/>
             <line pathLength="19.80" stroke="url(#fade-495)" stroke-dasharray="3,2" stroke-width="1" x1="23.06" x2="28.9" y1="-14.7" y2="-0.86"/>
             <line pathLength="19.80" stroke="url(#fade-496)" stroke-dasharray="3,2" stroke-width="1" x1="-11.39" x2="2.76" y1="15.89" y2="6.79"/>

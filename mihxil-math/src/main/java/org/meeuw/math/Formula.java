@@ -69,6 +69,14 @@ public @interface Formula {
     String property() default "";
 
     /**
+     * Definitions of symbols that the formula uses, like {@code x = (1 + sqrt(5)) / 2}: for a part that would else
+     * be repeated, or would make the formula too long to read. Each is a name, {@code =}, and an expression. They are
+     * evaluated in their order, before the formula, so a definition may use the ones before it, and the symbols of the
+     * object.
+     */
+    String[] where() default {};
+
+    /**
      * Several formulas, of several methods.
      */
     @Documented

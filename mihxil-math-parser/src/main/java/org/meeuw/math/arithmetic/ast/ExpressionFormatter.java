@@ -528,15 +528,15 @@ public final class ExpressionFormatter {
             String letter = greek == null && base.length() > 1 && isGreek(base.charAt(0)) ? base.substring(0, 1) : null;
             if (style == Style.JAVA) {
                 return switch (name) {
-                    case "pi" -> FIELD + ".pi()";
-                    case "phi" -> FIELD + ".getConstant(\"phi\").orElseThrow()";
+                    case "pi", "π", "𝜋" -> FIELD + ".pi()";
+                    case "phi", "φ", "ϕ", "𝜑" -> FIELD + ".getConstant(\"phi\").orElseThrow()";
                     default -> name;
                 };
             }
             if (style == Style.JAVA_DOUBLE) {
                 return switch (name) {
-                    case "pi" -> "Math.PI";
-                    case "phi" -> "((1 + Math.sqrt(5)) / 2)";
+                    case "pi", "π", "𝜋" -> "Math.PI";
+                    case "phi", "φ", "ϕ", "𝜑" -> "((1 + Math.sqrt(5)) / 2)";
                     default -> name;
                 };
             }

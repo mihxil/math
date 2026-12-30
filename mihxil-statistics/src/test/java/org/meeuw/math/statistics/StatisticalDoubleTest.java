@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.jupiter.WithRounding;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
+import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
@@ -48,6 +49,24 @@ import static org.meeuw.configuration.ConfigurationService.withAspect;
 public class StatisticalDoubleTest implements
     UncertainDoubleTheory<RealNumber>,
     CompleteScalarFieldTheory<RealNumber> {
+
+    /**
+     * The uncertainty of the elementary functions is propagated: that of the square root of {@code 100 ± 1} is
+     * {@code 1 / (2 √100) = 0.05}, not the square root itself.
+     */
+    @Test
+    void elementaryFunctionsPropagateUncertainty() {
+        StatisticalDoubleImpl hundred = new StatisticalDoubleImpl().enter(99, 101);
+        assertThat(hundred.getValue()).isEqualTo(100d);
+        assertThat(hundred.getUncertainty()).isEqualTo(1d);
+        RealNumber sqrt = hundred.sqrt();
+        assertThat(sqrt.getValue()).isEqualTo(10d);
+        assertThat(sqrt.getUncertainty()).isCloseTo(0.05, withPercentage(1));
+        assertThat(hundred.root(3).getUncertainty()).isCloseTo(Math.cbrt(100) / 300, withPercentage(1));
+        assertThat(hundred.ln().getUncertainty()).isCloseTo(0.01, withPercentage(1));
+        assertThat(hundred.sin().getUncertainty()).isEqualTo(new DoubleElement(100, 1).sin().getUncertainty());
+        assertThat(hundred.toDoubleElement().sqrt()).isEqualTo(sqrt);
+    }
 
     @Test
     void test1() {

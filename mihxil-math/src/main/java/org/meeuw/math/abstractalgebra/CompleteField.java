@@ -92,7 +92,19 @@ public interface CompleteField<E extends CompleteFieldElement<E>> extends Field<
     /**
      * Golden ratio (1 + √5) / 2, approximately 1.61803.
      */
+    @Synonym("phi")
     E 𝜑();
+
+    /**
+     * The golden ratio, as it is called in formulas like {@code (15 + 7 * sqrt(5)) / 4}, which have only plain letters.
+     *
+     * @see #𝜑()
+     * @since 1.1
+     */
+    @Synonym(value = "𝜑", preferred = true)
+    default E phi() {
+        return 𝜑();
+    }
 
     default E element(long n) {
         return one().times(n);

@@ -168,4 +168,22 @@ class SolidFormulasTest {
             return Combinators.combine(sides(), sizes()).as(Trapezohedron::new);
         }
     }
+
+    @Nested
+    @Group
+    class ArchimedeanSolidTest implements ShapeTheory<ArchimedeanSolid<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<ArchimedeanSolid<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(Arbitraries.of(ArchimedeanSolidEnum.values()), sizes()).as(ArchimedeanSolid::new);
+        }
+    }
+
+    @Nested
+    @Group
+    class CatalanSolidTest implements ShapeTheory<CatalanSolid<RationalNumber, BigDecimalElement>> {
+        @Override
+        public Arbitrary<CatalanSolid<RationalNumber, BigDecimalElement>> datapoints() {
+            return Combinators.combine(Arbitraries.of(CatalanSolidEnum.values()), sizes()).as(CatalanSolid::new);
+        }
+    }
 }

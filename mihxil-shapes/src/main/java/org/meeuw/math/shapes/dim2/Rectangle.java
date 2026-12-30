@@ -154,6 +154,7 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
         return exactArea().complete();
     }
 
+    @Formula("w * h")
     public E exactArea() {
         return  width.times(height);
     }
@@ -175,6 +176,7 @@ public class Rectangle<E extends ScalarFieldElement<E, C>, C extends CompleteSca
         return exactPerimeter().complete();
     }
 
+    @Formula("2 * (w + h)")
     public E exactPerimeter() {
         return width.times(2).plus(height.times(2));
     }

@@ -37,9 +37,7 @@ import org.meeuw.math.shapes.dim3.*;
 import org.meeuw.math.shapes.dim3.projection.CentralProjection;
 import org.meeuw.math.svg.SVG;
 import org.meeuw.math.svg.dim2.SVGRegularPolygon;
-import org.meeuw.math.svg.dim3.SVGPolyhedron;
-import org.meeuw.math.svg.dim3.SVGSolidOfRevolution;
-import org.meeuw.math.svg.dim3.SVGSphere;
+import org.meeuw.math.svg.dim3.*;
 import org.meeuw.math.text.configuration.NumberConfiguration;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
@@ -527,6 +525,36 @@ public class SVGTest {
         }
     }
     // end::spheresHelper[]
+
+    // tag::ellipsoids[]
+    @Test
+    void ellipsoids() throws Exception {
+        ellipsoids("ellipsoids.svg", e -> {});
+        ellipsoids("ellipsoids-filled.svg", e -> e.fill("#66aa88"));
+        ellipsoids("ellipsoids-turning.svg", e -> e.period(Duration.ofSeconds(20)));
+    }
+    // end::ellipsoids[]
+
+    // tag::ellipsoidsHelper[]
+    /**
+     * A turned ellipsoid, partly behind a sphere, and a flat one in front of a cube.
+     */
+    void ellipsoids(String file, Consumer<SVGEllipsoid.Builder<RationalNumber, BigDecimalElement>> ellipsoid) throws Exception {
+        var document = default3DDocument()
+            .withSize(RectangularCuboid.of(200, 140, 100))
+            .withProjection(new CentralProjection<>(eye(0, 0, 600)));
+        document.addSolid(new LocatedSolid<>(
+            new Ellipsoid<>(RationalNumber.of(50), RationalNumber.of(30), RationalNumber.of(20)), point(-25, 0, 0), turned(point(1, 2, 0), 40)),
+            SVGEllipsoid.settings(e -> ellipsoid.accept(e.axis(FieldVector3.of(RationalNumber.of(1), RationalNumber.of(2), RationalNumber.ZERO)))));
+        document.addSolid(new LocatedSolid<>(new Sphere<>(RationalNumber.of(15)), point(10, 20, 40)), b -> {});
+        document.addSolid(new LocatedSolid<>(new PlatonicSolid<>(PlatonicSolidEnum.CUBE, RationalNumber.of(40)), point(55, -20, -40)), b -> {});
+        document.addSolid(new LocatedSolid<>(
+            new Ellipsoid<>(RationalNumber.of(25), RationalNumber.of(8), RationalNumber.of(25)), point(55, 30, 20)), SVGEllipsoid.settings(ellipsoid));
+        try (FileOutputStream fos = new FileOutputStream(new File(dest, file))) {
+            SVG.marshal(document.buildDocument(), new StreamResult(fos));
+        }
+    }
+    // end::ellipsoidsHelper[]
 
     // tag::cylindersAndCones[]
     @Test

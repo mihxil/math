@@ -51,7 +51,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.43"/>
                 </linearGradient>
             </defs>
-            <!--CUBE, edge size: 60 at (-35,-10,-60)-->
+            <!--Cube, edge size: 60 at (-35,-10,-60)-->
             <line pathLength="60.00" stroke="url(#fade-0)" stroke-dasharray="3,2" stroke-width="1" x1="6.38" x2="-17.34" y1="13.2" y2="23.83"/>
             <line pathLength="29.03" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.74" stroke-width="1" x1="6.38" x2="4.87" y1="13.2" y2="-13.12"/>
             <line pathLength="31.83" stroke="url(#fade-1)" stroke-dasharray="3,2" stroke-width="1" x1="6.38" x2="-20.69" y1="13.2" y2="11.87"/>
@@ -167,7 +167,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.72"/>
                 </linearGradient>
             </defs>
-            <!--TRUNCATED_OCTAHEDRON, edge size: 20 at (50,-25,-30)-->
+            <!--Truncated octahedron, edge size: 20 at (50,-25,-30)-->
             <line pathLength="20.00" stroke="url(#fade-12)" stroke-dasharray="3,2" stroke-width="1" x1="35.11" x2="42.64" y1="-4.53" y2="5.37"/>
             <line pathLength="20.00" stroke="url(#fade-13)" stroke-dasharray="3,2" stroke-width="1" x1="35.11" x2="45.38" y1="-4.53" y2="-16.27"/>
             <line pathLength="20.00" stroke="black" stroke-dasharray="3,2" stroke-opacity="0.34" stroke-width="1" x1="35.11" x2="22.89" y1="-4.53" y2="-17.99"/>
@@ -312,7 +312,7 @@
                     <stop offset="1" stop-color="black" stop-opacity="0.56"/>
                 </linearGradient>
             </defs>
-            <!--ICOSAHEDRON, edge size: 35 at (10,15,20)-->
+            <!--Icosahedron, edge size: 35 at (10,15,20)-->
             <line pathLength="35.00" stroke="url(#fade-36)" stroke-dasharray="3,2" stroke-width="1" x1="-1.72" x2="-3.55" y1="38.32" y2="4.24"/>
             <line pathLength="35.00" stroke="url(#fade-37)" stroke-dasharray="3,2" stroke-width="1" x1="-1.72" x2="28.01" y1="38.32" y2="44.88"/>
             <line pathLength="35.00" stroke="url(#fade-38)" stroke-dasharray="3,2" stroke-width="1" x1="-1.72" x2="-4.35" y1="38.32" y2="44.13"/>

@@ -23,6 +23,11 @@ for the argument and logarithm of complex numbers. The sine and cosine of a `Big
 so that their uncertainty isn't zero where the derivative is, like the cosine of 0. Their arcsine and arccosine no
 longer divide by zero in -1 and 1: their uncertainty is at most π there.
 
+The elementary functions of the statistical numbers of `mihxil-statistics` (`StatisticalDoubleImpl`, `StatisticalLong`)
+took the larger of their uncertainty and their value as the uncertainty of the result (or, for the exponential, kept
+it as it was), so that e.g. the square root of `100 ± 1` was `10 ± 10`. They are now calculated like those of a
+`DoubleElement` with the same value and uncertainty (`toDoubleElement()`), which gives `10.00 ± 0.05`.
+
 ==== The square root operator is exact where it can be
 
 `BasicAlgebraicUnaryOperator.SQRT`, which the parser uses for `sqrt`, now gives the square root in the structure of the
