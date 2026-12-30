@@ -289,6 +289,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (expression instanceof FunctionApplication<E> application) {
             return atom(new FunctionApplication<>(application.getFunction(), simplify(application.getArgument())));
         }
+        if (expression instanceof RootSum<E> rootSum) {
+            return atom(Integrator.logarithmicSum(rootSum, structure)
+                .orElseGet(() -> new RootSum<>(rootSum.getRoot(), simplify(rootSum.getPolynomial()), simplify(rootSum.getSummand()))));
+        }
         return atom(expression);
     }
 

@@ -166,6 +166,40 @@ class IntegratorTest {
         assertThat(ExpressionFormatter.mathml(integral)).contains("<munder><mo>∑</mo>");
     }
 
+    /**
+     * A sum over roots that is entered again, as a formula, is the same integral again: with the same value, and the
+     * same derivative.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "1 / (x^3 + x + 1)",
+        "x^2 / (x^5 - 4 * x + 2)",
+        "1 / (x^4 + 1)",
+        "1 / (x^3 + x + 1)^2 + 1 / (x^2 + 1)",
+    })
+    void rootSumParsedBack(String formula) {
+        Expression<RealNumber> integral = Integrator.integral(formula(formula, 2.5), "x", RealField.INSTANCE);
+        Expression<RealNumber> parsed = Simplifier.simplify(formula(ExpressionFormatter.formula(integral), 2.5), RealField.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(parsed)).isEqualTo(ExpressionFormatter.unicode(integral));
+        assertThat(parsed.eval().doubleValue()).isCloseTo(integral.eval().doubleValue(), within(1e-10));
+        assertThat(ExpressionFormatter.unicode(Differentiator.derivative(parsed, "x", RealField.INSTANCE)))
+            .isEqualTo(ExpressionFormatter.unicode(Differentiator.derivative(integral, "x", RealField.INSTANCE)));
+    }
+
+    /**
+     * A sum over roots with another name of the root, or written otherwise, is written like the integral it is.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "RootSum[β^3 + β + 1, ln(x - β) / (3 * β^2 + 1)]  | RootSum[α³ + α + 1, (6 α² - 9 α + 4) ln(x - α) / 31]",
+        "RootSum[2 * α^3 + 2 * α + 2, ln(-α + x)]          | RootSum[α³ + α + 1, ln(x - α)]",
+        "RootSum[α^2 - 2, α^2]                             | RootSum[α² - 2, α²]",
+        "RootSum[α^2 - 2, 0 * ln(x - α)]                   | 0",
+    })
+    void rootSumSimplified(String formula, String expected) {
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(formula(formula, 2.5), RealField.INSTANCE))).isEqualTo(expected);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
         "exp(x^2)",

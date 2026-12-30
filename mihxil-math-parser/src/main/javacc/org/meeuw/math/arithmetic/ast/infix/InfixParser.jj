@@ -13,7 +13,7 @@ PARSER_BEGIN(InfixParser)
 package org.meeuw.math.arithmetic.ast.infix;
 
 import java.util.function.*;
-import java.util.Optional;
+import java.util.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.*;
@@ -34,6 +34,24 @@ public class InfixParser<E extends AlgebraicElement<E>> {
      * Optionally resolves names to variables, which keep their names, before they are resolved as constants.
      */
     private Function<String, Optional<Supplier<E>>> variables = null;
+
+    /**
+     * The roots of the {@link RootSum sums over roots} that are being parsed, by their names: inside a sum, its root is
+     * that variable.
+     */
+    private final Map<String, Variable<E>> roots = new HashMap<>();
+
+    /**
+     * While the polynomial of a {@link RootSum} is parsed, the names in it that are not constants (of the structure, or
+     * that {@link #getConstant} gives): one of them must be its root.
+     */
+    private Map<String, Variable<E>> unknowns = null;
+
+    /**
+     * While the polynomial of a {@link RootSum} is parsed, the roots of the sums around it that are in it: if there is no
+     * other name in it, the root is one of those, which it hides then.
+     */
+    private Map<String, Variable<E>> outerRoots = null;
 
 
     public InfixParser(Provider provider, AlgebraicStructure<E> s, BiFunction<String, String, Optional<E>> getConstant) {
@@ -73,6 +91,23 @@ public class InfixParser<E extends AlgebraicElement<E>> {
      * A name: a variable, if {@link #withVariables(Function) variables} resolves it, or otherwise a constant.
      */
     Expression<E> named(Token sign, Token name) {
+        if (roots.containsKey(name.image)) {
+            if (outerRoots != null) {
+                outerRoots.put(name.image, roots.get(name.image));
+            }
+            return signed(sign, roots.get(name.image));
+        }
+        if (unknowns != null && structure.getConstant(name.image).isEmpty()
+            && getConstant.apply(sign == null ? null : sign.image, name.image).isEmpty()) {
+            if (!unknowns.containsKey(name.image)) {
+                unknowns.put(name.image, new Variable<E>(name.image, new Supplier<E>() {
+                    public E get() {
+                        throw new UnsupportedOperationException(name.image + " is a root of a polynomial, which has more than one");
+                    }
+                }));
+            }
+            return signed(sign, unknowns.get(name.image));
+        }
         if (variables != null) {
             Optional<Supplier<E>> value = variables.apply(name.image);
             if (value.isPresent()) {
@@ -81,6 +116,38 @@ public class InfixParser<E extends AlgebraicElement<E>> {
             }
         }
         return new Value<>(getConstant.apply(sign == null ? null : sign.image, name.image).orElseThrow(illegalArgument("constant", name)));
+    }
+
+    private Expression<E> signed(Token sign, Variable<E> variable) {
+        return sign == null || "+".equals(sign.image) ? variable : new UnaryOperation<>(getUnaryOperationBySymbol(sign), variable);
+    }
+
+    /**
+     * Starts the polynomial of a {@link RootSum}.
+     *
+     * @return the unknowns of the polynomial of a sum around it, if it is in one
+     */
+    private List<Map<String, Variable<E>>> startRootSum(Token name) throws ParseException {
+        if (!"rootsum".equalsIgnoreCase(name.image)) {
+            throw new ParseException("Unknown " + name.image + "[...], only RootSum[polynomial, summand] is known");
+        }
+        List<Map<String, Variable<E>>> outer = Arrays.asList(unknowns, outerRoots);
+        unknowns = new LinkedHashMap<>();
+        outerRoots = new LinkedHashMap<>();
+        return outer;
+    }
+
+    /**
+     * Ends the polynomial of a {@link RootSum}: its root is the one name in it that is not a constant.
+     */
+    private Variable<E> root(Token name, List<Map<String, Variable<E>>> outer) {
+        Map<String, Variable<E>> names = unknowns.isEmpty() ? outerRoots : unknowns;
+        unknowns = outer.get(0);
+        outerRoots = outer.get(1);
+        if (names.size() != 1) {
+            throw new IllegalArgumentException("The polynomial of " + name.image + "[polynomial, summand] must have one variable, its root, not " + names.keySet());
+        }
+        return names.values().iterator().next();
     }
 
     E literal(String string) {
@@ -200,6 +267,9 @@ TOKEN : {
 |   < POW: "^" >
 |   < LPAREN: "(" >
 |   < RPAREN: ")" >
+|   < LBRACKET: "[" >
+|   < RBRACKET: "]" >
+|   < COMMA: "," >
 |   < FUNCTION: (["a"-"z"]) (["a"-"z", "0"-"9"])* >
 |   < UNARY_POSTFIX: ( "!!" | "!" | "'" ) >
     // a greek letter may be followed by more letters: Δa, the uncertainty in a
@@ -331,6 +401,7 @@ Expression<E> term() :
  |  <LPAREN> expr = sum() <RPAREN>
  |  expr = signedBrackets()
  |  LOOKAHEAD(<SIGN> <FUNCTION> <LPAREN>) expr = signedFunction()
+|   LOOKAHEAD(<FUNCTION> <LBRACKET>) expr = rootSum()
 |   expr = function()
 | expr = constant()
 )
@@ -364,6 +435,38 @@ UnaryOperation<E> signedFunction() :
     sign = <SIGN> expr = function()
     {
       return new UnaryOperation<>(getUnaryOperationBySymbol(sign), expr);
+    }
+}
+
+/**
+ * RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]: the sum over the roots α of the polynomial, of which α is the only
+ * name that is not a constant.
+ */
+RootSum<E> rootSum() :
+{
+      Token name;
+      Expression<E> polynomial;
+      Expression<E> summand;
+      List<Map<String, Variable<E>>> outer;
+      Variable<E> root;
+      Variable<E> previous;
+}
+{
+    name = <FUNCTION> <LBRACKET>
+    { outer = startRootSum(name); }
+    polynomial = sum()
+    {
+      root = root(name, outer);
+      previous = roots.put(root.getName(), root);
+    }
+    <COMMA> summand = sum() <RBRACKET>
+    {
+      if (previous == null) {
+        roots.remove(root.getName());
+      } else {
+        roots.put(root.getName(), previous);
+      }
+      return new RootSum<>(root, polynomial, summand);
     }
 }
 

@@ -92,6 +92,10 @@ public class Notebook {
             return Simplifier.simplify(parse(trimmed), FIELD);
         }
         String name = function.group(1);
+        if (name.equalsIgnoreCase("RootSum")) {
+            // a sum over roots, which the parser reads
+            return Simplifier.simplify(parse(trimmed), FIELD);
+        }
         List<String> arguments = arguments(function.group(2));
         return switch (name) {
             case "Simplify" -> {

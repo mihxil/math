@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.symbolic;
 
+import java.util.Optional;
+
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.*;
@@ -80,6 +82,10 @@ public final class Differentiator<E extends AlgebraicElement<E>> {
             return sum.getDerivative();
         }
         if (expression instanceof RootSum<E> sum) {
+            Optional<Expression<E>> logarithmic = Integrator.logarithmicSum(sum, structure);
+            if (logarithmic.isPresent() && logarithmic.get() instanceof LogarithmicSum<E> known) {
+                return known.getDerivative();
+            }
             // the root does not depend on the variable
             return new RootSum<>(sum.getRoot(), sum.getPolynomial(), derivative(sum.getSummand()));
         }

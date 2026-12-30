@@ -562,6 +562,102 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * A sum over roots as a {@link LogarithmicSum}, if it is one: of {@code c(α) ln(x - α)}, over the roots {@code α} of a
+     * polynomial {@code f} with rational coefficients, without repeated roots, and with {@code c} a quotient of
+     * polynomials with rational coefficients, of which the denominator has no root in common with {@code f}. It is then
+     * the integral of {@code a / f}, with {@code a = c f'} modulo {@code f}, which is written like that integral, so like
+     * what {@link #integral(Expression, String, AlgebraicStructure)} gives. As the residue of {@code a / f} at a root
+     * {@code α} is {@code a(α) / f'(α) = c(α)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Partial_fraction_decomposition#Residue_method">Wikipedia: Partial
+     * fraction decomposition, Residue method</a>
+     */
+    @SuppressWarnings("unchecked")
+    static <E extends AlgebraicElement<E>> Optional<Expression<E>> logarithmicSum(RootSum<E> sum, AlgebraicStructure<E> structure) {
+        if (sum instanceof LogarithmicSum<E>) {
+            return Optional.of(sum);
+        }
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        String root = sum.getRoot().getName();
+        Optional<Simplifier.RationalFunction> polynomial = simplifier.rationalFunction(sum.getPolynomial(), root);
+        if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0 || polynomial.get().numerator().degree() < 1) {
+            return Optional.empty();
+        }
+        Polynomial<RationalNumber> f = polynomial.get().numerator().monic();
+        Polynomial<RationalNumber> derivative = f.derivative();
+        if (f.extendedGcd(derivative).gcd().degree() != 0) {
+            return Optional.empty();
+        }
+        Set<UnaryOperation<E>> logarithms = new HashSet<>();
+        logarithms(sum.getSummand(), root, logarithms);
+        if (logarithms.size() != 1) {
+            return Optional.empty();
+        }
+        UnaryOperation<E> logarithm = logarithms.iterator().next();
+        if (!(Simplifier.simplify(new BinaryOperation<>(ADDITION, logarithm.getOperand(), sum.getRoot()), structure) instanceof Variable<E> x)
+            || x.getName().equals(root)) {
+            return Optional.empty();
+        }
+        Integrator<E> integrator = new Integrator<>(x, structure);
+        Expression<E> coefficient = replace(sum.getSummand(), logarithm, integrator.one);
+        // the summand must be the coefficient times the logarithm
+        Expression<E> rest = new BinaryOperation<>(SUBTRACTION, sum.getSummand(), new BinaryOperation<>(MULTIPLICATION, coefficient, logarithm));
+        if (!Simplifier.simplify(rest, structure).equals(integrator.zero)) {
+            return Optional.empty();
+        }
+        Optional<Simplifier.RationalFunction> c = simplifier.rationalFunction(coefficient, root);
+        if (c.isEmpty()) {
+            return Optional.empty();
+        }
+        Polynomial.Bezout<RationalNumber> inverse = c.get().denominator().extendedGcd(f);
+        if (inverse.gcd().degree() != 0) {
+            return Optional.empty();
+        }
+        Polynomial<RationalNumber> a = c.get().numerator().times(inverse.s()).times(derivative).dividedWithRemainder(f).remainder();
+        return Optional.of(a.isZero() ? integrator.zero : integrator.rootSum(a, f));
+    }
+
+    /**
+     * The logarithms in the expression of something with the root in it.
+     */
+    private static <E extends AlgebraicElement<E>> void logarithms(Expression<E> expression, String root, Set<UnaryOperation<E>> result) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN && Simplifier.contains(unary.getOperand(), v -> v.getName().equals(root))) {
+                result.add(unary);
+            } else {
+                logarithms(unary.getOperand(), root, result);
+            }
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            logarithms(binary.getLeft(), root, result);
+            logarithms(binary.getRight(), root, result);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            logarithms(application.getArgument(), root, result);
+        }
+    }
+
+    /**
+     * The expression, with {@code target} replaced by {@code replacement} everywhere in it.
+     */
+    private static <E extends AlgebraicElement<E>> Expression<E> replace(Expression<E> expression, Expression<E> target, Expression<E> replacement) {
+        if (expression.equals(target)) {
+            return replacement;
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(replace(power.getLeft(), target, replacement), replace(power.getRight(), target, replacement), power.getMaxExponent());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), replace(binary.getLeft(), target, replacement), replace(binary.getRight(), target, replacement));
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), replace(unary.getOperand(), target, replacement));
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return new FunctionApplication<>(application.getFunction(), replace(application.getArgument(), target, replacement));
+        }
+        return expression;
+    }
+
+    /**
      * A polynomial of which the coefficients are numbers {@code p + q c} of a quadratic field, with {@code c} written as
      * {@code cx}.
      */

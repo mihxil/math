@@ -67,6 +67,9 @@ class ExpressionFormatterTest {
         "pi * r^2",
         "x * -3",
         "x - -3",
+        "RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]",
+        "2 * RootSum[β^2 - 2, -β * ln(x - β)] + x",
+        "RootSum[α^2 - 2, RootSum[α^2 - 3, ln(x - α)]]",
     })
     void formulaIsParsedBack(String formula) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
@@ -166,15 +169,26 @@ class ExpressionFormatterTest {
     }
 
     /**
-     * A sum over the roots of a polynomial, which the formula of Mathematica, or a sum sign under which the polynomial is
-     * zero.
+     * A sum over the roots of a polynomial, written like in Mathematica, or as a sum sign under which the polynomial is
+     * zero. Its root is the name in the polynomial that is not a constant, also if it is that of a sum around it.
      */
     @Test
+    @SuppressWarnings("unchecked")
     void rootSum() {
-        Variable<RealNumber> alpha = new Variable<>("α", () -> RealNumber.of(1));
-        Expression<RealNumber> polynomial = AST.formula("α^3 + α + 1", RealField.INSTANCE, name -> Optional.of(RealNumber.of(1)));
-        Expression<RealNumber> summand = AST.formula("ln(x - α) / (3 * α^2 + 1)", RealField.INSTANCE, name -> Optional.of(RealNumber.of(1)));
-        RootSum<RealNumber> sum = new RootSum<>(alpha, polynomial, summand);
+        Expression<RealNumber> parsed = AST.formula("RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]", RealField.INSTANCE);
+        assertThat(parsed).isInstanceOf(RootSum.class);
+        RootSum<RealNumber> sum = (RootSum<RealNumber>) parsed;
+        assertThat(sum.getRoot().getName()).isEqualTo("α");
+        assertThat(sum.getPolynomial()).isEqualTo(AST.formula("α^3 + α + 1", RealField.INSTANCE));
+        assertThat(AST.formula("rootsum[π * β^2 - 1, β]", RealField.INSTANCE)).isInstanceOfSatisfying(RootSum.class,
+            s -> assertThat(s.getRoot().getName()).isEqualTo("β"));
+        assertThatThrownBy(() -> AST.formula("RootSum[α^2 + y, α]", RealField.INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("[α, y]");
+        assertThatThrownBy(() -> AST.formula("RootSum[2, 1]", RealField.INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> AST.formula("Sum[α, 1]", RealField.INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class);
         assertThat(ExpressionFormatter.unicode(sum)).isEqualTo("RootSum[α³ + α + 1, ln(x - α) / (3 α² + 1)]");
         assertThat(ExpressionFormatter.unicode(new Value<>(RealNumber.of(2)).times(sum))).isEqualTo("2 RootSum[α³ + α + 1, ln(x - α) / (3 α² + 1)]");
         assertThat(ExpressionFormatter.latex(sum)).isEqualTo("\\sum_{α^{3} + α + 1 = 0} \\left(\\frac{\\ln\\left(x - α\\right)}{3 α^{2} + 1}\\right)");

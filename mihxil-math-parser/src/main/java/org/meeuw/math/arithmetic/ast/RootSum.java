@@ -26,6 +26,10 @@ import org.meeuw.math.abstractalgebra.AlgebraicElement;
  * Mathematica. Integrals of quotients of polynomials can be written with it, also if the roots of their denominators
  * can't be written with radicals, like those of {@code x³ + x + 1}: {@code ∫ 1 / (x³ + x + 1) = Σ ln(x - α) / (3 α² + 1)}.
  * <p>
+ * The infix parser reads it as it is written, like {@code RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]}: its root is
+ * the one name in the polynomial that is not a constant. In the summand, that name is the root, also if it is that of a
+ * variable outside it, or of the root of a sum around it.
+ * <p>
  * This can't be {@link #eval() evaluated}, as that needs the roots. Extensions of it may.
  *
  * @see <a href="https://reference.wolfram.com/language/ref/RootSum.html">Wolfram Language: RootSum</a>

@@ -47,6 +47,8 @@ class NotebookTest {
         "Integrate[(3 * x^2 + 1) / (x^3 + x + 1)^2, x] | -1 / (x³ + x + 1)",
         "D[Integrate[1 / (x^4 + 1), x], x]     | 1 / (x⁴ + 1)",
         "Integrate[1 / (x^4 + 1), x]           | RootSum[α⁴ + 1, -α ln(x - α) / 4]",
+        "RootSum[β^3 + β + 1, ln(x - β) / (3 * β^2 + 1)] | RootSum[α³ + α + 1, (6 α² - 9 α + 4) ln(x - α) / 31]",
+        "D[RootSum[α^4 + 1, -α * ln(x - α) / 4], x] | 1 / (x⁴ + 1)",
         "Integrate[x * exp(x), x]              | x exp(x) - exp(x)",
         "D[Integrate[1 / (x^2 - 1), x], x]     | 1 / ((x + 1) (x - 1))",
     })
