@@ -33,6 +33,7 @@ import org.meeuw.math.arithmetic.ast.*;
  * <ul>
  *     <li>{@code D[expression, x]}, the derivative to {@code x}, see {@link Differentiator},</li>
  *     <li>{@code Simplify[expression]}, which is what happens anyway,</li>
+ *     <li>{@code Together[expression]}, as one fraction, see {@link Simplifier#together},</li>
  *     <li>{@code N[expression]}, its value, if it has no variables.</li>
  * </ul>
  * They can be nested, like {@code D[D[x^3, x], x]}. The expressions are of {@link RealField real numbers}, and may
@@ -98,11 +99,15 @@ public class Notebook {
                 }
                 yield expression(arguments.get(0)).derivative(variable, FIELD);
             }
+            case "Together" -> {
+                arity(name, arguments, 1);
+                yield expression(arguments.get(0)).together(FIELD);
+            }
             case "N" -> {
                 arity(name, arguments, 1);
                 yield new Value<>(value(expression(arguments.get(0))));
             }
-            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Simplify and N");
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, N, Simplify and Together");
         };
     }
     // end::evaluate[]

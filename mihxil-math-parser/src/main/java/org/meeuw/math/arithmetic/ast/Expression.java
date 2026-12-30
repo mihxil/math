@@ -21,6 +21,15 @@ public interface Expression<E extends AlgebraicElement<E>>  extends Comparable<E
     }
 
     /**
+     * This expression as one fraction, see {@link Simplifier#together}.
+     *
+     * @since 1.1
+     */
+    default Expression<E> together(AlgebraicStructure<E> structure) {
+        return Simplifier.together(this, structure);
+    }
+
+    /**
      * The derivative of this expression to the variable, simplified, see {@link Differentiator}.
      *
      * @since 1.1

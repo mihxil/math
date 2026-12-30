@@ -35,6 +35,8 @@ class NotebookTest {
         "D[a * x^2 + b * x + c, a]             | x²",
         "D[x * sin(x), x]                      | x cos(x) + sin(x)",
         "N[2 * 3]                              | 6",
+        "Together[1 / x + 1 / (x + 1)]         | (2 x + 1) / (x (x + 1))",
+        "Together[D[x / (x + 1) + 1 / x, x]]   | (-2 x - 1) / (x² (x + 1)²)",
         "(x + 1)^2 - (x + 1)^2                 | 0",
     })
     void evaluate(String input, String expected) {

@@ -17,6 +17,7 @@ package org.meeuw.test.math.arithmetic.ast;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -132,6 +133,30 @@ class SimplifierTest {
     void derivatives(String formula, String expected) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
         assertThat(ExpressionFormatter.unicode(expression.derivative("x", RealField.INSTANCE))).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "1 / x + 1 / (x + 1)            | (2 x + 1) / (x (x + 1))",
+        "x / (x - 1) + 1 / (x - 1)      | (x + 1) / (x - 1)",
+        "1 / (x - 1) - 1 / (x + 1)      | 2 / ((x + 1) (x - 1))",
+        "1 / (x - 1) + 1 / (x^2 - 1)    | (x + 2) / (x² - 1)",
+        "x + 1 / x                      | (x² + 1) / x",
+        "1 / x^2 - 1 / x                | (-x + 1) / x²",
+        "(x^2 - 1) / (x - 1)            | x + 1",
+        "x / (x + 1) + 1 / (x + 1)      | 1",
+        "1 / (x * y) + 1 / x            | (y + 1) / (x y)",
+        "sin(x) + 1 / sin(x)            | (sin(x)² + 1) / sin(x)",
+        "2                              | 2",
+    })
+    void together(String formula, String expected) {
+        Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
+        Expression<RealNumber> together = expression.together(RealField.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(together)).isEqualTo(expected);
+        Map<String, RealNumber> values = Map.of("x", RealNumber.of(0.7), "y", RealNumber.of(1.3));
+        Function<String, Optional<RealNumber>> lookup = name -> Optional.ofNullable(values.get(name));
+        assertThat(AST.formula(ExpressionFormatter.formula(together), RealField.INSTANCE, lookup).eval().doubleValue())
+            .isCloseTo(AST.formula(formula, RealField.INSTANCE, lookup).eval().doubleValue(), within(1e-9));
     }
 
     /**

@@ -89,6 +89,27 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The expression as one fraction, like {@code Together} of Mathematica: its terms with a common denominator, the
+     * least common multiple of theirs. So {@code 1 / x + 1 / (x + 1)} is {@code (2 x + 1) / (x (x + 1))}. The
+     * numerator is multiplied out, and the denominator is a product of factors, with which its common factors are
+     * cancelled, see {@link #simplify}. Numbers are not put under a common denominator.
+     * <p>
+     * The result is not simplified: that would make a sum of fractions of it again.
+     *
+     * @param structure the structure of its elements, in which it must be possible to divide
+     * @return an expression of the same value, for any values of its variables (that it has a value for)
+     * @see <a href="https://reference.wolfram.com/language/ref/Together.html">Wolfram Language: Together</a>
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> together(Expression<E> expression, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        if (!simplifier.collect || !simplifier.divisible) {
+            return simplify(expression, structure);
+        }
+        return simplifier.together(simplifier.sum(expression));
+    }
+
+    /**
      * Whether the operator multiplies: {@link BasicAlgebraicBinaryOperator#MULTIPLICATION}, or the
      * {@link BasicAlgebraicBinaryOperator#OPERATION operation} of a structure in which that is the multiplication, like
      * a ring, in which {@code *} is parsed as it.
@@ -349,6 +370,118 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * A factor of a denominator: a polynomial, or a power of something that is not a sum, like {@code x} or
+     * {@code sin(x)}, to a power.
+     */
+    private record Denominator<E extends AlgebraicElement<E>>(Map<Monomial<E>, E> polynomial, long exponent) {
+    }
+
+    private Expression<E> together(Map<Monomial<E>, E> sum) {
+        // the least common multiple of the denominators of the terms: of each factor the highest power they divide by
+        Map<Expression<E>, Long> lcm = new LinkedHashMap<>();
+        for (Monomial<E> monomial : sum.keySet()) {
+            monomial.factors().forEach((factor, exponent) -> {
+                if (exponent < 0) {
+                    lcm.merge(factor, -exponent, Math::max);
+                }
+            });
+        }
+        if (lcm.isEmpty()) {
+            return expression(sum);
+        }
+        Monomial<E> common = new Monomial<>(Collections.unmodifiableMap(lcm));
+        Map<Monomial<E>, E> multiplied = new LinkedHashMap<>();
+        sum.forEach((monomial, coefficient) -> multiplied.merge(monomial.times(common), coefficient, ADDITION::apply));
+        multiplied.values().removeIf(this::isZero);
+        Map<Monomial<E>, E> numerator = expanded(multiplied);
+
+        List<Denominator<E>> denominators = new ArrayList<>();
+        lcm.forEach((factor, exponent) -> {
+            Map<Monomial<E>, E> polynomial = sum(factor);
+            denominators.add(new Denominator<>(polynomial.size() > 1 ? polynomial : Map.of(Monomial.of(factor, 1), one), exponent));
+        });
+        // cancel the numerator against the factors of the denominator, one by one
+        List<Denominator<E>> result = new ArrayList<>();
+        while (!denominators.isEmpty()) {
+            Denominator<E> denominator = denominators.remove(0);
+            long exponent = denominator.exponent();
+            Map<Monomial<E>, E> polynomial = denominator.polynomial();
+            while (exponent > 0 && !numerator.isEmpty()) {
+                Optional<Split<E>> split = split(numerator, polynomial);
+                if (split.isEmpty()) {
+                    break;
+                }
+                numerator = split.get().a();
+                Map<Monomial<E>, E> rest = split.get().b();
+                if (rest.size() == 1 && rest.keySet().iterator().next().isOne()) {
+                    // the gcd is the factor itself, but for a number
+                    numerator = times(numerator, power(rest, -1));
+                    exponent--;
+                } else {
+                    // only a part of it: that and the rest are factors of their own
+                    denominators.add(new Denominator<>(split.get().gcd(), exponent - 1));
+                    denominators.add(new Denominator<>(rest, exponent));
+                    exponent = 0;
+                }
+            }
+            if (exponent > 0) {
+                result.add(new Denominator<>(polynomial, exponent));
+            }
+        }
+        if (numerator.isEmpty()) {
+            return new Value<>(zero);
+        }
+        Expression<E> denominator = null;
+        result.sort(Comparator.comparingInt((Denominator<E> d) -> kind(expression(d.polynomial()), structure))
+            .thenComparing(d -> ExpressionFormatter.unicode(expression(d.polynomial()))));
+        for (Denominator<E> d : result) {
+            Expression<E> factor = power(expression(d.polynomial()), d.exponent());
+            denominator = denominator == null ? factor : new BinaryOperation<>(MULTIPLICATION, denominator, factor);
+        }
+        return denominator == null ? expression(numerator) : new BinaryOperation<>(DIVISION, expression(numerator), denominator);
+    }
+
+    /**
+     * Multiplied out: also the sums that are factors of its terms, with positive exponents.
+     */
+    private Map<Monomial<E>, E> expanded(Map<Monomial<E>, E> sum) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        sum.forEach((monomial, coefficient) -> {
+            Map<Monomial<E>, E> product = new LinkedHashMap<>();
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            List<Map.Entry<Expression<E>, Long>> sums = new ArrayList<>();
+            monomial.factors().forEach((factor, exponent) -> {
+                if (exponent > 0 && sum(factor).size() > 1) {
+                    sums.add(Map.entry(factor, exponent));
+                } else {
+                    rest.put(factor, exponent);
+                }
+            });
+            product.put(new Monomial<>(Collections.unmodifiableMap(rest)), coefficient);
+            for (Map.Entry<Expression<E>, Long> factor : sums) {
+                Map<Monomial<E>, E> terms = expanded(sum(factor.getKey()));
+                for (long i = 0; i < factor.getValue(); i++) {
+                    product = distributed(product, terms);
+                }
+            }
+            product.forEach((m, c) -> result.merge(m, c, ADDITION::apply));
+        });
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    private Map<Monomial<E>, E> distributed(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> left : a.entrySet()) {
+            for (Map.Entry<Monomial<E>, E> right : b.entrySet()) {
+                result.merge(left.getKey().times(right.getKey()), MULTIPLICATION.apply(left.getValue(), right.getValue()), ADDITION::apply);
+            }
+        }
+        result.values().removeIf(this::isZero);
+        return result;
     }
 
     /**
