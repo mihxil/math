@@ -18,6 +18,7 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.NonNull;
 import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.Ring;
 import org.meeuw.math.abstractalgebra.RingElement;
@@ -54,7 +55,11 @@ public  class Solver<E extends RingElement<E>> {
      * Addition, subtraction, multiplication, division, and the power with an integer exponent.
      */
     private static final NavigableSet<AlgebraicBinaryOperator> OPERATORS = navigableSet(
-        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION, POWER
+        ADDITION,
+        SUBTRACTION,
+        MULTIPLICATION,
+        DIVISION,
+        POWER
     );
 
     /**
@@ -82,7 +87,7 @@ public  class Solver<E extends RingElement<E>> {
      */
     @SuppressWarnings("unchecked")
     public Solver() {
-        this((Ring<E>) (Ring<?>) RationalNumbers.INSTANCE);
+        this((Ring<E>) RationalNumbers.INSTANCE);
     }
 
     native void callBack(long considered, long tried, long total, Expression<E> expression);
@@ -422,7 +427,7 @@ public  class Solver<E extends RingElement<E>> {
      */
     public record Match(String text, String mathml) {
         @Override
-        public String toString() {
+        public @NonNull String toString() {
             return text;
         }
     }
