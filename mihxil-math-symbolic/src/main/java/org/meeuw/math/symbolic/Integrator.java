@@ -51,6 +51,11 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      */
     private static final long MAX_SQUARE_SEARCH = 1_000_000;
 
+    /**
+     * The name of the variable of the roots in a {@link LogarithmicSum}.
+     */
+    private static final String ROOT = "α";
+
     private final String name;
     private final Variable<E> variable;
     private final AlgebraicStructure<E> structure;
@@ -480,7 +485,8 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      * Trager: it is the sum of {@code c ln(gcd(f, a - c f'))}, over the roots {@code c} of the resultant
      * {@code R(z) = res(f, a - z f')} (as polynomials in {@code x}). Those roots are rational, or else
      * {@link AlgebraicNumberField algebraic numbers}, of which those of a quadratic factor of {@code R} with real roots
-     * are written with a square root. For others, an {@link IllegalArgumentException} is thrown. As {@code R} has a degree
+     * are written with a square root. If some can't be written like that, it is written as a {@link LogarithmicSum} over
+     * the roots of {@code f}. As {@code R} has a degree
      * of at most that of {@code f}, it is interpolated from its values at as many integers, and one more.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Resultant#Symbolic_integration">Wikipedia: Resultant, Symbolic integration</a>
@@ -495,8 +501,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             values.add(f.resultant(a.minus(derivative.times(z))));
         }
         Polynomial<RationalNumber> resultant = RATIONAL_POLYNOMIALS.interpolate(points, values);
+        Set<Polynomial<RationalNumber>> roots = Factorization.of(resultant).factors().keySet();
+        if (!roots.stream().allMatch(Integrator::writable)) {
+            return rootSum(a, f);
+        }
         Expression<E> result = zero;
-        for (Polynomial<RationalNumber> g : Factorization.of(resultant).factors().keySet()) {
+        for (Polynomial<RationalNumber> g : roots) {
             if (g.degree() == 1) {
                 RationalNumber c = g.getCoefficient(0).negation().dividedBy(g.getCoefficient(1));
                 Polynomial<RationalNumber> log = f.gcd(a.minus(derivative.times(c)));
@@ -507,11 +517,6 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             RationalNumber gb = g.getCoefficient(1);
             RationalNumber gc = g.getCoefficient(0);
             RationalNumber discriminant = gb.times(gb).minus(integer(4).times(ga).times(gc));
-            if (g.degree() != 2 || discriminant.signum() < 0) {
-                throw new IllegalArgumentException("Can't integrate " + unicode(fraction(a, f))
-                    + ": the coefficients of its logarithms are the roots of " + unicode(polynomial(g))
-                    + ", which are not rational, and not real square roots");
-            }
             for (int index = 0; index < 2; index++) {
                 AlgebraicNumberField field = AlgebraicNumberField.of(g, index);
                 AlgebraicNumber c = field.generator();
@@ -522,17 +527,45 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 Polynomial<AlgebraicNumber> fc = f.map(field, field::element);
                 Polynomial<AlgebraicNumber> ac = a.map(field, field::element);
                 Polynomial<AlgebraicNumber> log = fc.gcd(ac.minus(derivative.map(field, field::element).times(c)));
-                result = plus(result, times(cx, ln(polynomial(log, cx))));
+                result = plus(result, times(cx, ln(algebraicPolynomial(log, cx))));
             }
         }
         return result;
     }
 
     /**
+     * Whether the roots of a factor of the resultant of {@link #logarithmic(Polynomial, Polynomial)} can be written: if
+     * they are rational, or real square roots.
+     */
+    private static boolean writable(Polynomial<RationalNumber> g) {
+        if (g.degree() == 1) {
+            return true;
+        }
+        RationalNumber b = g.getCoefficient(1);
+        return g.degree() == 2 && b.times(b).minus(integer(4).times(g.getCoefficient(2)).times(g.getCoefficient(0))).signum() >= 0;
+    }
+
+    /**
+     * {@code ∫ a / f} as a {@link LogarithmicSum}: the sum of {@code c(α) ln(x - α)} over the roots {@code α} of
+     * {@code f}, with {@code c = a / f'}, as a polynomial in {@code α} modulo {@code f}, so with its inverse modulo
+     * {@code f}, from {@code s f' + t f = 1}.
+     */
+    private Expression<E> rootSum(Polynomial<RationalNumber> a, Polynomial<RationalNumber> f) {
+        Polynomial<RationalNumber> inverse = f.derivative().extendedGcd(f).s();
+        Polynomial<RationalNumber> c = a.times(inverse).dividedWithRemainder(f).remainder();
+        Variable<E> alpha = new Variable<>(ROOT, () -> {
+            throw new UnsupportedOperationException(ROOT + " is a root of " + f);
+        });
+        Expression<E> polynomial = Simplifier.simplify(polynomial(f, alpha), structure);
+        Expression<E> summand = Simplifier.simplify(times(polynomial(c, alpha), ln(minus(variable, alpha))), structure);
+        return new LogarithmicSum<>(alpha, polynomial, summand, f, c, variable, fraction(a, f));
+    }
+
+    /**
      * A polynomial of which the coefficients are numbers {@code p + q c} of a quadratic field, with {@code c} written as
      * {@code cx}.
      */
-    private Expression<E> polynomial(Polynomial<AlgebraicNumber> polynomial, Expression<E> cx) {
+    private Expression<E> algebraicPolynomial(Polynomial<AlgebraicNumber> polynomial, Expression<E> cx) {
         Expression<E> result = zero;
         for (int i = polynomial.degree(); i >= 0; i--) {
             Polynomial<RationalNumber> c = polynomial.getCoefficient(i).getPolynomial();
@@ -610,11 +643,15 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     }
 
     private Expression<E> polynomial(Polynomial<RationalNumber> polynomial) {
+        return polynomial(polynomial, variable);
+    }
+
+    private Expression<E> polynomial(Polynomial<RationalNumber> polynomial, Expression<E> in) {
         Expression<E> result = zero;
         for (int i = polynomial.degree(); i >= 0; i--) {
             RationalNumber c = polynomial.getCoefficient(i);
             if (!c.isZero()) {
-                result = plus(result, times(constant(c), power(variable, i)));
+                result = plus(result, times(constant(c), power(in, i)));
             }
         }
         return result;

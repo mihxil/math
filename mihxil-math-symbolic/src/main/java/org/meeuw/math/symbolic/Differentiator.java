@@ -76,6 +76,13 @@ public final class Differentiator<E extends AlgebraicElement<E>> {
         if (!depends(expression)) {
             return zero;
         }
+        if (expression instanceof LogarithmicSum<E> sum) {
+            return sum.getDerivative();
+        }
+        if (expression instanceof RootSum<E> sum) {
+            // the root does not depend on the variable
+            return new RootSum<>(sum.getRoot(), sum.getPolynomial(), derivative(sum.getSummand()));
+        }
         if (expression instanceof Variable<E>) {
             return one;
         }

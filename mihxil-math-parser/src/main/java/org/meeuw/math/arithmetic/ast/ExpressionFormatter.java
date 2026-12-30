@@ -284,6 +284,9 @@ public final class ExpressionFormatter {
             if (expression instanceof FunctionApplication<?> application) {
                 return function(application.getFunction(), write(application.getArgument()));
             }
+            if (expression instanceof RootSum<?> sum) {
+                return rootSum(write(sum.getPolynomial()), write(sum.getSummand()));
+            }
             return Written.of(String.valueOf(expression), ATOM);
         }
 
@@ -579,6 +582,19 @@ public final class ExpressionFormatter {
                 return Written.of(function.name().toLowerCase() + "(" + argument.text() + ")", ATOM);
             }
             return Written.of(function.stringify(argument.text()), ATOM);
+        }
+
+        /**
+         * Like {@code RootSum[α³ + α + 1, ln(x - α) / (3 α² + 1)]}, as in Mathematica, but with the variable of the root
+         * in it, and in LaTeX and MathML as a sum, of which the polynomial being zero is under the sum sign.
+         */
+        private Written rootSum(Written polynomial, Written summand) {
+            return switch (style) {
+                case JAVA, JAVA_DOUBLE -> throw new IllegalArgumentException("Can't write a sum over roots in Java");
+                case LATEX -> Written.of("\\sum_{" + polynomial.text() + " = 0} " + brackets(summand.text()), PRODUCT);
+                case MATHML -> Written.of(row("<munder>" + mo("∑") + row(polynomial.text() + mo("=") + "<mn>0</mn>") + "</munder>" + brackets(summand.text())), PRODUCT);
+                default -> Written.of("RootSum[" + polynomial.text() + ", " + summand.text() + "]", ATOM);
+            };
         }
 
         private String bracketed(Written written, int precedence) {

@@ -166,6 +166,24 @@ class ExpressionFormatterTest {
     }
 
     /**
+     * A sum over the roots of a polynomial, which the formula of Mathematica, or a sum sign under which the polynomial is
+     * zero.
+     */
+    @Test
+    void rootSum() {
+        Variable<RealNumber> alpha = new Variable<>("α", () -> RealNumber.of(1));
+        Expression<RealNumber> polynomial = AST.formula("α^3 + α + 1", RealField.INSTANCE, name -> Optional.of(RealNumber.of(1)));
+        Expression<RealNumber> summand = AST.formula("ln(x - α) / (3 * α^2 + 1)", RealField.INSTANCE, name -> Optional.of(RealNumber.of(1)));
+        RootSum<RealNumber> sum = new RootSum<>(alpha, polynomial, summand);
+        assertThat(ExpressionFormatter.unicode(sum)).isEqualTo("RootSum[α³ + α + 1, ln(x - α) / (3 α² + 1)]");
+        assertThat(ExpressionFormatter.unicode(new Value<>(RealNumber.of(2)).times(sum))).isEqualTo("2 RootSum[α³ + α + 1, ln(x - α) / (3 α² + 1)]");
+        assertThat(ExpressionFormatter.latex(sum)).isEqualTo("\\sum_{α^{3} + α + 1 = 0} \\left(\\frac{\\ln\\left(x - α\\right)}{3 α^{2} + 1}\\right)");
+        assertThat(ExpressionFormatter.mathml(sum)).contains("<munder><mo>∑</mo>");
+        assertThatThrownBy(sum::eval).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> ExpressionFormatter.java(sum)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
      * The constants π and φ can be written as their letters too, also as the mathematical italic ones.
      */
     @ParameterizedTest

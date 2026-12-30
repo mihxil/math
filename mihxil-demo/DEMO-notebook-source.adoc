@@ -37,6 +37,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="Integrate[x^2 * sin(x), x]">an integral</option>
     <option value="Integrate[1 / (x^2 - 1), x]">an integral by partial fractions</option>
     <option value="Integrate[x / (x^4 - 2), x]">an integral with algebraic numbers</option>
+    <option value="Integrate[1 / (x^3 + x + 1), x]">an integral as a sum over roots</option>
     <option value="Expand[(x + 1)^3]">multiplied out</option>
     <option value="Factor[x^4 - 1]">factors</option>
     <option value="Factor[x^4 + 4]">irreducible factors</option>

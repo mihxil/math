@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
-import org.meeuw.math.symbolic.Integrator;
+import org.meeuw.math.symbolic.*;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -53,6 +53,10 @@ class IntegratorTest {
         "(3 * x^2 + 1) / (x^3 + x + 1)^2",
         "x / (x^4 - 2)",
         "(1 - 2 * x^3) / (x^3 + x + 1)^2",
+        "1 / (x^3 + x + 1)",
+        "1 / (x^4 + 1)",
+        "x^2 / (x^5 - 4 * x + 2)",
+        "1 / (x^3 + x + 1)^2 + 1 / (x^2 + 1)",
         "1 / (x * (x + 1)^2)",
         "1 / (x^4 - 1)",
         "1 / (3 * x + 2)",
@@ -104,6 +108,8 @@ class IntegratorTest {
         "x^3 / (x^4 - 2)                  | ln(x⁴ - 2) / 4",
         "(1 - 2 * x^3) / (x^3 + x + 1)^2  | x / (x³ + x + 1)",
         "x / (x^4 - 2)                    | -ln(x² + √2) √2 / 8 + ln(x² - √2) √2 / 8",
+        "1 / (x^3 + x + 1)                | RootSum[α³ + α + 1, (6 α² - 9 α + 4) ln(x - α) / 31]",
+        "1 / (x^4 + 1)                    | RootSum[α⁴ + 1, -α ln(x - α) / 4]",
         "1 / (x * (x + 1)^2)              | -ln(x + 1) + ln(x) + 1 / (x + 1)",
         "1 / (3 * x + 2)                  | ln(3 x + 2) / 3",
         "sin(x)                           | -cos(x)",
@@ -141,12 +147,29 @@ class IntegratorTest {
         }
     }
 
+    /**
+     * A sum over the roots of a polynomial is the integral of its derivative: also when written with other names.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "1 / (x^3 + x + 1)",
+        "x^2 / (x^5 - 4 * x + 2)",
+        "1 / (x^4 + 1)",
+    })
+    void rootSum(String formula) {
+        Expression<RealNumber> integrand = AST.formula(formula, RealField.INSTANCE);
+        Expression<RealNumber> integral = Integrator.integral(integrand, "x", RealField.INSTANCE);
+        assertThat(integral).isInstanceOf(RootSum.class);
+        assertThat(ExpressionFormatter.unicode(Differentiator.derivative(integral, "x", RealField.INSTANCE)))
+            .isEqualTo(ExpressionFormatter.unicode(Simplifier.simplify(integrand, RealField.INSTANCE)));
+        assertThat(ExpressionFormatter.latex(integral)).startsWith("\\sum_{");
+        assertThat(ExpressionFormatter.mathml(integral)).contains("<munder><mo>∑</mo>");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
         "exp(x^2)",
         "sin(x) / x",
-        "1 / (x^3 + x + 1)",
-        "1 / (x^4 + 1)",
         "sqrt(x^2 + 1)",
         "decimal(x)",
     })

@@ -189,6 +189,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (expression instanceof FunctionApplication<?> application) {
             return contains(application.getArgument(), predicate);
         }
+        if (expression instanceof RootSum<?> sum) {
+            // not the root itself, which is bound by the sum
+            Predicate<Variable<?>> free = v -> !v.getName().equals(sum.getRoot().getName()) && predicate.test(v);
+            return contains(sum.getPolynomial(), free) || contains(sum.getSummand(), free);
+        }
         return false;
     }
 
