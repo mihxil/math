@@ -2073,6 +2073,9 @@ async solveOnServer() {
 <li>
 <p>the arrow keys bring back what was entered before</p>
 </li>
+<li>
+<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code>sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code>sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. There are no functions like <code>sin</code> then.</p>
+</li>
 </ul>
 </div>
 </td>
@@ -2083,6 +2086,12 @@ async solveOnServer() {
   <ol class="cells" aria-live="polite">
    <!-- the inputs and outputs, filled by notebook.js -->
   </ol>
+  <label for="notebook_field">of</label>
+  <select id="notebook_field" name="field" title="the field of the numbers">
+    <option value="real" selected>ℝ, the real numbers</option>
+    <option value="algebraic">ℚ̄, the algebraic numbers, exactly</option>
+  </select>
+  <br />
   <label for="notebook_input">In[<span class="count">1</span>]:=</label>
   <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 * x * (x + 1) - x^2" />
   <datalist id="notebook_input-examples">
@@ -2108,6 +2117,10 @@ async solveOnServer() {
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
+    <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
+    <option value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
+    <option value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
+    <option value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
   <br />
@@ -2121,49 +2134,49 @@ async solveOnServer() {
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="directive">static</span> <span class="predefined-type">Expression</span>&lt;RealNumber&gt; expression(<span class="predefined-type">String</span> input) {
+<pre class="CodeRay highlight"><code data-lang="java"><span class="directive">static</span> &lt;E <span class="directive">extends</span> AlgebraicElement&lt;E&gt;&gt; <span class="predefined-type">Expression</span>&lt;E&gt; expression(<span class="predefined-type">String</span> input, AlgebraicStructure&lt;E&gt; field) {
     <span class="predefined-type">String</span> trimmed = input.strip();
     <span class="keyword">if</span> (trimmed.isEmpty()) {
         <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Nothing entered</span><span class="delimiter">&quot;</span></span>);
     }
     <span class="predefined-type">Matcher</span> function = FUNCTION.matcher(trimmed);
     <span class="keyword">if</span> (!function.matches() || closing(trimmed, function.start(<span class="integer">2</span>) - <span class="integer">1</span>) != trimmed.length() - <span class="integer">1</span>) {
-        <span class="keyword">return</span> Simplifier.simplify(parse(trimmed), FIELD);
+        <span class="keyword">return</span> Simplifier.simplify(parse(trimmed, field), field);
     }
     <span class="predefined-type">String</span> name = function.group(<span class="integer">1</span>);
     <span class="keyword">if</span> (name.equalsIgnoreCase(<span class="string"><span class="delimiter">&quot;</span><span class="content">RootSum</span><span class="delimiter">&quot;</span></span>)) {
         <span class="comment">// a sum over roots, which the parser reads</span>
-        <span class="keyword">return</span> Simplifier.simplify(parse(trimmed), FIELD);
+        <span class="keyword">return</span> Simplifier.simplify(parse(trimmed, field), field);
     }
     <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; arguments = arguments(function.group(<span class="integer">2</span>));
     <span class="keyword">return</span> <span class="keyword">switch</span> (name) {
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Simplify</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield expression(arguments.get(<span class="integer">0</span>));
+            yield expression(arguments.get(<span class="integer">0</span>), field);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">D</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">2</span>);
-            yield Differentiator.derivative(expression(arguments.get(<span class="integer">0</span>)), variable(arguments.get(<span class="integer">1</span>)), FIELD);
+            yield Differentiator.derivative(expression(arguments.get(<span class="integer">0</span>), field), variable(arguments.get(<span class="integer">1</span>)), field);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Integrate</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">2</span>);
-            yield Integrator.integral(expression(arguments.get(<span class="integer">0</span>)), variable(arguments.get(<span class="integer">1</span>)), FIELD);
+            yield Integrator.integral(expression(arguments.get(<span class="integer">0</span>), field), variable(arguments.get(<span class="integer">1</span>)), field);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Expand</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield Simplifier.expand(expression(arguments.get(<span class="integer">0</span>)), FIELD);
+            yield Simplifier.expand(expression(arguments.get(<span class="integer">0</span>), field), field);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Factor</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield Simplifier.factor(expression(arguments.get(<span class="integer">0</span>)), FIELD);
+            yield Simplifier.factor(expression(arguments.get(<span class="integer">0</span>), field), field);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Together</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield Simplifier.together(expression(arguments.get(<span class="integer">0</span>)), FIELD);
+            yield Simplifier.together(expression(arguments.get(<span class="integer">0</span>), field), field);
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>))));
+            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field)));
         }
         <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Expand, Factor, Integrate, N, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
     };
@@ -2183,7 +2196,7 @@ async solveOnServer() {
         <span class="keyword">return</span>;
     }
     <span class="keyword">try</span> {
-        const result = JSON.parse(await Notebook.evaluate(<span class="local-variable">this</span>.substituted(entered)));
+        const result = JSON.parse(await Notebook.evaluate(<span class="local-variable">this</span>.substituted(entered), <span class="local-variable">this</span>.field.value));
         <span class="local-variable">this</span>.inputs.push(entered);
         <span class="local-variable">this</span>.outputs.push(result.formula);
         <span class="local-variable">this</span>.cell(<span class="local-variable">this</span>.outputs.length, entered, result);
@@ -3502,7 +3515,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-30 19:06:34 UTC
+Last updated 2026-12-30 21:08:33 UTC
 </div>
 </div>
 </body>
