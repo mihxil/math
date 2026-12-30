@@ -15,6 +15,7 @@
  */
 package org.meeuw.math.arithmetic.ast;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +31,7 @@ import org.meeuw.math.operators.GenericFunction;
  */
 @Getter
 @RequiredArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class FunctionApplication<E extends AlgebraicElement<E>> extends AbstractExpression<E> {
 
     private final GenericFunction function;
@@ -51,7 +53,7 @@ public class FunctionApplication<E extends AlgebraicElement<E>> extends Abstract
 
     @Override
     public int compareTo(Expression<E> o) {
-        return 0;
+        return toString().compareTo(o.toString());
     }
 
     @Override

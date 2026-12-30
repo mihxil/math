@@ -11,6 +11,10 @@ import org.meeuw.math.abstractalgebra.AlgebraicElement;
 @EqualsAndHashCode(callSuper = true)
 public class Variable<E extends AlgebraicElement<E>> extends AbstractExpression<E> {
 
+    /**
+     * Not part of what it is: two variables with the same name are the same.
+     */
+    @EqualsAndHashCode.Exclude
     private final Supplier<E> value;
     private final String name;
 

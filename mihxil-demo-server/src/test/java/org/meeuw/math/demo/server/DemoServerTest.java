@@ -176,6 +176,14 @@ class DemoServerTest {
         assertThat(wrong.body()).contains("Lexical error");
     }
 
+    @Test
+    void notebook() throws Exception {
+        assertThat(get("/api/notebook/evaluate?input=D%5Bx%5E3%2C%20x%5D").body()).contains("\"text\":\"3 x²\"");
+        HttpResponse<String> wrong = get("/api/notebook/evaluate?input=N%5Bx%5D");
+        assertThat(wrong.statusCode()).isEqualTo(400);
+        assertThat(wrong.body()).contains("No value for x");
+    }
+
     /**
      * A wrong parameter is the fault of the request, and the message says what is wrong.
      */

@@ -275,7 +275,9 @@ public class DoubleElement
         assert ! Double.isNaN(v1) : "value is NaN";
         assert ! Double.isNaN(v2) : "summand is NaN";
         double result  = v1 + v2;
-
+        if (isExact() && summand.isExact() && DoubleUtils.isExactSum(v1, v2)) {
+            return of(result, EXACT);
+        }
         return of(
             result,
             DoubleUtils.max(
@@ -316,7 +318,11 @@ public class DoubleElement
         if (value < 0) {
             throw new IllegalSqrtException("Cannot take square root of negative number", Double.toString(value));
         }
-        return of(Math.sqrt(value), rootUncertainty(2, Math.sqrt(value)));
+        double root = Math.sqrt(value);
+        if (isExact() && root * root == value && DoubleUtils.isExactProduct(root, root)) {
+            return of(root, EXACT);
+        }
+        return of(root, rootUncertainty(2, root));
     }
 
     /**
@@ -377,7 +383,12 @@ public class DoubleElement
     @Override
     @NonAlgebraic(reason = NonAlgebraic.Reason.MANY_ELEMENTS, value="non integer powers of negative numbers are not possible")
     public RealNumber pow(RealNumber exponent) throws OverflowException, IllegalPowerException {
-        double result = Math.pow(value, exponent.doubleValue());
+        double e = exponent.doubleValue();
+        if (exponent.isExact() && e == Math.rint(e) && Math.abs(e) <= Integer.MAX_VALUE) {
+            // like (-2)², which is 4, exactly
+            return pow((int) e);
+        }
+        double result = Math.pow(value, e);
         if (Double.isInfinite(result)) {
             throw new OverflowException("Result is infinite  " + result,   this + "^" + exponent );
         }
@@ -442,7 +453,7 @@ public class DoubleElement
 
         }
         if (isExact()) {
-            return of(result, EXACT);
+            return of(result, DoubleUtils.isExactPower(v, exponent, result) ? EXACT : uncertaintyForDouble(result));
         }
         // n·|v|ⁿ⁻¹·Δv, but via the result, because vⁿ⁻¹ may overflow even if vⁿ doesn't
         return of(

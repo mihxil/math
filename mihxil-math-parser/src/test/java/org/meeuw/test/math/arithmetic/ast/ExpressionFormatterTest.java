@@ -45,6 +45,52 @@ import static org.assertj.core.api.Assertions.*;
  */
 class ExpressionFormatterTest {
 
+    /**
+     * What {@link ExpressionFormatter#formula} writes is parsed back to the same expression, also when it is simplified
+     * or differentiated, which makes expressions that are not parsed.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "2 * x^2 + 3 * x - 5",
+        "-x^2",
+        "(-x)^2",
+        "-(x + 1)",
+        "x - (y - z)",
+        "x / (y * z)",
+        "(x / y) / z",
+        "x^(y^z)",
+        "(x^y)^z",
+        "2^-1",
+        "sin(x)^2 + cos(-x)",
+        "sqrt(x + 1) * ln(x) / exp(x)",
+        "abs(x - 1)",
+        "pi * r^2",
+        "x * -3",
+        "x - -3",
+    })
+    void formulaIsParsedBack(String formula) {
+        Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
+        for (Expression<RealNumber> e : List.of(expression, expression.simplify(RealField.INSTANCE), expression.derivative("x", RealField.INSTANCE))) {
+            String written = ExpressionFormatter.formula(e);
+            assertThat(AST.formula(written, RealField.INSTANCE))
+                .as("%s -> %s", ExpressionFormatter.unicode(e), written)
+                .isEqualTo(e);
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "2 * x^2 + 3 * x - 5     | 2 * x^2 + 3 * x - 5",
+        "-x^2                    | -x^2",
+        "(-x)^2                  | (-x)^2",
+        "x / (y * z)             | x / (y * z)",
+        "x * x * x               | x * x * x",
+        "sqrt(x) * abs(x)        | sqrt(x) * abs(x)",
+    })
+    void formula(String formula, String expected) {
+        assertThat(ExpressionFormatter.formula(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "pi * r^2 * h                                                   | π r² h",

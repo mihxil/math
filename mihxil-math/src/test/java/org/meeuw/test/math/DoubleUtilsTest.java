@@ -130,6 +130,35 @@ public class DoubleUtilsTest {
     }
 
     @Test
+    void isExactSum() {
+        assertThat(DoubleUtils.isExactSum(1, 1)).isTrue();
+        assertThat(DoubleUtils.isExactSum(0.5, -0.25)).isTrue();
+        assertThat(DoubleUtils.isExactSum(1e16, 1)).isFalse();
+        assertThat(DoubleUtils.isExactSum(0.1, 0.2)).isFalse();
+        assertThat(DoubleUtils.isExactSum(Double.MAX_VALUE, Double.MAX_VALUE)).isFalse();
+        assertThat(DoubleUtils.isExactSum(Double.NaN, 1)).isFalse();
+        assertThat(DoubleUtils.isExactSum(0.25, 0.5)).isTrue();
+        assertThat(DoubleUtils.isExactSum(1.5, 2.25)).isTrue();
+        // the doubles add up without rounding, but not to the sum of the decimals, 307.699164958665
+        assertThat(668.567668539949 + -360.868503581284).isEqualTo(307.69916495866494);
+        assertThat(DoubleUtils.isExactSum(668.567668539949, -360.868503581284)).isFalse();
+    }
+
+    @Test
+    void isExactPower() {
+        assertThat(DoubleUtils.isExactPower(-2, 2, 4)).isTrue();
+        assertThat(DoubleUtils.isExactPower(2, -1, 0.5)).isTrue();
+        assertThat(DoubleUtils.isExactPower(3, -1, 1d / 3)).isFalse();
+        assertThat(DoubleUtils.isExactPower(1.1, 2, Math.pow(1.1, 2))).isFalse();
+        assertThat(DoubleUtils.isExactPower(0.5, 2, Math.pow(0.5, 2))).isTrue();
+        assertThat(DoubleUtils.isExactPower(0.5, 3, 0.125)).isTrue();
+        assertThat(DoubleUtils.isExactPower(7, 0, 1)).isTrue();
+        assertThat(DoubleUtils.isExactPower(0, -1, Double.POSITIVE_INFINITY)).isFalse();
+        assertThat(DoubleUtils.isExactPower(3, 40, Math.pow(3, 40))).isFalse();
+        assertThat(DoubleUtils.isExactPower(3, 33, Math.pow(3, 33))).isTrue();
+    }
+
+    @Test
     void isExactProductBigInteger() {
         assertThat(DoubleUtils.isExactProduct(2.0, BigInteger.valueOf(3))).isTrue();
         assertThat(DoubleUtils.isExactProduct(0.5, BigInteger.valueOf(4))).isTrue();

@@ -54,6 +54,8 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  `DoubleUtils.format`, to format numbers with a number of decimals much faster than `String.format` or `BigDecimal`, with the very same result. Drawings use it for their coordinates, which makes them faster, also in the browser.
 
+ Expressions can be simplified (`Expression#simplify`, see `Simplifier`) and differentiated (`Expression#derivative`, see `Differentiator`). Numbers are calculated, like terms collected and terms multiplied out, and `sin(x)^2 + cos(x)^2` is `1`, so that `2 * x * (x + 1) - x^2` becomes `x² + 2 x`, and the derivative of `x * sin(x)` is `x cos(x) + sin(x)`. The demo has a notebook to try them, a bit like Mathematica. For that, real numbers know better when they are exact: `DoubleUtils.isExactSum` and `DoubleUtils.isExactPower` say whether a sum or power of doubles needed rounding.
+
  See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
 | 1.0

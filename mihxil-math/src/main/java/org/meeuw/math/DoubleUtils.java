@@ -284,6 +284,70 @@ public final class DoubleUtils {
     }
 
     /**
+     * The decimal number a double stands for: the shortest that is rounded to it, as {@link Double#toString(double)}
+     * writes it, like {@code 0.1}, and not the binary fraction it is, which is a bit more.
+     */
+    private static BigDecimal decimal(double value) {
+        return new BigDecimal(Double.toString(value));
+    }
+
+    /**
+     * Whether {@code a + b} is exactly the sum of the decimal numbers {@code a} and {@code b} stand for, like
+     * {@code 1 + 1}, but not {@code 0.1 + 0.2}, which gives {@code 0.30000000000000004}. If the sum of the doubles
+     * themselves needed rounding, which the TwoSum algorithm of Knuth calculates fast, it isn't.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/2Sum">Wikipedia: 2Sum</a>
+     * @since 1.1
+     */
+    public static boolean isExactSum(double a, double b) {
+        double sum = a + b;
+        if (!Double.isFinite(sum) || !Double.isFinite(a) || !Double.isFinite(b)) {
+            return false;
+        }
+        double bVirtual = sum - a;
+        double aVirtual = sum - bVirtual;
+        if ((a - aVirtual) + (b - bVirtual) != 0) {
+            return false;
+        }
+        return decimal(a).add(decimal(b)).compareTo(decimal(sum)) == 0;
+    }
+
+    /**
+     * The largest absolute exponent for which {@link #isExactPower(double, int, double)} calculates whether a power is
+     * exact. Our choice, to keep that cheap: larger powers of numbers other than {@code 0}, {@code 1}, {@code -1} and
+     * powers of two are hardly ever exact anyway.
+     */
+    static final int MAX_EXACT_POWER = 64;
+
+    /**
+     * Whether {@code result}, as {@link Math#pow(double, double)} calculated it, is exactly the decimal number
+     * {@code value} stands for to the power {@code exponent}, like {@code 2⁻¹ = 0.5} and {@code 0.1² = 0.01}, but not
+     * {@code 3⁻¹}, which can't be written exactly, or {@code 1.1²}, which gives {@code 1.2100000000000002}.
+     *
+     * @return {@code false} too if it is not known, because the exponent is larger than {@value #MAX_EXACT_POWER}
+     * @since 1.1
+     */
+    public static boolean isExactPower(double value, int exponent, double result) {
+        if (Double.isNaN(result) || Double.isInfinite(result) || Double.isNaN(value) || Double.isInfinite(value)) {
+            return false;
+        }
+        if (exponent == 0 || exponent == 1 || value == 1) {
+            return true;
+        }
+        if (value == 0) {
+            return exponent > 0 && result == 0;
+        }
+        if (Math.abs(exponent) > MAX_EXACT_POWER) {
+            return false;
+        }
+        BigDecimal power = decimal(value).pow(Math.abs(exponent));
+        if (exponent > 0) {
+            return power.compareTo(decimal(result)) == 0;
+        }
+        return power.multiply(decimal(result)).compareTo(BigDecimal.ONE) == 0;
+    }
+
+    /**
      * Fast bit-level check whether the mathematical product of two (finite) doubles is exactly representable as a double.
      * This works by decomposing each double into an integer significand and a binary exponent (so the value = significand * 2^exponent),
      * computing the exact integer product of the significands and combined exponent, and comparing that exact value with the

@@ -128,6 +128,26 @@ class ASTTest {
     }
 
     @Test
+    void signBeforePower() {
+        assertThat(AST.parse("-2^2", INSTANCE).eval().doubleValue()).isEqualTo(-4d);
+        assertThat(AST.parse("(-2)^2", INSTANCE).eval().doubleValue()).isEqualTo(4d);
+        assertThat(AST.parse("3 - 2^2", INSTANCE).eval().doubleValue()).isEqualTo(-1d);
+        assertThat(AST.parse("3 * -2^2", INSTANCE).eval().doubleValue()).isEqualTo(-12d);
+        assertThat(AST.parse("+2^2", INSTANCE).eval().doubleValue()).isEqualTo(4d);
+        assertThat(AST.parse("2^-1", INSTANCE).eval().doubleValue()).isEqualTo(0.5d);
+        assertThat(AST.parse("-2^-1", INSTANCE).eval().doubleValue()).isEqualTo(-0.5d);
+        assertThat(AST.parse("-2", INSTANCE).eval().doubleValue()).isEqualTo(-2d);
+        assertThat(AST.formula("-x^2", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(-9d);
+        assertThat(AST.formula("-sin(x)^2", INSTANCE, n -> Optional.of(exactly(0))).eval().doubleValue()).isEqualTo(-0d);
+    }
+
+    @Test
+    void negativeBaseToInfix() {
+        Expression<RealNumber> power = new BinaryOperation<>(POWER, new Value<>(exactly(-2)), new Value<>(exactly(2)));
+        assertThat(AST.parse(AST.toInfix(power), INSTANCE).eval().doubleValue()).isEqualTo(4d);
+    }
+
+    @Test
     void parseInfix2(){
         String s = "1 + -1";
         Expression<RealNumber> parse = AST.parse(s, INSTANCE);

@@ -11,7 +11,6 @@ import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.meeuw.math.abstractalgebra.reals.DoubleElement.exactly;
-import static org.meeuw.math.abstractalgebra.reals.RealField.INSTANCE;
 
 @Log
 class ExpressionComponentsTest {
@@ -114,7 +113,10 @@ class ExpressionComponentsTest {
         Value<RealNumber> v = new Value<>(exactly(1.0));
         UnaryOperation<RealNumber> op1 = new UnaryOperation<>(BasicAlgebraicUnaryOperator.SQR, v);
         UnaryOperation<RealNumber> op2 = new UnaryOperation<>(BasicAlgebraicUnaryOperator.NEGATION, v);
-        assertThat(op1.compareTo(op2)).isEqualTo(0);
+        assertThat(op1.compareTo(op2)).isNotEqualTo(0);
+        assertThat(Integer.signum(op1.compareTo(op2))).isEqualTo(-Integer.signum(op2.compareTo(op1)));
+        assertThat(op1.compareTo(new UnaryOperation<>(BasicAlgebraicUnaryOperator.SQR, v))).isEqualTo(0);
+        assertThat(op1).isEqualTo(new UnaryOperation<>(BasicAlgebraicUnaryOperator.SQR, v));
     }
 
     // --- BinaryOperation tests ---

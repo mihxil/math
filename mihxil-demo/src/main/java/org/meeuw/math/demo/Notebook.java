@@ -1,0 +1,172 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.demo;
+
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.arithmetic.ast.*;
+
+/**
+ * A notebook for the expression demo, a bit like that of Mathematica: what is entered is simplified, see
+ * {@link Simplifier}, and it knows a few functions, written in the same way:
+ * <ul>
+ *     <li>{@code D[expression, x]}, the derivative to {@code x}, see {@link Differentiator},</li>
+ *     <li>{@code Simplify[expression]}, which is what happens anyway,</li>
+ *     <li>{@code N[expression]}, its value, if it has no variables.</li>
+ * </ul>
+ * They can be nested, like {@code D[D[x^3, x], x]}. The expressions are of {@link RealField real numbers}, and may
+ * have any name as a variable, except those of constants, like {@code pi} and {@code e}.
+ * <p>
+ * Like {@link DateParser}, it runs in the browser, or is a REST service of the demo server.
+ *
+ * @since 1.1
+ */
+@Path("notebook")
+public class Notebook {
+
+    static final RealField FIELD = RealField.INSTANCE;
+
+    private static final Pattern FUNCTION = Pattern.compile("(\\p{Alpha}+)\\s*\\[(.*)]", Pattern.DOTALL);
+
+    /**
+     * Only for JAX-RS, which makes an instance to call the {@link #evaluate service} on, though it is static.
+     */
+    public Notebook() {
+    }
+
+    /**
+     * @param input what is entered, like {@code D[x^2 * sin(x), x]}
+     * @return a JSON object with the result as MathML ({@code mathml}), in unicode ({@code text}), and as a formula that can be
+     * entered again ({@code formula}), see {@link ExpressionFormatter}
+     * @throws IllegalArgumentException if it can't be evaluated, with the reason
+     */
+    @GET
+    @Path("evaluate")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String evaluate(@QueryParam("input") @DefaultValue("") String input) {
+        Expression<RealNumber> result = expression(input);
+        return Json.of(Json.fields(
+            "mathml", ExpressionFormatter.mathml(result),
+            "text", ExpressionFormatter.unicode(result),
+            "formula", ExpressionFormatter.formula(result)
+        ));
+    }
+
+    // tag::evaluate[]
+    static Expression<RealNumber> expression(String input) {
+        String trimmed = input.strip();
+        if (trimmed.isEmpty()) {
+            throw new IllegalArgumentException("Nothing entered");
+        }
+        Matcher function = FUNCTION.matcher(trimmed);
+        if (!function.matches() || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
+            return parse(trimmed).simplify(FIELD);
+        }
+        String name = function.group(1);
+        List<String> arguments = arguments(function.group(2));
+        return switch (name) {
+            case "Simplify" -> {
+                arity(name, arguments, 1);
+                yield expression(arguments.get(0));
+            }
+            case "D" -> {
+                arity(name, arguments, 2);
+                String variable = arguments.get(1).strip();
+                if (!variable.matches("\\p{Alpha}\\w*")) {
+                    throw new IllegalArgumentException("Not a variable: " + variable);
+                }
+                yield expression(arguments.get(0)).derivative(variable, FIELD);
+            }
+            case "N" -> {
+                arity(name, arguments, 1);
+                yield new Value<>(value(expression(arguments.get(0))));
+            }
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Simplify and N");
+        };
+    }
+    // end::evaluate[]
+
+    private static Expression<RealNumber> parse(String formula) {
+        try {
+            return AST.formula(formula, FIELD);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Can't parse " + formula + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static RealNumber value(Expression<RealNumber> expression) {
+        try {
+            return expression.eval();
+        } catch (RuntimeException e) {
+            // like 'No value for x in x'
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
+    }
+
+    private static void arity(String name, List<String> arguments, int arity) {
+        if (arguments.size() != arity) {
+            throw new IllegalArgumentException(name + " needs " + arity + " argument" + (arity == 1 ? "" : "s") + ", not " + arguments.size());
+        }
+    }
+
+    /**
+     * Where the bracket that opens at {@code open} closes, or {@code -1}.
+     */
+    private static int closing(String text, int open) {
+        int depth = 0;
+        for (int i = open; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '[') {
+                depth++;
+            } else if (c == ']' && --depth == 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * The arguments, separated by commas, but not those in brackets, like in {@code D[f[x, y], x]}.
+     */
+    static List<String> arguments(String text) {
+        List<String> result = new ArrayList<>();
+        int depth = 0;
+        int start = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '[' || c == '(') {
+                depth++;
+            } else if (c == ']' || c == ')') {
+                depth--;
+            } else if (c == ',' && depth == 0) {
+                result.add(text.substring(start, i));
+                start = i + 1;
+            }
+        }
+        result.add(text.substring(start));
+        return result;
+    }
+}

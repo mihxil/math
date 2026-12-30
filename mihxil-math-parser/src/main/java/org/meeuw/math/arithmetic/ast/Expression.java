@@ -11,5 +11,23 @@ public interface Expression<E extends AlgebraicElement<E>>  extends Comparable<E
         return this;
     };
 
+    /**
+     * This expression, simplified, see {@link Simplifier}.
+     *
+     * @since 1.1
+     */
+    default Expression<E> simplify(AlgebraicStructure<E> structure) {
+        return Simplifier.simplify(this, structure);
+    }
+
+    /**
+     * The derivative of this expression to the variable, simplified, see {@link Differentiator}.
+     *
+     * @since 1.1
+     */
+    default Expression<E> derivative(String variable, AlgebraicStructure<E> structure) {
+        return Differentiator.derivative(this, variable, structure);
+    }
+
 
 }

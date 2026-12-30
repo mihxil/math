@@ -1,0 +1,107 @@
+import { BaseClass } from './base.js';
+
+// if the page is served by the demo server, it evaluates instead: the JAX-RS annotations of Notebook
+BaseClass.service('org.meeuw.math.demo.Notebook', 'notebook', {
+    evaluate: {path: 'evaluate', parameters: ['input']}
+});
+
+/**
+ * A notebook like that of Mathematica: every input is evaluated, and shown in a cell with what came out.
+ */
+export class Notebook extends BaseClass {
+
+    constructor() {
+        super("#notebook", 'org.meeuw.math.demo.Notebook');
+        this.input = this.form.querySelector("#notebook_input");
+        this.cells = this.form.querySelector("ol.cells");
+        this.count = this.form.querySelector("label[for=notebook_input] .count");
+        // the inputs, and the outputs as formulas, of the cells, the first being In[1] and Out[1]
+        this.inputs = [];
+        this.outputs = [];
+        // how far back the arrow keys went in the inputs
+        this.back = 0;
+        this.input.addEventListener('keydown', event => this.recall(event));
+    }
+
+// tag::notebook[]
+    async onSubmit(Notebook) {
+        const entered = this.input.value.trim();
+        if (!entered) {
+            return;
+        }
+        try {
+            const result = JSON.parse(await Notebook.evaluate(this.substituted(entered)));
+            this.inputs.push(entered);
+            this.outputs.push(result.formula);
+            this.cell(this.outputs.length, entered, result);
+            this.input.value = '';
+            this.input.classList.remove('invalid');
+        } catch (error) {
+            console.log(error);
+            // a java exception, or, from the server, an Error
+            this.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
+            this.input.classList.add('invalid');
+        }
+    }
+
+    /**
+     * As in Mathematica, % is the last output, %% the one before, and %n Out[n].
+     */
+    substituted(text) {
+        return text.replace(/%(\d+|%*)/g, (match, after) => {
+            const n = /^\d+$/.test(after) ? Number(after) : this.outputs.length - after.length;
+            const formula = this.outputs[n - 1];
+            if (formula === undefined) {
+                throw new Error(`There is no Out[${n}]`);
+            }
+            return `(${formula})`;
+        });
+    }
+// end::notebook[]
+
+    cell(n, entered, result) {
+        const li = document.createElement('li');
+        const input = document.createElement('div');
+        input.className = 'in';
+        input.innerHTML = `<span class="prompt">In[${n}]:=</span> `;
+        const code = document.createElement('code');
+        code.textContent = entered;
+        input.appendChild(code);
+
+        const output = document.createElement('div');
+        output.className = 'out';
+        // made by ExpressionFormatter, which escapes what was entered
+        output.innerHTML = `<span class="prompt">Out[${n}]=</span> ${result.mathml}`;
+        output.title = `${result.text}\nclick to use it: %${n}`;
+        output.addEventListener('click', () => {
+            this.input.value += `%${n}`;
+            this.input.focus();
+        });
+
+        li.append(input, output);
+        this.cells.appendChild(li);
+        this.cells.scrollTop = this.cells.scrollHeight;
+        this.count.textContent = n + 1;
+        this.back = 0;
+    }
+
+    /**
+     * The arrow keys go through the inputs before.
+     */
+    recall(event) {
+        if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+            return;
+        }
+        this.back = Math.max(0, Math.min(this.inputs.length, this.back + (event.key === 'ArrowUp' ? 1 : -1)));
+        this.input.value = this.back === 0 ? '' : this.inputs[this.inputs.length - this.back];
+        event.preventDefault();
+    }
+
+    busyText() {
+        return "evaluating";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    new Notebook().setup();
+});

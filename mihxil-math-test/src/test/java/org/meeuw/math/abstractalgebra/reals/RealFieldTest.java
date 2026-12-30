@@ -233,6 +233,21 @@ class RealFieldTest implements
     }
 
     @Test
+    void exactOnlyIfItIs() {
+        assertThat(exactly(1).plus(exactly(1)).isExact()).isTrue();
+        assertThat(exactly(0.1).plus(exactly(0.2)).isExact()).isFalse();
+        assertThat(exactly(-2).pow(exactly(2)).doubleValue()).isEqualTo(4d);
+        assertThat(exactly(-2).pow(exactly(2)).isExact()).isTrue();
+        assertThat(exactly(2).pow(-1).isExact()).isTrue();
+        assertThat(exactly(3).pow(-1).isExact()).isFalse();
+        assertThat(exactly(1).dividedBy(exactly(3)).isExact()).isFalse();
+        assertThat(exactly(1.1).pow(2).isExact()).isFalse();
+        assertThat(exactly(4).sqrt().doubleValue()).isEqualTo(2d);
+        assertThat(exactly(4).sqrt().isExact()).isTrue();
+        assertThat(exactly(2).sqrt().isExact()).isFalse();
+    }
+
+    @Test
     void expExactStillHasRoundingUncertainty() {
         RealNumber exp = exactly(0d).exp();
         assertThat(exp.doubleUncertainty()).isEqualTo(uncertaintyForDouble(1d));
@@ -300,7 +315,8 @@ class RealFieldTest implements
     /** {@code vⁿ⁻¹} overflows here, but {@code vⁿ} itself doesn't. */
     @Test
     void uncertaintyOfLargePowerDoesNotOverflow() {
-        assertThat(DoubleElement.exactly(1e-34).pow(-9).doubleUncertainty()).isEqualTo(0d);
+        // Math.pow gives 1.0000000000000006E306, so it is off by a rounding error
+        assertThat(DoubleElement.exactly(1e-34).pow(-9).doubleFractionalUncertainty()).isBetween(0d, 1e-15);
         assertThat(new DoubleElement(1e-34, 1e-36).pow(-9).doubleFractionalUncertainty()).isBetween(0.08, 0.1);
     }
 }

@@ -76,7 +76,17 @@ public final class ExpressionFormatter {
          *
          * @since 1.1
          */
-        JAVA
+        JAVA,
+        /**
+         * Text that {@link AST#formula(String, org.meeuw.math.abstractalgebra.AlgebraicStructure) AST.formula} parses back
+         * into the same expression, like {@code 2 * x^2 + sin(x)}: with explicit operators, and parentheses where they are
+         * needed. A multiplication is written as {@code ⋅}, which the parser takes for it, and {@code *}, the operation of a
+         * group, as {@code *}. A number is written by its decimal value, without its uncertainty, and an element that is not a number
+         * is quoted.
+         *
+         * @since 1.1
+         */
+        FORMULA
     }
 
     /**
@@ -143,6 +153,14 @@ public final class ExpressionFormatter {
      *
      * @since 1.1
      */
+    /**
+     * @see Style#FORMULA
+     * @since 1.1
+     */
+    public static String formula(Expression<?> expression) {
+        return format(expression, Style.FORMULA);
+    }
+
     public static String java(Expression<?> expression) {
         return format(expression, Style.JAVA);
     }
@@ -228,6 +246,12 @@ public final class ExpressionFormatter {
                     && (style == Style.MATHML || style == Style.LATEX)) {
                     return quotient(quotient);
                 }
+                if (style == Style.FORMULA) {
+                    String text = value.getValue() instanceof SizeableScalar<?, ?> scalar ?
+                        scalar.bigDecimalValue().stripTrailingZeros().toPlainString() :
+                        "\"" + value.getValue() + "\"";
+                    return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
+                }
                 String text = number(value.getValue());
                 if (style == Style.JAVA) {
                     // an integer is kept, to multiply or divide by it as a long
@@ -281,6 +305,9 @@ public final class ExpressionFormatter {
             if (style == Style.JAVA) {
                 return java(operator, left, right);
             }
+            if (style == Style.FORMULA) {
+                return formula(operator, left, right);
+            }
             if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
                 return Written.of(left.text() + " + " + right.text(), SUM);
             }
@@ -312,6 +339,26 @@ public final class ExpressionFormatter {
                 return Written.of(base + "^" + bracketed(right, ATOM), POWER);
             }
             return Written.of(operator.stringify(bracketed(left, ATOM), bracketed(right, ATOM)), PRODUCT);
+        }
+
+        private Written formula(AlgebraicBinaryOperator operator, Written left, Written right) {
+            if (operator == BasicAlgebraicBinaryOperator.ADDITION) {
+                return Written.of(left.text() + " + " + right.text(), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.SUBTRACTION) {
+                return Written.of(left.text() + " - " + bracketed(right, PRODUCT), SUM);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.DIVISION) {
+                return Written.of(bracketed(left, PRODUCT) + " / " + bracketed(right, POWER), PRODUCT);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.POWER) {
+                return Written.of(bracketed(left, ATOM) + "^" + bracketed(right, ATOM), POWER);
+            }
+            if (operator == BasicAlgebraicBinaryOperator.MULTIPLICATION || operator == BasicAlgebraicBinaryOperator.OPERATION) {
+                // * is the operation of the group, ⋅ the multiplication: in a ring they are the same, but not as expressions
+                return Written.of(bracketed(left, PRODUCT) + " " + operator.getSymbol() + " " + bracketed(right, POWER), PRODUCT);
+            }
+            return Written.of(bracketed(left, ATOM) + " " + operator.getSymbol() + " " + bracketed(right, ATOM), PRODUCT);
         }
 
         private Written mathml(AlgebraicBinaryOperator operator, Written left, Written right) {
@@ -449,6 +496,16 @@ public final class ExpressionFormatter {
             if (style == Style.JAVA) {
                 return Written.of(element(operand) + "." + operator.getMethod().getName() + "()", ATOM);
             }
+            if (style == Style.FORMULA) {
+                if (operator == BasicAlgebraicUnaryOperator.IDENTIFY) {
+                    return operand;
+                }
+                if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
+                    // in parentheses after anything else: 2 * (-x), a - (-x)
+                    return Written.of("-" + bracketed(operand, POWER), SUM);
+                }
+                return Written.of(operator.getSymbol() + "(" + operand.text() + ")", ATOM);
+            }
             if (operator == BasicAlgebraicUnaryOperator.NEGATION) {
                 return Written.of("-" + bracketed(operand, PRODUCT), PRODUCT);
             }
@@ -486,7 +543,7 @@ public final class ExpressionFormatter {
                 }
                 return Written.of("Math.abs(" + argument.text() + ")", ATOM);
             }
-            if (function == BasicFunction.ABS) {
+            if (function == BasicFunction.ABS && style != Style.FORMULA) {
                 return Written.of(switch (style) {
                     case LATEX -> "\\left|" + argument.text() + "\\right|";
                     case MATHML -> row(mo("|") + argument.text() + mo("|"));
@@ -495,6 +552,9 @@ public final class ExpressionFormatter {
             }
             if (style == Style.MATHML) {
                 return Written.of(row("<mi>" + escape(function.name().toLowerCase()) + "</mi>" + mo("\u2061") + brackets(argument.text())), ATOM);
+            }
+            if (style == Style.FORMULA) {
+                return Written.of(function.name().toLowerCase() + "(" + argument.text() + ")", ATOM);
             }
             return Written.of(function.stringify(argument.text()), ATOM);
         }
@@ -526,6 +586,9 @@ public final class ExpressionFormatter {
             String greek = GREEK.get(base.toLowerCase());
             // a greek letter before a name, like Δa for the uncertainty in a
             String letter = greek == null && base.length() > 1 && isGreek(base.charAt(0)) ? base.substring(0, 1) : null;
+            if (style == Style.FORMULA) {
+                return name;
+            }
             if (style == Style.JAVA) {
                 return switch (name) {
                     case "pi", "π", "𝜋" -> FIELD + ".pi()";

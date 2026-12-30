@@ -47,6 +47,26 @@ Chains of addition or multiplication in a structure where they are associative a
 whole: their operands are sorted and combined from the left, so `(7 ⋅ 7) ⋅ 4` and `7 ⋅ (4 ⋅ 7)` both become
 `(4 ⋅ 7) ⋅ 7`. The solver of the demo therefore no longer gives solutions that only differ in that.
 
+==== Real numbers are exact only if they are
+
+A sum of exact `RealNumber`s is exact if no rounding was needed (`1 + 1`, but not `0.1 + 0.2`), where it never was. A
+power of an exact one is exact only if the result is, so `3⁻¹`, and with it `1 / 3`, isn't any more, and `0.1²` isn't
+either, but `2⁻¹` still is. A power with an exact integer exponent, like `(-2)^2`, is now calculated like an integer
+power: it was `4 ± 8`, now it is `4`, exactly, and `0^-1` throws an `IllegalPowerException` rather than an
+`OverflowException`. The square root of an exact square, like `√4`, is exact.
+
+==== A sign before a power is that of the power
+
+`-x^2` is parsed as `-(x²)`, as usual, where it was `(-x)²`, and so `-2^2` is `-4`, where it was `4`. Write `(-x)^2` for
+the square of `-x`. The sign of an exponent stays its own: `2^-1` is `0.5`. `AST.toInfix` puts a negative base of a power
+in parentheses.
+
+==== Expressions are equal if they are the same
+
+A `Variable` is now equal to another with the same name, whatever supplies its value: it was never equal to one made
+by another parse. `UnaryOperation` and `FunctionApplication` are equal if their operator or function and their operand
+are, and their `compareTo` orders them by how they are written, instead of always being `0`.
+
 ==== `ExpressionFormatter` writes quotients as fractions
 
 In MathML and LaTeX a value that is a `Quotient` of integers (a `RationalNumber` or a `Fraction`) that isn't an integer

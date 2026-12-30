@@ -33,6 +33,8 @@ include::DEMO-calculator-source.adoc[leveloffset=+1]
 
 include::DEMO-solver-source.adoc[leveloffset=+1]
 
+include::DEMO-notebook-source.adoc[leveloffset=+1]
+
 include::DEMO-datetime-source.adoc[leveloffset=+1]
 
 include::DEMO-unitconverter-source.adoc[leveloffset=+1]

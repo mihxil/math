@@ -997,3 +997,45 @@ form#solver .results {
     math-style: normal;
   }
 }
+
+// the notebook of expressions: its cells, each an input and what came out, like those of Mathematica
+form#notebook {
+  ol.cells {
+    list-style: none;
+    margin: 0 0 0.5em 0;
+    padding: 0;
+    max-height: 30em;
+    overflow-y: auto;
+    &:empty {
+      display: none;
+    }
+    li {
+      padding: 0.4em 0;
+      border-bottom: 1px solid $field-border;
+    }
+  }
+  .prompt {
+    display: inline-block;
+    min-width: 5em;
+    color: $element-color;
+    font-family: monospace;
+    font-size: 90%;
+  }
+  .in code {
+    background: none;
+  }
+  .out {
+    cursor: pointer;
+    math {
+      font-size: 130%;
+      math-style: normal;
+    }
+    &:hover math {
+      background-color: $row-stripe;
+    }
+  }
+  input[type=text] {
+    width: 60%;
+    font-family: monospace;
+  }
+}

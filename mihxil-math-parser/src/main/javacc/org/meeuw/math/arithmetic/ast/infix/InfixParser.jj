@@ -252,20 +252,30 @@ Expression<E> product() :
     { return left; }
 }
 
+/**
+ * a^b. A sign before it is that of the power, as usual: -x^2 is -(x^2), not (-x)^2. That of the exponent is its own: 2^-1.
+ */
 Expression<E> power() :
 {
       Expression<E> left = null;
       Expression<E> right;
+      Token sign = null;
       Token op;
 }
 {
+    ( LOOKAHEAD(<SIGN> factor() <POW>) sign = <SIGN> )?
     left = factor()
      (
         op = <POW>
         right = factor()
         {left = power(op, left, right);}
      )*
-    { return left; }
+    {
+      if (sign != null && "-".equals(sign.image)) {
+         left = new UnaryOperation<>(getUnaryOperationBySymbol(sign), left);
+      }
+      return left;
+    }
 }
 
 Expression<E> factor() :

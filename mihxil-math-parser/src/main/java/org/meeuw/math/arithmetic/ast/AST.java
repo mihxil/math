@@ -15,6 +15,7 @@ import org.meeuw.math.arithmetic.ast.infix.InfixParser;
 import org.meeuw.math.arithmetic.ast.infix.ParseException;
 import org.meeuw.math.arithmetic.ast.infix.TokenMgrException;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
+import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
 import org.meeuw.math.text.TextUtils;
 
 /**
@@ -93,6 +94,10 @@ public class AST {
             return variable.getValue().get().toString();
         } else if (expr instanceof BinaryOperation<?> binOp) {
             String left = toInfix(binOp.getLeft(), level + 1);
+            if (binOp.getOperator() == BasicAlgebraicBinaryOperator.POWER && left.startsWith("-")) {
+                // -2 ^ 2 would be -(2 ^ 2)
+                left = "(" + left + ")";
+            }
             String right = toInfix(binOp.getRight(), level + 1);
             String stringify = binOp.getOperator().stringify(left, right);
             if (level ==0 ) {

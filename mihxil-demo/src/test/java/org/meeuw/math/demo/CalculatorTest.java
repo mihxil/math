@@ -118,7 +118,8 @@ class CalculatorTest {
      */
     @Test
     void literalsAreExact() {
-        assertThat(new Calculator<>(real).evalToString("1/3")).isEqualTo("0.3333333333333333");
+        // not 0.3333333333333333: that is not exactly a third, and the last digit is not certain
+        assertThat(new Calculator<>(real).evalToString("1/3")).isEqualTo("0.333333333333333");
         assertThat(new Calculator<>(complex).evalToString("1/3")).startsWith("0.33333333333333");
         assertThat(new Calculator<>(complex).evalToString("sin(𝜋/2)")).isEqualTo("1");
     }
@@ -153,7 +154,7 @@ class CalculatorTest {
         // also after changing the precision
         var moreDigits = calculator.withMaximalPrecision(10);
         assertThat(moreDigits.evalToString(third.operand())).isEqualTo("0.3333333333");
-        assertThat(moreDigits.withDefaultMaximalPrecision().evalToString(third.operand())).isEqualTo("0.3333333333333333");
+        assertThat(moreDigits.withDefaultMaximalPrecision().evalToString(third.operand())).isEqualTo("0.333333333333333");
 
         // if it is edited, it is just the number
         assertThat(calculator.evalToString("0.333331 * 3")).isEqualTo("0.99999");

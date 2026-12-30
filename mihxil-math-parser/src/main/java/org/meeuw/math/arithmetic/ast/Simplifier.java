@@ -1,0 +1,637 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.arithmetic.ast;
+
+import java.util.*;
+import java.util.function.Predicate;
+
+import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.numbers.SignedNumber;
+import org.meeuw.math.operators.*;
+import org.meeuw.math.uncertainnumbers.Uncertain;
+
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
+import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
+
+/**
+ * Simplifies {@link Expression expressions}, see {@link #simplify(Expression, AlgebraicStructure)}.
+ * <p>
+ * If the addition and the multiplication of the structure are both commutative and associative, like those of numbers,
+ * an expression is brought into a normal form: a sum of terms, each a coefficient times a product of powers of factors
+ * that are not numbers, like variables, functions of simplified arguments, and sums that could not be multiplied out.
+ * Terms with the same factors are added, the powers of the same factor multiplied, and so:
+ * <ul>
+ *     <li>numbers are calculated: {@code 2 · 3} becomes {@code 6}, but only if the result is exact: {@code 1 / 3} of real
+ *     numbers stays what it is, and so does {@code √2},</li>
+ *     <li>{@code x + 0}, {@code 1 · x}, {@code x^1} and {@code x - x} are {@code x}, {@code x}, {@code x} and {@code 0},</li>
+ *     <li>{@code 2 x + 3 x} is {@code 5 x}, {@code x · x} is {@code x²}, and {@code x / x} is {@code 1}: like is usual, it
+ *     is not checked that {@code x} is not {@code 0},</li>
+ *     <li>a term multiplies a sum out: {@code 2 x (x + 1)} is {@code 2 x² + 2 x}, but a sum times a sum is left as it is,</li>
+ *     <li>the terms are sorted by their degree, highest first, like those of a polynomial.</li>
+ * </ul>
+ * Otherwise, only the identities and the calculation of numbers are applied. That a structure has no commutative
+ * multiplication, like the quaternions, is so taken into account: {@code a b - b a} is not {@code 0} then.
+ *
+ * @param <E> the type of the elements
+ * @see <a href="https://en.wikipedia.org/wiki/Computer_algebra#Simplification">Wikipedia: Computer algebra, Simplification</a>
+ * @see <a href="https://en.wikipedia.org/wiki/Canonical_form#Algebra">Wikipedia: Canonical form, Algebra</a>
+ * @since 1.1
+ */
+public final class Simplifier<E extends AlgebraicElement<E>> {
+
+    /**
+     * The largest integer exponent that is calculated with. Our choice, to keep powers from becoming too large.
+     */
+    static final int MAX_EXPONENT = 1000;
+
+    private final AlgebraicStructure<E> structure;
+    private final E zero;
+    private final E one;
+    private final boolean collect;
+    private final boolean negatable;
+    private final boolean divisible;
+
+    @SuppressWarnings("unchecked")
+    private Simplifier(AlgebraicStructure<E> structure) {
+        this.structure = structure;
+        this.zero = structure instanceof AdditiveMonoid<?> monoid ? (E) monoid.zero() : null;
+        this.one = structure instanceof MultiplicativeMonoid<?> monoid ? (E) monoid.one() : null;
+        Set<AlgebraicBinaryOperator> operators = structure.getSupportedOperators();
+        this.collect = zero != null && one != null
+            && operators.contains(ADDITION) && operators.contains(MULTIPLICATION)
+            && structure.isCommutative(ADDITION) && structure.isCommutative(MULTIPLICATION);
+        this.negatable = structure instanceof AdditiveGroup<?> && operators.contains(SUBTRACTION);
+        this.divisible = operators.contains(DIVISION);
+    }
+
+    /**
+     * Simplifies the expression, see {@link Simplifier}.
+     *
+     * @param structure the structure of its elements, which says what may be simplified
+     * @return an expression of the same value, for any values of its variables (that it has a value for)
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> simplify(Expression<E> expression, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        return simplifier.collect ? simplifier.expression(simplifier.sum(expression)) : simplifier.local(expression);
+    }
+
+    /**
+     * Whether the operator multiplies: {@link BasicAlgebraicBinaryOperator#MULTIPLICATION}, or the
+     * {@link BasicAlgebraicBinaryOperator#OPERATION operation} of a structure in which that is the multiplication, like
+     * a ring, in which {@code *} is parsed as it.
+     */
+    static boolean isMultiplication(AlgebraicBinaryOperator operator, AlgebraicStructure<?> structure) {
+        return operator == MULTIPLICATION
+            || (operator == OPERATION && (structure instanceof MultiplicativeSemiGroup<?> || structure instanceof Rng<?>));
+    }
+
+    /**
+     * Whether the expression has a {@link Variable} that matches.
+     */
+    static boolean contains(Expression<?> expression, Predicate<Variable<?>> predicate) {
+        if (expression instanceof Variable<?> variable) {
+            return predicate.test(variable);
+        }
+        if (expression instanceof BinaryOperation<?> binary) {
+            return contains(binary.getLeft(), predicate) || contains(binary.getRight(), predicate);
+        }
+        if (expression instanceof UnaryOperation<?> unary) {
+            return contains(unary.getOperand(), predicate);
+        }
+        if (expression instanceof FunctionApplication<?> application) {
+            return contains(application.getArgument(), predicate);
+        }
+        return false;
+    }
+
+    /**
+     * A product of powers of factors that are not numbers, with their integer exponents, of which none is {@code 0}.
+     */
+    private record Monomial<E extends AlgebraicElement<E>>(Map<Expression<E>, Long> factors) {
+
+        static <E extends AlgebraicElement<E>> Monomial<E> one() {
+            return new Monomial<>(Map.of());
+        }
+
+        static <E extends AlgebraicElement<E>> Monomial<E> of(Expression<E> factor, long exponent) {
+            return new Monomial<>(Map.of(factor, exponent));
+        }
+
+        Monomial<E> times(Monomial<E> other) {
+            Map<Expression<E>, Long> result = new LinkedHashMap<>(factors);
+            other.factors.forEach((factor, exponent) -> result.merge(factor, exponent, Long::sum));
+            result.values().removeIf(exponent -> exponent == 0);
+            return new Monomial<>(Collections.unmodifiableMap(result));
+        }
+
+        Monomial<E> power(long n) {
+            Map<Expression<E>, Long> result = new LinkedHashMap<>();
+            factors.forEach((factor, exponent) -> result.put(factor, exponent * n));
+            return new Monomial<>(Collections.unmodifiableMap(result));
+        }
+
+        boolean isOne() {
+            return factors.isEmpty();
+        }
+
+        long degree() {
+            return factors.values().stream().mapToLong(Long::longValue).sum();
+        }
+    }
+
+    /**
+     * A sum of terms, each a monomial with its coefficient, which is never zero.
+     */
+    private Map<Monomial<E>, E> sum(Expression<E> expression) {
+        if (expression instanceof Value<E> value) {
+            return constant(value.getValue());
+        }
+        Optional<E> folded = fold(expression);
+        if (folded.isPresent()) {
+            return constant(folded.get());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            AlgebraicBinaryOperator operator = binary.getOperator();
+            if (binary instanceof IntPowerOperation<E> || operator == POWER) {
+                return power(binary);
+            }
+            if (operator == ADDITION) {
+                return plus(sum(binary.getLeft()), sum(binary.getRight()));
+            }
+            if (operator == SUBTRACTION && negatable) {
+                return plus(sum(binary.getLeft()), negate(sum(binary.getRight())));
+            }
+            if (isMultiplication(operator, structure)) {
+                return times(sum(binary.getLeft()), sum(binary.getRight()));
+            }
+            if (operator == DIVISION && divisible) {
+                return divide(sum(binary.getLeft()), sum(binary.getRight()));
+            }
+            return atom(new BinaryOperation<>(operator, simplify(binary.getLeft()), simplify(binary.getRight())));
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            AlgebraicUnaryOperator operator = unary.getOperator();
+            if (operator == IDENTIFY) {
+                return sum(unary.getOperand());
+            }
+            if (operator == NEGATION && negatable) {
+                return negate(sum(unary.getOperand()));
+            }
+            if (operator == SQR) {
+                return power(sum(unary.getOperand()), 2);
+            }
+            if (operator == RECIPROCAL && divisible) {
+                return power(sum(unary.getOperand()), -1);
+            }
+            Expression<E> argument = simplify(unary.getOperand());
+            if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP) {
+                // ln(e^x) = x, for every x for which e^x is in the structure
+                return sum(inner.getOperand());
+            }
+            return atom(new UnaryOperation<>(operator, argument));
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return atom(new FunctionApplication<>(application.getFunction(), simplify(application.getArgument())));
+        }
+        return atom(expression);
+    }
+
+    private Expression<E> simplify(Expression<E> expression) {
+        return expression(sum(expression));
+    }
+
+    private Map<Monomial<E>, E> constant(E value) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        if (!isZero(value)) {
+            result.put(Monomial.one(), value);
+        }
+        return result;
+    }
+
+    /**
+     * A factor that is not a number, unless it can be calculated.
+     */
+    private Map<Monomial<E>, E> atom(Expression<E> expression) {
+        Optional<E> folded = fold(expression);
+        if (folded.isPresent()) {
+            return constant(folded.get());
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        result.put(Monomial.of(expression, 1), one);
+        return result;
+    }
+
+    private Map<Monomial<E>, E> plus(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>(a);
+        b.forEach((monomial, coefficient) -> result.merge(monomial, coefficient, ADDITION::apply));
+        result.values().removeIf(this::isZero);
+        return pythagoras(result);
+    }
+
+    /**
+     * {@code sin²u + cos²u = 1}, and {@code cosh²u - sinh²u = 1}: two terms that are the same but for those squares, and
+     * have the same coefficient (or, for the hyperbolic functions, the opposite one), are replaced by what they have in
+     * common. So {@code x sin²x + x cos²x} is {@code x}, and {@code sin⁴x + sin²x cos²x} is {@code sin²x}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Pythagorean_trigonometric_identity">Wikipedia: Pythagorean trigonometric identity</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Hyperbolic_functions#Useful_relations">Wikipedia: Hyperbolic functions, Useful relations</a>
+     */
+    private Map<Monomial<E>, E> pythagoras(Map<Monomial<E>, E> sum) {
+        if (sum.size() < 2) {
+            return sum;
+        }
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getValue() < 2 || !(factor.getKey() instanceof UnaryOperation<E> unary)) {
+                    continue;
+                }
+                boolean hyperbolic = unary.getOperator() == COSH;
+                if (unary.getOperator() != SIN && !(hyperbolic && negatable)) {
+                    continue;
+                }
+                Monomial<E> common = term.getKey().times(Monomial.of(factor.getKey(), -2));
+                Monomial<E> other = common.times(Monomial.of(new UnaryOperation<>(hyperbolic ? SINH : COS, unary.getOperand()), 2));
+                E expected = hyperbolic ? NEGATION.apply(term.getValue()) : term.getValue();
+                E coefficient = sum.get(other);
+                if (coefficient != null && coefficient.equals(expected)) {
+                    Map<Monomial<E>, E> result = new LinkedHashMap<>(sum);
+                    result.remove(term.getKey());
+                    result.remove(other);
+                    result.merge(common, term.getValue(), ADDITION::apply);
+                    result.values().removeIf(this::isZero);
+                    // there may be more
+                    return pythagoras(result);
+                }
+            }
+        }
+        return sum;
+    }
+
+    private Map<Monomial<E>, E> negate(Map<Monomial<E>, E> a) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        a.forEach((monomial, coefficient) -> result.put(monomial, NEGATION.apply(coefficient)));
+        return result;
+    }
+
+    /**
+     * The product: a term multiplies the terms of the other sum, but two sums of more terms each are factors.
+     */
+    private Map<Monomial<E>, E> times(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        if (a.isEmpty() || b.isEmpty()) {
+            return new LinkedHashMap<>();
+        }
+        Optional<Map<Monomial<E>, E>> cancelled = cancel(a, b);
+        if (cancelled.isEmpty()) {
+            cancelled = cancel(b, a);
+        }
+        if (cancelled.isPresent()) {
+            return cancelled.get();
+        }
+        if (a.size() > 1 && b.size() > 1) {
+            a = factor(a);
+            b = factor(b);
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> left : a.entrySet()) {
+            for (Map.Entry<Monomial<E>, E> right : b.entrySet()) {
+                result.merge(left.getKey().times(right.getKey()), MULTIPLICATION.apply(left.getValue(), right.getValue()), ADDITION::apply);
+            }
+        }
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    /**
+     * If the sum is a multiple of a sum that the term divides by, the product without that: {@code (2 x + 2) / (x + 1)²} is
+     * {@code 2 / (x + 1)}. Otherwise, the sum would be multiplied out, after which that can't be seen any more.
+     */
+    private Optional<Map<Monomial<E>, E>> cancel(Map<Monomial<E>, E> sum, Map<Monomial<E>, E> term) {
+        if (sum.size() <= 1 || term.size() != 1 || !divisible) {
+            return Optional.empty();
+        }
+        Map.Entry<Monomial<E>, E> t = term.entrySet().iterator().next();
+        for (Map.Entry<Expression<E>, Long> factor : t.getKey().factors().entrySet()) {
+            if (factor.getValue() < 0) {
+                Optional<E> ratio = ratio(sum, sum(factor.getKey()));
+                if (ratio.isPresent()) {
+                    Map<Monomial<E>, E> result = new LinkedHashMap<>();
+                    E coefficient = MULTIPLICATION.apply(t.getValue(), ratio.get());
+                    result.put(t.getKey().times(Monomial.of(factor.getKey(), 1)), coefficient);
+                    return Optional.of(result);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The number that {@code b} is to be multiplied by to make {@code a}, if there is one.
+     */
+    private Optional<E> ratio(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        if (!a.keySet().equals(b.keySet())) {
+            return Optional.empty();
+        }
+        E ratio = null;
+        for (Map.Entry<Monomial<E>, E> entry : a.entrySet()) {
+            E quotient = DIVISION.apply(entry.getValue(), b.get(entry.getKey()));
+            if (!acceptable(quotient) || (ratio != null && !ratio.equals(quotient))) {
+                return Optional.empty();
+            }
+            ratio = quotient;
+        }
+        return Optional.ofNullable(ratio);
+    }
+
+    /**
+     * A sum of more terms as one factor.
+     */
+    private Map<Monomial<E>, E> factor(Map<Monomial<E>, E> sum) {
+        if (sum.size() <= 1) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        result.put(Monomial.of(expression(sum), 1), one);
+        return result;
+    }
+
+    private Map<Monomial<E>, E> divide(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        if (b.isEmpty()) {
+            // division by zero: left to whoever evaluates it
+            return atom(new BinaryOperation<>(DIVISION, expression(a), expression(b)));
+        }
+        return times(a, power(b, -1));
+    }
+
+    /**
+     * The power, if the exponent is an integer, else a factor of it.
+     */
+    private Map<Monomial<E>, E> power(BinaryOperation<E> power) {
+        Map<Monomial<E>, E> exponent = sum(power.getRight());
+        Optional<Long> integer = integer(exponent);
+        if (integer.isPresent()) {
+            return power(sum(power.getLeft()), integer.get());
+        }
+        Expression<E> base = simplify(power.getLeft());
+        Expression<E> simplifiedExponent = expression(exponent);
+        return atom(power instanceof IntPowerOperation<E> intPower ?
+            new IntPowerOperation<>(base, simplifiedExponent, intPower.getMaxExponent()) :
+            new BinaryOperation<>(POWER, base, simplifiedExponent));
+    }
+
+    private Map<Monomial<E>, E> power(Map<Monomial<E>, E> base, long n) {
+        if (n == 0) {
+            return constant(one);
+        }
+        if (n == 1) {
+            return base;
+        }
+        if (base.isEmpty()) {
+            return n > 0 ? base : atom(power(new Value<>(zero), n));
+        }
+        if (n < 0 && !divisible) {
+            return atom(power(expression(base), n));
+        }
+        if (base.size() > 1) {
+            Map<Monomial<E>, E> result = new LinkedHashMap<>();
+            result.put(Monomial.of(expression(base), n), one);
+            return result;
+        }
+        Map.Entry<Monomial<E>, E> term = base.entrySet().iterator().next();
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        E coefficient = BasicAlgebraicIntOperator.POWER.apply(term.getValue(), (int) n);
+        if (acceptable(coefficient)) {
+            result.put(term.getKey().power(n), coefficient);
+        } else {
+            // like 3⁻¹ of real numbers: the number stays a factor
+            result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
+        }
+        return result;
+    }
+
+    private Optional<Long> integer(Map<Monomial<E>, E> sum) {
+        if (sum.isEmpty()) {
+            return Optional.of(0L);
+        }
+        if (sum.size() == 1 && sum.keySet().iterator().next().isOne()
+            && sum.values().iterator().next() instanceof Number number) {
+            double value = number.doubleValue();
+            if (value == Math.rint(value) && Math.abs(value) <= MAX_EXPONENT) {
+                return Optional.of((long) value);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The value of an expression without variables, if it can be calculated, and is {@link #acceptable}.
+     */
+    private Optional<E> fold(Expression<E> expression) {
+        if (expression instanceof Value<E> value) {
+            return Optional.of(value.getValue());
+        }
+        if (contains(expression, variable -> true)) {
+            return Optional.empty();
+        }
+        try {
+            E value = expression.eval();
+            return acceptable(value) ? Optional.of(value) : Optional.empty();
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Whether a number may replace the calculation it results from: if it is {@link Uncertain#isExact() exact}, or
+     * has no uncertainty, like a fraction.
+     */
+    private boolean acceptable(E value) {
+        return !(value instanceof Uncertain uncertain) || uncertain.isExact();
+    }
+
+    private boolean isZero(E value) {
+        return zero != null && (zero.equals(value) || value.equals(zero));
+    }
+
+    private boolean isOne(E value) {
+        return one != null && (one.equals(value) || value.equals(one));
+    }
+
+    private boolean isNegative(E value) {
+        return negatable && value instanceof SignedNumber<?> signed && signed.isNegative();
+    }
+
+    /**
+     * The sum, written as an expression: its terms by degree, highest first, and else by how they are written.
+     */
+    private Expression<E> expression(Map<Monomial<E>, E> sum) {
+        if (sum.isEmpty()) {
+            return new Value<>(zero);
+        }
+        record Term<E extends AlgebraicElement<E>>(long degree, String text, Expression<E> expression, boolean negative) {
+        }
+        List<Term<E>> terms = new ArrayList<>();
+        sum.forEach((monomial, coefficient) -> {
+            boolean negative = isNegative(coefficient);
+            Expression<E> expression = term(monomial, negative ? NEGATION.apply(coefficient) : coefficient);
+            terms.add(new Term<>(monomial.degree(), ExpressionFormatter.unicode(term(monomial, one)), expression, negative));
+        });
+        terms.sort(Comparator.comparingLong((Term<E> t) -> -t.degree()).thenComparing(Term::text));
+        Expression<E> result = null;
+        for (Term<E> term : terms) {
+            if (result == null) {
+                result = term.negative() ? negative(term.expression()) : term.expression();
+            } else {
+                result = new BinaryOperation<>(term.negative() ? SUBTRACTION : ADDITION, result, term.expression());
+            }
+        }
+        return result;
+    }
+
+    private Expression<E> negative(Expression<E> expression) {
+        if (expression instanceof Value<E> value) {
+            return new Value<>(NEGATION.apply(value.getValue()));
+        }
+        return new UnaryOperation<>(NEGATION, expression);
+    }
+
+    /**
+     * A term: its coefficient, unless it is {@code 1}, times the factors with a positive exponent, divided by those with a
+     * negative one. Numbers first, then constants, like {@code π}, then the other variables, then the others, each by how
+     * they are written.
+     */
+    private Expression<E> term(Monomial<E> monomial, E coefficient) {
+        List<Map.Entry<Expression<E>, Long>> factors = new ArrayList<>(monomial.factors().entrySet());
+        factors.sort(Comparator.comparingInt((Map.Entry<Expression<E>, Long> f) -> kind(f.getKey(), structure))
+            .thenComparing(f -> ExpressionFormatter.unicode(f.getKey())));
+        Expression<E> numerator = isOne(coefficient) && factors.stream().anyMatch(f -> f.getValue() > 0) ? null : new Value<>(coefficient);
+        Expression<E> denominator = null;
+        for (Map.Entry<Expression<E>, Long> factor : factors) {
+            if (factor.getValue() > 0) {
+                Expression<E> power = power(factor.getKey(), factor.getValue());
+                numerator = numerator == null ? power : new BinaryOperation<>(MULTIPLICATION, numerator, power);
+            } else {
+                Expression<E> power = power(factor.getKey(), -factor.getValue());
+                denominator = denominator == null ? power : new BinaryOperation<>(MULTIPLICATION, denominator, power);
+            }
+        }
+        if (numerator == null) {
+            numerator = new Value<>(one);
+        }
+        return denominator == null ? numerator : new BinaryOperation<>(DIVISION, numerator, denominator);
+    }
+
+    private static int kind(Expression<?> factor, AlgebraicStructure<?> structure) {
+        if (factor instanceof Value<?>) {
+            return 0;
+        }
+        if (factor instanceof Variable<?> variable) {
+            return structure.getConstant(variable.getName()).isPresent() ? 1 : 2;
+        }
+        return 3;
+    }
+
+    /**
+     * {@code base^n}: a power of two elements, or else an integer power, or else repeated multiplication, like the
+     * parser does, see {@link org.meeuw.math.arithmetic.ast.infix.InfixParser}.
+     */
+    private Expression<E> power(Expression<E> base, long n) {
+        if (n == 1) {
+            return base;
+        }
+        if (structure.getSupportedOperators().contains(POWER)) {
+            return new BinaryOperation<>(POWER, base, new Value<>(integer(n)));
+        }
+        if (structure.getSupportedIntOperators().contains(BasicAlgebraicIntOperator.POWER)) {
+            return new IntPowerOperation<>(base, new Value<>(integer(n)));
+        }
+        Expression<E> result = base;
+        for (long i = 1; i < Math.abs(n); i++) {
+            result = new BinaryOperation<>(MULTIPLICATION, result, base);
+        }
+        return n < 0 ? new BinaryOperation<>(DIVISION, new Value<>(one), result) : result;
+    }
+
+    private E integer(long n) {
+        return structure.fromString(Long.toString(n));
+    }
+
+    /**
+     * Without the normal form: only identities, and the calculation of numbers, from the bottom up.
+     */
+    private Expression<E> local(Expression<E> expression) {
+        Optional<E> folded = fold(expression);
+        if (folded.isPresent()) {
+            return new Value<>(folded.get());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            Expression<E> left = local(binary.getLeft());
+            Expression<E> right = local(binary.getRight());
+            AlgebraicBinaryOperator operator = binary.getOperator();
+            if (operator == ADDITION && isZero(left)) {
+                return right;
+            }
+            if ((operator == ADDITION || operator == SUBTRACTION) && isZero(right)) {
+                return left;
+            }
+            if (operator == SUBTRACTION && zero != null && left.equals(right)) {
+                return new Value<>(zero);
+            }
+            if (isMultiplication(operator, structure)) {
+                if (isOne(left)) {
+                    return right;
+                }
+                if (isOne(right)) {
+                    return left;
+                }
+                if (isZero(left) || isZero(right)) {
+                    return new Value<>(zero);
+                }
+            }
+            if ((operator == DIVISION || operator == POWER) && isOne(right)) {
+                return left;
+            }
+            if (operator == POWER && isZero(right) && one != null) {
+                return new Value<>(one);
+            }
+            if (binary instanceof IntPowerOperation<E> power) {
+                return new IntPowerOperation<>(left, right, power.getMaxExponent());
+            }
+            return new BinaryOperation<>(operator, left, right);
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            Expression<E> operand = local(unary.getOperand());
+            if (unary.getOperator() == IDENTIFY) {
+                return operand;
+            }
+            if (unary.getOperator() == NEGATION && operand instanceof UnaryOperation<E> inner && inner.getOperator() == NEGATION) {
+                return inner.getOperand();
+            }
+            return new UnaryOperation<>(unary.getOperator(), operand);
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return new FunctionApplication<>(application.getFunction(), local(application.getArgument()));
+        }
+        return expression;
+    }
+
+    private boolean isZero(Expression<E> expression) {
+        return expression instanceof Value<E> value && isZero(value.getValue());
+    }
+
+    private boolean isOne(Expression<E> expression) {
+        return expression instanceof Value<E> value && isOne(value.getValue());
+    }
+}

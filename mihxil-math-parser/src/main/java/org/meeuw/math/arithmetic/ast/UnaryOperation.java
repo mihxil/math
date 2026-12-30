@@ -1,12 +1,14 @@
 package org.meeuw.math.arithmetic.ast;
 
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
 
 @Getter
+@EqualsAndHashCode(callSuper = true)
 public class UnaryOperation<E extends AlgebraicElement<E>> extends AbstractExpression<E> {
     private final AlgebraicUnaryOperator operator;
     private final Expression<E> operand;
@@ -23,7 +25,7 @@ public class UnaryOperation<E extends AlgebraicElement<E>> extends AbstractExpre
 
     @Override
     public int compareTo(Expression<E> o) {
-        return 0;
+        return toString().compareTo(o.toString());
     }
 
     @Override
