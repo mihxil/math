@@ -42,6 +42,9 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
  *     <li>{@code 2 x + 3 x} is {@code 5 x}, {@code x · x} is {@code x²}, and {@code x / x} is {@code 1}: like is usual, it
  *     is not checked that {@code x} is not {@code 0},</li>
  *     <li>a term multiplies a sum out: {@code 2 x (x + 1)} is {@code 2 x² + 2 x}, but a sum times a sum is left as it is,</li>
+ *     <li>the common factors of a polynomial and a polynomial it is divided by are cancelled: {@code (x² - 1) / (x - 1)} is
+ *     {@code x + 1}, by their greatest common divisor, and {@code (x² - y²) / (x - y)} is {@code x + y}, by factoring them
+ *     (see {@link #factor(Expression, AlgebraicStructure)}), if their coefficients are rational,</li>
  *     <li>the terms are sorted by their degree, highest first, like those of a polynomial.</li>
  * </ul>
  * Otherwise, only the identities and the calculation of numbers are applied. That a structure has no commutative
@@ -746,13 +749,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The greatest common divisor of two sums, if they are polynomials in the same variable with numbers as coefficients,
-     * it is not a number, and it could be calculated exactly, and what remains of them when divided by it.
+     * The greatest common divisor of two sums, if it is not a number, and could be calculated exactly, and what remains
+     * of them when divided by it. If they are polynomials in the same variable, with numbers as coefficients, by the
+     * Euclidean algorithm, and else by {@link #factoredSplit factoring} them.
      */
     private Optional<Split<E>> split(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
         Optional<Expression<E>> variable = variable(a, b);
         if (variable.isEmpty()) {
-            return Optional.empty();
+            return factoredSplit(a, b);
         }
         List<E> pa = coefficients(a, variable.get());
         List<E> pb = coefficients(b, variable.get());
@@ -769,6 +773,48 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             sum(gcd.get(), variable.get()),
             sum(da.get().quotient(), variable.get()),
             sum(db.get().quotient(), variable.get())));
+    }
+
+    /**
+     * The common factors of two sums, if they are polynomials with rational coefficients (in any number of variables), see
+     * {@link #factored(Map)}, and what remains of them when divided by those, all multiplied out.
+     */
+    private Optional<Split<E>> factoredSplit(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Factored<E> fa = factored(a);
+        Factored<E> fb = factored(b);
+        List<Denominator<E>> restA = new ArrayList<>(fa.factors());
+        List<Denominator<E>> restB = new ArrayList<>(fb.factors());
+        List<Denominator<E>> common = new ArrayList<>();
+        for (int i = 0; i < restA.size(); i++) {
+            for (int j = 0; j < restB.size(); j++) {
+                Denominator<E> da = restA.get(i);
+                Denominator<E> db = restB.get(j);
+                if (da.polynomial().equals(db.polynomial())) {
+                    long exponent = Math.min(da.exponent(), db.exponent());
+                    common.add(new Denominator<>(da.polynomial(), exponent));
+                    restA.set(i, new Denominator<>(da.polynomial(), da.exponent() - exponent));
+                    restB.set(j, new Denominator<>(db.polynomial(), db.exponent() - exponent));
+                }
+            }
+        }
+        if (common.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Split<>(multipliedOut(one, common), multipliedOut(fa.coefficient(), restA), multipliedOut(fb.coefficient(), restB)));
+    }
+
+    /**
+     * The number times the polynomials to their powers, multiplied out.
+     */
+    private Map<Monomial<E>, E> multipliedOut(E coefficient, List<Denominator<E>> factors) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        result.put(Monomial.one(), coefficient);
+        for (Denominator<E> factor : factors) {
+            for (long i = 0; i < factor.exponent(); i++) {
+                result = distributed(result, factor.polynomial());
+            }
+        }
+        return result;
     }
 
     /**
