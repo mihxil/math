@@ -28,6 +28,7 @@ export class SolverClass extends BaseClass {
         super("#solver", 'org.meeuw.math.demo.Solver');
         this.outcome = this.form.querySelector("#solver_outcome");
         this.input = this.form.querySelector("#solver_input");
+        this.formulas = this.form.querySelector("#solver_formulas tbody");
         instant = this;
 
         // model is used by BaseClass#setupValidation. The methods of Solver it calls are the same in java and on the server.
@@ -51,11 +52,34 @@ export class SolverClass extends BaseClass {
         this.outcome['model'] = this.model;
         this.input['model'] = this.model;
 
+        // the results are of what was entered before
+        for (const input of [this.outcome, this.input]) {
+            input.addEventListener('input', () => {
+                if (!this.running) {
+                    this.output.value = '';
+                    this.formulas.replaceChildren();
+                }
+            });
+        }
+
+        // a bookmarked case is solved at once, if the link points to the solver
+        this.solveFromUrl = this.urlParameters({solver_outcome: this.outcome, solver_input: this.input})
+            && this.input.value.trim() !== '';
+
 
     }
 
 
+    async activate() {
+        await super.activate();
+        if (this.solveFromUrl && this.isTarget()) {
+            this.solveFromUrl = false;
+            await this.handleSubmit();
+        }
+    }
+
     async onSubmit(Solver) {
+        this.formulas.replaceChildren();
         if (API) {
             await this.solveOnServer();
         } else {
@@ -77,9 +101,10 @@ export class SolverClass extends BaseClass {
         try {
             const stream = await solverResult.iterator();
             while(await stream.hasNext() && ! this.cancelled) {
-                const line = await stream.next();
-                this.output.value += "\n" + await line.toString();
+                const match = await stream.next();
+                this.output.value += "\n" + await match.text();
                 this.output.scrollTop = this.output.scrollHeight;
+                this.addFormula(await match.mathml());
             }
         } catch (e) {
             if (! this.cancelled) {
@@ -112,6 +137,7 @@ export class SolverClass extends BaseClass {
                     this.output.value += `\n${e.data}`;
                     this.output.scrollTop = this.output.scrollHeight;
                 });
+                events.addEventListener('mathml', e => this.addFormula(e.data));
                 events.addEventListener('done', e => {
                     const {matches, tries} = JSON.parse(e.data);
                     this.output.value += `\nFound: ${matches}\nTried: ${tries}`;
@@ -133,6 +159,19 @@ export class SolverClass extends BaseClass {
         }
     }
 // end::events[]
+
+    /**
+     * Shows a found expression as a formula, in a row of the table, from the MathML {@code <math>} element that the
+     * solver made of it.
+     */
+    addFormula(mathml) {
+        const math = new DOMParser().parseFromString(mathml, 'application/xml').documentElement;
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.append(document.importNode(math, true));
+        row.append(cell);
+        this.formulas.append(row);
+    }
 
     static error(message) {
         const error = new Error(message);

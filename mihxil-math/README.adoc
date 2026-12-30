@@ -300,6 +300,15 @@ A method with parameters can have a formula too, with `@Symbol` on its parameter
 `FormulaTheory` then calls it with values for those symbols, that the test gives (`formulaArguments`). The
 <<_numbers_and_propagation_of_uncertainties,table of how uncertainties propagate>> is generated from such formulas.
 
+A part that would make a formula long, or that it would repeat, can be defined apart, with `where`, like the
+tribonacci constant in the volume of the snub cube:
+
+[source,java]
+----
+@Formula(of = "volume", value = "(8 * t + 6) * a^3 / (3 * sqrt(2 * (t^2 - 3)))",
+    where = "t = (1 + (19 + 3 * sqrt(33))^(1 / 3) + (19 - 3 * sqrt(33))^(1 / 3)) / 3")
+----
+
 === Cartesian product of streams
 
 All countable, `Streamable` algebras need to implement a stream providing _all_ elements. This is not always trivial. It may require producing all combinations of all elements of two or more underlying streams of objects.

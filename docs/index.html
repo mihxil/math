@@ -173,8 +173,9 @@
 <li><a href="#_filled_faces">11.2.8. Filled faces</a></li>
 <li><a href="#_hiding_each_other">11.2.9. Hiding each other</a></li>
 <li><a href="#_spheres">11.2.10. Spheres</a></li>
-<li><a href="#_cylinders_and_cones">11.2.11. Cylinders and cones</a></li>
-<li><a href="#_metadata">11.2.12. Metadata</a></li>
+<li><a href="#_ellipsoids">11.2.11. Ellipsoids</a></li>
+<li><a href="#_cylinders_and_cones">11.2.12. Cylinders and cones</a></li>
+<li><a href="#_metadata">11.2.13. Metadata</a></li>
 </ul>
 </li>
 </ul>
@@ -876,11 +877,11 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cos(a, Δa)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\sin\left(a\right)\right| \Delta a\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\sin\left(a\right)\right| \Delta a + \frac{\Delta a^{2}}{2}\)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sin(a, Δa)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\cos\left(a\right)\right| \Delta a\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\cos\left(a\right)\right| \Delta a + \frac{\Delta a^{2}}{2}\)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>tan(a, Δa)</code></p></td>
@@ -1062,6 +1063,16 @@ calculates. So the formula is not just documentation that may get out of date.</
 <code>@Formula("sqrt(Δa^2 + Δb^2)")</code> on <code>additionUncertainty(@Symbol("Δa") N uncertainty1, @Symbol("Δb") N uncertainty2)</code>.
 <code>FormulaTheory</code> then calls it with values for those symbols, that the test gives (<code>formulaArguments</code>). The
 <a href="#_numbers_and_propagation_of_uncertainties">table of how uncertainties propagate</a> is generated from such formulas.</p>
+</div>
+<div class="paragraph">
+<p>A part that would make a formula long, or that it would repeat, can be defined apart, with <code>where</code>, like the
+tribonacci constant in the volume of the snub cube:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Formula</span>(of = <span class="string"><span class="delimiter">&quot;</span><span class="content">volume</span><span class="delimiter">&quot;</span></span>, value = <span class="string"><span class="delimiter">&quot;</span><span class="content">(8 * t + 6) * a^3 / (3 * sqrt(2 * (t^2 - 3)))</span><span class="delimiter">&quot;</span></span>,
+    where = <span class="string"><span class="delimiter">&quot;</span><span class="content">t = (1 + (19 + 3 * sqrt(33))^(1 / 3) + (19 - 3 * sqrt(33))^(1 / 3)) / 3</span><span class="delimiter">&quot;</span></span>)</code></pre>
+</div>
 </div>
 </div>
 <div class="sect3">
@@ -2783,7 +2794,48 @@ hidden by, other solids too. A turning sphere still hides others, but only the o
 </div>
 </div>
 <div class="sect3">
-<h4 id="_cylinders_and_cones">11.2.11. Cylinders and cones</h4>
+<h4 id="_ellipsoids">11.2.11. Ellipsoids</h4>
+<div class="paragraph">
+<p>An ellipsoid (<code>Ellipsoid</code>, with its three semi-axes) is drawn like a sphere stretched along its axes, with meridians and
+parallels around its own y-axis (<code>SVGEllipsoid.settings</code>). Its surface area is calculated exactly, with Carlson&#8217;s
+symmetric elliptic integral <code>R_G</code>.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Test</span>
+<span class="type">void</span> ellipsoids() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    ellipsoids(<span class="string"><span class="delimiter">&quot;</span><span class="content">ellipsoids.svg</span><span class="delimiter">&quot;</span></span>, e -&gt; {});
+    ellipsoids(<span class="string"><span class="delimiter">&quot;</span><span class="content">ellipsoids-filled.svg</span><span class="delimiter">&quot;</span></span>, e -&gt; e.fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#66aa88</span><span class="delimiter">&quot;</span></span>));
+    ellipsoids(<span class="string"><span class="delimiter">&quot;</span><span class="content">ellipsoids-turning.svg</span><span class="delimiter">&quot;</span></span>, e -&gt; e.period(<span class="predefined-type">Duration</span>.ofSeconds(<span class="integer">20</span>)));
+}
+<span class="comment">/**
+ * A turned ellipsoid, partly behind a sphere, and a flat one in front of a cube.
+ */</span>
+<span class="type">void</span> ellipsoids(<span class="predefined-type">String</span> file, Consumer&lt;SVGEllipsoid.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; ellipsoid) <span class="directive">throws</span> <span class="exception">Exception</span> {
+    <span class="type">var</span> document = default3DDocument()
+        .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> Ellipsoid&lt;&gt;(RationalNumber.of(<span class="integer">50</span>), RationalNumber.of(<span class="integer">30</span>), RationalNumber.of(<span class="integer">20</span>)), point(-<span class="integer">25</span>, <span class="integer">0</span>, <span class="integer">0</span>), turned(point(<span class="integer">1</span>, <span class="integer">2</span>, <span class="integer">0</span>), <span class="integer">40</span>)),
+        SVGEllipsoid.settings(e -&gt; ellipsoid.accept(e.axis(FieldVector3.of(RationalNumber.of(<span class="integer">1</span>), RationalNumber.of(<span class="integer">2</span>), RationalNumber.ZERO)))));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">15</span>)), point(<span class="integer">10</span>, <span class="integer">20</span>, <span class="integer">40</span>)), b -&gt; {});
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">40</span>)), point(<span class="integer">55</span>, -<span class="integer">20</span>, -<span class="integer">40</span>)), b -&gt; {});
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> Ellipsoid&lt;&gt;(RationalNumber.of(<span class="integer">25</span>), RationalNumber.of(<span class="integer">8</span>), RationalNumber.of(<span class="integer">25</span>)), point(<span class="integer">55</span>, <span class="integer">30</span>, <span class="integer">20</span>)), SVGEllipsoid.settings(ellipsoid));
+    <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
+        SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><span class="image"><a class="image" href="./shapes/ellipsoids.svg"><img src="./shapes/ellipsoids.svg" alt="ellipsoids" width="200" title="ellipsoids"></a></span>
+<span class="image"><a class="image" href="./shapes/ellipsoids-filled.svg"><img src="./shapes/ellipsoids-filled.svg" alt="ellipsoids filled" width="200" title="filled ellipsoids"></a></span>
+<span class="image"><a class="image" href="./shapes/ellipsoids-turning.svg"><img src="./shapes/ellipsoids-turning.svg" alt="ellipsoids turning" width="200" title="turning ellipsoid"></a></span></p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cylinders_and_cones">11.2.12. Cylinders and cones</h4>
 <div class="paragraph">
 <p>Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (<code>rulings</code>, one of
 the <code>SVGSolidOfRevolution.settings</code>). Like polyhedra, they can be turned, turn, be filled, and hide other solids.</p>
@@ -2822,7 +2874,7 @@ the <code>SVGSolidOfRevolution.settings</code>). Like polyhedra, they can be tur
 </div>
 </div>
 <div class="sect3">
-<h4 id="_metadata">11.2.12. Metadata</h4>
+<h4 id="_metadata">11.2.13. Metadata</h4>
 <div class="paragraph">
 <p>Every document starts with a comment that says it was made with <code>mihxil-shapes</code>, with links to this repository and to
 the demo. A title, an author, a license and a source can be added with <code>withMetadata</code>; they are written in a <code>&lt;metadata&gt;</code>
@@ -4270,7 +4322,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p>It uses some features of the Field, e.g. to perform operators generically.</p>
 </li>
 <li>
-<p>It will currently use the field of <code>RationalNumbers</code> <em>or</em> <code>GaussianRationals</code> if the input contains a complex number. I might add also support for <code>RealField</code> (and for example also support the POW operator)</p>
+<p>It will currently use the field of <code>RationalNumbers</code> <em>or</em> <code>GaussianRationals</code> if the input contains a complex number.</p>
+</li>
+<li>
+<p>Besides addition, subtraction, multiplication and division it uses powers, with an integer exponent of at most 100, like <code>2 ^ 3</code>.</p>
 </li>
 </ul>
 </div>
@@ -4321,12 +4376,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
    <datalist id="solver_input-examples">
      <option value="8 8 3 3">a hard one to make 24 with</option>
      <option value="4 7 7 7 8" >a hard one to make 120 with</option>
+     <option value="6 6 9 9">makes 24 only with a power</option>
 
    </datalist>
   <br />
-  <output id="solver_output"  for="solver_result solver_numbers"> </output>
-  <br />
+  <!-- above the results, which can be long, so that it stays in view -->
   <button name="submit" class="cheerpjprogress">go!</button>
+  <div class="results">
+    <output id="solver_output"  for="solver_result solver_numbers"> </output>
+    <div class="formulas">
+      <table id="solver_formulas" aria-label="found expressions"><tbody></tbody></table>
+    </div>
+  </div>
 </form>
 <details>
 <summary class="title">java source code</summary>
@@ -4388,9 +4449,19 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      * many thousands of events.
      */</span>
     <span class="directive">static</span> <span class="directive">final</span> <span class="predefined-type">Duration</span> PROGRESS_INTERVAL = <span class="predefined-type">Duration</span>.ofMillis(<span class="integer">100</span>);
+    <span class="comment">/**
+     * Addition, subtraction, multiplication, division, and the power with an integer exponent.
+     */</span>
     <span class="directive">private</span> <span class="directive">static</span> <span class="directive">final</span> NavigableSet&lt;AlgebraicBinaryOperator&gt; OPERATORS = navigableSet(
-        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION
+        ADDITION, SUBTRACTION, MULTIPLICATION, DIVISION, POWER
     );
+
+    <span class="comment">/**
+     * The largest exponent of a {@link #OPERATORS power}, so that something like {@code 9^(9^9)} is not calculated.
+     * Our choice: large enough for anything that could be meant, while the results stay small enough to calculate
+     * quickly.
+     */</span>
+    <span class="directive">static</span> <span class="directive">final</span> <span class="type">int</span> MAX_EXPONENT = <span class="integer">100</span>;
 
     <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">AtomicLong</span> tries = <span class="keyword">new</span> <span class="predefined-type">AtomicLong</span>();
     <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">AtomicLong</span> considered = <span class="keyword">new</span> <span class="predefined-type">AtomicLong</span>();
@@ -4438,7 +4509,8 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             .flatMap(permuted -&gt;
                 AST.stream(
                     permuted,
-                    OPERATORS
+                    OPERATORS,
+                    Solver::operation
                 )
             )
             .peek((p) -&gt; {
@@ -4457,6 +4529,16 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
 
+
+    <span class="comment">/**
+     * The power is that with an integer exponent: the structures the solver calculates in have no other.
+     */</span>
+    <span class="directive">private</span> <span class="directive">static</span> &lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; BinaryOperation&lt;E&gt; operation(AlgebraicBinaryOperator operator, <span class="predefined-type">Expression</span>&lt;E&gt; left, <span class="predefined-type">Expression</span>&lt;E&gt; right) {
+        <span class="keyword">if</span> (operator == POWER) {
+            <span class="keyword">return</span> <span class="keyword">new</span> IntPowerOperation&lt;&gt;(left, right, MAX_EXPONENT);
+        }
+        <span class="keyword">return</span> <span class="keyword">new</span> BinaryOperation&lt;&gt;(operator, left, right);
+    }
 
     <span class="annotation">@SafeVarargs</span>
     <span class="directive">public</span> <span class="directive">final</span> Stream&lt;EvaluatedExpression&lt;E&gt;&gt; evaledStream(E... set) {
@@ -4500,7 +4582,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             .filter(e -&gt;
                 e.result().eq(outcome)
             ).peek(e -&gt; matches.getAndIncrement())
-                .map(EvaluatedExpression::toString),
+                .map(e -&gt; <span class="keyword">new</span> Match(e.toString(), ExpressionFormatter.mathml(e.expression()))),
             tries, matches, structure
         );
     }
@@ -4578,7 +4660,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="comment">/**
          * An expression that has the desired outcome.
          */</span>
-        <span class="type">void</span> match(<span class="predefined-type">String</span> expression);
+        <span class="type">void</span> match(Match match);
 
         <span class="comment">/**
          * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
@@ -4706,8 +4788,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
                 }
 
                 <span class="annotation">@Override</span>
-                <span class="directive">public</span> <span class="type">void</span> match(<span class="predefined-type">String</span> expression) {
-                    send(<span class="string"><span class="delimiter">&quot;</span><span class="content">match</span><span class="delimiter">&quot;</span></span>, expression);
+                <span class="directive">public</span> <span class="type">void</span> match(Match match) {
+                    send(<span class="string"><span class="delimiter">&quot;</span><span class="content">match</span><span class="delimiter">&quot;</span></span>, match.text());
+                    send(<span class="string"><span class="delimiter">&quot;</span><span class="content">mathml</span><span class="delimiter">&quot;</span></span>, match.mathml());
                 }
 
                 <span class="annotation">@Override</span>
@@ -4728,15 +4811,30 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         }
     }
 
-    <span class="directive">public</span> record SolverResult(Stream&lt;<span class="predefined-type">String</span>&gt; stream, <span class="predefined-type">AtomicLong</span> tries, <span class="predefined-type">AtomicLong</span> matches, Ring&lt;?&gt; field) {
+    <span class="comment">/**
+     * An expression with the desired outcome.
+     *
+     * @param text   as text, like {@code 8 / (3 - (8 / 3)) = 24}
+     * @param mathml the expression, without the outcome, which is the same for all of them, as a MathML
+     *               {@code &lt;math&gt;} element
+     * @since 1.1
+     */</span>
+    <span class="directive">public</span> record Match(<span class="predefined-type">String</span> text, <span class="predefined-type">String</span> mathml) {
+        <span class="annotation">@Override</span>
+        <span class="directive">public</span> <span class="predefined-type">String</span> toString() {
+            <span class="keyword">return</span> text;
+        }
+    }
+
+    <span class="directive">public</span> record SolverResult(Stream&lt;Match&gt; stream, <span class="predefined-type">AtomicLong</span> tries, <span class="predefined-type">AtomicLong</span> matches, Ring&lt;?&gt; field) {
         <span class="comment">/**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
          */</span>
-        <span class="directive">public</span> <span class="predefined-type">Iterator</span>&lt;<span class="predefined-type">String</span>&gt; iterator() {
+        <span class="directive">public</span> <span class="predefined-type">Iterator</span>&lt;Match&gt; iterator() {
             <span class="keyword">return</span> stream().iterator();
         }
 
-        <span class="directive">public</span> <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; list() {
+        <span class="directive">public</span> <span class="predefined-type">List</span>&lt;Match&gt; list() {
             <span class="keyword">return</span> stream().toList();
         }
     }
@@ -4809,9 +4907,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     <span class="keyword">try</span> {
         const stream = await solverResult.iterator();
         <span class="keyword">while</span>(await stream.hasNext() &amp;&amp; ! <span class="local-variable">this</span>.cancelled) {
-            const line = await stream.next();
-            <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span> + await line.toString();
+            const match = await stream.next();
+            <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span> + await match.text();
             <span class="local-variable">this</span>.output.scrollTop = <span class="local-variable">this</span>.output.scrollHeight;
+            <span class="local-variable">this</span>.addFormula(await match.mathml());
         }
     } <span class="keyword">catch</span> (e) {
         <span class="keyword">if</span> (! <span class="local-variable">this</span>.cancelled) {
@@ -4848,6 +4947,7 @@ async solveOnServer() {
                 <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span><span class="predefined">n$</span>{e.data}<span class="error">`</span>;
                 <span class="local-variable">this</span>.output.scrollTop = <span class="local-variable">this</span>.output.scrollHeight;
             });
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">mathml</span><span class="delimiter">'</span></span>, e =&gt; <span class="local-variable">this</span>.addFormula(e.data));
             events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">done</span><span class="delimiter">'</span></span>, e =&gt; {
                 const {matches, tries} = JSON.parse(e.data);
                 <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nFound: <span class="predefined">$</span>{matches}<span class="error">\</span>nTried: <span class="predefined">$</span>{tries}<span class="error">`</span>;
@@ -5902,7 +6002,8 @@ table(rows) {
       <legend>Drawing</legend>
       <div>
         <label for="shapes_info">Information</label>
-        <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." /></span>
+        <span><input type="checkbox" id="shapes_info" checked title="write in the corner what it is, and how large: its area, volume, ..." />
+          <label title="also the formulas in the corner: they are below the drawing anyway"><input type="checkbox" id="shapes_formulas" /> formulas</label></span>
       </div>
       <div>
         <label for="shapes_background">Background</label>
@@ -5991,8 +6092,9 @@ table(rows) {
     <div id="shapes_svg" class="shapes_svg"></div>
     <button type="button" id="shapes_fullscreen" class="shapes_fullscreen" title="full screen (f)" aria-label="full screen"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path class="enter" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="exit" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
   </div>
+  <div id="shapes_formulas_list" class="shapes_formulas"></div>
   <div class="shapes_download">download: <button type="button" id="shapes_download" disabled title="the drawing as it is shown">svg</button> <button type="button" id="shapes_snapshot" hidden title="the drawing standing still, as it is now">snapshot</button></div>
-  <output id="shapes_output" for="shapes_info shapes_grid shapes_background_colored shapes_background shapes_lines shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_opaque shapes_turning shapes_period shapes_turn_around shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle shapes_first_vertex shapes_touching"></output>
+  <output id="shapes_output" for="shapes_info shapes_formulas shapes_grid shapes_background_colored shapes_background shapes_lines shapes_type shapes_height shapes_ratio shapes_sides shapes_seed shapes_angle shapes_hidden shapes_fill shapes_opaque shapes_turning shapes_period shapes_turn_around shapes_axis shapes_eye shapes_light shapes_light_color shapes_circumscribed_circle shapes_circumscribed_rectangle shapes_inscribed_circle shapes_first_vertex shapes_touching"></output>
 </form>
 <details>
 <summary class="title">java</summary>
@@ -6002,14 +6104,14 @@ table(rows) {
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="java"><span class="type">var</span> unit = solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), n);
+<pre class="CodeRay highlight"><code data-lang="java"><span class="type">var</span> unit = solid(type, RealNumber.of(<span class="integer">1</span>), RealNumber.of(proportion), RealNumber.of(third), n);
 <span class="type">var</span> document = default3DDocument(RealField.INSTANCE)
     .withSize(SIZE)
     .withMetadata(metadata(unit.getDescription()))
     .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(FieldVector3.of(<span class="integer">0</span>, <span class="integer">0</span>, distance)))
-    .withLight(direction(light, LIGHT, <span class="string"><span class="delimiter">&quot;</span><span class="content">The light</span><span class="delimiter">&quot;</span></span>));
-<span class="keyword">if</span> (!isBlank(lightColor)) {
-    document = document.withLightColor(lightColor.trim());
+    .withLight(direction(p.light(), LIGHT, <span class="string"><span class="delimiter">&quot;</span><span class="content">The light</span><span class="delimiter">&quot;</span></span>));
+<span class="keyword">if</span> (p.lightColor() != <span class="predefined-constant">null</span>) {
+    document = document.withLightColor(p.lightColor());
 }
 <span class="comment">// the size that fills the drawing: as large as the unit solid fits</span>
 <span class="comment">// turned around the axis, it turns further from there</span>
@@ -6018,7 +6120,7 @@ Rotation&lt;RealNumber&gt; orientation = startAngle == <span class="integer">0</
 <span class="comment">// the point it turns around, of the unit solid, which is put in the middle</span>
 FieldVector3&lt;RealNumber, RealNumber&gt; middle = around == <span class="predefined-constant">null</span> ? unit.centroid() : around;
 <span class="type">double</span> scale = fitting / reach(unit.circumscribedSphere(), middle);
-<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
+<span class="keyword">if</span> (p.grid()) {
     <span class="comment">// a cube around the sphere the solid fits in, with as many lines in each direction</span>
     RealNumber side = RealNumber.of(<span class="integer">2</span> * fitting);
     RealNumber spacing = RealNumber.of(<span class="integer">2</span> * fitting / GRID);
@@ -6030,15 +6132,15 @@ RealNumber s = RealNumber.of(scale);
 RealNumber h = RealNumber.of(scale * proportion);
 <span class="comment">// moved so that the point it turns around is in the middle</span>
 FieldVector3&lt;RealNumber, RealNumber&gt; shift = (orientation == <span class="predefined-constant">null</span> ? middle : orientation.rotate(middle)).times(s).negation();
-document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(solid(type, s, h, n), shift, orientation), b -&gt; {
+document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(solid(type, s, h, RealNumber.of(scale * third), n), shift, orientation), b -&gt; {
     b.axis(turnAxis)
-        .hiddenEdges(hidden)
+        .hiddenEdges(p.hiddenEdges())
         .fill(color)
         .period(turn)
         .frames(FRAMES)
         .circumscribedSphere(sphere)
-        .circumscribedCuboid(cuboid)
-        .touchingPoints(touches)
+        .circumscribedCuboid(p.circumscribedCuboid())
+        .touchingPoints(p.touching())
         .turningPoint(around);
     <span class="keyword">if</span> (b <span class="keyword">instanceof</span> SVGSolidOfRevolution.Builder&lt;?, ?&gt; revolution) {
         <span class="comment">// lines along the side, which show it turn</span>
@@ -6046,7 +6148,7 @@ document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(solid(ty
     }
 });
 
-<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
+<span class="keyword">if</span> (p.info()) {
     <span class="comment">// about the solid of size 1, which the height and the sides are relative to, and not about how large it is drawn</span>
     <span class="comment">// in a darker shade of the color of the solid, if it is filled</span>
     document.addInfo(b -&gt; b
@@ -6054,6 +6156,7 @@ document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(solid(ty
         .period(turn)
         .axis(turnAxis)
         .frames(INFO_FRAMES)
+        .formulas(p.formulas())
         .color(SVGInfo.colorFor(color)))
     ;
 }</code></pre>
@@ -6067,29 +6170,29 @@ document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(solid(ty
 <pre class="CodeRay highlight"><code data-lang="java"><span class="type">var</span> document = default2DDocument(RealField.INSTANCE)
     .withSize(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(SIZE.width().doubleValue()), RealNumber.of(SIZE.height().doubleValue())))
     .withMetadata(metadata(unitFigure.getDescription()));
-<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(grid)) {
+<span class="keyword">if</span> (p.grid()) {
     document.addGrid(b -&gt; b.spacing(<span class="keyword">new</span> <span class="predefined-type">Rectangle</span>&lt;&gt;(RealNumber.of(<span class="integer">10</span>), RealNumber.of(<span class="integer">10</span>))));
 }
-<span class="keyword">if</span> (<span class="predefined-type">Boolean</span>.parseBoolean(info)) {
+<span class="keyword">if</span> (p.info()) {
     <span class="comment">// about the figure of size 1, which the height is relative to, and not about how large it is drawn</span>
     <span class="comment">// in a darker shade of the color of the figure, if it is filled</span>
-    document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(placed)).period(turn).color(SVGInfo.colorFor(color)));
+    document.addInfo(b -&gt; b.shapes(<span class="predefined-type">List</span>.of(placed)).period(turn).formulas(p.formulas()).color(SVGInfo.colorFor(color)));
 }
 document.addFigure(unitFigure.times(s), b -&gt; {
     b.location(shift)
         .angle(turned)
         .circumscribedCircle(circle)
-        .circumscribedRectangle(rectangle)
-        .touchingPoints(touches)
+        .circumscribedRectangle(p.circumscribedRectangle())
+        .touchingPoints(p.touching())
         .turningPoint(around)
         .period(turn)
         .fill(color)
         .fillOpacity(opacity);
     <span class="keyword">if</span> (b <span class="keyword">instanceof</span> SVGRegularPolygon.RegularPolygonBuilder&lt;?, ?&gt; polygon) {
-        polygon.inscribedCircle(<span class="predefined-type">Boolean</span>.parseBoolean(inscribedCircle))
-            .firstVertex(dot);
+        polygon.inscribedCircle(p.inscribedCircle())
+            .firstVertex(p.firstVertex());
     } <span class="keyword">else</span> <span class="keyword">if</span> (b <span class="keyword">instanceof</span> SVGPolygon.Builder&lt;?, ?, ?&gt; polygon) {
-        polygon.firstVertex(dot);
+        polygon.firstVertex(p.firstVertex());
     }
 });</code></pre>
 </div>
@@ -6104,34 +6207,42 @@ document.addFigure(unitFigure.times(s), b -&gt; {
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="javascript">const svg = await BaseClass.exclusively(async () =&gt; flat ?
-    await Shapes.figure(
-        value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>),
-        <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>, checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_opaque</span><span class="delimiter">'</span></span>),
-        <span class="local-variable">this</span>.chosenPeriod(),
-        checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>),
-        checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_first_vertex</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.turnAround()) :
-    await Shapes.svg(
-        value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
-        <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>),
-        <span class="local-variable">this</span>.form.querySelector(<span class="string"><span class="delimiter">'</span><span class="content">#shapes_filled</span><span class="delimiter">'</span></span>).checked ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
-        <span class="local-variable">this</span>.chosenPeriod(), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
-        checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>), checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), <span class="local-variable">this</span>.turnAround()));</code></pre>
+<pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">// the parameters by name, see Shapes.Parameters; those of the other kind of shape are ignored</span>
+const query = {
+    <span class="key">type</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_type</span><span class="delimiter">'</span></span>), <span class="key">height</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_height</span><span class="delimiter">'</span></span>), <span class="key">ratio</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_ratio</span><span class="delimiter">'</span></span>), <span class="key">sides</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_sides</span><span class="delimiter">'</span></span>),
+    <span class="key">seed</span>: flat ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_seed</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
+    <span class="key">angle</span>: <span class="local-variable">this</span>.turning() ? <span class="string"><span class="delimiter">'</span><span class="content">0</span><span class="delimiter">'</span></span> : value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_angle</span><span class="delimiter">'</span></span>),
+    <span class="key">fill</span>: filled ? value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_fill</span><span class="delimiter">'</span></span>) : <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>,
+    <span class="key">period</span>: <span class="local-variable">this</span>.chosenPeriod(),
+    <span class="key">info</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_info</span><span class="delimiter">'</span></span>), <span class="key">formulas</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_formulas</span><span class="delimiter">'</span></span>), <span class="key">grid</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_grid</span><span class="delimiter">'</span></span>),
+    <span class="key">touching</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_touching</span><span class="delimiter">'</span></span>), <span class="key">turnAround</span>: <span class="local-variable">this</span>.turnAround(),
+    ...(flat ? {
+        <span class="key">opaque</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_opaque</span><span class="delimiter">'</span></span>),
+        <span class="key">circumscribedCircle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">circumscribedRectangle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>),
+        <span class="key">inscribedCircle</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_inscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">firstVertex</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_first_vertex</span><span class="delimiter">'</span></span>)
+    } : {
+        <span class="key">hiddenEdges</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_hidden</span><span class="delimiter">'</span></span>), <span class="key">axis</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_axis</span><span class="delimiter">'</span></span>), <span class="key">eye</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_eye</span><span class="delimiter">'</span></span>),
+        <span class="key">light</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light</span><span class="delimiter">'</span></span>), <span class="key">lightColor</span>: value(<span class="string"><span class="delimiter">'</span><span class="content">shapes_light_color</span><span class="delimiter">'</span></span>),
+        <span class="key">circumscribedSphere</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_circle</span><span class="delimiter">'</span></span>), <span class="key">circumscribedCuboid</span>: checked(<span class="string"><span class="delimiter">'</span><span class="content">shapes_circumscribed_rectangle</span><span class="delimiter">'</span></span>)
+    })
+};
+const svg = await BaseClass.exclusively(async () =&gt; flat ?
+    await Shapes.figure(ShapesClass.query(query)) :
+    await Shapes.svg(ShapesClass.query(query)));</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Run by a server (see below), it calls the services of that instead, with the same arguments, by these names:</p>
+<p>The parameters go by name, as one query, like <code>type=CUBE&amp;period=10&amp;info=true</code>, which java reads as <code>Shapes.Parameters</code>. Run by a server (see below), it calls the services of that instead, with that same query:</p>
 </div>
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">// if the page is served by the demo server, it draws instead: the JAX-RS annotations of Shapes</span>
 BaseClass.service(<span class="string"><span class="delimiter">'</span><span class="content">org.meeuw.math.demo.Shapes</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">shapes</span><span class="delimiter">'</span></span>, {
     <span class="key">types</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">types</span><span class="delimiter">'</span></span>, <span class="key">parameters</span>: []},
-    <span class="key">figure</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">figure</span><span class="delimiter">'</span></span>, <span class="key">parameters</span>: [<span class="string"><span class="delimiter">'</span><span class="content">type</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">ratio</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">sides</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">seed</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">angle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">opaque</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">period</span><span class="delimiter">'</span></span>,
-        <span class="string"><span class="delimiter">'</span><span class="content">circumscribedCircle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">circumscribedRectangle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">inscribedCircle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">firstVertex</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">touching</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">info</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">grid</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">turnAround</span><span class="delimiter">'</span></span>]},
-    <span class="key">svg</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">solid</span><span class="delimiter">'</span></span>, <span class="key">parameters</span>: [<span class="string"><span class="delimiter">'</span><span class="content">type</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">height</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">sides</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">angle</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">hiddenEdges</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">fill</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">period</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">axis</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">eye</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">light</span><span class="delimiter">'</span></span>,
-        <span class="string"><span class="delimiter">'</span><span class="content">lightColor</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">info</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">grid</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">circumscribedSphere</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">circumscribedCuboid</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">touching</span><span class="delimiter">'</span></span>, <span class="string"><span class="delimiter">'</span><span class="content">turnAround</span><span class="delimiter">'</span></span>]}
+    <span class="comment">// each gets the parameters as one query, like type=CUBE&amp;info=true, see Shapes.Parameters</span>
+    <span class="key">figure</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">figure</span><span class="delimiter">'</span></span>, <span class="key">query</span>: <span class="predefined-constant">true</span>},
+    <span class="key">svg</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">solid</span><span class="delimiter">'</span></span>, <span class="key">query</span>: <span class="predefined-constant">true</span>},
+    <span class="key">formulas</span>: {<span class="key">path</span>: <span class="string"><span class="delimiter">'</span><span class="content">formulas</span><span class="delimiter">'</span></span>, <span class="key">query</span>: <span class="predefined-constant">true</span>}
 });</code></pre>
 </div>
 </div>
