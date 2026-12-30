@@ -111,10 +111,12 @@ public final class DemoServer implements AutoCloseable {
         } else {
             Path base = directory.toAbsolutePath().normalize();
             // its resources link to the generated ones elsewhere in the project, like docs/resources/jars
+            // relative to the base: undertow takes only a path starting with the separator as absolute, so on
+            // windows an absolute one, like D:\a\math, would be appended to the base, and no link followed
             page = PathResourceManager.builder()
                 .setBase(base)
                 .setFollowLinks(true)
-                .setSafePaths(new String[] {base.getParent().toString()})
+                .setSafePaths(new String[] {".."})
                 .build();
             from = base.toString();
         }

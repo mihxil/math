@@ -217,6 +217,27 @@ public class SVGEllipsoid<
     private record Arc(List<double[]> points, boolean hidden) {
     }
 
+    /**
+     * How a circle on the sphere of radius 1 is seen in a frame: around which angle of it it is seen, how far to either
+     * side, and so its visible and its hidden arc.
+     */
+    private record Seen(Circle circle, Placed placed, double phase, double halfWidth, Arc[] arcs) {
+
+        /**
+         * Whether it is seen whole, or not at all: then one of its arcs is all of it, and the other none.
+         */
+        boolean whole() {
+            return halfWidth <= 0 || halfWidth >= Math.PI;
+        }
+
+        /**
+         * Whether the visible ({@code which} 0) or the hidden (1) arc is none of it.
+         */
+        boolean empty(int which) {
+            return which == 0 ? halfWidth <= 0 : halfWidth >= Math.PI;
+        }
+    }
+
     @Override
     public void fill(SVGSolidsDocument<E, C> svgDocument, Element g) {
         g.appendChild(g.getOwnerDocument().createComment(ellipsoid.toString()));
@@ -229,14 +250,14 @@ public class SVGEllipsoid<
         List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
         int count = period == null ? 1 : frames;
         List<Placed> placed = new ArrayList<>();
-        // per frame, per circle (first the parallels, then the meridians): the visible and the hidden arc
-        List<List<Arc[]>> frameArcs = new ArrayList<>();
+        // per frame, per circle (first the parallels, then the meridians): how it is seen
+        List<List<Seen>> frameArcs = new ArrayList<>();
         List<List<double[]>> outlines = new ArrayList<>();
         for (int f = 0; f < count; f++) {
             Placed p = placed(2 * Math.PI * f / count);
             placed.add(p);
             double[][] view = view(p, projection);
-            List<Arc[]> arcs = new ArrayList<>();
+            List<Seen> arcs = new ArrayList<>();
             for (int c = 0; c < parallels + meridians; c++) {
                 Circle circle = c < parallels ?
                     parallel(Math.PI * (c + 1) / (parallels + 1) - Math.PI / 2) :
@@ -280,11 +301,15 @@ public class SVGEllipsoid<
      * Draws the visible ({@code which} 0) or hidden (1) arcs of all circles. When turning, an arc is animated from
      * frame to frame.
      */
-    private void draw(Element g, List<List<Arc[]>> frameArcs, List<Placed> placed, int which, Projection<C, C> projection, List<Occluder> occluders, String stroke) {
+    private void draw(Element g, List<List<Seen>> frameArcs, List<Placed> placed, int which, Projection<C, C> projection, List<Occluder> occluders, String stroke) {
         int circles = frameArcs.get(0).size();
         for (int c = 0; c < circles; c++) {
-            Arc arc = frameArcs.get(0).get(c)[which];
+            Seen seen = frameArcs.get(0).get(c);
+            Arc arc = seen.arcs()[which];
             if (frameArcs.size() == 1) {
+                if (seen.empty(which)) {
+                    continue;
+                }
                 // standing still: split where other solids hide it
                 for (List<double[]> part : split(arc.points(), occluders, arc.hidden())) {
                     boolean hidden = arc.hidden() || occluders.stream().anyMatch(o -> o.hides(middle(part)));
@@ -294,16 +319,76 @@ public class SVGEllipsoid<
                     polyline(g, part, projection, stroke, opacity(part, placed.get(0)), hidden);
                 }
             } else {
-                Element line = polyline(g, arc.points(), projection, stroke, opacity(arc.points(), placed.get(0)), arc.hidden());
                 int circle = c;
-                animate(line, "points", frameArcs.stream().map(f -> points(f.get(circle)[which].points(), projection, one())).toList());
+                List<Seen> frames = frameArcs.stream().map(f -> f.get(circle)).toList();
+                List<String> values = new ArrayList<>();
+                List<Double> times = new ArrayList<>();
+                animation(frames, which, projection, values, times);
+                Element line = polyline(g, arc.points(), projection, stroke, opacity(arc.points(), placed.get(0)), arc.hidden());
+                line.setAttribute("points", values.get(0));
+                Drawing.animate(line, "points", values, times, period);
                 List<String> opacities = new ArrayList<>();
-                for (int f = 0; f < frameArcs.size(); f++) {
-                    opacities.add(format(opacity(frameArcs.get(f).get(circle)[which].points(), placed.get(f)), 2));
+                for (int f = 0; f < frames.size(); f++) {
+                    opacities.add(format(opacity(frames.get(f).arcs()[which].points(), placed.get(f)), 2));
                 }
                 animate(line, "stroke-opacity", opacities);
             }
         }
+    }
+
+    /**
+     * The points of an arc in each frame, and when. Where a circle is seen whole, or not at all, like a meridian seen
+     * face on, the arc that is seen of it shrinks to nothing on one side, and then grows again on the other side. So
+     * in such a frame it has two values, at the same moment: the one the arc of the frame before shrinks to, and the one
+     * the arc of the frame after grows from. They look the same, nothing, or all of the circle from another point, so
+     * the jump between them is not seen.
+     */
+    private void animation(List<Seen> frames, int which, Projection<C, C> projection, List<String> values, List<Double> times) {
+        int count = frames.size();
+        for (int f = 0; f < count; f++) {
+            Seen seen = frames.get(f);
+            double time = (double) f / count;
+            if (!seen.whole()) {
+                values.add(points(seen.arcs()[which].points(), projection, one()));
+                times.add(time);
+                continue;
+            }
+            if (!frames.get(Math.floorMod(f - 1, count)).whole()) {
+                values.add(points(whole(seen, which, phase(frames, f, -1)), projection, one()));
+                times.add(time);
+            }
+            values.add(points(whole(seen, which, phase(frames, f, 1)), projection, one()));
+            times.add(time);
+        }
+        values.add(values.get(0));
+        times.add(1.0);
+    }
+
+    /**
+     * The angle around which the circle is seen in the nearest frame before ({@code step} -1) or after (1) the given
+     * one in which it is not seen whole, or 0 if there is none.
+     */
+    private static double phase(List<Seen> frames, int frame, int step) {
+        for (int i = 1; i < frames.size(); i++) {
+            Seen seen = frames.get(Math.floorMod(frame + step * i, frames.size()));
+            if (!seen.whole()) {
+                return seen.phase();
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * The arc of a circle seen whole, or not at all, as it matches the arc of a frame in which it was seen around the
+     * given angle: all of the circle, from where that arc had its gap, or nothing, where that arc shrank to.
+     */
+    private List<double[]> whole(Seen seen, int which, double phase) {
+        // where what is seen of it is in the middle, or behind it
+        double middle = which == 0 ? phase : phase + Math.PI;
+        List<double[]> points = seen.empty(which)
+            ? Collections.nCopies(this.points, seen.circle().at(middle))
+            : sample(seen.circle(), middle - Math.PI, middle + Math.PI);
+        return seen.placed().toSpace(points);
     }
 
     private Element polyline(Element g, List<double[]> points3, Projection<C, C> projection, String stroke, double opacity, boolean hidden) {
@@ -383,7 +468,7 @@ public class SVGEllipsoid<
      * {@code q·w > 0}. Along the circle that is a cosine, so it is seen on one arc. Like {@link SVGSphere}, calculated
      * by us.
      */
-    private Arc[] arcs(Circle circle, Placed p, double[][] view) {
+    private Seen arcs(Circle circle, Placed p, double[][] view) {
         double[] w = view[0] != null ? view[0] : view[1];
         double constant = dot(circle.center(), w) - (view[0] != null ? 1 : 0);
         double a = circle.radius() * dot(circle.u(), w);
@@ -399,23 +484,7 @@ public class SVGEllipsoid<
         }
         List<double[]> visible = sample(circle, phase - halfWidth, phase + halfWidth);
         List<double[]> hidden = sample(circle, phase + halfWidth, phase + 2 * Math.PI - halfWidth);
-        // an arc without length is put on the outline, which it grows out of when it turns
-        if (halfWidth <= 0) {
-            visible = onOutline(visible.get(0), visible.size(), view);
-        }
-        if (halfWidth >= Math.PI) {
-            hidden = onOutline(hidden.get(0), hidden.size(), view);
-        }
-        return new Arc[]{new Arc(p.toSpace(visible), false), new Arc(p.toSpace(hidden), true)};
-    }
-
-    /**
-     * {@code count} times the point of the outline nearest to the given point, on the sphere of radius 1.
-     */
-    private static List<double[]> onOutline(double[] q, int count, double[][] view) {
-        Circle outline = outline(view);
-        double[] d = minus(q, outline.center());
-        return Collections.nCopies(count, outline.at(Math.atan2(dot(d, outline.v()), dot(d, outline.u()))));
+        return new Seen(circle, p, phase, halfWidth, new Arc[]{new Arc(p.toSpace(visible), false), new Arc(p.toSpace(hidden), true)});
     }
 
     /**
