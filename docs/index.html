@@ -84,20 +84,21 @@
 <li><a href="#_real_numbers">4.1.1. Real numbers</a></li>
 <li><a href="#_arbitrary_precision_real_numbers">4.1.2. Arbitrary-precision real numbers</a></li>
 <li><a href="#_rational_numbers">4.1.3. Rational numbers</a></li>
-<li><a href="#_p_adic_numbers">4.1.4. p-adic numbers</a></li>
-<li><a href="#_permutations">4.1.5. Permutations</a></li>
-<li><a href="#_integers">4.1.6. Integers</a></li>
-<li><a href="#_even_integers">4.1.7. Even integers</a></li>
-<li><a href="#_natural_numbers">4.1.8. Natural numbers</a></li>
-<li><a href="#_modulo_groups">4.1.9. Modulo groups</a></li>
-<li><a href="#_complex_numbers">4.1.10. Complex numbers</a></li>
-<li><a href="#_quaternions">4.1.11. Quaternions</a></li>
-<li><a href="#_polynomials">4.1.12. Polynomials</a></li>
-<li><a href="#_matrix_and_rotation_groups">4.1.13. Matrix and rotation groups</a></li>
-<li><a href="#_small_groups_and_rings">4.1.14. Small groups and rings</a></li>
-<li><a href="#_circle_groups">4.1.15. Circle groups</a></li>
-<li><a href="#_strings">4.1.16. Strings</a></li>
-<li><a href="#_vector_spaces">4.1.17. Vector spaces</a></li>
+<li><a href="#_algebraic_numbers">4.1.4. Algebraic numbers</a></li>
+<li><a href="#_p_adic_numbers">4.1.5. p-adic numbers</a></li>
+<li><a href="#_permutations">4.1.6. Permutations</a></li>
+<li><a href="#_integers">4.1.7. Integers</a></li>
+<li><a href="#_even_integers">4.1.8. Even integers</a></li>
+<li><a href="#_natural_numbers">4.1.9. Natural numbers</a></li>
+<li><a href="#_modulo_groups">4.1.10. Modulo groups</a></li>
+<li><a href="#_complex_numbers">4.1.11. Complex numbers</a></li>
+<li><a href="#_quaternions">4.1.12. Quaternions</a></li>
+<li><a href="#_polynomials">4.1.13. Polynomials</a></li>
+<li><a href="#_matrix_and_rotation_groups">4.1.14. Matrix and rotation groups</a></li>
+<li><a href="#_small_groups_and_rings">4.1.15. Small groups and rings</a></li>
+<li><a href="#_circle_groups">4.1.16. Circle groups</a></li>
+<li><a href="#_strings">4.1.17. Strings</a></li>
+<li><a href="#_vector_spaces">4.1.18. Vector spaces</a></li>
 </ul>
 </li>
 </ul>
@@ -1208,7 +1209,30 @@ is not <em>exact</em> this still is uncertain, and rounding errors are propagate
 </div>
 </div>
 <div class="sect3">
-<h4 id="_p_adic_numbers">4.1.4. p-adic numbers</h4>
+<h4 id="_algebraic_numbers">4.1.4. Algebraic numbers</h4>
+<div class="paragraph">
+<p>The rational numbers extended with a real root <code>α</code> of an irreducible polynomial with rational coefficients, like the
+cube root of 2, a root of <code>x³ - 2</code>. Its numbers are polynomials in <code>α</code>, of lower degree than that polynomial, and
+calculations with them are exact: they are multiplied modulo the polynomial, and divided by the inverse modulo it.
+Which root <code>α</code> is, is kept as a small interval that contains no other root, found with a Sturm sequence, so that
+numbers can be compared exactly too.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>element <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/algebraicnumbers/AlgebraicNumber.java"><code>AlgebraicNumber</code></a></p>
+</li>
+<li>
+<p>structure <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/algebraicnumbers/AlgebraicNumberField.java"><code>AlgebraicNumberField</code></a></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>AlgebraicNumberField.realRoots(polynomial)</code> gives all real roots of a polynomial, each in its own field.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_p_adic_numbers">4.1.5. p-adic numbers</h4>
 <div class="paragraph">
 <p>Numbers with infinitely many digits <em>before</em> the point, in a prime base p. This implementation supports those whose
 digits eventually repeat, which are exactly the rational numbers. So it is a field: e.g. in base 5, <code>-1</code> is <code>&#8230;&#8203;4₅</code>, and
@@ -1226,7 +1250,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 </div>
 </div>
 <div class="sect3">
-<h4 id="_permutations">4.1.5. Permutations</h4>
+<h4 id="_permutations">4.1.6. Permutations</h4>
 <div class="paragraph">
 <p>The permutation group. An example of a non-abelian finite group.</p>
 </div>
@@ -1248,7 +1272,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 </div>
 </div>
 <div class="sect3">
-<h4 id="_integers">4.1.6. Integers</h4>
+<h4 id="_integers">4.1.7. Integers</h4>
 <div class="paragraph">
 <p>The most basic algebraic structure which can be created from integers are the integers (ℤ) themselves. They form a ring:</p>
 </div>
@@ -1264,7 +1288,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 </div>
 </div>
 <div class="sect3">
-<h4 id="_even_integers">4.1.7. Even integers</h4>
+<h4 id="_even_integers">4.1.8. Even integers</h4>
 <div class="paragraph">
 <p>As an example of a 'rng' (a ring without the existence of the multiplicative identity 1), the even integers can serve</p>
 </div>
@@ -1280,7 +1304,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 </div>
 </div>
 <div class="sect3">
-<h4 id="_natural_numbers">4.1.8. Natural numbers</h4>
+<h4 id="_natural_numbers">4.1.9. Natural numbers</h4>
 <div class="paragraph">
 <p>In the natural numbers ℕ (the non-negative integers), there can be no subtraction. So they only form a 'monoid' (both additive and multiplicative).</p>
 </div>
@@ -1296,7 +1320,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 </div>
 </div>
 <div class="sect3">
-<h4 id="_modulo_groups">4.1.9. Modulo groups</h4>
+<h4 id="_modulo_groups">4.1.10. Modulo groups</h4>
 <div class="paragraph">
 <p>Integers can be simply restricted via modulo arithmetic to form a finite ring:</p>
 </div>
@@ -1325,7 +1349,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 </div>
 </div>
 <div class="sect3">
-<h4 id="_complex_numbers">4.1.10. Complex numbers</h4>
+<h4 id="_complex_numbers">4.1.11. Complex numbers</h4>
 <div class="paragraph">
 <p>Another well-known field is the field of complex numbers.</p>
 </div>
@@ -1346,7 +1370,7 @@ exact, and are used by the <a href="https://mihxil.github.io/math/DEMO.html#demo
 </div>
 </div>
 <div class="sect3">
-<h4 id="_quaternions">4.1.11. Quaternions</h4>
+<h4 id="_quaternions">4.1.12. Quaternions</h4>
 <div class="paragraph">
 <p>Quaternions are forming a 'non-commutative' field, a <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/DivisionRing.java">DivisionRing</a></p>
 </div>
@@ -1362,9 +1386,14 @@ exact, and are used by the <a href="https://mihxil.github.io/math/DEMO.html#demo
 </div>
 </div>
 <div class="sect3">
-<h4 id="_polynomials">4.1.12. Polynomials</h4>
+<h4 id="_polynomials">4.1.13. Polynomials</h4>
 <div class="paragraph">
 <p>Polynomials in one variable, with coefficients from any abelian ring. They form a ring themselves.</p>
+</div>
+<div class="paragraph">
+<p>Those with coefficients from a field can be divided with a remainder, and have greatest common divisors. Those with
+rational coefficients can be factored into irreducible ones (<code>Factorization.of</code>), by the algorithm of Zassenhaus, like
+<code>x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)</code>.</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1378,7 +1407,7 @@ exact, and are used by the <a href="https://mihxil.github.io/math/DEMO.html#demo
 </div>
 </div>
 <div class="sect3">
-<h4 id="_matrix_and_rotation_groups">4.1.13. Matrix and rotation groups</h4>
+<h4 id="_matrix_and_rotation_groups">4.1.14. Matrix and rotation groups</h4>
 <div class="sect4">
 <h5 id="_so3_and_so2">SO(3) and SO(2)</h5>
 <div class="paragraph">
@@ -1409,7 +1438,7 @@ no division is needed for the inverse, so then the elements can come from any ri
 </div>
 </div>
 <div class="sect3">
-<h4 id="_small_groups_and_rings">4.1.14. Small groups and rings</h4>
+<h4 id="_small_groups_and_rings">4.1.15. Small groups and rings</h4>
 <div class="paragraph">
 <p>Some small structures, which are good examples, and useful to test the theories with.</p>
 </div>
@@ -1435,7 +1464,7 @@ no division is needed for the inverse, so then the elements can come from any ri
 </div>
 </div>
 <div class="sect3">
-<h4 id="_circle_groups">4.1.15. Circle groups</h4>
+<h4 id="_circle_groups">4.1.16. Circle groups</h4>
 <div class="paragraph">
 <p>Values on an interval whose ends are identified, so that addition wraps around: e.g. with
 <code>CircleGroup.of(RationalNumber.of(360))</code>, adding 90 to 315 gives 45. This is how <code>Angle</code> in <a href="https://mihxil.github.io/math/#shapes">shapes</a> represents how
@@ -1453,7 +1482,7 @@ much a figure is turned.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_strings">4.1.16. Strings</h4>
+<h4 id="_strings">4.1.17. Strings</h4>
 <div class="paragraph">
 <p>Actually, one of the simplest algebraic objects you can think of are the strings. They form an additive monoid, an algebraic structure with only one operation (addition).</p>
 </div>
@@ -1472,7 +1501,7 @@ much a figure is turned.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_vector_spaces">4.1.17. Vector spaces</h4>
+<h4 id="_vector_spaces">4.1.18. Vector spaces</h4>
 <div class="paragraph">
 <p><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/VectorSpace.java">Vector spaces</a>, which manage <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/Vector.java"><code>vectors</code></a>, are basically fixed size sets of  <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/ScalarFieldElement.java"><code>scalars</code></a>, but combine that with several vector operations like cross and inner products.</p>
 </div>
