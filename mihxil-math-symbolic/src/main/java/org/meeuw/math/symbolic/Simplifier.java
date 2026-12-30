@@ -13,13 +13,14 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.math.arithmetic.ast;
+package org.meeuw.math.symbolic;
 
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.operators.*;
 import org.meeuw.math.uncertainnumbers.Uncertain;

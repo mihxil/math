@@ -70,12 +70,10 @@ class ExpressionFormatterTest {
     })
     void formulaIsParsedBack(String formula) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
-        for (Expression<RealNumber> e : List.of(expression, expression.simplify(RealField.INSTANCE), expression.derivative("x", RealField.INSTANCE))) {
-            String written = ExpressionFormatter.formula(e);
-            assertThat(AST.formula(written, RealField.INSTANCE))
-                .as("%s -> %s", ExpressionFormatter.unicode(e), written)
-                .isEqualTo(e);
-        }
+        String written = ExpressionFormatter.formula(expression);
+        assertThat(AST.formula(written, RealField.INSTANCE))
+            .as("%s -> %s", ExpressionFormatter.unicode(expression), written)
+            .isEqualTo(expression);
     }
 
     @ParameterizedTest

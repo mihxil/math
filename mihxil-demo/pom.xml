@@ -37,6 +37,10 @@
     </dependency>
     <dependency>
       <groupId>org.meeuw.math</groupId>
+      <artifactId>mihxil-math-symbolic</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.meeuw.math</groupId>
       <artifactId>mihxil-shapes</artifactId>
     </dependency>
     <dependency>

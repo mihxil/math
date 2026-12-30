@@ -55,6 +55,10 @@
       <groupId>org.meeuw.math</groupId>
       <artifactId>mihxil-math-parser</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.meeuw.math</groupId>
+      <artifactId>mihxil-math-symbolic</artifactId>
+    </dependency>
     <!--
       Deliberately not aggregated:
        - mihxil-theories: test support code, it has no tests of its own.

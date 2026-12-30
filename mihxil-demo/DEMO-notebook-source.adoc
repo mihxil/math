@@ -1,7 +1,7 @@
 [#demo_notebook]
 = Notebook
 
-A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see link:{site}#_math_parser[`mihxil-math-parser`,window=_blank]. Enter one, and it is simplified, or ask for something else:
+A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see link:{site}#_math_symbolic[`mihxil-math-symbolic`,window=_blank]. Enter one, and it is simplified, or ask for something else:
 
 [TIP]
 ====

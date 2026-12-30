@@ -13,9 +13,10 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.math.arithmetic.ast;
+package org.meeuw.math.symbolic;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.*;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;

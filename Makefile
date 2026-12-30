@@ -19,6 +19,7 @@ jars:  ## copy jars
 	cp -au $(M2_REPO)/$(GROUP_PATH)/mihxil-math/$(VERSION)/mihxil-math-$(VERSION).jar ./docs/resources/jars/
 	cp -au $(M2_REPO)/$(GROUP_PATH_CONFIG)/mihxil-configuration/$(VERSION)/mihxil-configuration-$(VERSION).jar ./docs/resources/jars/
 	cp -au $(M2_REPO)/$(GROUP_PATH)/mihxil-math-parser/$(VERSION)/mihxil-math-parser-$(VERSION).jar ./docs/resources/jars/
+	cp -au $(M2_REPO)/$(GROUP_PATH)/mihxil-math-symbolic/$(VERSION)/mihxil-math-symbolic-$(VERSION).jar ./docs/resources/jars/
 	cp -au $(M2_REPO)/$(GROUP_PATH)/mihxil-algebra/$(VERSION)/mihxil-algebra-$(VERSION).jar ./docs/resources/jars/
 	cp -au $(M2_REPO)/$(GROUP_PATH_TIME)/mihxil-time/$(VERSION)/mihxil-time-$(VERSION).jar ./docs/resources/jars/
 	cp -au mihxil-demo/target/original-mihxil-demo-$(VERSION).jar ./docs/resources/jars/

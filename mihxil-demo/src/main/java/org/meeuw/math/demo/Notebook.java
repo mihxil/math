@@ -27,6 +27,8 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.symbolic.Differentiator;
+import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 /**
@@ -86,7 +88,7 @@ public class Notebook {
         }
         Matcher function = FUNCTION.matcher(trimmed);
         if (!function.matches() || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
-            return parse(trimmed).simplify(FIELD);
+            return Simplifier.simplify(parse(trimmed), FIELD);
         }
         String name = function.group(1);
         List<String> arguments = arguments(function.group(2));
@@ -101,19 +103,19 @@ public class Notebook {
                 if (!variable.matches("\\p{Alpha}\\w*")) {
                     throw new IllegalArgumentException("Not a variable: " + variable);
                 }
-                yield expression(arguments.get(0)).derivative(variable, FIELD);
+                yield Differentiator.derivative(expression(arguments.get(0)), variable, FIELD);
             }
             case "Expand" -> {
                 arity(name, arguments, 1);
-                yield expression(arguments.get(0)).expand(FIELD);
+                yield Simplifier.expand(expression(arguments.get(0)), FIELD);
             }
             case "Factor" -> {
                 arity(name, arguments, 1);
-                yield expression(arguments.get(0)).factor(FIELD);
+                yield Simplifier.factor(expression(arguments.get(0)), FIELD);
             }
             case "Together" -> {
                 arity(name, arguments, 1);
-                yield expression(arguments.get(0)).together(FIELD);
+                yield Simplifier.together(expression(arguments.get(0)), FIELD);
             }
             case "N" -> {
                 arity(name, arguments, 1);

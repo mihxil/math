@@ -13,8 +13,9 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.test.math.arithmetic.ast;
+package org.meeuw.test.math.symbolic;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -22,6 +23,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
@@ -29,6 +31,8 @@ import org.meeuw.math.abstractalgebra.fractions.Fractions;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.symbolic.Differentiator;
+import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.assertj.core.api.Assertions.*;
@@ -91,7 +95,7 @@ class SimplifierTest {
     })
     void reals(String formula, String expected) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
-        assertThat(ExpressionFormatter.unicode(expression.simplify(RealField.INSTANCE))).isEqualTo(expected);
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(expression, RealField.INSTANCE))).isEqualTo(expected);
     }
 
     @ParameterizedTest
@@ -107,7 +111,7 @@ class SimplifierTest {
     })
     void fractions(String formula, String expected) {
         Expression<Fraction> expression = AST.formula(formula, Fractions.INSTANCE);
-        assertThat(ExpressionFormatter.unicode(expression.simplify(Fractions.INSTANCE))).isEqualTo(expected);
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(expression, Fractions.INSTANCE))).isEqualTo(expected);
     }
 
     @ParameterizedTest
@@ -134,7 +138,7 @@ class SimplifierTest {
     })
     void derivatives(String formula, String expected) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
-        assertThat(ExpressionFormatter.unicode(expression.derivative("x", RealField.INSTANCE))).isEqualTo(expected);
+        assertThat(ExpressionFormatter.unicode(Differentiator.derivative(expression, "x", RealField.INSTANCE))).isEqualTo(expected);
     }
 
     @ParameterizedTest
@@ -153,7 +157,7 @@ class SimplifierTest {
     })
     void together(String formula, String expected) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
-        Expression<RealNumber> together = expression.together(RealField.INSTANCE);
+        Expression<RealNumber> together = Simplifier.together(expression, RealField.INSTANCE);
         assertThat(ExpressionFormatter.unicode(together)).isEqualTo(expected);
         Map<String, RealNumber> values = Map.of("x", RealNumber.of(0.7), "y", RealNumber.of(1.3));
         Function<String, Optional<RealNumber>> lookup = name -> Optional.ofNullable(values.get(name));
@@ -171,7 +175,7 @@ class SimplifierTest {
         "sin(x) * (sin(x) + 1)          | sin(x)² + sin(x)",
     })
     void expand(String formula, String expected) {
-        check(formula, AST.formula(formula, RealField.INSTANCE).expand(RealField.INSTANCE), expected);
+        check(formula, Simplifier.expand(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
     }
 
     @ParameterizedTest
@@ -204,7 +208,7 @@ class SimplifierTest {
         "7                              | 7",
     })
     void factor(String formula, String expected) {
-        check(formula, AST.formula(formula, RealField.INSTANCE).factor(RealField.INSTANCE), expected);
+        check(formula, Simplifier.factor(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
     }
 
     /**
@@ -213,10 +217,10 @@ class SimplifierTest {
      */
     @Test
     void exactWithRoundValueNotation() {
-        Expression<RealNumber> derivative = AST.formula("x^3 / 3 - x", RealField.INSTANCE).simplify(RealField.INSTANCE).derivative("x", RealField.INSTANCE);
+        Expression<RealNumber> derivative = Differentiator.derivative(Simplifier.simplify(AST.formula("x^3 / 3 - x", RealField.INSTANCE), RealField.INSTANCE), "x", RealField.INSTANCE);
         String factored = ConfigurationService.withAspect(UncertaintyConfiguration.class,
             c -> c.withNotation(UncertaintyConfiguration.Notation.ROUND_VALUE),
-            () -> ExpressionFormatter.unicode(derivative.simplify(RealField.INSTANCE).factor(RealField.INSTANCE))
+            () -> ExpressionFormatter.unicode(Simplifier.factor(Simplifier.simplify(derivative, RealField.INSTANCE), RealField.INSTANCE))
         );
         assertThat(factored).isEqualTo("(x + 1) (x - 1)");
     }
@@ -226,8 +230,8 @@ class SimplifierTest {
      */
     @Test
     void factorOfDerivative() {
-        Expression<RealNumber> derivative = AST.formula("x^3 / 3 - x", RealField.INSTANCE).derivative("x", RealField.INSTANCE);
-        assertThat(ExpressionFormatter.unicode(derivative.factor(RealField.INSTANCE))).isEqualTo("(x + 1) (x - 1)");
+        Expression<RealNumber> derivative = Differentiator.derivative(AST.formula("x^3 / 3 - x", RealField.INSTANCE), "x", RealField.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(Simplifier.factor(derivative, RealField.INSTANCE))).isEqualTo("(x + 1) (x - 1)");
     }
 
     @ParameterizedTest
@@ -236,7 +240,7 @@ class SimplifierTest {
         "x^2 - 1 / 9                    | 1/9 (3 x + 1) (3 x - 1)",
     })
     void factorFractions(String formula, String expected) {
-        assertThat(ExpressionFormatter.unicode(AST.formula(formula, Fractions.INSTANCE).factor(Fractions.INSTANCE))).isEqualTo(expected);
+        assertThat(ExpressionFormatter.unicode(Simplifier.factor(AST.formula(formula, Fractions.INSTANCE), Fractions.INSTANCE))).isEqualTo(expected);
     }
 
     /**
@@ -248,6 +252,38 @@ class SimplifierTest {
         Function<String, Optional<RealNumber>> lookup = name -> Optional.ofNullable(values.get(name));
         assertThat(AST.formula(ExpressionFormatter.formula(result), RealField.INSTANCE, lookup).eval().doubleValue())
             .isCloseTo(AST.formula(formula, RealField.INSTANCE, lookup).eval().doubleValue(), within(1e-9));
+    }
+
+    /**
+     * What it makes can be written as a formula that is parsed back, see {@link ExpressionFormatter#formula(Expression)}.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "2 * x^2 + 3 * x - 5",
+        "-x^2",
+        "(-x)^2",
+        "-(x + 1)",
+        "x - (y - z)",
+        "x / (y * z)",
+        "(x / y) / z",
+        "x^(y^z)",
+        "(x^y)^z",
+        "2^-1",
+        "sin(x)^2 + cos(-x)",
+        "sqrt(x + 1) * ln(x) / exp(x)",
+        "abs(x - 1)",
+        "pi * r^2",
+        "x * -3",
+        "x - -3",
+    })
+    void formulaIsParsedBack(String formula) {
+        Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
+        for (Expression<RealNumber> e : List.of(Simplifier.simplify(expression, RealField.INSTANCE), Differentiator.derivative(expression, "x", RealField.INSTANCE))) {
+            String written = ExpressionFormatter.formula(e);
+            assertThat(AST.formula(written, RealField.INSTANCE))
+                .as("%s -> %s", ExpressionFormatter.unicode(e), written)
+                .isEqualTo(e);
+        }
     }
 
     /**
@@ -272,7 +308,7 @@ class SimplifierTest {
     void slopes(String formula) {
         double h = 1e-6;
         for (double x : new double[]{0.3, 0.7, 1.4}) {
-            Expression<RealNumber> derivative = formula(formula, x).derivative("x", RealField.INSTANCE);
+            Expression<RealNumber> derivative = Differentiator.derivative(formula(formula, x), "x", RealField.INSTANCE);
             double slope = (formula(formula, x + h).eval().doubleValue() - formula(formula, x - h).eval().doubleValue()) / (2 * h);
             assertThat(derivative.eval().doubleValue())
                 .as("%s at %s: %s", formula, x, ExpressionFormatter.unicode(derivative))
@@ -297,13 +333,13 @@ class SimplifierTest {
     })
     void sameValue(String formula) {
         Expression<RealNumber> expression = formula(formula, 0.9);
-        assertThat(expression.simplify(RealField.INSTANCE).eval().doubleValue())
+        assertThat(Simplifier.simplify(expression, RealField.INSTANCE).eval().doubleValue())
             .isCloseTo(expression.eval().doubleValue(), within(1e-9));
     }
 
     @Test
     void unknownDerivative() {
-        assertThatThrownBy(() -> AST.formula("decimal(x)", RealField.INSTANCE).derivative("x", RealField.INSTANCE))
+        assertThatThrownBy(() -> Differentiator.derivative(AST.formula("decimal(x)", RealField.INSTANCE), "x", RealField.INSTANCE))
             .isInstanceOf(IllegalArgumentException.class);
     }
 }

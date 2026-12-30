@@ -7,6 +7,7 @@ module org.mihxil.demo {
     requires org.meeuw.math.algebras;
     requires org.meeuw.math;
     requires org.meeuw.math.parser;
+    requires org.meeuw.math.symbolic;
     requires org.meeuw.math.shapes;
     requires java.xml;
 

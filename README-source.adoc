@@ -60,6 +60,9 @@ It is mainly a hobby project, though several things are used in production. Ever
 |<<_math_parser,math parser>>
 |`org.meeuw.math:mihxil-math-parser`
 |Parsing expressions to syntax trees of algebraic elements.
+|<<_math_symbolic,math symbolic>>
+|`org.meeuw.math:mihxil-math-symbolic`
+|Simplifying, differentiating and factoring those expressions.
 |<<_physics,physics>>
 |`org.meeuw.math:mihxil-physics`
 |Physical values with units and uncertainties, and systems of measurements.
@@ -91,6 +94,8 @@ include::mihxil-algebra/README-source.adoc[leveloffset=1]
 include::mihxil-theories/README-source.adoc[leveloffset=1]
 
 include::mihxil-math-parser/README-source.adoc[leveloffset=1]
+
+include::mihxil-math-symbolic/README-source.adoc[leveloffset=1]
 
 include::mihxil-physics/README-source.adoc[leveloffset=1]
 
