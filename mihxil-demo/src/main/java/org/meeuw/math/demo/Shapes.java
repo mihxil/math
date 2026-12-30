@@ -126,7 +126,7 @@ public class Shapes {
      * @param type                   the {@link Type#name() name} of a type
      * @param height                 for the types that have a height, how high they are relative to their edge or
      *                               radius; the second radius of an ellipse, or semi-axis of an ellipsoid, relative to the
-     *                               first. Defaults to 1
+     *                               first; the radius of the hole of a torus relative to that of its tube. Defaults to 1
      * @param ratio                  the second ratio of the {@link Type#ratioLabel() type}, like the offset of the top
      *                               side of a parallelogram relative to its base, or the third semi-axis of an ellipsoid
      *                               relative to the first. Defaults to {@value #RATIO}
@@ -386,6 +386,7 @@ public class Shapes {
         result.add(new Type("FRUSTUM", "Frustum (top half the base)", "Other polyhedra", 3, true, true, "Height / edge"));
         result.add(new Type("SPHERE", "Sphere", "Round solids", 3, false, false, null));
         result.add(new Type("ELLIPSOID", "Ellipsoid", "Round solids", 3, false, true, "Semi-axis b / a", false, "Semi-axis c / a", 0.1));
+        result.add(new Type("TORUS", "Torus", "Round solids", 3, false, true, "Hole / tube radius"));
         result.add(new Type("CYLINDER", "Cylinder", "Round solids", 3, false, true, "Height / radius"));
         result.add(new Type("CONE", "Cone", "Round solids", 3, false, true, "Height / radius"));
         result.add(new Type("CONICAL_FRUSTUM", "Frustum of a cone (top half the base)", "Round solids", 3, false, true, "Height / radius"));
@@ -682,6 +683,8 @@ public class Shapes {
         return switch (type) {
             case "SPHERE" -> new Sphere<>(size);
             case "ELLIPSOID" -> new Ellipsoid<>(size, height, third);
+            // the height is the radius of the hole, so that any positive one gives a ring torus
+            case "TORUS" -> new Torus<>(size.plus(height), size);
             case "CYLINDER" -> new Cylinder<>(size, height);
             case "CONE" -> new Cone<>(size, height);
             case "CONICAL_FRUSTUM" -> conicalFrustum(size, height);

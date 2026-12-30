@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.demo;
 
+import lombok.extern.log4j.Log4j2;
+
 import org.junit.jupiter.api.Test;
 
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -26,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+@Log4j2
 class ShapesTest {
 
     @Test
@@ -36,7 +39,7 @@ class ShapesTest {
             .contains("\"name\":\"RHOMBIC_DODECAHEDRON\"")
             .contains("\"label\":\"Truncated icosahedron\"")
             .contains("\"name\":\"CONE\"");
-        assertThat(Shapes.typeList()).hasSize(16 + 5 + 13 + 13 + 6 + 5);
+        assertThat(Shapes.typeList()).hasSize(16 + 5 + 13 + 13 + 6 + 6);
     }
 
     /**
@@ -53,6 +56,20 @@ class ShapesTest {
         String without = Shapes.svg("type=ELLIPSOID&height=0.8&ratio=0.4&angle=30&info=true&grid=true");
         assertThat(with).contains("<math");
         assertThat(without).contains("volume: ").doesNotContain("<math");
+    }
+
+    @Test
+    void torus() throws Exception {
+        assertThat(Shapes.formulas("type=TORUS")).contains("<math", "volume: ", "surface area: ");
+        long start = System.nanoTime();
+        String still = Shapes.svg("type=TORUS&height=0.5&angle=40&fill=%23cc9944");
+        long between = System.nanoTime();
+        String turning = Shapes.svg("type=TORUS&height=0.5&angle=40&fill=%23cc9944&period=10");
+        long end = System.nanoTime();
+        log.info("torus standing still: {} ms, {} characters; turning: {} ms, {} characters",
+            (between - start) / 1_000_000, still.length(), (end - between) / 1_000_000, turning.length());
+        assertThat(still).contains("<polyline").doesNotContain("<animate");
+        assertThat(turning).contains("<animate", "clipPath");
     }
 
     /**
