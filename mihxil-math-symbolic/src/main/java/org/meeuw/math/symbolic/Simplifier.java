@@ -20,6 +20,8 @@ import java.util.*;
 import java.util.function.Predicate;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -845,10 +847,24 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * A number as a fraction of integers, numerator and denominator, if it is one, exactly.
      */
     private Optional<BigInteger[]> rational(E value) {
+        return rationalValue(value);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Optional<BigInteger[]> rationalValue(Object value) {
         if (value instanceof org.meeuw.math.numbers.Quotient quotient) {
             return Optional.of(new BigInteger[]{quotient.quotientNumerator(), quotient.quotientDenominator()});
         }
-        if (value instanceof Number number && acceptable(value) && Double.isFinite(number.doubleValue())) {
+        if (value instanceof AlgebraicNumber algebraic) {
+            // a Number, but not one that its double is
+            return algebraic.isRational()
+                ? Optional.of(new BigInteger[]{algebraic.toRational().getNumerator(), algebraic.toRational().getDenominator()})
+                : Optional.empty();
+        }
+        if (value instanceof AbstractComplexNumber<?, ?, ?, ?> complex) {
+            return complex.getImaginary().isZero() ? rationalValue(complex.getReal()) : Optional.empty();
+        }
+        if (value instanceof Number number && acceptable((E) value) && Double.isFinite(number.doubleValue())) {
             java.math.BigDecimal decimal = new java.math.BigDecimal(Double.toString(number.doubleValue()));
             if (decimal.scale() <= 0) {
                 return Optional.of(new BigInteger[]{decimal.toBigIntegerExact(), BigInteger.ONE});
@@ -1225,11 +1241,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (sum.isEmpty()) {
             return Optional.of(0L);
         }
-        if (sum.size() == 1 && sum.keySet().iterator().next().isOne()
-            && sum.values().iterator().next() instanceof Number number) {
-            double value = number.doubleValue();
-            if (value == Math.rint(value) && Math.abs(value) <= MAX_EXPONENT) {
-                return Optional.of((long) value);
+        if (sum.size() == 1 && sum.keySet().iterator().next().isOne()) {
+            Optional<BigInteger[]> rational = rational(sum.values().iterator().next());
+            if (rational.isPresent() && rational.get()[0].mod(rational.get()[1].abs()).signum() == 0) {
+                BigInteger n = rational.get()[0].divide(rational.get()[1]);
+                if (n.abs().compareTo(BigInteger.valueOf(MAX_EXPONENT)) <= 0) {
+                    return Optional.of(n.longValue());
+                }
             }
         }
         return Optional.empty();
@@ -1269,8 +1287,33 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return one != null && (one.equals(value) || value.equals(one));
     }
 
+    /**
+     * Whether it is written with a minus sign: if it is negative, or, of a complex number, if the first of its real and
+     * imaginary parts that is not zero is.
+     */
     private boolean isNegative(E value) {
-        return negatable && value instanceof SignedNumber<?> signed && signed.isNegative();
+        if (!negatable) {
+            return false;
+        }
+        if (value instanceof AbstractComplexNumber<?, ?, ?, ?> complex) {
+            return complex.getReal().isZero() ? negative(complex.getImaginary()) : negative(complex.getReal());
+        }
+        return negative(value);
+    }
+
+    private static boolean negative(Object value) {
+        return value instanceof SignedNumber<?> signed && signed.isNegative();
+    }
+
+    /**
+     * The expression with every variable with the name replaced, like {@code i} by the imaginary unit.
+     *
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> substitute(Expression<E> expression, String name, Expression<E> replacement) {
+        return Integrator.replace(expression, new Variable<E>(name, () -> {
+            throw new UnsupportedOperationException(name);
+        }), replacement);
     }
 
     /**

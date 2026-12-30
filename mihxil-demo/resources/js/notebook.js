@@ -2,7 +2,7 @@ import { BaseClass } from './base.js';
 
 // if the page is served by the demo server, it evaluates instead: the JAX-RS annotations of Notebook
 BaseClass.service('org.meeuw.math.demo.Notebook', 'notebook', {
-    evaluate: {path: 'evaluate', parameters: ['input']}
+    evaluate: {path: 'evaluate', parameters: ['input', 'field']}
 });
 
 /**
@@ -13,6 +13,7 @@ export class Notebook extends BaseClass {
     constructor() {
         super("#notebook", 'org.meeuw.math.demo.Notebook');
         this.input = this.form.querySelector("#notebook_input");
+        this.field = this.form.querySelector("#notebook_field");
         this.cells = this.form.querySelector("ol.cells");
         this.count = this.form.querySelector("label[for=notebook_input] .count");
         // the inputs, and the outputs as formulas, of the cells, the first being In[1] and Out[1]
@@ -30,7 +31,7 @@ export class Notebook extends BaseClass {
             return;
         }
         try {
-            const result = JSON.parse(await Notebook.evaluate(this.substituted(entered)));
+            const result = JSON.parse(await Notebook.evaluate(this.substituted(entered), this.field.value));
             this.inputs.push(entered);
             this.outputs.push(result.formula);
             this.cell(this.outputs.length, entered, result);

@@ -254,9 +254,11 @@ public final class ExpressionFormatter {
                     return Written.of(quotient.quotientNumerator() + separator + quotient.quotientDenominator(), PRODUCT);
                 }
                 if (style == Style.FORMULA) {
+                    String written = String.valueOf(value.getValue());
+                    // a number that is written as one, like a complex number that is an integer, needs no quotes
                     String text = value.getValue() instanceof SizeableScalar<?, ?> scalar ?
                         scalar.bigDecimalValue().stripTrailingZeros().toPlainString() :
-                        "\"" + value.getValue() + "\"";
+                        written.matches("-?\\d+(\\.\\d+)?") ? written : "\"" + written + "\"";
                     return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
                 }
                 String text = number(value.getValue());

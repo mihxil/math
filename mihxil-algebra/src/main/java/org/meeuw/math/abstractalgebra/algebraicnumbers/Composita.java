@@ -71,7 +71,7 @@ final class Composita {
             if (r.gcd(r.derivative()).degree() > 0) {
                 continue;
             }
-            AlgebraicNumber gamma = nearest(r, alpha.add(beta.multiply(BigDecimal.valueOf(k)), PRECISION));
+            AlgebraicNumber gamma = AlgebraicNumberField.nearest(r, alpha.add(beta.multiply(BigDecimal.valueOf(k)), PRECISION), PRECISION);
             AlgebraicNumberField field = gamma.getStructure();
             Polynomial<RationalNumber> minimal = field.getMinimalPolynomial();
             RationalNumber kr = RationalNumber.of(k);
@@ -89,6 +89,7 @@ final class Composita {
             AlgebraicNumber betaInGamma = root(g, f, field, field.generator(), field.element(kr.negation()));
             field.embed(b, betaInGamma);
             field.embed(a, field.generator().minus(betaInGamma.times(kr)));
+            field.parts(a, b);
             return field;
         }
     }
@@ -107,25 +108,6 @@ final class Composita {
             values.add(g.resultant(shifted));
         }
         return RATIONAL_POLYNOMIALS.interpolate(points, values);
-    }
-
-    /**
-     * The real root of {@code r} nearest to {@code value}, as the generator of its field.
-     */
-    private static AlgebraicNumber nearest(Polynomial<RationalNumber> r, BigDecimal value) {
-        AlgebraicNumber result = null;
-        BigDecimal distance = null;
-        for (AlgebraicNumber root : AlgebraicNumberField.realRoots(r)) {
-            BigDecimal d = root.approximate(PRECISION).subtract(value).abs();
-            if (distance == null || d.compareTo(distance) < 0) {
-                result = root;
-                distance = d;
-            }
-        }
-        if (result == null) {
-            throw new IllegalStateException(r + " has no real roots");
-        }
-        return result;
     }
 
     /**

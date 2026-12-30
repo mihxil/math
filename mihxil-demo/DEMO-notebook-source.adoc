@@ -12,6 +12,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
 - `N[...]` gives the value, if there are no variables, like `N[sin(pi / 4)]`
 - `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it.
 - the arrow keys bring back what was entered before
+- the numbers are real, or, if you choose ℚ̄, algebraic: then `i` is the imaginary unit, numbers and their square roots are exact, like `sqrt(2) * sqrt(8)`, which is `4`, and `sqrt(-4)`, which is `2 i`, and they are written with square roots and `i`. There are no functions like `sin` then.
 ====
 
 ++++
@@ -19,6 +20,12 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
   <ol class="cells" aria-live="polite">
    <!-- the inputs and outputs, filled by notebook.js -->
   </ol>
+  <label for="notebook_field">of</label>
+  <select id="notebook_field" name="field" title="the field of the numbers">
+    <option value="real" selected>ℝ, the real numbers</option>
+    <option value="algebraic">ℚ̄, the algebraic numbers, exactly</option>
+  </select>
+  <br />
   <label for="notebook_input">In[<span class="count">1</span>]:=</label>
   <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 * x * (x + 1) - x^2" />
   <datalist id="notebook_input-examples">
@@ -44,6 +51,10 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
+    <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
+    <option value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
+    <option value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
+    <option value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
   <br />

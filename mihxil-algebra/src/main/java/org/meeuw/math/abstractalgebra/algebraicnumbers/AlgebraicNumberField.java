@@ -15,7 +15,9 @@
  */
 package org.meeuw.math.abstractalgebra.algebraicnumbers;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.MathContext;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
@@ -67,6 +69,11 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     public static final AlgebraicNumberField CUBE_ROOT_OF_TWO = of(
         PolynomialRing.RATIONAL_POLYNOMIALS.fromString("x^3 - 2"), 0);
 
+    /**
+     * The rational numbers, as the field of the root of {@code x}.
+     */
+    static final AlgebraicNumberField RATIONALS = of(PolynomialRing.RATIONAL_POLYNOMIALS.newElement(RationalNumber.ZERO, RationalNumber.ONE), 0);
+
     private final Polynomial<RationalNumber> minimal;
     private final int index;
     private final List<Polynomial<RationalNumber>> sturm;
@@ -85,6 +92,22 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
      * The fields that are known to be contained in this one, with what their {@link #generator()} is in this one.
      */
     private final Map<AlgebraicNumberField, AlgebraicNumber> embeddings = new ConcurrentHashMap<>();
+
+    /**
+     * If it is the compositum of two fields, those.
+     */
+    private volatile List<AlgebraicNumberField> parts = List.of();
+
+    /**
+     * If {@link #generator() α} is the square root of a number, that number.
+     */
+    private volatile AlgebraicNumber radicand;
+
+    /**
+     * How the numbers of a compositum are written in products of powers of the generators of its parts, once that is
+     * calculated, see {@link Terms}.
+     */
+    volatile Terms.Basis basis;
 
     /**
      * The field of a real root of an irreducible polynomial.
@@ -138,6 +161,63 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         this.upper = intervals.get(index)[1];
         this.zero = new AlgebraicNumber(this, ring.zero());
         this.one = new AlgebraicNumber(this, ring.one());
+        if (minimal.degree() == 2 && minimal.getCoefficient(1).isZero() && index == 1) {
+            this.radicand = element(minimal.getCoefficient(0).negation());
+        }
+    }
+
+    /**
+     * The two fields of which this is the {@link #compositum(AlgebraicNumberField) compositum}, if it was made as one
+     * (and did not contain one of them), and otherwise none.
+     *
+     * @since 1.1
+     */
+    public List<AlgebraicNumberField> getParts() {
+        return parts;
+    }
+
+    /**
+     * If {@link #generator() α} is known to be the (positive) square root of a number: that number. So {@code 2} for
+     * {@code ℚ(√2)}, and {@code 1 + √2} for the field that {@link AlgebraicNumber#squareRoot()} of {@code 1 + √2} is
+     * in.
+     *
+     * @since 1.1
+     */
+    public Optional<AlgebraicNumber> getRadicand() {
+        return Optional.ofNullable(radicand);
+    }
+
+    void parts(AlgebraicNumberField a, AlgebraicNumberField b) {
+        if (parts.isEmpty() && radicand == null) {
+            parts = List.of(a, b);
+        }
+    }
+
+    void radicand(AlgebraicNumber number) {
+        if (radicand == null && parts.isEmpty()) {
+            radicand = number;
+        }
+    }
+
+    /**
+     * The real root of a polynomial nearest to a value, as the generator of its field, of the root of the
+     * irreducible factor of which it is: so that {@code value} is that root, if it is one, when it is given precisely
+     * enough to tell the roots apart.
+     */
+    static AlgebraicNumber nearest(Polynomial<RationalNumber> polynomial, BigDecimal value, MathContext context) {
+        AlgebraicNumber result = null;
+        BigDecimal distance = null;
+        for (AlgebraicNumber root : realRoots(polynomial)) {
+            BigDecimal d = root.approximate(context).subtract(value).abs();
+            if (distance == null || d.compareTo(distance) < 0) {
+                result = root;
+                distance = d;
+            }
+        }
+        if (result == null) {
+            throw new IllegalStateException(polynomial + " has no real roots");
+        }
+        return result;
     }
 
     /**
@@ -447,6 +527,14 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
      * @see <a href="https://en.wikipedia.org/wiki/Geometrical_properties_of_polynomial_roots#Lagrange's_and_Cauchy's_bounds">Wikipedia:
      * Geometrical properties of polynomial roots, Lagrange's and Cauchy's bounds</a>
      */
+    /**
+     * Disjoint intervals, each with one of the real roots of an irreducible polynomial, from small to large.
+     */
+    static List<RationalNumber[]> isolatingIntervals(Polynomial<RationalNumber> irreducible) {
+        List<Polynomial<RationalNumber>> sturm = sturm(irreducible);
+        return isolate(sturm, rootCount(sturm));
+    }
+
     private static List<RationalNumber[]> isolate(List<Polynomial<RationalNumber>> sturm, int count) {
         Polynomial<RationalNumber> polynomial = sturm.get(0);
         List<RationalNumber[]> result = new ArrayList<>();

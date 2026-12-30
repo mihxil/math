@@ -197,7 +197,12 @@ public abstract class AbstractComplexNumber<
             }
 
             if (! imAbs.isOne()) {
-                result.append(imString);
+                // a sum, like 1 + √2, in brackets, and something written with a minus sign, though positive, too
+                if (imString.contains(" + ") || imString.contains(" - ") || imString.startsWith("-")) {
+                    result.append('(').append(imString).append(')');
+                } else {
+                    result.append(imString);
+                }
             }
             result.append("i");
         }

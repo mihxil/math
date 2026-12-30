@@ -20,6 +20,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
+import org.meeuw.math.arithmetic.ast.Expression;
 import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
 
 import static org.assertj.core.api.Assertions.*;
@@ -59,14 +61,62 @@ class NotebookTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "  ", "D[x]", "D[x, 2]", "Integrate[exp(x^2), x]", "Integrate[x, 2]", "N[x]", "x +", "D[x, x] + D[y, x]"})
     void wrong(String input) {
-        assertThatThrownBy(() -> Notebook.evaluate(input)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Notebook.evaluate(input, "real")).isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"D[x^2 * sin(x), x]", "x / (y * z) - -x^2"})
     void json(String input) {
-        String json = Notebook.evaluate(input);
+        String json = Notebook.evaluate(input, "real");
         assertThat(json).startsWith("{\"mathml\":\"<math").contains("\"text\":", "\"formula\":");
+    }
+
+    /**
+     * In the algebraic numbers, numbers are exact, also square roots, and written with square roots and {@code i}.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "(1 + 2 * i)^2                       | -3 + 4 i",
+        "sqrt(-4) + sqrt(2) * sqrt(8)        | 4 + 2 i",
+        "1 / (sqrt(2) + sqrt(3))             | -√2 + √3",
+        "sqrt(3 + 4 * i)                     | 2 + i",
+        "sqrt(i)                             | √2 / 2 + √2 i / 2",
+        "1 / (1 + i)                         | 1 / 2 - i / 2",
+        "sqrt(1 + sqrt(2))^2                 | 1 + √2",
+        "x^2 + sqrt(2) * x + 1/2             | x² + √2 x + 1 / 2",
+        "D[(x + i)^2, x]                     | 2 x + 2 i",
+        "Expand[(x - sqrt(2)) * (x + sqrt(2))] | x² - 2",
+        "Factor[x^2 - 4]                     | (x + 2) (x - 2)",
+        "N[sqrt(8)]                          | 2 √2",
+        "Integrate[1 / (x^2 + 1), x]         | atan(x)",
+    })
+    void algebraic(String input, String expected) {
+        assertThat(ExpressionFormatter.unicode(Notebook.written(Notebook.expression(input, ComplexAlgebraicNumbers.INSTANCE), ComplexAlgebraicNumbers.INSTANCE)))
+            .isEqualTo(expected);
+    }
+
+    /**
+     * What is written can be entered again, as the formula that the page keeps of it.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"(1 + 2 * i)^2", "sqrt(i)", "1 / (1 + i)", "sqrt(1 + sqrt(2)) + x", "sqrt(2) / 3 - i * x"})
+    void algebraicFormulaIsEnteredAgain(String input) {
+        ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
+        Expression<?> written = Notebook.written(Notebook.expression(input, field), field);
+        Expression<?> again = Notebook.written(Notebook.expression(ExpressionFormatter.formula(written), field), field);
+        assertThat(ExpressionFormatter.unicode(again)).isEqualTo(ExpressionFormatter.unicode(written));
+        assertThat(Notebook.evaluate(input, "algebraic")).contains("\"text\":\"" + ExpressionFormatter.unicode(written));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sin(x)", "N[x]", "x +", "exp(x)"})
+    void algebraicWrong(String input) {
+        assertThatThrownBy(() -> Notebook.evaluate(input, "algebraic")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void unknownField() {
+        assertThatThrownBy(() -> Notebook.evaluate("x", "quaternions")).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -1,0 +1,179 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.symbolic;
+
+import java.math.BigInteger;
+import java.util.*;
+
+import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.arithmetic.ast.*;
+
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
+import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.NEGATION;
+import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.SQRT;
+
+/**
+ * Writes {@link ComplexAlgebraicNumber algebraic numbers} in expressions as they are usually written: with square roots
+ * and {@code i}, like {@code √2 / 2 + √3 i}, rather than as a number, so that they are written like that by
+ * {@link ExpressionFormatter} too, also as formulas that can be parsed again. See {@link AlgebraicNumber#terms()}.
+ *
+ * @since 1.1
+ */
+public final class AlgebraicNumbers {
+
+    private static final ComplexAlgebraicNumbers FIELD = ComplexAlgebraicNumbers.INSTANCE;
+
+    private AlgebraicNumbers() {
+    }
+
+    /**
+     * The expression, with every number in it that is not an integer written as an expression of integers, square
+     * roots and {@code i}.
+     */
+    public static Expression<ComplexAlgebraicNumber> written(Expression<ComplexAlgebraicNumber> expression) {
+        if (expression instanceof Value<ComplexAlgebraicNumber> value) {
+            return written(value.getValue());
+        }
+        if (expression instanceof IntPowerOperation<ComplexAlgebraicNumber> power) {
+            return new IntPowerOperation<>(written(power.getLeft()), written(power.getRight()), power.getMaxExponent());
+        }
+        if (expression instanceof BinaryOperation<ComplexAlgebraicNumber> binary) {
+            return new BinaryOperation<>(binary.getOperator(), written(binary.getLeft()), written(binary.getRight()));
+        }
+        if (expression instanceof UnaryOperation<ComplexAlgebraicNumber> unary) {
+            return new UnaryOperation<>(unary.getOperator(), written(unary.getOperand()));
+        }
+        if (expression instanceof FunctionApplication<ComplexAlgebraicNumber> application) {
+            return new FunctionApplication<>(application.getFunction(), written(application.getArgument()));
+        }
+        return expression;
+    }
+
+    /**
+     * The number, as {@code a + b i}, with {@code a} and {@code b} written with square roots.
+     */
+    public static Expression<ComplexAlgebraicNumber> written(ComplexAlgebraicNumber number) {
+        AlgebraicNumber real = number.getReal();
+        AlgebraicNumber imaginary = number.getImaginary();
+        if (imaginary.isZero()) {
+            return written(real);
+        }
+        Value<ComplexAlgebraicNumber> i = new Value<>(FIELD.i());
+        boolean negative = imaginary.signum() < 0;
+        if (negative) {
+            imaginary = imaginary.negation();
+        }
+        Expression<ComplexAlgebraicNumber> imaginaryPart;
+        if (imaginary.isOne()) {
+            imaginaryPart = i;
+        } else {
+            Expression<ComplexAlgebraicNumber> b = written(imaginary);
+            // i / 3, rather than (1 / 3) i
+            if (b instanceof BinaryOperation<ComplexAlgebraicNumber> quotient && quotient.getOperator() == DIVISION) {
+                Expression<ComplexAlgebraicNumber> numerator = quotient.getLeft();
+                imaginaryPart = new BinaryOperation<>(DIVISION, isOne(numerator) ? i : new BinaryOperation<>(MULTIPLICATION, numerator, i), quotient.getRight());
+            } else {
+                imaginaryPart = new BinaryOperation<>(MULTIPLICATION, b, i);
+            }
+        }
+        if (real.isZero()) {
+            return negative ? new UnaryOperation<>(NEGATION, imaginaryPart) : imaginaryPart;
+        }
+        return new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, written(real), imaginaryPart);
+    }
+
+    /**
+     * A real algebraic number, as the sum of its {@link AlgebraicNumber#terms()}: rational numbers, as integers divided
+     * by integers, times products of square roots (or of other generators, as numbers).
+     */
+    public static Expression<ComplexAlgebraicNumber> written(AlgebraicNumber number) {
+        if (number.isRational()) {
+            return rational(number.toRational());
+        }
+        Expression<ComplexAlgebraicNumber> result = null;
+        for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : number.terms().entrySet()) {
+            RationalNumber c = term.getValue();
+            boolean negative = result != null && c.signum() < 0;
+            if (negative) {
+                c = c.negation();
+            }
+            Expression<ComplexAlgebraicNumber> product = null;
+            List<Map.Entry<AlgebraicNumber, Integer>> factors = new ArrayList<>(term.getKey().entrySet());
+            factors.sort(Comparator.comparing(f -> f.getKey().toString()));
+            for (Map.Entry<AlgebraicNumber, Integer> factor : factors) {
+                Expression<ComplexAlgebraicNumber> generator = generator(factor.getKey());
+                if (factor.getValue() > 1) {
+                    generator = new IntPowerOperation<>(generator, integer(factor.getValue()));
+                }
+                product = product == null ? generator : new BinaryOperation<>(MULTIPLICATION, product, generator);
+            }
+            Expression<ComplexAlgebraicNumber> written = times(c, product);
+            result = result == null ? written : new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, result, written);
+        }
+        return result;
+    }
+
+    /**
+     * {@code c} times the product, as {@code p product / q}, for {@code c = p / q}.
+     */
+    private static Expression<ComplexAlgebraicNumber> times(RationalNumber c, Expression<ComplexAlgebraicNumber> product) {
+        if (product == null) {
+            return rational(c);
+        }
+        Expression<ComplexAlgebraicNumber> result = product;
+        if (c.getNumerator().abs().equals(BigInteger.ONE)) {
+            if (c.signum() < 0) {
+                result = new UnaryOperation<>(NEGATION, result);
+            }
+        } else {
+            result = new BinaryOperation<>(MULTIPLICATION, integer(c.getNumerator()), result);
+        }
+        if (!c.getDenominator().equals(BigInteger.ONE)) {
+            result = new BinaryOperation<>(DIVISION, result, integer(c.getDenominator()));
+        }
+        return result;
+    }
+
+    private static Expression<ComplexAlgebraicNumber> generator(AlgebraicNumber generator) {
+        Optional<AlgebraicNumber> radicand = generator.getStructure().getRadicand();
+        if (radicand.isPresent()) {
+            return new UnaryOperation<>(SQRT, written(radicand.get()));
+        }
+        return new Value<>(ComplexAlgebraicNumber.of(generator, generator.getStructure().zero()));
+    }
+
+    private static boolean isOne(Expression<ComplexAlgebraicNumber> expression) {
+        return expression instanceof Value<ComplexAlgebraicNumber> value && value.getValue().isOne();
+    }
+
+    private static Expression<ComplexAlgebraicNumber> rational(RationalNumber r) {
+        if (r.getDenominator().equals(BigInteger.ONE)) {
+            return integer(r.getNumerator());
+        }
+        return new BinaryOperation<>(DIVISION, integer(r.getNumerator()), integer(r.getDenominator()));
+    }
+
+    private static Value<ComplexAlgebraicNumber> integer(long i) {
+        return integer(BigInteger.valueOf(i));
+    }
+
+    private static Value<ComplexAlgebraicNumber> integer(BigInteger i) {
+        return new Value<>(ComplexAlgebraicNumber.of(RationalNumber.of(i)));
+    }
+}

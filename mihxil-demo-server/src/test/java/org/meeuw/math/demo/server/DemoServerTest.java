@@ -179,6 +179,8 @@ class DemoServerTest {
     @Test
     void notebook() throws Exception {
         assertThat(get("/api/notebook/evaluate?input=D%5Bx%5E3%2C%20x%5D").body()).contains("\"text\":\"3 x²\"");
+        // (1 + 2 * i)^2, in the algebraic numbers
+        assertThat(get("/api/notebook/evaluate?field=algebraic&input=(1%20%2B%202%20*%20i)%5E2").body()).contains("\"text\":\"-3 + 4 i\"");
         HttpResponse<String> wrong = get("/api/notebook/evaluate?input=N%5Bx%5D");
         assertThat(wrong.statusCode()).isEqualTo(400);
         assertThat(wrong.body()).contains("No value for x");

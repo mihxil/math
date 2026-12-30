@@ -18,18 +18,19 @@ package org.meeuw.math.demo;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.abstractalgebra.AlgebraicElement;
+import org.meeuw.math.abstractalgebra.AlgebraicStructure;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
-import org.meeuw.math.symbolic.Differentiator;
-import org.meeuw.math.symbolic.Integrator;
-import org.meeuw.math.symbolic.Simplifier;
+import org.meeuw.math.symbolic.*;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 /**
@@ -44,7 +45,11 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
  *     <li>{@code N[expression]}, its value, if it has no variables.</li>
  * </ul>
  * They can be nested, like {@code D[D[x^3, x], x]}. The expressions are of {@link RealField real numbers}, and may
- * have any name as a variable, except those of constants, like {@code pi} and {@code e}.
+ * have any name as a variable, except those of constants, like {@code pi} and {@code e}. Or of the
+ * {@link ComplexAlgebraicNumbers algebraic numbers}, if that is the {@code field}: then {@code i} is the imaginary unit,
+ * numbers, also square roots, are exact, so {@code sqrt(2) * sqrt(8)} is {@code 4} and {@code sqrt(-4)} is
+ * {@code 2 i}, and they are written with square roots and {@code i}. There are no functions like {@code sin} then, and
+ * {@code N} gives the exact value.
  * <p>
  * Like {@link DateParser}, it runs in the browser, or is a REST service of the demo server.
  *
@@ -54,6 +59,14 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 public class Notebook {
 
     static final RealField FIELD = RealField.INSTANCE;
+
+    /**
+     * The fields that expressions can be of, by the {@code field} that {@link #evaluate(String, String)} gets.
+     */
+    static final Map<String, AlgebraicStructure<?>> FIELDS = Map.of(
+        "real", RealField.INSTANCE,
+        "algebraic", ComplexAlgebraicNumbers.INSTANCE
+    );
 
     private static final Pattern FUNCTION = Pattern.compile("(\\p{Alpha}+)\\s*\\[(.*)]", Pattern.DOTALL);
 
@@ -65,6 +78,7 @@ public class Notebook {
 
     /**
      * @param input what is entered, like {@code D[x^2 * sin(x), x]}
+     * @param field the field of the expressions: {@code real} (the default), or {@code algebraic}, see {@link #FIELDS}
      * @return a JSON object with the result as MathML ({@code mathml}), in unicode ({@code text}), and as a formula that can be
      * entered again ({@code formula}), see {@link ExpressionFormatter}
      * @throws IllegalArgumentException if it can't be evaluated, with the reason
@@ -72,8 +86,12 @@ public class Notebook {
     @GET
     @Path("evaluate")
     @Produces(MediaType.APPLICATION_JSON)
-    public static String evaluate(@QueryParam("input") @DefaultValue("") String input) {
-        Expression<RealNumber> result = expression(input);
+    public static String evaluate(@QueryParam("input") @DefaultValue("") String input, @QueryParam("field") @DefaultValue("real") String field) {
+        AlgebraicStructure<?> structure = FIELDS.get(field);
+        if (structure == null) {
+            throw new IllegalArgumentException("Unknown field " + field + ", known are " + new TreeSet<>(FIELDS.keySet()));
+        }
+        Expression<?> result = written(expression(input, structure), structure);
         return Json.of(Json.fields(
             "mathml", ExpressionFormatter.mathml(result),
             "text", ExpressionFormatter.unicode(result),
@@ -81,50 +99,65 @@ public class Notebook {
         ));
     }
 
-    // tag::evaluate[]
     static Expression<RealNumber> expression(String input) {
+        return expression(input, FIELD);
+    }
+
+    /**
+     * Algebraic numbers as they are usually written, with square roots and {@code i}, see {@link AlgebraicNumbers}.
+     */
+    @SuppressWarnings("unchecked")
+    static Expression<?> written(Expression<?> expression, AlgebraicStructure<?> field) {
+        if (field == ComplexAlgebraicNumbers.INSTANCE) {
+            return AlgebraicNumbers.written((Expression<ComplexAlgebraicNumber>) expression);
+        }
+        return expression;
+    }
+
+    // tag::evaluate[]
+    static <E extends AlgebraicElement<E>> Expression<E> expression(String input, AlgebraicStructure<E> field) {
         String trimmed = input.strip();
         if (trimmed.isEmpty()) {
             throw new IllegalArgumentException("Nothing entered");
         }
         Matcher function = FUNCTION.matcher(trimmed);
         if (!function.matches() || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
-            return Simplifier.simplify(parse(trimmed), FIELD);
+            return Simplifier.simplify(parse(trimmed, field), field);
         }
         String name = function.group(1);
         if (name.equalsIgnoreCase("RootSum")) {
             // a sum over roots, which the parser reads
-            return Simplifier.simplify(parse(trimmed), FIELD);
+            return Simplifier.simplify(parse(trimmed, field), field);
         }
         List<String> arguments = arguments(function.group(2));
         return switch (name) {
             case "Simplify" -> {
                 arity(name, arguments, 1);
-                yield expression(arguments.get(0));
+                yield expression(arguments.get(0), field);
             }
             case "D" -> {
                 arity(name, arguments, 2);
-                yield Differentiator.derivative(expression(arguments.get(0)), variable(arguments.get(1)), FIELD);
+                yield Differentiator.derivative(expression(arguments.get(0), field), variable(arguments.get(1)), field);
             }
             case "Integrate" -> {
                 arity(name, arguments, 2);
-                yield Integrator.integral(expression(arguments.get(0)), variable(arguments.get(1)), FIELD);
+                yield Integrator.integral(expression(arguments.get(0), field), variable(arguments.get(1)), field);
             }
             case "Expand" -> {
                 arity(name, arguments, 1);
-                yield Simplifier.expand(expression(arguments.get(0)), FIELD);
+                yield Simplifier.expand(expression(arguments.get(0), field), field);
             }
             case "Factor" -> {
                 arity(name, arguments, 1);
-                yield Simplifier.factor(expression(arguments.get(0)), FIELD);
+                yield Simplifier.factor(expression(arguments.get(0), field), field);
             }
             case "Together" -> {
                 arity(name, arguments, 1);
-                yield Simplifier.together(expression(arguments.get(0)), FIELD);
+                yield Simplifier.together(expression(arguments.get(0), field), field);
             }
             case "N" -> {
                 arity(name, arguments, 1);
-                yield new Value<>(value(expression(arguments.get(0))));
+                yield new Value<>(value(expression(arguments.get(0), field)));
             }
             default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Simplify and Together");
         };
@@ -135,12 +168,18 @@ public class Notebook {
      * The formula parsed, with its numbers exact, whatever the {@link UncertaintyConfiguration#getNotation() notation of
      * uncertainties} is ({@link UncertaintyConfiguration.Notation#ROUND_VALUE} would read {@code 2} as {@code 2 ± 0.5}).
      */
-    private static Expression<RealNumber> parse(String formula) {
+    @SuppressWarnings("unchecked")
+    private static <E extends AlgebraicElement<E>> Expression<E> parse(String formula, AlgebraicStructure<E> field) {
         try {
-            return ConfigurationService.withAspect(UncertaintyConfiguration.class,
+            Expression<E> parsed = ConfigurationService.withAspect(UncertaintyConfiguration.class,
                 c -> c.withNotation(UncertaintyConfiguration.Notation.PLUS_MINUS),
-                () -> AST.formula(formula, FIELD)
+                () -> AST.formula(formula, field)
             );
+            if (field instanceof ComplexAlgebraicNumbers algebraic) {
+                // i is the imaginary unit, not a variable
+                parsed = Simplifier.substitute(parsed, "i", new Value<>((E) algebraic.i()));
+            }
+            return parsed;
         } catch (IllegalArgumentException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -148,7 +187,7 @@ public class Notebook {
         }
     }
 
-    private static RealNumber value(Expression<RealNumber> expression) {
+    private static <E extends AlgebraicElement<E>> E value(Expression<E> expression) {
         try {
             return expression.eval();
         } catch (RuntimeException e) {

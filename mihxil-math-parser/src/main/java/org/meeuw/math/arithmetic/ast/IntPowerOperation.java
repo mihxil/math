@@ -64,13 +64,35 @@ public class IntPowerOperation<E extends AlgebraicElement<E>> extends BinaryOper
     @Override
     public E eval() {
         E exponent = getRight().eval();
-        if (!(exponent instanceof Number number) || number.doubleValue() != Math.rint(number.doubleValue())) {
-            throw new IllegalPowerException("The exponent is not an integer: " + exponent, getLeft() + "^" + exponent);
-        }
-        if (Math.abs(number.doubleValue()) > maxExponent) {
+        long n = integer(exponent);
+        if (Math.abs(n) > maxExponent) {
             throw new IllegalPowerException("The exponent is larger than " + maxExponent + ": " + exponent, getLeft() + "^" + exponent);
         }
-        return BasicAlgebraicIntOperator.POWER.apply(getLeft().eval(), number.intValue());
+        return BasicAlgebraicIntOperator.POWER.apply(getLeft().eval(), (int) n);
+    }
+
+    /**
+     * The exponent as an integer: a {@link Number} that is one, or else an element that is written as one, and is
+     * equal to that integer as an element of its structure (like the complex number {@code 2}).
+     */
+    private long integer(E exponent) {
+        if (exponent instanceof Number number) {
+            if (number.doubleValue() == Math.rint(number.doubleValue())) {
+                return number.longValue();
+            }
+        } else {
+            String text = exponent.toString().strip();
+            if (text.matches("-?\\d{1,18}")) {
+                try {
+                    if (exponent.getStructure().fromString(text).equals(exponent)) {
+                        return Long.parseLong(text);
+                    }
+                } catch (RuntimeException e) {
+                    // not an integer then
+                }
+            }
+        }
+        throw new IllegalPowerException("The exponent is not an integer: " + exponent, getLeft() + "^" + exponent);
     }
 
     @Override

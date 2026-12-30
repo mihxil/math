@@ -33,6 +33,7 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.*;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.numbers.SignedNumber;
+import org.meeuw.math.text.TextUtils;
 
 import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_POLYNOMIALS;
 
@@ -160,6 +161,58 @@ public class AlgebraicNumber extends Number implements
             result[i] = polynomial.getCoefficient(i);
         }
         return result;
+    }
+
+    /**
+     * The non-negative square root, exactly: in this field, if it is in it, and otherwise in the
+     * {@link AlgebraicNumberField#compositum(AlgebraicNumberField) compositum} of this field and that of the root, of
+     * which the {@link AlgebraicNumberField#getRadicand() radicand} is this number. The root is the root of
+     * {@code m(y²)}, for {@code m} the {@link #minimalPolynomial() minimal polynomial} of this number, that is nearest
+     * to an approximation of it, with 60 digits (our choice). Of a rational number it is a rational number times
+     * {@code √d}, for an integer {@code d} without square factors: {@code √8} is {@code 2 √2}.
+     *
+     * @throws IllegalSqrtException if it is negative
+     * @since 1.1
+     */
+    public AlgebraicNumber squareRoot() {
+        int signum = signum();
+        if (signum < 0) {
+            throw new IllegalSqrtException("Not a real number", "√(" + this + ")");
+        }
+        if (signum == 0) {
+            return this;
+        }
+        if (isRational()) {
+            AlgebraicNumber root = Terms.squareRoot(toRational());
+            return root.in(field.compositum(root.getStructure()));
+        }
+        Polynomial<RationalNumber> m = minimalPolynomial();
+        RationalNumber[] coefficients = new RationalNumber[2 * m.degree() + 1];
+        Arrays.fill(coefficients, RationalNumber.ZERO);
+        for (int i = 0; i <= m.degree(); i++) {
+            coefficients[2 * i] = m.getCoefficient(i);
+        }
+        MathContext context = new MathContext(60);
+        AlgebraicNumber root = AlgebraicNumberField.nearest(RATIONAL_POLYNOMIALS.newElement(coefficients),
+            approximate(context).sqrt(context), context);
+        AlgebraicNumberField rootField = root.getStructure();
+        if (rootField.getDegree() > 2 || !rootField.getRadicand().isPresent()) {
+            rootField.radicand(this);
+        }
+        return root.in(field.compositum(rootField));
+    }
+
+    /**
+     * This number as a sum of rational numbers times products of powers of the generators of the fields it is made
+     * of: those that are not a {@link AlgebraicNumberField#compositum(AlgebraicNumberField) compositum}. So
+     * {@code √2 + √3}, rather than a polynomial in the generator of their compositum, and powers of square roots are
+     * reduced with their {@link AlgebraicNumberField#getRadicand() radicand}. The key of the product {@code 1} is
+     * empty; {@code 0} has no terms.
+     *
+     * @since 1.1
+     */
+    public Map<Map<AlgebraicNumber, Integer>, RationalNumber> terms() {
+        return Terms.of(this);
     }
 
     /**
@@ -496,7 +549,30 @@ public class AlgebraicNumber extends Number implements
         if (field.equals(that.field)) {
             return polynomial.equals(that.polynomial);
         }
-        return minimalPolynomial().equals(that.minimalPolynomial()) && minus(that).isZero();
+        if (!minimalPolynomial().equals(that.minimalPolynomial())) {
+            return false;
+        }
+        // roots of the same irreducible polynomial, so equal if the same root, which is cheaper to find out than their
+        // difference, in a compositum of the fields
+        List<RationalNumber[]> intervals = AlgebraicNumberField.isolatingIntervals(minimalPolynomial());
+        return rootIndex(intervals) == that.rootIndex(intervals);
+    }
+
+    /**
+     * Which of the intervals it is in, of the real roots of its minimal polynomial. It is irrational, so not on the
+     * rational bounds of one, and with bounds narrow enough it is inside one.
+     */
+    private int rootIndex(List<RationalNumber[]> intervals) {
+        RationalNumber width = RationalNumber.ONE;
+        while (true) {
+            RationalNumber[] bounds = bounds(width);
+            for (int i = 0; i < intervals.size(); i++) {
+                if (bounds[0].compareTo(intervals.get(i)[0]) > 0 && bounds[1].compareTo(intervals.get(i)[1]) < 0) {
+                    return i;
+                }
+            }
+            width = width.dividedBy(16);
+        }
     }
 
     /**
@@ -508,10 +584,54 @@ public class AlgebraicNumber extends Number implements
     }
 
     /**
-     * The polynomial in {@code α}, with the name of {@code α}, like {@code 1 + 2·√2}.
+     * The polynomial in {@code α}, with the name of {@code α}, like {@code 1 + 2·√2}, or, if it is not just a polynomial
+     * in a square root of a rational number, or one of degree more than 2, its {@link #terms()}, like
+     * {@code √2 + √3}, or {@code √(1 + √2)}.
      */
     @Override
     public String toString() {
-        return isRational() ? toRational().toString() : polynomial.toString();
+        if (isRational()) {
+            return toRational().toString();
+        }
+        if (field.getParts().isEmpty() && (field.getDegree() > 2 && field.getRadicand().isEmpty() || Terms.isSquareRoot(field))) {
+            return polynomial.toString();
+        }
+        StringBuilder result = new StringBuilder();
+        for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : terms().entrySet()) {
+            RationalNumber c = term.getValue();
+            if (!result.isEmpty()) {
+                result.append(c.signum() < 0 ? " - " : " + ");
+                c = c.abs();
+            }
+            List<String> factors = new ArrayList<>();
+            for (Map.Entry<AlgebraicNumber, Integer> factor : term.getKey().entrySet()) {
+                factors.add(generator(factor.getKey()) + (factor.getValue() > 1 ? TextUtils.superscript(factor.getValue()) : ""));
+            }
+            Collections.sort(factors);
+            String product = String.join("·", factors);
+            if (product.isEmpty()) {
+                result.append(c);
+            } else if (c.isOne()) {
+                result.append(product);
+            } else if (c.negation().isOne()) {
+                result.append('-').append(product);
+            } else {
+                result.append(c).append('·').append(product);
+            }
+        }
+        return result.toString();
+    }
+
+    /**
+     * How a generator of a field that is not a compositum is written: as the square root of its radicand, or by the
+     * name of the field.
+     */
+    private static String generator(AlgebraicNumber generator) {
+        Optional<AlgebraicNumber> radicand = generator.getStructure().getRadicand();
+        if (radicand.isPresent()) {
+            String r = radicand.get().toString();
+            return "√" + (r.matches("\\d+") ? r : "(" + r + ")");
+        }
+        return generator.getStructure().getRing().getVariable();
     }
 }
