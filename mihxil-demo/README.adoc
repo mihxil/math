@@ -1975,6 +1975,7 @@ Expressions can be simplified and differentiated, see link:{site}#_math_parser[`
     <option value="x / 3 + x / 6"></option>
     <option value="x * x^2 / x"></option>
     <option value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
+    <option value="(x^3 - x) / (x^2 + x)">common factors cancelled</option>
     <option value="D[x^3 - 2 * x, x]">a derivative</option>
     <option value="D[x * sin(x), x]">the product rule</option>
     <option value="D[x / (x + 1), x]">the quotient rule</option>
