@@ -11,6 +11,8 @@ export class DynamicDate extends BaseClass {
     constructor() {
         super("#dynamicdate", 'org.meeuw.math.demo.DateParser');
         this.input = this.form.querySelector("#dynamicdate_toparse");
+        // it is parsed as soon as the demo is in view
+        this.urlParameters({date: this.input});
         this.listening = false;
         this.typingTimer = null;
     }

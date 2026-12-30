@@ -187,7 +187,8 @@ export class BaseClass {
      * @param className the name of the java class
      * @param path      where the service is, relative to the services of the server
      * @param methods   by the name of each static method of the class: the path of it, relative to that of the
-     *                  service, and the names of its parameters, in order
+     *                  service, and the names of its parameters, in order, or {@code query: true} if its one
+     *                  argument is the query itself, like {@code type=CUBE&info=true}
      */
     static service(className, path, methods) {
         BaseClass.services.set(className, {path, methods});
@@ -201,12 +202,15 @@ export class BaseClass {
         const remote = {};
         for (const [name, method] of Object.entries(methods)) {
             remote[name] = async (...args) => {
-                const query = new URLSearchParams();
-                method.parameters.forEach((parameter, i) => {
-                    if (args[i] !== undefined && args[i] !== null) {
-                        query.set(parameter, String(args[i]));
-                    }
-                });
+                // either the one argument is the query itself, or each is a parameter of it
+                const query = method.query ? String(args[0] ?? '') : new URLSearchParams();
+                if (!method.query) {
+                    method.parameters.forEach((parameter, i) => {
+                        if (args[i] !== undefined && args[i] !== null) {
+                            query.set(parameter, String(args[i]));
+                        }
+                    });
+                }
                 const response = await fetch(`${API}/${path}/${method.path}?${query}`);
                 const text = await response.text();
                 if (!response.ok) {
@@ -499,6 +503,54 @@ export class BaseClass {
         };
         window.addEventListener('hashchange', activateIfTarget);
         await activateIfTarget();
+    }
+
+    /**
+     * Keeps the values of the inputs in the query of the URL, so that what is entered can be bookmarked: they are
+     * filled from it now, and it is updated when they change. Only values that differ from the default of the input
+     * are in it.
+     *
+     * @param parameters the inputs, by the names of their parameters
+     * @return whether a value was in the URL
+     */
+    urlParameters(parameters) {
+        this.parameters = parameters;
+        const params = new URLSearchParams(location.search);
+        let found = false;
+        for (const [name, input] of Object.entries(parameters)) {
+            const value = params.get(name);
+            if (value !== null) {
+                input.value = value;
+                found = true;
+            }
+            input.addEventListener('input', () => this.updateUrl());
+        }
+        return found;
+    }
+
+    /**
+     * Puts the values of the {@link #urlParameters inputs} in the query of the URL. Other parameters and the hash
+     * are left alone.
+     */
+    updateUrl() {
+        if (!this.parameters) {
+            return;
+        }
+        const url = new URL(location.href);
+        for (const [name, input] of Object.entries(this.parameters)) {
+            if (input.value !== input.defaultValue && input.value !== '') {
+                url.searchParams.set(name, input.value);
+            } else {
+                url.searchParams.delete(name);
+            }
+        }
+        if (url.href !== location.href) {
+            try {
+                history.replaceState(history.state, '', url);
+            } catch (e) { // some browsers limit how often this can be done
+                console.log("Could not update URL", e);
+            }
+        }
     }
 
     /**
