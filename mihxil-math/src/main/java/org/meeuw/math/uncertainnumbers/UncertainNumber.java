@@ -128,10 +128,9 @@ public interface UncertainNumber<N extends Number>
         N newValue = operations().multiply(getValue(), multiplier.getValue());
         return new ImmutableUncertainNumber<N>(
             newValue,
-            () -> operations().multiplicationUncertainty(
-                newValue,
-                getFractionalUncertainty(),
-                multiplier.getFractionalUncertainty()
+            () -> operations().productUncertainty(
+                getValue(), getUncertainty(),
+                multiplier.getValue(), multiplier.getUncertainty()
             )
         );
     }

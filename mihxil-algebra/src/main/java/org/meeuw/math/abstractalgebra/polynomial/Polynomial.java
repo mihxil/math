@@ -7,6 +7,8 @@ import java.util.Objects;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.ArrayUtils;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.exceptions.DivisionByZeroException;
+import org.meeuw.math.exceptions.NotInvertibleException;
 import org.meeuw.math.text.TextUtils;
 
 /**
@@ -77,6 +79,153 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         Class<E> eClass = this.ring.getCoefficientRing().getElementClass();
         E[] trimmed = ArrayUtils.removeTrailingIf(AdditiveMonoidElement::isZero, eClass,  result);
         return new Polynomial<>(ring, trimmed);
+    }
+
+    /**
+     * The highest power of the variable that has a coefficient that is not zero, or {@code -1} for the polynomial
+     * {@code 0}.
+     *
+     * @since 1.1
+     */
+    public int degree() {
+        int degree = coefficients.length - 1;
+        while (degree >= 0 && coefficients[degree].isZero()) {
+            degree--;
+        }
+        return degree;
+    }
+
+    /**
+     * The coefficient of the {@code i}-th power of the variable, which is zero if {@code i} is larger than the
+     * {@link #degree()}.
+     *
+     * @since 1.1
+     */
+    public E getCoefficient(int i) {
+        return i < coefficients.length ? coefficients[i] : ring.getCoefficientRing().zero();
+    }
+
+    /**
+     * The coefficient of the highest power, the {@link #degree()}.
+     *
+     * @throws DivisionByZeroException for the polynomial {@code 0}, which has none
+     * @since 1.1
+     */
+    public E getLeadingCoefficient() {
+        int degree = degree();
+        if (degree < 0) {
+            throw new DivisionByZeroException("The polynomial 0 has no leading coefficient", toString());
+        }
+        return coefficients[degree];
+    }
+
+    /**
+     * A quotient and a remainder, see {@link #dividedWithRemainder(Polynomial)}.
+     *
+     * @since 1.1
+     */
+    public record Division<E extends AbelianRingElement<E>>(Polynomial<E> quotient, Polynomial<E> remainder) {
+    }
+
+    /**
+     * Euclidean division: the quotient {@code q} and the remainder {@code r} of which the degree is lower than that of
+     * the divisor {@code d}, with {@code this = q d + r}. The leading coefficient of the divisor must be invertible,
+     * which it is if the coefficients are those of a {@link Field}, like the rational numbers.
+     *
+     * @throws DivisionByZeroException if the divisor is {@code 0}
+     * @throws NotInvertibleException  if its leading coefficient is not invertible
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_long_division">Wikipedia: Polynomial long division</a>
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public Division<E> dividedWithRemainder(Polynomial<E> divisor) {
+        int m = divisor.degree();
+        E inverse = inverse(divisor.getLeadingCoefficient());
+        Class<E> eClass = ring.getCoefficientRing().getElementClass();
+        E zero = ring.getCoefficientRing().zero();
+        int n = degree();
+        E[] remainder = Arrays.copyOf(coefficients, Math.max(n + 1, 0));
+        E[] quotient = (E[]) Array.newInstance(eClass, Math.max(0, n - m + 1));
+        Arrays.fill(quotient, zero);
+        for (int i = n; i >= m; i--) {
+            E c = remainder[i].times(inverse);
+            quotient[i - m] = c;
+            for (int j = 0; j <= m; j++) {
+                remainder[i - m + j] = remainder[i - m + j].minus(c.times(divisor.coefficients[j]));
+            }
+        }
+        return new Division<>(ring.newElement(quotient), ring.newElement(remainder));
+    }
+
+    /**
+     * The greatest common divisor, made monic (with leading coefficient {@code 1}), by the Euclidean algorithm. That of
+     * two zeros is zero.
+     *
+     * @throws NotInvertibleException if a leading coefficient is not invertible in the meantime, which can't happen if
+     *                                the coefficients are those of a {@link Field}
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Euclidean_algorithm">Wikipedia:
+     * Polynomial greatest common divisor, Euclidean algorithm</a>
+     * @since 1.1
+     */
+    public Polynomial<E> gcd(Polynomial<E> other) {
+        return extendedGcd(other).gcd();
+    }
+
+    /**
+     * The greatest common divisor {@code g} of this {@code a} and an other {@code b}, and polynomials {@code s} and
+     * {@code t}, with {@code s a + t b = g}: Bézout's identity.
+     *
+     * @since 1.1
+     */
+    public record Bezout<E extends AbelianRingElement<E>>(Polynomial<E> gcd, Polynomial<E> s, Polynomial<E> t) {
+    }
+
+    /**
+     * The greatest common divisor, made monic, with the coefficients of Bézout's identity, by the extended Euclidean
+     * algorithm.
+     *
+     * @throws NotInvertibleException if a leading coefficient is not invertible in the meantime, which can't happen if
+     *                                the coefficients are those of a {@link Field}
+     * @see #gcd(Polynomial)
+     * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#Polynomial_extended_Euclidean_algorithm">Wikipedia:
+     * Extended Euclidean algorithm, Polynomial extended Euclidean algorithm</a>
+     * @since 1.1
+     */
+    public Bezout<E> extendedGcd(Polynomial<E> other) {
+        Polynomial<E> r0 = this;
+        Polynomial<E> r1 = other;
+        Polynomial<E> s0 = ring.one();
+        Polynomial<E> s1 = ring.zero();
+        Polynomial<E> t0 = ring.zero();
+        Polynomial<E> t1 = ring.one();
+        while (r1.degree() >= 0) {
+            Division<E> division = r0.dividedWithRemainder(r1);
+            Polynomial<E> s = s0.minus(division.quotient().times(s1));
+            Polynomial<E> t = t0.minus(division.quotient().times(t1));
+            r0 = r1;
+            r1 = division.remainder();
+            s0 = s1;
+            s1 = s;
+            t0 = t1;
+            t1 = t;
+        }
+        if (r0.degree() < 0) {
+            return new Bezout<>(r0, s0, t0);
+        }
+        Polynomial<E> inverse = ring.newElement(inverse(r0.getLeadingCoefficient()));
+        return new Bezout<>(r0.times(inverse), s0.times(inverse), t0.times(inverse));
+    }
+
+    @SuppressWarnings("unchecked")
+    private E inverse(E coefficient) {
+        if (coefficient.isOne() || coefficient.negation().isOne()) {
+            // 1 and -1 are their own inverses
+            return coefficient;
+        }
+        if (coefficient instanceof MultiplicativeGroupElement<?> invertible) {
+            return (E) invertible.reciprocal();
+        }
+        throw new NotInvertibleException(coefficient + " is not invertible in " + ring.getCoefficientRing());
     }
 
     @SuppressWarnings("unchecked")

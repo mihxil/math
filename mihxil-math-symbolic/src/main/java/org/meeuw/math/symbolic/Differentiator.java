@@ -162,6 +162,9 @@ public final class Differentiator<E extends AlgebraicElement<E>> {
                 case ASIN:
                     // asin'(u) = 1 / √(1 - u²)
                     return divide(one, new UnaryOperation<>(SQRT, minus(one, new UnaryOperation<>(SQR, u))));
+                case ATAN:
+                    // atan'(u) = 1 / (1 + u²)
+                    return divide(one, plus(one, new UnaryOperation<>(SQR, u)));
                 case ACOS:
                     return new UnaryOperation<>(NEGATION, divide(one, new UnaryOperation<>(SQRT, minus(one, new UnaryOperation<>(SQR, u)))));
                 default:

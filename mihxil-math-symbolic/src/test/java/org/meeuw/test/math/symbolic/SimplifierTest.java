@@ -63,7 +63,7 @@ class SimplifierTest {
         "(x^3 - x) / (x^2 + x)          | x - 1",
         "(x + 1)^2 / (x^2 - 1)          | (x + 1) / (x - 1)",
         "(x^2 + 1) / (x + 1)            | (x² + 1) / (x + 1)",
-        "(x^2 - 1) / (2 * x - 2)        | 0.5 x + 0.5",
+        "(x^2 - 1) / (2 * x - 2)        | x / 2 + 1 / 2",
         "(x^2 - y^2) / (x - y)          | x + y",
         "(x * y + x) / (y + 1)          | x",
         "x + 1 / x                      | x + 1 / x",
@@ -100,12 +100,14 @@ class SimplifierTest {
         "sinh(x)^2 - cosh(x)^2          | -1",
         "cosh(x)^2 + sinh(x)^2          | cosh(x)² + sinh(x)²",
         "1 / 3                          | 1 / 3",
-        "x^2 * 0.5^2                    | 0.25 x²",
+        "x^2 * 0.5^2                    | x² / 4",
         "x^2 * 0.1^2                    | 0.1² x²",
         "-2^2 + x                       | x - 4",
         "(-2)^2 + x                     | x + 4",
         "-x^2                           | -x²",
-        "x / 2                          | 0.5 x",
+        "x / 2                          | x / 2",
+        "(x + 1) * 2 / 3                | 2 (x + 1) / 3",
+        "(x + 1) / 6 + (x - 1) / 4      | (5 x - 1) / 12",
         "pi * r^2 * 2                   | 2 π r²",
         "sqrt(4)                        | 2",
         "sqrt(2) + sqrt(2)              | 2 √2",
@@ -118,11 +120,11 @@ class SimplifierTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "1 / 3 + 1 / 6                  | 0.5",
-        "x / 3 + x / 6                  | 0.5 x",
+        "x / 3 + x / 6                  | x / 2",
         "x / 3 - x / 3                  | 0",
-        "(x^2 - 1) / (3 * x - 3)        | 1/3 x + 1/3",
-        "x / 3 + x / 3                  | 2/3 x",
-        "(x / 3)^2                      | 1/9 x²",
+        "(x^2 - 1) / (3 * x - 3)        | x / 3 + 1 / 3",
+        "x / 3 + x / 3                  | 2 x / 3",
+        "(x / 3)^2                      | x² / 9",
         "x^2 * x^-3                     | 1 / x",
         "(2 * x)^3                      | 8 x³",
     })
@@ -142,10 +144,10 @@ class SimplifierTest {
         "sin(2 * x)                     | 2 cos(2 x)",
         "x * sin(x)                     | x cos(x) + sin(x)",
         "exp(x^2)                       | 2 x exp(x²)",
-        "exp(-x^2 / 2)                  | -x exp(-0.5 x²)",
+        "exp(-x^2 / 2)                  | -x exp(-x² / 2)",
         "ln(x)                          | 1 / x",
         "1 / x                          | -1 / x²",
-        "sqrt(x)                        | 0.5 / √x",
+        "sqrt(x)                        | 1 / (2 √x)",
         "x / (x + 1)                    | 1 / (x + 1)²",
         "1 / (x + 1)^2                  | -2 / (x + 1)³",
         "(x^2 + 1)^3                    | 6 x (x² + 1)²",
@@ -239,7 +241,7 @@ class SimplifierTest {
         "(x^2 + y^2 + 1)^2              | (x² + y² + 1)²",
         "(x^2 + y^2 + 1)^3 * (x - y)^2  | (x - y)² (x² + y² + 1)³",
         "(x^2 + y)^2 * (y^2 + 1)        | (x² + y)² (y² + 1)",
-        "2.5 * x^2 - 2.5                | 2.5 (x + 1) (x - 1)",
+        "2.5 * x^2 - 2.5                | 5 (x + 1) (x - 1) / 2",
         "7                              | 7",
     })
     void factor(String formula, String expected) {
@@ -271,8 +273,8 @@ class SimplifierTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "x^2 / 4 - 1                    | 0.25 (x + 2) (x - 2)",
-        "x^2 - 1 / 9                    | 1/9 (3 x + 1) (3 x - 1)",
+        "x^2 / 4 - 1                    | (x + 2) (x - 2) / 4",
+        "x^2 - 1 / 9                    | (3 x + 1) (3 x - 1) / 9",
     })
     void factorFractions(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(Simplifier.factor(AST.formula(formula, Fractions.INSTANCE), Fractions.INSTANCE))).isEqualTo(expected);

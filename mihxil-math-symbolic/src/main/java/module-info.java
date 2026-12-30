@@ -26,6 +26,7 @@ module org.meeuw.math.symbolic {
 
     requires transitive org.meeuw.math;
     requires transitive org.meeuw.math.parser;
+    requires org.meeuw.math.algebras;
 
     exports org.meeuw.math.symbolic;
 }

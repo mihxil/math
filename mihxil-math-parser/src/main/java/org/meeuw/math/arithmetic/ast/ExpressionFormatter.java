@@ -482,7 +482,7 @@ public final class ExpressionFormatter {
             }
             if (operator instanceof BasicAlgebraicUnaryOperator basic) {
                 String method = switch (basic) {
-                    case SQRT, SIN, COS, TAN, ASIN, ACOS, EXP, SINH, COSH -> basic.name().toLowerCase();
+                    case SQRT, SIN, COS, TAN, ASIN, ACOS, ATAN, EXP, SINH, COSH -> basic.name().toLowerCase();
                     case LN -> "log";
                     default -> null;
                 };
@@ -545,6 +545,7 @@ public final class ExpressionFormatter {
                     case SIN, COS, TAN, COT, EXP, LN, SINH, COSH -> "\\" + basic.name().toLowerCase();
                     case ASIN -> "\\arcsin";
                     case ACOS -> "\\arccos";
+                    case ATAN -> "\\arctan";
                     default -> null;
                 };
                 if (name != null) {

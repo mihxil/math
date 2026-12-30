@@ -59,6 +59,15 @@ public interface TranscendentalFunctionsNumber<
 
     @NonAlgebraic("Only calculable for numbers between -1 and 1")
     C acos();
+
+    /**
+     * Returns the arctangent of this element: the angle (between {@code -π/2} and {@code π/2}) of which it is the
+     * tangent.
+     *
+     * @see org.meeuw.math.operators.BasicAlgebraicUnaryOperator#ATAN
+     * @since 1.1
+     */
+    C atan();
     /**
      * Returns the tangents of this element. This default implementation is {@code sin().dividedBy(cos())}.
      */

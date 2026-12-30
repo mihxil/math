@@ -20,6 +20,9 @@ import java.util.*;
 import java.util.function.Predicate;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
+import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.operators.*;
@@ -75,7 +78,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private final boolean divisible;
 
     @SuppressWarnings("unchecked")
-    private Simplifier(AlgebraicStructure<E> structure) {
+    Simplifier(AlgebraicStructure<E> structure) {
         this.structure = structure;
         this.zero = structure instanceof AdditiveMonoid<?> monoid ? (E) monoid.zero() : null;
         this.one = structure instanceof MultiplicativeMonoid<?> monoid ? (E) monoid.one() : null;
@@ -548,13 +551,33 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         Factored<E> numerator = factored(fraction.numerator());
         E coefficient = numerator.coefficient();
+        // the integer the coefficient is still to be divided by, like 3 for real numbers, or 2 for 0.5
+        BigInteger divisor = BigInteger.ONE;
+        Optional<RationalNumber> coefficientFraction = fraction(coefficient);
+        if (coefficientFraction.isPresent() && !numerator.factors().isEmpty()) {
+            coefficient = integer(coefficientFraction.get().getNumerator());
+            divisor = coefficientFraction.get().getDenominator();
+        }
         List<Denominator<E>> denominators = new ArrayList<>();
         for (Denominator<E> d : fraction.denominators()) {
             Factored<E> factored = factored(d.polynomial());
-            coefficient = DIVISION.apply(coefficient, BasicAlgebraicIntOperator.POWER.apply(factored.coefficient(), (int) d.exponent()));
+            E number = BasicAlgebraicIntOperator.POWER.apply(factored.coefficient(), (int) d.exponent());
+            E divided = DIVISION.apply(coefficient, number);
+            Optional<BigInteger[]> a = rational(coefficient);
+            Optional<BigInteger[]> b = rational(number);
+            if ((!acceptable(divided) || !divisor.equals(BigInteger.ONE)) && a.isPresent() && b.isPresent()) {
+                RationalNumber quotient = RationalNumber.of(a.get()[0].multiply(b.get()[1]), a.get()[1].multiply(b.get()[0]).multiply(divisor));
+                coefficient = integer(quotient.getNumerator());
+                divisor = quotient.getDenominator();
+            } else {
+                coefficient = divided;
+            }
             for (Denominator<E> f : factored.factors()) {
                 denominators.add(new Denominator<>(f.polynomial(), f.exponent() * d.exponent()));
             }
+        }
+        if (!divisor.equals(BigInteger.ONE)) {
+            denominators.add(new Denominator<>(constant(integer(divisor)), 1));
         }
         // common factors
         List<Denominator<E>> numerators = new ArrayList<>(numerator.factors());
@@ -603,7 +626,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             .distinct()
             .sorted(Comparator.comparingInt((Expression<E> f) -> kind(f, structure)).thenComparing(ExpressionFormatter::unicode))
             .toList();
-        Map<MultivariatePolynomial.Exponents, MultivariatePolynomial.Rational> terms = new HashMap<>();
+        Map<MultivariatePolynomial.Exponents, RationalNumber> terms = new HashMap<>();
         for (Map.Entry<Monomial<E>, E> term : polynomial.entrySet()) {
             int[] exponents = new int[variables.size()];
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
@@ -616,7 +639,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (rational.isEmpty()) {
                 return itself;
             }
-            terms.put(new MultivariatePolynomial.Exponents(exponents), MultivariatePolynomial.Rational.of(rational.get()[0], rational.get()[1]));
+            terms.put(new MultivariatePolynomial.Exponents(exponents), RationalNumber.of(rational.get()[0], rational.get()[1]));
         }
         MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(new MultivariatePolynomial(variables.size(), terms));
         E coefficient = element(factorization.content());
@@ -640,16 +663,79 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return new Factored<>(coefficient, factors);
     }
 
-    private E element(MultivariatePolynomial.Rational rational) {
-        E numerator = integer(rational.numerator());
-        return rational.denominator().equals(BigInteger.ONE) ? numerator : DIVISION.apply(numerator, integer(rational.denominator()));
+    /**
+     * A quotient of two polynomials in one variable, with rational coefficients, of {@code x⁰} first.
+     */
+    record RationalFunction(Polynomial<RationalNumber> numerator, Polynomial<RationalNumber> denominator) {
+    }
+
+    /**
+     * The expression as a quotient of polynomials in the variable, if it is one, with rational coefficients, and no other
+     * variables (or functions).
+     */
+    Optional<RationalFunction> rationalFunction(Expression<E> expression, String variable) {
+        if (!divisible || !collect) {
+            return Optional.empty();
+        }
+        Fraction<E> fraction = fraction(sum(expression));
+        Optional<Polynomial<RationalNumber>> numerator = univariate(fraction.numerator(), variable);
+        if (numerator.isEmpty()) {
+            return Optional.empty();
+        }
+        Polynomial<RationalNumber> denominator = PolynomialRing.RATIONAL_POLYNOMIALS.one();
+        for (Denominator<E> d : fraction.denominators()) {
+            Optional<Polynomial<RationalNumber>> factor = univariate(d.polynomial(), variable);
+            if (factor.isEmpty() || d.exponent() > MAX_EXPONENT) {
+                return Optional.empty();
+            }
+            for (long i = 0; i < d.exponent(); i++) {
+                denominator = denominator.times(factor.get());
+            }
+        }
+        return Optional.of(new RationalFunction(numerator.get(), denominator));
+    }
+
+    private Optional<Polynomial<RationalNumber>> univariate(Map<Monomial<E>, E> polynomial, String variable) {
+        List<RationalNumber> result = new ArrayList<>();
+        for (Map.Entry<Monomial<E>, E> term : polynomial.entrySet()) {
+            Optional<BigInteger[]> coefficient = rational(term.getValue());
+            if (coefficient.isEmpty()) {
+                return Optional.empty();
+            }
+            RationalNumber c = RationalNumber.of(coefficient.get()[0], coefficient.get()[1]);
+            int degree = 0;
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                long exponent = factor.getValue();
+                if (factor.getKey() instanceof Variable<E> v && v.getName().equals(variable) && exponent > 0 && exponent <= MAX_EXPONENT) {
+                    degree = (int) exponent;
+                } else if (factor.getKey() instanceof Value<E> value && rational(value.getValue()).isPresent() && Math.abs(exponent) <= MAX_EXPONENT) {
+                    BigInteger[] number = rational(value.getValue()).get();
+                    RationalNumber r = RationalNumber.of(number[0], number[1]);
+                    for (long i = 0; i < Math.abs(exponent); i++) {
+                        c = exponent > 0 ? c.times(r) : c.dividedBy(r);
+                    }
+                } else {
+                    return Optional.empty();
+                }
+            }
+            while (result.size() <= degree) {
+                result.add(RationalNumber.ZERO);
+            }
+            result.set(degree, result.get(degree).plus(c));
+        }
+        return Optional.of(PolynomialRing.RATIONAL_POLYNOMIALS.newElement(result.toArray(new RationalNumber[0])));
+    }
+
+    private E element(RationalNumber rational) {
+        E numerator = integer(rational.getNumerator());
+        return rational.getDenominator().equals(BigInteger.ONE) ? numerator : DIVISION.apply(numerator, integer(rational.getDenominator()));
     }
 
     /**
      * The integer as an element: {@code one} times it, if that can be done, and else parsed.
      */
     @SuppressWarnings("unchecked")
-    private E integer(BigInteger integer) {
+    E integer(BigInteger integer) {
         if (one instanceof DivisibleGroupElement<?> divisible) {
             return (E) divisible.times(integer);
         }
@@ -679,6 +765,18 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         result.values().removeIf(this::isZero);
         return result;
+    }
+
+    /**
+     * The number as a fraction of integers, in lowest terms, if it is one, exactly, and not an integer.
+     */
+    private Optional<RationalNumber> fraction(E value) {
+        if (!divisible) {
+            return Optional.empty();
+        }
+        return rational(value)
+            .map(r -> RationalNumber.of(r[0], r[1]))
+            .filter(r -> !r.getDenominator().equals(BigInteger.ONE));
     }
 
     /**
@@ -1123,10 +1221,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         record Term<E extends AlgebraicElement<E>>(Monomial<E> monomial, String text, Expression<E> expression, boolean negative) {
         }
         List<Term<E>> terms = new ArrayList<>();
+        // a number on its own is written as itself, in a sum like the other terms, as a fraction if it is one
+        boolean fractions = sum.size() > 1;
         sum.forEach((monomial, coefficient) -> {
             boolean negative = isNegative(coefficient);
-            Expression<E> expression = term(monomial, negative ? NEGATION.apply(coefficient) : coefficient);
-            terms.add(new Term<>(monomial, ExpressionFormatter.unicode(term(monomial, one)), expression, negative));
+            Expression<E> expression = term(monomial, negative ? NEGATION.apply(coefficient) : coefficient, fractions);
+            terms.add(new Term<>(monomial, ExpressionFormatter.unicode(term(monomial, one, false)), expression, negative));
         });
         // the factors in the order in which they are written
         List<Expression<E>> factors = sum.keySet().stream()
@@ -1166,14 +1266,21 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     /**
      * A term: its coefficient, unless it is {@code 1}, times the factors with a positive exponent, divided by those with a
      * negative one. Numbers first, then constants, like {@code π}, then the other variables, then the others, each by how
-     * they are written.
+     * they are written. A coefficient that is a fraction of integers, exactly, is written as one, like {@code x² / 2},
+     * and not like {@code 0.5 x²}, also if the term is only a number, if {@code fractions}.
      */
-    private Expression<E> term(Monomial<E> monomial, E coefficient) {
+    private Expression<E> term(Monomial<E> monomial, E coefficient, boolean fractions) {
         List<Map.Entry<Expression<E>, Long>> factors = new ArrayList<>(monomial.factors().entrySet());
         factors.sort(Comparator.comparingInt((Map.Entry<Expression<E>, Long> f) -> kind(f.getKey(), structure))
             .thenComparing(f -> ExpressionFormatter.unicode(f.getKey())));
-        Expression<E> numerator = isOne(coefficient) && factors.stream().anyMatch(f -> f.getValue() > 0) ? null : new Value<>(coefficient);
         Expression<E> denominator = null;
+        Optional<RationalNumber> fraction = fraction(coefficient)
+            .filter(f -> fractions || !factors.isEmpty());
+        if (fraction.isPresent()) {
+            coefficient = integer(fraction.get().getNumerator());
+            denominator = new Value<>(integer(fraction.get().getDenominator()));
+        }
+        Expression<E> numerator = isOne(coefficient) && factors.stream().anyMatch(f -> f.getValue() > 0) ? null : new Value<>(coefficient);
         for (Map.Entry<Expression<E>, Long> factor : factors) {
             if (factor.getValue() > 0) {
                 Expression<E> power = power(factor.getKey(), factor.getValue());

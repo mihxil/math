@@ -319,6 +319,14 @@ public final class Fraction extends Number
         return toRealNumber().acos();
     }
 
+    /**
+     * @since 1.1
+     */
+    @Override
+    public RealNumber atan() {
+        return toRealNumber().atan();
+    }
+
     @Override
     @NonExact
     @NonAlgebraic

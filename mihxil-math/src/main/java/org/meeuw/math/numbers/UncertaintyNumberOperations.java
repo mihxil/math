@@ -51,7 +51,32 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
 
 
     /**
+     * The uncertainty of the product of {@code a ± Δa} and {@code b ± Δb}, independent:
+     * {@code √(b² Δa² + a² Δb² + Δa² Δb²)}, the standard deviation of the product of independent variables with those
+     * means and standard deviations. Unlike {@link #multiplicationUncertainty(Number, Number, Number) the fractional
+     * uncertainties}, this also holds if a value is smaller than its uncertainty, or zero: {@code (0 ± 1) (5 ± 0)} is
+     * {@code 0 ± 5}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Distribution_of_the_product_of_two_random_variables#Variance_of_the_product_of_independent_random_variables">Wikipedia:
+     * Distribution of the product of two random variables, Variance of the product of independent random variables</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulae">Wikipedia: Propagation of
+     * uncertainty, Example formulae</a>
+     * @since 1.1
+     */
+    @Formula("sqrt(b^2 * Δa^2 + a^2 * Δb^2 + Δa^2 * Δb^2)")
+    default N productUncertainty(@Symbol("a") N a, @Symbol("Δa") N da, @Symbol("b") N b, @Symbol("Δb") N db) {
+        return withUncertaintyContext(() -> {
+            N dada = sqr(da);
+            N dbdb = sqr(db);
+            return sqrt(add(add(multiply(sqr(b), dada), multiply(sqr(a), dbdb)), multiply(dada, dbdb))).getValue();
+        });
+    }
+
+    /**
      * The uncertainty propagation for multiplication (and division).
+     * <p>
+     * The fractional uncertainties are at most {@code 1}, so this is too small if a value is smaller than its
+     * uncertainty, like {@code 0 ± 1}.
      *
      * @param newValue the product (or quotient)
      * @param fractionUncertainty1 the {@link #getFractionalUncertainty(Number, Number) fractional uncertainty} of the
@@ -59,6 +84,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
      * @param fractionalUncertainty2 the fractional uncertainty of the second operand
      */
     @Formula("abs(c) * sqrt(δa^2 + δb^2)")
+    @Deprecated
     default N multiplicationUncertainty(
         @Symbol("c") N newValue,
         @Symbol("δa") N fractionUncertainty1,
@@ -127,7 +153,9 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
         @Symbol("a") final N argument,
         @Symbol("Δa") final N argumentUncertainty
     ) {
-        return withUncertaintyContext(() -> divide(argumentUncertainty, abs(max(argument, roundingUncertainty(argument)))).getValue());
+        // the rounding uncertainty of the argument, in the context of the value, not of the uncertainty
+        final N rounding = roundingUncertainty(argument);
+        return withUncertaintyContext(() -> divide(argumentUncertainty, abs(max(argument, rounding))).getValue());
     }
 
     /**
@@ -139,9 +167,11 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
         @Symbol("Δa") final N argumentUncertainty,
         @Symbol("c") final N result
     ) {
+        // the rounding uncertainty of the result, in the context of the value, not of the uncertainty
+        final N rounding = roundingUncertainty(result);
         return withUncertaintyContext(() ->
-            max(roundingUncertainty(result),
-                multiply(abs(result),argumentUncertainty)
+            max(rounding,
+                multiply(abs(result), argumentUncertainty)
             )
         );
     }

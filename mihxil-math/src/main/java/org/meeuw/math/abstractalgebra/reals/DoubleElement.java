@@ -260,8 +260,8 @@ public class DoubleElement
             double newValue = this.doubleValue() * multiplier.doubleValue();
             return of(newValue,
                 Math.max(
-                    operations.multiplicationUncertainty(
-                        newValue, doubleFractionalUncertainty(), multiplier.doubleFractionalUncertainty()),
+                    operations.productUncertainty(
+                        doubleValue(), doubleUncertainty(), multiplier.doubleValue(), multiplier.doubleUncertainty()),
                     uncertaintyForDouble(newValue)
                 )
             );
@@ -372,6 +372,16 @@ public class DoubleElement
     public DoubleElement acos() {
         UncertainNumber<Double> acos = operations().acos(value, Math.max(uncertainty, uncertaintyForDouble(value)));
         return of(acos.getValue(), acos.getUncertainty());
+    }
+
+    /**
+     * {@code atan2(x, 1)}, of which the uncertainty is propagated with its derivative {@code 1/(1 + x²)}.
+     * @since 1.1
+     */
+    @Override
+    public DoubleElement atan() {
+        UncertainNumber<Double> atan = operations().atan2(value, Math.max(uncertainty, uncertaintyForDouble(value)), 1d, 0d);
+        return of(atan.getValue(), atan.getUncertainty());
     }
 
     @Override

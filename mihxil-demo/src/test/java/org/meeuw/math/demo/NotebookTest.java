@@ -42,13 +42,17 @@ class NotebookTest {
         "Factor[D[x^3 / 3 - x, x]]             | (x + 1) (x - 1)",
         "Together[D[x / (x + 1) + 1 / x, x]]   | (-2 x - 1) / (x² (x + 1)²)",
         "(x + 1)^2 - (x + 1)^2                 | 0",
+        "Integrate[x^2, x]                     | x³ / 3",
+        "Integrate[1 / (x^2 + 1), x]           | atan(x)",
+        "Integrate[x * exp(x), x]              | x exp(x) - exp(x)",
+        "D[Integrate[1 / (x^2 - 1), x], x]     | 1 / ((x + 1) (x - 1))",
     })
     void evaluate(String input, String expected) {
         assertThat(ExpressionFormatter.unicode(Notebook.expression(input))).isEqualTo(expected);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", "  ", "D[x]", "D[x, 2]", "Integrate[x, x]", "N[x]", "x +", "D[x, x] + D[y, x]"})
+    @ValueSource(strings = {"", "  ", "D[x]", "D[x, 2]", "Integrate[exp(x^2), x]", "Integrate[x, 2]", "N[x]", "x +", "D[x, x] + D[y, x]"})
     void wrong(String input) {
         assertThatThrownBy(() -> Notebook.evaluate(input)).isInstanceOf(IllegalArgumentException.class);
     }

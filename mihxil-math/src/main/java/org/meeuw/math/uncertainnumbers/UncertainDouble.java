@@ -170,8 +170,8 @@ public interface UncertainDouble
         double newValue = doubleValue() * multiplier.doubleValue();
         return immutableInstanceOfPrimitives(newValue,
             Math.max(
-                operations().multiplicationUncertainty(
-                    newValue, doubleFractionalUncertainty(), multiplier.doubleFractionalUncertainty()
+                operations().productUncertainty(
+                    doubleValue(), doubleUncertainty(), multiplier.doubleValue(), multiplier.doubleUncertainty()
                 ),
                 DoubleUtils.uncertaintyForDouble(newValue)
             )

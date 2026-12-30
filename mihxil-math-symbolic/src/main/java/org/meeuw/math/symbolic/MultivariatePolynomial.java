@@ -18,6 +18,10 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
+import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+
 /**
  * A polynomial in a number of variables (numbered from {@code 0}) with rational coefficients, calculated exactly, to
  * {@link #factor(MultivariatePolynomial) factor} it.
@@ -46,54 +50,29 @@ final class MultivariatePolynomial {
     private static final int MAX_KRONECKER_DEGREE = 400;
 
     /**
-     * A rational number, with a positive denominator, and no common divisors.
+     * The polynomial in one variable.
      */
-    record Rational(BigInteger numerator, BigInteger denominator) {
-        static final Rational ZERO = new Rational(BigInteger.ZERO, BigInteger.ONE);
-        static final Rational ONE = new Rational(BigInteger.ONE, BigInteger.ONE);
-
-        static Rational of(BigInteger numerator, BigInteger denominator) {
-            if (denominator.signum() == 0) {
-                throw new ArithmeticException("Division by zero");
+    static MultivariatePolynomial of(Polynomial<RationalNumber> polynomial) {
+        Map<Exponents, RationalNumber> terms = new HashMap<>();
+        for (int i = 0; i <= polynomial.degree(); i++) {
+            if (!polynomial.getCoefficient(i).isZero()) {
+                terms.put(new Exponents(new int[]{i}), polynomial.getCoefficient(i));
             }
-            if (denominator.signum() < 0) {
-                numerator = numerator.negate();
-                denominator = denominator.negate();
-            }
-            BigInteger gcd = numerator.gcd(denominator);
-            if (gcd.signum() == 0) {
-                return ZERO;
-            }
-            return new Rational(numerator.divide(gcd), denominator.divide(gcd));
         }
+        return new MultivariatePolynomial(1, terms);
+    }
 
-        static Rational of(BigInteger integer) {
-            return new Rational(integer, BigInteger.ONE);
+    /**
+     * This polynomial in one variable, as a {@link Polynomial} of {@link PolynomialRing#RATIONAL_POLYNOMIALS}.
+     */
+    Polynomial<RationalNumber> univariate() {
+        if (variables != 1) {
+            throw new IllegalStateException(this + " is not a polynomial in one variable");
         }
-
-        Rational plus(Rational other) {
-            return of(numerator.multiply(other.denominator).add(other.numerator.multiply(denominator)), denominator.multiply(other.denominator));
-        }
-
-        Rational times(Rational other) {
-            return of(numerator.multiply(other.numerator), denominator.multiply(other.denominator));
-        }
-
-        Rational dividedBy(Rational other) {
-            return of(numerator.multiply(other.denominator), denominator.multiply(other.numerator));
-        }
-
-        Rational negation() {
-            return new Rational(numerator.negate(), denominator);
-        }
-
-        int signum() {
-            return numerator.signum();
-        }
-
-        boolean isOne() {
-            return numerator.equals(BigInteger.ONE) && denominator.equals(BigInteger.ONE);
-        }
+        RationalNumber[] coefficients = new RationalNumber[degree(0) + 1];
+        Arrays.fill(coefficients, RationalNumber.ZERO);
+        terms.forEach((exponents, coefficient) -> coefficients[exponents.exponents()[0]] = coefficient);
+        return PolynomialRing.RATIONAL_POLYNOMIALS.newElement(coefficients);
     }
 
     /**
@@ -165,15 +144,15 @@ final class MultivariatePolynomial {
      * The polynomial as a number times polynomials (that are primitive, with integer coefficients, of which the leading
      * one is positive) to powers.
      */
-    record Factorization(Rational content, Map<MultivariatePolynomial, Integer> factors) {
+    record Factorization(RationalNumber content, Map<MultivariatePolynomial, Integer> factors) {
     }
 
     private final int variables;
-    private final SortedMap<Exponents, Rational> terms;
+    private final SortedMap<Exponents, RationalNumber> terms;
 
-    MultivariatePolynomial(int variables, Map<Exponents, Rational> terms) {
+    MultivariatePolynomial(int variables, Map<Exponents, RationalNumber> terms) {
         this.variables = variables;
-        SortedMap<Exponents, Rational> map = new TreeMap<>();
+        SortedMap<Exponents, RationalNumber> map = new TreeMap<>();
         terms.forEach((exponents, coefficient) -> {
             if (coefficient.signum() != 0) {
                 map.put(exponents, coefficient);
@@ -182,17 +161,17 @@ final class MultivariatePolynomial {
         this.terms = Collections.unmodifiableSortedMap(map);
     }
 
-    static MultivariatePolynomial constant(int variables, Rational value) {
+    static MultivariatePolynomial constant(int variables, RationalNumber value) {
         return new MultivariatePolynomial(variables, Map.of(new Exponents(new int[variables]), value));
     }
 
     static MultivariatePolynomial variable(int variables, int variable, int exponent) {
         int[] exponents = new int[variables];
         exponents[variable] = exponent;
-        return new MultivariatePolynomial(variables, Map.of(new Exponents(exponents), Rational.ONE));
+        return new MultivariatePolynomial(variables, Map.of(new Exponents(exponents), RationalNumber.ONE));
     }
 
-    SortedMap<Exponents, Rational> terms() {
+    SortedMap<Exponents, RationalNumber> terms() {
         return terms;
     }
 
@@ -204,7 +183,7 @@ final class MultivariatePolynomial {
         return terms.isEmpty() || (terms.size() == 1 && terms.firstKey().degree() == 0);
     }
 
-    Map.Entry<Exponents, Rational> leading() {
+    Map.Entry<Exponents, RationalNumber> leading() {
         return Map.entry(terms.firstKey(), terms.get(terms.firstKey()));
     }
 
@@ -217,19 +196,19 @@ final class MultivariatePolynomial {
     }
 
     MultivariatePolynomial plus(MultivariatePolynomial other) {
-        Map<Exponents, Rational> result = new HashMap<>(terms);
-        other.terms.forEach((exponents, coefficient) -> result.merge(exponents, coefficient, Rational::plus));
+        Map<Exponents, RationalNumber> result = new HashMap<>(terms);
+        other.terms.forEach((exponents, coefficient) -> result.merge(exponents, coefficient, RationalNumber::plus));
         return new MultivariatePolynomial(variables, result);
     }
 
     MultivariatePolynomial times(MultivariatePolynomial other) {
-        Map<Exponents, Rational> result = new HashMap<>();
-        terms.forEach((e1, c1) -> other.terms.forEach((e2, c2) -> result.merge(e1.times(e2), c1.times(c2), Rational::plus)));
+        Map<Exponents, RationalNumber> result = new HashMap<>();
+        terms.forEach((e1, c1) -> other.terms.forEach((e2, c2) -> result.merge(e1.times(e2), c1.times(c2), RationalNumber::plus)));
         return new MultivariatePolynomial(variables, result);
     }
 
-    MultivariatePolynomial times(Rational factor) {
-        Map<Exponents, Rational> result = new HashMap<>();
+    MultivariatePolynomial times(RationalNumber factor) {
+        Map<Exponents, RationalNumber> result = new HashMap<>();
         terms.forEach((exponents, coefficient) -> result.put(exponents, coefficient.times(factor)));
         return new MultivariatePolynomial(variables, result);
     }
@@ -250,16 +229,16 @@ final class MultivariatePolynomial {
                 return Optional.empty();
             }
         }
-        Map.Entry<Exponents, Rational> leading = divisor.leading();
+        Map.Entry<Exponents, RationalNumber> leading = divisor.leading();
         MultivariatePolynomial remainder = this;
-        Map<Exponents, Rational> quotient = new HashMap<>();
+        Map<Exponents, RationalNumber> quotient = new HashMap<>();
         while (!remainder.isZero()) {
-            Map.Entry<Exponents, Rational> term = remainder.leading();
+            Map.Entry<Exponents, RationalNumber> term = remainder.leading();
             Optional<Exponents> exponents = term.getKey().dividedBy(leading.getKey());
             if (exponents.isEmpty()) {
                 return Optional.empty();
             }
-            Rational coefficient = term.getValue().dividedBy(leading.getValue());
+            RationalNumber coefficient = term.getValue().dividedBy(leading.getValue());
             quotient.put(exponents.get(), coefficient);
             remainder = remainder.plus(divisor.times(new MultivariatePolynomial(variables, Map.of(exponents.get(), coefficient.negation()))));
         }
@@ -270,7 +249,7 @@ final class MultivariatePolynomial {
      * The coefficients of the powers of {@code variable} (from {@code 0}), which are polynomials in the other variables.
      */
     List<MultivariatePolynomial> coefficients(int variable) {
-        List<Map<Exponents, Rational>> result = new ArrayList<>();
+        List<Map<Exponents, RationalNumber>> result = new ArrayList<>();
         for (int i = 0; i <= degree(variable); i++) {
             result.add(new HashMap<>());
         }
@@ -287,14 +266,14 @@ final class MultivariatePolynomial {
      * The number by which this is divided to make it primitive, with integer coefficients without common divisors, and
      * with a positive leading coefficient.
      */
-    Rational content() {
+    RationalNumber content() {
         BigInteger numerators = BigInteger.ZERO;
         BigInteger denominators = BigInteger.ONE;
-        for (Rational coefficient : terms.values()) {
-            numerators = numerators.gcd(coefficient.numerator());
-            denominators = denominators.divide(denominators.gcd(coefficient.denominator())).multiply(coefficient.denominator());
+        for (RationalNumber coefficient : terms.values()) {
+            numerators = numerators.gcd(coefficient.getNumerator());
+            denominators = denominators.divide(denominators.gcd(coefficient.getDenominator())).multiply(coefficient.getDenominator());
         }
-        Rational content = Rational.of(numerators, denominators);
+        RationalNumber content = RationalNumber.of(numerators, denominators);
         return leading().getValue().signum() < 0 ? content.negation() : content;
     }
 
@@ -308,15 +287,15 @@ final class MultivariatePolynomial {
      * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}. Only that is not done for polynomials too large for it (of which the
      * substitution would have a degree over 400, our choice), so some of their factors may be not found.
      *
-     * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: Rational root theorem</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: RationalNumber root theorem</a>
      * @see <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">Wikipedia: Gauss's lemma (polynomials)</a>
      */
     static Factorization factor(MultivariatePolynomial polynomial) {
         if (polynomial.isZero()) {
-            return new Factorization(Rational.ZERO, Map.of());
+            return new Factorization(RationalNumber.ZERO, Map.of());
         }
-        Rational content = polynomial.content();
-        MultivariatePolynomial rest = polynomial.times(Rational.ONE.dividedBy(content));
+        RationalNumber content = polynomial.content();
+        MultivariatePolynomial rest = polynomial.times(RationalNumber.ONE.dividedBy(content));
         Map<MultivariatePolynomial, Integer> factors = new LinkedHashMap<>();
         // the powers of variables
         int[] minimal = null;
@@ -334,14 +313,14 @@ final class MultivariatePolynomial {
                 factors.merge(variable(polynomial.variables, v, 1), minimal[v], Integer::sum);
             }
         }
-        rest = rest.dividedBy(new MultivariatePolynomial(polynomial.variables, Map.of(new Exponents(minimal), Rational.ONE))).orElseThrow();
+        rest = rest.dividedBy(new MultivariatePolynomial(polynomial.variables, Map.of(new Exponents(minimal), RationalNumber.ONE))).orElseThrow();
 
         if (rest.isConstant()) {
             return new Factorization(content.times(rest.leading().getValue()), factors);
         }
         // its square-free parts, and the number they are multiplied by
         Map<MultivariatePolynomial, Integer> squareFree = squareFree(rest);
-        MultivariatePolynomial product = constant(polynomial.variables, Rational.ONE);
+        MultivariatePolynomial product = constant(polynomial.variables, RationalNumber.ONE);
         for (Map.Entry<MultivariatePolynomial, Integer> part : squareFree.entrySet()) {
             for (int i = 0; i < part.getValue(); i++) {
                 product = product.times(part.getKey());
@@ -365,11 +344,11 @@ final class MultivariatePolynomial {
                 }
                 MultivariatePolynomial other = next.dividedBy(factor.get()).orElseThrow();
                 for (MultivariatePolynomial p : List.of(factor.get(), other)) {
-                    Rational c = p.content();
+                    RationalNumber c = p.content();
                     for (int i = 0; i < multiplicity; i++) {
                         content = content.times(c);
                     }
-                    queue.push(p.times(Rational.ONE.dividedBy(c)));
+                    queue.push(p.times(RationalNumber.ONE.dividedBy(c)));
                 }
             }
         }
@@ -433,7 +412,7 @@ final class MultivariatePolynomial {
             return a.normalized();
         }
         if (a.isConstant() || b.isConstant()) {
-            return constant(a.variables, Rational.ONE);
+            return constant(a.variables, RationalNumber.ONE);
         }
         int v = a.mainVariable();
         if (b.degree(v) == 0) {
@@ -452,7 +431,7 @@ final class MultivariatePolynomial {
         }
         while (!pb.isZero()) {
             if (pb.degree(v) == 0) {
-                pa = constant(a.variables, Rational.ONE);
+                pa = constant(a.variables, RationalNumber.ONE);
                 break;
             }
             MultivariatePolynomial remainder = pa.pseudoRemainder(pb, v);
@@ -498,27 +477,27 @@ final class MultivariatePolynomial {
      * The derivative to {@code variable}.
      */
     MultivariatePolynomial derivative(int variable) {
-        Map<Exponents, Rational> result = new HashMap<>();
+        Map<Exponents, RationalNumber> result = new HashMap<>();
         terms.forEach((exponents, coefficient) -> {
             int exponent = exponents.exponents()[variable];
             if (exponent > 0) {
                 int[] lowered = exponents.exponents().clone();
                 lowered[variable]--;
-                result.merge(new Exponents(lowered), coefficient.times(Rational.of(BigInteger.valueOf(exponent))), Rational::plus);
+                result.merge(new Exponents(lowered), coefficient.times(RationalNumber.of(BigInteger.valueOf(exponent))), RationalNumber::plus);
             }
         });
         return new MultivariatePolynomial(variables, result);
     }
 
     MultivariatePolynomial minus(MultivariatePolynomial other) {
-        return plus(other.times(Rational.ONE.negation()));
+        return plus(other.times(RationalNumber.ONE.negation()));
     }
 
     /**
      * Primitive, with integer coefficients without common divisors, and a positive leading coefficient.
      */
     MultivariatePolynomial normalized() {
-        return times(Rational.ONE.dividedBy(content()));
+        return times(RationalNumber.ONE.dividedBy(content()));
     }
 
     /**
@@ -572,7 +551,7 @@ final class MultivariatePolynomial {
             for (MultivariatePolynomial a : as.get()) {
                 MultivariatePolynomial av = a.times(variable(variables, v, 1));
                 for (MultivariatePolynomial b : bs.get()) {
-                    for (MultivariatePolynomial candidate : List.of(av.plus(b), av.plus(b.times(Rational.ONE.negation())))) {
+                    for (MultivariatePolynomial candidate : List.of(av.plus(b), av.plus(b.times(RationalNumber.ONE.negation())))) {
                         if (dividedBy(candidate).isPresent()) {
                             return Optional.of(candidate);
                         }
@@ -622,15 +601,15 @@ final class MultivariatePolynomial {
             }
         }
         // the substitution
-        Map<Exponents, Rational> substituted = new HashMap<>();
-        for (Map.Entry<Exponents, Rational> term : terms.entrySet()) {
+        Map<Exponents, RationalNumber> substituted = new HashMap<>();
+        for (Map.Entry<Exponents, RationalNumber> term : terms.entrySet()) {
             int exponent = 0;
             int power = 1;
             for (int v : occurring) {
                 exponent += term.getKey().exponents()[v] * power;
                 power *= base;
             }
-            substituted.merge(new Exponents(new int[]{exponent}), term.getValue(), Rational::plus);
+            substituted.merge(new Exponents(new int[]{exponent}), term.getValue(), RationalNumber::plus);
         }
         MultivariatePolynomial univariate = new MultivariatePolynomial(1, substituted);
         // its irreducible factors, as often as they occur
@@ -640,7 +619,7 @@ final class MultivariatePolynomial {
             int degree = part.getKey().degree(0);
             BigInteger[] coefficients = new BigInteger[degree + 1];
             Arrays.fill(coefficients, BigInteger.ZERO);
-            part.getKey().terms.forEach((exponents, coefficient) -> coefficients[exponents.exponents()[0]] = coefficient.numerator());
+            part.getKey().terms.forEach((exponents, coefficient) -> coefficients[exponents.exponents()[0]] = coefficient.getNumerator());
             for (BigInteger[] factor : Zassenhaus.factor(coefficients)) {
                 factors.add(factor);
                 multiplicities.add(part.getValue());
@@ -679,7 +658,7 @@ final class MultivariatePolynomial {
     }
 
     private Optional<MultivariatePolynomial> backSubstituted(BigInteger[] univariate, List<Integer> occurring, int base, long limit) {
-        Map<Exponents, Rational> result = new HashMap<>();
+        Map<Exponents, RationalNumber> result = new HashMap<>();
         for (int e = 0; e < univariate.length; e++) {
             if (univariate[e].signum() == 0) {
                 continue;
@@ -693,7 +672,7 @@ final class MultivariatePolynomial {
                 exponents[v] = rest % base;
                 rest /= base;
             }
-            result.put(new Exponents(exponents), Rational.of(univariate[e]));
+            result.put(new Exponents(exponents), RationalNumber.of(univariate[e]));
         }
         return Optional.of(new MultivariatePolynomial(variables, result));
     }
@@ -714,13 +693,13 @@ final class MultivariatePolynomial {
      */
     private static Optional<List<MultivariatePolynomial>> divisors(MultivariatePolynomial polynomial) {
         Factorization factorization = factor(polynomial);
-        BigInteger number = factorization.content().numerator().abs();
-        if (!factorization.content().denominator().equals(BigInteger.ONE) || number.compareTo(MAX_DIVIDED) > 0) {
+        BigInteger number = factorization.content().getNumerator().abs();
+        if (!factorization.content().getDenominator().equals(BigInteger.ONE) || number.compareTo(MAX_DIVIDED) > 0) {
             return Optional.empty();
         }
         List<MultivariatePolynomial> result = new ArrayList<>();
         for (BigInteger divisor : divisors(number)) {
-            result.add(constant(polynomial.variables, Rational.of(divisor)));
+            result.add(constant(polynomial.variables, RationalNumber.of(divisor)));
         }
         for (Map.Entry<MultivariatePolynomial, Integer> factor : factorization.factors().entrySet()) {
             List<MultivariatePolynomial> next = new ArrayList<>();

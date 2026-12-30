@@ -132,6 +132,22 @@ public abstract class CompleteComplexNumber<
         );
     }
 
+    /**
+     * {@code atan(z) = (i/2) (ln(1 - i z) - ln(1 + i z))}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Logarithmic_forms">Wikipedia: Inverse
+     * trigonometric functions, logarithmic forms</a>
+     * @since 1.1
+     */
+    @Override
+    @NonAlgebraic("Not defined in i and -i")
+    public S atan() {
+        var i = getStructure().i();
+        var one = getStructure().one();
+        S iz = this.times(i);
+        return LN(one.minus(iz)).minus(LN(one.plus(iz))).times(i).dividedBy(2);
+    }
+
     @Override
     public S acos() {
         var i = getStructure().i();

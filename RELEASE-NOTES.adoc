@@ -9,6 +9,24 @@ each version are in link:HISTORY.adoc[].
 
 === Upgrading from 1.0
 
+==== Uncertainties of products, quotients, exponentials and logarithms
+
+The uncertainty of a product is `√(b² Δa² + a² Δb² + Δa² Δb²)` now, by the new
+`UncertaintyNumberOperations#productUncertainty`, instead of the product times the fractional uncertainties of its
+factors, which are at most 1. That was too small when a factor was smaller than its uncertainty, like a cosine near π/2:
+for `BigDecimalElement`s, `(0.001 ± 0.01) (2 ± 0)` was `0.002 ± 0.002`, and is `0.002 ± 0.02` now. (A product of two
+`DoubleElement`s already took this into account.) `multiplicationUncertainty`, with fractional
+uncertainties, is deprecated. The quotient of `BigDecimalElement`s is the product with the reciprocal, whose uncertainty
+is `Δb / b²` now. The uncertainties of the exponential and the logarithm of `BigDecimal`s included a rounding
+uncertainty in the precision of the uncertainty, instead of that of the value, so `exp` of an exact `BigDecimalElement`
+was uncertain in the second digit.
+
+==== `TranscendentalFunctionsNumber` has `atan()`
+
+`TranscendentalFunctionsNumber` has a new method, `atan()`, the arctangent, which an implementation of it outside this
+library must implement too. For a real number it can be `atan2(x, 1)` of its `NumberOperations`, which also propagates
+the uncertainty.
+
 ==== Uncertainties of roots and trigonometric functions are propagated
 
 The square root and other roots of a `DoubleElement` kept the uncertainty of their argument as it was, and those of a

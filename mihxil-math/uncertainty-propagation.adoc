@@ -17,6 +17,9 @@
 | `powerUncertainty(a, Δa, b, Δb, c)`
 | latexmath:[\left\|c\right\| \sqrt{\left(\frac{b \Delta a}{a}\right)^{2} + \left(\ln\left(a\right) \Delta b\right)^{2}}]
 
+| `productUncertainty(a, Δa, b, Δb)`
+| latexmath:[\sqrt{b^{2} \Delta a^{2} + a^{2} \Delta b^{2} + \Delta a^{2} \Delta b^{2}}]
+
 | `acos(a, Δa)`
 | latexmath:[\frac{\Delta a}{\sqrt{1 - a^{2}}}]
 

@@ -1,0 +1,574 @@
+/*
+ *  Copyright 2026 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.symbolic;
+
+import java.math.BigInteger;
+import java.util.*;
+
+import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
+import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.operators.*;
+
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
+import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_POLYNOMIALS;
+import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
+
+/**
+ * Integrates {@link Expression expressions}: finds an antiderivative, see
+ * {@link #integral(Expression, String, AlgebraicStructure)}.
+ *
+ * @param <E> the type of the elements
+ * @see <a href="https://en.wikipedia.org/wiki/Antiderivative">Wikipedia: Antiderivative</a>
+ * @since 1.1
+ */
+public final class Integrator<E extends AlgebraicElement<E>> {
+
+    /**
+     * How often an expression is rewritten (multiplied out, or integrated by parts) before it is given up. Our choice.
+     */
+    private static final int MAX_DEPTH = 20;
+
+    /**
+     * The largest integer of which the square factors are taken out of a square root. Our choice.
+     */
+    private static final long MAX_SQUARE_SEARCH = 1_000_000;
+
+    private final String name;
+    private final Variable<E> variable;
+    private final AlgebraicStructure<E> structure;
+    private final Simplifier<E> simplifier;
+    private final Expression<E> zero;
+    private final Expression<E> one;
+    private int depth = 0;
+
+    @SuppressWarnings("unchecked")
+    private Integrator(Variable<E> variable, AlgebraicStructure<E> structure) {
+        if (!(structure instanceof AdditiveMonoid<?> additive) || !(structure instanceof MultiplicativeMonoid<?> multiplicative)) {
+            throw new IllegalArgumentException("Can't integrate in " + structure + ", which has no 0 and 1");
+        }
+        this.name = variable.getName();
+        this.variable = variable;
+        this.structure = structure;
+        this.simplifier = new Simplifier<>(structure);
+        this.zero = new Value<>((E) additive.zero());
+        this.one = new Value<>((E) multiplicative.one());
+    }
+
+    /**
+     * An antiderivative of the expression to the variable, like {@code Integrate} of Mathematica: an expression of which
+     * the {@link Differentiator#derivative derivative} is the given one. Like there, no constant of integration is
+     * added, and the logarithms have no absolute values: {@code 1 / x} gives {@code ln(x)}, which is only real for
+     * positive {@code x}, but has the right derivative. Found are the integrals of
+     * <ul>
+     *     <li>sums, and numbers (expressions without the variable) times expressions, of which the integral is found,</li>
+     *     <li>quotients of polynomials with rational coefficients, by
+     *     <a href="https://en.wikipedia.org/wiki/Partial_fraction_decomposition">partial fractions</a> of the
+     *     {@link Simplifier#factor factors} of the denominator, if those are of degree 1 or 2: {@code 1 / (x² - 1)} gives
+     *     {@code ln(x - 1) / 2 - ln(x + 1) / 2}, and {@code 1 / (x² + 1)} gives {@code atan(x)},</li>
+     *     <li>{@code u^n}, {@code e^u}, {@code a^u}, {@code ln(u)}, {@code √u}, the trigonometric and hyperbolic functions of
+     *     {@code u}, and their inverses, for {@code u} linear in the variable, like {@code 2 x + 1}, or {@code k x},</li>
+     *     <li>{@code sin²u} and {@code cos²u},</li>
+     *     <li>polynomials times {@code e^u}, {@code sin(u)}, {@code cos(u)}, {@code sinh(u)} and {@code cosh(u)} (by parts,
+     *     repeatedly), and times {@code ln(u)} and {@code atan(u)} (by parts, once),</li>
+     *     <li>products that can be multiplied out to sums of those.</li>
+     * </ul>
+     *
+     * @param variable  the name of the variable, like {@code x}
+     * @param structure the structure of its elements, in which it must be possible to divide
+     * @return the integral, simplified
+     * @throws IllegalArgumentException if no integral is found, also if it isn't an elementary function, like that of
+     *                                  {@code e^(x²)}
+     * @see <a href="https://reference.wolfram.com/language/ref/Integrate.html">Wolfram Language: Integrate</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Lists_of_integrals">Wikipedia: Lists of integrals</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_rational_functions">Wikipedia: List of integrals of
+     * rational functions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_parts#Tabular_integration_by_parts">Wikipedia: Integration
+     * by parts, Tabular integration by parts</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Liouville%27s_theorem_(differential_algebra)">Wikipedia: Liouville's
+     * theorem (differential algebra)</a>
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> integral(Expression<E> expression, String variable, AlgebraicStructure<E> structure) {
+        Variable<E> v = find(expression, variable)
+            .orElseGet(() -> new Variable<>(variable, () -> {
+                throw new IllegalStateException("No value for " + variable);
+            }));
+        return Simplifier.simplify(new Integrator<>(v, structure).integral(expression), structure);
+    }
+
+    private static <E extends AlgebraicElement<E>> Optional<Variable<E>> find(Expression<E> expression, String name) {
+        if (expression instanceof Variable<E> v && v.getName().equals(name)) {
+            return Optional.of(v);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return find(binary.getLeft(), name).or(() -> find(binary.getRight(), name));
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return find(unary.getOperand(), name);
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return find(application.getArgument(), name);
+        }
+        return Optional.empty();
+    }
+
+    private boolean depends(Expression<E> expression) {
+        return Simplifier.contains(expression, v -> v.getName().equals(name));
+    }
+
+    private Expression<E> integral(Expression<E> expression) {
+        if (!depends(expression)) {
+            return times(expression, variable);
+        }
+        Optional<Simplifier.RationalFunction> rational = simplifier.rationalFunction(expression, name);
+        if (rational.isPresent()) {
+            return rational(rational.get().numerator(), rational.get().denominator());
+        }
+        Optional<Expression<E>> result = Optional.empty();
+        if (expression instanceof BinaryOperation<E> binary) {
+            result = binary(binary);
+        } else if (expression instanceof UnaryOperation<E> unary) {
+            result = unary(unary.getOperator(), unary.getOperand());
+        }
+        if (result.isEmpty() && depth < MAX_DEPTH) {
+            Expression<E> expanded = Simplifier.expand(expression, structure);
+            if (!expanded.equals(expression)) {
+                depth++;
+                try {
+                    result = Optional.of(integral(expanded));
+                } finally {
+                    depth--;
+                }
+            }
+        }
+        return result.orElseThrow(() -> new IllegalArgumentException("Can't integrate " + ExpressionFormatter.unicode(expression)));
+    }
+
+    private Optional<Expression<E>> binary(BinaryOperation<E> binary) {
+        Expression<E> u = binary.getLeft();
+        Expression<E> v = binary.getRight();
+        AlgebraicBinaryOperator operator = binary.getOperator();
+        if (operator == ADDITION || operator == SUBTRACTION) {
+            return Optional.of(new BinaryOperation<>(operator, integral(u), integral(v)));
+        }
+        if (Simplifier.isMultiplication(operator, structure)) {
+            if (!depends(u)) {
+                return Optional.of(times(u, integral(v)));
+            }
+            if (!depends(v)) {
+                return Optional.of(times(integral(u), v));
+            }
+            return byParts(u, v).or(() -> byParts(v, u));
+        }
+        if (operator == DIVISION && !depends(v)) {
+            return Optional.of(divide(integral(u), v));
+        }
+        if (operator == POWER || binary instanceof IntPowerOperation<E>) {
+            return power(u, v);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * {@code ∫ u^n = u^(n + 1) / ((n + 1) a)}, or {@code ln(u) / a} if {@code n} is {@code -1} (also for
+     * {@code (√u)^n = u^(n / 2)}), and
+     * {@code ∫ c^u = c^u / (ln(c) a)}, for {@code u} linear, with slope {@code a}. And {@code sin²u}, {@code cos²u}.
+     */
+    private Optional<Expression<E>> power(Expression<E> base, Expression<E> exponent) {
+        if (!depends(exponent)) {
+            Expression<E> n = Simplifier.simplify(exponent, structure);
+            if (isTwo(n) && base instanceof UnaryOperation<E> unary) {
+                Optional<Expression<E>> square = square(unary.getOperator(), unary.getOperand());
+                if (square.isPresent()) {
+                    return square;
+                }
+            }
+            Expression<E> u = base;
+            if (base instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+                // (√u)^n = u^(n / 2)
+                u = root.getOperand();
+                n = Simplifier.simplify(divide(n, plus(one, one)), structure);
+            }
+            Optional<Expression<E>> a = slope(u);
+            if (a.isEmpty()) {
+                return Optional.empty();
+            }
+            Expression<E> m = Simplifier.simplify(plus(n, one), structure);
+            if (isZero(m)) {
+                return Optional.of(divide(ln(u), a.get()));
+            }
+            return Optional.of(divide(new BinaryOperation<>(POWER, u, m), times(m, a.get())));
+        }
+        if (!depends(base)) {
+            return slope(exponent).map(a -> divide(new BinaryOperation<>(POWER, base, exponent), times(ln(base), a)));
+        }
+        return Optional.empty();
+    }
+
+    private boolean isTwo(Expression<E> expression) {
+        return Simplifier.simplify(minus(expression, plus(one, one)), structure) instanceof Value<E> value && isZero(value);
+    }
+
+    /**
+     * The integrals of the functions of {@code u}, linear with slope {@code a}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_trigonometric_functions">Wikipedia: List of
+     * integrals of trigonometric functions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_hyperbolic_functions">Wikipedia: List of integrals
+     * of hyperbolic functions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_exponential_functions">Wikipedia: List of integrals
+     * of exponential functions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_logarithmic_functions">Wikipedia: List of integrals
+     * of logarithmic functions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_inverse_trigonometric_functions">Wikipedia: List of
+     * integrals of inverse trigonometric functions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_irrational_functions">Wikipedia: List of integrals
+     * of irrational functions</a>
+     */
+    private Optional<Expression<E>> unary(AlgebraicUnaryOperator operator, Expression<E> u) {
+        if (operator == IDENTIFY) {
+            return Optional.of(integral(u));
+        }
+        if (operator == NEGATION) {
+            return Optional.of(new UnaryOperation<>(NEGATION, integral(u)));
+        }
+        if (operator == SQR && u instanceof UnaryOperation<E> inner) {
+            Optional<Expression<E>> square = square(inner.getOperator(), inner.getOperand());
+            if (square.isPresent()) {
+                return square;
+            }
+        }
+        if (!(operator instanceof BasicAlgebraicUnaryOperator basic)) {
+            return Optional.empty();
+        }
+        Optional<Expression<E>> a = slope(u);
+        if (a.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> antiderivative = switch (basic) {
+            case SIN -> negate(new UnaryOperation<>(COS, u));
+            case COS -> new UnaryOperation<>(SIN, u);
+            case EXP -> new UnaryOperation<>(EXP, u);
+            case SINH -> new UnaryOperation<>(COSH, u);
+            case COSH -> new UnaryOperation<>(SINH, u);
+            // ∫ tan = -ln(cos), ∫ cot = ln(sin)
+            case TAN -> negate(ln(new UnaryOperation<>(COS, u)));
+            case COT -> ln(new UnaryOperation<>(SIN, u));
+            case RECIPROCAL -> ln(u);
+            // ∫ ln(u) = u ln(u) - u
+            case LN -> minus(times(u, ln(u)), u);
+            // ∫ √u = 2 u √u / 3
+            case SQRT -> divide(times(times(plus(one, one), u), new UnaryOperation<>(SQRT, u)), plus(plus(one, one), one));
+            // ∫ atan(u) = u atan(u) - ln(1 + u²) / 2
+            case ATAN -> minus(times(u, new UnaryOperation<>(ATAN, u)), divide(ln(plus(one, new UnaryOperation<>(SQR, u))), plus(one, one)));
+            // ∫ asin(u) = u asin(u) + √(1 - u²), ∫ acos(u) = u acos(u) - √(1 - u²)
+            case ASIN -> plus(times(u, new UnaryOperation<>(ASIN, u)), new UnaryOperation<>(SQRT, minus(one, new UnaryOperation<>(SQR, u))));
+            case ACOS -> minus(times(u, new UnaryOperation<>(ACOS, u)), new UnaryOperation<>(SQRT, minus(one, new UnaryOperation<>(SQR, u))));
+            default -> null;
+        };
+        return Optional.ofNullable(antiderivative).map(f -> divide(f, a.get()));
+    }
+
+    /**
+     * {@code ∫ sin²u = u / 2 - sin(2 u) / 4}, and {@code ∫ cos²u = u / 2 + sin(2 u) / 4}, divided by the slope of
+     * {@code u}.
+     */
+    private Optional<Expression<E>> square(AlgebraicUnaryOperator operator, Expression<E> u) {
+        if (operator != SIN && operator != COS) {
+            return Optional.empty();
+        }
+        return slope(u).map(a -> {
+            Expression<E> two = plus(one, one);
+            Expression<E> half = divide(u, two);
+            Expression<E> sine = divide(new UnaryOperation<>(SIN, times(two, u)), times(two, two));
+            return divide(operator == SIN ? minus(half, sine) : plus(half, sine), a);
+        });
+    }
+
+    /**
+     * {@code ∫ p g}, for a polynomial {@code p}, by parts: repeatedly, if {@code g} is {@code e^u}, {@code sin(u)},
+     * {@code cos(u)}, {@code sinh(u)} or {@code cosh(u)} ({@code p G₁ - p' G₂ + p'' G₃ - ...}, with {@code Gₖ} the
+     * {@code k}-th integral of {@code g}), and once, if {@code g} is {@code ln(u)} or {@code atan(u)}
+     * ({@code P g - ∫ P g'}, with {@code P} the integral of {@code p}), for {@code u} linear.
+     */
+    private Optional<Expression<E>> byParts(Expression<E> p, Expression<E> g) {
+        Optional<Simplifier.RationalFunction> polynomial = simplifier.rationalFunction(p, name);
+        if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0
+            || !(g instanceof UnaryOperation<E> unary) || slope(unary.getOperand()).isEmpty() || depth >= MAX_DEPTH) {
+            return Optional.empty();
+        }
+        AlgebraicUnaryOperator operator = unary.getOperator();
+        depth++;
+        try {
+            if (operator == EXP || operator == SIN || operator == COS || operator == SINH || operator == COSH) {
+                Expression<E> result = zero;
+                Expression<E> derivative = p;
+                Expression<E> integral = integral(g);
+                boolean negative = false;
+                while (!isZero(derivative)) {
+                    Expression<E> term = times(derivative, integral);
+                    result = negative ? minus(result, term) : plus(result, term);
+                    derivative = Differentiator.derivative(derivative, name, structure);
+                    integral = integral(integral);
+                    negative = !negative;
+                }
+                return Optional.of(result);
+            }
+            if (operator == LN || operator == ATAN) {
+                Expression<E> integral = integral(p);
+                return Optional.of(minus(times(integral, g), integral(times(integral, Differentiator.derivative(g, name, structure)))));
+            }
+            return Optional.empty();
+        } finally {
+            depth--;
+        }
+    }
+
+    /**
+     * The slope of {@code u}, if it is linear in the variable: its derivative, if that does not depend on the variable,
+     * and is not zero.
+     */
+    private Optional<Expression<E>> slope(Expression<E> u) {
+        if (!depends(u)) {
+            return Optional.empty();
+        }
+        try {
+            Expression<E> a = Differentiator.derivative(u, name, structure);
+            return depends(a) || isZero(a) ? Optional.empty() : Optional.of(a);
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The integral of a quotient of polynomials: the polynomial part, and the partial fractions of the rest, of which
+     * the denominators are the powers of the factors of the denominator.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Partial_fraction_decomposition">Wikipedia: Partial fraction
+     * decomposition</a>
+     */
+    private Expression<E> rational(Polynomial<RationalNumber> numerator, Polynomial<RationalNumber> denominator) {
+        Polynomial.Division<RationalNumber> division = numerator.dividedWithRemainder(denominator);
+        Expression<E> result = polynomialIntegral(division.quotient());
+        Polynomial<RationalNumber> remainder = division.remainder();
+        if (remainder.isZero()) {
+            return result;
+        }
+        MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(MultivariatePolynomial.of(denominator));
+        List<Polynomial<RationalNumber>> factors = new ArrayList<>();
+        List<Integer> exponents = new ArrayList<>();
+        factorization.factors().forEach((factor, exponent) -> {
+            factors.add(factor.univariate());
+            exponents.add(exponent);
+        });
+        RationalNumber content = factorization.content();
+        for (int i = 0; i < factors.size(); i++) {
+            Polynomial<RationalNumber> f = factors.get(i);
+            if (f.degree() > 2) {
+                throw new IllegalArgumentException("Can't integrate " + unicode(fraction(numerator, denominator))
+                    + ": its denominator has the factor " + unicode(polynomial(f)) + ", of a degree higher than 2");
+            }
+            Polynomial<RationalNumber> power = f.pow(exponents.get(i));
+            Polynomial<RationalNumber> others = RATIONAL_POLYNOMIALS.one();
+            for (int j = 0; j < factors.size(); j++) {
+                if (j != i) {
+                    others = others.times(factors.get(j).pow(exponents.get(j)));
+                }
+            }
+            // remainder / (content power others) = (b / power + ...) / content, with b = remainder / others modulo power,
+            // and the inverse of others modulo power from s others + t power = 1
+            Polynomial<RationalNumber> inverse = others.extendedGcd(power).s();
+            Polynomial<RationalNumber> b = remainder.times(inverse).dividedWithRemainder(power).remainder()
+                .times(constantPolynomial(RationalNumber.ONE.dividedBy(content)));
+            // b as a sum of a_k f^k, of which each a_k has a lower degree than f, so b / f^e is a sum of a_k / f^(e - k)
+            for (int k = 0; !b.isZero(); k++) {
+                Polynomial.Division<RationalNumber> digits = b.dividedWithRemainder(f);
+                if (!digits.remainder().isZero()) {
+                    result = plus(result, partialFraction(digits.remainder(), f, exponents.get(i) - k));
+                }
+                b = digits.quotient();
+            }
+        }
+        return result;
+    }
+
+    private static Polynomial<RationalNumber> constantPolynomial(RationalNumber c) {
+        return RATIONAL_POLYNOMIALS.newElement(c);
+    }
+
+    /**
+     * {@code ∫ a / f^j}, for {@code f} of degree 1 or 2, and {@code a} of a lower degree.
+     */
+    private Expression<E> partialFraction(Polynomial<RationalNumber> a, Polynomial<RationalNumber> f, int j) {
+        Expression<E> fx = polynomial(f);
+        if (f.degree() == 1) {
+            // ∫ γ / (α x + β)^j = γ ln(α x + β) / α, or γ / (α (1 - j) (α x + β)^(j - 1))
+            RationalNumber coefficient = a.getCoefficient(0).dividedBy(f.getCoefficient(1));
+            return j == 1 ? times(constant(coefficient), ln(fx)) : divide(constant(coefficient.dividedBy(integer(1 - j))), power(fx, j - 1));
+        }
+        // a x² + b x + c, and the numerator B x + C = β f' + γ
+        RationalNumber qa = f.getCoefficient(2);
+        RationalNumber qb = f.getCoefficient(1);
+        RationalNumber qc = f.getCoefficient(0);
+        RationalNumber bigB = a.getCoefficient(1);
+        RationalNumber bigC = a.getCoefficient(0);
+        RationalNumber beta = bigB.dividedBy(qa.times(integer(2)));
+        RationalNumber gamma = bigC.plus(beta.times(qb).negation());
+        Expression<E> result = zero;
+        if (beta.signum() != 0) {
+            result = j == 1 ? times(constant(beta), ln(fx)) : divide(constant(beta.dividedBy(integer(1 - j))), power(fx, j - 1));
+        }
+        if (gamma.signum() != 0) {
+            result = plus(result, times(constant(gamma), reciprocalPower(qa, qb, qc, j)));
+        }
+        return result;
+    }
+
+    /**
+     * {@code ∫ 1 / f^k}, for {@code f = a x² + b x + c} irreducible, by the reduction formula
+     * {@code ∫ 1 / f^k = (2 a x + b) / ((k - 1) Δ f^(k - 1)) + (2 k - 3) 2 a / ((k - 1) Δ) ∫ 1 / f^(k - 1)}, with
+     * {@code Δ = 4 a c - b²}, and {@code ∫ 1 / f = 2 atan((2 a x + b) / √Δ) / √Δ} if {@code Δ > 0}, and
+     * {@code (ln(2 a x + b - √-Δ) - ln(2 a x + b + √-Δ)) / √-Δ} otherwise, written as
+     * {@code (ln(x + b / (2 a) - r) - ln(x + b / (2 a) + r)) / (2 a r)}, with {@code r = √-Δ / (2 a)}, which differs
+     * by a constant (for positive {@code a}, which the factors have).
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_rational_functions#Integrands_of_the_form_xm_/_(a_x2_+_b_x_+_c)n">Wikipedia:
+     * List of integrals of rational functions, integrands of the form xᵐ / (a x² + b x + c)ⁿ</a>
+     */
+    private Expression<E> reciprocalPower(RationalNumber a, RationalNumber b, RationalNumber c, int k) {
+        RationalNumber discriminant = integer(4).times(a).times(c).plus(b.times(b).negation());
+        Expression<E> linear = polynomial(RATIONAL_POLYNOMIALS.newElement(b, integer(2).times(a)));
+        if (k == 1) {
+            if (discriminant.signum() > 0) {
+                Expression<E> root = squareRoot(discriminant);
+                return divide(times(plus(one, one), new UnaryOperation<>(ATAN, divide(linear, root))), root);
+            }
+            // with r = √-Δ / (2 a): (ln(x + b / (2 a) - r) - ln(x + b / (2 a) + r)) / (2 a r), which differs by a constant only
+            RationalNumber twoA = integer(2).times(a);
+            Expression<E> r = squareRoot(discriminant.negation().dividedBy(twoA.times(twoA)));
+            Expression<E> shifted = polynomial(RATIONAL_POLYNOMIALS.newElement(b.dividedBy(twoA), RationalNumber.ONE));
+            return divide(minus(ln(minus(shifted, r)), ln(plus(shifted, r))), times(constant(twoA), r));
+        }
+        RationalNumber denominator = integer(k - 1).times(discriminant);
+        Polynomial<RationalNumber> f = RATIONAL_POLYNOMIALS.newElement(c, b, a);
+        Expression<E> first = divide(times(constant(RationalNumber.ONE.dividedBy(denominator)), linear), power(polynomial(f), k - 1));
+        RationalNumber factor = integer(2 * k - 3).times(integer(2)).times(a).dividedBy(denominator);
+        return plus(first, times(constant(factor), reciprocalPower(a, b, c, k - 1)));
+    }
+
+    /**
+     * The square root of a positive rational number, with its square factors taken out: {@code √(n / d) = s √r / d}, with
+     * {@code n d = s² r}.
+     */
+    private Expression<E> squareRoot(RationalNumber value) {
+        BigInteger product = value.getNumerator().multiply(value.getDenominator());
+        BigInteger root = product.sqrt();
+        if (root.multiply(root).equals(product)) {
+            return constant(RationalNumber.of(root, value.getDenominator()));
+        }
+        BigInteger square = BigInteger.ONE;
+        BigInteger rest = product;
+        for (long p = 2; p * p <= MAX_SQUARE_SEARCH && BigInteger.valueOf(p * p).compareTo(rest) <= 0; p++) {
+            BigInteger pp = BigInteger.valueOf(p * p);
+            while (rest.mod(pp).signum() == 0) {
+                rest = rest.divide(pp);
+                square = square.multiply(BigInteger.valueOf(p));
+            }
+        }
+        return times(constant(RationalNumber.of(square, value.getDenominator())), new UnaryOperation<>(SQRT, new Value<>(simplifier.integer(rest))));
+    }
+
+    private Expression<E> polynomialIntegral(Polynomial<RationalNumber> polynomial) {
+        Expression<E> result = zero;
+        for (int i = polynomial.degree(); i >= 0; i--) {
+            RationalNumber c = polynomial.getCoefficient(i);
+            if (!c.isZero()) {
+                result = plus(result, times(constant(c.dividedBy(integer(i + 1))), power(variable, i + 1)));
+            }
+        }
+        return result;
+    }
+
+    private Expression<E> polynomial(Polynomial<RationalNumber> polynomial) {
+        Expression<E> result = zero;
+        for (int i = polynomial.degree(); i >= 0; i--) {
+            RationalNumber c = polynomial.getCoefficient(i);
+            if (!c.isZero()) {
+                result = plus(result, times(constant(c), power(variable, i)));
+            }
+        }
+        return result;
+    }
+
+    private String unicode(Expression<E> expression) {
+        return ExpressionFormatter.unicode(Simplifier.simplify(expression, structure));
+    }
+
+    private Expression<E> fraction(Polynomial<RationalNumber> numerator, Polynomial<RationalNumber> denominator) {
+        return divide(polynomial(numerator), polynomial(denominator));
+    }
+
+    /**
+     * A rational number, as a quotient of integers, which may be exact if the quotient itself is not, like {@code 1 / 3}
+     * of real numbers.
+     */
+    private Expression<E> constant(RationalNumber rational) {
+        Expression<E> numerator = new Value<>(simplifier.integer(rational.getNumerator()));
+        return rational.getDenominator().equals(BigInteger.ONE) ? numerator : divide(numerator, new Value<>(simplifier.integer(rational.getDenominator())));
+    }
+
+    private static RationalNumber integer(long value) {
+        return RationalNumber.of(BigInteger.valueOf(value));
+    }
+
+    private Expression<E> power(Expression<E> base, int n) {
+        Expression<E> result = one;
+        for (int i = 0; i < n; i++) {
+            result = times(result, base);
+        }
+        return result;
+    }
+
+    private boolean isZero(Expression<E> expression) {
+        return expression instanceof Value<E> value && value.equals(zero);
+    }
+
+    private Expression<E> ln(Expression<E> u) {
+        return new UnaryOperation<>(LN, u);
+    }
+
+    private Expression<E> negate(Expression<E> u) {
+        return new UnaryOperation<>(NEGATION, u);
+    }
+
+    private Expression<E> plus(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(ADDITION, a, b);
+    }
+
+    private Expression<E> minus(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(SUBTRACTION, a, b);
+    }
+
+    private Expression<E> times(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(MULTIPLICATION, a, b);
+    }
+
+    private Expression<E> divide(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(DIVISION, a, b);
+    }
+}

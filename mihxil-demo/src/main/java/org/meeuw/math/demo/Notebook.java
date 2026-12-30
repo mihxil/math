@@ -28,6 +28,7 @@ import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.symbolic.Differentiator;
+import org.meeuw.math.symbolic.Integrator;
 import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
@@ -99,11 +100,11 @@ public class Notebook {
             }
             case "D" -> {
                 arity(name, arguments, 2);
-                String variable = arguments.get(1).strip();
-                if (!variable.matches("\\p{Alpha}\\w*")) {
-                    throw new IllegalArgumentException("Not a variable: " + variable);
-                }
-                yield Differentiator.derivative(expression(arguments.get(0)), variable, FIELD);
+                yield Differentiator.derivative(expression(arguments.get(0)), variable(arguments.get(1)), FIELD);
+            }
+            case "Integrate" -> {
+                arity(name, arguments, 2);
+                yield Integrator.integral(expression(arguments.get(0)), variable(arguments.get(1)), FIELD);
             }
             case "Expand" -> {
                 arity(name, arguments, 1);
@@ -121,7 +122,7 @@ public class Notebook {
                 arity(name, arguments, 1);
                 yield new Value<>(value(expression(arguments.get(0))));
             }
-            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, N, Simplify and Together");
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Simplify and Together");
         };
     }
     // end::evaluate[]
@@ -150,6 +151,14 @@ public class Notebook {
             // like 'No value for x in x'
             throw new IllegalArgumentException(e.getMessage(), e);
         }
+    }
+
+    private static String variable(String argument) {
+        String variable = argument.strip();
+        if (!variable.matches("\\p{Alpha}\\w*")) {
+            throw new IllegalArgumentException("Not a variable: " + variable);
+        }
+        return variable;
     }
 
     private static void arity(String name, List<String> arguments, int arity) {

@@ -185,6 +185,17 @@ public enum BasicAlgebraicUnaryOperator implements AlgebraicUnaryOperator {
         getDeclaredMethod(TranscendentalFunctionsNumber.class, "acos"),
         (s) -> "acos(" + s + ")",
         "acos"
+    ),
+
+    /**
+     * The arctangent.
+     * @see TranscendentalFunctionsNumber#atan()
+     * @since 1.1
+     */
+    ATAN(
+        getDeclaredMethod(TranscendentalFunctionsNumber.class, "atan"),
+        (s) -> "atan(" + s + ")",
+        "atan"
     )
 
     ;

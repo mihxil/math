@@ -401,6 +401,14 @@ public class SquareRootNumber extends Number implements
         return bigDecimalElement().acos();
     }
 
+    /**
+     * @since 1.1
+     */
+    @Override
+    public BigDecimalElement atan() {
+        return bigDecimalElement().atan();
+    }
+
     @Override
     @NonExact
     @NonAlgebraic

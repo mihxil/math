@@ -116,6 +116,24 @@ public interface CompleteFieldTheory<E extends CompleteFieldElement<E>> extends
     }
 
     @Property
+    default void tanAtan(@ForAll(ELEMENTS) E e) {
+        try {
+            E atan = e.atan();
+            E tan = atan.tan();
+            assertThat(tan).withFailMessage(
+                "tan(atan(%s)) = tan(%s) = %s".formatted(e.toDebugString(), atan.toDebugString(), tan.toDebugString())
+            ).isEqTo(e);
+        } catch (IllegalLogarithmException ie) {
+            log(Level.WARNING, "tan(atan(%s)): %s", e, ie.getMessage());
+        }
+    }
+
+    @Property
+    default void atan1(@ForAll(STRUCTURE) CompleteField<E> struct) {
+        assertThatAlgebraically(struct.one().atan()).isEqTo(struct.pi().dividedBy(4));
+    }
+
+    @Property
     default void pow(@ForAll(ELEMENTS) E e, @ForAll(ELEMENTS) E  exponent) {
         try {
             E pow = e.pow(exponent);

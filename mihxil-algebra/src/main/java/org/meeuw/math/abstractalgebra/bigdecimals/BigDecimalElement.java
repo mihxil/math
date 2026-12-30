@@ -141,12 +141,13 @@ public class BigDecimalElement implements
     @NonAlgebraic(reason = NonAlgebraic.Reason.NON_ALL_ELEMENTS)
     public BigDecimalElement dividedBy(BigDecimalElement n) throws DivisionByZeroException {
         UncertainNumber<BigDecimal> newValue = operations().divide(value, n.value);
+        // a / b = a (1 / b), and 1 / b has the uncertainty Δb / b²
+        BigDecimalElement reciprocal = n.reciprocal();
         return new BigDecimalElement(newValue.getValue(),
-            operations().multiplicationUncertainty(
-                newValue.getValue(),
-                getFractionalUncertainty(),
-                n.getFractionalUncertainty()
-            ).max(newValue.getUncertainty())
+            operations().productUncertainty(
+                value, uncertainty,
+                reciprocal.value, reciprocal.uncertainty
+            ).max(newValue.getUncertainty()).stripTrailingZeros()
         );
     }
 
@@ -236,6 +237,19 @@ public class BigDecimalElement implements
         );
     }
 
+    /**
+     * {@code atan2(x, 1)}, of which the uncertainty is propagated with its derivative {@code 1/(1 + x²)}.
+     * @since 1.1
+     */
+    @Override
+    public BigDecimalElement atan() {
+        UncertainNumber<BigDecimal> atan = operations().atan2(value, BigDecimal.ONE);
+        return new BigDecimalElement(
+            atan.getValue(),
+            operations().atan2(value, uncertainty, BigDecimal.ONE, BigDecimal.ZERO).getUncertainty().max(atan.getUncertainty())
+        );
+    }
+
     @Override
     public BigDecimalElement times(@NonNull BigDecimalElement multiplier) {
         return new BigDecimalElement(
@@ -283,9 +297,12 @@ public class BigDecimalElement implements
         //return new BigDecimalElement(UncertainNumber.super.reciprocal());
         try {
             BigDecimal newValue = BigDecimal.ONE.divide(value, getStructure().getMathContext());
+            // the derivative of 1 / b is -1 / b²
+            MathContext uncertaintyContext = MathContextConfiguration.get().getUncertaintyContext();
             return new BigDecimalElement(
                 newValue,
-                getFractionalUncertainty().multiply(newValue.abs(), MathContextConfiguration.get().getUncertaintyContext()));
+                uncertainty.multiply(newValue.multiply(newValue, uncertaintyContext), uncertaintyContext).abs()
+                    .max(operations().reciprocal(value).getUncertainty()));
         } catch (ArithmeticException ae) {
             throw new DivisionByZeroException(BigDecimal.ONE, value, ae);
         }

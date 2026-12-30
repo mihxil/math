@@ -191,6 +191,14 @@ public abstract class AbstractStatisticalDouble
         return toDoubleElement().acos();
     }
 
+    /**
+     * @since 1.1
+     */
+    @Override
+    public RealNumber atan() {
+        return toDoubleElement().atan();
+    }
+
     @Override
     public RealNumber tan() {
         return toDoubleElement().tan();
@@ -226,7 +234,7 @@ public abstract class AbstractStatisticalDouble
         double v = doubleValue() * multiplier.doubleValue();
         return immutableInstanceOfPrimitives(v,
             Math.max(
-                operations.multiplicationUncertainty(v, doubleFractionalUncertainty(), multiplier.doubleFractionalUncertainty()),
+                operations.productUncertainty(doubleValue(), doubleUncertainty(), multiplier.doubleValue(), multiplier.doubleUncertainty()),
                 DoubleUtils.uncertaintyForDouble(v)
             )
         );

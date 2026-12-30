@@ -209,6 +209,14 @@ public class RationalNumber extends Number
         return BigDecimalElement.of(BigDecimalOperations.INSTANCE.acos(bigDecimalValue()).getValue());
     }
 
+    /**
+     * @since 1.1
+     */
+    @Override
+    public BigDecimalElement atan() {
+        return BigDecimalElement.of(BigDecimalOperations.INSTANCE.atan2(bigDecimalValue(), java.math.BigDecimal.ONE).getValue());
+    }
+
     @Override
     @NonExact
     @NonAlgebraic
