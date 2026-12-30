@@ -488,4 +488,28 @@ final class Drawing {
     static double[] doubles(FieldVector3<?, ?> v) {
         return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
     }
+
+    /**
+     * A stop of a radial gradient that shades a surface: with the given brightness.
+     */
+    static Element stop(Element g, String offset, double brightness, Shade shade) {
+        Element stop = createElement(g.getOwnerDocument(), "stop");
+        stop.setAttribute("offset", offset);
+        shade.shade(stop, true, brightness);
+        return stop;
+    }
+
+    /**
+     * Turns {@code p} around {@code k} (of length 1), by Rodrigues' rotation formula.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula">Wikipedia: Rodrigues' rotation formula</a>
+     */
+    static double[] turn(double[] p, double[] k, double cos, double sin) {
+        double[] kxp = cross(k, p);
+        double kp = dot(k, p) * (1 - cos);
+        return new double[]{
+            p[0] * cos + kxp[0] * sin + k[0] * kp,
+            p[1] * cos + kxp[1] * sin + k[1] * kp,
+            p[2] * cos + kxp[2] * sin + k[2] * kp};
+    }
 }

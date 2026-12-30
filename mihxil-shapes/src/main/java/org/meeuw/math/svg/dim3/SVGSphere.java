@@ -411,8 +411,8 @@ public class SVGSphere<
             gradient.setAttribute("r", "0.5");
             gradient.setAttribute("fx", Drawing.format(0.5 + 0.5 * light[0], 2));
             gradient.setAttribute("fy", Drawing.format(0.5 + 0.5 * light[1], 2));
-            gradient.appendChild(stop(g, "0", 1, shade));
-            gradient.appendChild(stop(g, "1", Drawing.AMBIENT, shade));
+            gradient.appendChild(Drawing.stop(g, "0", 1, shade));
+            gradient.appendChild(Drawing.stop(g, "1", Drawing.AMBIENT, shade));
             Drawing.defs(g).appendChild(gradient);
             Element shadow = (Element) polygon.cloneNode(true);
             shadow.setAttribute("fill", "url(#" + id + ")");
@@ -421,12 +421,6 @@ public class SVGSphere<
         }
     }
 
-    private static Element stop(Element g, String offset, double brightness, Drawing.Shade shade) {
-        Element stop = createElement(g.getOwnerDocument(), "stop");
-        stop.setAttribute("offset", offset);
-        shade.shade(stop, true, brightness);
-        return stop;
-    }
     /**
      * The visible and the hidden arc of the circle, each with {@link #points} points. An arc that is empty has all its
      * points at the same place.

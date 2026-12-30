@@ -561,6 +561,8 @@ public class SVGTest {
     void tori() throws Exception {
         tori("tori.svg", t -> {});
         tori("tori-filled.svg", t -> t.fill("#cc9944"));
+        tori("tori-turning.svg", t -> t.period(Duration.ofSeconds(20)));
+        tori("tori-turning-filled.svg", t -> t.period(Duration.ofSeconds(20)).fill("#cc9944"));
     }
     // end::tori[]
 

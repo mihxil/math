@@ -443,13 +443,6 @@ public class SVGEllipsoid<
         }
     }
 
-    private static Element stop(Element g, String offset, double brightness, Shade shade) {
-        Element stop = createElement(g.getOwnerDocument(), "stop");
-        stop.setAttribute("offset", offset);
-        shade.shade(stop, true, brightness);
-        return stop;
-    }
-
     /**
      * How the viewer sees the sphere of radius 1 that the ellipsoid is stretched from: the eye on it, or, for a parallel
      * projection, {@code null} and the direction towards the viewer on it.
@@ -589,20 +582,6 @@ public class SVGEllipsoid<
         }
         double[] center = plus(doubles(ellipsoid.location().complete()), minus(at, turn(at, k, cos, sin)));
         return new Placed(center, axes, semiAxes);
-    }
-
-    /**
-     * Turns {@code p} around {@code k} (of length 1), by Rodrigues' rotation formula.
-     *
-     * @see <a href="https://en.wikipedia.org/wiki/Rodrigues%27_rotation_formula">Wikipedia: Rodrigues' rotation formula</a>
-     */
-    private static double[] turn(double[] p, double[] k, double cos, double sin) {
-        double[] kxp = cross(k, p);
-        double kp = dot(k, p) * (1 - cos);
-        return new double[]{
-            p[0] * cos + kxp[0] * sin + k[0] * kp,
-            p[1] * cos + kxp[1] * sin + k[1] * kp,
-            p[2] * cos + kxp[2] * sin + k[2] * kp};
     }
 
     /**

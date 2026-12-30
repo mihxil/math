@@ -200,7 +200,8 @@ image:{docs}/shapes/ellipsoids-turning.svg[width=200,title="turning ellipsoid", 
 A ring torus (`Torus`, with its major radius `R` and its minor radius `r`, around the y-axis) is not convex, so it
 hides parts of itself, and other solids may be seen through its hole (`SVGTorus.settings`). Its outline is
 calculated exactly, and what is behind it by marching along the lines of sight. Filled, it is painted in small, shaded
-faces. It does not turn yet.
+faces. With a period it turns: then the parts of its lines that are seen, and that are hidden, are followed from frame
+to frame, and its fill is the union of the balls around its central circle that sweep it.
 
 [source,java]
 ----
@@ -209,6 +210,8 @@ include::src/test/java/org/meeuw/test/math/svg/SVGTest.java[tags=tori;toriHelper
 
 image:{docs}/shapes/tori.svg[width=200,title="tori", link="{docs}/shapes/tori.svg"]
 image:{docs}/shapes/tori-filled.svg[width=200,title="filled tori", link="{docs}/shapes/tori-filled.svg"]
+image:{docs}/shapes/tori-turning.svg[width=200,title="turning tori", link="{docs}/shapes/tori-turning.svg"]
+image:{docs}/shapes/tori-turning-filled.svg[width=200,title="turning filled tori", link="{docs}/shapes/tori-turning-filled.svg"]
 
 === Cylinders and cones
 

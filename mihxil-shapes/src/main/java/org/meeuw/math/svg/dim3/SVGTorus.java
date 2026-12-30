@@ -50,7 +50,14 @@ import static org.meeuw.math.svg.dim3.Drawing.*;
  * from back to front, each shaded by the light, in one group with the opacity of the fill, so that the near part of the
  * tube covers the far part.
  * <p>
- * It does not turn yet: with a {@link #period} it is drawn standing still.
+ * With a {@link #period}, it turns around the {@link #axis}, in {@link #frames} steps. What is seen of each line then
+ * changes, and also in how many parts it is seen: so each line is drawn as a number of parts that are seen, and of parts
+ * that are hidden, each of which follows a part from frame to frame, by how much they overlap. A part that appears or
+ * disappears grows from, or shrinks to, a point. The fill is then the union of the circles that the balls of radius
+ * {@code r} around its central circle are seen as (the torus is swept by them), shaded as a whole: like that of an
+ * ellipsoid, and not per face, for the faces could not be painted from back to front in every frame. With a central
+ * projection those balls are seen as ellipses, very nearly circles unless it is very near: that is an approximation
+ * (ours).
  *
  * @see <a href="https://en.wikipedia.org/wiki/Torus#Geometry">Wikipedia: Torus, Geometry</a>
  * @see <a href="https://en.wikipedia.org/wiki/Ray_marching#Sphere_tracing">Wikipedia: Ray marching, Sphere tracing</a>
@@ -107,6 +114,20 @@ public class SVGTorus<
      * How often the place where a line goes from seen to not seen is bisected. Our choice.
      */
     private static final int BISECTIONS = 24;
+
+    /**
+     * The number of balls around the central circle whose union is the fill of a turning torus. Our choice: they are
+     * close enough together that their union looks round.
+     */
+    private static final int DISKS = 72;
+
+    /**
+     * The states of a point of a {@link Line}: seen, hidden behind the torus, or not there at all (for the outline,
+     * where the lines of sight don't touch the tube).
+     */
+    private static final int SEEN = 0;
+    private static final int HIDDEN = 1;
+    private static final int ABSENT = 2;
 
     private final LocatedSolid<E, C, Torus<E, C>> torus;
 
@@ -165,7 +186,8 @@ public class SVGTorus<
     private final boolean circumscribedSphere;
 
     /**
-     * Whether to draw the rectangular cuboid around it, with its sides parallel to the axes.
+     * Whether to draw the rectangular cuboid around it, with its sides parallel to the axes. When it turns, it changes
+     * with it.
      */
     private final boolean circumscribedCuboid;
 
@@ -175,30 +197,47 @@ public class SVGTorus<
     private final boolean touchingPoints;
 
     /**
-     * The axis it would turn around. Not used yet: it does not turn.
+     * The axis it turns around, with a {@link #period}. Defaults to the y-axis.
      */
     private final FieldVector3<E, C> axis;
 
     /**
-     * The point it would turn around. Not used yet: it does not turn.
+     * The point, given around its own center, that the axis it turns around goes through. If {@code null}, its center.
      */
     private final FieldVector3<C, C> turningPoint;
 
     /**
-     * Not used yet: it is drawn standing still.
+     * If not {@code null}, it turns around once in this time.
      */
     private final Duration period;
 
     /**
-     * Not used yet: it is drawn standing still.
+     * The number of positions per turn. Defaults to 72.
      */
     @lombok.Builder.Default
     private final int frames = 72;
 
     /**
-     * A run of points of a line, in space, and whether it is behind the torus.
+     * A closed line on the torus, for a parameter from 0 to 2π: its points with the normals there (see
+     * {@link Seen#surface}), and their states ({@link #SEEN}, {@link #HIDDEN} or {@link #ABSENT}). It is sampled at
+     * {@code samples} points to find where its state changes, and, when it turns, every part of it is drawn with
+     * {@code turningPoints} points.
      */
-    private record Run(List<double[]> points, boolean hidden) {
+    private record Line(DoubleFunction<double[]> at, DoubleToIntFunction state, int samples, int turningPoints) {
+    }
+
+    /**
+     * A part of a {@link Line}, from one parameter to another, in which all its points have the same state.
+     */
+    private record Interval(double from, double to, int state) {
+
+        boolean whole() {
+            return to - from >= 2 * Math.PI - 1e-9;
+        }
+
+        double middle() {
+            return (from + to) / 2;
+        }
     }
 
     @Override
@@ -206,39 +245,40 @@ public class SVGTorus<
         g.appendChild(g.getOwnerDocument().createComment(torus.toString()));
         color(g, fill);
         Element behind = Circumscribed.behind(g);
+        if (frames < 1) {
+            throw new IllegalArgumentException("The number of frames must be positive, but is " + frames);
+        }
         Projection<C, C> projection = svgDocument.projection();
-        List<Occluder> occluders = svgDocument.occluders(this);
-        Seen seen = seen(projection);
-        List<Run> runs = new ArrayList<>();
-        double major = seen.major();
-        double minor = seen.minor();
-        for (int k = 0; k < meridians; k++) {
-            double phi = 2 * Math.PI * k / meridians;
-            runs.addAll(runs(theta -> seen.surface(phi, theta), seen::selfHidden, 0, 2 * Math.PI, points, true));
+        List<Occluder> occluders = period == null ? svgDocument.occluders(this) : List.of();
+        int count = period == null ? 1 : frames;
+        List<Seen> seens = new ArrayList<>();
+        List<List<Line>> lines = new ArrayList<>();
+        List<List<List<Interval>>> intervals = new ArrayList<>();
+        for (int f = 0; f < count; f++) {
+            Seen seen = seen(projection, 2 * Math.PI * f / count);
+            seens.add(seen);
+            List<Line> these = lines(seen);
+            lines.add(these);
+            intervals.add(these.stream().map(SVGTorus::intervals).toList());
         }
-        int around = (int) Math.ceil(points * (major + minor) / minor);
-        for (int k = 0; k < parallels; k++) {
-            double theta = 2 * Math.PI * k / parallels;
-            runs.addAll(runs(phi -> seen.surface(phi, theta), seen::selfHidden, 0, 2 * Math.PI, around, true));
-        }
-        List<Run> outline = outline(seen);
         String stroke = svgDocument.stroke();
         // from back to front
         if (hiddenEdges != SVGPolyhedron.HiddenEdges.HIDDEN && hiddenEdges != SVGPolyhedron.HiddenEdges.VISIBLE) {
-            draw(g, runs, true, seen, projection, occluders, stroke);
-            draw(g, outline, true, seen, projection, occluders, stroke);
+            draw(g, HIDDEN, seens, lines, intervals, projection, occluders, stroke);
         }
         if (fill != null) {
-            fill(g, seen, projection, svgDocument.lightDirection(), svgDocument.shade());
+            if (count == 1) {
+                fill(g, seens.get(0), projection, svgDocument.lightDirection(), svgDocument.shade());
+            } else {
+                fill(g, seens, projection, svgDocument.lightDirection(), svgDocument.shade());
+            }
         }
         if (hiddenEdges == SVGPolyhedron.HiddenEdges.VISIBLE) {
-            draw(g, runs, true, seen, projection, occluders, stroke);
-            draw(g, outline, true, seen, projection, occluders, stroke);
+            draw(g, HIDDEN, seens, lines, intervals, projection, occluders, stroke);
         }
-        draw(g, runs, false, seen, projection, occluders, stroke);
-        draw(g, outline, false, seen, projection, occluders, stroke);
+        draw(g, SEEN, seens, lines, intervals, projection, occluders, stroke);
         Circumscribed.draw(svgDocument, behind, g, torus, circumscribedSphere, circumscribedCuboid, touchingPoints,
-            null, null, null, frames);
+            axis == null ? null : axis.complete(), turningPoint, period, frames);
     }
 
     /**
@@ -332,80 +372,74 @@ public class SVGTorus<
         }
     }
 
-    private Seen seen(Projection<C, C> projection) {
+    /**
+     * How it is seen when it has turned by the angle around the {@link #axis}, through the {@link #turningPoint}, like
+     * {@link SVGEllipsoid} turns.
+     */
+    private Seen seen(Projection<C, C> projection, double angle) {
         Torus<E, C> shape = torus.shape();
         Rotation<C> orientation = torus.orientation();
-        C one = torus.location().complete().getX().getStructure().one();
+        C one = one();
         C zero = one.getStructure().zero();
         List<FieldVector3<C, C>> units = List.of(FieldVector3.of(one, zero, zero), FieldVector3.of(zero, one, zero), FieldVector3.of(zero, zero, one));
+        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : doubles(axis));
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        double[][] oriented = new double[3][];
         double[][] axes = new double[3][];
         for (int i = 0; i < 3; i++) {
             FieldVector3<C, C> turned = orientation.rotate(units.get(i));
-            axes[i] = doubles(turned);
+            oriented[i] = doubles(turned);
+            axes[i] = turn(oriented[i], k, cos, sin);
         }
-        double[] center = doubles(torus.location().complete());
+        // so that the turning point stays where it is
+        double[] around = turningPoint == null ? new double[]{0, 0, 0} : doubles(turningPoint);
+        double[] at = new double[3];
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                at[j] += around[i] * oriented[i][j];
+            }
+        }
+        double[] center = plus(doubles(torus.location().complete()), minus(at, turn(at, k, cos, sin)));
+        double major = shape.majorRadius().doubleValue();
+        double minor = shape.minorRadius().doubleValue();
         double[] eye = eye(projection);
-        Seen withoutView = new Seen(center, axes, shape.majorRadius().doubleValue(), shape.minorRadius().doubleValue(), null, null);
+        Seen withoutView = new Seen(center, axes, major, minor, null, null);
         if (eye != null) {
-            return new Seen(center, axes, withoutView.major(), withoutView.minor(), withoutView.fromSpace(eye), null);
+            return new Seen(center, axes, major, minor, withoutView.fromSpace(eye), null);
         }
         double[] towards = normalize(doubles(projection.towardsViewer(torus.location().complete())));
-        double[] inTorus = {dot(towards, axes[0]), dot(towards, axes[1]), dot(towards, axes[2])};
-        return new Seen(center, axes, withoutView.major(), withoutView.minor(), null, inTorus);
+        return new Seen(center, axes, major, minor, null, new double[]{dot(towards, axes[0]), dot(towards, axes[1]), dot(towards, axes[2])});
     }
 
     /**
-     * The runs of a line, given by its points (and normals) for the parameter from {@code from} to {@code to}, of the
-     * points that are, and that aren't, hidden. Where that changes between two of the {@code count} samples, it is
-     * bisected, and the run ends there, where the next one starts. A closed line starts again where it ends.
+     * The lines to draw: the {@link #meridians}, the {@link #parallels}, and the two sides of the outline.
      */
-    private List<Run> runs(DoubleFunction<double[]> line, Predicate<double[]> hidden, double from, double to, int count, boolean closed) {
-        List<Run> result = new ArrayList<>();
-        List<double[]> current = new ArrayList<>();
-        double previous = from;
-        boolean previousHidden = hidden.test(line.apply(from));
-        current.add(Arrays.copyOf(line.apply(from), 3));
-        for (int i = 1; i <= count; i++) {
-            double s = from + (to - from) * i / count;
-            double[] here = line.apply(s);
-            boolean isHidden = hidden.test(here);
-            if (isHidden != previousHidden) {
-                double a = previous;
-                double b = s;
-                for (int j = 0; j < BISECTIONS; j++) {
-                    double middle = (a + b) / 2;
-                    if (hidden.test(line.apply(middle)) == previousHidden) {
-                        a = middle;
-                    } else {
-                        b = middle;
-                    }
-                }
-                double[] change = Arrays.copyOf(line.apply((a + b) / 2), 3);
-                current.add(change);
-                result.add(new Run(current, previousHidden));
-                current = new ArrayList<>();
-                current.add(change);
-                previousHidden = isHidden;
-            }
-            current.add(Arrays.copyOf(here, 3));
-            previous = s;
+    private List<Line> lines(Seen seen) {
+        List<Line> result = new ArrayList<>();
+        for (int k = 0; k < meridians; k++) {
+            double phi = 2 * Math.PI * k / meridians;
+            result.add(circle(seen, theta -> seen.surface(phi, theta), points, points / 4));
         }
-        result.add(new Run(current, previousHidden));
-        if (closed && result.size() > 1 && result.get(0).hidden() == previousHidden) {
-            // the last run goes on in the first
-            List<double[]> joined = new ArrayList<>(current);
-            joined.addAll(result.get(0).points().subList(1, result.get(0).points().size()));
-            result.set(0, new Run(joined, previousHidden));
-            result.remove(result.size() - 1);
+        int around = (int) Math.ceil(points * (seen.major() + seen.minor()) / seen.minor());
+        for (int k = 0; k < parallels; k++) {
+            double theta = 2 * Math.PI * k / parallels;
+            result.add(circle(seen, phi -> seen.surface(phi, theta), around, points / 2));
         }
+        result.add(outline(seen, -1));
+        result.add(outline(seen, 1));
         return result;
     }
 
+    private static Line circle(Seen seen, DoubleFunction<double[]> at, int samples, int turningPoints) {
+        return new Line(at, s -> seen.selfHidden(at.apply(s)) ? HIDDEN : SEEN, samples, Math.max(8, turningPoints));
+    }
+
     /**
-     * The outline: for each angle around the axis the two points of the circle of the tube there where the lines of
-     * sight touch it, if they do. Where they stop touching it, both of these points end in one.
+     * One side of the outline: for each angle around the axis the point of the circle of the tube there where a line of
+     * sight touches it, if one does. Where they stop touching it, the points of both sides end in one.
      */
-    private List<Run> outline(Seen seen) {
+    private static Line outline(Seen seen, int sign) {
         DoubleFunction<double[]> solution = phi -> {
             double[] rho = {Math.cos(phi), 0, Math.sin(phi)};
             double a;
@@ -422,88 +456,285 @@ public class SVGTorus<
                 right = 0;
             }
             // the angle around which, and how far to either side, the solutions are, or NaN if there are none
-            double amplitude = Math.hypot(a, b);
-            double cos = right / amplitude;
+            double cos = right / Math.hypot(a, b);
             return new double[]{Math.atan2(b, a), cos < -1 - 1e-12 || cos > 1 + 1e-12 ? Double.NaN : Math.acos(Math.max(-1, Math.min(1, cos)))};
         };
-        Predicate<double[]> hidden = q -> seen.inTheWay(Arrays.copyOf(q, 3), 0.02 * seen.minor());
-        List<Run> result = new ArrayList<>();
-        // where it touches, as ranges of the angle around the axis
-        List<double[]> ranges = new ArrayList<>();
-        double step = 2 * Math.PI / OUTLINE_POINTS;
-        int gap = -1;
-        for (int i = 0; i < OUTLINE_POINTS; i++) {
-            if (Double.isNaN(solution.apply(i * step)[1])) {
-                gap = i;
-                break;
+        DoubleFunction<double[]> at = phi -> {
+            double[] s = solution.apply(phi);
+            // where they stop touching, both sides are at the angle π from the middle
+            double width = Double.isNaN(s[1]) ? Math.PI : s[1];
+            return seen.surface(phi, s[0] + sign * width);
+        };
+        DoubleToIntFunction state = phi -> {
+            if (Double.isNaN(solution.apply(phi)[1])) {
+                return ABSENT;
             }
-        }
-        if (gap < 0) {
-            ranges.add(new double[]{0, 2 * Math.PI});
-        } else {
-            Double start = null;
-            for (int i = 1; i <= OUTLINE_POINTS; i++) {
-                double phi = (gap + i) * step;
-                boolean touches = !Double.isNaN(solution.apply(phi)[1]);
-                if (touches && start == null) {
-                    start = edge(solution, phi - step, phi);
-                } else if (!touches && start != null) {
-                    ranges.add(new double[]{start, edge(solution, phi, phi - step)});
-                    start = null;
+            return seen.inTheWay(Arrays.copyOf(at.apply(phi), 3), 0.02 * seen.minor()) ? HIDDEN : SEEN;
+        };
+        return new Line(at, state, OUTLINE_POINTS, OUTLINE_POINTS / 12);
+    }
+
+    /**
+     * The parts of a line in which its points have the same state. Where that changes between two of its samples, it is
+     * bisected. A part that goes on past 2π is joined with the first one.
+     */
+    private static List<Interval> intervals(Line line) {
+        int count = line.samples();
+        List<Interval> result = new ArrayList<>();
+        double start = 0;
+        double previous = 0;
+        int previousState = line.state().applyAsInt(0);
+        for (int i = 1; i <= count; i++) {
+            double s = 2 * Math.PI * i / count;
+            int state = line.state().applyAsInt(s);
+            if (state != previousState) {
+                double a = previous;
+                double b = s;
+                for (int j = 0; j < BISECTIONS; j++) {
+                    double middle = (a + b) / 2;
+                    if (line.state().applyAsInt(middle) == previousState) {
+                        a = middle;
+                    } else {
+                        b = middle;
+                    }
                 }
+                double change = (a + b) / 2;
+                result.add(new Interval(start, change, previousState));
+                start = change;
+                previousState = state;
             }
+            previous = s;
         }
-        for (double[] range : ranges) {
-            int count = Math.max(8, (int) Math.ceil((range[1] - range[0]) / step));
-            boolean closed = gap < 0;
-            for (int sign : new int[]{-1, 1}) {
-                DoubleFunction<double[]> line = phi -> {
-                    double[] s = solution.apply(phi);
-                    double width = Double.isNaN(s[1]) ? Math.PI : s[1];
-                    return seen.surface(phi, s[0] + sign * width);
-                };
-                result.addAll(runs(line, hidden, range[0], range[1], count, closed));
-            }
+        result.add(new Interval(start, 2 * Math.PI, previousState));
+        if (result.size() > 1 && result.get(0).state() == previousState) {
+            Interval last = result.remove(result.size() - 1);
+            result.set(0, new Interval(last.from() - 2 * Math.PI, result.get(0).to(), previousState));
         }
         return result;
     }
 
     /**
-     * Between the angle where the lines of sight don't touch the tube and the one where they do, where they start to.
+     * The points of a part of a line, in space: {@code n + 1} of them, evenly spread.
      */
-    private static double edge(DoubleFunction<double[]> solution, double outside, double inside) {
-        for (int i = 0; i < BISECTIONS * 2; i++) {
-            double middle = (outside + inside) / 2;
-            if (Double.isNaN(solution.apply(middle)[1])) {
-                outside = middle;
-            } else {
-                inside = middle;
-            }
+    private static List<double[]> sample(Line line, Interval interval, int n, Seen seen) {
+        List<double[]> result = new ArrayList<>(n + 1);
+        for (int i = 0; i <= n; i++) {
+            result.add(seen.toSpace(line.at().apply(interval.from() + (interval.to() - interval.from()) * i / n)));
         }
-        return inside;
+        return result;
     }
 
     /**
-     * Draws the runs that are, or that aren't, hidden behind the torus itself, and splits those that aren't where other
-     * solids hide them.
+     * Draws the parts of the lines in the given state. Standing still, they are split where other solids hide them.
+     * Turning, each part is followed from frame to frame, see {@link #slots}.
      */
-    private void draw(Element g, List<Run> runs, boolean hidden, Seen seen, Projection<C, C> projection, List<Occluder> occluders, String stroke) {
-        for (Run run : runs) {
-            if (run.hidden() != hidden || run.points().size() < 2) {
-                continue;
-            }
-            List<double[]> inSpace = run.points().stream().map(seen::toSpace).toList();
-            for (List<double[]> part : split(inSpace, occluders, run.hidden())) {
-                boolean isHidden = run.hidden() || occluders.stream().anyMatch(o -> o.hides(middle(part)));
-                if (isHidden && hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN) {
-                    continue;
+    private void draw(Element g, int state, List<Seen> seens, List<List<Line>> lines, List<List<List<Interval>>> intervals, Projection<C, C> projection, List<Occluder> occluders, String stroke) {
+        boolean hidden = state == HIDDEN;
+        if (seens.size() == 1) {
+            Seen seen = seens.get(0);
+            for (int l = 0; l < lines.get(0).size(); l++) {
+                Line line = lines.get(0).get(l);
+                for (Interval interval : intervals.get(0).get(l)) {
+                    if (interval.state() != state) {
+                        continue;
+                    }
+                    int n = Math.max(2, (int) Math.ceil(line.samples() * (interval.to() - interval.from()) / (2 * Math.PI)));
+                    for (List<double[]> part : split(sample(line, interval, n, seen), occluders, hidden)) {
+                        boolean isHidden = hidden || occluders.stream().anyMatch(o -> o.hides(middle(part)));
+                        if (isHidden && hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN) {
+                            continue;
+                        }
+                        polyline(g, part, projection, stroke, opacity(part, seen), isHidden);
+                    }
                 }
-                polyline(g, part, projection, stroke, opacity(part, seen), isHidden);
+            }
+            return;
+        }
+        for (int l = 0; l < lines.get(0).size(); l++) {
+            int index = l;
+            List<List<Interval>> perFrame = intervals.stream().map(f -> f.get(index)).toList();
+            for (Interval[] slot : slots(perFrame, state)) {
+                Interval[] complete = complete(slot, perFrame, state);
+                List<String> values = new ArrayList<>();
+                List<String> opacities = new ArrayList<>();
+                List<double[]> first = null;
+                for (int f = 0; f < seens.size(); f++) {
+                    Line line = lines.get(f).get(l);
+                    List<double[]> points3 = sample(line, complete[f], line.turningPoints(), seens.get(f));
+                    if (first == null) {
+                        first = points3;
+                    }
+                    values.add(points(points3, projection, one()));
+                    opacities.add(slot[f] == null ? "0" : format(opacity(points3, seens.get(f)), 2));
+                }
+                Element polyline = polyline(g, first, projection, stroke, 1, hidden);
+                polyline.setAttribute("stroke-opacity", opacities.get(0));
+                animate(polyline, "points", values);
+                animate(polyline, "stroke-opacity", opacities);
             }
         }
     }
 
-    private void polyline(Element g, List<double[]> points3, Projection<C, C> projection, String stroke, double opacity, boolean hidden) {
+    private void animate(Element element, String attribute, List<String> values) {
+        if (values.stream().distinct().count() > 1) {
+            Drawing.animate(element, attribute, values, period, false);
+        }
+    }
+
+    /**
+     * The parts of a line in the given state, per frame, divided over slots, each of which is drawn as one line: a part
+     * goes in the slot of the part of the frame before that it overlaps most, if that is not taken already, or else in a
+     * slot that was empty in the frame before, or else in a new one. A slot is {@code null} in the frames it is empty.
+     */
+    private static List<Interval[]> slots(List<List<Interval>> frames, int state) {
+        int count = frames.size();
+        List<Interval[]> slots = new ArrayList<>();
+        for (int f = 0; f < count; f++) {
+            List<Interval> these = frames.get(f).stream().filter(i -> i.state() == state).toList();
+            Set<Integer> taken = new HashSet<>();
+            boolean[] placed = new boolean[these.size()];
+            if (f > 0) {
+                record Pair(double overlap, int slot, int part) {
+                }
+                List<Pair> pairs = new ArrayList<>();
+                for (int k = 0; k < slots.size(); k++) {
+                    Interval before = slots.get(k)[f - 1];
+                    if (before == null) {
+                        continue;
+                    }
+                    for (int j = 0; j < these.size(); j++) {
+                        double overlap = overlap(before, these.get(j));
+                        if (overlap > 0) {
+                            pairs.add(new Pair(overlap, k, j));
+                        }
+                    }
+                }
+                pairs.sort(Comparator.comparingDouble(Pair::overlap).reversed());
+                for (Pair pair : pairs) {
+                    if (!taken.contains(pair.slot()) && !placed[pair.part()]) {
+                        slots.get(pair.slot())[f] = these.get(pair.part());
+                        taken.add(pair.slot());
+                        placed[pair.part()] = true;
+                    }
+                }
+            }
+            for (int j = 0; j < these.size(); j++) {
+                if (placed[j]) {
+                    continue;
+                }
+                int free = -1;
+                for (int k = 0; k < slots.size() && free < 0; k++) {
+                    if (!taken.contains(k) && (f == 0 || slots.get(k)[f - 1] == null)) {
+                        free = k;
+                    }
+                }
+                if (free < 0) {
+                    slots.add(new Interval[count]);
+                    free = slots.size() - 1;
+                }
+                slots.get(free)[f] = these.get(j);
+                taken.add(free);
+            }
+        }
+        return slots;
+    }
+
+    /**
+     * How much two parts of a line overlap, as parameters around the line.
+     */
+    private static double overlap(Interval a, Interval b) {
+        double best = 0;
+        for (int k = -2; k <= 2; k++) {
+            double shift = 2 * Math.PI * k;
+            best = Math.max(best, Math.min(a.to(), b.to() + shift) - Math.max(a.from(), b.from() + shift));
+        }
+        return best;
+    }
+
+    /**
+     * A slot in every frame. Where it is empty next to a frame where it is not, it is the part of that frame that overlaps
+     * that most, if there is one: there it merged with, or split from, another part, which it then fades into, or out
+     * of. Else it is a point, in the middle of the part in the nearest frame in which it is not empty, so that a part
+     * grows from where it appears, and shrinks to where it disappears. A part that is all of the
+     * line has no ends, so it gets a middle from the frames before and after in which it has: going from the one to the
+     * other, so that it doesn't turn suddenly from one frame to the next.
+     */
+    private static Interval[] complete(Interval[] slot, List<List<Interval>> frames, int state) {
+        int count = slot.length;
+        Interval[] result = slot.clone();
+        for (int f = 0; f < count; f++) {
+            Interval here = slot[f];
+            if (here != null && !here.whole()) {
+                continue;
+            }
+            if (here == null) {
+                Interval merged = merged(slot, frames, f, state);
+                if (merged != null) {
+                    result[f] = merged;
+                    continue;
+                }
+            }
+            int before = nearest(slot, f, -1);
+            int after = nearest(slot, f, 1);
+            double middle;
+            if (after < 0) {
+                // it has no ends in any frame
+                middle = (here != null ? here : Arrays.stream(slot).filter(Objects::nonNull).findFirst().orElseThrow()).middle();
+            } else if (here == null) {
+                middle = slot[Math.floorMod(f + after, count)].middle();
+                if (before < after) {
+                    middle = slot[Math.floorMod(f - before, count)].middle();
+                }
+            } else {
+                double from = slot[Math.floorMod(f - before, count)].middle();
+                double to = slot[Math.floorMod(f + after, count)].middle();
+                to -= 2 * Math.PI * Math.round((to - from) / (2 * Math.PI));
+                middle = from + (to - from) * before / (before + after);
+            }
+            result[f] = here == null ? new Interval(middle, middle, state) : new Interval(middle - Math.PI, middle + Math.PI, state);
+        }
+        return result;
+    }
+
+    /**
+     * The part, in a frame in which the slot is empty, that overlaps most with its part in the frame before or after, or
+     * {@code null} if none does. If that part is all of the line, its middle is that of the part it overlaps.
+     */
+    private static Interval merged(Interval[] slot, List<List<Interval>> frames, int frame, int state) {
+        int count = slot.length;
+        Interval best = null;
+        double most = 0;
+        for (int other : new int[]{frame - 1, frame + 1}) {
+            Interval there = slot[Math.floorMod(other, count)];
+            if (there == null) {
+                continue;
+            }
+            for (Interval candidate : frames.get(frame)) {
+                double overlap = candidate.state() == state ? overlap(there, candidate) : 0;
+                if (overlap > most) {
+                    most = overlap;
+                    best = candidate.whole() ? new Interval(there.middle() - Math.PI, there.middle() + Math.PI, state) : candidate;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * How many frames from the given one, in the given direction, the nearest frame is in which the slot has a part with
+     * ends, or -1 if there is none.
+     */
+    private static int nearest(Interval[] slot, int frame, int direction) {
+        for (int d = 1; d <= slot.length; d++) {
+            Interval there = slot[Math.floorMod(frame + direction * d, slot.length)];
+            if (there != null && !there.whole()) {
+                return d;
+            }
+        }
+        return -1;
+    }
+
+    private Element polyline(Element g, List<double[]> points3, Projection<C, C> projection, String stroke, double opacity, boolean hidden) {
         Element polyline = createElement(g.getOwnerDocument(), "polyline");
         polyline.setAttribute("points", points(points3, projection, one()));
         polyline.setAttribute("fill", "none");
@@ -521,6 +752,116 @@ public class SVGTorus<
             roundEnds(polyline);
         }
         g.appendChild(polyline);
+        return polyline;
+    }
+
+    /**
+     * Fills a turning torus: the union of the circles that the balls of radius {@code r} around its central circle are
+     * seen as, in its color, inherited from its group, and shaded by one radial gradient, from the side the light comes
+     * from to the other side, with the brightness of a surface facing the viewer in between: most of what is seen of it
+     * faces the viewer more or less. Our approximation.
+     */
+    private void fill(Element g, List<Seen> seens, Projection<C, C> projection, double[] light, Shade shade) {
+        Element group = faceGroup(g, hiddenEdges == SVGPolyhedron.HiddenEdges.HIDDEN ? 1 : fillOpacity);
+        String id = "torus-" + (g.getOwnerDocument().getElementsByTagName("clipPath").getLength()
+            + g.getElementsByTagName("clipPath").getLength());
+        // the circles overlap, so they are not painted, but clip what is: so that it is painted, and shaded, once
+        Element disks = createElement(g.getOwnerDocument(), "clipPath");
+        disks.setAttribute("id", id + "-disks");
+        defs(g).appendChild(disks);
+        double[] box = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (int i = 0; i < DISKS; i++) {
+            double phi = 2 * Math.PI * i / DISKS;
+            List<String> xs = new ArrayList<>();
+            List<String> ys = new ArrayList<>();
+            List<String> radii = new ArrayList<>();
+            for (Seen seen : seens) {
+                double[] center = seen.toSpace(new double[]{seen.major() * Math.cos(phi), 0, seen.major() * Math.sin(phi)});
+                double[] projected = project(center, projection, one());
+                double radius = radius(center, seen.minor(), projection);
+                xs.add(SVG3DGroup.coordinate(projected[0]));
+                ys.add(SVG3DGroup.coordinate(projected[1]));
+                radii.add(SVG3DGroup.coordinate(radius));
+                box[0] = Math.min(box[0], projected[0] - radius);
+                box[1] = Math.min(box[1], projected[1] - radius);
+                box[2] = Math.max(box[2], projected[0] + radius);
+                box[3] = Math.max(box[3], projected[1] + radius);
+            }
+            Element circle = createElement(g.getOwnerDocument(), "circle");
+            circle.setAttribute("cx", xs.get(0));
+            circle.setAttribute("cy", ys.get(0));
+            circle.setAttribute("r", radii.get(0));
+            animate(circle, "cx", xs);
+            animate(circle, "cy", ys);
+            animate(circle, "r", radii);
+            disks.appendChild(circle);
+        }
+        group.appendChild(clipped(g, box, id));
+        if (shaded) {
+            Element gradient = createElement(g.getOwnerDocument(), "radialGradient");
+            gradient.setAttribute("id", id + "-shade");
+            gradient.setAttribute("gradientUnits", "userSpaceOnUse");
+            Map<String, List<String>> values = new LinkedHashMap<>();
+            for (String attribute : List.of("cx", "cy", "r", "fx", "fy")) {
+                values.put(attribute, new ArrayList<>());
+            }
+            for (Seen seen : seens) {
+                double[] projected = project(seen.center(), projection, one());
+                double r = radius(seen.center(), seen.major() + seen.minor(), projection);
+                // brightest where the light comes from, and darkest at the other side, all of it across
+                double x = projected[0] + r * light[0];
+                double y = projected[1] + r * light[1];
+                values.get("cx").add(SVG3DGroup.coordinate(x));
+                values.get("cy").add(SVG3DGroup.coordinate(y));
+                values.get("r").add(SVG3DGroup.coordinate(2 * r));
+                values.get("fx").add(SVG3DGroup.coordinate(x));
+                values.get("fy").add(SVG3DGroup.coordinate(y));
+            }
+            values.forEach((attribute, list) -> {
+                gradient.setAttribute(attribute, list.get(0));
+                animate(gradient, attribute, list);
+            });
+            // from its middle, at half the length of the light seen from the front, it is as bright as a surface facing
+            // the viewer, until near the far side, where it gets as dark as a surface facing away from the light
+            double facing = brightness(new double[]{0, 0, 1}, light);
+            gradient.appendChild(stop(g, "0", 1, shade));
+            gradient.appendChild(stop(g, format(Math.hypot(light[0], light[1]) / 2, 2), facing, shade));
+            gradient.appendChild(stop(g, "0.8", facing, shade));
+            gradient.appendChild(stop(g, "1", AMBIENT, shade));
+            defs(g).appendChild(gradient);
+            Element shadow = clipped(g, box, id);
+            shadow.setAttribute("fill", "url(#" + id + "-shade)");
+            group.appendChild(shadow);
+            shade.blend(shadow);
+        }
+    }
+
+    /**
+     * A rectangle around all of the torus, in every frame, clipped by its circles.
+     */
+    private static Element clipped(Element g, double[] box, String id) {
+        Element rect = createElement(g.getOwnerDocument(), "rect");
+        rect.setAttribute("x", SVG3DGroup.coordinate(box[0]));
+        rect.setAttribute("y", SVG3DGroup.coordinate(box[1]));
+        rect.setAttribute("width", SVG3DGroup.coordinate(box[2] - box[0]));
+        rect.setAttribute("height", SVG3DGroup.coordinate(box[3] - box[1]));
+        rect.setAttribute("stroke", "none");
+        rect.setAttribute("clip-path", "url(#" + id + "-disks)");
+        return rect;
+    }
+
+    /**
+     * How large a length is seen, perpendicular to the line of sight, at a point. With a central projection, its
+     * direction matters a little, which is ignored here.
+     */
+    private double radius(double[] at, double length, Projection<C, C> projection) {
+        double[] eye = eye(projection);
+        if (eye != null) {
+            return length * eye[2] / (eye[2] - at[2]);
+        }
+        double[] a = project(at, projection, one());
+        double[] b = project(new double[]{at[0] + length, at[1], at[2]}, projection, one());
+        return Math.hypot(b[0] - a[0], b[1] - a[1]);
     }
 
     /**
@@ -609,12 +950,15 @@ public class SVGTorus<
     }
 
     /**
-     * It hides what is in it, or behind it: the points from which the line of sight hits it. Not convex, so a segment
+     * If standing still, it hides what is in it, or behind it: the points from which the line of sight hits it. Not convex, so a segment
      * may be hidden in more than one part, which are found by sampling it, see {@link Occluder#sampled}.
      */
     @Override
     public Occluder occluder(Projection<C, C> projection) {
-        Seen seen = seen(projection);
+        if (period != null) {
+            return null;
+        }
+        Seen seen = seen(projection, 0);
         return new Occluder() {
             @Override
             public List<double[]> hidden(double[] from, double[] to) {
