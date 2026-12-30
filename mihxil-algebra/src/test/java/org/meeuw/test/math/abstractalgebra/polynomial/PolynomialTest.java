@@ -1,6 +1,8 @@
 package org.meeuw.test.math.abstractalgebra.polynomial;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
@@ -160,6 +162,35 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
         // x^5 modulo x^2 + 1 is x, since x^4 = 1
         Polynomial<RationalNumber> x = RATIONAL_POLYNOMIALS.fromString("x");
         assertThat(x.powMod(BigInteger.valueOf(5), RATIONAL_POLYNOMIALS.fromString("x^2 + 1"))).isEqualTo(x);
+    }
+
+    @Test
+    void resultant() {
+        // (√2 - 1) (-√2 - 1) = -1
+        assertThat(RATIONAL_POLYNOMIALS.fromString("x^2 - 2").resultant(RATIONAL_POLYNOMIALS.fromString("x - 1")))
+            .isEqualTo(RationalNumber.of(-1));
+        // a common root
+        assertThat(RATIONAL_POLYNOMIALS.fromString("x^2 - 1").resultant(RATIONAL_POLYNOMIALS.fromString("x^2 + x - 2")))
+            .isEqualTo(RationalNumber.ZERO);
+    }
+
+    @Property
+    void resultantIsProductOfValues(@ForAll("rationalPolynomials") Polynomial<RationalNumber> b) {
+        // the roots of (x - 1) (x - 2) (x + 3) are 1, 2 and -3
+        Polynomial<RationalNumber> a = RATIONAL_POLYNOMIALS.fromString("x^3 - 7x + 6");
+        RationalNumber product = b.apply(RationalNumber.of(1)).times(b.apply(RationalNumber.of(2))).times(b.apply(RationalNumber.of(-3)));
+        assertThat(a.resultant(b)).isEqualTo(b.isZero() ? RationalNumber.ZERO : product);
+    }
+
+    @Property
+    void interpolate(@ForAll("rationalPolynomials") Polynomial<RationalNumber> p) {
+        List<RationalNumber> points = new ArrayList<>();
+        List<RationalNumber> values = new ArrayList<>();
+        for (int i = 0; i <= Math.max(p.degree(), 0); i++) {
+            points.add(RationalNumber.of(i * 3 - 2));
+            values.add(p.apply(points.get(i)));
+        }
+        assertThat(RATIONAL_POLYNOMIALS.interpolate(points, values)).isEqualTo(p);
     }
 
     @Provide

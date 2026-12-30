@@ -13,6 +13,7 @@ import org.meeuw.math.abstractalgebra.integers.IntegerElement;
 import org.meeuw.math.abstractalgebra.integers.Integers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
+import org.meeuw.math.exceptions.NotInvertibleException;
 import org.meeuw.math.exceptions.NotStreamable;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
 import org.meeuw.math.operators.SimpleAlgebraicUnaryOperator;
@@ -146,6 +147,39 @@ public class PolynomialRing<E extends AbelianRingElement<E>>
         return new Polynomial<>(this, trimmed);
     }
 
+
+    /**
+     * The polynomial of the lowest degree that has the given values at the given points, which must differ, by Lagrange
+     * interpolation: {@code Σ yₖ Πⱼ (x - xⱼ) / (xₖ - xⱼ)}, of {@code j} other than {@code k}. Its degree is lower than the
+     * number of points. The coefficients must be those of a field.
+     *
+     * @param points the points {@code xₖ}
+     * @param values the values {@code yₖ} at them
+     * @see <a href="https://en.wikipedia.org/wiki/Lagrange_polynomial">Wikipedia: Lagrange polynomial</a>
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public Polynomial<E> interpolate(List<E> points, List<E> values) {
+        if (points.size() != values.size()) {
+            throw new IllegalArgumentException("As many points as values are needed: " + points + ", " + values);
+        }
+        Polynomial<E> result = zero();
+        for (int k = 0; k < points.size(); k++) {
+            Polynomial<E> term = newElement(values.get(k));
+            for (int j = 0; j < points.size(); j++) {
+                if (j != k) {
+                    E difference = points.get(k).minus(points.get(j));
+                    if (!(difference instanceof MultiplicativeGroupElement<?> invertible)) {
+                        throw new NotInvertibleException(difference + " is not invertible in " + coefficientRing);
+                    }
+                    E inverse = (E) invertible.reciprocal();
+                    term = term.times(newElement(points.get(j).negation().times(inverse), inverse));
+                }
+            }
+            result = result.plus(term);
+        }
+        return result;
+    }
 
     @Override
     public Polynomial<E> fromString(String input) {

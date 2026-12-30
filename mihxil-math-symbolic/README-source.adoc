@@ -12,7 +12,9 @@ written as one, with its numerator and denominator factored, so `1 / x + 1 / y` 
 `(x^2 + 2 * x + 1) / (x + y)` is `(x + 1)² / (x + y)`. It can
 also put the terms of an expression together as one fraction (`together`), multiply it out (`expand`), and factor it
 (`factor`), for polynomials with rational coefficients, in one or more variables. `Differentiator` gives derivatives,
-and `Integrator` integrals: of quotients of polynomials (by partial fractions), of elementary functions of linear
+and `Integrator` integrals: of quotients of polynomials (by partial fractions, and by Hermite's reduction and the
+algorithm of Rothstein and Trager, using the `AlgebraicNumberField` of mihxil-algebra, for factors of a higher
+degree), of elementary functions of linear
 arguments, and of polynomials times those (by parts). Its rational numbers and polynomials are the `RationalNumber` and
 `Polynomial` of <<_algebra,mihxil-algebra>>.
 

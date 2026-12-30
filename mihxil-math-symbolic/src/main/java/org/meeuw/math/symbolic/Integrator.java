@@ -19,8 +19,10 @@ import java.math.BigInteger;
 import java.util.*;
 
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumberField;
+import org.meeuw.math.abstractalgebra.polynomial.Factorization;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
-import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.*;
@@ -369,20 +371,16 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (remainder.isZero()) {
             return result;
         }
-        MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(MultivariatePolynomial.of(denominator));
+        Factorization factorization = Factorization.of(denominator);
         List<Polynomial<RationalNumber>> factors = new ArrayList<>();
         List<Integer> exponents = new ArrayList<>();
         factorization.factors().forEach((factor, exponent) -> {
-            factors.add(factor.univariate());
+            factors.add(factor);
             exponents.add(exponent);
         });
-        RationalNumber content = factorization.content();
+        RationalNumber content = factorization.constant();
         for (int i = 0; i < factors.size(); i++) {
             Polynomial<RationalNumber> f = factors.get(i);
-            if (f.degree() > 2) {
-                throw new IllegalArgumentException("Can't integrate " + unicode(fraction(numerator, denominator))
-                    + ": its denominator has the factor " + unicode(polynomial(f)) + ", of a degree higher than 2");
-            }
             Polynomial<RationalNumber> power = f.pow(exponents.get(i));
             Polynomial<RationalNumber> others = RATIONAL_POLYNOMIALS.one();
             for (int j = 0; j < factors.size(); j++) {
@@ -395,6 +393,11 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             Polynomial<RationalNumber> inverse = others.extendedGcd(power).s();
             Polynomial<RationalNumber> b = remainder.times(inverse).dividedWithRemainder(power).remainder()
                 .times(constantPolynomial(RationalNumber.ONE.dividedBy(content)));
+            if (f.degree() > 2) {
+                // at once: the logarithmic parts of the terms of the sum below need not be elementary, only their sum
+                result = plus(result, partialFraction(b, f, exponents.get(i)));
+                continue;
+            }
             // b as a sum of a_k f^k, of which each a_k has a lower degree than f, so b / f^e is a sum of a_k / f^(e - k)
             for (int k = 0; !b.isZero(); k++) {
                 Polynomial.Division<RationalNumber> digits = b.dividedWithRemainder(f);
@@ -412,9 +415,20 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * {@code ∫ a / f^j}, for {@code f} of degree 1 or 2, and {@code a} of a lower degree.
+     * {@code ∫ a / f^j}, for an irreducible {@code f}, and {@code a} of a lower degree (than {@code f}, or, if that is of
+     * a degree higher than 2, than {@code f^j}). Of degree 1 or 2 by the lists of integrals, and of a higher degree by {@link #hermite(Polynomial, Polynomial, int) Hermite's reduction} and the
+     * {@link #logarithmic(Polynomial, Polynomial) algorithm of Rothstein and Trager}.
      */
     private Expression<E> partialFraction(Polynomial<RationalNumber> a, Polynomial<RationalNumber> f, int j) {
+        if (f.degree() > 2) {
+            if (j > 1) {
+                return hermite(a, f, j);
+            }
+            // a / f is proper, as what remains of a proper fraction after Hermite's reduction, which subtracts the
+            // derivative of a proper fraction
+            Polynomial.Division<RationalNumber> division = a.dividedWithRemainder(f);
+            return plus(polynomialIntegral(division.quotient()), logarithmic(division.remainder(), f));
+        }
         Expression<E> fx = polynomial(f);
         if (f.degree() == 1) {
             // ∫ γ / (α x + β)^j = γ ln(α x + β) / α, or γ / (α (1 - j) (α x + β)^(j - 1))
@@ -435,6 +449,97 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         if (gamma.signum() != 0) {
             result = plus(result, times(constant(gamma), reciprocalPower(qa, qb, qc, j)));
+        }
+        return result;
+    }
+
+    /**
+     * {@code ∫ a / f^j}, with {@code j > 1}, by one step of Hermite's reduction: as {@code f} is irreducible, it has no
+     * common factor with its derivative, so {@code a = s f + t f'}, with {@code t} of a lower degree than {@code f}, from
+     * {@code u f + v f' = 1}: {@code t} is {@code a v} modulo {@code f}. Then, integrating {@code t f' / f^j} by parts,
+     * {@code ∫ a / f^j = -t / ((j - 1) f^(j - 1)) + ∫ (s + t' / (j - 1)) / f^(j - 1)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Hermite_reduction">Wikipedia: Hermite reduction</a>
+     */
+    private Expression<E> hermite(Polynomial<RationalNumber> a, Polynomial<RationalNumber> f, int j) {
+        Polynomial<RationalNumber> derivative = f.derivative();
+        Polynomial<RationalNumber> v = f.extendedGcd(derivative).t();
+        Polynomial<RationalNumber> t = a.times(v).dividedWithRemainder(f).remainder();
+        Polynomial<RationalNumber> s = a.minus(t.times(derivative)).dividedWithRemainder(f).quotient();
+        RationalNumber factor = RationalNumber.ONE.dividedBy(integer(j - 1));
+        Expression<E> result = zero;
+        if (!t.isZero()) {
+            result = divide(polynomial(t.times(factor.negation())), power(polynomial(f), j - 1));
+        }
+        Polynomial<RationalNumber> rest = s.plus(t.derivative().times(factor));
+        return rest.isZero() ? result : plus(result, partialFraction(rest, f, j - 1));
+    }
+
+    /**
+     * {@code ∫ a / f}, for an irreducible {@code f}, and {@code a} of a lower degree, by the algorithm of Rothstein and
+     * Trager: it is the sum of {@code c ln(gcd(f, a - c f'))}, over the roots {@code c} of the resultant
+     * {@code R(z) = res(f, a - z f')} (as polynomials in {@code x}). Those roots are rational, or else
+     * {@link AlgebraicNumberField algebraic numbers}, of which those of a quadratic factor of {@code R} with real roots
+     * are written with a square root. For others, an {@link IllegalArgumentException} is thrown. As {@code R} has a degree
+     * of at most that of {@code f}, it is interpolated from its values at as many integers, and one more.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Resultant#Symbolic_integration">Wikipedia: Resultant, Symbolic integration</a>
+     */
+    private Expression<E> logarithmic(Polynomial<RationalNumber> a, Polynomial<RationalNumber> f) {
+        Polynomial<RationalNumber> derivative = f.derivative();
+        List<RationalNumber> points = new ArrayList<>();
+        List<RationalNumber> values = new ArrayList<>();
+        for (int k = 0; k <= f.degree(); k++) {
+            RationalNumber z = integer(k);
+            points.add(z);
+            values.add(f.resultant(a.minus(derivative.times(z))));
+        }
+        Polynomial<RationalNumber> resultant = RATIONAL_POLYNOMIALS.interpolate(points, values);
+        Expression<E> result = zero;
+        for (Polynomial<RationalNumber> g : Factorization.of(resultant).factors().keySet()) {
+            if (g.degree() == 1) {
+                RationalNumber c = g.getCoefficient(0).negation().dividedBy(g.getCoefficient(1));
+                Polynomial<RationalNumber> log = f.gcd(a.minus(derivative.times(c)));
+                result = plus(result, times(constant(c), ln(polynomial(log))));
+                continue;
+            }
+            RationalNumber ga = g.getCoefficient(2);
+            RationalNumber gb = g.getCoefficient(1);
+            RationalNumber gc = g.getCoefficient(0);
+            RationalNumber discriminant = gb.times(gb).minus(integer(4).times(ga).times(gc));
+            if (g.degree() != 2 || discriminant.signum() < 0) {
+                throw new IllegalArgumentException("Can't integrate " + unicode(fraction(a, f))
+                    + ": the coefficients of its logarithms are the roots of " + unicode(polynomial(g))
+                    + ", which are not rational, and not real square roots");
+            }
+            for (int index = 0; index < 2; index++) {
+                AlgebraicNumberField field = AlgebraicNumberField.of(g, index);
+                AlgebraicNumber c = field.generator();
+                // c = -b / (2 a) ± √(Δ / (4 a²))
+                Expression<E> root = squareRoot(discriminant.dividedBy(integer(4).times(ga).times(ga)));
+                Expression<E> cx = index == 0 ? minus(constant(gb.negation().dividedBy(integer(2).times(ga))), root) :
+                    plus(constant(gb.negation().dividedBy(integer(2).times(ga))), root);
+                Polynomial<AlgebraicNumber> fc = f.map(field, field::element);
+                Polynomial<AlgebraicNumber> ac = a.map(field, field::element);
+                Polynomial<AlgebraicNumber> log = fc.gcd(ac.minus(derivative.map(field, field::element).times(c)));
+                result = plus(result, times(cx, ln(polynomial(log, cx))));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * A polynomial of which the coefficients are numbers {@code p + q c} of a quadratic field, with {@code c} written as
+     * {@code cx}.
+     */
+    private Expression<E> polynomial(Polynomial<AlgebraicNumber> polynomial, Expression<E> cx) {
+        Expression<E> result = zero;
+        for (int i = polynomial.degree(); i >= 0; i--) {
+            Polynomial<RationalNumber> c = polynomial.getCoefficient(i).getPolynomial();
+            if (!c.isZero()) {
+                Expression<E> coefficient = plus(constant(c.getCoefficient(0)), times(constant(c.getCoefficient(1)), cx));
+                result = plus(result, times(coefficient, power(variable, i)));
+            }
         }
         return result;
     }

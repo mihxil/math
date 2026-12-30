@@ -330,6 +330,47 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         return result;
     }
 
+    /**
+     * The resultant of this polynomial {@code A} and an other {@code B}: {@code lc(A)^deg(B)} times the product of the
+     * values of {@code B} at the roots of {@code A}, which is zero if and only if they have a common root. By the
+     * Euclidean algorithm: {@code res(A, B) = (-1)^(deg(A) deg(B)) lc(B)^(deg(A) - deg(R)) res(B, R)}, with {@code R}
+     * the remainder of {@code A} divided by {@code B}. That of the polynomial {@code 0} is {@code 0}.
+     *
+     * @throws NotInvertibleException if a leading coefficient is not invertible in the meantime, which can't happen if
+     *                                the coefficients are those of a {@link Field}
+     * @see <a href="https://en.wikipedia.org/wiki/Resultant">Wikipedia: Resultant</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Resultant#Computation">Wikipedia: Resultant, Computation</a>
+     * @since 1.1
+     */
+    public E resultant(Polynomial<E> other) {
+        E zero = ring.getCoefficientRing().zero();
+        int m = degree();
+        int n = other.degree();
+        if (m < 0 || n < 0) {
+            return zero;
+        }
+        if (n == 0) {
+            return power(other.getLeadingCoefficient(), m);
+        }
+        if (m == 0) {
+            return power(getLeadingCoefficient(), n);
+        }
+        Polynomial<E> remainder = dividedWithRemainder(other).remainder();
+        if (remainder.degree() < 0) {
+            return zero;
+        }
+        E result = power(other.getLeadingCoefficient(), m - remainder.degree()).times(other.resultant(remainder));
+        return (m * n) % 2 == 0 ? result : result.negation();
+    }
+
+    private E power(E base, int exponent) {
+        E result = ring.getCoefficientRing().one();
+        for (int i = 0; i < exponent; i++) {
+            result = result.times(base);
+        }
+        return result;
+    }
+
     @SuppressWarnings("unchecked")
     private E inverse(E coefficient) {
         if (coefficient.isOne() || coefficient.negation().isOne()) {
