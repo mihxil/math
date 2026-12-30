@@ -1588,6 +1588,11 @@ parses them from text.</p>
 and constants. It works for any algebraic structure: the elements are parsed by the structure itself, and constants are
 looked up with a function you provide.</p>
 </div>
+<div class="paragraph">
+<p>It also reads sums over the roots of a polynomial, like in Mathematica: <code>RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]</code>
+(a <code>RootSum</code>), with as root the one name in the polynomial that is not a constant. <code>mihxil-math-symbolic</code> writes integrals
+like that.</p>
+</div>
 <div class="listingblock">
 <div class="content">
 <pre class="CodeRay highlight"><code data-lang="java">InfixParser&lt;RealNumber&gt; parser = <span class="keyword">new</span> InfixParser&lt;&gt;(<span class="string"><span class="delimiter">&quot;</span><span class="content">sin(pi / 2) + 1</span><span class="delimiter">&quot;</span></span>, RealField.INSTANCE,
@@ -5199,6 +5204,10 @@ async solveOnServer() {
         <span class="keyword">return</span> Simplifier.simplify(parse(trimmed), FIELD);
     }
     <span class="predefined-type">String</span> name = function.group(<span class="integer">1</span>);
+    <span class="keyword">if</span> (name.equalsIgnoreCase(<span class="string"><span class="delimiter">&quot;</span><span class="content">RootSum</span><span class="delimiter">&quot;</span></span>)) {
+        <span class="comment">// a sum over roots, which the parser reads</span>
+        <span class="keyword">return</span> Simplifier.simplify(parse(trimmed), FIELD);
+    }
     <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; arguments = arguments(function.group(<span class="integer">2</span>));
     <span class="keyword">return</span> <span class="keyword">switch</span> (name) {
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Simplify</span><span class="delimiter">&quot;</span></span> -&gt; {

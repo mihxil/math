@@ -854,6 +854,10 @@ parses them from text.
 and constants. It works for any algebraic structure: the elements are parsed by the structure itself, and constants are
 looked up with a function you provide.
 
+It also reads sums over the roots of a polynomial, like in Mathematica: `RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]`
+(a `RootSum`), with as root the one name in the polynomial that is not a constant. `mihxil-math-symbolic` writes integrals
+like that.
+
 [source,java]
 ----
 InfixParser<RealNumber> parser = new InfixParser<>("sin(pi / 2) + 1", RealField.INSTANCE,
