@@ -791,4 +791,43 @@ form#solver .results math {
   math-style: normal;
 }
 
+form#notebook ol.cells {
+  list-style: none;
+  margin: 0 0 0.5em 0;
+  padding: 0;
+  max-height: 30em;
+  overflow-y: auto;
+}
+form#notebook ol.cells:empty {
+  display: none;
+}
+form#notebook ol.cells li {
+  padding: 0.4em 0;
+  border-bottom: 1px solid #b9c6c6;
+}
+form#notebook .prompt {
+  display: inline-block;
+  min-width: 5em;
+  color: #009999;
+  font-family: monospace;
+  font-size: 90%;
+}
+form#notebook .in code {
+  background: none;
+}
+form#notebook .out {
+  cursor: pointer;
+}
+form#notebook .out math {
+  font-size: 130%;
+  math-style: normal;
+}
+form#notebook .out:hover math {
+  background-color: rgba(0, 153, 153, 0.05);
+}
+form#notebook input[type=text] {
+  width: 60%;
+  font-family: monospace;
+}
+
 /*# sourceMappingURL=demo.css.map */

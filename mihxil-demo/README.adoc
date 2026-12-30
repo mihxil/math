@@ -1950,6 +1950,129 @@ async solveOnServer() {
 
 :leveloffset: +1
 
+[#demo_notebook]
+= Expressions
+
+Expressions can be simplified and differentiated, see link:{site}#_math_parser[`mihxil-math-parser`,window=_blank]. Enter one, and it is simplified, or ask for a derivative, a bit like in Mathematica:
+
+[TIP]
+====
+- `D[x^2 * sin(x), x]` is the derivative to `x`, and they can be nested: `D[D[x^3, x], x]`
+- `N[...]` gives the value, if there are no variables, like `N[sin(pi / 4)]`
+- `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it.
+- the arrow keys bring back what was entered before
+====
+
+++++
+<form id="notebook" class="demo">
+  <ol class="cells" aria-live="polite">
+   <!-- the inputs and outputs, filled by notebook.js -->
+  </ol>
+  <label for="notebook_input">In[<span class="count">1</span>]:=</label>
+  <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 * x * (x + 1) - x^2" />
+  <datalist id="notebook_input-examples">
+    <option value="2 * x * (x + 1) - x^2">multiplied out and collected</option>
+    <option value="x / 3 + x / 6"></option>
+    <option value="x * x^2 / x"></option>
+    <option value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
+    <option value="D[x^3 - 2 * x, x]">a derivative</option>
+    <option value="D[x * sin(x), x]">the product rule</option>
+    <option value="D[x / (x + 1), x]">the quotient rule</option>
+    <option value="D[exp(-x^2 / 2), x]">the chain rule</option>
+    <option value="D[x^x, x]"></option>
+    <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
+    <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="N[sqrt(2) * pi]">a value</option>
+  </datalist>
+  <button name="submit" class="cheerpjprogress">evaluate</button>
+  <br />
+  <output id="notebook_output" for="notebook_input"> </output>
+</form>
+++++
+
+[%collapsible, title=java source code]
+====
+This is the java the demo calls, in the browser, or on the server.
+[source,java]
+----
+static Expression<RealNumber> expression(String input) {
+    String trimmed = input.strip();
+    if (trimmed.isEmpty()) {
+        throw new IllegalArgumentException("Nothing entered");
+    }
+    Matcher function = FUNCTION.matcher(trimmed);
+    if (!function.matches() || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
+        return parse(trimmed).simplify(FIELD);
+    }
+    String name = function.group(1);
+    List<String> arguments = arguments(function.group(2));
+    return switch (name) {
+        case "Simplify" -> {
+            arity(name, arguments, 1);
+            yield expression(arguments.get(0));
+        }
+        case "D" -> {
+            arity(name, arguments, 2);
+            String variable = arguments.get(1).strip();
+            if (!variable.matches("\\p{Alpha}\\w*")) {
+                throw new IllegalArgumentException("Not a variable: " + variable);
+            }
+            yield expression(arguments.get(0)).derivative(variable, FIELD);
+        }
+        case "N" -> {
+            arity(name, arguments, 1);
+            yield new Value<>(value(expression(arguments.get(0))));
+        }
+        default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Simplify and N");
+    };
+}
+----
+====
+
+[%collapsible, title=javascript]
+====
+[source,javascript]
+----
+async onSubmit(Notebook) {
+    const entered = this.input.value.trim();
+    if (!entered) {
+        return;
+    }
+    try {
+        const result = JSON.parse(await Notebook.evaluate(this.substituted(entered)));
+        this.inputs.push(entered);
+        this.outputs.push(result.formula);
+        this.cell(this.outputs.length, entered, result);
+        this.input.value = '';
+        this.input.classList.remove('invalid');
+    } catch (error) {
+        console.log(error);
+        // a java exception, or, from the server, an Error
+        this.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
+        this.input.classList.add('invalid');
+    }
+}
+
+/**
+ * As in Mathematica, % is the last output, %% the one before, and %n Out[n].
+ */
+substituted(text) {
+    return text.replace(/%(\d+|%*)/g, (match, after) => {
+        const n = /^\d+$/.test(after) ? Number(after) : this.outputs.length - after.length;
+        const formula = this.outputs[n - 1];
+        if (formula === undefined) {
+            throw new Error(`There is no Out[${n}]`);
+        }
+        return `(${formula})`;
+    });
+}
+----
+====
+
+:leveloffset!:
+
+:leveloffset: +1
+
 [#demo_dynamicdate]
 = Dynamic date parsing
 
