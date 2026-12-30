@@ -59,6 +59,9 @@ It is mainly a hobby project, though several things are used in production. Ever
 |<<_math_parser,math parser>>
 |`org.meeuw.math:mihxil-math-parser`
 |Parsing expressions to syntax trees of algebraic elements.
+|<<_math_symbolic,math symbolic>>
+|`org.meeuw.math:mihxil-math-symbolic`
+|Simplifying, differentiating and factoring those expressions.
 |<<_physics,physics>>
 |`org.meeuw.math:mihxil-physics`
 |Physical values with units and uncertainties, and systems of measurements.
@@ -842,17 +845,35 @@ expression.eval(); // 2
 `AST.stream` produces all expressions that can be made from a list of values and a set of operators, and `AST.toInfix`
 writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] uses these.
 
-Expressions can be simplified and differentiated, see `Simplifier` and `Differentiator`. Numbers are calculated, as long
-as the result is exact, like terms are collected, and terms multiplied out:
+Expressions can be simplified, differentiated and factored with <<_math_symbolic,math symbolic>>.
+
+There is also a representation in reverse Polish notation, in `org.meeuw.math.arithmetic.rpn`.
+
+:leveloffset!:
+
+:leveloffset: 1
+
+= math symbolic
+
+image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math-symbolic.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math-symbolic]
+image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-symbolic.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-math-symbolic]
+
+Calculates with the expressions of <<_math_parser,math parser>> themselves, symbolically (`org.meeuw.math.symbolic`).
+
+`Simplifier` simplifies them: numbers are calculated, as long as the result is exact, like terms are collected, terms are
+multiplied out, common factors of polynomials in one variable are cancelled, and `sin(x)^2 + cos(x)^2` is `1`. It can
+also put the terms of an expression together as one fraction (`together`), multiply it out (`expand`), and factor it
+(`factor`), for polynomials with rational coefficients, in one or more variables. `Differentiator` gives derivatives.
 
 [source,java]
 ----
 Expression<RealNumber> expression = AST.formula("2 * x * (x + 1) - x^2", RealField.INSTANCE);
-ExpressionFormatter.unicode(expression.simplify(RealField.INSTANCE));        // x² + 2 x
-ExpressionFormatter.unicode(expression.derivative("x", RealField.INSTANCE)); // 2 x + 2
+ExpressionFormatter.unicode(Simplifier.simplify(expression, RealField.INSTANCE));               // x² + 2 x
+ExpressionFormatter.unicode(Differentiator.derivative(expression, "x", RealField.INSTANCE));    // 2 x + 2
+ExpressionFormatter.unicode(Simplifier.factor(AST.formula("x^2 - y^2", RealField.INSTANCE), RealField.INSTANCE)); // (x + y) (x - y)
 ----
 
-There is also a representation in reverse Polish notation, in `org.meeuw.math.arithmetic.rpn`.
+The link:https://mihxil.github.io/math/DEMO.html#demo_notebook[notebook demo] uses these, a bit like Mathematica.
 
 :leveloffset!:
 
