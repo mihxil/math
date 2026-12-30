@@ -52,6 +52,8 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  Ring tori (`Torus`), with their volume and surface area, and their circumscribed sphere and cuboid, also turned. They are drawn in SVG (`SVGTorus`), also turning: they hide parts of themselves, and other solids may be seen through their holes, and can be drawn in the demo, with the radius of their hole.
 
+ `DoubleUtils.format`, to format numbers with a number of decimals much faster than `String.format` or `BigDecimal`, with the very same result. Drawings use it for their coordinates, which makes them faster, also in the browser.
+
  See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
 | 1.0

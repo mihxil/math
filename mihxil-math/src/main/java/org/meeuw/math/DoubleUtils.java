@@ -1,6 +1,9 @@
 package org.meeuw.math;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.Locale;
 
 /**
  * @since 0.9
@@ -414,5 +417,69 @@ public final class DoubleUtils {
         } else {
             return mP.equals(mProd.shiftLeft(-delta));
         }
+    }
+
+    private static final double[] POWERS = {1, 10, 100, 1_000, 10_000, 100_000, 1_000_000};
+
+    /**
+     * Formats a number with the given number of decimals, rounded half up: the same as
+     * {@code String.format(Locale.ROOT, "%.<decimals>f", value)}, or, if {@code strip}, as
+     * {@code BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()},
+     * but much faster: by arithmetic. That matters where there are very many numbers, like in drawings, which are also
+     * made in the browser, by CheerpJ, where those are slower still. Both round the shortest decimal representation of
+     * the number half up, which the nearest rounding of the number itself is too, unless it is (nearly) at a half: then
+     * they are used, to give the very same.
+     *
+     * @param strip whether to leave out trailing zeros, and the sign of zero, like {@link BigDecimal#stripTrailingZeros()}
+     *              does; else the sign of a negative number that rounds to zero is kept, like {@code String.format} does
+     * @since 1.1
+     */
+    public static String format(double value, int decimals, boolean strip) {
+        String fixed = fixed(value, decimals, strip);
+        if (fixed != null) {
+            return fixed;
+        }
+        return strip ?
+            BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString() :
+            String.format(Locale.ROOT, "%." + decimals + "f", value);
+    }
+
+    /**
+     * See {@link #format(double, int, boolean)}: by arithmetic, or {@code null} if that might not give the same.
+     */
+    private static String fixed(double value, int decimals, boolean strip) {
+        if (decimals < 0 || decimals >= POWERS.length) {
+            return null;
+        }
+        double scaled = Math.abs(value) * POWERS[decimals];
+        if (!(scaled < 1e15) || Math.abs(scaled - Math.floor(scaled) - 0.5) < 1e-6) {
+            return null;
+        }
+        long rounded = Math.round(scaled);
+        long power = (long) POWERS[decimals];
+        long fraction = rounded % power;
+        boolean negative = value < 0 || (value == 0 && 1 / value < 0);
+        StringBuilder result = new StringBuilder(24);
+        int digits = decimals;
+        if (strip) {
+            if (rounded == 0) {
+                return "0";
+            }
+            while (digits > 0 && fraction % 10 == 0) {
+                fraction /= 10;
+                digits--;
+            }
+        }
+        if (negative) {
+            result.append('-');
+        }
+        result.append(rounded / power);
+        if (digits > 0) {
+            result.append('.');
+            String text = Long.toString(fraction);
+            result.append("0".repeat(digits - text.length()));
+            result.append(text);
+        }
+        return result.toString();
     }
 }

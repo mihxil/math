@@ -2,7 +2,11 @@ package org.meeuw.test.math;
 
 import lombok.extern.java.Log;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.Locale;
+import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
@@ -153,4 +157,41 @@ public class DoubleUtilsTest {
         assertThat(DoubleUtils.normalize(new double[]{0, 3, 4})).containsExactly(0, 0.6, 0.8);
     }
 
+
+    private static final double[] EDGES = {
+        0, -0.0, 0.125, -0.125, 1.005, 2.675, -0.001, -0.005, 0.004999, 1e-9, -1e-9, 12.5, -12.5, 100, 99.995, 0.5, -0.5,
+        1e14, 1e16, -1e16, Double.MIN_VALUE, 0.1 + 0.2, 1.0 / 3, -2.0 / 3, Double.NaN
+    };
+
+    /**
+     * The fast way gives the very same as {@link String#format} and {@link BigDecimal} do.
+     */
+    @Test
+    void formatSameAsSlowWays() {
+        Random random = new Random(1);
+        for (int i = 0; i < 200_000; i++) {
+            double value = i < EDGES.length ? EDGES[i] : (random.nextDouble() - 0.5) * Math.pow(10, random.nextInt(12) - 4);
+            if (i % 7 == 0 && i >= EDGES.length) {
+                // many that are, or are near, a half
+                value = Math.round(value * 1000) / 1000.0;
+            }
+            for (int decimals = 0; decimals <= 7; decimals++) {
+                assertThat(DoubleUtils.format(value, decimals, false)).as("%s with %s decimals", value, decimals)
+                    .isEqualTo(String.format(Locale.ROOT, "%." + decimals + "f", value));
+                if (Double.isFinite(value)) {
+                    assertThat(DoubleUtils.format(value, decimals, true)).as("%s with at most %s decimals", value, decimals)
+                        .isEqualTo(BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
+                }
+            }
+        }
+    }
+
+    @Test
+    void format() {
+        assertThat(DoubleUtils.format(1.5, 2, false)).isEqualTo("1.50");
+        assertThat(DoubleUtils.format(1.5, 2, true)).isEqualTo("1.5");
+        assertThat(DoubleUtils.format(-0.001, 2, false)).isEqualTo("-0.00");
+        assertThat(DoubleUtils.format(-0.001, 2, true)).isEqualTo("0");
+        assertThat(DoubleUtils.format(0.125, 2, true)).isEqualTo("0.13");
+    }
 }

@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.FieldVector3;
@@ -202,8 +203,19 @@ final class Drawing {
         }
     }
 
+    /**
+     * Formats a number with the given number of decimals, like {@code String.format(Locale.ROOT, "%.2f", value)}, but
+     * faster, see {@link DoubleUtils#format(double, int, boolean)}.
+     */
     static String format(double value, int decimals) {
-        return String.format(Locale.ROOT, "%." + decimals + "f", value);
+        return DoubleUtils.format(value, decimals, false);
+    }
+
+    /**
+     * Formats a coordinate: rounded half up to two decimals, without trailing zeros.
+     */
+    static String coordinate(double value) {
+        return DoubleUtils.format(value, 2, true);
     }
 
     /**

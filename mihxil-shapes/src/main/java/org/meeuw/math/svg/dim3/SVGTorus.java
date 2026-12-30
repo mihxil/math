@@ -323,7 +323,9 @@ public class SVGTorus<
          * @see <a href="https://iquilezles.org/articles/distfunctions/">Inigo Quilez: distance functions, Torus</a>
          */
         double distance(double[] q) {
-            return Math.hypot(Math.hypot(q[0], q[2]) - major, q[1]) - minor;
+            // not Math.hypot, which is much slower, and not needed here
+            double fromAxis = Math.sqrt(q[0] * q[0] + q[2] * q[2]) - major;
+            return Math.sqrt(fromAxis * fromAxis + q[1] * q[1]) - minor;
         }
 
         /**
@@ -896,9 +898,10 @@ public class SVGTorus<
         }
         faces.sort(Comparator.comparingDouble(Face::distance).reversed());
         for (Face face : faces) {
-            polygon(group, face.corners(), projection);
+            Element polygon = polygon(group, face.corners(), projection);
             if (shaded && shade.needed(face.brightness())) {
-                Element shadow = polygon(group, face.corners(), projection);
+                Element shadow = (Element) polygon.cloneNode(false);
+                group.appendChild(shadow);
                 shade.shade(shadow, false, face.brightness());
                 shade.blend(shadow);
             }

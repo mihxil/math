@@ -15,9 +15,6 @@
  */
 package org.meeuw.math.svg.dim3;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-
 import org.meeuw.math.abstractalgebra.CompleteScalarFieldElement;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
@@ -71,6 +68,6 @@ public interface SVG3DGroup<
      * @since 1.1
      */
     static String coordinate(double value) {
-        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+        return Drawing.coordinate(value);
     }
 }
