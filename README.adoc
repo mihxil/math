@@ -640,6 +640,19 @@ Also, since division is exact in this field, this does _not_ implement `Uncertai
 
 The cardinality is countable (ℵ~0~) so this _does_ implement `Streamable`.
 
+=== Algebraic numbers
+
+The rational numbers extended with a real root `α` of an irreducible polynomial with rational coefficients, like the
+cube root of 2, a root of `x³ - 2`. Its numbers are polynomials in `α`, of lower degree than that polynomial, and
+calculations with them are exact: they are multiplied modulo the polynomial, and divided by the inverse modulo it.
+Which root `α` is, is kept as a small interval that contains no other root, found with a Sturm sequence, so that
+numbers can be compared exactly too.
+
+- element link:{gha}abstractalgebra/algebraicnumbers/AlgebraicNumber.java[`AlgebraicNumber`]
+- structure link:{gha}abstractalgebra/algebraicnumbers/AlgebraicNumberField.java[`AlgebraicNumberField`]
+
+`AlgebraicNumberField.realRoots(polynomial)` gives all real roots of a polynomial, each in its own field.
+
 === p-adic numbers
 
 Numbers with infinitely many digits _before_ the point, in a prime base p. This implementation supports those whose
@@ -712,6 +725,10 @@ Quaternions are forming a 'non-commutative' field, a link:{ghm}abstractalgebra/D
 === Polynomials
 
 Polynomials in one variable, with coefficients from any abelian ring. They form a ring themselves.
+
+Those with coefficients from a field can be divided with a remainder, and have greatest common divisors. Those with
+rational coefficients can be factored into irreducible ones (`Factorization.of`), by the algorithm of Zassenhaus, like
+`x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)`.
 
 - element link:{gha}abstractalgebra/polynomial/Polynomial.java[`Polynomial`]
 - structure link:{gha}abstractalgebra/polynomial/PolynomialRing.java[`PolynomialRing`]
