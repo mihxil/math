@@ -174,8 +174,9 @@
 <li><a href="#_hiding_each_other">11.2.9. Hiding each other</a></li>
 <li><a href="#_spheres">11.2.10. Spheres</a></li>
 <li><a href="#_ellipsoids">11.2.11. Ellipsoids</a></li>
-<li><a href="#_cylinders_and_cones">11.2.12. Cylinders and cones</a></li>
-<li><a href="#_metadata">11.2.13. Metadata</a></li>
+<li><a href="#_tori">11.2.12. Tori</a></li>
+<li><a href="#_cylinders_and_cones">11.2.13. Cylinders and cones</a></li>
+<li><a href="#_metadata">11.2.14. Metadata</a></li>
 </ul>
 </li>
 </ul>
@@ -2835,7 +2836,47 @@ symmetric elliptic integral <code>R_G</code>.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_cylinders_and_cones">11.2.12. Cylinders and cones</h4>
+<h4 id="_tori">11.2.12. Tori</h4>
+<div class="paragraph">
+<p>A ring torus (<code>Torus</code>, with its major radius <code>R</code> and its minor radius <code>r</code>, around the y-axis) is not convex, so it
+hides parts of itself, and other solids may be seen through its hole (<code>SVGTorus.settings</code>). Its outline is
+calculated exactly, and what is behind it by marching along the lines of sight. Filled, it is painted in small, shaded
+faces. It does not turn yet.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="annotation">@Test</span>
+<span class="type">void</span> tori() <span class="directive">throws</span> <span class="exception">Exception</span> {
+    tori(<span class="string"><span class="delimiter">&quot;</span><span class="content">tori.svg</span><span class="delimiter">&quot;</span></span>, t -&gt; {});
+    tori(<span class="string"><span class="delimiter">&quot;</span><span class="content">tori-filled.svg</span><span class="delimiter">&quot;</span></span>, t -&gt; t.fill(<span class="string"><span class="delimiter">&quot;</span><span class="content">#cc9944</span><span class="delimiter">&quot;</span></span>));
+}
+<span class="comment">/**
+ * A tilted torus, with a sphere in its hole, and a cube behind it, and a small one in front.
+ */</span>
+<span class="type">void</span> tori(<span class="predefined-type">String</span> file, Consumer&lt;SVGTorus.Builder&lt;RationalNumber, BigDecimalElement&gt;&gt; torus) <span class="directive">throws</span> <span class="exception">Exception</span> {
+    <span class="type">var</span> document = default3DDocument()
+        .withSize(RectangularCuboid.of(<span class="integer">200</span>, <span class="integer">140</span>, <span class="integer">100</span>))
+        .withProjection(<span class="keyword">new</span> CentralProjection&lt;&gt;(eye(<span class="integer">0</span>, <span class="integer">0</span>, <span class="integer">600</span>)));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> Torus&lt;&gt;(RationalNumber.of(<span class="integer">45</span>), RationalNumber.of(<span class="integer">15</span>)), point(-<span class="integer">20</span>, <span class="integer">0</span>, <span class="integer">0</span>), turned(point(<span class="integer">1</span>, <span class="integer">0</span>, <span class="integer">0</span>), <span class="integer">60</span>)),
+        SVGTorus.settings(torus));
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> Sphere&lt;&gt;(RationalNumber.of(<span class="integer">22</span>)), point(-<span class="integer">20</span>, <span class="integer">0</span>, <span class="integer">0</span>)), b -&gt; {});
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(<span class="keyword">new</span> PlatonicSolid&lt;&gt;(PlatonicSolidEnum.CUBE, RationalNumber.of(<span class="integer">40</span>)), point(<span class="integer">55</span>, -<span class="integer">20</span>, -<span class="integer">60</span>)), b -&gt; {});
+    document.addSolid(<span class="keyword">new</span> LocatedSolid&lt;&gt;(
+        <span class="keyword">new</span> Torus&lt;&gt;(RationalNumber.of(<span class="integer">14</span>), RationalNumber.of(<span class="integer">5</span>)), point(<span class="integer">60</span>, <span class="integer">40</span>, <span class="integer">30</span>), turned(point(<span class="integer">1</span>, <span class="integer">1</span>, <span class="integer">0</span>), <span class="integer">30</span>)), SVGTorus.settings(torus));
+    <span class="keyword">try</span> (<span class="predefined-type">FileOutputStream</span> fos = <span class="keyword">new</span> <span class="predefined-type">FileOutputStream</span>(<span class="keyword">new</span> <span class="predefined-type">File</span>(dest, file))) {
+        SVG.marshal(document.buildDocument(), <span class="keyword">new</span> <span class="predefined-type">StreamResult</span>(fos));
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><span class="image"><a class="image" href="./shapes/tori.svg"><img src="./shapes/tori.svg" alt="tori" width="200" title="tori"></a></span>
+<span class="image"><a class="image" href="./shapes/tori-filled.svg"><img src="./shapes/tori-filled.svg" alt="tori filled" width="200" title="filled tori"></a></span></p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_cylinders_and_cones">11.2.13. Cylinders and cones</h4>
 <div class="paragraph">
 <p>Cylinders and cones are drawn with their circles, the outline of the side, and lines along the side (<code>rulings</code>, one of
 the <code>SVGSolidOfRevolution.settings</code>). Like polyhedra, they can be turned, turn, be filled, and hide other solids.</p>
@@ -2874,7 +2915,7 @@ the <code>SVGSolidOfRevolution.settings</code>). Like polyhedra, they can be tur
 </div>
 </div>
 <div class="sect3">
-<h4 id="_metadata">11.2.13. Metadata</h4>
+<h4 id="_metadata">11.2.14. Metadata</h4>
 <div class="paragraph">
 <p>Every document starts with a comment that says it was made with <code>mihxil-shapes</code>, with links to this repository and to
 the demo. A title, an author, a license and a source can be added with <code>withMetadata</code>; they are written in a <code>&lt;metadata&gt;</code>
