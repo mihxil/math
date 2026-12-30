@@ -22,4 +22,14 @@ expression.eval(); // 2
 `AST.stream` produces all expressions that can be made from a list of values and a set of operators, and `AST.toInfix`
 writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] uses these.
 
+Expressions can be simplified and differentiated, see `Simplifier` and `Differentiator`. Numbers are calculated, as long
+as the result is exact, like terms are collected, and terms multiplied out:
+
+[source,java]
+----
+Expression<RealNumber> expression = AST.formula("2 * x * (x + 1) - x^2", RealField.INSTANCE);
+ExpressionFormatter.unicode(expression.simplify(RealField.INSTANCE));        // x² + 2 x
+ExpressionFormatter.unicode(expression.derivative("x", RealField.INSTANCE)); // 2 x + 2
+----
+
 There is also a representation in reverse Polish notation, in `org.meeuw.math.arithmetic.rpn`.
