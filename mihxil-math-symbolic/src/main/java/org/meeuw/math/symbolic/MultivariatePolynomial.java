@@ -40,6 +40,12 @@ final class MultivariatePolynomial {
     private static final int MAX_CANDIDATES = 10_000;
 
     /**
+     * The largest degree of the polynomial in one variable that a polynomial is substituted into, to factor it. Our
+     * choice, to keep that cheap.
+     */
+    private static final int MAX_KRONECKER_DEGREE = 400;
+
+    /**
      * A rational number, with a positive denominator, and no common divisors.
      */
     record Rational(BigInteger numerator, BigInteger denominator) {
@@ -293,14 +299,14 @@ final class MultivariatePolynomial {
     }
 
     /**
-     * The polynomial as a product of factors, that are irreducible, if they are linear in one of their variables, or
-     * if none of them has a factor that is: its content, the powers of variables it can be divided by, its
+     * The polynomial as a product of irreducible factors: its content, the powers of variables it can be divided by, its
      * {@link #squareFree(MultivariatePolynomial) square-free parts}, which give the repeated factors, and of those the
      * content as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables), and
      * factors {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as
-     * polynomials in {@code v}, like in the rational root theorem. A factor that occurs once, is not linear in any of its
-     * variables, and has no factor that is, is not found, like the factors of
-     * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}.
+     * polynomials in {@code v}, like in the rational root theorem. What remains, and is not linear in any of its
+     * variables, is factored by {@link Zassenhaus} (after a Kronecker substitution, if it has more variables), like
+     * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}. Only that is not done for polynomials too large for it (of which the
+     * substitution would have a degree over 400, our choice), so some of their factors may be not found.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: Rational root theorem</a>
      * @see <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">Wikipedia: Gauss's lemma (polynomials)</a>
@@ -350,6 +356,9 @@ final class MultivariatePolynomial {
             while (!queue.isEmpty()) {
                 MultivariatePolynomial next = queue.pop();
                 Optional<MultivariatePolynomial> factor = next.factor();
+                if (factor.isEmpty()) {
+                    factor = next.kroneckerFactor();
+                }
                 if (factor.isEmpty()) {
                     factors.merge(next, multiplicity, Integer::sum);
                     continue;
@@ -433,8 +442,9 @@ final class MultivariatePolynomial {
         MultivariatePolynomial contentA = a.content(v);
         MultivariatePolynomial contentB = b.content(v);
         MultivariatePolynomial content = gcd(contentA, contentB);
-        MultivariatePolynomial pa = a.dividedBy(contentA).orElseThrow();
-        MultivariatePolynomial pb = b.dividedBy(contentB).orElseThrow();
+        // primitive, without a common number in the coefficients either, else those numbers grow at every step
+        MultivariatePolynomial pa = a.dividedBy(contentA).orElseThrow().normalized();
+        MultivariatePolynomial pb = b.dividedBy(contentB).orElseThrow().normalized();
         if (pa.degree(v) < pb.degree(v)) {
             MultivariatePolynomial swap = pa;
             pa = pb;
@@ -447,7 +457,7 @@ final class MultivariatePolynomial {
             }
             MultivariatePolynomial remainder = pa.pseudoRemainder(pb, v);
             pa = pb;
-            pb = remainder.isZero() ? remainder : remainder.dividedBy(remainder.content(v)).orElseThrow();
+            pb = remainder.isZero() ? remainder : remainder.dividedBy(remainder.content(v)).orElseThrow().normalized();
         }
         return content.times(pa.dividedBy(pa.content(v)).orElseThrow()).normalized();
     }
@@ -571,6 +581,132 @@ final class MultivariatePolynomial {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * A factor of this primitive, square-free polynomial, of which no factor is linear in one of its variables, if it has
+     * one. By Kronecker's substitution: its variables are substituted by {@code t}, {@code t^D}, {@code t^(D²)}, ...,
+     * with {@code D} larger than its degree in each of them, and that polynomial in {@code t} is factored by
+     * {@link Zassenhaus}. As {@code D} is larger than the degree of every factor in each variable, the substitution of
+     * every factor can be undone: the products of subsets of the factors in {@code t} are substituted back, and tried.
+     * That argument, and this use of the substitution for factoring, are ours: the sources only give the substitution
+     * (one-to-one for polynomials of lower degrees), and that Kronecker reduced factoring in more variables to factoring
+     * in one.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Kronecker_substitution">Wikipedia: Kronecker substitution</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials">Wikipedia: Factorization of
+     * polynomials</a>
+     */
+    private Optional<MultivariatePolynomial> kroneckerFactor() {
+        List<Integer> occurring = new ArrayList<>();
+        int base = 0;
+        for (int v = 0; v < variables; v++) {
+            int degree = degree(v);
+            if (degree == 1) {
+                // linear in v, and without factors not depending on it: irreducible
+                return Optional.empty();
+            }
+            if (degree > 0) {
+                occurring.add(v);
+                base = Math.max(base, degree + 1);
+            }
+        }
+        if (occurring.isEmpty()) {
+            return Optional.empty();
+        }
+        long limit = 1;
+        for (int i = 0; i < occurring.size(); i++) {
+            limit *= base;
+            if (limit > MAX_KRONECKER_DEGREE + 1) {
+                return Optional.empty();
+            }
+        }
+        // the substitution
+        Map<Exponents, Rational> substituted = new HashMap<>();
+        for (Map.Entry<Exponents, Rational> term : terms.entrySet()) {
+            int exponent = 0;
+            int power = 1;
+            for (int v : occurring) {
+                exponent += term.getKey().exponents()[v] * power;
+                power *= base;
+            }
+            substituted.merge(new Exponents(new int[]{exponent}), term.getValue(), Rational::plus);
+        }
+        MultivariatePolynomial univariate = new MultivariatePolynomial(1, substituted);
+        // its irreducible factors, as often as they occur
+        List<BigInteger[]> factors = new ArrayList<>();
+        List<Integer> multiplicities = new ArrayList<>();
+        for (Map.Entry<MultivariatePolynomial, Integer> part : squareFree(univariate).entrySet()) {
+            int degree = part.getKey().degree(0);
+            BigInteger[] coefficients = new BigInteger[degree + 1];
+            Arrays.fill(coefficients, BigInteger.ZERO);
+            part.getKey().terms.forEach((exponents, coefficient) -> coefficients[exponents.exponents()[0]] = coefficient.numerator());
+            for (BigInteger[] factor : Zassenhaus.factor(coefficients)) {
+                factors.add(factor);
+                multiplicities.add(part.getValue());
+            }
+        }
+        if (factors.size() == 1 && multiplicities.get(0) == 1) {
+            return Optional.empty();
+        }
+        // the products of the subsets of them, by how often each factor is in it
+        int[] counts = new int[factors.size()];
+        for (int tried = 0; tried < MAX_CANDIDATES; tried++) {
+            int i = 0;
+            while (i < counts.length && counts[i] == multiplicities.get(i)) {
+                counts[i] = 0;
+                i++;
+            }
+            if (i == counts.length) {
+                break;
+            }
+            counts[i]++;
+            BigInteger[] product = {BigInteger.ONE};
+            for (int j = 0; j < counts.length; j++) {
+                for (int c = 0; c < counts[j]; c++) {
+                    product = multiply(product, factors.get(j));
+                }
+            }
+            Optional<MultivariatePolynomial> candidate = backSubstituted(product, occurring, base, limit);
+            if (candidate.isPresent() && !candidate.get().isConstant() && dividedBy(candidate.get()).isPresent()) {
+                MultivariatePolynomial factor = candidate.get().normalized();
+                if (!factor.equals(normalized())) {
+                    return Optional.of(factor);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<MultivariatePolynomial> backSubstituted(BigInteger[] univariate, List<Integer> occurring, int base, long limit) {
+        Map<Exponents, Rational> result = new HashMap<>();
+        for (int e = 0; e < univariate.length; e++) {
+            if (univariate[e].signum() == 0) {
+                continue;
+            }
+            if (e >= limit) {
+                return Optional.empty();
+            }
+            int[] exponents = new int[variables];
+            int rest = e;
+            for (int v : occurring) {
+                exponents[v] = rest % base;
+                rest /= base;
+            }
+            result.put(new Exponents(exponents), Rational.of(univariate[e]));
+        }
+        return Optional.of(new MultivariatePolynomial(variables, result));
+    }
+
+    private static BigInteger[] multiply(BigInteger[] a, BigInteger[] b) {
+        BigInteger[] result = new BigInteger[a.length + b.length - 1];
+        Arrays.fill(result, BigInteger.ZERO);
+        for (int i = 0; i < a.length; i++) {
+            for (int j = 0; j < b.length; j++) {
+                result[i + j] = result[i + j].add(a[i].multiply(b[j]));
+            }
+        }
+        return result;
     }
 
     /**
