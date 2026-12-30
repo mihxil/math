@@ -1953,7 +1953,7 @@ async solveOnServer() {
 [#demo_notebook]
 = Notebook
 
-A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see link:{site}#_math_parser[`mihxil-math-parser`,window=_blank]. Enter one, and it is simplified, or ask for something else:
+A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, multiplied out, factored and put together as one fraction, see link:{site}#_math_symbolic[`mihxil-math-symbolic`,window=_blank]. Enter one, and it is simplified, or ask for something else:
 
 [TIP]
 ====
@@ -2009,7 +2009,7 @@ static Expression<RealNumber> expression(String input) {
     }
     Matcher function = FUNCTION.matcher(trimmed);
     if (!function.matches() || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
-        return parse(trimmed).simplify(FIELD);
+        return Simplifier.simplify(parse(trimmed), FIELD);
     }
     String name = function.group(1);
     List<String> arguments = arguments(function.group(2));
@@ -2024,19 +2024,19 @@ static Expression<RealNumber> expression(String input) {
             if (!variable.matches("\\p{Alpha}\\w*")) {
                 throw new IllegalArgumentException("Not a variable: " + variable);
             }
-            yield expression(arguments.get(0)).derivative(variable, FIELD);
+            yield Differentiator.derivative(expression(arguments.get(0)), variable, FIELD);
         }
         case "Expand" -> {
             arity(name, arguments, 1);
-            yield expression(arguments.get(0)).expand(FIELD);
+            yield Simplifier.expand(expression(arguments.get(0)), FIELD);
         }
         case "Factor" -> {
             arity(name, arguments, 1);
-            yield expression(arguments.get(0)).factor(FIELD);
+            yield Simplifier.factor(expression(arguments.get(0)), FIELD);
         }
         case "Together" -> {
             arity(name, arguments, 1);
-            yield expression(arguments.get(0)).together(FIELD);
+            yield Simplifier.together(expression(arguments.get(0)), FIELD);
         }
         case "N" -> {
             arity(name, arguments, 1);
