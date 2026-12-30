@@ -889,7 +889,7 @@ also put the terms of an expression together as one fraction (`together`), multi
 (`factor`), for polynomials with rational coefficients, in one or more variables. `Differentiator` gives derivatives,
 and `Integrator` integrals: of quotients of polynomials (by partial fractions, and by Hermite's reduction and the
 algorithm of Rothstein and Trager, using the `AlgebraicNumberField` of mihxil-algebra, for factors of a higher
-degree), of elementary functions of linear
+degree, or else as a `RootSum`, a sum over the roots of such a factor), of elementary functions of linear
 arguments, and of polynomials times those (by parts). Its rational numbers and polynomials are the `RationalNumber` and
 `Polynomial` of <<_algebra,mihxil-algebra>>.
 
