@@ -19,6 +19,7 @@
 <script src="resources/js/calculator.js" type="module" ></script>
 <script src="resources/js/dynamicdate.js" type="module" ></script>
 <script src="resources/js/solver.js" type="module" ></script>
+<script src="resources/js/notebook.js" type="module" ></script>
 <script src="resources/js/unitconverter.js" type="module" ></script>
 <script src="resources/js/shapes.js" type="module" ></script>
 <!-- Google tag (gtag.js) -->
@@ -186,9 +187,10 @@
 <ul class="sectlevel2">
 <li><a href="#demo_calculator">13.1. Calculator</a></li>
 <li><a href="#demo_solver">13.2. Solver</a></li>
-<li><a href="#demo_dynamicdate">13.3. Dynamic date parsing</a></li>
-<li><a href="#demo_unitconverter">13.4. Physical value converter</a></li>
-<li><a href="#demo_shapes">13.5. Shapes</a></li>
+<li><a href="#demo_notebook">13.3. Expressions</a></li>
+<li><a href="#demo_dynamicdate">13.4. Dynamic date parsing</a></li>
+<li><a href="#demo_unitconverter">13.5. Physical value converter</a></li>
+<li><a href="#demo_shapes">13.6. Shapes</a></li>
 </ul>
 </li>
 <li><a href="#_compatibility">14. Compatibility</a></li>
@@ -1558,6 +1560,17 @@ expression.eval(); <span class="comment">// 2</span></code></pre>
 <div class="paragraph">
 <p><code>AST.stream</code> produces all expressions that can be made from a list of values and a set of operators, and <code>AST.toInfix</code>
 writes an expression back with the necessary brackets. The <a href="https://mihxil.github.io/math/DEMO.html#demo_solver">solver demo</a> uses these.</p>
+</div>
+<div class="paragraph">
+<p>Expressions can be simplified and differentiated, see <code>Simplifier</code> and <code>Differentiator</code>. Numbers are calculated, as long
+as the result is exact, like terms are collected, and terms multiplied out:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="predefined-type">Expression</span>&lt;RealNumber&gt; expression = AST.formula(<span class="string"><span class="delimiter">&quot;</span><span class="content">2 * x * (x + 1) - x^2</span><span class="delimiter">&quot;</span></span>, RealField.INSTANCE);
+ExpressionFormatter.unicode(expression.simplify(RealField.INSTANCE));        <span class="comment">// x² + 2 x</span>
+ExpressionFormatter.unicode(expression.derivative(<span class="string"><span class="delimiter">&quot;</span><span class="content">x</span><span class="delimiter">&quot;</span></span>, RealField.INSTANCE)); <span class="comment">// 2 x + 2</span></code></pre>
+</div>
 </div>
 <div class="paragraph">
 <p>There is also a representation in reverse Polish notation, in <code>org.meeuw.math.arithmetic.rpn</code>.</p>
@@ -5025,7 +5038,149 @@ async solveOnServer() {
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_dynamicdate">13.3. Dynamic date parsing</h3>
+<h3 id="demo_notebook">13.3. Expressions</h3>
+<div class="paragraph">
+<p>Expressions can be simplified and differentiated, see <a href="#_math_parser" target="_blank" rel="noopener"><code>mihxil-math-parser</code></a>. Enter one, and it is simplified, or ask for a derivative, a bit like in Mathematica:</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<div class="title">Tip</div>
+</td>
+<td class="content">
+<div class="ulist">
+<ul>
+<li>
+<p><code>D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code>D[D[x^3, x], x]</code></p>
+</li>
+<li>
+<p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code>N[sin(pi / 4)]</code></p>
+</li>
+<li>
+<p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it.</p>
+</li>
+<li>
+<p>the arrow keys bring back what was entered before</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<form id="notebook" class="demo">
+  <ol class="cells" aria-live="polite">
+   <!-- the inputs and outputs, filled by notebook.js -->
+  </ol>
+  <label for="notebook_input">In[<span class="count">1</span>]:=</label>
+  <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 * x * (x + 1) - x^2" />
+  <datalist id="notebook_input-examples">
+    <option value="2 * x * (x + 1) - x^2">multiplied out and collected</option>
+    <option value="x / 3 + x / 6"></option>
+    <option value="x * x^2 / x"></option>
+    <option value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
+    <option value="D[x^3 - 2 * x, x]">a derivative</option>
+    <option value="D[x * sin(x), x]">the product rule</option>
+    <option value="D[x / (x + 1), x]">the quotient rule</option>
+    <option value="D[exp(-x^2 / 2), x]">the chain rule</option>
+    <option value="D[x^x, x]"></option>
+    <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
+    <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="N[sqrt(2) * pi]">a value</option>
+  </datalist>
+  <button name="submit" class="cheerpjprogress">evaluate</button>
+  <br />
+  <output id="notebook_output" for="notebook_input"> </output>
+</form>
+<details>
+<summary class="title">java source code</summary>
+<div class="content">
+<div class="paragraph">
+<p>This is the java the demo calls, in the browser, or on the server.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="java"><span class="directive">static</span> <span class="predefined-type">Expression</span>&lt;RealNumber&gt; expression(<span class="predefined-type">String</span> input) {
+    <span class="predefined-type">String</span> trimmed = input.strip();
+    <span class="keyword">if</span> (trimmed.isEmpty()) {
+        <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Nothing entered</span><span class="delimiter">&quot;</span></span>);
+    }
+    <span class="predefined-type">Matcher</span> function = FUNCTION.matcher(trimmed);
+    <span class="keyword">if</span> (!function.matches() || closing(trimmed, function.start(<span class="integer">2</span>) - <span class="integer">1</span>) != trimmed.length() - <span class="integer">1</span>) {
+        <span class="keyword">return</span> parse(trimmed).simplify(FIELD);
+    }
+    <span class="predefined-type">String</span> name = function.group(<span class="integer">1</span>);
+    <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; arguments = arguments(function.group(<span class="integer">2</span>));
+    <span class="keyword">return</span> <span class="keyword">switch</span> (name) {
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Simplify</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield expression(arguments.get(<span class="integer">0</span>));
+        }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">D</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">2</span>);
+            <span class="predefined-type">String</span> variable = arguments.get(<span class="integer">1</span>).strip();
+            <span class="keyword">if</span> (!variable.matches(<span class="string"><span class="delimiter">&quot;</span><span class="char">\\</span><span class="content">p{Alpha}</span><span class="char">\\</span><span class="content">w*</span><span class="delimiter">&quot;</span></span>)) {
+                <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Not a variable: </span><span class="delimiter">&quot;</span></span> + variable);
+            }
+            yield expression(arguments.get(<span class="integer">0</span>)).derivative(variable, FIELD);
+        }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>))));
+        }
+        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Simplify and N</span><span class="delimiter">&quot;</span></span>);
+    };
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+<details>
+<summary class="title">javascript</summary>
+<div class="content">
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="javascript">async onSubmit(Notebook) {
+    const entered = <span class="local-variable">this</span>.input.value.trim();
+    <span class="keyword">if</span> (!entered) {
+        <span class="keyword">return</span>;
+    }
+    <span class="keyword">try</span> {
+        const result = JSON.parse(await Notebook.evaluate(<span class="local-variable">this</span>.substituted(entered)));
+        <span class="local-variable">this</span>.inputs.push(entered);
+        <span class="local-variable">this</span>.outputs.push(result.formula);
+        <span class="local-variable">this</span>.cell(<span class="local-variable">this</span>.outputs.length, entered, result);
+        <span class="local-variable">this</span>.input.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
+        <span class="local-variable">this</span>.input.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
+    } <span class="keyword">catch</span> (error) {
+        console.log(error);
+        <span class="comment">// a java exception, or, from the server, an Error</span>
+        <span class="local-variable">this</span>.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
+        <span class="local-variable">this</span>.input.classList.add(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
+    }
+}
+
+<span class="comment">/**
+ * As in Mathematica, % is the last output, %% the one before, and %n Out[n].
+ */</span>
+substituted(text) {
+    <span class="keyword">return</span> text.replace(<span class="regexp"><span class="delimiter">/</span><span class="content">%(</span><span class="char">\d</span><span class="content">+|%*)</span><span class="delimiter">/</span><span class="modifier">g</span></span>, (match, after) =&gt; {
+        const n = <span class="regexp"><span class="delimiter">/</span><span class="content">^</span><span class="char">\d</span><span class="content">+$</span><span class="delimiter">/</span></span>.test(after) ? Number(after) : <span class="local-variable">this</span>.outputs.length - after.length;
+        const formula = <span class="local-variable">this</span>.outputs[n - <span class="integer">1</span>];
+        <span class="keyword">if</span> (formula === <span class="predefined-constant">undefined</span>) {
+            <span class="keyword">throw</span> <span class="keyword">new</span> Error(<span class="error">`</span>There is no Out[<span class="predefined">$</span>{n}]<span class="error">`</span>);
+        }
+        <span class="keyword">return</span> <span class="error">`</span>(<span class="predefined">$</span>{formula})<span class="error">`</span>;
+    });
+}</code></pre>
+</div>
+</div>
+</div>
+</details>
+</div>
+<div class="sect2">
+<h3 id="demo_dynamicdate">13.4. Dynamic date parsing</h3>
 <div class="paragraph">
 <p>The <a href="#_dynamic_date_time_parsing" target="_blank" rel="noopener"><code>mihxil-time</code></a> module contains a 'dynamic' date parser. I dusted this off from old <a href="https://www.mmbase.org" target="_blank" rel="noopener">mmbase</a> code.</p>
 </div>
@@ -5200,7 +5355,7 @@ async solveOnServer() {
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_unitconverter">13.4. Physical value converter</h3>
+<h3 id="demo_unitconverter">13.5. Physical value converter</h3>
 <div class="paragraph">
 <p>Converts a physical value, like <code>3 ± 0.1 km/h</code> or <code>6.5·10⁻³ J/(kg K)</code>, to the units of all kinds of <a href="#_systems_of_measurements" target="_blank" rel="noopener">systems of measurements</a>.</p>
 </div>
@@ -6006,7 +6161,7 @@ table(rows) {
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_shapes">13.5. Shapes</h3>
+<h3 id="demo_shapes">13.6. Shapes</h3>
 <div class="paragraph">
 <p>Figures and solids drawn as SVG by <a href="#shapes" target="_blank" rel="noopener"><code>mihxil-shapes</code></a> itself, running in your browser. Drag a turning shape to turn it, click it (or press space) to pause it.</p>
 </div>
