@@ -1626,7 +1626,9 @@ written as one, with its numerator and denominator factored, so <code>1 / x + 1 
 <code>(x^2 + 2 * x + 1) / (x + y)</code> is <code>(x + 1)² / (x + y)</code>. It can
 also put the terms of an expression together as one fraction (<code>together</code>), multiply it out (<code>expand</code>), and factor it
 (<code>factor</code>), for polynomials with rational coefficients, in one or more variables. <code>Differentiator</code> gives derivatives,
-and <code>Integrator</code> integrals: of quotients of polynomials (by partial fractions), of elementary functions of linear
+and <code>Integrator</code> integrals: of quotients of polynomials (by partial fractions, and by Hermite&#8217;s reduction and the
+algorithm of Rothstein and Trager, using the <code>AlgebraicNumberField</code> of mihxil-algebra, for factors of a higher
+degree), of elementary functions of linear
 arguments, and of polynomials times those (by parts). Its rational numbers and polynomials are the <code>RationalNumber</code> and
 <code>Polynomial</code> of <a href="#_algebra">mihxil-algebra</a>.</p>
 </div>
@@ -5166,6 +5168,7 @@ async solveOnServer() {
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
     <option value="Integrate[x^2 * sin(x), x]">an integral</option>
     <option value="Integrate[1 / (x^2 - 1), x]">an integral by partial fractions</option>
+    <option value="Integrate[x / (x^4 - 2), x]">an integral with algebraic numbers</option>
     <option value="Expand[(x + 1)^3]">multiplied out</option>
     <option value="Factor[x^4 - 1]">factors</option>
     <option value="Factor[x^4 + 4]">irreducible factors</option>
