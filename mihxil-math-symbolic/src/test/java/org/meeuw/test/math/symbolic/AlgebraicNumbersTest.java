@@ -68,7 +68,8 @@ class AlgebraicNumbersTest {
 
     /**
      * Factored over {@code ℚ̄}: into factors of degree 1, where their roots can be written with roots. Those of
-     * {@code x⁶ + x³ + 1}, the cube roots of {@code (-1 ± √3 i) / 2}, can't be.
+     * {@code x⁶ + x³ + 1}, the cube roots of {@code (-1 ± √3 i) / 2}, can't be, nor those of {@code x³ - 3 x + 1}, with
+     * three real roots (casus irreducibilis). Other cubics by Cardano's formula.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -82,7 +83,10 @@ class AlgebraicNumbersTest {
         "x^3 + 2                    | (x + ∛2) (x - ∛2 / 2 - √3 ∛2 i / 2) (x - ∛2 / 2 + √3 ∛2 i / 2)",
         "x^3 - 8                    | (x + 1 + √3 i) (x + 1 - √3 i) (x - 2)",
         "x^3 - y^3                  | (x + (1 / 2 + √3 i / 2) y) (x + (1 / 2 - √3 i / 2) y) (x - y)",
-        "x^3 + x + 1                | x³ + x + 1",
+        "x^3 + x + 1                | (x - ∛(√93 / 18 - 1 / 2) + ∛(1 / 2 + √93 / 18)) (x + ∛(√93 / 18 - 1 / 2) / 2 - ∛(1 / 2 + √93 / 18) / 2 - (√3 ∛(√93 / 18 - 1 / 2) / 2 + √3 ∛(1 / 2 + √93 / 18) / 2) i) (x + ∛(√93 / 18 - 1 / 2) / 2 - ∛(1 / 2 + √93 / 18) / 2 + (√3 ∛(√93 / 18 - 1 / 2) / 2 + √3 ∛(1 / 2 + √93 / 18) / 2) i)",
+        "x^3 - 6 * x - 6            | (x + ∛4 / 2 + ∛2 / 2 + (√3 ∛4 / 2 - √3 ∛2 / 2) i) (x + ∛4 / 2 + ∛2 / 2 - (√3 ∛4 / 2 - √3 ∛2 / 2) i) (x - ∛4 - ∛2)",
+        "x^3 + 3 * x^2 + 3 * x - 1  | (x + 1 + ∛2 / 2 + √3 ∛2 i / 2) (x + 1 + ∛2 / 2 - √3 ∛2 i / 2) (x - ∛2 + 1)",
+        "x^3 - 3 * x + 1            | x³ - 3 x + 1",
         "x^6 + x^3 + 1              | x⁶ + x³ + 1",
         "x^6 + 64                   | (x + 2 i) (x + √3 + i) (x + √3 - i) (x - 2 i) (x - √3 - i) (x - √3 + i)",
         "x^9 - 2                    | x⁹ - 2",

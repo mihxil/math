@@ -254,8 +254,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * {@code x⁴ + 1}, also if their coefficients are not rational. So {@code x² - 2} is {@code (x - √2) (x + √2)}, and
      * {@code x² + 1} is {@code (x - i) (x + i)}. Like the homogeneous polynomials in two variables: {@code x² + y²} is
      * {@code (x - i y) (x + i y)}. Polynomials in {@code x³} with real roots as polynomial in that, like {@code x³ - 2}, are
-     * split with cube roots: into {@code (x - ∛2) (x + ∛2 / 2 + √3 ∛2 i / 2) (x + ∛2 / 2 - √3 ∛2 i / 2)}. Factors of
-     * which the roots are not like that, like {@code x³ + x + 1}, stay as they are.
+     * split with cube roots: into {@code (x - ∛2) (x + ∛2 / 2 + √3 ∛2 i / 2) (x + ∛2 / 2 - √3 ∛2 i / 2)}, and other
+     * cubics by {@link #cardano Cardano's formula}, like {@code x³ + x + 1}, with a root
+     * {@code ∛(√93 / 18 - 1 / 2) - ∛(1 / 2 + √93 / 18)}. Factors of which the roots can't be written with roots, like
+     * {@code x³ - 3 x + 1}, which has three real roots (casus irreducibilis), stay as they are.
      *
      * @param structure the structure of its elements, in which it must be possible to divide
      * @return an expression of the same value, for any values of its variables (that it has a value for)
@@ -1103,7 +1105,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The roots of a polynomial (of {@code x⁰} first), each as often as its multiplicity, if they can be calculated
      * exactly: of degree 1 and 2, by the quadratic formula, of polynomials in {@code x²}, as the square roots of
      * the roots of that, of polynomials in {@code x³}, like {@code x³ - 2}, as the {@link #cubeRoots cube roots} of the
-     * roots of that, and {@code 0} as a root, if the polynomial has no constant term.
+     * roots of that, of other cubics by {@link #cardano Cardano's formula}, and {@code 0} as a root, if the polynomial has no constant term.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Quadratic_formula">Wikipedia: Quadratic formula</a>
      */
@@ -1154,6 +1156,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                     return exact(result);
                 }
             }
+            if (degree == 3) {
+                return exact(cardano(c));
+            }
         } catch (RuntimeException e) {
             // not calculated
         }
@@ -1187,8 +1192,73 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         E root = real && isNegative(number)
             ? NEGATION.apply(exactRoot(NEGATION.apply(number), 3))
             : exactRoot(number, 3);
-        E omega = DIVISION.apply(ADDITION.apply(NEGATION.apply(one), SQRT.apply(integer(BigInteger.valueOf(-3)))), integer(BigInteger.TWO));
+        E omega = omega();
         return List.of(root, MULTIPLICATION.apply(root, omega), MULTIPLICATION.apply(root, MULTIPLICATION.apply(omega, omega)));
+    }
+
+    /**
+     * {@code ω = (-1 + √-3) / 2}, a primitive cube root of unity.
+     */
+    private E omega() {
+        return DIVISION.apply(ADDITION.apply(NEGATION.apply(one), SQRT.apply(integer(BigInteger.valueOf(-3)))), integer(BigInteger.TWO));
+    }
+
+    /**
+     * The roots of {@code a x³ + b x² + c x + d}, by Cardano's formula: with {@code x = t - b / (3 a)} it is
+     * {@code t³ + p t + q}, with {@code p = (3 a c - b²) / (3 a²)} and {@code q = (2 b³ - 9 a b c + 27 a² d) / (27 a³)},
+     * of which the roots are {@code u ωᵏ + v ω⁻ᵏ}, for {@code k = 0, 1, 2}, with {@code u} a {@link #cubeRoots cube root}
+     * of {@code -q / 2 ± √(q² / 4 + p³ / 27)} (the sign of which it is not {@code 0}), and {@code v = -p / (3 u)}.
+     * <p>
+     * If the cubic has three real roots, and no rational one, the cube root is of a number that is not real, and can't
+     * be written with roots (casus irreducibilis), so that the roots are not calculated, unless they are written with
+     * roots anyway, like those of {@code x³ - 15 x - 4}, for which {@code ∛(2 + 11 i) = 2 + i}.
+     *
+     * @throws UnsupportedOperationException if the cube roots can't be calculated
+     * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Cardano's_formula">Wikipedia: Cubic equation, Cardano's formula</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Casus_irreducibilis">Wikipedia: Casus irreducibilis</a>
+     */
+    private List<E> cardano(List<E> coefficients) {
+        E d = coefficients.get(0);
+        E c = coefficients.get(1);
+        E b = coefficients.get(2);
+        E a = coefficients.get(3);
+        E three = integer(BigInteger.valueOf(3));
+        E shift = DIVISION.apply(b, MULTIPLICATION.apply(three, a));
+        E p = DIVISION.apply(SUBTRACTION.apply(MULTIPLICATION.apply(three, MULTIPLICATION.apply(a, c)), MULTIPLICATION.apply(b, b)),
+            MULTIPLICATION.apply(three, MULTIPLICATION.apply(a, a)));
+        E q = DIVISION.apply(
+            ADDITION.apply(SUBTRACTION.apply(
+                    MULTIPLICATION.apply(integer(BigInteger.TWO), MULTIPLICATION.apply(b, MULTIPLICATION.apply(b, b))),
+                    MULTIPLICATION.apply(integer(BigInteger.valueOf(9)), MULTIPLICATION.apply(a, MULTIPLICATION.apply(b, c)))),
+                MULTIPLICATION.apply(integer(BigInteger.valueOf(27)), MULTIPLICATION.apply(a, MULTIPLICATION.apply(a, d)))),
+            MULTIPLICATION.apply(integer(BigInteger.valueOf(27)), MULTIPLICATION.apply(a, MULTIPLICATION.apply(a, a))));
+        List<E> ts;
+        if (isZero(p)) {
+            // t³ = -q
+            ts = cubeRoots(NEGATION.apply(q));
+        } else {
+            E halfQ = DIVISION.apply(q, integer(BigInteger.TWO));
+            E discriminant = ADDITION.apply(MULTIPLICATION.apply(halfQ, halfQ),
+                DIVISION.apply(MULTIPLICATION.apply(p, MULTIPLICATION.apply(p, p)), integer(BigInteger.valueOf(27))));
+            E root = SQRT.apply(discriminant);
+            E w = SUBTRACTION.apply(root, halfQ);
+            if (isZero(w)) {
+                w = NEGATION.apply(ADDITION.apply(halfQ, root));
+            }
+            E u = cubeRoots(w).get(0);
+            E v = NEGATION.apply(DIVISION.apply(p, MULTIPLICATION.apply(three, u)));
+            E omega = omega();
+            E omega2 = MULTIPLICATION.apply(omega, omega);
+            ts = List.of(
+                ADDITION.apply(u, v),
+                ADDITION.apply(MULTIPLICATION.apply(u, omega), MULTIPLICATION.apply(v, omega2)),
+                ADDITION.apply(MULTIPLICATION.apply(u, omega2), MULTIPLICATION.apply(v, omega)));
+        }
+        List<E> result = new ArrayList<>();
+        for (E t : ts) {
+            result.add(SUBTRACTION.apply(t, shift));
+        }
+        return result;
     }
 
     /**

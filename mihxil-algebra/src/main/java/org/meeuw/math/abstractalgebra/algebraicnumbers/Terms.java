@@ -33,7 +33,9 @@ import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_
  * A number of a compositum is written in a basis of it of products {@code aⁱ bʲ} of powers of the generators of its
  * parts, chosen in that order (by {@code j}, and then by {@code i}), of which the numbers are written like that too.
  * Powers of a generator that is an {@code n}-th root are reduced with its {@code n}-th power, the
- * {@link AlgebraicNumberField#getRadicand() radicand}, and other powers by the minimal polynomial. A generator of a quadratic field that is not a square root
+ * {@link AlgebraicNumberField#getRadicand() radicand}, or, of the root of an integer, if an integer can be taken out of
+ * them, with {@link #realRoot(RationalNumber, int)}: {@code (∛4)² = 2 ∛2}, and other powers by the minimal polynomial.
+ * A generator of a quadratic field that is not a square root
  * itself is written with one: {@code φ = 1/2 + √5/2}.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Basis_(linear_algebra)">Wikipedia: Basis (linear algebra)</a>
@@ -170,6 +172,11 @@ final class Terms {
                     replacement = raw(power(radicand.get(), exponent / n));
                 } else if (exponent >= field.getDegree()) {
                     replacement = raw(power(generator, exponent));
+                } else if (exponent > 1 && radicand.isPresent() && isRoot(field) && radicand.get().toRational().getDenominator().equals(BigInteger.ONE)
+                    && !IntegerUtils.simplifiedRoot(radicand.get().toRational().getNumerator().pow(exponent), n, MAX_PRIME).outside().equals(BigInteger.ONE)) {
+                    // (∛4)² = ∛16 = 2 ∛2
+                    rest.remove(generator);
+                    replacement = raw(realRoot(radicand.get().toRational().pow(exponent), n));
                 } else {
                     continue;
                 }

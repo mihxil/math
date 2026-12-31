@@ -18,7 +18,9 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.RealAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -39,6 +41,11 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.SQRT;
 public final class AlgebraicNumbers {
 
     private static final ComplexAlgebraicNumbers FIELD = ComplexAlgebraicNumbers.INSTANCE;
+
+    /**
+     * Below which primes the {@code n}-th powers are taken out of the rational numbers in a root. Our choice.
+     */
+    private static final long MAX_PRIME = 10_000;
 
     private AlgebraicNumbers() {
     }
@@ -130,6 +137,11 @@ public final class AlgebraicNumbers {
         if (b instanceof UnaryOperation<ComplexAlgebraicNumber> negation && negation.getOperator() == NEGATION) {
             return new BinaryOperation<>(operator == SUBTRACTION ? ADDITION : SUBTRACTION, a, negation.getOperand());
         }
+        if (b instanceof BinaryOperation<ComplexAlgebraicNumber> quotient && quotient.getOperator() == DIVISION
+            && quotient.getLeft() instanceof UnaryOperation<ComplexAlgebraicNumber> negation && negation.getOperator() == NEGATION) {
+            // a - -b / c as a + b / c
+            return new BinaryOperation<>(operator == SUBTRACTION ? ADDITION : SUBTRACTION, a, new BinaryOperation<>(DIVISION, negation.getOperand(), quotient.getRight()));
+        }
         return new BinaryOperation<>(operator, a, b);
     }
 
@@ -175,8 +187,19 @@ public final class AlgebraicNumbers {
         if (number.isRational()) {
             return rational(number.toRational());
         }
+        return written(number.terms());
+    }
+
+    private static Expression<ComplexAlgebraicNumber> written(Map<Map<AlgebraicNumber, Integer>, RationalNumber> sum) {
+        if (sum.isEmpty()) {
+            return integer(0);
+        }
+        Optional<Expression<ComplexAlgebraicNumber>> regrouped = regrouped(sum);
+        if (regrouped.isPresent()) {
+            return regrouped.get();
+        }
         Expression<ComplexAlgebraicNumber> result = null;
-        List<Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber>> terms = new ArrayList<>(number.terms().entrySet());
+        List<Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber>> terms = new ArrayList<>(sum.entrySet());
         if (terms.get(0).getValue().signum() < 0) {
             // a positive term first, like √3 - √2, and not -√2 + √3
             terms.stream().filter(t -> t.getValue().signum() > 0).findFirst().ifPresent(positive -> {
@@ -201,6 +224,105 @@ public final class AlgebraicNumbers {
             result = result == null ? written : new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, result, written);
         }
         return result;
+    }
+
+    /**
+     * The terms with the same power {@code gᵏ} of a root {@code g = ⁿ√r} of a number {@code r} that is not rational,
+     * as one root: {@code c gᵏ = ⁿ√(cⁿ rᵏ)}, if {@code c} is a sum, and {@code cⁿ rᵏ} has no more terms than it (our
+     * choice), with the {@code n}-th powers of the rational numbers in it taken out. So {@code -9 g² / 2 - √93 g² / 2}, for {@code g = ∛(√93 / 18 - 1 / 2)}, which is how
+     * {@code -1 / (3 g)} is written in the field of {@code g}, is {@code -∛(√93 / 18 + 1 / 2)}, as in Cardano's formula.
+     */
+    private static Optional<Expression<ComplexAlgebraicNumber>> regrouped(Map<Map<AlgebraicNumber, Integer>, RationalNumber> terms) {
+        Set<AlgebraicNumber> generators = new LinkedHashSet<>();
+        terms.keySet().forEach(k -> generators.addAll(k.keySet()));
+        for (AlgebraicNumber g : generators) {
+            Optional<AlgebraicNumber> r = g.getStructure().getRadicand();
+            if (r.isEmpty() || r.get().isRational()) {
+                continue;
+            }
+            int n = g.getStructure().getRootIndex();
+            for (int k = 1; k < n; k++) {
+                AlgebraicNumber c = null;
+                int count = 0;
+                Map<Map<AlgebraicNumber, Integer>, RationalNumber> rest = new LinkedHashMap<>();
+                for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : terms.entrySet()) {
+                    if (term.getKey().getOrDefault(g, 0) != k) {
+                        rest.put(term.getKey(), term.getValue());
+                        continue;
+                    }
+                    AlgebraicNumber product = RealAlgebraicNumbers.INSTANCE.of(term.getValue());
+                    for (Map.Entry<AlgebraicNumber, Integer> factor : term.getKey().entrySet()) {
+                        if (!factor.getKey().equals(g)) {
+                            product = product.times(factor.getKey().pow(factor.getValue()));
+                        }
+                    }
+                    c = c == null ? product : c.plus(product);
+                    count++;
+                }
+                if (count < 2) {
+                    continue;
+                }
+                AlgebraicNumber radicand = c.pow(n).times(r.get().pow(k));
+                if (radicand.terms().size() > count) {
+                    continue;
+                }
+                boolean negative = radicand.signum() < 0;
+                if (negative) {
+                    radicand = radicand.negation();
+                }
+                // a square root h = √s in all terms out of it, for odd n: ⁿ√(h S) = h ⁿ√(S / s^((n - 1) / 2))
+                Expression<ComplexAlgebraicNumber> factor = null;
+                if (n % 2 == 1) {
+                    Optional<AlgebraicNumber> h = commonSquareRoot(radicand.terms());
+                    if (h.isPresent()) {
+                        RationalNumber square = h.get().getStructure().getRadicand().orElseThrow().toRational();
+                        radicand = radicand.dividedBy(h.get()).times(square.pow((n - 1) / 2).reciprocal());
+                        factor = generator(h.get(), 1);
+                    }
+                }
+                // the n-th powers out of the rational numbers in it: ∛(1 / 16 + √93 / 144) = ∛(1 / 2 + √93 / 18) / 2
+                BigInteger numerators = BigInteger.ZERO;
+                BigInteger denominators = BigInteger.ONE;
+                for (RationalNumber coefficient : radicand.terms().values()) {
+                    numerators = numerators.gcd(coefficient.getNumerator());
+                    BigInteger d = coefficient.getDenominator();
+                    denominators = denominators.divide(denominators.gcd(d)).multiply(d);
+                }
+                RationalNumber outside = RationalNumber.of(
+                    IntegerUtils.simplifiedRoot(numerators.abs(), n, MAX_PRIME).outside(),
+                    IntegerUtils.simplifiedRoot(denominators, n, MAX_PRIME).outside());
+                radicand = radicand.times(outside.reciprocal().pow(n));
+                Expression<ComplexAlgebraicNumber> root = root(written(radicand), n);
+                root = times(outside, factor == null ? root : new BinaryOperation<>(MULTIPLICATION, factor, root));
+                if (rest.isEmpty()) {
+                    return Optional.of(negative ? new UnaryOperation<>(NEGATION, root) : root);
+                }
+                return Optional.of(new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, written(rest), root));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The square root of a rational number that is a factor of every term, once, if there is one.
+     */
+    private static Optional<AlgebraicNumber> commonSquareRoot(Map<Map<AlgebraicNumber, Integer>, RationalNumber> terms) {
+        Set<AlgebraicNumber> common = null;
+        for (Map<AlgebraicNumber, Integer> product : terms.keySet()) {
+            Set<AlgebraicNumber> once = new LinkedHashSet<>();
+            product.forEach((g, e) -> {
+                if (e == 1 && g.getStructure().getRootIndex() == 2 && g.getStructure().getDegree() == 2
+                    && g.getStructure().getRadicand().filter(AlgebraicNumber::isRational).isPresent()) {
+                    once.add(g);
+                }
+            });
+            if (common == null) {
+                common = once;
+            } else {
+                common.retainAll(once);
+            }
+        }
+        return common == null ? Optional.empty() : common.stream().findFirst();
     }
 
     /**
