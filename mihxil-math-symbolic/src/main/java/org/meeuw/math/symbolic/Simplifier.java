@@ -2260,13 +2260,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * Whether the sum, as it is {@link #expression(Map) written}, starts with a minus sign.
+     * Whether the sum, in the order of its terms in which it is {@link #expression(Map) written}, starts with a minus
+     * sign (even if it is written with another term first).
      */
     private boolean leadingNegative(Map<Monomial<E>, E> sum) {
         if (sum.isEmpty()) {
             return false;
         }
-        Expression<E> first = expression(sum);
+        Expression<E> first = expression(sum, false);
         while (first instanceof BinaryOperation<E> binary && (binary.getOperator() == ADDITION || binary.getOperator() == SUBTRACTION)) {
             first = binary.getLeft();
         }
@@ -2810,6 +2811,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The sum, written as an expression: its terms by degree, highest first, and else by how they are written.
      */
     private Expression<E> expression(Map<Monomial<E>, E> sum) {
+        return expression(sum, true);
+    }
+
+    /**
+     * The sum, written as an expression, see {@link #expression(Map)}; if {@code positiveFirst}, with, if the first term
+     * is negative, the first one that is not in front, so {@code y - x}, and not {@code -x + y}. That is how it is
+     * written; which term is first in the order, decides whether {@link #leadingNegative a minus sign is taken out}.
+     */
+    private Expression<E> expression(Map<Monomial<E>, E> sum, boolean positiveFirst) {
         if (sum.isEmpty()) {
             return new Value<>(zero);
         }
@@ -2846,6 +2856,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             .mapToLong(Map.Entry::getValue)
             .sum();
         terms.sort(Comparator.comparingLong((Term<E> t) -> -degree.applyAsLong(t)).thenComparing(exponents).thenComparing(Term::text));
+        if (positiveFirst && terms.get(0).negative()) {
+            terms.stream().filter(t -> !t.negative()).findFirst().ifPresent(positive -> {
+                terms.remove(positive);
+                terms.add(0, positive);
+            });
+        }
         Expression<E> result = null;
         for (Term<E> term : terms) {
             if (result == null) {

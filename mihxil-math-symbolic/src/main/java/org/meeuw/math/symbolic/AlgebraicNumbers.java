@@ -119,14 +119,23 @@ public final class AlgebraicNumbers {
 
     /**
      * A real algebraic number, as the sum of its {@link AlgebraicNumber#terms()}: rational numbers, as integers divided
-     * by integers, times products of square roots (or of other generators, as numbers).
+     * by integers, times products of square roots (or of other generators, as numbers). With a positive term first, if
+     * there is one.
      */
     public static Expression<ComplexAlgebraicNumber> written(AlgebraicNumber number) {
         if (number.isRational()) {
             return rational(number.toRational());
         }
         Expression<ComplexAlgebraicNumber> result = null;
-        for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : number.terms().entrySet()) {
+        List<Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber>> terms = new ArrayList<>(number.terms().entrySet());
+        if (terms.get(0).getValue().signum() < 0) {
+            // a positive term first, like √3 - √2, and not -√2 + √3
+            terms.stream().filter(t -> t.getValue().signum() > 0).findFirst().ifPresent(positive -> {
+                terms.remove(positive);
+                terms.add(0, positive);
+            });
+        }
+        for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : terms) {
             RationalNumber c = term.getValue();
             boolean negative = result != null && c.signum() < 0;
             if (negative) {

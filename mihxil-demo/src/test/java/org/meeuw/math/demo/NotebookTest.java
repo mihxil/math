@@ -41,7 +41,7 @@ class NotebookTest {
         "Together[1 / x + 1 / (x + 1)]         | (2 x + 1) / (x (x + 1))",
         "Expand[(x + 1)^3]                     | x³ + 3 x² + 3 x + 1",
         "TrigExpand[sin(3 * x)]                | 3 cos(x)² sin(x) - sin(x)³",
-        "TrigReduce[sin(x)^2]                  | -cos(2 x) / 2 + 1 / 2",
+        "TrigReduce[sin(x)^2]                  | 1 / 2 - cos(2 x) / 2",
         "Factor[x^3 - x]                       | x (x + 1) (x - 1)",
         "Factor[x^2 - 2]                       | x² - 2",
         "Factor[Expand[(2 * x - 1)^2 * (x + 3)]] | (2 x - 1)² (x + 3)",
@@ -82,7 +82,7 @@ class NotebookTest {
     @CsvSource(delimiter = '|', value = {
         "(1 + 2 * i)^2                       | -3 + 4 i",
         "sqrt(-4) + sqrt(2) * sqrt(8)        | 4 + 2 i",
-        "1 / (sqrt(2) + sqrt(3))             | -√2 + √3",
+        "1 / (sqrt(2) + sqrt(3))             | √3 - √2",
         "sqrt(3 + 4 * i)                     | 2 + i",
         "sqrt(i)                             | √2 / 2 + √2 i / 2",
         "1 / (1 + i)                         | 1 / 2 - i / 2",

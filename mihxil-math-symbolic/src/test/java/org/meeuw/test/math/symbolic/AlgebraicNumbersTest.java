@@ -39,7 +39,7 @@ class AlgebraicNumbersTest {
         "(1 + 2 * i)^2              | -3 + 4 i            | -3 + 4 ⋅ \"i\"",
         "sqrt(-4)                   | 2 i                 | 2 ⋅ \"i\"",
         "sqrt(2) * sqrt(8)          | 4                   | 4",
-        "1 / (sqrt(2) + sqrt(3))    | -√2 + √3            | -sqrt(2) + sqrt(3)",
+        "1 / (sqrt(2) + sqrt(3))    | √3 - √2            | sqrt(3) - sqrt(2)",
         "1 / (1 + i)                | 1 / 2 - i / 2       | 1 / 2 - \"i\" / 2",
         "sqrt(1 + sqrt(2))          | √(1 + √2)           | sqrt(1 + sqrt(2))",
         "x^2 + sqrt(2) * x + 1/2    | x² + √2 x + 1 / 2   | x^2 + sqrt(2) ⋅ x + 1 / 2",

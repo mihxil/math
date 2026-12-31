@@ -143,8 +143,8 @@ class SimplifierTest {
         "sqrt(x^2 + 1)^2                ; x² + 1",
         "(1 + sqrt(2)) * (sqrt(2) - 1)  ; 1",
         "(1 + sqrt(2))^2                ; 2 √2 + 3",
-        "1 / (1 + sqrt(3))^2            ; -√3 / 2 + 1",
-        "1 / (sqrt(2) + sqrt(3))        ; -√2 + √3",
+        "1 / (1 + sqrt(3))^2            ; 1 - √3 / 2",
+        "1 / (sqrt(2) + sqrt(3))        ; √3 - √2",
         "1 / (sqrt(2) + sqrt(3) + sqrt(5)) ; (3 √2 + 2 √3 - √30) / 12",
         "(1 + pi)^2                     ; (π + 1)²",
         "sqrt(exp(x))                   ; exp(x / 2)",
@@ -156,6 +156,24 @@ class SimplifierTest {
         "exp(x) * exp(ln(y))            ; y exp(x)",
     })
     void roots(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * A sum is written with a positive term first, if it has one; the minus sign is still taken out of an odd function of
+     * it by the order of its terms, so that {@code sin(x - y) + sin(y - x)} is {@code 0}.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "-x + y                         ; y - x",
+        "-x^2 + 1                       ; 1 - x²",
+        "-x - y                         ; -x - y",
+        "exp(y) / exp(x)                ; exp(y - x)",
+        "sin(y - x)                     ; -sin(x - y)",
+        "sin(x - y) + sin(y - x)        ; 0",
+        "abs(1 - x)                     ; |x - 1|",
+    })
+    void positiveFirst(String formula, String expected) {
         check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
     }
 
@@ -200,8 +218,8 @@ class SimplifierTest {
         "tan(pi / 4)                    ; 1",
         "tan(5 * pi / 6)                ; -√3 / 3",
         "cot(pi / 3)                    ; √3 / 3",
-        "tan(pi / 12)                   ; -√3 + 2",
-        "cos(5 * pi / 12)               ; -√2 / 4 + √6 / 4",
+        "tan(pi / 12)                   ; 2 - √3",
+        "cos(5 * pi / 12)               ; √6 / 4 - √2 / 4",
         "tan(pi / 2)                    ; tan(π / 2)",
         "sin(pi / 5)                    ; sin(π / 5)",
         "sin(11 * pi / 5)               ; sin(π / 5)",
@@ -332,13 +350,13 @@ class SimplifierTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = ';', value = {
-        "sin(x)^2                       ; -cos(2 x) / 2 + 1 / 2",
+        "sin(x)^2                       ; 1 / 2 - cos(2 x) / 2",
         "cos(x)^2                       ; cos(2 x) / 2 + 1 / 2",
         "sin(x) * cos(x)                ; sin(2 x) / 2",
-        "sin(x)^3                       ; -sin(3 x) / 4 + 3 sin(x) / 4",
-        "sin(x) * sin(y)                ; -cos(x + y) / 2 + cos(x - y) / 2",
-        "sin(x)^2 * cos(x)^2            ; -cos(4 x) / 8 + 1 / 8",
-        "x * sin(x)^2                   ; -x cos(2 x) / 2 + x / 2",
+        "sin(x)^3                       ; 3 sin(x) / 4 - sin(3 x) / 4",
+        "sin(x) * sin(y)                ; cos(x - y) / 2 - cos(x + y) / 2",
+        "sin(x)^2 * cos(x)^2            ; 1 / 8 - cos(4 x) / 8",
+        "x * sin(x)^2                   ; x / 2 - x cos(2 x) / 2",
     })
     void trigReduce(String formula, String expected) {
         check(formula, Simplifier.trigReduce(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
@@ -435,7 +453,7 @@ class SimplifierTest {
         "1 / (x - 1) - 1 / (x + 1)      | 2 / ((x + 1) (x - 1))",
         "1 / (x - 1) + 1 / (x^2 - 1)    | (x + 2) / (x² - 1)",
         "x + 1 / x                      | (x² + 1) / x",
-        "1 / x^2 - 1 / x                | (-x + 1) / x²",
+        "1 / x^2 - 1 / x                | (1 - x) / x²",
         "(x^2 - 1) / (x - 1)            | x + 1",
         "x / (x + 1) + 1 / (x + 1)      | 1",
         "1 / (x * y) + 1 / x            | (y + 1) / (x y)",
