@@ -40,11 +40,13 @@ public final class Formulas {
      * @param sources the {@code @see} links of the Javadoc of where it is annotated, or, if there are none, of its class
      * @param property see {@link Formula#property()}
      * @param where see {@link Formula#where()}
+     * @param operation see {@link Formula#operation()}
      */
-    public record Known(String formula, boolean approximation, List<Link> sources, String property, List<String> where) {
+    public record Known(String formula, boolean approximation, List<Link> sources, String property, List<String> where, List<String> operation) {
 
         public Known {
             where = List.copyOf(where);
+            operation = List.copyOf(operation);
             definitions(where);
         }
 
@@ -111,7 +113,7 @@ public final class Formulas {
         String own = element instanceof Method m ? m.getName() : "";
         return Arrays.stream(element.getAnnotationsByType(Formula.class))
             .filter(f -> (f.of().isEmpty() ? own : f.of()).equals(method))
-            .map(f -> new Known(f.value(), f.approximation(), sources(element), f.property(), List.of(f.where())))
+            .map(f -> new Known(f.value(), f.approximation(), sources(element), f.property(), List.of(f.where()), List.of(f.operation())))
             .toList();
     }
 

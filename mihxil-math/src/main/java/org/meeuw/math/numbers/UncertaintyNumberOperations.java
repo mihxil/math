@@ -63,7 +63,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
      * uncertainty, Example formulae</a>
      * @since 1.1
      */
-    @Formula("sqrt(b^2 * Δa^2 + a^2 * Δb^2 + Δa^2 * Δb^2)")
+    @Formula(value = "sqrt(b^2 * Δa^2 + a^2 * Δb^2 + Δa^2 * Δb^2)", operation = "a * b")
     default N productUncertainty(@Symbol("a") N a, @Symbol("Δa") N da, @Symbol("b") N b, @Symbol("Δb") N db) {
         return withUncertaintyContext(() -> {
             N dada = sqr(da);
@@ -83,7 +83,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
      *                             first operand
      * @param fractionalUncertainty2 the fractional uncertainty of the second operand
      */
-    @Formula("abs(c) * sqrt(δa^2 + δb^2)")
+    @Formula(value = "abs(c) * sqrt(δa^2 + δb^2)", operation = {"a * b", "a / b"})
     @Deprecated
     default N multiplicationUncertainty(
         @Symbol("c") N newValue,
@@ -105,7 +105,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     /**
      * The uncertainty propagation for addition (and subtraction)
      */
-    @Formula("sqrt(Δa^2 + Δb^2)")
+    @Formula(value = "sqrt(Δa^2 + Δb^2)", operation = {"a + b", "a - b"})
     default N additionUncertainty(@Symbol("Δa") N uncertainty1, @Symbol("Δb") N uncertainty2) {
         return withUncertaintyContext(
             () -> sqrt(
@@ -120,7 +120,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     /**
      * The uncertainty propagation for exponentiation, {@code c = a^b}.
      */
-    @Formula("abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δb)^2)")
+    @Formula(value = "abs(c) * sqrt((b * Δa / a)^2 + (ln(a) * Δb)^2)", operation = "a ^ b")
     default N powerUncertainty(
         @Symbol("a") final N base,
         @Symbol("Δa") final N baseUncertainty,
@@ -148,7 +148,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     /**
      * The uncertainty propagation for the natural logarithm.
      */
-    @Formula("Δa / abs(a)")
+    @Formula(value = "Δa / abs(a)", operation = "ln(a)")
     default N lnUncertainty(
         @Symbol("a") final N argument,
         @Symbol("Δa") final N argumentUncertainty
@@ -161,7 +161,7 @@ public interface UncertaintyNumberOperations<N extends Number> extends NumberOpe
     /**
      * The uncertainty propagation for the exponential function, {@code c = exp(a)}.
      */
-    @Formula("abs(c) * Δa")
+    @Formula(value = "abs(c) * Δa", operation = "exp(a)")
     default N expUncertainty(
         @Symbol("a") final N argument,
         @Symbol("Δa") final N argumentUncertainty,

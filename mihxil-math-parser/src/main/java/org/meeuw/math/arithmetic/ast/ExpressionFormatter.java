@@ -42,6 +42,8 @@ import org.meeuw.math.uncertainnumbers.Uncertain;
  *     <li>{@link Style#JAVA_DOUBLE}: {@code Math.PI * Math.pow(r, 2) * h}, a Java expression that compiles, with the
  *     names as variables of type {@code double}.</li>
  * </ul>
+ * In LaTeX and MathML, {@code exp(x)} is written as the power of {@code e} that it is: {@code e^{x}}.
+ * <p>
  * Names ending in digits are written with a subscript ({@code r1} as {@code r₁}), and the names of Greek letters as
  * the letters ({@code pi} as {@code π}), and {@code hbar} as {@code ħ}.
  *
@@ -508,6 +510,10 @@ public final class ExpressionFormatter {
             if (operator == BasicAlgebraicUnaryOperator.SQR) {
                 return Written.of("<msup>" + row(bracketed(operand, ATOM)) + "<mn>2</mn></msup>", POWER);
             }
+            if (operator == BasicAlgebraicUnaryOperator.EXP) {
+                // as a power of e, which can be written above it
+                return Written.of("<msup><mi>e</mi>" + row(operand.text()) + "</msup>", POWER);
+            }
             // a function: its name, the invisible function application, and its argument in parentheses
             return Written.of(row("<mi>" + escape(operator.getSymbol()) + "</mi>" + mo("\u2061") + brackets(operand.text())), ATOM);
         }
@@ -545,9 +551,13 @@ public final class ExpressionFormatter {
             if (operator == BasicAlgebraicUnaryOperator.SQR) {
                 return Written.of(bracketed(operand, ATOM) + (style == Style.LATEX ? "^{2}" : "²"), POWER);
             }
+            if (style == Style.LATEX && operator == BasicAlgebraicUnaryOperator.EXP) {
+                // as a power of e, which can be written above it
+                return Written.of("e^{" + operand.text() + "}", POWER);
+            }
             if (style == Style.LATEX && operator instanceof BasicAlgebraicUnaryOperator basic) {
                 String name = switch (basic) {
-                    case SIN, COS, TAN, COT, EXP, LN, SINH, COSH -> "\\" + basic.name().toLowerCase();
+                    case SIN, COS, TAN, COT, LN, SINH, COSH -> "\\" + basic.name().toLowerCase();
                     case ASIN -> "\\arcsin";
                     case ACOS -> "\\arccos";
                     case ATAN -> "\\arctan";

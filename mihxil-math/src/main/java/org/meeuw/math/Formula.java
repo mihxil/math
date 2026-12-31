@@ -77,6 +77,13 @@ public @interface Formula {
     String[] where() default {};
 
     /**
+     * The calculations that the formula is about, if it is not of what they calculate themselves, but of something
+     * about it, like the uncertainty in {@code a + b} (and {@code a - b}), with which the formula
+     * {@code sqrt(Δa^2 + Δb^2)} is to be read. Written like the formula, in the names of its symbols. Empty by default.
+     */
+    String[] operation() default {};
+
+    /**
      * Several formulas, of several methods.
      */
     @Documented

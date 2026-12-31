@@ -134,6 +134,8 @@ class ExpressionFormatterTest {
         "Δa1 / abs(a1)                                                  | '\\frac{\\Delta a_{1}}{\\left|a_{1}\\right|}'",
         "(a / b)^2 * c                                                  | \\left(\\frac{a}{b}\\right)^{2} c",
         "acos(-sqrt(5) / 3)                                             | \\arccos\\left(\\frac{-\\sqrt{5}}{3}\\right)",
+        "x * exp(-x^2 / 2)                                              | x e^{\\frac{-x^{2}}{2}}",
+        "exp(x)^2                                                       | \\left(e^{x}\\right)^{2}",
     })
     void latex(String formula, String expected) {
         assertThat(ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
@@ -149,6 +151,7 @@ class ExpressionFormatterTest {
         "a - (b - c)        | <mrow><mi>a</mi><mo>−</mo><mrow><mo>(</mo><mrow><mi>b</mi><mo>−</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>",
         "cot(x)             | <mrow><mi>cot</mi><mo>\u2061</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
         "abs(Δa)            | '<mrow><mo>|</mo><mrow><mi>Δ</mi><mi>a</mi></mrow><mo>|</mo></mrow>'",
+        "exp(2 * x)         | <msup><mi>e</mi><mrow><mrow><mn>2</mn><mo>\u2062</mo><mi>x</mi></mrow></mrow></msup>",
     })
     void mathml(String formula, String expected) {
         assertThat(ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE)))

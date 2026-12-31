@@ -46,7 +46,8 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
 
 
     @Override
-    public BigDecimal getFractionalUncertainty(BigDecimal value, BigDecimal uncertainty) {
+    @Formula(value = "Δa / (abs(a + Δa))")
+    public BigDecimal getFractionalUncertainty(@Symbol("a") BigDecimal value, @Symbol("Δa") BigDecimal uncertainty) {
         if (uncertainty.signum() == 0) {
             return BigDecimal.ZERO;
         }
@@ -402,7 +403,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
      * @see <a href="https://en.wikipedia.org/wiki/Taylor%27s_theorem#Estimates_for_the_remainder">Taylor's theorem, estimates for the remainder</a>
      */
     @Override
-    @Formula(value = "abs(cos(a)) * Δa + Δa^2 / 2", property = "uncertainty")
+    @Formula(value = "abs(cos(a)) * Δa + Δa^2 / 2", property = "uncertainty", operation = "sin(a)")
     public UncertainNumber<BigDecimal> sin(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dN) {
         BigDecimal value = BigDecimalMath.sin(bigDecimal, context());
         BigDecimal derivative = BigDecimalMath.cos(bigDecimal, context()).abs();
@@ -416,7 +417,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
      * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Derivatives">Inverse trigonometric functions, derivatives</a>
      */
     @Override
-    @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty")
+    @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty", operation = "asin(a)")
     public UncertainNumber<BigDecimal> asin(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         inDomain(bigDecimal, BasicAlgebraicUnaryOperator.ASIN);
         BigDecimal value = BigDecimalMath.asin(bigDecimal, context());
@@ -452,7 +453,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
      * @see <a href="https://en.wikipedia.org/wiki/Taylor%27s_theorem#Estimates_for_the_remainder">Taylor's theorem, estimates for the remainder</a>
      */
     @Override
-    @Formula(value = "abs(sin(a)) * Δa + Δa^2 / 2", property = "uncertainty")
+    @Formula(value = "abs(sin(a)) * Δa + Δa^2 / 2", property = "uncertainty", operation = "cos(a)")
     public UncertainNumber<BigDecimal> cos(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         BigDecimal value = BigDecimalMath.cos(bigDecimal, context());
         BigDecimal derivative = BigDecimalMath.sin(bigDecimal, context()).abs();
@@ -476,7 +477,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
      * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Derivatives">Inverse trigonometric functions, derivatives</a>
      */
     @Override
-    @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty")
+    @Formula(value = "Δa / sqrt(1 - a^2)", property = "uncertainty", operation = "acos(a)")
     public UncertainNumber<BigDecimal> acos(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         inDomain(bigDecimal, BasicAlgebraicUnaryOperator.ACOS);
         BigDecimal value = BigDecimalMath.acos(bigDecimal, context());
@@ -493,7 +494,7 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
      * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Example_formulae">Propagation of uncertainty, example formulae</a>
      */
     @Override
-    @Formula(value = "Δa / cos(a)^2", property = "uncertainty")
+    @Formula(value = "Δa / cos(a)^2", property = "uncertainty", operation = "tan(a)")
     public UncertainNumber<BigDecimal> tan(@Symbol("a") BigDecimal bigDecimal, @Symbol("Δa") BigDecimal dn) {
         BigDecimal value = BigDecimalMath.tan(bigDecimal, context());
         BigDecimal cosine = BigDecimalMath.cos(bigDecimal, context());
@@ -503,13 +504,15 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
 
     /**
      * The uncertainties of {@code y} and {@code x}, each times the absolute value of the partial derivative to it,
-     * added in quadrature. The rounding uncertainty of the value is added to it, in quadrature.
+     * added in quadrature. The rounding uncertainty of the value is added to it, in quadrature. Its partial derivatives
+     * are those of {@code atan(y / x)}, so its {@link Formula#operation() operation} is written like that, which can be
+     * parsed.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Propagation_of_uncertainty#Non-linear_combinations">Propagation of uncertainty, non-linear combinations</a>
      * @see <a href="https://en.wikipedia.org/wiki/Atan2#Derivative">Atan2, derivative</a>
      */
     @Override
-    @Formula(value = "sqrt((y * Δx)^2 + (x * Δy)^2) / (x^2 + y^2)", property = "uncertainty")
+    @Formula(value = "sqrt((y * Δx)^2 + (x * Δy)^2) / (x^2 + y^2)", property = "uncertainty", operation = "atan(y / x)")
     public UncertainNumber<BigDecimal> atan2(@Symbol("y") BigDecimal y, @Symbol("Δy") BigDecimal dy, @Symbol("x") BigDecimal x, @Symbol("Δx") BigDecimal dx) {
         BigDecimal value = BigDecimalMath.atan2(y, x, context());
         BigDecimal denominator = x.multiply(x, context()).add(y.multiply(y, context()), context());

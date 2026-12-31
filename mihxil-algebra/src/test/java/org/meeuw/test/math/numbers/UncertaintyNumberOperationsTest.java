@@ -22,6 +22,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -53,6 +56,11 @@ class UncertaintyNumberOperationsTest {
     static final Path TABLE = Path.of(System.getProperty("user.dir"), "..", "mihxil-math", "uncertainty-propagation.adoc");
 
     /**
+     * The sources of {@code org.meeuw.math}, which {@code {ghm}} in the README points to on GitHub.
+     */
+    static final Path SOURCES = Path.of(System.getProperty("user.dir"), "..", "mihxil-math", "src", "main", "java", "org", "meeuw", "math");
+
+    /**
      * Writes the table of the formulas, in AsciiDoc.
      */
     @Test
@@ -64,24 +72,166 @@ class UncertaintyNumberOperationsTest {
             .append(UncertaintyNumberOperations.class.getName())
             .append(" and ")
             .append(BigDecimalOperations.class.getName())
-            .append("\n|===\n| method | uncertainty in the result\n");
-        List<Method> methods = methods();
+            .append("\n[cols=\"2,3,2,2\"]\n|===\n| operation | uncertainty in the result | method | used in\n");
+        // those about an operation, so not e.g. the definition of the fractional uncertainty, and not deprecated
+        List<Method> methods = methods().stream()
+            .filter(m -> !Formulas.of(m).orElseThrow().operation().isEmpty())
+            .filter(m -> !m.isAnnotationPresent(Deprecated.class))
+            .toList();
         assertThat(methods).isNotEmpty();
         for (Method method : methods) {
-            String formula = Formulas.of(method)
-                .orElseThrow()
-                .formula();
-            String latex = ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE));
-            table.append("\n| `")
+            Formulas.Known known = Formulas.of(method).orElseThrow();
+            String operations = known.operation().stream()
+                .map(o -> "latexmath:[" + latex(o) + "]")
+                .collect(Collectors.joining(", "));
+            table.append("\n| ")
+                .append(operations)
+                .append("\n| latexmath:[")
+                .append(latex(known.formula()))
+                .append("]\n| link:{ghm}")
+                .append(source(method))
+                .append("[`")
                 .append(method.getName())
                 .append("(")
                 .append(String.join(", ", Formulas.parameters(method)))
-                .append(")`\n| latexmath:[")
-                .append(latex.replace("|", "\\|"))
-                .append("]\n");
+                .append(")`]\n| ")
+                .append(uses(method).stream()
+                    .map(u -> "link:{ghblob}" + u.path() + "#L" + u.line() + "[`" + u.label() + "`]")
+                    .collect(Collectors.joining(", ")))
+                .append("\n");
         }
         table.append("|===\n");
         Files.writeString(TABLE, table);
+    }
+
+    /**
+     * Where the method is in its source, relative to {@code {ghm}}, the sources of {@code org.meeuw.math} on GitHub,
+     * like {@code numbers/BigDecimalOperations.java#L123}: at the line of its declaration (with {@code @Symbol}s for its
+     * parameters, which is the one with the formula, if there are overloads). The table is committed with
+     * the sources, so that is where it is there.
+     */
+    static String source(Method method) throws IOException {
+        Class<?> clazz = method.getDeclaringClass();
+        String file = clazz.getName().replace("org.meeuw.math.", "").replace('.', '/') + ".java";
+        List<String> lines = Files.readAllLines(SOURCES.resolve(file));
+        Pattern declaration = Pattern.compile("^\\s+(public |default )+.*\\b" + method.getName() + "\\(");
+        for (int i = 0; i < lines.size(); i++) {
+            if (declaration.matcher(lines.get(i)).find()) {
+                // of overloads, the one with the formula, which has symbols for its parameters, maybe on the next lines
+                String signature = String.join(" ", lines.subList(i, lines.size())).replaceAll("\\{.*", "");
+                if (signature.contains("@Symbol")) {
+                    return file + "#L" + (i + 1);
+                }
+            }
+        }
+        throw new IllegalStateException("No declaration of " + method + " in " + file);
+    }
+
+    /**
+     * The root of the repository, of which the paths are relative to {@code {ghblob}} on GitHub.
+     */
+    static final Path ROOT = Path.of(System.getProperty("user.dir"), "..").normalize();
+
+    /**
+     * Not a method declaration, but a statement on a line indented like one.
+     */
+    static final Set<String> STATEMENTS = Set.of("return", "new", "throw", "if", "for", "while", "switch", "else", "catch");
+
+    /**
+     * Where a method is called.
+     *
+     * @param path the source file, relative to the root of the repository
+     * @param line the line of the call
+     * @param label the class and the method in which it is called, like {@code DoubleElement.pow}
+     */
+    record Use(String path, int line, String label) {
+    }
+
+    /**
+     * Where the method is used in the main sources of the modules, as far as text tells: calls on an
+     * {@code operations()}, an {@code operations} or {@code BigDecimalOperations.INSTANCE}, with as many arguments
+     * as the method has parameters, which leaves out the overloads without uncertainty, like {@code sin(a)}. Once for
+     * every method that calls it.
+     */
+    static List<Use> uses(Method method) throws IOException {
+        Pattern call = Pattern.compile("(operations\\(\\)|operations|BigDecimalOperations\\.INSTANCE)\\s*\\.\\s*" + method.getName() + "\\(");
+        Map<String, Use> result = new LinkedHashMap<>();
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(ROOT, 1)) {
+            files = walk
+                .filter(module -> module.getFileName().toString().startsWith("mihxil-"))
+                .map(module -> module.resolve(Path.of("src", "main", "java")))
+                .filter(Files::isDirectory)
+                .sorted()
+                .flatMap(sources -> {
+                    try (Stream<Path> java = Files.walk(sources)) {
+                        return java.filter(f -> f.toString().endsWith(".java")).sorted().toList().stream();
+                    } catch (IOException e) {
+                        throw new IllegalStateException(e);
+                    }
+                })
+                .toList();
+        }
+        for (Path file : files) {
+            String content = Files.readString(file);
+            Matcher matcher = call.matcher(content);
+            while (matcher.find()) {
+                if (arguments(content, matcher.end() - 1) != method.getParameterCount()) {
+                    continue;
+                }
+                int line = (int) content.substring(0, matcher.start()).chars().filter(c -> c == '\n').count() + 1;
+                String clazz = file.getFileName().toString().replace(".java", "");
+                String label = enclosing(content.split("\n", -1), line - 1).map(m -> clazz + "." + m).orElse(clazz);
+                result.putIfAbsent(label, new Use(ROOT.relativize(file).toString().replace('\\', '/'), line, label));
+            }
+        }
+        return List.copyOf(result.values());
+    }
+
+    /**
+     * The number of arguments of the call of which the parenthesis is at {@code open}.
+     */
+    static int arguments(String content, int open) {
+        int depth = 0;
+        int commas = 0;
+        boolean empty = true;
+        for (int i = open; i < content.length(); i++) {
+            char c = content.charAt(i);
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                if (--depth == 0) {
+                    return empty ? 0 : commas + 1;
+                }
+            } else if (c == ',' && depth == 1) {
+                commas++;
+            } else if (depth == 1 && !Character.isWhitespace(c)) {
+                empty = false;
+            }
+        }
+        throw new IllegalStateException("No end of the call at " + open);
+    }
+
+    /**
+     * The name of the method that a line is in: the nearest declaration above it, indented like a member of a class
+     * (by four spaces, as the {@code .editorconfig} has it).
+     */
+    static Optional<String> enclosing(String[] lines, int line) {
+        Pattern declaration = Pattern.compile("^ {4}(?:[\\w.<>\\[\\],?]+ +)+(\\w+)\\s*\\(");
+        for (int i = line; i >= 0; i--) {
+            Matcher matcher = declaration.matcher(lines[i]);
+            if (matcher.find() && !STATEMENTS.contains(lines[i].strip().split("\\s+")[0])) {
+                return Optional.of(matcher.group(1));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The formula in LaTeX, with the bars of absolute values escaped, which would else end a cell of the table.
+     */
+    static String latex(String formula) {
+        return ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE)).replace("|", "\\|");
     }
 
     /**

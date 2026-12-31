@@ -22,6 +22,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.withinPercentage;
 
+/**
+ * See UncertaintyNumberOperationsTest.BigDecimals for more tests on uncertainties.
+ */
 @Log
 class BigDecimalOperationsTest {
 
