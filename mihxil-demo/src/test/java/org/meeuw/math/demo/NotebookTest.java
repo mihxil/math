@@ -31,6 +31,7 @@ class NotebookTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
+        "16^(1 / 3) * 4^(1 / 3) + 2^(-1 / 3) | ∛4 / 2 + 4",
         "2 * x * (x + 1) - x^2                 | x² + 2 x",
         "Simplify[x + x]                       | 2 x",
         "D[x^3 - 2 * x, x]                     | 3 x² - 2",
@@ -104,6 +105,8 @@ class NotebookTest {
         "Factor[x^3 - 2]                     | x³ - 2",
         "1 / x + 1 / (x^2 + 1)               | (x² + x + 1) / (x (x² + 1))",
         "x - (1 + i)                         | x - 1 - i",
+        "1 / (1 + 2^(1 / 3))                 | 1 / 3 - ∛2 / 3 + ∛4 / 3",
+        "2^(1 / 3) * 4^(1 / 3)               | 2",
         "N[sqrt(8)]                          | 2 √2",
         "Integrate[1 / (x^2 + 1), x]         | atan(x)",
     })

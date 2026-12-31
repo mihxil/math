@@ -23,8 +23,7 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.Randomizable;
-import org.meeuw.math.Synonym;
+import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalField;
@@ -35,6 +34,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.text.JavadocLinks;
+import org.meeuw.math.text.TextUtils;
 
 /**
  * The field of all real algebraic numbers: the real roots of polynomials with rational coefficients. Its elements are
@@ -48,6 +48,7 @@ import org.meeuw.math.text.JavadocLinks;
 public class RealAlgebraicNumbers extends AbstractAlgebraicStructure<AlgebraicNumber>
     implements ScalarField<AlgebraicNumber, BigDecimalElement>, Randomizable<AlgebraicNumber>, Streamable<AlgebraicNumber> {
 
+    @Example(ScalarField.class)
     public static final RealAlgebraicNumbers INSTANCE = new RealAlgebraicNumbers();
 
     /**
@@ -201,17 +202,33 @@ public class RealAlgebraicNumbers extends AbstractAlgebraicStructure<AlgebraicNu
     }
 
     /**
-     * Parses a rational number, or one times the square root of one, like {@code 3/4}, {@code √2}, {@code 2√3} or
-     * {@code 2·√(1/2)}.
+     * Parses a rational number, or one times the (real) {@code n}-th root of one, like {@code 3/4}, {@code √2},
+     * {@code 2√3}, {@code 2·√(1/2)}, {@code ∛2}, {@code ∜2} or {@code ⁵√2}.
      */
     @Override
     public AlgebraicNumber fromString(String string) {
         String s = string.strip();
-        int root = s.indexOf('√');
+        int root = -1;
+        int n = 2;
+        for (int i = 0; i < s.length() && root < 0; i++) {
+            switch (s.charAt(i)) {
+                case '√' -> root = i;
+                case '∛' -> { root = i; n = 3; }
+                case '∜' -> { root = i; n = 4; }
+                default -> { }
+            }
+        }
         if (root < 0) {
             return of(RationalNumbers.INSTANCE.fromString(s));
         }
-        String coefficient = s.substring(0, root).replace("·", "").replace("*", "").strip();
+        int start = root;
+        while (start > 0 && Character.isDigit(TextUtils.unsuperscript(s.charAt(start - 1))) && TextUtils.unsuperscript(s.charAt(start - 1)) != s.charAt(start - 1)) {
+            start--;
+        }
+        if (start < root) {
+            n = Integer.parseInt(TextUtils.unsuperscript(s.substring(start, root)));
+        }
+        String coefficient = s.substring(0, start).replace("·", "").replace("*", "").strip();
         String radicand = s.substring(root + 1).strip();
         if (radicand.startsWith("(") && radicand.endsWith(")")) {
             radicand = radicand.substring(1, radicand.length() - 1);
@@ -221,7 +238,7 @@ public class RealAlgebraicNumbers extends AbstractAlgebraicStructure<AlgebraicNu
             case "-" -> RationalNumber.ONE.negation();
             default -> RationalNumbers.INSTANCE.fromString(coefficient);
         };
-        return of(RationalNumbers.INSTANCE.fromString(radicand)).squareRoot().times(c);
+        return of(RationalNumbers.INSTANCE.fromString(radicand)).realRoot(n).times(c);
     }
 
     @Override

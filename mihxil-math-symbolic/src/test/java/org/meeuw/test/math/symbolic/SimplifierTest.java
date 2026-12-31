@@ -178,6 +178,38 @@ class SimplifierTest {
     }
 
     /**
+     * Roots of numbers other than square roots, as powers {@code 1 / n}, which are written {@code ∛2}: with the
+     * {@code n}-th powers taken out, and taken together.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "8^(1 / 3)                      ; 2",
+        "16^(1 / 3)                     ; 2 ∛2",
+        "2^(4 / 3)                      ; 2 ∛2",
+        "2^(2 / 3)                      ; ∛4",
+        "(1 / 2)^(1 / 3)                ; ∛4 / 2",
+        "2^(1 / 3) * 4^(1 / 3)          ; 2",
+        "2^(1 / 3) * 3^(1 / 3)          ; ∛6",
+        "2^(1 / 3) * 2^(1 / 3)          ; ∛4",
+        "1 / 2^(1 / 3)                  ; ∛4 / 2",
+        "4^(1 / 4)                      ; √2",
+        "32^(1 / 5) + 2^(1 / 5)         ; ⁵√2 + 2",
+        "x * 27^(1 / 3)                 ; 3 x",
+    })
+    void nthRoots(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * A power of a negative number that is not an integer is not a real number, as it is calculated: it stays.
+     */
+    @Test
+    void rootOfNegativeNumber() {
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(AST.formula("(-16)^(1 / 3)", RealField.INSTANCE), RealField.INSTANCE)))
+            .isEqualTo("∛(-16)");
+    }
+
+    /**
      * Logarithms of {@code 1}, of powers of {@code e} times something, and of square roots.
      */
     @ParameterizedTest

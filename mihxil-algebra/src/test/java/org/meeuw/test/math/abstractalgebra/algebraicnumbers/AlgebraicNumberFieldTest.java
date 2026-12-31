@@ -45,10 +45,10 @@ class AlgebraicNumberFieldTest implements
     @Test
     void cubeRootOfTwo() {
         assertThat(CUBE_ROOT.times(CUBE_ROOT).times(CUBE_ROOT)).isEqualTo(CUBE_ROOT_OF_TWO.element(RationalNumber.of(2)));
-        assertThat(CUBE_ROOT.reciprocal()).hasToString("¹⁄₂·α²");
+        assertThat(CUBE_ROOT.reciprocal()).hasToString("¹⁄₂·∛4");
         // (1 + α) (1 - α + α²) = 1 + α³ = 3
         AlgebraicNumber onePlus = CUBE_ROOT.plus(CUBE_ROOT_OF_TWO.one());
-        assertThat(onePlus.reciprocal()).hasToString("¹⁄₃ - ¹⁄₃·α + ¹⁄₃·α²");
+        assertThat(onePlus.reciprocal()).hasToString("¹⁄₃ - ¹⁄₃·∛2 + ¹⁄₃·∛4");
         assertThat(CUBE_ROOT.doubleValue()).isCloseTo(Math.cbrt(2), within(1e-15));
         assertThat(CUBE_ROOT.floor()).isEqualTo(CUBE_ROOT_OF_TWO.one());
         assertThat(CUBE_ROOT.compareTo(CUBE_ROOT_OF_TWO.element(RationalNumber.of(126, 100)))).isNegative();
@@ -142,7 +142,7 @@ class AlgebraicNumberFieldTest implements
         AlgebraicNumber fourthRoot2 = root("x^4 - 2", 1);
         assertThat(sqrt2.getStructure().compositum(fourthRoot2.getStructure())).isSameAs(fourthRoot2.getStructure());
         assertThat(sqrt2.plus(fourthRoot2)).isEqualTo(fourthRoot2.plus(fourthRoot2.times(fourthRoot2)));
-        assertThat(sqrt2.in(fourthRoot2.getStructure())).hasToString("α²");
+        assertThat(sqrt2.in(fourthRoot2.getStructure())).hasToString("√2");
         // the negative square root of 2 is -α² too
         assertThat(root("x^2 - 2", 0).plus(fourthRoot2).getStructure()).isSameAs(fourthRoot2.getStructure());
         assertThat(root("x^2 - 2", 0)).isEqualTo(fourthRoot2.times(fourthRoot2).negation());

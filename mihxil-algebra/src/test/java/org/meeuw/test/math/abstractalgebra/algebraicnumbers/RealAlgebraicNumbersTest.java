@@ -18,11 +18,14 @@ package org.meeuw.test.math.abstractalgebra.algebraicnumbers;
 import java.util.Random;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.RealAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.exceptions.IllegalSqrtException;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
 
 /**
  * Not with the theories, since its elements have the {@link org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumberField}
@@ -59,6 +62,53 @@ class RealAlgebraicNumbersTest {
             AlgebraicNumber c = structure.nextRandom(random);
             assertThat(a.times(b.plus(c))).isEqualTo(a.times(b).plus(a.times(c)));
         }
+    }
+
+    /**
+     * Real {@code n}-th roots, exactly, of rational and of other numbers: {@code (ⁿ√a)ⁿ = a}.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "2       | 3 | ∛2",
+        "16      | 3 | 2·∛2",
+        "-16     | 3 | -2·∛2",
+        "27/8    | 3 | 1¹⁄₂",
+        "1/2     | 3 | ¹⁄₂·∛4",
+        "4       | 4 | √2",
+        "8       | 6 | √2",
+        "32      | 5 | 2",
+        "2       | 4 | ∜2",
+        "2       | 5 | ⁵√2",
+        "√2      | 3 | ⁶√2",
+        "-√2     | 3 | -⁶√2",
+        "2·√2    | 3 | √2",
+        "8       | 1 | 8",
+        "0       | 4 | 0",
+    })
+    void realRoot(String radicand, int n, String expected) {
+        AlgebraicNumber a = structure.fromString(radicand);
+        AlgebraicNumber root = a.realRoot(n);
+        assertThat(root.toString()).isEqualTo(expected);
+        AlgebraicNumber power = structure.one();
+        for (int i = 0; i < n; i++) {
+            power = power.times(root);
+        }
+        assertThat(power).isEqualTo(a);
+        assertThat(root.doubleValue()).isCloseTo(Math.signum(a.doubleValue()) * Math.pow(Math.abs(a.doubleValue()), 1.0 / n), within(1e-12));
+        assertThat(structure.fromString(expected)).isEqualTo(root.toString().contains("(") ? structure.fromString(expected) : root);
+    }
+
+    @Test
+    void realRootsCalculatedWith() {
+        AlgebraicNumber cubeRoot = structure.fromString("∛2");
+        assertThat(cubeRoot.times(structure.fromString("∛4"))).isEqualTo(structure.fromString("2"));
+        assertThat(cubeRoot.reciprocal().toString()).isEqualTo("¹⁄₂·∛4");
+        assertThat(cubeRoot.plus(structure.one()).times(cubeRoot.plus(structure.one())).toString()).isEqualTo("1 + 2·∛2 + ∛4");
+        assertThat(cubeRoot.plus(structure.fromString("√2")).toString()).isEqualTo("∛2 + √2");
+        assertThat(structure.fromString("⁵√32")).isEqualTo(structure.fromString("2"));
+        assertThat(structure.fromString("3∜2").toString()).isEqualTo("3·∜2");
+        assertThatThrownBy(() -> structure.fromString("-2").realRoot(4)).isInstanceOf(IllegalSqrtException.class);
+        assertThatThrownBy(() -> structure.fromString("2").realRoot(0)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

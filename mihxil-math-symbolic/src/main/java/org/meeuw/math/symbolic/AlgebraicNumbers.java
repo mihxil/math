@@ -145,10 +145,7 @@ public final class AlgebraicNumbers {
             List<Map.Entry<AlgebraicNumber, Integer>> factors = new ArrayList<>(term.getKey().entrySet());
             factors.sort(Comparator.comparing(f -> f.getKey().toString()));
             for (Map.Entry<AlgebraicNumber, Integer> factor : factors) {
-                Expression<ComplexAlgebraicNumber> generator = generator(factor.getKey());
-                if (factor.getValue() > 1) {
-                    generator = new IntPowerOperation<>(generator, integer(factor.getValue()));
-                }
+                Expression<ComplexAlgebraicNumber> generator = generator(factor.getKey(), factor.getValue());
                 product = product == null ? generator : new BinaryOperation<>(MULTIPLICATION, product, generator);
             }
             Expression<ComplexAlgebraicNumber> written = times(c, product);
@@ -178,10 +175,42 @@ public final class AlgebraicNumbers {
         return result;
     }
 
+    /**
+     * A power of a generator: of the root of an integer as the root of the power of it, {@code ∛4} rather than
+     * {@code (∛2)²}, and {@code √2} rather than {@code (∜2)²}.
+     */
+    private static Expression<ComplexAlgebraicNumber> generator(AlgebraicNumber generator, int exponent) {
+        Optional<AlgebraicNumber> radicand = generator.getStructure().getRadicand();
+        if (exponent > 1 && radicand.isPresent() && radicand.get().isRational()
+            && radicand.get().toRational().getDenominator().equals(BigInteger.ONE)) {
+            int n = generator.getStructure().getRootIndex();
+            int g = BigInteger.valueOf(n).gcd(BigInteger.valueOf(exponent)).intValue();
+            return root(new Value<>(ComplexAlgebraicNumber.of(RationalNumber.of(radicand.get().toRational().getNumerator().pow(exponent / g)))), n / g);
+        }
+        Expression<ComplexAlgebraicNumber> result = generator(generator);
+        return exponent > 1 ? new IntPowerOperation<>(result, integer(exponent)) : result;
+    }
+
+    /**
+     * The {@code n}-th root: {@code √u}, or, as a power, {@code u^(1 / n)}, which is written {@code ∛u}.
+     */
+    private static Expression<ComplexAlgebraicNumber> root(Expression<ComplexAlgebraicNumber> radicand, int n) {
+        if (n == 1) {
+            return radicand;
+        }
+        if (n == 2) {
+            return new UnaryOperation<>(SQRT, radicand);
+        }
+        return new BinaryOperation<>(POWER, radicand, new BinaryOperation<>(DIVISION, integer(1), integer(n)));
+    }
+
+    /**
+     * A generator, as the root of its radicand, if it is one: {@code √2}, or {@code ∛2}.
+     */
     private static Expression<ComplexAlgebraicNumber> generator(AlgebraicNumber generator) {
         Optional<AlgebraicNumber> radicand = generator.getStructure().getRadicand();
         if (radicand.isPresent()) {
-            return new UnaryOperation<>(SQRT, written(radicand.get()));
+            return root(written(radicand.get()), generator.getStructure().getRootIndex());
         }
         return new Value<>(ComplexAlgebraicNumber.of(generator, generator.getStructure().zero()));
     }

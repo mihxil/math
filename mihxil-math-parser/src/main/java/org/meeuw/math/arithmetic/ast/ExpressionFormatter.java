@@ -18,6 +18,7 @@ package org.meeuw.math.arithmetic.ast;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -280,6 +281,10 @@ public final class ExpressionFormatter {
                 return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
             }
             if (expression instanceof BinaryOperation<?> operation) {
+                Optional<Integer> root = operation.getOperator() == BasicAlgebraicBinaryOperator.POWER ? rootIndex(operation.getRight()) : Optional.empty();
+                if (root.isPresent() && (style == Style.UNICODE || style == Style.LATEX || style == Style.MATHML)) {
+                    return root(root.get(), write(operation.getLeft()));
+                }
                 return binary(operation.getOperator(), write(operation.getLeft()), write(operation.getRight()));
             }
             if (expression instanceof UnaryOperation<?> operation) {
@@ -321,6 +326,36 @@ public final class ExpressionFormatter {
                 return Written.of(negative ? row(mo("−") + fraction) : fraction, PRODUCT);
             }
             return Written.of((negative ? "-" : "") + "\\frac{" + n + "}{" + d + "}", PRODUCT);
+        }
+
+        /**
+         * If the exponent is {@code 1 / n}, for an integer {@code n} of at least {@code 3}, that {@code n}: the power is
+         * then written as an {@code n}-th root, like {@code ∛2} (a power {@code 1 / 2} is written as it is).
+         */
+        private static Optional<Integer> rootIndex(Expression<?> exponent) {
+            if (exponent instanceof BinaryOperation<?> division && division.getOperator() == BasicAlgebraicBinaryOperator.DIVISION
+                && division.getLeft() instanceof Value<?> numerator && "1".equals(number(numerator.getValue()))
+                && division.getRight() instanceof Value<?> denominator && number(denominator.getValue()).matches("\\d{1,3}")) {
+                int n = Integer.parseInt(number(denominator.getValue()));
+                return n >= 3 ? Optional.of(n) : Optional.empty();
+            }
+            return Optional.empty();
+        }
+
+        /**
+         * The {@code n}-th root: {@code ∛x}, {@code ∜x}, {@code ⁵√x}, in LaTeX {@code \sqrt[n]{x}}, in MathML an
+         * {@code mroot}.
+         */
+        private Written root(int n, Written radicand) {
+            return switch (style) {
+                case LATEX -> Written.of("\\sqrt[" + n + "]{" + radicand.text() + "}", ATOM);
+                case MATHML -> Written.of("<mroot>" + row(radicand.text()) + "<mn>" + n + "</mn></mroot>", ATOM);
+                default -> Written.of(switch (n) {
+                    case 3 -> "∛";
+                    case 4 -> "∜";
+                    default -> TextUtils.superscript(n) + "√";
+                } + bracketed(radicand, ATOM), POWER);
+            };
         }
 
         private Written binary(AlgebraicBinaryOperator operator, Written left, Written right) {

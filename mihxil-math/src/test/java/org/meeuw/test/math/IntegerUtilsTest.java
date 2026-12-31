@@ -61,6 +61,22 @@ class IntegerUtilsTest {
         assertThatThrownBy(() -> IntegerUtils.floorDiv(BigInteger.ONE, BigInteger.ZERO)).isInstanceOf(ArithmeticException.class);
     }
 
+    @Test
+    void floorRoot() {
+        for (int n = 1; n <= 7; n++) {
+            for (long a = 0; a <= 3000; a++) {
+                BigInteger r = IntegerUtils.floorRoot(BigInteger.valueOf(a), n);
+                assertThat(r.pow(n)).as("⌊%d^(1/%d)⌋ = %s", a, n, r).isLessThanOrEqualTo(BigInteger.valueOf(a));
+                assertThat(r.add(BigInteger.ONE).pow(n)).as("⌊%d^(1/%d)⌋ = %s", a, n, r).isGreaterThan(BigInteger.valueOf(a));
+            }
+        }
+        BigInteger big = BigInteger.TEN.pow(60).add(BigInteger.ONE);
+        assertThat(IntegerUtils.floorRoot(big.pow(3), 3)).isEqualTo(big);
+        assertThat(IntegerUtils.floorRoot(big.pow(3).subtract(BigInteger.ONE), 3)).isEqualTo(big.subtract(BigInteger.ONE));
+        assertThatThrownBy(() -> IntegerUtils.floorRoot(BigInteger.valueOf(-8), 3)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> IntegerUtils.floorRoot(BigInteger.TEN, 0)).isInstanceOf(IllegalArgumentException.class);
+    }
+
 
     @Test
     void digits() {

@@ -16,11 +16,12 @@
 package org.meeuw.math.abstractalgebra.complex;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
-import org.meeuw.math.abstractalgebra.ExactSquareRootElement;
+import org.meeuw.math.abstractalgebra.ExactRootElement;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.RealAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.exceptions.IllegalSqrtException;
 
 /**
  * An algebraic number {@code a + b i}, an element of {@link ComplexAlgebraicNumbers ℚ̄}, with
@@ -29,7 +30,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
  * @since 1.1
  */
 public class ComplexAlgebraicNumber extends AbstractComplexNumber<ComplexAlgebraicNumber, AlgebraicNumber, RealAlgebraicNumbers, BigDecimalElement>
-    implements ExactSquareRootElement<ComplexAlgebraicNumber> {
+    implements ExactRootElement<ComplexAlgebraicNumber> {
 
     public static ComplexAlgebraicNumber of(AlgebraicNumber real, AlgebraicNumber imaginary) {
         return new ComplexAlgebraicNumber(real, imaginary);
@@ -84,5 +85,24 @@ public class ComplexAlgebraicNumber extends AbstractComplexNumber<ComplexAlgebra
         AlgebraicNumber p = r.plus(real).dividedBy(2).squareRoot();
         AlgebraicNumber q = r.minus(real).dividedBy(2).squareRoot();
         return _of(p, imaginary.signum() < 0 ? q.negation() : q);
+    }
+
+    /**
+     * The principal {@code n}-th root, exactly: the {@link #exactSqrt() square root}, and other roots of non-negative
+     * real numbers, which are their {@link AlgebraicNumber#realRoot(int) real root}, like {@code ∛2}.
+     *
+     * @throws IllegalSqrtException for other roots of negative, or not real, numbers: their principal roots, like
+     *         {@code ∛-8 = 1 + √3 i}, are not calculated (yet)
+     * @since 1.1
+     */
+    @Override
+    public ComplexAlgebraicNumber exactRoot(int n) {
+        if (n == 2) {
+            return exactSqrt();
+        }
+        if (imaginary.isZero() && real.signum() >= 0) {
+            return _of(real.realRoot(n), imaginary);
+        }
+        throw new IllegalSqrtException("The principal root " + n + " of a negative or complex number is not supported", this.toString());
     }
 }

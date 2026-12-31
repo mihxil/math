@@ -361,6 +361,38 @@ public final class IntegerUtils {
         return division[1].signum() != 0 && division[1].signum() != b.signum() ? division[0].subtract(BigInteger.ONE) : division[0];
     }
 
+    /**
+     * The integer {@code n}-th root, rounded down: the largest {@code r} with {@code rⁿ ≤ a}. Found by bisection,
+     * between {@code 0} and {@code 2^(⌊log₂ a⌋ / n + 1)}.
+     *
+     * @param a a non-negative integer
+     * @param n the index of the root, at least {@code 1}
+     * @throws IllegalArgumentException if {@code a} is negative, or {@code n} is smaller than {@code 1}
+     * @see <a href="https://en.wikipedia.org/wiki/Integer_square_root#Algorithm_using_binary_search">Wikipedia: Integer square root, Algorithm using binary search</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Bisection_method">Wikipedia: Bisection method</a>
+     * @since 1.1
+     */
+    public static BigInteger floorRoot(BigInteger a, int n) {
+        if (a.signum() < 0 || n < 1) {
+            throw new IllegalArgumentException("No integer root " + n + " of " + a);
+        }
+        if (n == 1 || a.signum() == 0) {
+            return a;
+        }
+        BigInteger low = BigInteger.ZERO;
+        BigInteger high = BigInteger.ONE.shiftLeft((a.bitLength() - 1) / n + 1);
+        // low^n <= a < high^n
+        while (high.subtract(low).compareTo(BigInteger.ONE) > 0) {
+            BigInteger middle = low.add(high).shiftRight(1);
+            if (middle.pow(n).compareTo(a) <= 0) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        return low;
+    }
+
 
     /**
      * Straightforward implementation of the factorial function.

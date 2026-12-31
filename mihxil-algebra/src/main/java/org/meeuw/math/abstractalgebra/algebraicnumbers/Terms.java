@@ -18,6 +18,7 @@ package org.meeuw.math.abstractalgebra.algebraicnumbers;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 
@@ -31,8 +32,8 @@ import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_
  * <p>
  * A number of a compositum is written in a basis of it of products {@code aⁱ bʲ} of powers of the generators of its
  * parts, chosen in that order (by {@code j}, and then by {@code i}), of which the numbers are written like that too.
- * Powers of a generator that is a square root are reduced with its square, the {@link AlgebraicNumberField#getRadicand()
- * radicand}, and other powers by the minimal polynomial. A generator of a quadratic field that is not a square root
+ * Powers of a generator that is an {@code n}-th root are reduced with its {@code n}-th power, the
+ * {@link AlgebraicNumberField#getRadicand() radicand}, and other powers by the minimal polynomial. A generator of a quadratic field that is not a square root
  * itself is written with one: {@code φ = 1/2 + √5/2}.
  *
  * @see <a href="https://en.wikipedia.org/wiki/Basis_(linear_algebra)">Wikipedia: Basis (linear algebra)</a>
@@ -41,7 +42,8 @@ import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_
 final class Terms {
 
     /**
-     * Below which primes the square factors of a radicand are taken out, so that {@code √8} is {@code 2 √2}. Our choice.
+     * Below which primes the factors of a radicand that are {@code n}-th powers are taken out of an {@code n}-th root,
+     * so that {@code √8} is {@code 2 √2}, and {@code ∛16} is {@code 2 ∛2}. Our choice.
      */
     private static final int MAX_PRIME = 10_000;
 
@@ -80,7 +82,7 @@ final class Terms {
         Polynomial<RationalNumber> polynomial = number.getPolynomial();
         List<AlgebraicNumberField> parts = field.getParts();
         if (parts.isEmpty()) {
-            if (field.getDegree() == 2 && !isSquareRoot(field)) {
+            if (field.getDegree() == 2 && !isRoot(field)) {
                 return quadratic(field, polynomial);
             }
             AlgebraicNumber generator = field.generator();
@@ -137,12 +139,13 @@ final class Terms {
                 Map<Map<AlgebraicNumber, Integer>, RationalNumber> replacement;
                 Map<AlgebraicNumber, Integer> rest = new LinkedHashMap<>(term.getKey());
                 rest.remove(generator);
-                if (radicand.isPresent() && exponent >= 2) {
-                    // g^e = r^(e / 2) g^(e % 2)
-                    if (exponent % 2 == 1) {
-                        rest.put(generator, 1);
+                int n = field.getRootIndex();
+                if (radicand.isPresent() && exponent >= n) {
+                    // g^e = r^(e / n) g^(e % n)
+                    if (exponent % n != 0) {
+                        rest.put(generator, exponent % n);
                     }
-                    replacement = raw(power(radicand.get(), exponent / 2));
+                    replacement = raw(power(radicand.get(), exponent / n));
                 } else if (exponent >= field.getDegree()) {
                     replacement = raw(power(generator, exponent));
                 } else {
@@ -160,50 +163,97 @@ final class Terms {
     }
 
     /**
-     * Whether the generator of the field is the square root of an integer without square factors, as
-     * {@link #squareRoot(RationalNumber)} makes it, so that it is written as that, like {@code √2}. Others, like the
-     * root of {@code x² - 1/2}, are written with such a square root ({@code √2 / 2}), or ({@code x² - x - 1}) with
-     * one plus a rational number.
+     * Whether the generator of the field is the {@code n}-th root of an integer without {@code n}-th powers as factors,
+     * as {@link #realRoot(RationalNumber, int)} makes it, so that it is written as that, like {@code √2}, or
+     * {@code ∛2}. Others, like the root of {@code x² - 1/2}, are written with such a root ({@code √2 / 2}), or
+     * ({@code x² - x - 1}) with one plus a rational number.
      */
-    static boolean isSquareRoot(AlgebraicNumberField field) {
+    static boolean isRoot(AlgebraicNumberField field) {
         Optional<AlgebraicNumber> radicand = field.getRadicand();
-        if (field.getDegree() != 2 || radicand.isEmpty() || !radicand.get().isRational()) {
+        int n = field.getRootIndex();
+        if (field.getDegree() != n || radicand.isEmpty() || !radicand.get().isRational()) {
             return false;
         }
-        Polynomial<RationalNumber> root = squareRoot(radicand.get().toRational()).getPolynomial();
-        return squareRoot(radicand.get().toRational()).getStructure() == field
-            && root.degree() == 1 && root.getCoefficient(0).isZero() && root.getCoefficient(1).isOne();
+        AlgebraicNumber root = realRoot(radicand.get().toRational(), n);
+        Polynomial<RationalNumber> polynomial = root.getPolynomial();
+        return root.getStructure() == field
+            && polynomial.degree() == 1 && polynomial.getCoefficient(0).isZero() && polynomial.getCoefficient(1).isOne();
     }
 
     /**
-     * The square root of a positive rational number that is not a square, as a rational number times the generator
-     * of {@code ℚ(√d)}, with {@code d} an integer without square factors (below {@link #MAX_PRIME}): so {@code √8} is
-     * {@code 2 √2}, and {@code √(1/2)} is {@code √2 / 2}. A square has its rational square root.
+     * The square root of a non-negative rational number, see {@link #realRoot(RationalNumber, int)}.
      */
     static AlgebraicNumber squareRoot(RationalNumber r) {
-        // √(n / m) = √(n m) / m
-        BigInteger m = r.getDenominator();
-        BigInteger n = r.getNumerator().multiply(m);
-        BigInteger square = BigInteger.ONE;
-        for (int p = 2; p < MAX_PRIME && BigInteger.valueOf((long) p * p).compareTo(n) <= 0; p++) {
-            BigInteger p2 = BigInteger.valueOf((long) p * p);
-            while (n.mod(p2).signum() == 0) {
-                n = n.divide(p2);
-                square = square.multiply(BigInteger.valueOf(p));
+        return realRoot(r, 2);
+    }
+
+    /**
+     * The real {@code n}-th root of a rational number (the non-negative one, if {@code n} is even), as a rational number
+     * times the generator of {@code ℚ(ᵐ√d)}, with {@code d} a positive integer without {@code m}-th powers as factors
+     * (of primes below {@link #MAX_PRIME}), that is no {@code p}-th power for any prime {@code p} that divides
+     * {@code m}, and {@code m} dividing {@code n}: so {@code √8} is {@code 2 √2}, {@code √(1/2)} is {@code √2 / 2},
+     * {@code ∛(-16)} is {@code -2 ∛2}, and {@code ∜4} is {@code √2}. Then {@code xᵐ - d} is the minimal polynomial,
+     * which {@link AlgebraicNumberField#of(org.meeuw.math.abstractalgebra.polynomial.Polynomial, int)} checks, as it
+     * must be irreducible. An {@code n}-th power has its rational root.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
+     */
+    static AlgebraicNumber realRoot(RationalNumber r, int n) {
+        if (r.signum() < 0) {
+            if (n % 2 == 0) {
+                throw new IllegalArgumentException("No real root " + n + " of " + r);
+            }
+            return realRoot(r.negation(), n).negation();
+        }
+        // ⁿ√(a / b) = ⁿ√(a bⁿ⁻¹) / b
+        BigInteger b = r.getDenominator();
+        BigInteger d = r.getNumerator().multiply(b.pow(n - 1));
+        BigInteger outside = BigInteger.ONE;
+        for (int p = 2; p < MAX_PRIME && BigInteger.valueOf(p).pow(n).compareTo(d) <= 0; p++) {
+            BigInteger pn = BigInteger.valueOf(p).pow(n);
+            while (d.mod(pn).signum() == 0) {
+                d = d.divide(pn);
+                outside = outside.multiply(BigInteger.valueOf(p));
             }
         }
-        BigInteger root = n.sqrt();
-        if (root.multiply(root).equals(n)) {
-            square = square.multiply(root);
-            n = BigInteger.ONE;
+        // a root of a p-th power: ⁿ√(cᵖ) = ⁿᐟᵖ√c
+        boolean reduced = true;
+        while (reduced && n > 1) {
+            reduced = false;
+            for (int p = 2; p <= n; p++) {
+                if (n % p == 0 && isPrime(p)) {
+                    BigInteger root = IntegerUtils.floorRoot(d, p);
+                    if (root.pow(p).equals(d)) {
+                        d = root;
+                        n /= p;
+                        reduced = true;
+                        break;
+                    }
+                }
+            }
         }
-        RationalNumber coefficient = RationalNumber.of(square, m);
-        if (n.equals(BigInteger.ONE)) {
+        RationalNumber coefficient = RationalNumber.of(outside, b);
+        if (n == 1) {
+            return AlgebraicNumberField.RATIONALS.element(coefficient.times(RationalNumber.of(d)));
+        }
+        if (d.equals(BigInteger.ONE)) {
             return AlgebraicNumberField.RATIONALS.element(coefficient);
         }
-        AlgebraicNumberField field = AlgebraicNumberField.of(
-            RATIONAL_POLYNOMIALS.newElement(RationalNumber.of(n).negation(), RationalNumber.ZERO, RationalNumber.ONE), 1);
+        RationalNumber[] coefficients = new RationalNumber[n + 1];
+        Arrays.fill(coefficients, RationalNumber.ZERO);
+        coefficients[0] = RationalNumber.of(d).negation();
+        coefficients[n] = RationalNumber.ONE;
+        AlgebraicNumberField field = AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.newElement(coefficients), n % 2 == 0 ? 1 : 0);
         return field.generator().times(coefficient);
+    }
+
+    private static boolean isPrime(int p) {
+        for (int q = 2; q * q <= p; q++) {
+            if (p % q == 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static Basis basis(AlgebraicNumberField field) {

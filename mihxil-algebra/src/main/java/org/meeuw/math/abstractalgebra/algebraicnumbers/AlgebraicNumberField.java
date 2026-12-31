@@ -37,7 +37,9 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.exceptions.InvalidStructureCreationException;
+import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.JavadocLinks;
+import org.meeuw.math.text.TextUtils;
 
 /**
  * The field {@code ℚ(α)} of the rational numbers extended with a real root {@code α} of an irreducible polynomial
@@ -99,9 +101,14 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     private volatile List<AlgebraicNumberField> parts = List.of();
 
     /**
-     * If {@link #generator() α} is the square root of a number, that number.
+     * If {@link #generator() α} is the {@link #rootIndex n}-th root of a number, that number.
      */
     private volatile AlgebraicNumber radicand;
+
+    /**
+     * The {@code n} of the {@link #radicand}: {@code 2} for a square root.
+     */
+    private volatile int rootIndex = 2;
 
     /**
      * How the numbers of a compositum are written in products of powers of the generators of its parts, once that is
@@ -161,9 +168,24 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         this.upper = intervals.get(index)[1];
         this.zero = new AlgebraicNumber(this, ring.zero());
         this.one = new AlgebraicNumber(this, ring.one());
-        if (minimal.degree() == 2 && minimal.getCoefficient(1).isZero() && index == 1) {
+        int n = minimal.degree();
+        if (n >= 2 && pure(minimal) && minimal.getCoefficient(0).signum() < 0 && index == (n % 2 == 0 ? 1 : 0)) {
+            // the positive root of xⁿ - c
             this.radicand = element(minimal.getCoefficient(0).negation());
+            this.rootIndex = n;
         }
+    }
+
+    /**
+     * Whether the polynomial is {@code xⁿ + c}.
+     */
+    private static boolean pure(Polynomial<RationalNumber> polynomial) {
+        for (int i = 1; i < polynomial.degree(); i++) {
+            if (!polynomial.getCoefficient(i).isZero()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -177,14 +199,24 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     }
 
     /**
-     * If {@link #generator() α} is known to be the (positive) square root of a number: that number. So {@code 2} for
-     * {@code ℚ(√2)}, and {@code 1 + √2} for the field that {@link AlgebraicNumber#squareRoot()} of {@code 1 + √2} is
-     * in.
+     * If {@link #generator() α} is known to be the real {@link #getRootIndex() n}-th root of a number (the positive one,
+     * if {@code n} is even): that number. So {@code 2} for {@code ℚ(√2)}, and for {@code ℚ(∛2)}, and {@code 1 + √2}
+     * for the field that {@link AlgebraicNumber#squareRoot()} of {@code 1 + √2} is in.
      *
      * @since 1.1
      */
     public Optional<AlgebraicNumber> getRadicand() {
         return Optional.ofNullable(radicand);
+    }
+
+    /**
+     * The {@code n} of the root that {@link #generator() α} is of its {@link #getRadicand() radicand}, if it has one:
+     * {@code 2} for {@code ℚ(√2)}, and {@code 3} for {@code ℚ(∛2)}.
+     *
+     * @since 1.1
+     */
+    public int getRootIndex() {
+        return rootIndex;
     }
 
     void parts(AlgebraicNumberField a, AlgebraicNumberField b) {
@@ -193,8 +225,9 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         }
     }
 
-    void radicand(AlgebraicNumber number) {
+    void radicand(AlgebraicNumber number, int n) {
         if (radicand == null && parts.isEmpty()) {
+            rootIndex = n;
             radicand = number;
         }
     }
@@ -433,11 +466,23 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
 
     /**
      * Parses a polynomial in {@code α}, like {@code 1 + 2α}, written with the name of {@code α} (see
-     * {@link #toString()}).
+     * {@link #toString()}), or a sum of rational numbers times roots of them, like {@code 1 + ∛2 - ¹⁄₂·∛4}, as
+     * {@link AlgebraicNumber#toString()} writes them, if they are in this field.
      */
     @Override
     public AlgebraicNumber fromString(String string) {
-        return element(ring.fromString(string));
+        try {
+            return element(ring.fromString(string));
+        } catch (NotParsable notParsable) {
+            AlgebraicNumber sum = zero;
+            for (String term : string.strip().replace(" - ", " + -").split(" \\+ ")) {
+                AlgebraicNumber value = RealAlgebraicNumbers.INSTANCE.fromString(term);
+                // so that it is known whether this field contains that of the value, like ℚ(∛2) contains ℚ(∛4)
+                compositum(value.getStructure());
+                sum = sum.plus(value.in(this));
+            }
+            return sum;
+        }
     }
 
     /**
@@ -570,15 +615,30 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     }
 
     /**
-     * The name of {@code α}: {@code √c} for the positive root of {@code x² - c}, and {@code α} otherwise.
+     * The name of {@code α}: {@code √c} for the positive root of {@code x² - c}, {@code ∛c} for the real root of
+     * {@code x³ - c}, and so on, and {@code α} otherwise.
      */
     private static String name(Polynomial<RationalNumber> minimal, int index) {
-        if (minimal.degree() == 2 && minimal.getCoefficient(1).isZero() && index == 1) {
+        int n = minimal.degree();
+        if (n >= 2 && pure(minimal) && minimal.getCoefficient(0).signum() < 0 && index == (n % 2 == 0 ? 1 : 0)) {
             RationalNumber c = minimal.getCoefficient(0).negation();
             String radicand = c.getDenominator().equals(BigInteger.ONE) ? c.getNumerator().toString() : "(" + c + ")";
-            return "√" + radicand;
+            return rootSign(n) + radicand;
         }
         return "α";
+    }
+
+    /**
+     * The sign of an {@code n}-th root: {@code √}, {@code ∛}, {@code ∜}, and else {@code n} as a superscript before
+     * {@code √}.
+     */
+    static String rootSign(int n) {
+        return switch (n) {
+            case 2 -> "√";
+            case 3 -> "∛";
+            case 4 -> "∜";
+            default -> TextUtils.superscript(n) + "√";
+        };
     }
 
     @Override

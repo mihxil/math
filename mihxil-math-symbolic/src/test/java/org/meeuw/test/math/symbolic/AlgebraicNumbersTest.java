@@ -44,6 +44,12 @@ class AlgebraicNumbersTest {
         "sqrt(1 + sqrt(2))          | √(1 + √2)           | sqrt(1 + sqrt(2))",
         "x^2 + sqrt(2) * x + 1/2    | x² + √2 x + 1 / 2   | x^2 + sqrt(2) ⋅ x + 1 / 2",
         "(x - sqrt(2))^2            | (x - √2)²           | (x - sqrt(2))^2",
+        "16^(1 / 3)                 | 2 ∛2                | 2 ⋅ 2^(1 / 3)",
+        "2^(1 / 3) * 4^(1 / 3)      | 2                   | 2",
+        "1 / 2^(1 / 3)              | ∛4 / 2              | 4^(1 / 3) / 2",
+        "(1 + 2^(1 / 3))^2          | 1 + 2 ∛2 + ∛4       | 1 + 2 ⋅ 2^(1 / 3) + 4^(1 / 3)",
+        "4^(1 / 4)                  | √2                  | sqrt(2)",
+        "2^(1 / 2)                  | √2                  | sqrt(2)",
     })
     void written(String formula, String unicode, String written) {
         Expression<ComplexAlgebraicNumber> expression = simplified(formula);

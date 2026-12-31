@@ -164,42 +164,87 @@ public class AlgebraicNumber extends Number implements
     }
 
     /**
-     * The non-negative square root, exactly: in this field, if it is in it, and otherwise in the
-     * {@link AlgebraicNumberField#compositum(AlgebraicNumberField) compositum} of this field and that of the root, of
-     * which the {@link AlgebraicNumberField#getRadicand() radicand} is this number. The root is the root of
-     * {@code m(y²)}, for {@code m} the {@link #minimalPolynomial() minimal polynomial} of this number, that is nearest
-     * to an approximation of it, with 60 digits (our choice). Of a rational number it is a rational number times
-     * {@code √d}, for an integer {@code d} without square factors: {@code √8} is {@code 2 √2}.
+     * The non-negative square root, exactly, see {@link #realRoot(int)}: {@code √8} is {@code 2 √2}.
      *
      * @throws IllegalSqrtException if it is negative
      * @since 1.1
      */
     public AlgebraicNumber squareRoot() {
-        int signum = signum();
-        if (signum < 0) {
-            throw new IllegalSqrtException("Not a real number", "√(" + this + ")");
+        return realRoot(2);
+    }
+
+    /**
+     * The real {@code n}-th root, exactly: the non-negative one, if {@code n} is even, and else the only one, which is
+     * negative for a negative number. It is in this field, if it is in it, and otherwise in the
+     * {@link AlgebraicNumberField#compositum(AlgebraicNumberField) compositum} of this field and that of the root, of
+     * which the {@link AlgebraicNumberField#getRadicand() radicand} is this number. The root is the real root of
+     * {@code m(yⁿ)}, for {@code m} the {@link #minimalPolynomial() minimal polynomial} of this number, that is nearest
+     * to an approximation of it, with 60 digits (our choice). Of a rational number it is a rational number times
+     * {@code ᵐ√d}, for an integer {@code d} without {@code m}-th powers as factors, and {@code m} dividing {@code n}:
+     * {@code √8} is {@code 2 √2}, {@code ∛-16} is {@code -2 ∛2}, and {@code ∜4} is {@code √2}.
+     *
+     * @param n the index of the root, at least {@code 1}
+     * @throws IllegalSqrtException if {@code n} is even, and it is negative
+     * @throws IllegalArgumentException if {@code n} is smaller than {@code 1}
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root">Wikipedia: nth root</a>
+     * @since 1.1
+     */
+    public AlgebraicNumber realRoot(int n) {
+        if (n < 1) {
+            throw new IllegalArgumentException("No root " + n);
         }
-        if (signum == 0) {
+        int signum = signum();
+        if (signum < 0 && n % 2 == 0) {
+            throw new IllegalSqrtException("Not a real number", AlgebraicNumberField.rootSign(n) + "(" + this + ")");
+        }
+        if (signum == 0 || n == 1) {
             return this;
         }
+        if (signum < 0) {
+            // ⁿ√-a = -ⁿ√a, for odd n
+            return negation().realRoot(n).negation();
+        }
         if (isRational()) {
-            AlgebraicNumber root = Terms.squareRoot(toRational());
+            AlgebraicNumber root = Terms.realRoot(toRational(), n);
             return root.in(field.compositum(root.getStructure()));
         }
         Polynomial<RationalNumber> m = minimalPolynomial();
-        RationalNumber[] coefficients = new RationalNumber[2 * m.degree() + 1];
+        RationalNumber[] coefficients = new RationalNumber[n * m.degree() + 1];
         Arrays.fill(coefficients, RationalNumber.ZERO);
         for (int i = 0; i <= m.degree(); i++) {
-            coefficients[2 * i] = m.getCoefficient(i);
+            coefficients[n * i] = m.getCoefficient(i);
         }
         MathContext context = new MathContext(60);
         AlgebraicNumber root = AlgebraicNumberField.nearest(RATIONAL_POLYNOMIALS.newElement(coefficients),
-            approximate(context).sqrt(context), context);
+            root(approximate(context), n, context), context);
         AlgebraicNumberField rootField = root.getStructure();
-        if (rootField.getDegree() > 2 || !rootField.getRadicand().isPresent()) {
-            rootField.radicand(this);
+        if (rootField.getDegree() > n || rootField.getRadicand().isEmpty()) {
+            rootField.radicand(this, n);
         }
         return root.in(field.compositum(rootField));
+    }
+
+    /**
+     * The real {@code n}-th root of a number, approximately, by Newton's method: {@code x ← ((n - 1) x + a / xⁿ⁻¹) / n},
+     * starting from the root of it as a {@code double}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Using_Newton's_method">Wikipedia: nth root, Using Newton's method</a>
+     */
+    private static BigDecimal root(BigDecimal a, int n, MathContext context) {
+        if (a.signum() < 0) {
+            return root(a.negate(), n, context).negate();
+        }
+        MathContext extra = new MathContext(context.getPrecision() + 10);
+        BigDecimal x = new BigDecimal(Math.pow(a.doubleValue(), 1.0 / n), extra);
+        BigDecimal nn = BigDecimal.valueOf(n);
+        for (int i = 0; i < 100; i++) {
+            BigDecimal next = x.multiply(BigDecimal.valueOf(n - 1L), extra).add(a.divide(x.pow(n - 1, extra), extra), extra).divide(nn, extra);
+            if (next.subtract(x).abs().compareTo(next.abs().movePointLeft(context.getPrecision() + 5)) <= 0) {
+                return next.round(context);
+            }
+            x = next;
+        }
+        return x.round(context);
     }
 
     /**
@@ -593,7 +638,7 @@ public class AlgebraicNumber extends Number implements
         if (isRational()) {
             return toRational().toString();
         }
-        if (field.getParts().isEmpty() && (field.getDegree() > 2 && field.getRadicand().isEmpty() || Terms.isSquareRoot(field))) {
+        if (field.getParts().isEmpty() && (field.getDegree() > 2 && field.getRadicand().isEmpty() || field.getDegree() == 2 && Terms.isRoot(field))) {
             return polynomial.toString();
         }
         StringBuilder result = new StringBuilder();
@@ -605,7 +650,7 @@ public class AlgebraicNumber extends Number implements
             }
             List<String> factors = new ArrayList<>();
             for (Map.Entry<AlgebraicNumber, Integer> factor : term.getKey().entrySet()) {
-                factors.add(generator(factor.getKey()) + (factor.getValue() > 1 ? TextUtils.superscript(factor.getValue()) : ""));
+                factors.add(generator(factor.getKey(), factor.getValue()));
             }
             Collections.sort(factors);
             String product = String.join("·", factors);
@@ -623,15 +668,25 @@ public class AlgebraicNumber extends Number implements
     }
 
     /**
-     * How a generator of a field that is not a compositum is written: as the square root of its radicand, or by the
-     * name of the field.
+     * How a power of a generator of a field that is not a compositum is written: as the root of its radicand, or of the
+     * power of it, if that is an integer ({@code ∛4}, rather than {@code ∛2²}, and {@code √2} rather than
+     * {@code ∜2²}), or by the name of the field.
      */
-    private static String generator(AlgebraicNumber generator) {
-        Optional<AlgebraicNumber> radicand = generator.getStructure().getRadicand();
+    private static String generator(AlgebraicNumber generator, int exponent) {
+        AlgebraicNumberField field = generator.getStructure();
+        Optional<AlgebraicNumber> radicand = field.getRadicand();
+        String power = exponent > 1 ? TextUtils.superscript(exponent) : "";
         if (radicand.isPresent()) {
+            String sign = AlgebraicNumberField.rootSign(field.getRootIndex());
+            if (exponent > 1 && radicand.get().isRational() && radicand.get().toRational().getDenominator().equals(BigInteger.ONE)) {
+                // ⁿ√(rᵏ) = ⁿᐟᵍ√(rᵏᐟᵍ), for g the greatest common divisor of n and k
+                int n = field.getRootIndex();
+                int g = BigInteger.valueOf(n).gcd(BigInteger.valueOf(exponent)).intValue();
+                return AlgebraicNumberField.rootSign(n / g) + radicand.get().toRational().getNumerator().pow(exponent / g);
+            }
             String r = radicand.get().toString();
-            return "√" + (r.matches("\\d+") ? r : "(" + r + ")");
+            return sign + (r.matches("\\d+") ? r : "(" + r + ")") + power;
         }
-        return generator.getStructure().getRing().getVariable();
+        return field.getRing().getVariable() + power;
     }
 }

@@ -75,6 +75,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     static final int MAX_EXPONENT = 1000;
 
     /**
+     * Up to which index {@code n} {@code n}-th roots of numbers are calculated with, see {@link #numberRoot}. Our
+     * choice.
+     */
+    static final int MAX_ROOT_INDEX = 100;
+
+    /**
      * Up to which number square factors are looked for in the integer under a square root, see
      * {@link #squareFactor(BigInteger)}. Our choice, to keep that from taking too long.
      */
@@ -752,7 +758,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return trigonometricFactors(powers(roots(result)), false);
+        return trigonometricFactors(numberRoots(powers(roots(result))), false);
     }
 
     /**
@@ -1632,6 +1638,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (integer.isPresent()) {
             return power(sum(power.getLeft()), integer.get());
         }
+        if (collect) {
+            Optional<Map<Monomial<E>, E>> numberRoot = fractionExponent(exponent)
+                .flatMap(f -> numberRoot(sum(power.getLeft()), f[0], f[1]));
+            if (numberRoot.isPresent()) {
+                return numberRoot.get();
+            }
+        }
         if (!(power instanceof IntPowerOperation<E>) && collect) {
             if (isE(power.getLeft()) && structure.getSupportedUnaryOperators().contains(EXP)) {
                 // e^u = exp(u)
@@ -1700,7 +1713,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
         }
-        return trigonometricFactors(powers(roots(result)), false);
+        return trigonometricFactors(numberRoots(powers(roots(result))), false);
     }
 
     /**
@@ -1783,6 +1796,198 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private static boolean nonNegative(Expression<?> factor) {
         return (factor instanceof UnaryOperation<?> unary && (unary.getOperator() == SQRT || unary.getOperator() == EXP))
             || (factor instanceof FunctionApplication<?> application && application.getFunction() == BasicFunction.ABS);
+    }
+
+    /**
+     * If the exponent is a fraction {@code p / q} that is not an integer: {@code {p, q}}, with {@code q} positive, and
+     * at most {@link #MAX_ROOT_INDEX}.
+     */
+    private Optional<BigInteger[]> fractionExponent(Map<Monomial<E>, E> exponent) {
+        return fractionOf(exponent)
+            .filter(r -> !r[1].equals(BigInteger.ONE) && r[1].compareTo(BigInteger.valueOf(MAX_ROOT_INDEX)) <= 0);
+    }
+
+    /**
+     * If the sum is a fraction of integers, exactly, also if it is written with a factor {@code d⁻¹} (see
+     * {@link #fraction(BigInteger, BigInteger)}): its numerator and (positive) denominator.
+     */
+    private Optional<BigInteger[]> fractionOf(Map<Monomial<E>, E> sum) {
+        if (sum.size() != 1) {
+            return Optional.empty();
+        }
+        Map.Entry<Monomial<E>, E> term = sum.entrySet().iterator().next();
+        return exact(term.getKey(), term.getValue())
+            .filter(e -> e.symbolic().isOne())
+            .map(e -> new BigInteger[]{e.numerator(), e.denominator()});
+    }
+
+    /**
+     * {@code c^(p / q)} of a number {@code c}, exactly:
+     * <ul>
+     *     <li>if it is an {@link ExactRootElement}, like those of {@code ℚ̄}, as the {@code p}-th power of
+     *     {@link ExactRootElement#exactRoot(int) its exact q-th root}, so a number again, if that can be calculated,</li>
+     *     <li>else, of real numbers, if {@code c} is a fraction and {@code q} at least {@code 3}, as
+     *     {@code cᵏ ᵠ√(cʳ)}, for {@code p = k q + r}, with the {@code q}-th powers taken out of the root, see
+     *     {@link #rootOf(BigInteger, BigInteger, int)}: {@code 16^(1 / 3) = 2 ∛2}, and {@code 2^(4 / 3) = 2 ∛2}. Not
+     *     of a negative number, of which such a power is not a real number, as it is calculated: {@code (-8)^(1 / 3)}
+     *     stays what it is.</li>
+     * </ul>
+     * A power {@code 1 / 2} of other numbers is a {@link #root(Map) square root}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
+     */
+    @SuppressWarnings("unchecked")
+    private Optional<Map<Monomial<E>, E>> numberRoot(Map<Monomial<E>, E> base, BigInteger p, BigInteger q) {
+        if (base.size() != 1) {
+            return Optional.empty();
+        }
+        E c = base.values().iterator().next();
+        int n = q.intValueExact();
+        if (base.keySet().iterator().next().isOne() && c instanceof ExactRootElement<?> exact) {
+            try {
+                E root = BasicAlgebraicIntOperator.POWER.apply((E) exact.exactRoot(n), p.intValueExact());
+                return acceptable(root) ? Optional.of(constant(root)) : Optional.empty();
+            } catch (ArithmeticException | IllegalArgumentException | UnsupportedOperationException e) {
+                return Optional.empty();
+            }
+        }
+        Optional<BigInteger[]> rational = fractionOf(base);
+        if (n == 2 || !divisible || !(structure instanceof ScalarField<?, ?>) || rational.isEmpty()) {
+            return Optional.empty();
+        }
+        BigInteger a = rational.get()[0];
+        BigInteger b = rational.get()[1];
+        if (b.signum() < 0) {
+            a = a.negate();
+            b = b.negate();
+        }
+        if (a.signum() < 0) {
+            return Optional.empty();
+        }
+        // c^(p / q) = cᵏ (cʳ)^(1 / q), with p = k q + r, and 0 <= r < q
+        BigInteger k = IntegerUtils.floorDiv(p, q);
+        int r = p.subtract(k.multiply(q)).intValueExact();
+        if (k.abs().compareTo(BigInteger.valueOf(MAX_EXPONENT)) > 0) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> result = power(fraction(a, b), k.longValueExact());
+        return Optional.of(times(result, rootOf(a.pow(r), b.pow(r), n)));
+    }
+
+    /**
+     * The real {@code n}-th root of a positive fraction {@code a / b}, with the {@code n}-th powers taken out:
+     * {@code ⁿ√(a / b) = ⁿ√(a bⁿ⁻¹) / b}, and {@code ⁿ√(sⁿ m) = s ⁿ√m}, and a root of a {@code p}-th power, for a
+     * prime {@code p} dividing {@code n}, as a root with index {@code n / p}: {@code ∜4 = √2}. So {@code ∛(1 / 2)} is
+     * {@code ∛4 / 2}. Factors above {@link #MAX_SQUARE_SEARCH} are not looked for.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
+     */
+    private Map<Monomial<E>, E> rootOf(BigInteger a, BigInteger b, int n) {
+        if (a.signum() == 0) {
+            return new LinkedHashMap<>();
+        }
+        BigInteger m = a.multiply(b.pow(n - 1));
+        BigInteger outside = BigInteger.ONE;
+        for (long f = 2; f <= MAX_SQUARE_SEARCH && BigInteger.valueOf(f).pow(n).compareTo(m) <= 0; f++) {
+            BigInteger fn = BigInteger.valueOf(f).pow(n);
+            while (m.mod(fn).signum() == 0) {
+                m = m.divide(fn);
+                outside = outside.multiply(BigInteger.valueOf(f));
+            }
+        }
+        boolean reduced = true;
+        while (reduced && n > 1) {
+            reduced = false;
+            for (int p = 2; p <= n; p++) {
+                if (n % p == 0 && BigInteger.valueOf(p).isProbablePrime(20)) {
+                    BigInteger root = IntegerUtils.floorRoot(m, p);
+                    if (root.pow(p).equals(m)) {
+                        m = root;
+                        n /= p;
+                        reduced = true;
+                        break;
+                    }
+                }
+            }
+        }
+        Map<Monomial<E>, E> result = fraction(outside, b);
+        if (m.equals(BigInteger.ONE) || n == 1) {
+            return times(result, constant(integer(m)));
+        }
+        if (n == 2) {
+            return times(result, atom(new UnaryOperation<>(SQRT, new Value<>(integer(m)))));
+        }
+        return times(result, atom(new BinaryOperation<>(POWER, new Value<>(integer(m)),
+            new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(n)))))));
+    }
+
+    /**
+     * If the factor is the {@code n}-th root of a positive integer {@code m}, with {@code n} at least {@code 3}, as
+     * {@link #rootOf} makes it: {@code {m, n}}.
+     */
+    private Optional<BigInteger[]> numberRootFactor(Expression<E> factor) {
+        if (factor instanceof BinaryOperation<E> power && power.getOperator() == POWER && !(power instanceof IntPowerOperation<E>)
+            && power.getLeft() instanceof Value<E> value) {
+            Optional<BigInteger> m = positiveInteger(value);
+            Optional<BigInteger[]> exponent = fractionExponent(sum(power.getRight()));
+            if (m.isPresent() && exponent.isPresent() && exponent.get()[0].equals(BigInteger.ONE)) {
+                return Optional.of(new BigInteger[]{m.get(), exponent.get()[1]});
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The sum, with in each term the {@code n}-th roots of positive integers ({@code n} at least {@code 3}) of the
+     * same index taken together, and out of the denominator, like it is done with square roots in {@link #roots}:
+     * {@code ∛2 ∛4 = 2}, {@code ∛2 ∛3 = ∛6}, and {@code 1 / ∛2 = ∛4 / 2}.
+     */
+    private Map<Monomial<E>, E> numberRoots(Map<Monomial<E>, E> sum) {
+        if (!collect || !divisible || sum.keySet().stream().noneMatch(this::numberRootsReducible)) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            if (!numberRootsReducible(term.getKey())) {
+                result = plus(result, Map.of(term.getKey(), term.getValue()));
+                continue;
+            }
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            // per index n, the numerator and denominator of what is under the root
+            Map<Integer, BigInteger[]> radicands = new TreeMap<>();
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                Optional<BigInteger[]> root = numberRootFactor(factor.getKey());
+                if (root.isEmpty()) {
+                    rest.put(factor.getKey(), factor.getValue());
+                    continue;
+                }
+                BigInteger[] radicand = radicands.computeIfAbsent(root.get()[1].intValueExact(), n -> new BigInteger[]{BigInteger.ONE, BigInteger.ONE});
+                BigInteger power = root.get()[0].pow((int) Math.abs(factor.getValue()));
+                radicand[factor.getValue() > 0 ? 0 : 1] = radicand[factor.getValue() > 0 ? 0 : 1].multiply(power);
+            }
+            Map<Monomial<E>, E> product = new LinkedHashMap<>();
+            product.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
+            for (Map.Entry<Integer, BigInteger[]> radicand : radicands.entrySet()) {
+                product = times(product, rootOf(radicand.getValue()[0], radicand.getValue()[1], radicand.getKey()));
+            }
+            result = plus(result, product);
+        }
+        return result;
+    }
+
+    /**
+     * Whether a term has {@code n}-th roots of numbers that {@link #numberRoots} takes together: one to another power
+     * than {@code 1}, or two with the same index.
+     */
+    private boolean numberRootsReducible(Monomial<E> monomial) {
+        Set<BigInteger> indices = new HashSet<>();
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            Optional<BigInteger[]> root = numberRootFactor(factor.getKey());
+            if (root.isPresent() && (factor.getValue() != 1 || !indices.add(root.get()[1]))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

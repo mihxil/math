@@ -110,6 +110,12 @@ class ExpressionFormatterTest {
         "-(r - h)                                                       | -(r - h)",
         "(a * b)^2                                                      | (a b)²",
         "sqrt(a)^2                                                      | (√a)²",
+        "2^(1 / 3)                                                      | ∛2",
+        "3 * 2^(1 / 4) * a                                              | 3 ∜2 a",
+        "(x + 1)^(1 / 5)                                                | ⁵√(x + 1)",
+        "(2^(1 / 3))^2                                                  | (∛2)²",
+        "x^(1 / 2)                                                      | x^(1 / 2)",
+        "x^(2 / 3)                                                      | x^(2 / 3)",
         "a^n                                                            | a^n",
         "phi * alpha2                                                   | φ α₂",
         "n * a^2 * cot(pi / n) / 4                                      | n a² cot(π / n) / 4",
@@ -136,6 +142,7 @@ class ExpressionFormatterTest {
         "acos(-sqrt(5) / 3)                                             | \\arccos\\left(\\frac{-\\sqrt{5}}{3}\\right)",
         "x * exp(-x^2 / 2)                                              | x e^{\\frac{-x^{2}}{2}}",
         "exp(x)^2                                                       | \\left(e^{x}\\right)^{2}",
+        "2^(1 / 3) * x                                                  | \\sqrt[3]{2} x",
     })
     void latex(String formula, String expected) {
         assertThat(ExpressionFormatter.latex(AST.formula(formula, RealField.INSTANCE))).isEqualTo(expected);
@@ -152,6 +159,7 @@ class ExpressionFormatterTest {
         "cot(x)             | <mrow><mi>cot</mi><mo>\u2061</mo><mrow><mo>(</mo><mi>x</mi><mo>)</mo></mrow></mrow>",
         "abs(Δa)            | '<mrow><mo>|</mo><mrow><mi>Δ</mi><mi>a</mi></mrow><mo>|</mo></mrow>'",
         "exp(2 * x)         | <msup><mi>e</mi><mrow><mrow><mn>2</mn><mo>\u2062</mo><mi>x</mi></mrow></mrow></msup>",
+        "2^(1 / 3)          | <mroot><mrow><mn>2</mn></mrow><mn>3</mn></mroot>",
     })
     void mathml(String formula, String expected) {
         assertThat(ExpressionFormatter.mathml(AST.formula(formula, RealField.INSTANCE)))
