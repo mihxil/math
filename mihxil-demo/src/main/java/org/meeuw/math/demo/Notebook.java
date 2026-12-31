@@ -42,6 +42,10 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
  *     <li>{@code Expand[expression]}, multiplied out, see {@link Simplifier#expand},</li>
  *     <li>{@code Factor[expression]}, as a product of factors, see {@link Simplifier#factor},</li>
  *     <li>{@code Together[expression]}, as one fraction, see {@link Simplifier#together},</li>
+ *     <li>{@code TrigExpand[expression]}, with sines and cosines of sums and multiples expanded, see
+ *     {@link Simplifier#trigExpand},</li>
+ *     <li>{@code TrigReduce[expression]}, with products and powers of sines and cosines as multiple angles, see
+ *     {@link Simplifier#trigReduce},</li>
  *     <li>{@code Integrate[expression, x]}, the integral to {@code x}, see {@link Integrator},</li>
  *     <li>{@code N[expression]}, its value, if it has no variables,</li>
  *     <li>{@code Plot[expression, {x, a, b}]}, a plot of it, see {@link #plot(String, AlgebraicStructure)}.</li>
@@ -129,7 +133,8 @@ public class Notebook {
      * {@code a} to {@code b}, or of more functions at once, {@code Plot[{f, g}, {x, a, b}]}. Unlike in Mathematica, the
      * range may be left out, if the functions have one variable: then it is from {@link Plot#DEFAULT_FROM} to
      * {@link Plot#DEFAULT_TO}. The functions are evaluated first, like anything entered, so {@code Plot[D[sin(x), x]]}
-     * plots {@code cos(x)}. Only of real numbers.
+     * plots {@code cos(x)}. Always of real numbers, also if the {@code field} is another one, like that of the algebraic
+     * numbers: what is plotted are values, which are real anyway.
      *
      * @return the plot as SVG, and what it is of, like {@code Plot[sin(x), {x, -5, 5}]}; or empty if it is not a plot
      * @throws IllegalArgumentException if it can't be plotted
@@ -139,9 +144,6 @@ public class Notebook {
         Matcher function = FUNCTION.matcher(trimmed);
         if (!function.matches() || !function.group(1).equals("Plot") || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
             return Optional.empty();
-        }
-        if (field != RealField.INSTANCE) {
-            throw new IllegalArgumentException("Plot needs real numbers");
         }
         List<String> arguments = arguments(function.group(2));
         if (arguments.size() > 2) {
@@ -220,12 +222,20 @@ public class Notebook {
                 arity(name, arguments, 1);
                 yield Simplifier.together(expression(arguments.get(0), field), field);
             }
+            case "TrigExpand" -> {
+                arity(name, arguments, 1);
+                yield Simplifier.trigExpand(expression(arguments.get(0), field), field);
+            }
+            case "TrigReduce" -> {
+                arity(name, arguments, 1);
+                yield Simplifier.trigReduce(expression(arguments.get(0), field), field);
+            }
             case "N" -> {
                 arity(name, arguments, 1);
                 yield new Value<>(value(expression(arguments.get(0), field)));
             }
             case "Plot" -> throw new IllegalArgumentException("Plot can only be on its own, not in another expression");
-            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Plot, Simplify and Together");
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Plot, Simplify, Together, TrigExpand and TrigReduce");
         };
     }
     // end::evaluate[]

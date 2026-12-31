@@ -85,9 +85,14 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      *     {@code ln(x - 1) / 2 - ln(x + 1) / 2}, and {@code 1 / (x² + 1)} gives {@code atan(x)},</li>
      *     <li>{@code u^n}, {@code e^u}, {@code a^u}, {@code ln(u)}, {@code √u}, the trigonometric and hyperbolic functions of
      *     {@code u}, and their inverses, for {@code u} linear in the variable, like {@code 2 x + 1}, or {@code k x},</li>
-     *     <li>{@code sin²u} and {@code cos²u},</li>
-     *     <li>polynomials times {@code e^u}, {@code sin(u)}, {@code cos(u)}, {@code sinh(u)} and {@code cosh(u)} (by parts,
-     *     repeatedly), and times {@code ln(u)} and {@code atan(u)} (by parts, once),</li>
+     *     <li>{@code sin²u} and {@code cos²u}, and other products and powers of sines and cosines, as sines and cosines
+     *     of multiple angles (see {@link Simplifier#trigReduce}), like {@code cos³x},</li>
+     *     <li>{@code e^u sin(v)} and {@code e^u cos(v)}, for linear {@code u} and {@code v},</li>
+     *     <li>{@code √q}, {@code 1 / √q} and {@code (a x + b) / √q}, for {@code q} of degree 2 (and the last two of degree
+     *     1), like {@code 1 / √(1 - x²)}, which gives {@code asin(x)},</li>
+     *     <li>polynomials times {@code e^u}, {@code sin(u)}, {@code cos(u)}, {@code sinh(u)}, {@code cosh(u)}, and
+     *     {@code e^u sin(v)} and {@code e^u cos(v)} (by parts, repeatedly), and times {@code ln(u)} and {@code atan(u)}
+     *     (by parts, once),</li>
      *     <li>products that can be multiplied out to sums of those.</li>
      * </ul>
      *
@@ -153,6 +158,20 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 depth++;
                 try {
                     result = Optional.of(integral(expanded));
+                } catch (IllegalArgumentException e) {
+                    // perhaps with its sines and cosines reduced
+                } finally {
+                    depth--;
+                }
+            }
+        }
+        if (result.isEmpty() && depth < MAX_DEPTH) {
+            // products and powers of sines and cosines, as sines and cosines of multiple angles
+            Expression<E> reduced = Simplifier.trigReduce(expression, structure);
+            if (!reduced.equals(expression)) {
+                depth++;
+                try {
+                    result = Optional.of(integral(reduced));
                 } finally {
                     depth--;
                 }
@@ -175,10 +194,17 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             if (!depends(v)) {
                 return Optional.of(times(integral(u), v));
             }
-            return byParts(u, v).or(() -> byParts(v, u));
+            return exponentialTrigonometric(u, v)
+                .or(() -> exponentialTrigonometric(v, u))
+                .or(() -> byParts(u, v))
+                .or(() -> byParts(v, u))
+                .or(() -> polynomialTimes(binary));
         }
         if (operator == DIVISION && !depends(v)) {
             return Optional.of(divide(integral(u), v));
+        }
+        if (operator == DIVISION && v instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+            return polynomial(u).flatMap(p -> polynomial(root.getOperand()).flatMap(q -> root(p, q)));
         }
         if (operator == POWER || binary instanceof IntPowerOperation<E>) {
             return power(u, v);
@@ -260,6 +286,9 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         Optional<Expression<E>> a = slope(u);
         if (a.isEmpty()) {
+            if (basic == SQRT) {
+                return polynomial(u).flatMap(this::root);
+            }
             return Optional.empty();
         }
         Expression<E> antiderivative = switch (basic) {
@@ -310,14 +339,19 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      */
     private Optional<Expression<E>> byParts(Expression<E> p, Expression<E> g) {
         Optional<Simplifier.RationalFunction> polynomial = simplifier.rationalFunction(p, name);
-        if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0
-            || !(g instanceof UnaryOperation<E> unary) || slope(unary.getOperand()).isEmpty() || depth >= MAX_DEPTH) {
+        if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0 || depth >= MAX_DEPTH) {
             return Optional.empty();
         }
-        AlgebraicUnaryOperator operator = unary.getOperator();
+        boolean repeatable = g instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)
+            && (exponentialTrigonometric(product.getLeft(), product.getRight()).isPresent()
+            || exponentialTrigonometric(product.getRight(), product.getLeft()).isPresent());
+        if (!repeatable && (!(g instanceof UnaryOperation<E> unary) || slope(unary.getOperand()).isEmpty())) {
+            return Optional.empty();
+        }
+        AlgebraicUnaryOperator operator = g instanceof UnaryOperation<E> unary ? unary.getOperator() : null;
         depth++;
         try {
-            if (operator == EXP || operator == SIN || operator == COS || operator == SINH || operator == COSH) {
+            if (repeatable || operator == EXP || operator == SIN || operator == COS || operator == SINH || operator == COSH) {
                 Expression<E> result = zero;
                 Expression<E> derivative = p;
                 Expression<E> integral = integral(g);
@@ -339,6 +373,138 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         } finally {
             depth--;
         }
+    }
+
+    /**
+     * {@code ∫ e^u sin(v) = e^u (a sin(v) - b cos(v)) / (a² + b²)}, and
+     * {@code ∫ e^u cos(v) = e^u (a cos(v) + b sin(v)) / (a² + b²)}, for {@code u} and {@code v} linear, with slopes
+     * {@code a} and {@code b}. Which is what integrating by parts twice gives, and solving for the integral.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_exponential_functions#Integrals_involving_exponential_and_trigonometric_functions">Wikipedia: List of integrals of exponential functions, Integrals involving exponential and trigonometric functions</a>
+     */
+    private Optional<Expression<E>> exponentialTrigonometric(Expression<E> exponential, Expression<E> trigonometric) {
+        if (!(exponential instanceof UnaryOperation<E> exp) || exp.getOperator() != EXP
+            || !(trigonometric instanceof UnaryOperation<E> trig) || (trig.getOperator() != SIN && trig.getOperator() != COS)) {
+            return Optional.empty();
+        }
+        Optional<Expression<E>> a = slope(exp.getOperand());
+        Optional<Expression<E>> b = slope(trig.getOperand());
+        if (a.isEmpty() || b.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> sin = new UnaryOperation<>(SIN, trig.getOperand());
+        Expression<E> cos = new UnaryOperation<>(COS, trig.getOperand());
+        Expression<E> combination = trig.getOperator() == SIN
+            ? minus(times(a.get(), sin), times(b.get(), cos))
+            : plus(times(a.get(), cos), times(b.get(), sin));
+        Expression<E> norm = plus(times(a.get(), a.get()), times(b.get(), b.get()));
+        return Optional.of(divide(times(exponential, combination), norm));
+    }
+
+    /**
+     * A product of more factors, of which some are polynomials, as the product of those times that of the others,
+     * {@link #byParts by parts}, like {@code x e^x sin(x)}.
+     */
+    private Optional<Expression<E>> polynomialTimes(BinaryOperation<E> product) {
+        List<Expression<E>> factors = new ArrayList<>();
+        flatten(product, factors);
+        Expression<E> p = one;
+        Expression<E> g = null;
+        for (Expression<E> factor : factors) {
+            if (polynomial(factor).isPresent()) {
+                p = times(p, factor);
+            } else {
+                g = g == null ? factor : times(g, factor);
+            }
+        }
+        if (g == null || p == one || g.equals(product)) {
+            return Optional.empty();
+        }
+        return byParts(p, g);
+    }
+
+    private void flatten(Expression<E> expression, List<Expression<E>> factors) {
+        if (expression instanceof BinaryOperation<E> binary && Simplifier.isMultiplication(binary.getOperator(), structure)) {
+            flatten(binary.getLeft(), factors);
+            flatten(binary.getRight(), factors);
+        } else {
+            factors.add(expression);
+        }
+    }
+
+    /**
+     * The expression as a polynomial in the variable with rational coefficients, if it is one.
+     */
+    private Optional<Polynomial<RationalNumber>> polynomial(Expression<E> expression) {
+        return simplifier.rationalFunction(expression, name)
+            .filter(f -> f.denominator().degree() == 0)
+            .map(f -> f.numerator().times(constantPolynomial(RationalNumber.ONE.dividedBy(f.denominator().getCoefficient(0)))));
+    }
+
+    /**
+     * {@code ∫ √q}, for a polynomial {@code q} of degree 2.
+     */
+    private Optional<Expression<E>> root(Polynomial<RationalNumber> q) {
+        return root(null, q);
+    }
+
+    /**
+     * {@code ∫ p / √q}, for a polynomial {@code p} of degree at most 1, and {@code q} of degree 1 or 2, or, if {@code p}
+     * is {@code null}, {@code ∫ √q}, for {@code q} of degree 2. With {@code q = α t² + D}, {@code t = x + β / (2 α)}:
+     * <ul>
+     *     <li>{@code ∫ 1 / √q = asin(√(-α / D) t) / √-α}, if {@code α < 0} (and {@code D > 0}, else {@code q} is negative),
+     *     and {@code ln(√α t + √q) / √α}, if {@code α > 0},</li>
+     *     <li>{@code ∫ (2 α x + β) / √q = 2 √q}, so that a linear numerator is that, plus a number,</li>
+     *     <li>{@code ∫ √q = t √q / 2 + D / 2 ∫ 1 / √q}.</li>
+     * </ul>
+     * Of degree 1, with {@code q = a x + b}: {@code ∫ (A x + B) / √q = 2 B √q / a + A (2 q √q / 3 - 2 b √q) / a²}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_irrational_functions">Wikipedia: List of integrals of irrational functions</a>
+     */
+    private Optional<Expression<E>> root(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q) {
+        if ((p != null && p.degree() > 1) || q.degree() < 1 || q.degree() > 2) {
+            return Optional.empty();
+        }
+        Expression<E> sqrtQ = new UnaryOperation<>(SQRT, polynomial(q));
+        RationalNumber pA = p == null || p.degree() < 1 ? RationalNumber.ZERO : p.getCoefficient(1);
+        RationalNumber pB = p == null || p.isZero() ? RationalNumber.ZERO : p.getCoefficient(0);
+        if (q.degree() == 1) {
+            if (p == null) {
+                return Optional.empty();
+            }
+            RationalNumber a = q.getCoefficient(1);
+            RationalNumber b = q.getCoefficient(0);
+            Expression<E> result = times(constant(integer(2).times(pB).dividedBy(a)), sqrtQ);
+            if (!pA.isZero()) {
+                Expression<E> inner = minus(divide(times(times(constant(integer(2)), polynomial(q)), sqrtQ), constant(integer(3))),
+                    times(constant(integer(2).times(b)), sqrtQ));
+                result = plus(result, times(constant(pA.dividedBy(a.times(a))), inner));
+            }
+            return Optional.of(result);
+        }
+        RationalNumber alpha = q.getCoefficient(2);
+        RationalNumber beta = q.getCoefficient(1);
+        RationalNumber gamma = q.getCoefficient(0);
+        RationalNumber twoAlpha = integer(2).times(alpha);
+        RationalNumber d = gamma.minus(beta.times(beta).dividedBy(integer(4).times(alpha)));
+        Expression<E> t = polynomial(RATIONAL_POLYNOMIALS.newElement(beta.dividedBy(twoAlpha), RationalNumber.ONE));
+        Expression<E> reciprocal;
+        if (alpha.signum() < 0) {
+            if (d.signum() <= 0) {
+                return Optional.empty();
+            }
+            reciprocal = divide(new UnaryOperation<>(ASIN, times(squareRoot(alpha.negation().dividedBy(d)), t)), squareRoot(alpha.negation()));
+        } else {
+            Expression<E> rootAlpha = squareRoot(alpha);
+            reciprocal = divide(ln(plus(times(rootAlpha, t), sqrtQ)), rootAlpha);
+        }
+        if (p == null) {
+            return Optional.of(plus(divide(times(t, sqrtQ), constant(integer(2))), times(constant(d.dividedBy(integer(2))), reciprocal)));
+        }
+        // (A x + B) = A / (2 α) (2 α x + β) + (B - A β / (2 α))
+        Expression<E> result = times(constant(pA.dividedBy(alpha)), sqrtQ);
+        RationalNumber rest = pB.minus(pA.times(beta).dividedBy(twoAlpha));
+        return Optional.of(rest.isZero() ? result : plus(result, times(constant(rest), reciprocal)));
     }
 
     /**

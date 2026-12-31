@@ -258,6 +258,67 @@ class SimplifierTest {
     }
 
     /**
+     * Quotients of sines and cosines as tangents, products of them as multiple angles, and inverse trigonometric
+     * functions of known values.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "sin(x) / cos(x)                ; tan(x)",
+        "cos(x) / sin(x)                ; cot(x)",
+        "1 / tan(x)                     ; cot(x)",
+        "tan(x) * cos(x)                ; sin(x)",
+        "tan(x) * cot(x)                ; 1",
+        "sin(x)^2 / cos(x)              ; sin(x) tan(x)",
+        "2 * sin(x) * cos(x)            ; sin(2 x)",
+        "x * sin(x) * cos(x)            ; x sin(2 x) / 2",
+        "sin(x)^2 * cos(x)^2            ; sin(2 x)² / 4",
+        "cos(x)^2 - sin(x)^2            ; cos(2 x)",
+        "cos(x)^2 - sin(x)^2 + sin(x)^2 ; cos(x)²",
+        "sin(x)^4 + sin(x)^2 * cos(x)^2 ; sin(x)²",
+        "sin(2 * x) / 2 - sin(x) * cos(x) ; 0",
+        "asin(1 / 2)                    ; π / 6",
+        "asin(-sqrt(3) / 2)             ; -π / 3",
+        "asin(sqrt(2) / 2)              ; π / 4",
+        "acos(0)                        ; π / 2",
+        "acos(-1)                       ; π",
+        "acos(-1 / 2)                   ; 2 π / 3",
+        "atan(1)                        ; π / 4",
+        "atan(sqrt(3))                  ; π / 3",
+        "atan(2 - sqrt(3))              ; π / 12",
+        "asin(1 / 3)                    ; asin(1 / 3)",
+    })
+    void trigonometricIdentities(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "sin(2 * x)                     ; 2 cos(x) sin(x)",
+        "cos(2 * x)                     ; cos(x)² - sin(x)²",
+        "sin(x + y)                     ; cos(x) sin(y) + cos(y) sin(x)",
+        "cos(x - y)                     ; cos(x) cos(y) + sin(x) sin(y)",
+        "sin(3 * x)                     ; 3 cos(x)² sin(x) - sin(x)³",
+        "x * sin(2 * x)                 ; 2 x cos(x) sin(x)",
+    })
+    void trigExpand(String formula, String expected) {
+        check(formula, Simplifier.trigExpand(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "sin(x)^2                       ; -cos(2 x) / 2 + 1 / 2",
+        "cos(x)^2                       ; cos(2 x) / 2 + 1 / 2",
+        "sin(x) * cos(x)                ; sin(2 x) / 2",
+        "sin(x)^3                       ; -sin(3 x) / 4 + 3 sin(x) / 4",
+        "sin(x) * sin(y)                ; -cos(x + y) / 2 + cos(x - y) / 2",
+        "sin(x)^2 * cos(x)^2            ; -cos(4 x) / 8 + 1 / 8",
+        "x * sin(x)^2                   ; -x cos(2 x) / 2 + x / 2",
+    })
+    void trigReduce(String formula, String expected) {
+        check(formula, Simplifier.trigReduce(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
      * The values of the trigonometric functions of the multiples of {@code π / 12} that are calculated are their values.
      */
     @Test

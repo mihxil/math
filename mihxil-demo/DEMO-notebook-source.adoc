@@ -7,9 +7,10 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
 .Tips
 ====
 - [.try]`D[x^2 * sin(x), x]` is the derivative to `x`, and they can be nested: [.try]`D[D[x^3, x], x]`
-- [.try]`Integrate[x * exp(x), x]` is an integral to `x` (without a constant), of quotients of polynomials, like [.try]`Integrate[1 / (x^2 + 1), x]`, and of elementary functions, also times polynomials
+- [.try]`Integrate[x * exp(x), x]` is an integral to `x` (without a constant), of quotients of polynomials, like [.try]`Integrate[1 / (x^2 + 1), x]`, of elementary functions, also times polynomials, of products of sines, cosines and exponentials, like [.try]`Integrate[exp(x) * sin(x), x]`, and of square roots of quadratics, like [.try]`Integrate[1 / sqrt(1 - x^2), x]`
 - `Expand[...]` multiplies it out, like [.try]`Expand[(x + 1)^3]`, and `Factor[...]` makes a product of factors of it, like [.try]`Factor[x^3 - x]`
 - `Together[...]` makes one fraction of it, like [.try]`Together[1 / x + 1 / (x + 1)]`
+- `TrigExpand[...]` expands sines and cosines of sums and multiples, like [.try]`TrigExpand[sin(3 * x)]`, and `TrigReduce[...]` makes products and powers of them into multiple angles, like [.try]`TrigReduce[sin(x)^2]`
 - `N[...]` gives the value, if there are no variables, like [.try]`N[sin(pi / 4)]`
 - `Plot[...]` draws it, like [.try]`Plot[sin(x)]` (from -5 to 5), or more at once, in a range: [.try]`Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]`
 - `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it, and so does clicking an underlined example here.
@@ -57,6 +58,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
     <option value="sin(pi - x) + cos(5 * pi / 12)">exact trigonometric values</option>
     <option value="exp(x)^2 * exp(-x) * x^y / x">powers together</option>
+    <option value="sin(x) / cos(x) + 2 * sin(x) * cos(x) + asin(1 / 2)">trigonometric identities</option>
     <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
     <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>

@@ -81,6 +81,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     static final long MAX_SQUARE_SEARCH = 1_000_000;
 
     /**
+     * Up to which multiple {@code n} {@link #trigExpand} expands {@code sin(n u)} and {@code cos(n u)}. Our choice,
+     * to keep the result from becoming too large.
+     */
+    static final int MAX_TRIG_EXPAND = 20;
+
+    /**
      * The root of sums over roots, of which the polynomials are compared with this name for their roots.
      */
     private final Variable<E> bound = new Variable<>("·", () -> {
@@ -93,10 +99,20 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private final boolean collect;
     private final boolean negatable;
     private final boolean divisible;
+    /**
+     * Whether products of trigonometric functions are made into functions of multiple angles, like
+     * {@code 2 sin(x) cos(x) = sin(2 x)}. Not when they are {@link #trigExpand expanded}.
+     */
+    private final boolean contract;
+
+    Simplifier(AlgebraicStructure<E> structure) {
+        this(structure, true);
+    }
 
     @SuppressWarnings("unchecked")
-    Simplifier(AlgebraicStructure<E> structure) {
+    private Simplifier(AlgebraicStructure<E> structure, boolean contract) {
         this.structure = structure;
+        this.contract = contract;
         this.zero = structure instanceof AdditiveMonoid<?> monoid ? (E) monoid.zero() : null;
         this.one = structure instanceof MultiplicativeMonoid<?> monoid ? (E) monoid.one() : null;
         Set<AlgebraicBinaryOperator> operators = structure.getSupportedOperators();
@@ -154,6 +170,47 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return simplify(expression, structure);
         }
         return simplifier.expression(simplifier.expanded(simplifier.sum(expression)));
+    }
+
+    /**
+     * The expression with its sines and cosines of sums and of multiples expanded, and multiplied out, like
+     * {@code TrigExpand} of Mathematica: {@code sin(u + v) = sin(u) cos(v) + cos(u) sin(v)},
+     * {@code cos(u + v) = cos(u) cos(v) - sin(u) sin(v)}, and {@code sin(n u)} as {@code sin(u + (n - 1) u)}, for
+     * integers {@code n} up to {@value #MAX_TRIG_EXPAND}. So {@code sin(2 x)} is {@code 2 cos(x) sin(x)}. Those
+     * products are then not made into multiple angles again, like {@link #simplify} does.
+     *
+     * @param structure the structure of its elements
+     * @return an expression of the same value, for any values of its variables (that it has a value for)
+     * @see <a href="https://reference.wolfram.com/language/ref/TrigExpand.html">Wolfram Language: TrigExpand</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Angle_sum_and_difference_identities">Wikipedia: List of trigonometric identities, Angle sum and difference identities</a>
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> trigExpand(Expression<E> expression, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure, false);
+        if (!simplifier.collect) {
+            return simplify(expression, structure);
+        }
+        return simplifier.expression(simplifier.expanded(simplifier.trigExpanded(simplifier.sum(expression))));
+    }
+
+    /**
+     * The expression with its products and powers of sines and cosines as sums of sines and cosines of multiple angles,
+     * like {@code TrigReduce} of Mathematica: {@code sin(u) sin(v) = (cos(u - v) - cos(u + v)) / 2},
+     * {@code cos(u) cos(v) = (cos(u - v) + cos(u + v)) / 2}, and {@code sin(u) cos(v) = (sin(u + v) + sin(u - v)) / 2}.
+     * So {@code sin(x)²} is {@code 1 / 2 - cos(2 x) / 2}. The reverse of {@link #trigExpand}.
+     *
+     * @param structure the structure of its elements
+     * @return an expression of the same value, for any values of its variables (that it has a value for)
+     * @see <a href="https://reference.wolfram.com/language/ref/TrigReduce.html">Wolfram Language: TrigReduce</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Product-to-sum_and_sum-to-product_identities">Wikipedia: List of trigonometric identities, Product-to-sum identities</a>
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Expression<E> trigReduce(Expression<E> expression, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        if (!simplifier.collect || !simplifier.divisible) {
+            return simplify(expression, structure);
+        }
+        return simplifier.expression(simplifier.trigReduced(simplifier.sum(expression)));
     }
 
     /**
@@ -315,6 +372,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                     return logarithms.get();
                 }
             }
+            if (collect && INVERSE.contains(operator)) {
+                Optional<Map<Monomial<E>, E>> inverse = inverse(operator, sum(argument));
+                if (inverse.isPresent()) {
+                    return inverse.get();
+                }
+            }
             if (collect && SYMMETRIC.contains(operator)) {
                 Optional<Map<Monomial<E>, E>> trigonometric = trigonometric(operator, sum(argument));
                 if (trigonometric.isPresent()) {
@@ -362,7 +425,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * fraction, and else as a sum of terms.
      */
     private Expression<E> written(Map<Monomial<E>, E> terms) {
-        Map<Monomial<E>, E> sum = rootSums(terms);
+        // multiple angles only now, so that they don't hide squares from pythagoras
+        Map<Monomial<E>, E> sum = contract ? doubleAngles(trigonometricFactors(rootSums(terms), true)) : rootSums(terms);
         if (divisible) {
             long fractions = sum.keySet().stream()
                 .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))
@@ -656,7 +720,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return powers(roots(result));
+        return trigonometricFactors(powers(roots(result)), false);
     }
 
     /**
@@ -1452,7 +1516,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
         }
-        return powers(roots(result));
+        return trigonometricFactors(powers(roots(result)), false);
     }
 
     /**
@@ -1768,6 +1832,43 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return Optional.of(result);
     }
 
+    private static final Set<AlgebraicUnaryOperator> INVERSE = Set.of(ASIN, ACOS, ATAN);
+
+    /**
+     * The constant {@code π} of the structure, if it has one.
+     */
+    private Optional<Expression<E>> pi() {
+        return structure.getConstant("pi").map(value -> new Variable<>("pi", () -> value));
+    }
+
+    /**
+     * The inverse trigonometric functions of the values that {@link #exactValue} has: {@code asin(1 / 2) = π / 6},
+     * {@code acos(-1) = π}, {@code atan(√3) = π / 3}. Their values are of {@code asin} and {@code atan} from
+     * {@code -π / 2} to {@code π / 2}, and of {@code acos} from {@code 0} to {@code π}, see
+     * <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Principal_values">Principal values</a>.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions">Wikipedia: Inverse trigonometric functions</a>
+     */
+    private Optional<Map<Monomial<E>, E>> inverse(AlgebraicUnaryOperator operator, Map<Monomial<E>, E> argument) {
+        if (contains(expression(argument), variable -> structure.getConstant(variable.getName()).isEmpty())) {
+            return Optional.empty();
+        }
+        Optional<Expression<E>> pi = pi();
+        if (pi.isEmpty()) {
+            return Optional.empty();
+        }
+        int max = operator == ATAN ? 5 : 6;
+        for (int m = -max; m <= max; m++) {
+            Optional<Map<Monomial<E>, E>> value = exactValue(operator == ATAN ? TAN : SIN, m);
+            if (value.isPresent() && value.get().equals(argument)) {
+                // acos(v) = π / 2 - asin(v)
+                int twelfths = operator == ACOS ? 6 - m : m;
+                return Optional.of(times(fraction(BigInteger.valueOf(twelfths), BigInteger.valueOf(12)), atom(pi.get())));
+            }
+        }
+        return Optional.empty();
+    }
+
     /**
      * The functions that are {@link #trigonometric even or odd}.
      */
@@ -1991,6 +2092,303 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     private Optional<Long> halves(Map<Monomial<E>, E> sum) {
         return divisible ? integer(times(sum, constant(integer(BigInteger.TWO)))) : Optional.empty();
+    }
+
+    /**
+     * The exponents of the trigonometric functions of the same argument in a term, as powers of {@code sin} and
+     * {@code cos}: {@code tan = sin / cos}, {@code cot = cos / sin}.
+     */
+    private static final class Angle {
+        long sin;
+        long cos;
+        long tan;
+        long cot;
+    }
+
+    /**
+     * The sum with in each term the trigonometric functions of the same argument written in one way:
+     * <ul>
+     *     <li>{@code sin / cos} as {@code tan}, and {@code cos / sin} as {@code cot}, so {@code tan(x) cos(x) = sin(x)},
+     *     and {@code 1 / tan(x) = cot(x)},</li>
+     *     <li>if {@code doubling}, {@code sinᵏ(u) cosᵏ(u)} as {@code sinᵏ(2 u) / 2ᵏ}, so
+     *     {@code 2 sin(x) cos(x) = sin(2 x)}. That is done only when the sum is {@link #written(Map) written}, unless
+     *     it is {@link #trigExpand expanded}, so that {@link #pythagoras} still sees the squares in
+     *     {@code sin⁴x + sin²x cos²x}.</li>
+     * </ul>
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Double-angle_formulae">Wikipedia: List of trigonometric identities, Double-angle formulae</a>
+     */
+    private Map<Monomial<E>, E> trigonometricFactors(Map<Monomial<E>, E> sum, boolean doubling) {
+        if (!collect || !divisible) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = null;
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Optional<Map<Monomial<E>, E>> written = trigonometricFactors(term.getKey(), term.getValue(), doubling);
+            if (written.isPresent() && result == null) {
+                result = new LinkedHashMap<>();
+                for (Map.Entry<Monomial<E>, E> before : sum.entrySet()) {
+                    if (before.getKey().equals(term.getKey())) {
+                        break;
+                    }
+                    add(result, before.getKey(), before.getValue());
+                }
+            }
+            if (result != null) {
+                Map<Monomial<E>, E> r = result;
+                written.orElseGet(() -> {
+                    Map<Monomial<E>, E> t = new LinkedHashMap<>();
+                    t.put(term.getKey(), term.getValue());
+                    return t;
+                }).forEach((m, c) -> add(r, m, c));
+            }
+        }
+        if (result == null) {
+            return sum;
+        }
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    private Optional<Map<Monomial<E>, E>> trigonometricFactors(Monomial<E> monomial, E coefficient, boolean doubling) {
+        Map<Expression<E>, Angle> angles = new LinkedHashMap<>();
+        Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            if (factor.getKey() instanceof UnaryOperation<E> unary
+                && Set.of(SIN, COS, TAN, COT).contains(unary.getOperator())) {
+                Angle angle = angles.computeIfAbsent(unary.getOperand(), k -> new Angle());
+                long e = factor.getValue();
+                if (unary.getOperator() == SIN) {
+                    angle.sin += e;
+                } else if (unary.getOperator() == COS) {
+                    angle.cos += e;
+                } else if (unary.getOperator() == TAN) {
+                    angle.tan += e;
+                } else {
+                    angle.cot += e;
+                }
+            } else {
+                rest.put(factor.getKey(), factor.getValue());
+            }
+        }
+        boolean changed = false;
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        result.put(new Monomial<>(Collections.unmodifiableMap(rest)), coefficient);
+        for (Map.Entry<Expression<E>, Angle> entry : angles.entrySet()) {
+            Angle angle = entry.getValue();
+            long sin = angle.sin + angle.tan - angle.cot;
+            long cos = angle.cos - angle.tan + angle.cot;
+            long tan = 0;
+            if (sin > 0 && cos < 0) {
+                tan = Math.min(sin, -cos);
+            } else if (sin < 0 && cos > 0) {
+                tan = -Math.min(-sin, cos);
+            }
+            sin -= tan;
+            cos += tan;
+            long doubled = doubling && sin > 0 && sin == cos ? sin : 0;
+            changed |= doubled > 0 || (angle.tan != 0 && angle.cot != 0) || angle.tan < 0 || angle.cot < 0
+                || sin != angle.sin || cos != angle.cos || tan != angle.tan - angle.cot;
+            Expression<E> u = entry.getKey();
+            Map<Monomial<E>, E> factors;
+            if (doubled > 0) {
+                Map<Monomial<E>, E> twice = sum(new UnaryOperation<>(SIN, expression(times(constant(integer(BigInteger.TWO)), sum(u)))));
+                factors = times(power(twice, doubled), fraction(BigInteger.ONE, BigInteger.TWO.pow((int) doubled)));
+            } else {
+                factors = new LinkedHashMap<>();
+                Map<Expression<E>, Long> f = new LinkedHashMap<>();
+                if (sin != 0) {
+                    f.put(new UnaryOperation<>(SIN, u), sin);
+                }
+                if (cos != 0) {
+                    f.put(new UnaryOperation<>(COS, u), cos);
+                }
+                if (tan != 0) {
+                    f.put(new UnaryOperation<>(tan > 0 ? TAN : COT, u), Math.abs(tan));
+                }
+                factors.put(new Monomial<>(Collections.unmodifiableMap(f)), one);
+            }
+            result = product(result, factors);
+        }
+        return changed ? Optional.of(result) : Optional.empty();
+    }
+
+    /**
+     * The product of two sums, with its terms multiplied, but not {@link #trigonometricFactors written again}.
+     */
+    private Map<Monomial<E>, E> product(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> left : a.entrySet()) {
+            for (Map.Entry<Monomial<E>, E> right : b.entrySet()) {
+                multiply(result, left, right);
+            }
+        }
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    /**
+     * The sum, with its sines and cosines expanded, see {@link #trigExpand}.
+     */
+    private Map<Monomial<E>, E> trigExpanded(Map<Monomial<E>, E> sum) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Monomial<E>, E> product = constant(term.getValue());
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                Map<Monomial<E>, E> f;
+                if (factor.getValue() > 0 && factor.getKey() instanceof UnaryOperation<E> unary
+                    && (unary.getOperator() == SIN || unary.getOperator() == COS)) {
+                    f = power(expanded(trigExpanded(unary.getOperator(), sum(unary.getOperand()))), factor.getValue());
+                } else {
+                    f = new LinkedHashMap<>();
+                    f.put(Monomial.of(factor.getKey(), factor.getValue()), one);
+                }
+                product = expanded(times(product, f));
+            }
+            result = plus(result, product);
+        }
+        return result;
+    }
+
+    /**
+     * {@code sin(u)} or {@code cos(u)}, expanded, see {@link #trigExpand}.
+     */
+    private Map<Monomial<E>, E> trigExpanded(AlgebraicUnaryOperator operator, Map<Monomial<E>, E> u) {
+        if (u.size() > 1) {
+            Map.Entry<Monomial<E>, E> first = u.entrySet().iterator().next();
+            Map<Monomial<E>, E> a = new LinkedHashMap<>();
+            a.put(first.getKey(), first.getValue());
+            Map<Monomial<E>, E> b = new LinkedHashMap<>(u);
+            b.remove(first.getKey());
+            return angleSum(operator, a, b);
+        }
+        if (u.size() == 1) {
+            Map.Entry<Monomial<E>, E> term = u.entrySet().iterator().next();
+            Optional<Long> n = integer(constant(term.getValue()));
+            if (n.isPresent() && n.get() < 0) {
+                // sin(-u) = -sin(u), cos(-u) = cos(u)
+                Map<Monomial<E>, E> positive = trigExpanded(operator, negate(u));
+                return operator == SIN ? negate(positive) : positive;
+            }
+            if (n.isPresent() && n.get() > 1 && n.get() <= MAX_TRIG_EXPAND && !term.getKey().isOne()) {
+                Map<Monomial<E>, E> a = new LinkedHashMap<>();
+                a.put(term.getKey(), one);
+                Map<Monomial<E>, E> b = new LinkedHashMap<>();
+                b.put(term.getKey(), integer(BigInteger.valueOf(n.get() - 1)));
+                return angleSum(operator, a, b);
+            }
+        }
+        return sum(new UnaryOperation<>(operator, expression(u)));
+    }
+
+    /**
+     * {@code sin(a + b) = sin(a) cos(b) + cos(a) sin(b)} and {@code cos(a + b) = cos(a) cos(b) - sin(a) sin(b)}, each
+     * of them expanded.
+     */
+    private Map<Monomial<E>, E> angleSum(AlgebraicUnaryOperator operator, Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Map<Monomial<E>, E> sinA = trigExpanded(SIN, a);
+        Map<Monomial<E>, E> cosA = trigExpanded(COS, a);
+        Map<Monomial<E>, E> sinB = trigExpanded(SIN, b);
+        Map<Monomial<E>, E> cosB = trigExpanded(COS, b);
+        return operator == SIN
+            ? plus(expanded(times(sinA, cosB)), expanded(times(cosA, sinB)))
+            : plus(expanded(times(cosA, cosB)), negate(expanded(times(sinA, sinB))));
+    }
+
+    /**
+     * The sum, with the products and powers of sines and cosines in its terms reduced, see {@link #trigReduce}.
+     */
+    private Map<Monomial<E>, E> trigReduced(Map<Monomial<E>, E> sum) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            List<UnaryOperation<E>> trigonometric = new ArrayList<>();
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getValue() > 0 && factor.getValue() <= MAX_EXPONENT && factor.getKey() instanceof UnaryOperation<E> unary
+                    && (unary.getOperator() == SIN || unary.getOperator() == COS)) {
+                    for (long i = 0; i < factor.getValue(); i++) {
+                        trigonometric.add(unary);
+                    }
+                } else {
+                    rest.put(factor.getKey(), factor.getValue());
+                }
+            }
+            // a sum of terms with at most one sine or cosine each
+            Map<Monomial<E>, E> reduced = constant(one);
+            for (UnaryOperation<E> f : trigonometric) {
+                Map<Monomial<E>, E> next = new LinkedHashMap<>();
+                for (Map.Entry<Monomial<E>, E> t : reduced.entrySet()) {
+                    Optional<Expression<E>> g = t.getKey().factors().keySet().stream()
+                        .filter(e -> e instanceof UnaryOperation<E> unary && (unary.getOperator() == SIN || unary.getOperator() == COS))
+                        .findFirst();
+                    Map<Monomial<E>, E> single = new LinkedHashMap<>();
+                    single.put(g.map(e -> t.getKey().times(Monomial.of(e, -1))).orElse(t.getKey()), t.getValue());
+                    Map<Monomial<E>, E> product = g.isPresent()
+                        ? productToSum((UnaryOperation<E>) g.get(), f)
+                        : atom(f);
+                    next = plus(next, times(single, product));
+                }
+                reduced = next;
+            }
+            Map<Monomial<E>, E> r = new LinkedHashMap<>();
+            r.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
+            result = plus(result, times(r, reduced));
+        }
+        return result;
+    }
+
+    /**
+     * The product of two sines or cosines as a sum, see {@link #trigReduce}.
+     */
+    private Map<Monomial<E>, E> productToSum(UnaryOperation<E> f, UnaryOperation<E> g) {
+        Map<Monomial<E>, E> a = sum(f.getOperand());
+        Map<Monomial<E>, E> b = sum(g.getOperand());
+        Expression<E> sum = expression(plus(a, b));
+        Expression<E> difference = expression(plus(a, negate(b)));
+        Map<Monomial<E>, E> result;
+        if (f.getOperator() == SIN && g.getOperator() == SIN) {
+            result = plus(sum(new UnaryOperation<>(COS, difference)), negate(sum(new UnaryOperation<>(COS, sum))));
+        } else if (f.getOperator() == COS && g.getOperator() == COS) {
+            result = plus(sum(new UnaryOperation<>(COS, difference)), sum(new UnaryOperation<>(COS, sum)));
+        } else {
+            // sin(a) cos(b) = (sin(a + b) + sin(a - b)) / 2, and cos(a) sin(b) = (sin(a + b) - sin(a - b)) / 2
+            Map<Monomial<E>, E> sinDifference = sum(new UnaryOperation<>(SIN, difference));
+            result = plus(sum(new UnaryOperation<>(SIN, sum)), f.getOperator() == SIN ? sinDifference : negate(sinDifference));
+        }
+        return times(result, fraction(BigInteger.ONE, BigInteger.TWO));
+    }
+
+    /**
+     * {@code cos²u - sin²u = cos(2 u)}: two terms that are the same but for those squares, and have opposite
+     * coefficients, are replaced by one with {@code cos(2 u)}, unless {@link #trigExpand expanded}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Double-angle_formulae">Wikipedia: List of trigonometric identities, Double-angle formulae</a>
+     */
+    private Map<Monomial<E>, E> doubleAngles(Map<Monomial<E>, E> sum) {
+        if (!contract || !negatable || sum.size() < 2) {
+            return sum;
+        }
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getValue() < 2 || !(factor.getKey() instanceof UnaryOperation<E> cos) || cos.getOperator() != COS) {
+                    continue;
+                }
+                Monomial<E> common = term.getKey().times(Monomial.of(factor.getKey(), -2));
+                Monomial<E> other = common.times(Monomial.of(new UnaryOperation<>(SIN, cos.getOperand()), 2));
+                E coefficient = sum.get(other);
+                if (coefficient != null && coefficient.equals(NEGATION.apply(term.getValue()))) {
+                    Map<Monomial<E>, E> result = new LinkedHashMap<>(sum);
+                    result.remove(term.getKey());
+                    result.remove(other);
+                    Map<Monomial<E>, E> doubled = sum(new UnaryOperation<>(COS, expression(times(constant(integer(BigInteger.TWO)), sum(cos.getOperand())))));
+                    Map<Monomial<E>, E> c = new LinkedHashMap<>();
+                    c.put(common, term.getValue());
+                    // there may be more
+                    return doubleAngles(plus(result, times(c, doubled)));
+                }
+            }
+        }
+        return sum;
     }
 
     /**

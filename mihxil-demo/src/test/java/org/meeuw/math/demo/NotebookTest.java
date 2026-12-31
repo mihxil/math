@@ -40,6 +40,8 @@ class NotebookTest {
         "N[2 * 3]                              | 6",
         "Together[1 / x + 1 / (x + 1)]         | (2 x + 1) / (x (x + 1))",
         "Expand[(x + 1)^3]                     | x³ + 3 x² + 3 x + 1",
+        "TrigExpand[sin(3 * x)]                | 3 cos(x)² sin(x) - sin(x)³",
+        "TrigReduce[sin(x)^2]                  | -cos(2 x) / 2 + 1 / 2",
         "Factor[x^3 - x]                       | x (x + 1) (x - 1)",
         "Factor[Expand[(2 * x - 1)^2 * (x + 3)]] | (2 x - 1)² (x + 3)",
         "Factor[D[x^3 / 3 - x, x]]             | (x + 1) (x - 1)",
@@ -160,8 +162,8 @@ class NotebookTest {
     }
 
     @Test
-    void plotOnlyReal() {
-        assertThatThrownBy(() -> Notebook.evaluate("Plot[x]", "algebraic")).isInstanceOf(IllegalArgumentException.class);
+    void plotOfRealNumbers() {
+        assertThat(Notebook.evaluate("Plot[x^(1 / 3)]", "algebraic")).contains("<svg");
     }
 
     @Test

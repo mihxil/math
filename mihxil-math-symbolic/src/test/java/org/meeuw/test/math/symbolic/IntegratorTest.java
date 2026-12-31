@@ -79,6 +79,21 @@ class IntegratorTest {
         "cos(3 * x)^2",
         "x * exp(x)",
         "x^2 * sin(x)",
+        "exp(x) * sin(x)",
+        "exp(2 * x) * cos(3 * x)",
+        "x * exp(x) * sin(x)",
+        "cos(x)^3",
+        "sin(2 * x) * cos(3 * x)",
+        "sin(x)^2 * cos(x)",
+        "x * sin(x)^2",
+        "1 / sqrt(16 - x^2)",
+        "sqrt(16 - x^2)",
+        "x / sqrt(16 - x^2)",
+        "1 / sqrt(x^2 - 1)",
+        "sqrt(x^2 + 1)",
+        "(x + 1) / sqrt(x^2 + 2 * x + 5)",
+        "1 / sqrt(x)",
+        "x / sqrt(x + 1)",
         "(x^2 + 1) * cos(2 * x)",
         "x * ln(x)",
         "x^2 * atan(x)",
@@ -125,6 +140,16 @@ class IntegratorTest {
         "x^2 * sin(x)                     | -x² cos(x) + 2 x sin(x) + 2 cos(x)",
         "x * ln(x)                        | x² ln(x) / 2 - x² / 4",
         "(sin(x) + x) * x                 | x³ / 3 - x cos(x) + sin(x)",
+        "exp(x) * sin(x)                  | -cos(x) exp(x) / 2 + exp(x) sin(x) / 2",
+        "exp(2 * x) * cos(3 * x)          | (2 cos(3 x) + 3 sin(3 x)) exp(2 x) / 13",
+        "cos(x)^3                         | sin(3 x) / 12 + 3 sin(x) / 4",
+        "sin(2 * x) * cos(3 * x)          | -cos(5 x) / 10 + cos(x) / 2",
+        "1 / sqrt(1 - x^2)                | asin(x)",
+        "1 / sqrt(4 - x^2)                | asin(x / 2)",
+        "sqrt(1 - x^2)                    | x √(-x² + 1) / 2 + asin(x) / 2",
+        "x / sqrt(1 - x^2)                | -√(-x² + 1)",
+        "1 / sqrt(x^2 + 1)                | ln(x + √(x² + 1))",
+        "1 / sqrt(x)                      | 2 √x",
     })
     void integrals(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(Integrator.integral(AST.formula(formula, RealField.INSTANCE), "x", RealField.INSTANCE)))
@@ -209,7 +234,7 @@ class IntegratorTest {
     @ValueSource(strings = {
         "exp(x^2)",
         "sin(x) / x",
-        "sqrt(x^2 + 1)",
+        "sqrt(x^3 + 1)",
         "decimal(x)",
     })
     void unknown(String formula) {
