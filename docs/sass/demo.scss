@@ -1046,3 +1046,68 @@ form#notebook {
 #demo_section div:is(.sect1, .sect2) form#notebook.demo output:empty {
   display: none;
 }
+
+// Tips: a quiet box with an edge of the color of the demos, without the column with the word 'Tip' that asciidoctor
+// makes. Long ones are collapsible (a [%collapsible] block with the role 'tips', which is a <details>), and examples in
+// them with the role 'try' can be clicked to enter them, see notebook.js.
+#demo_section {
+  .admonitionblock.tip > table,
+  details.tips {
+    border: none;
+    border-left: 0.25em solid $element-color;
+    border-radius: 0 0.3em 0.3em 0;
+    background: $panel;
+    box-shadow: none;
+    font-size: 0.9em;
+  }
+
+  .admonitionblock.tip td.icon {
+    display: none;
+  }
+
+  .admonitionblock.tip td.content {
+    border: none;
+    padding: 0.5em 1em;
+  }
+
+  .admonitionblock.tip,
+  details.tips {
+    ul {
+      margin: 0;
+      padding-left: 1.2em;
+    }
+
+    li p {
+      margin: 0.15em 0;
+    }
+  }
+
+  details.tips {
+    margin: 0 0 1em 0;
+    padding: 0.4em 1em;
+
+    > summary {
+      margin: 0;
+      color: $element-color;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    &[open] > summary {
+      margin-bottom: 0.4em;
+    }
+
+    > .content {
+      padding: 0;
+    }
+  }
+
+  code.try {
+    cursor: pointer;
+    text-decoration: underline dotted $element-color;
+
+    &:hover {
+      background-color: $hover;
+    }
+  }
+}
