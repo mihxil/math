@@ -190,29 +190,80 @@ public final class AlgebraicNumbers {
         return written(number.terms());
     }
 
+    /**
+     * The sum, and, if it has more than one term, and a square root {@code h} of a rational number is a factor of all of
+     * them, as {@code (s) h}: {@code (∛4 - ∛2) √3}, with the rational number by which all terms of {@code s} can be
+     * divided taken out too: {@code √3 ∛4 / 2 - √3 ∛2 / 2} is {@code (∛4 - ∛2) √3 / 2}.
+     */
     private static Expression<ComplexAlgebraicNumber> written(Map<Map<AlgebraicNumber, Integer>, RationalNumber> sum) {
         if (sum.isEmpty()) {
             return integer(0);
         }
-        Optional<Expression<ComplexAlgebraicNumber>> regrouped = regrouped(sum);
-        if (regrouped.isPresent()) {
-            return regrouped.get();
+        if (sum.size() > 1) {
+            Optional<AlgebraicNumber> h = commonSquareRoot(sum);
+            if (h.isPresent()) {
+                Map<Map<AlgebraicNumber, Integer>, RationalNumber> inner = new LinkedHashMap<>();
+                sum.forEach((key, c) -> {
+                    Map<AlgebraicNumber, Integer> k = new LinkedHashMap<>(key);
+                    k.remove(h.get());
+                    inner.put(Map.copyOf(k), c);
+                });
+                List<Term> terms = terms(inner);
+                BigInteger numerators = BigInteger.ZERO;
+                BigInteger denominators = BigInteger.ONE;
+                for (Term term : terms) {
+                    numerators = numerators.gcd(term.coefficient().getNumerator());
+                    BigInteger d = term.coefficient().getDenominator();
+                    denominators = denominators.divide(denominators.gcd(d)).multiply(d);
+                }
+                RationalNumber content = RationalNumber.of(numerators, denominators);
+                List<Term> divided = terms.stream().map(t -> new Term(t.coefficient().dividedBy(content), t.product())).toList();
+                return times(content, new BinaryOperation<>(MULTIPLICATION, sum(divided), generator(h.get(), 1)));
+            }
         }
-        Expression<ComplexAlgebraicNumber> result = null;
-        List<Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber>> terms = new ArrayList<>(sum.entrySet());
-        if (terms.get(0).getValue().signum() < 0) {
-            // a positive term first, like √3 - √2, and not -√2 + √3
-            terms.stream().filter(t -> t.getValue().signum() > 0).findFirst().ifPresent(positive -> {
+        return sum(terms(sum));
+    }
+
+    /**
+     * A term of a sum: a rational number times a product, which is {@code null} for {@code 1}.
+     */
+    private record Term(RationalNumber coefficient, Expression<ComplexAlgebraicNumber> product) {
+    }
+
+    /**
+     * The terms, with a positive one first, if there is one, like {@code √3 - √2}, and not {@code -√2 + √3}.
+     */
+    private static Expression<ComplexAlgebraicNumber> sum(List<Term> list) {
+        List<Term> terms = new ArrayList<>(list);
+        if (terms.get(0).coefficient().signum() < 0) {
+            terms.stream().filter(t -> t.coefficient().signum() > 0).findFirst().ifPresent(positive -> {
                 terms.remove(positive);
                 terms.add(0, positive);
             });
         }
-        for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : terms) {
-            RationalNumber c = term.getValue();
+        Expression<ComplexAlgebraicNumber> result = null;
+        for (Term term : terms) {
+            RationalNumber c = term.coefficient();
             boolean negative = result != null && c.signum() < 0;
             if (negative) {
                 c = c.negation();
             }
+            Expression<ComplexAlgebraicNumber> written = times(c, term.product());
+            result = result == null ? written : new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, result, written);
+        }
+        return result;
+    }
+
+    /**
+     * The terms of a sum of products of powers of generators, with those that are {@link #regrouped regrouped} as one.
+     */
+    private static List<Term> terms(Map<Map<AlgebraicNumber, Integer>, RationalNumber> sum) {
+        Optional<List<Term>> regrouped = regrouped(sum);
+        if (regrouped.isPresent()) {
+            return regrouped.get();
+        }
+        List<Term> result = new ArrayList<>();
+        for (Map.Entry<Map<AlgebraicNumber, Integer>, RationalNumber> term : sum.entrySet()) {
             Expression<ComplexAlgebraicNumber> product = null;
             List<Map.Entry<AlgebraicNumber, Integer>> factors = new ArrayList<>(term.getKey().entrySet());
             factors.sort(Comparator.comparing(f -> f.getKey().toString()));
@@ -220,8 +271,7 @@ public final class AlgebraicNumbers {
                 Expression<ComplexAlgebraicNumber> generator = generator(factor.getKey(), factor.getValue());
                 product = product == null ? generator : new BinaryOperation<>(MULTIPLICATION, product, generator);
             }
-            Expression<ComplexAlgebraicNumber> written = times(c, product);
-            result = result == null ? written : new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, result, written);
+            result.add(new Term(term.getValue(), product));
         }
         return result;
     }
@@ -232,7 +282,7 @@ public final class AlgebraicNumbers {
      * choice), with the {@code n}-th powers of the rational numbers in it taken out. So {@code -9 g² / 2 - √93 g² / 2}, for {@code g = ∛(√93 / 18 - 1 / 2)}, which is how
      * {@code -1 / (3 g)} is written in the field of {@code g}, is {@code -∛(√93 / 18 + 1 / 2)}, as in Cardano's formula.
      */
-    private static Optional<Expression<ComplexAlgebraicNumber>> regrouped(Map<Map<AlgebraicNumber, Integer>, RationalNumber> terms) {
+    private static Optional<List<Term>> regrouped(Map<Map<AlgebraicNumber, Integer>, RationalNumber> terms) {
         Set<AlgebraicNumber> generators = new LinkedHashSet<>();
         terms.keySet().forEach(k -> generators.addAll(k.keySet()));
         for (AlgebraicNumber g : generators) {
@@ -293,11 +343,9 @@ public final class AlgebraicNumbers {
                     IntegerUtils.simplifiedRoot(denominators, n, MAX_PRIME).outside());
                 radicand = radicand.times(outside.reciprocal().pow(n));
                 Expression<ComplexAlgebraicNumber> root = root(written(radicand), n);
-                root = times(outside, factor == null ? root : new BinaryOperation<>(MULTIPLICATION, factor, root));
-                if (rest.isEmpty()) {
-                    return Optional.of(negative ? new UnaryOperation<>(NEGATION, root) : root);
-                }
-                return Optional.of(new BinaryOperation<>(negative ? SUBTRACTION : ADDITION, written(rest), root));
+                List<Term> result = rest.isEmpty() ? new ArrayList<>() : new ArrayList<>(terms(rest));
+                result.add(new Term(negative ? outside.negation() : outside, factor == null ? root : new BinaryOperation<>(MULTIPLICATION, factor, root)));
+                return Optional.of(result);
             }
         }
         return Optional.empty();
