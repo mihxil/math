@@ -141,6 +141,13 @@ class SimplifierTest {
         "sqrt(x^3 * y^2)                ; |x| |y| √x",
         "sqrt(8 * x^2)                  ; 2 √2 |x|",
         "sqrt(x^2 + 1)^2                ; x² + 1",
+        "(1 + sqrt(2)) * (sqrt(2) - 1)  ; 1",
+        "(1 + sqrt(2))^2                ; 2 √2 + 3",
+        "1 / (1 + sqrt(3))^2            ; -√3 / 2 + 1",
+        "1 / (sqrt(2) + sqrt(3))        ; -√2 + √3",
+        "1 / (sqrt(2) + sqrt(3) + sqrt(5)) ; (3 √2 + 2 √3 - √30) / 12",
+        "(1 + pi)^2                     ; (π + 1)²",
+        "sqrt(exp(x))                   ; exp(x / 2)",
         "exp(ln(x))                     ; x",
         "exp(2 * ln(x))                 ; x²",
         "exp(-ln(x))                    ; 1 / x",
@@ -149,6 +156,25 @@ class SimplifierTest {
         "exp(x) * exp(ln(y))            ; y exp(x)",
     })
     void roots(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * Logarithms of {@code 1}, of powers of {@code e} times something, and of square roots.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "ln(1)                          ; 0",
+        "ln(e * x)                      ; ln(x) + 1",
+        "ln(1 / e)                      ; -1",
+        "ln(x / e)                      ; ln(x) - 1",
+        "ln(e^2 * x^3)                  ; ln(x³) + 2",
+        "ln(sqrt(x))                    ; ln(x) / 2",
+        "ln(sqrt(e))                    ; 1 / 2",
+        "ln(2 * x)                      ; ln(2 x)",
+        "ln(x * y)                      ; ln(x y)",
+    })
+    void logarithms(String formula, String expected) {
         check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
     }
 

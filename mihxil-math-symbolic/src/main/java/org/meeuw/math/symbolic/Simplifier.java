@@ -87,6 +87,18 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     static final int MAX_TRIG_EXPAND = 20;
 
     /**
+     * Up to which power a sum that is a number, like {@code 1 + √2}, is multiplied out. Our choice, to keep the result
+     * from becoming too large.
+     */
+    static final int MAX_NUMBER_POWER = 20;
+
+    /**
+     * How many times a denominator is rationalized, see {@link #rationalizedReciprocal}, each time for another square
+     * root in it. Our choice, to keep that from taking too long.
+     */
+    static final int MAX_RATIONALIZATIONS = 8;
+
+    /**
      * The root of sums over roots, of which the polynomials are compared with this name for their roots.
      */
     private final Variable<E> bound = new Variable<>("·", () -> {
@@ -401,6 +413,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (operator == LN && isE(argument)) {
                 // ln(e) = 1
                 return constant(one);
+            }
+            if (operator == LN && collect) {
+                Optional<Map<Monomial<E>, E>> logarithm = logarithm(sum(argument));
+                if (logarithm.isPresent()) {
+                    return logarithm.get();
+                }
             }
             if (operator == LN && argument instanceof BinaryOperation<E> power && power.getOperator() == POWER && isE(power.getLeft())) {
                 // ln(eⁿ) = n
@@ -723,7 +741,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (cancelled.isPresent()) {
             return cancelled.get();
         }
-        if (a.size() > 1 && b.size() > 1) {
+        if (a.size() > 1 && b.size() > 1 && !(isNumber(a) && isNumber(b))) {
             a = factor(a);
             b = factor(b);
         }
@@ -1651,6 +1669,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return power(rationalized.get(), -n);
             }
         }
+        if (base.size() > 1 && n > 0 && n <= MAX_NUMBER_POWER && isNumber(base)) {
+            // a number, like (1 + √2)² = 3 + 2 √2, multiplied out, so that it is written in one way
+            Map<Monomial<E>, E> result = base;
+            for (long i = 1; i < n; i++) {
+                result = times(result, base);
+            }
+            return result;
+        }
         if (base.size() > 1) {
             Map<Monomial<E>, E> result = new LinkedHashMap<>();
             result.put(Monomial.of(expression(base), n), one);
@@ -1725,6 +1751,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         boolean real = structure instanceof ScalarField<?, ?>;
         for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
             long exponent = factor.getValue();
+            if (real && factor.getKey() instanceof UnaryOperation<E> exp && exp.getOperator() == EXP) {
+                // √(exp(u)ⁿ) = exp(n u / 2), as exp(u) is positive
+                outside = times(outside, sum(new UnaryOperation<>(EXP, expression(times(fraction(BigInteger.valueOf(exponent), BigInteger.TWO), sum(exp.getOperand()))))));
+                continue;
+            }
             if (real) {
                 long k = exponent / 2;
                 long i = exponent % 2;
@@ -1894,52 +1925,50 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The reciprocal of {@code a + b √r}, with {@code a} and {@code b} fractions and {@code r} a positive integer,
-     * without a root in its denominator: {@code (a - b √r) / (a² - b² r)}, like {@code 1 / (√2 - 1) = √2 + 1}.
+     * The reciprocal of a sum that {@link #isNumber is a number}, with square roots of positive integers in it, without
+     * a root in its denominator: of {@code A + B √r}, with {@code A} and {@code B} without {@code √r},
+     * {@code (A - B √r) / (A² - B² r)}, of which the denominator is rationalized again, if it still has roots in it. Like
+     * {@code 1 / (√2 - 1) = √2 + 1}, and {@code 1 / (√2 + √3) = √3 - √2}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Rationalisation_(mathematics)">Wikipedia: Rationalisation (mathematics)</a>
      */
     private Optional<Map<Monomial<E>, E>> rationalizedReciprocal(Map<Monomial<E>, E> base) {
-        if (!negatable || base.size() > 2) {
+        return rationalizedReciprocal(base, MAX_RATIONALIZATIONS);
+    }
+
+    private Optional<Map<Monomial<E>, E>> rationalizedReciprocal(Map<Monomial<E>, E> base, int depth) {
+        if (!negatable || depth == 0 || !isNumber(base)) {
             return Optional.empty();
         }
-        E a = zero;
-        E b = null;
-        Expression<E> root = null;
+        if (base.size() == 1 && base.keySet().iterator().next().isOne()) {
+            return Optional.of(power(base, -1));
+        }
+        Optional<Expression<E>> root = base.keySet().stream()
+            .flatMap(m -> m.factors().entrySet().stream())
+            .filter(f -> f.getValue() == 1 && radicand(f.getKey()).flatMap(this::positiveInteger).isPresent())
+            .map(Map.Entry::getKey)
+            .findFirst();
+        if (root.isEmpty()) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> a = new LinkedHashMap<>();
+        Map<Monomial<E>, E> b = new LinkedHashMap<>();
         for (Map.Entry<Monomial<E>, E> term : base.entrySet()) {
-            if (rational(term.getValue()).isEmpty()) {
+            Long exponent = term.getKey().factors().get(root.get());
+            if (exponent == null) {
+                a.put(term.getKey(), term.getValue());
+            } else if (exponent == 1) {
+                b.put(term.getKey().times(Monomial.of(root.get(), -1)), term.getValue());
+            } else {
                 return Optional.empty();
             }
-            Map<Expression<E>, Long> factors = term.getKey().factors();
-            if (factors.isEmpty()) {
-                a = term.getValue();
-                continue;
-            }
-            if (factors.size() != 1 || b != null) {
-                return Optional.empty();
-            }
-            Map.Entry<Expression<E>, Long> factor = factors.entrySet().iterator().next();
-            Optional<Expression<E>> radicand = radicand(factor.getKey());
-            if (factor.getValue() != 1 || radicand.isEmpty() || positiveInteger(radicand.get()).isEmpty()) {
-                return Optional.empty();
-            }
-            b = term.getValue();
-            root = factor.getKey();
         }
-        if (b == null) {
+        Map<Monomial<E>, E> conjugate = plus(a, negate(times(b, atom(root.get()))));
+        Map<Monomial<E>, E> norm = times(base, conjugate);
+        if (norm.isEmpty() || norm.keySet().stream().anyMatch(m -> m.factors().containsKey(root.get()))) {
             return Optional.empty();
         }
-        E r = ((Value<E>) radicand(root).orElseThrow()).getValue();
-        E norm = SUBTRACTION.apply(MULTIPLICATION.apply(a, a), MULTIPLICATION.apply(MULTIPLICATION.apply(b, b), r));
-        if (isZero(norm)) {
-            return Optional.empty();
-        }
-        Map<Monomial<E>, E> conjugate = new LinkedHashMap<>();
-        if (!isZero(a)) {
-            conjugate.put(Monomial.one(), a);
-        }
-        conjugate.put(Monomial.of(root, 1), NEGATION.apply(b));
-        return Optional.of(times(conjugate, power(constant(norm), -1)));
+        return rationalizedReciprocal(norm, depth - 1).map(reciprocal -> times(conjugate, reciprocal));
     }
 
     /**
@@ -2547,6 +2576,55 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return sum;
+    }
+
+    /**
+     * Whether the sum is a number: its terms are numbers times square roots of numbers, like {@code 1 + √2}, without
+     * variables or constants like {@code π}. Products of those are multiplied out, see {@link #times}.
+     */
+    private boolean isNumber(Map<Monomial<E>, E> sum) {
+        return sum.keySet().stream().allMatch(m -> m.factors().keySet().stream().allMatch(f ->
+            f instanceof Value<E>
+                || (f instanceof UnaryOperation<E> root && root.getOperator() == SQRT && !contains(root, v -> true))));
+    }
+
+    /**
+     * The logarithm of a sum, if more can be said about it: {@code ln(1) = 0}, {@code ln(eᵏ u) = k + ln(u)} (as
+     * {@code eᵏ} is positive), and {@code ln(√u) = ln(u) / 2}. Not {@code ln(x y) = ln(x) + ln(y)}, which is not so if
+     * {@code x} and {@code y} are both negative.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm, Product, quotient, power, and root</a>
+     */
+    private Optional<Map<Monomial<E>, E>> logarithm(Map<Monomial<E>, E> argument) {
+        if (argument.size() != 1) {
+            return Optional.empty();
+        }
+        Map.Entry<Monomial<E>, E> term = argument.entrySet().iterator().next();
+        if (term.getKey().isOne() && isOne(term.getValue())) {
+            return Optional.of(new LinkedHashMap<>());
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+        boolean found = false;
+        for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+            if (isE(factor.getKey())) {
+                result = plus(result, constant(integer(BigInteger.valueOf(factor.getValue()))));
+                found = true;
+            } else {
+                rest.put(factor.getKey(), factor.getValue());
+            }
+        }
+        if (!found) {
+            if (rest.size() == 1 && isOne(term.getValue()) && rest.values().iterator().next() == 1
+                && rest.keySet().iterator().next() instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+                // ln(√u) = ln(u) / 2
+                return Optional.of(times(sum(new UnaryOperation<>(LN, root.getOperand())), fraction(BigInteger.ONE, BigInteger.TWO)));
+            }
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> u = new LinkedHashMap<>();
+        u.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
+        return Optional.of(plus(result, sum(new UnaryOperation<>(LN, expression(u)))));
     }
 
     /**
