@@ -671,7 +671,8 @@ The rational numbers extended with a real root `α` of an irreducible polynomial
 cube root of 2, a root of `x³ - 2`. Its numbers are polynomials in `α`, of lower degree than that polynomial, and
 calculations with them are exact: they are multiplied modulo the polynomial, and divided by the inverse modulo it.
 Which root `α` is, is kept as a small interval that contains no other root, found with a Sturm sequence, so that
-numbers can be compared exactly too.
+numbers can be compared exactly too. If `α` is a root of a rational number, it is written as such: `∛2`, and numbers
+are written with roots, like `1 + 2·∛2 + ∛4`.
 
 - element link:{gha}abstractalgebra/algebraicnumbers/AlgebraicNumber.java[`AlgebraicNumber`]
 - structure link:{gha}abstractalgebra/algebraicnumbers/AlgebraicNumberField.java[`AlgebraicNumberField`]
