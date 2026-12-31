@@ -14,7 +14,7 @@ and then open http://localhost:8080/. Without java, https://www.jbang.dev/[JBang
 jbang https://github.com/mihxil/math/releases/download/demo/math-demo.jar
 ----
 
-And it is a docker image, for amd64 and arm64 (like macs with apple silicon):
+And it is a docker image (containing also java itself):
 
 [source,bash]
 ----
