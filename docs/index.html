@@ -5174,7 +5174,7 @@ async solveOnServer() {
 <p>the arrow keys bring back what was entered before</p>
 </li>
 <li>
-<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. <code>Factor</code> then also splits into factors of degree 1, like <code class="try algebraic">Factor[x^2 + 1]</code>. There are no functions like <code>sin</code> then.</p>
+<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>, and other roots, like <code class="try algebraic">2^(1 / 3)</code>, which is <code>∛2</code>. <code>Factor</code> then also splits into factors of degree 1, like <code class="try algebraic">Factor[x^2 + 1]</code>. There are no functions like <code>sin</code> then.</p>
 </li>
 </ul>
 </div>
@@ -5196,16 +5196,16 @@ async solveOnServer() {
     <option value="2 * x * (x + 1) - x^2">multiplied out and collected</option>
     <option value="x / 3 + x / 6"></option>
     <option value="x * x^2 / x"></option>
-    <option value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
+    <option class="real" value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
     <option value="(x^3 - x) / (x^2 + x)">common factors cancelled</option>
     <option value="D[x^3 - 2 * x, x]">a derivative</option>
-    <option value="D[x * sin(x), x]">the product rule</option>
+    <option class="real" value="D[x * sin(x), x]">the product rule</option>
     <option value="D[x / (x + 1), x]">the quotient rule</option>
-    <option value="D[exp(-x^2 / 2), x]">the chain rule</option>
+    <option class="real" value="D[exp(-x^2 / 2), x]">the chain rule</option>
     <option value="D[x^x, x]"></option>
-    <option value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
+    <option class="real" value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
     <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
-    <option value="Integrate[x^2 * sin(x), x]">an integral</option>
+    <option class="real" value="Integrate[x^2 * sin(x), x]">an integral</option>
     <option value="Integrate[1 / (x^2 - 1), x]">an integral by partial fractions</option>
     <option value="Integrate[x / (x^4 - 2), x]">an integral with algebraic numbers</option>
     <option value="Integrate[1 / (x^3 + x + 1), x]">an integral as a sum over roots</option>
@@ -5214,19 +5214,21 @@ async solveOnServer() {
     <option value="Factor[x^4 + 4]">irreducible factors</option>
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
-    <option value="N[sqrt(2) * pi]">a value</option>
+    <option class="real" value="N[sqrt(2) * pi]">a value</option>
     <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
-    <option value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
-    <option value="sin(pi - x) + cos(5 * pi / 12)">exact trigonometric values</option>
-    <option value="exp(x)^2 * exp(-x) * x^y / x">powers together</option>
-    <option value="sin(x) / cos(x) + 2 * sin(x) * cos(x) + asin(1 / 2)">trigonometric identities</option>
-    <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
-    <option value="Plot[tan(x)]">a plot with asymptotes</option>
-    <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
-    <option value="Factor[x^4 + 1]">in ℚ̄: factored into linear factors</option>
-    <option value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
-    <option value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
-    <option value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>
+    <option value="16^(1 / 3) * 4^(1 / 3) + 2^(-1 / 3)">cube roots</option>
+    <option class="real" value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
+    <option class="real" value="sin(pi - x) + cos(5 * pi / 12)">exact trigonometric values</option>
+    <option class="real" value="exp(x)^2 * exp(-x) * x^y / x">powers together</option>
+    <option class="real" value="sin(x) / cos(x) + 2 * sin(x) * cos(x) + asin(1 / 2)">trigonometric identities</option>
+    <option class="real" value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
+    <option class="real" value="Plot[tan(x)]">a plot with asymptotes</option>
+    <option class="algebraic" value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
+    <option class="algebraic" value="Factor[x^4 + 1]">in ℚ̄: factored into linear factors</option>
+    <option class="algebraic" value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
+    <option class="algebraic" value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
+    <option class="algebraic" value="1 / (1 + 2^(1 / 3))">in ℚ̄: a denominator without cube roots</option>
+    <option class="algebraic" value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
   <br />
