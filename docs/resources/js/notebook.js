@@ -24,6 +24,30 @@ export class Notebook extends BaseClass {
         this.back = 0;
         this.input.addEventListener('keydown', event => this.recall(event));
         this.examples();
+        this.fieldExamples();
+    }
+
+    /**
+     * The examples in the list that only make sense with real numbers (marked 'real', like those with sin or exp) are
+     * hidden when the algebraic numbers are chosen, and choosing one about the algebraic numbers (marked 'algebraic')
+     * chooses that field. A datalist ignores hidden options, so they are taken out of it, and put back.
+     */
+    fieldExamples() {
+        const list = this.form.querySelector('#notebook_input-examples');
+        const options = [...list.querySelectorAll('option')];
+        const show = () => {
+            const algebraic = this.field.value === 'algebraic';
+            list.replaceChildren(...options.filter(option => !(algebraic && option.classList.contains('real'))));
+        };
+        this.field.addEventListener('change', show);
+        this.input.addEventListener('input', () => {
+            const chosen = options.find(option => option.value === this.input.value);
+            if (chosen && chosen.classList.contains('algebraic') && this.field.value !== 'algebraic') {
+                this.field.value = 'algebraic';
+                show();
+            }
+        });
+        show();
     }
 
     /**
@@ -36,6 +60,7 @@ export class Notebook extends BaseClass {
             example.addEventListener('click', () => {
                 if (example.classList.contains('algebraic')) {
                     this.field.value = 'algebraic';
+                    this.field.dispatchEvent(new Event('change'));
                 }
                 this.input.value = example.textContent;
                 this.input.focus();
