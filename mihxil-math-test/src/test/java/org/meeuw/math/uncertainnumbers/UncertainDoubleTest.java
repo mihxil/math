@@ -24,6 +24,7 @@ import org.meeuw.math.text.TextUtils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 /**
  * @author Michiel Meeuwissen
@@ -116,7 +117,8 @@ class UncertainDoubleTest implements ScalarTheory<UncertainDoubleTest.A> {
         A b = new A(3, 0.2);
         A product = a.times(b);
         assertThat(product.value).isEqualTo(6);
-        assertThat(product.uncertainty).isEqualTo(0.4714420993730031);
+        // √(3²·0.1² + 2²·0.2² + 0.1²·0.2²)
+        assertThat(product.uncertainty).isCloseTo(Math.sqrt(0.2504), within(1e-15));
     }
 
     @Test
