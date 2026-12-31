@@ -29,6 +29,7 @@ import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.theories.abstractalgebra.FieldTheory;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.offset;
 
 class ComplexAlgebraicNumbersTest implements FieldTheory<ComplexAlgebraicNumber> {
 
@@ -87,6 +88,44 @@ class ComplexAlgebraicNumbersTest implements FieldTheory<ComplexAlgebraicNumber>
         ComplexAlgebraicNumber r = z.exactSqrt();
         assertThat(r.sqr()).isEqualTo(z);
         assertThat(r.getReal().signum() > 0 || (r.getReal().isZero() && r.getImaginary().signum() >= 0)).isTrue();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "-8      | 3 | 1 + √3i",
+        "i       | 3 | ¹⁄₂·√3 + ¹⁄₂i",
+        "-i      | 3 | ¹⁄₂·√3 - ¹⁄₂i",
+        "2 + 11i | 3 | 2 + i",
+        "-1      | 4 | ¹⁄₂·√2 + ¹⁄₂·√2i",
+        "8       | 3 | 2",
+        "-32     | 5 | ¹⁄₂ + ¹⁄₂·√5 + (√(2¹⁄₂ - ¹⁄₂·√5))i",
+    })
+    void exactRoot(String power, int n, String root) {
+        ComplexAlgebraicNumber z = structure.fromString(power);
+        ComplexAlgebraicNumber r = z.exactRoot(n);
+        assertThat(r.pow(n)).isEqualTo(z);
+        assertThat(r.toString()).isEqualTo(root);
+    }
+
+    /**
+     * The cube roots of {@code ω = (-1 + √3 i) / 2} are not written with roots: the real part of the principal one is
+     * {@code cos(2π / 9)}, a root of {@code 8 x³ - 6 x + 1}.
+     */
+    @Test
+    void cubeRootOfUnity() {
+        ComplexAlgebraicNumber omega = ComplexAlgebraicNumber.of(reals.of(RationalNumber.of(-1, 2)), sqrt(3).dividedBy(2));
+        ComplexAlgebraicNumber r = omega.exactRoot(3);
+        assertThat(r.pow(3)).isEqualTo(omega);
+        assertThat(r.getReal().minimalPolynomial().toString()).isEqualTo("¹⁄₈ - ³⁄₄·x + x³");
+        assertThat(r.getReal().doubleValue()).isCloseTo(Math.cos(2 * Math.PI / 9), offset(1e-12));
+    }
+
+    @Property(tries = 10)
+    void cubeRootCubed(@ForAll("elements") ComplexAlgebraicNumber z) {
+        ComplexAlgebraicNumber r = z.exactRoot(3);
+        assertThat(r.pow(3)).isEqualTo(z);
+        // the principal root, with an argument in (-π / 3, π / 3]
+        assertThat(z.isZero() || r.getReal().signum() > 0).isTrue();
     }
 
     @Override

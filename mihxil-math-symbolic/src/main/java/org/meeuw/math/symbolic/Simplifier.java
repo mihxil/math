@@ -24,6 +24,7 @@ import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -1102,7 +1103,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The roots of a polynomial (of {@code x⁰} first), each as often as its multiplicity, if they can be calculated
      * exactly: of degree 1 and 2, by the quadratic formula, of polynomials in {@code x²}, as the square roots of
      * the roots of that, of polynomials in {@code x³}, like {@code x³ - 2}, as the {@link #cubeRoots cube roots} of the
-     * roots of that, if they are real, and {@code 0} as a root, if the polynomial has no constant term.
+     * roots of that, and {@code 0} as a root, if the polynomial has no constant term.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Quadratic_formula">Wikipedia: Quadratic formula</a>
      */
@@ -1168,10 +1169,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The three cube roots of a real number {@code y}, if it is an {@link ExactRootElement}: {@code r}, {@code r ω} and
-     * {@code r ω²}, for {@code r} its real cube root (the negation of that of {@code -y}, if {@code y} is negative), and
-     * {@code ω = (-1 + √-3) / 2}, a primitive cube root of unity. Cube roots of numbers that are not real are not
-     * calculated.
+     * The three cube roots of a number {@code y}, if it is an {@link ExactRootElement}: {@code r}, {@code r ω} and
+     * {@code r ω²}, for {@code r} its {@link ExactRootElement#exactRoot(int) principal cube root}, or, if {@code y} is
+     * a negative real number, its real cube root, the negation of that of {@code -y} (our choice, as it is written more
+     * simply), and {@code ω = (-1 + √-3) / 2}, a primitive cube root of unity.
      *
      * @throws UnsupportedOperationException if they can't be calculated
      * @see <a href="https://en.wikipedia.org/wiki/Cube_root#Complex_numbers">Wikipedia: Cube root, Complex numbers</a>
@@ -1182,15 +1183,30 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (!(number instanceof ExactRootElement<?>)) {
             throw new UnsupportedOperationException("No exact cube roots of " + number);
         }
-        E root;
-        try {
-            root = (E) ((ExactRootElement<?>) number).exactRoot(3);
-        } catch (ArithmeticException e) {
-            // a negative number: -∛(-y)
-            root = NEGATION.apply((E) ((ExactRootElement<?>) NEGATION.apply(number)).exactRoot(3));
-        }
+        boolean real = !(number instanceof AbstractComplexNumber<?, ?, ?, ?> complex) || complex.getImaginary().isZero();
+        E root = real && isNegative(number)
+            ? NEGATION.apply(exactRoot(NEGATION.apply(number), 3))
+            : exactRoot(number, 3);
         E omega = DIVISION.apply(ADDITION.apply(NEGATION.apply(one), SQRT.apply(integer(BigInteger.valueOf(-3)))), integer(BigInteger.TWO));
         return List.of(root, MULTIPLICATION.apply(root, omega), MULTIPLICATION.apply(root, MULTIPLICATION.apply(omega, omega)));
+    }
+
+    /**
+     * The {@link ExactRootElement#exactRoot(int) principal n-th root} of a number, of an algebraic number only if it is
+     * {@link AlgebraicNumbers#exactRoot(ComplexAlgebraicNumber, int) written with roots}.
+     *
+     * @throws UnsupportedOperationException if it is not calculated
+     */
+    @SuppressWarnings("unchecked")
+    private E exactRoot(E number, int n) {
+        if (number instanceof ComplexAlgebraicNumber algebraic) {
+            return (E) AlgebraicNumbers.exactRoot(algebraic, n)
+                .orElseThrow(() -> new UnsupportedOperationException("The root " + n + " of " + number + " is not written with roots"));
+        }
+        if (!(number instanceof ExactRootElement<?> exact)) {
+            throw new UnsupportedOperationException("No exact root of " + number);
+        }
+        return (E) exact.exactRoot(n);
     }
 
     private Optional<List<E>> exact(List<E> values) {
@@ -1880,9 +1896,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         E c = base.values().iterator().next();
         int n = q.intValueExact();
-        if (base.keySet().iterator().next().isOne() && c instanceof ExactRootElement<?> exact) {
+        if (base.keySet().iterator().next().isOne() && c instanceof ExactRootElement<?>) {
             try {
-                E root = BasicAlgebraicIntOperator.POWER.apply((E) exact.exactRoot(n), p.intValueExact());
+                E root = BasicAlgebraicIntOperator.POWER.apply(exactRoot(c, n), p.intValueExact());
                 return acceptable(root) ? Optional.of(constant(root)) : Optional.empty();
             } catch (ArithmeticException | IllegalArgumentException | UnsupportedOperationException e) {
                 return Optional.empty();

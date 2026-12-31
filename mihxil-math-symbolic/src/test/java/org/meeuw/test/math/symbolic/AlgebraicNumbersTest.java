@@ -51,6 +51,10 @@ class AlgebraicNumbersTest {
         "4^(1 / 4)                  | √2                  | sqrt(2)",
         "2^(1 / 2)                  | √2                  | sqrt(2)",
         "sqrt(2^(1 / 3) / 4)        | ⁶√2 / 2             | 2^(1 / 6) / 2",
+        "(-8)^(1 / 3)               | 1 + √3 i            | 1 + sqrt(3) ⋅ \"i\"",
+        "(2 + 11 * i)^(1 / 3)       | 2 + i               | 2 + \"i\"",
+        "i^(1 / 3)                  | √3 / 2 + i / 2      | sqrt(3) / 2 + \"i\" / 2",
+        "(1 + i)^(1 / 3)            | ∛(1 + i)            | (1 + \"i\")^(1 / 3)",
     })
     void written(String formula, String unicode, String written) {
         Expression<ComplexAlgebraicNumber> expression = simplified(formula);
@@ -61,7 +65,8 @@ class AlgebraicNumbersTest {
     }
 
     /**
-     * Factored over {@code ℚ̄}: into factors of degree 1, where their roots can be written with square roots.
+     * Factored over {@code ℚ̄}: into factors of degree 1, where their roots can be written with roots. Those of
+     * {@code x⁶ + x³ + 1}, the cube roots of {@code (-1 ± √3 i) / 2}, can't be.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -77,6 +82,8 @@ class AlgebraicNumbersTest {
         "x^3 - y^3                  | (x + (1 / 2 + √3 i / 2) y) (x + (1 / 2 - √3 i / 2) y) (x - y)",
         "x^3 + x + 1                | x³ + x + 1",
         "x^6 + x^3 + 1              | x⁶ + x³ + 1",
+        "x^6 + 64                   | (x + 2 i) (x + √3 + i) (x + √3 - i) (x - 2 i) (x - √3 - i) (x - √3 + i)",
+        "x^9 - 2                    | x⁹ - 2",
     })
     void factor(String formula, String expected) {
         Expression<ComplexAlgebraicNumber> parsed = Simplifier.substitute(AST.formula(formula, FIELD), "i", new Value<>(FIELD.i()));

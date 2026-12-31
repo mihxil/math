@@ -44,6 +44,55 @@ public final class AlgebraicNumbers {
     }
 
     /**
+     * The principal {@code n}-th root of a number, if that is written with roots ({@link #withRoots}), and if it is
+     * calculated quickly: always of non-negative real numbers, and else only of those of which the real and imaginary
+     * parts are rational, or square roots of rational numbers, or sums of those, in fields of a degree of at most
+     * {@code 2} (our choice: the {@link ComplexAlgebraicNumber#exactRoot(int) calculation} of the roots of others needs a
+     * field of a high degree, and is slow).
+     * <p>
+     * So {@code ∛-8} is {@code 1 + √3 i}, and {@code ∛(2 + 11 i)} is {@code 2 + i}, but the cube roots of
+     * {@code ω = (-1 + √3 i) / 2} are not written with roots: their real parts are the roots of the irreducible
+     * {@code 8 x³ - 6 x + 1}, which has three real roots, and can't be written with real roots (casus irreducibilis).
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Casus_irreducibilis">Wikipedia: Casus irreducibilis</a>
+     * @since 1.1
+     */
+    public static Optional<ComplexAlgebraicNumber> exactRoot(ComplexAlgebraicNumber number, int n) {
+        boolean nonNegative = number.getImaginary().isZero() && number.getReal().signum() >= 0;
+        if (!nonNegative && (number.getReal().getStructure().getDegree() > 2 || number.getImaginary().getStructure().getDegree() > 2)) {
+            return Optional.empty();
+        }
+        ComplexAlgebraicNumber root = number.exactRoot(n);
+        return withRoots(root) ? Optional.of(root) : Optional.empty();
+    }
+
+    /**
+     * Whether a number is {@link #written(ComplexAlgebraicNumber) written} with rational numbers, roots (of numbers
+     * that are written with roots too) and {@code i} only, and not with the generator of a field that is not a root,
+     * like {@code α}, the root of {@code 8 x³ - 6 x + 1}.
+     *
+     * @since 1.1
+     */
+    public static boolean withRoots(ComplexAlgebraicNumber number) {
+        return withRoots(number.getReal()) && withRoots(number.getImaginary());
+    }
+
+    private static boolean withRoots(AlgebraicNumber number) {
+        if (number.isRational()) {
+            return true;
+        }
+        for (Map<AlgebraicNumber, Integer> product : number.terms().keySet()) {
+            for (AlgebraicNumber generator : product.keySet()) {
+                Optional<AlgebraicNumber> radicand = generator.getStructure().getRadicand();
+                if (radicand.isEmpty() || !withRoots(radicand.get())) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * The expression, with every number in it that is not an integer written as an expression of integers, square
      * roots and {@code i}.
      */

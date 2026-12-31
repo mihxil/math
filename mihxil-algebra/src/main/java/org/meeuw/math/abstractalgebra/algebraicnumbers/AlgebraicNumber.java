@@ -419,8 +419,10 @@ public class AlgebraicNumber extends Number implements
     /**
      * The value, approximately, in a {@link MathContext}: with bounds of it that differ less than a unit in the last
      * place of it.
+     *
+     * @since 1.1
      */
-    BigDecimal approximate(MathContext context) {
+    public BigDecimal approximate(MathContext context) {
         if (isRational()) {
             return toRational().bigDecimalValue();
         }
