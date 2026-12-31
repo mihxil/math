@@ -20,6 +20,7 @@ import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.ToLongFunction;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
@@ -305,6 +306,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                     return logarithms.get();
                 }
             }
+            if (collect && SYMMETRIC.contains(operator)) {
+                Optional<Map<Monomial<E>, E>> trigonometric = trigonometric(operator, sum(argument));
+                if (trigonometric.isPresent()) {
+                    return trigonometric.get();
+                }
+            }
             if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP) {
                 // ln(e^x) = x, for every x for which e^x is in the structure
                 return sum(inner.getOperand());
@@ -312,6 +319,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return atom(new UnaryOperation<>(operator, argument));
         }
         if (expression instanceof FunctionApplication<E> application) {
+            if (application.getFunction() == BasicFunction.ABS && collect && negatable) {
+                // |-u| = |u|
+                Map<Monomial<E>, E> argument = sum(application.getArgument());
+                if (leadingNegative(argument)) {
+                    argument = negate(argument);
+                }
+                return atom(new FunctionApplication<>(BasicFunction.ABS, expression(argument)));
+            }
             return atom(new FunctionApplication<>(application.getFunction(), simplify(application.getArgument())));
         }
         if (expression instanceof RootSum<E> rootSum) {
@@ -410,7 +425,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     private Map<Monomial<E>, E> plus(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
         Map<Monomial<E>, E> result = new LinkedHashMap<>(a);
-        b.forEach((monomial, coefficient) -> result.merge(monomial, coefficient, ADDITION::apply));
+        b.forEach((monomial, coefficient) -> add(result, monomial, coefficient));
         result.values().removeIf(this::isZero);
         return pythagoras(result);
     }
@@ -454,6 +469,145 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return sum;
     }
 
+    /**
+     * A term with a coefficient and number factors that are fractions of integers, exactly: those numbers as a fraction
+     * in lowest terms (with a positive denominator), and the other factors.
+     */
+    private record Exact<E extends AlgebraicElement<E>>(Monomial<E> symbolic, BigInteger numerator, BigInteger denominator) {
+    }
+
+    /**
+     * The term as an {@link Exact}, if its coefficient, and every number that is a factor of it, is a fraction of
+     * integers, exactly.
+     */
+    private Optional<Exact<E>> exact(Monomial<E> monomial, E coefficient) {
+        if (!divisible) {
+            return Optional.empty();
+        }
+        Optional<BigInteger[]> c = rational(coefficient);
+        if (c.isEmpty()) {
+            return Optional.empty();
+        }
+        BigInteger numerator = c.get()[0];
+        BigInteger denominator = c.get()[1];
+        Map<Expression<E>, Long> symbolic = new LinkedHashMap<>();
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            Optional<BigInteger[]> r = factor.getKey() instanceof Value<E> value && Math.abs(factor.getValue()) <= MAX_EXPONENT
+                ? rational(value.getValue()).filter(v -> v[0].signum() != 0)
+                : Optional.empty();
+            if (r.isEmpty()) {
+                symbolic.put(factor.getKey(), factor.getValue());
+                continue;
+            }
+            int k = (int) Math.abs(factor.getValue());
+            BigInteger n = r.get()[0].pow(k);
+            BigInteger d = r.get()[1].pow(k);
+            numerator = numerator.multiply(factor.getValue() > 0 ? n : d);
+            denominator = denominator.multiply(factor.getValue() > 0 ? d : n);
+        }
+        if (denominator.signum() < 0) {
+            numerator = numerator.negate();
+            denominator = denominator.negate();
+        }
+        BigInteger gcd = numerator.gcd(denominator);
+        return Optional.of(new Exact<>(new Monomial<>(Collections.unmodifiableMap(symbolic)), numerator.divide(gcd), denominator.divide(gcd)));
+    }
+
+    /**
+     * The term {@code n / d} times the factors: with {@code n / d} as its coefficient if that number is exact, and else
+     * with {@code n} as its coefficient and {@code d} as a factor to the power {@code -1}, like {@code 11 π / 5} of
+     * real numbers, of which {@code 2.2} is not exact. So that numbers stay exact, also if the elements can't always
+     * be.
+     */
+    private Map<Monomial<E>, E> exactTerm(Monomial<E> symbolic, BigInteger numerator, BigInteger denominator) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        if (numerator.signum() == 0) {
+            return result;
+        }
+        if (denominator.signum() < 0) {
+            numerator = numerator.negate();
+            denominator = denominator.negate();
+        }
+        BigInteger gcd = numerator.gcd(denominator);
+        numerator = numerator.divide(gcd);
+        denominator = denominator.divide(gcd);
+        E n = integer(numerator);
+        if (denominator.equals(BigInteger.ONE)) {
+            result.put(symbolic, n);
+            return result;
+        }
+        E reciprocal = BasicAlgebraicIntOperator.POWER.apply(integer(denominator), -1);
+        E coefficient = MULTIPLICATION.apply(n, reciprocal);
+        if (acceptable(reciprocal) && acceptable(coefficient)) {
+            result.put(symbolic, coefficient);
+        } else {
+            result.put(symbolic.times(Monomial.of(new Value<>(integer(denominator)), -1)), n);
+        }
+        return result;
+    }
+
+    private static boolean numeric(Monomial<?> monomial) {
+        return monomial.factors().keySet().stream().anyMatch(f -> f instanceof Value<?>);
+    }
+
+    /**
+     * Adds a term to a sum. If the sum of the coefficients is not exact, but they are fractions of integers, it is
+     * calculated with those, see {@link #exactTerm}. Terms that differ only in factors that are numbers are added up
+     * like that too: {@code x / 5 + 11 x / 5 = 12 x / 5}.
+     */
+    private void add(Map<Monomial<E>, E> result, Monomial<E> monomial, E coefficient) {
+        E existing = result.get(monomial);
+        if (existing != null) {
+            E sum = ADDITION.apply(existing, coefficient);
+            if (acceptable(sum) || !acceptable(existing) || !acceptable(coefficient)) {
+                result.put(monomial, sum);
+                return;
+            }
+        } else if (!numeric(monomial) && result.keySet().stream().noneMatch(Simplifier::numeric)) {
+            result.put(monomial, coefficient);
+            return;
+        }
+        Optional<Exact<E>> exact = exact(monomial, coefficient);
+        if (exact.isPresent()) {
+            for (Map.Entry<Monomial<E>, E> term : result.entrySet()) {
+                Optional<Exact<E>> other = exact(term.getKey(), term.getValue());
+                if (other.isPresent() && other.get().symbolic().equals(exact.get().symbolic())) {
+                    result.remove(term.getKey());
+                    exactTerm(exact.get().symbolic(),
+                        exact.get().numerator().multiply(other.get().denominator()).add(other.get().numerator().multiply(exact.get().denominator())),
+                        exact.get().denominator().multiply(other.get().denominator()))
+                        .forEach(result::put);
+                    return;
+                }
+            }
+            if (existing == null) {
+                exactTerm(exact.get().symbolic(), exact.get().numerator(), exact.get().denominator()).forEach(result::put);
+                return;
+            }
+        }
+        result.merge(monomial, coefficient, ADDITION::apply);
+    }
+
+    /**
+     * Adds the product of two terms to a sum, see {@link #add}. If the product of their coefficients is not exact, but
+     * they are fractions of integers, it is calculated with those.
+     */
+    private void multiply(Map<Monomial<E>, E> result, Map.Entry<Monomial<E>, E> left, Map.Entry<Monomial<E>, E> right) {
+        E product = MULTIPLICATION.apply(left.getValue(), right.getValue());
+        if (!acceptable(product) && acceptable(left.getValue()) && acceptable(right.getValue())) {
+            Optional<Exact<E>> a = exact(left.getKey(), left.getValue());
+            Optional<Exact<E>> b = exact(right.getKey(), right.getValue());
+            if (a.isPresent() && b.isPresent()) {
+                exactTerm(a.get().symbolic().times(b.get().symbolic()),
+                    a.get().numerator().multiply(b.get().numerator()),
+                    a.get().denominator().multiply(b.get().denominator()))
+                    .forEach((m, c) -> add(result, m, c));
+                return;
+            }
+        }
+        add(result, left.getKey().times(right.getKey()), product);
+    }
+
     private Map<Monomial<E>, E> negate(Map<Monomial<E>, E> a) {
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         a.forEach((monomial, coefficient) -> result.put(monomial, NEGATION.apply(coefficient)));
@@ -481,7 +635,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         for (Map.Entry<Monomial<E>, E> left : a.entrySet()) {
             for (Map.Entry<Monomial<E>, E> right : b.entrySet()) {
-                result.merge(left.getKey().times(right.getKey()), MULTIPLICATION.apply(left.getValue(), right.getValue()), ADDITION::apply);
+                multiply(result, left, right);
             }
         }
         result.values().removeIf(this::isZero);
@@ -918,7 +1072,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                     product = distributed(product, terms);
                 }
             }
-            product.forEach((m, c) -> result.merge(m, c, ADDITION::apply));
+            product.forEach((m, c) -> add(result, m, c));
         });
         result.values().removeIf(this::isZero);
         return result;
@@ -928,7 +1082,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         for (Map.Entry<Monomial<E>, E> left : a.entrySet()) {
             for (Map.Entry<Monomial<E>, E> right : b.entrySet()) {
-                result.merge(left.getKey().times(right.getKey()), MULTIPLICATION.apply(left.getValue(), right.getValue()), ADDITION::apply);
+                multiply(result, left, right);
             }
         }
         result.values().removeIf(this::isZero);
@@ -1255,8 +1409,17 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Map.Entry<Monomial<E>, E> term = base.entrySet().iterator().next();
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         E coefficient = BasicAlgebraicIntOperator.POWER.apply(term.getValue(), (int) n);
-        if (acceptable(coefficient)) {
+        Optional<Exact<E>> exact = acceptable(coefficient) && !numeric(term.getKey()) ? Optional.empty() : exact(term.getKey(), term.getValue());
+        if (acceptable(coefficient) && exact.isEmpty()) {
             result.put(term.getKey().power(n), coefficient);
+        } else if (exact.isPresent()) {
+            // calculated with the integers
+            int k = (int) Math.abs(n);
+            BigInteger numerator = exact.get().numerator().pow(k);
+            BigInteger denominator = exact.get().denominator().pow(k);
+            result = n > 0
+                ? exactTerm(exact.get().symbolic().power(n), numerator, denominator)
+                : exactTerm(exact.get().symbolic().power(n), denominator, numerator);
         } else {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
@@ -1577,6 +1740,224 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return Optional.of(result);
     }
 
+    /**
+     * The functions that are {@link #trigonometric even or odd}.
+     */
+    private static final Set<AlgebraicUnaryOperator> SYMMETRIC = Set.of(SIN, COS, TAN, COT, SINH, COSH, ASIN, ATAN);
+
+    /**
+     * The functions of which the period is {@code 2π}, or, if they are in {@link #HALF_PERIOD} too, {@code π}.
+     */
+    private static final Set<AlgebraicUnaryOperator> PERIODIC = Set.of(SIN, COS, TAN, COT);
+
+    private static final Set<AlgebraicUnaryOperator> HALF_PERIOD = Set.of(TAN, COT);
+
+    /**
+     * A trigonometric (or hyperbolic) function of a sum, if more can be said about it:
+     * <ul>
+     *     <li>its value, if the sum is a multiple of {@code π / 12}, and it has one: {@code sin(π / 6) = 1 / 2},
+     *     {@code cos(3 π / 4) = -√2 / 2}, {@code tan(π / 12) = 2 - √3},</li>
+     *     <li>a multiple of the period taken from it, so that the multiple of {@code π} in it is more than minus half
+     *     a period, and at most half a period: {@code sin(x + 2 π) = sin(x)}, {@code tan(x + π) = tan(x)},</li>
+     *     <li>a multiple of {@code π / 2} taken from it: {@code sin(x + π) = -sin(x)}, {@code sin(x + π / 2) = cos(x)},
+     *     {@code tan(x + π / 2) = -cot(x)},</li>
+     *     <li>the minus sign taken from it, if its first term, as written, has one: of the odd functions,
+     *     {@code sin(-x) = -sin(x)}, and of the even ones {@code cos(-x) = cos(x)}. So {@code sin(π - x) = sin(x)}.</li>
+     * </ul>
+     * That the first term is not negative is our choice, to have only one form of a function of {@code u} and of
+     * {@code -u}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Trigonometric_functions#Simple_algebraic_values">Wikipedia: Trigonometric functions, Simple algebraic values</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Exact_trigonometric_values#Common_angles">Wikipedia: Exact trigonometric values, Common angles</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Shifts_and_periodicity">Wikipedia: List of trigonometric identities, Shifts and periodicity</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Even_and_odd_functions">Wikipedia: Even and odd functions</a>
+     */
+    private Optional<Map<Monomial<E>, E>> trigonometric(AlgebraicUnaryOperator operator, Map<Monomial<E>, E> argument) {
+        boolean odd = operator != COS && operator != COSH;
+        Map<Monomial<E>, E> rest = new LinkedHashMap<>(argument);
+        // the multiple of π, as numerator and denominator
+        BigInteger[] multiple = {BigInteger.ZERO, BigInteger.ONE};
+        Expression<E> pi = null;
+        if (PERIODIC.contains(operator)) {
+            for (Map.Entry<Monomial<E>, E> term : argument.entrySet()) {
+                Optional<Expression<E>> constant = pi(term.getKey());
+                Optional<BigInteger[]> m = constant.flatMap(c -> rational(term.getKey().times(Monomial.of(c, -1)), term.getValue()));
+                if (m.isPresent()) {
+                    pi = constant.get();
+                    multiple = m.get();
+                    rest.remove(term.getKey());
+                    break;
+                }
+            }
+        }
+        boolean minus = false;
+        if (negatable && leadingNegative(rest)) {
+            rest = negate(rest);
+            multiple = new BigInteger[]{multiple[0].negate(), multiple[1]};
+            minus = odd;
+        }
+        if (pi == null && !(rest.isEmpty() && PERIODIC.contains(operator))) {
+            if (!minus && rest.equals(argument)) {
+                return Optional.empty();
+            }
+            Map<Monomial<E>, E> result = atom(new UnaryOperation<>(operator, expression(rest)));
+            return Optional.of(minus ? negate(result) : result);
+        }
+        // reduced to more than minus half a period, and at most half a period
+        BigInteger period = BigInteger.valueOf(HALF_PERIOD.contains(operator) ? 1 : 2);
+        BigInteger numerator = multiple[0];
+        BigInteger denominator = multiple[1];
+        // the number of periods: ⌈(n / d - p / 2) / p⌉ = -⌊-(2 n - p d) / (2 p d)⌋
+        BigInteger shifts = IntegerUtils.floorDiv(period.multiply(denominator).subtract(numerator.multiply(BigInteger.TWO)),
+            period.multiply(denominator).multiply(BigInteger.TWO)).negate();
+        BigInteger reduced = numerator.subtract(shifts.multiply(period).multiply(denominator));
+        if (rest.isEmpty() && reduced.signum() < 0) {
+            // like cos(-π / 5) = cos(π / 5)
+            reduced = reduced.negate();
+            minus ^= odd;
+        }
+        Map<Monomial<E>, E> multipleOfPi = pi == null ? constant(zero) : times(fraction(reduced, denominator), atom(pi));
+        Map<Monomial<E>, E> result;
+        if (rest.isEmpty()) {
+            Optional<Map<Monomial<E>, E>> value = BigInteger.valueOf(12).mod(denominator).signum() == 0
+                ? exactValue(operator, reduced.multiply(BigInteger.valueOf(12)).divide(denominator).intValueExact())
+                : Optional.empty();
+            result = value.orElseGet(() -> atom(new UnaryOperation<>(operator, expression(multipleOfPi))));
+        } else if (BigInteger.TWO.mod(denominator).signum() == 0) {
+            result = shifted(operator, reduced.multiply(BigInteger.TWO).divide(denominator).intValueExact(), expression(rest));
+        } else {
+            result = atom(new UnaryOperation<>(operator, expression(plus(rest, multipleOfPi))));
+        }
+        return Optional.of(minus ? negate(result) : result);
+    }
+
+    /**
+     * The function of {@code u + h π / 2}, as a function of {@code u}.
+     */
+    private Map<Monomial<E>, E> shifted(AlgebraicUnaryOperator operator, int h, Expression<E> u) {
+        if (h == 0) {
+            return atom(new UnaryOperation<>(operator, u));
+        }
+        if (operator == TAN || operator == COT) {
+            // h is 1: tan(u + π / 2) = -cot(u), cot(u + π / 2) = -tan(u)
+            return negate(atom(new UnaryOperation<>(operator == TAN ? COT : TAN, u)));
+        }
+        // sin(u + h π / 2) is sin(u), cos(u), -sin(u), -cos(u), for h = 0, 1, 2, 3 (or -1)
+        int quarter = Math.floorMod(h + (operator == COS ? 1 : 0), 4);
+        Map<Monomial<E>, E> result = atom(new UnaryOperation<>(quarter % 2 == 0 ? SIN : COS, u));
+        return quarter >= 2 ? negate(result) : result;
+    }
+
+    /**
+     * The value of the function of {@code m π / 12}, with {@code m} more than minus half a period, and at most half a
+     * period, if it has one, and it is one of the known values.
+     */
+    private Optional<Map<Monomial<E>, E>> exactValue(AlgebraicUnaryOperator operator, int m) {
+        if (operator == COS) {
+            // cos(θ) = sin(π / 2 - θ)
+            int shifted = 6 - m;
+            return exactValue(SIN, shifted > 12 ? shifted - 24 : shifted);
+        }
+        if (operator == COT) {
+            // cot(θ) = tan(π / 2 - θ)
+            int shifted = 6 - m;
+            return exactValue(TAN, shifted > 6 ? shifted - 12 : shifted);
+        }
+        if (m < 0) {
+            return exactValue(operator, -m).map(this::negate);
+        }
+        if (operator == SIN && m > 6) {
+            return exactValue(SIN, 12 - m);
+        }
+        Map<Monomial<E>, E> root2 = root(constant(integer(BigInteger.TWO)));
+        Map<Monomial<E>, E> root3 = root(constant(integer(BigInteger.valueOf(3))));
+        Map<Monomial<E>, E> root6 = root(constant(integer(BigInteger.valueOf(6))));
+        Map<Monomial<E>, E> quarter = fraction(BigInteger.ONE, BigInteger.valueOf(4));
+        Map<Monomial<E>, E> half = fraction(BigInteger.ONE, BigInteger.TWO);
+        if (operator == SIN) {
+            return Optional.of(switch (m) {
+                case 0 -> constant(zero);
+                case 1 -> times(plus(root6, negate(root2)), quarter);
+                case 2 -> half;
+                case 3 -> times(root2, half);
+                case 4 -> times(root3, half);
+                case 5 -> times(plus(root6, root2), quarter);
+                default -> constant(one);
+            });
+        }
+        // tan
+        return switch (m) {
+            case 0 -> Optional.of(constant(zero));
+            case 1 -> Optional.of(plus(constant(integer(BigInteger.TWO)), negate(root3)));
+            case 2 -> Optional.of(times(root3, fraction(BigInteger.ONE, BigInteger.valueOf(3))));
+            case 3 -> Optional.of(constant(one));
+            case 4 -> Optional.of(root3);
+            case 5 -> Optional.of(plus(constant(integer(BigInteger.TWO)), root3));
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * The factor that is {@code π} in a monomial, if it is one of its factors, to the power {@code 1}.
+     */
+    private Optional<Expression<E>> pi(Monomial<E> monomial) {
+        return monomial.factors().entrySet().stream()
+            .filter(f -> f.getValue() == 1 && f.getKey() instanceof Variable<E> variable
+                && Set.of("pi", "π", "𝜋").contains(variable.getName()) && structure.getConstant(variable.getName()).isPresent())
+            .map(Map.Entry::getKey)
+            .findFirst();
+    }
+
+    /**
+     * A term that is a number, as a fraction of integers, if it is one: its coefficient times the numbers that are its
+     * factors (like {@code 3⁻¹} of real numbers).
+     */
+    private Optional<BigInteger[]> rational(Monomial<E> monomial, E coefficient) {
+        Optional<BigInteger[]> result = rational(coefficient);
+        if (result.isEmpty()) {
+            return result;
+        }
+        BigInteger numerator = result.get()[0];
+        BigInteger denominator = result.get()[1];
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            if (!(factor.getKey() instanceof Value<E> value) || Math.abs(factor.getValue()) > MAX_EXPONENT) {
+                return Optional.empty();
+            }
+            Optional<BigInteger[]> r = rational(value.getValue());
+            if (r.isEmpty() || r.get()[0].signum() == 0) {
+                return Optional.empty();
+            }
+            int n = (int) Math.abs(factor.getValue());
+            BigInteger[] power = {r.get()[0].pow(n), r.get()[1].pow(n)};
+            if (factor.getValue() < 0) {
+                power = new BigInteger[]{power[1], power[0]};
+            }
+            numerator = numerator.multiply(power[0]);
+            denominator = denominator.multiply(power[1]);
+        }
+        if (denominator.signum() < 0) {
+            numerator = numerator.negate();
+            denominator = denominator.negate();
+        }
+        BigInteger gcd = numerator.gcd(denominator);
+        return Optional.of(new BigInteger[]{numerator.divide(gcd), denominator.divide(gcd)});
+    }
+
+    /**
+     * Whether the sum, as it is {@link #expression(Map) written}, starts with a minus sign.
+     */
+    private boolean leadingNegative(Map<Monomial<E>, E> sum) {
+        if (sum.isEmpty()) {
+            return false;
+        }
+        Expression<E> first = expression(sum);
+        while (first instanceof BinaryOperation<E> binary && (binary.getOperator() == ADDITION || binary.getOperator() == SUBTRACTION)) {
+            first = binary.getLeft();
+        }
+        return (first instanceof UnaryOperation<E> unary && unary.getOperator() == NEGATION)
+            || (first instanceof Value<E> value && isNegative(value.getValue()));
+    }
+
     private Optional<Long> integer(Map<Monomial<E>, E> sum) {
         if (sum.isEmpty()) {
             return Optional.of(0L);
@@ -1676,6 +2057,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         // the factors in the order in which they are written
         List<Expression<E>> factors = sum.keySet().stream()
             .flatMap(m -> m.factors().keySet().stream())
+            // not numbers, like the 3 of √3 / 3
+            .filter(f -> !(f instanceof Value<E>))
             .distinct()
             .sorted(Comparator.comparingInt((Expression<E> f) -> kind(f, structure)).thenComparing(ExpressionFormatter::unicode))
             .toList();

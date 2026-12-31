@@ -101,7 +101,7 @@ class SimplifierTest {
         "cosh(x)^2 + sinh(x)^2          | cosh(x)² + sinh(x)²",
         "1 / 3                          | 1 / 3",
         "x^2 * 0.5^2                    | x² / 4",
-        "x^2 * 0.1^2                    | 0.1² x²",
+        "x^2 * 0.1^2                    | x² / 100",
         "-2^2 + x                       | x - 4",
         "(-2)^2 + x                     | x + 4",
         "-x^2                           | -x²",
@@ -131,7 +131,7 @@ class SimplifierTest {
         "sqrt(2)^3                      ; 2 √2",
         "1 / sqrt(2) - sqrt(2) / 2      ; 0",
         "1 / (sqrt(2) - 1)              ; √2 + 1",
-        "2 / (3 - sqrt(3))              ; (√3 + 3) / 3",
+        "2 / (3 - sqrt(3))              ; √3 / 3 + 1",
         "sqrt(x) * sqrt(x)              ; x",
         "sqrt(x)^3                      ; x √x",
         "x / sqrt(x)                    ; √x",
@@ -150,6 +150,102 @@ class SimplifierTest {
     })
     void roots(String formula, String expected) {
         check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * Trigonometric functions of multiples of {@code π / 12}, periods and multiples of {@code π / 2} taken from their
+     * arguments, and even and odd functions of a negative argument.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "sin(0)                         ; 0",
+        "cos(0)                         ; 1",
+        "sin(pi)                        ; 0",
+        "cos(pi)                        ; -1",
+        "sin(pi / 2)                    ; 1",
+        "sin(pi / 4)                    ; √2 / 2",
+        "sin(-pi / 4)                   ; -√2 / 2",
+        "2 * sin(pi / 6)                ; 1",
+        "cos(pi / 3)                    ; 0.5",
+        "cos(-2 * pi / 3)               ; -0.5",
+        "sin(7 * pi / 3)                ; √3 / 2",
+        "sin(3 * pi / 2)                ; -1",
+        "cos(pi / 4)^2                  ; 0.5",
+        "tan(pi / 4)                    ; 1",
+        "tan(5 * pi / 6)                ; -√3 / 3",
+        "cot(pi / 3)                    ; √3 / 3",
+        "tan(pi / 12)                   ; -√3 + 2",
+        "cos(5 * pi / 12)               ; -√2 / 4 + √6 / 4",
+        "tan(pi / 2)                    ; tan(π / 2)",
+        "sin(pi / 5)                    ; sin(π / 5)",
+        "sin(11 * pi / 5)               ; sin(π / 5)",
+        "cos(9 * pi / 5)                ; cos(π / 5)",
+        "sin(x + 2 * pi)                ; sin(x)",
+        "cos(x - 3 * pi)                ; -cos(x)",
+        "sin(pi - x)                    ; sin(x)",
+        "cos(x + pi / 2)                ; -sin(x)",
+        "tan(x + pi)                    ; tan(x)",
+        "tan(x + pi / 2)                ; -cot(x)",
+        "sin(pi / 3 - x)                ; -sin(x - π / 3)",
+        "sin(2 * x + pi / 3)            ; sin(2 x + π / 3)",
+        "sin(-x)                        ; -sin(x)",
+        "sin(-x) + sin(x)               ; 0",
+        "cos(-x)                        ; cos(x)",
+        "sin(x)^2 + cos(-x)^2           ; 1",
+        "sin(y - x)                     ; -sin(x - y)",
+        "sinh(-x)                       ; -sinh(x)",
+        "cosh(-x)                       ; cosh(x)",
+        "atan(-x)                       ; -atan(x)",
+        "abs(-x)                        ; |x|",
+        "abs(1 - x)                     ; |x - 1|",
+    })
+    void trigonometric(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * Fractions of integers stay exact, also of real numbers, of which a number like {@code 2.2} is not: they are
+     * calculated with the integers.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "11 * pi / 5                    ; 11 π / 5",
+        "x / 5 + 11 * x / 5             ; 12 x / 5",
+        "3 * x / 15                     ; x / 5",
+        "(11 * x / 5)^2                 ; 121 x² / 25",
+        "0.1 + 0.2                      ; 3 / 10",
+    })
+    void exactFractions(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * The values of the trigonometric functions of the multiples of {@code π / 12} that are calculated are their values.
+     */
+    @Test
+    void trigonometricValues() {
+        for (String function : List.of("sin", "cos", "tan", "cot")) {
+            for (int m = -30; m <= 30; m++) {
+                String formula = function + "(" + m + " * pi / 12)";
+                Expression<RealNumber> simplified = Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE);
+                if (!ExpressionFormatter.unicode(simplified).contains(function)) {
+                    double angle = m * Math.PI / 12;
+                    double expected = switch (function) {
+                        case "sin" -> Math.sin(angle);
+                        case "cos" -> Math.cos(angle);
+                        case "tan" -> Math.tan(angle);
+                        default -> 1 / Math.tan(angle);
+                    };
+                    assertThat(simplified.eval().doubleValue())
+                        .as("%s = %s", formula, ExpressionFormatter.unicode(simplified))
+                        .isCloseTo(expected, within(1e-9));
+                } else {
+                    // only where it has no value
+                    assertThat(function).as(formula).isIn("tan", "cot");
+                    assertThat(Math.floorMod(m, 12)).as(formula).isEqualTo(function.equals("tan") ? 6 : 0);
+                }
+            }
+        }
     }
 
     /**

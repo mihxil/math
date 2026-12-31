@@ -47,6 +47,20 @@ class IntegerUtilsTest {
         assertThat(IntegerUtils.gcd(8, -12)).isEqualTo(4);
     }
 
+    @Test
+    void floorDiv() {
+        for (long a = -12; a <= 12; a++) {
+            for (long b = -5; b <= 5; b++) {
+                if (b != 0) {
+                    assertThat(IntegerUtils.floorDiv(BigInteger.valueOf(a), BigInteger.valueOf(b)))
+                        .as("⌊%d / %d⌋", a, b)
+                        .isEqualTo(BigInteger.valueOf(Math.floorDiv(a, b)));
+                }
+            }
+        }
+        assertThatThrownBy(() -> IntegerUtils.floorDiv(BigInteger.ONE, BigInteger.ZERO)).isInstanceOf(ArithmeticException.class);
+    }
+
 
     @Test
     void digits() {

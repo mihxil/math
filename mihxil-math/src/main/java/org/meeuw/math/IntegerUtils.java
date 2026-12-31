@@ -345,6 +345,22 @@ public final class IntegerUtils {
         return (int) gcdByEuclidsAlgorithm(n1, n2);
     }
 
+    /**
+     * The largest integer that is at most {@code a / b}, like {@link Math#floorDiv(long, long)}, but of
+     * {@link BigInteger}s, of which {@link BigInteger#divide(BigInteger)} rounds towards zero: {@code ⌊-7 / 2⌋ = -4}.
+     *
+     * @param a the dividend
+     * @param b the divisor
+     * @return {@code ⌊a / b⌋}
+     * @throws ArithmeticException if {@code b} is zero
+     * @see <a href="https://en.wikipedia.org/wiki/Floor_and_ceiling_functions">Wikipedia: Floor and ceiling functions</a>
+     * @since 1.1
+     */
+    public static BigInteger floorDiv(BigInteger a, BigInteger b) {
+        BigInteger[] division = a.divideAndRemainder(b);
+        return division[1].signum() != 0 && division[1].signum() != b.signum() ? division[0].subtract(BigInteger.ONE) : division[0];
+    }
+
 
     /**
      * Straightforward implementation of the factorial function.
