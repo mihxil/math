@@ -15,7 +15,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
 - `Plot[...]` draws it, like [.try]`Plot[sin(x)]` (from -5 to 5), or more at once, in a range: [.try]`Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]`
 - `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it, and so does clicking an underlined example here.
 - the arrow keys bring back what was entered before
-- the numbers are real, or, if you choose ℚ̄, algebraic: then `i` is the imaginary unit, numbers and their square roots are exact, like [.try.algebraic]`sqrt(2) * sqrt(8)`, which is `4`, and [.try.algebraic]`sqrt(-4)`, which is `2 i`, and they are written with square roots and `i`. There are no functions like `sin` then.
+- the numbers are real, or, if you choose ℚ̄, algebraic: then `i` is the imaginary unit, numbers and their square roots are exact, like [.try.algebraic]`sqrt(2) * sqrt(8)`, which is `4`, and [.try.algebraic]`sqrt(-4)`, which is `2 i`, and they are written with square roots and `i`. `Factor` then also splits into factors of degree 1, like [.try.algebraic]`Factor[x^2 + 1]`. There are no functions like `sin` then.
 ====
 
 ++++
@@ -62,6 +62,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
     <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
+    <option value="Factor[x^4 + 1]">in ℚ̄: factored into linear factors</option>
     <option value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
     <option value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
     <option value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>

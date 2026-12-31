@@ -23,6 +23,7 @@ import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.operators.AlgebraicBinaryOperator;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.NEGATION;
@@ -54,6 +55,10 @@ public final class AlgebraicNumbers {
             return new IntPowerOperation<>(written(power.getLeft()), written(power.getRight()), power.getMaxExponent());
         }
         if (expression instanceof BinaryOperation<ComplexAlgebraicNumber> binary) {
+            if ((binary.getOperator() == ADDITION || binary.getOperator() == SUBTRACTION) && binary.getRight() instanceof Value<ComplexAlgebraicNumber>) {
+                // x - (√2 / 2 + √2 i / 2) as x - √2 / 2 - √2 i / 2
+                return appended(written(binary.getLeft()), binary.getOperator(), written(binary.getRight()));
+            }
             return new BinaryOperation<>(binary.getOperator(), written(binary.getLeft()), written(binary.getRight()));
         }
         if (expression instanceof UnaryOperation<ComplexAlgebraicNumber> unary) {
@@ -63,6 +68,20 @@ public final class AlgebraicNumbers {
             return new FunctionApplication<>(application.getFunction(), written(application.getArgument()));
         }
         return expression;
+    }
+
+    /**
+     * {@code a + b} or {@code a - b}, with the terms of {@code b}, if it is a sum, as terms of it.
+     */
+    private static Expression<ComplexAlgebraicNumber> appended(Expression<ComplexAlgebraicNumber> a, AlgebraicBinaryOperator operator, Expression<ComplexAlgebraicNumber> b) {
+        if (b instanceof BinaryOperation<ComplexAlgebraicNumber> sum && (sum.getOperator() == ADDITION || sum.getOperator() == SUBTRACTION)) {
+            AlgebraicBinaryOperator last = operator == SUBTRACTION ? (sum.getOperator() == ADDITION ? SUBTRACTION : ADDITION) : sum.getOperator();
+            return new BinaryOperation<>(last, appended(a, operator, sum.getLeft()), sum.getRight());
+        }
+        if (b instanceof UnaryOperation<ComplexAlgebraicNumber> negation && negation.getOperator() == NEGATION) {
+            return new BinaryOperation<>(operator == SUBTRACTION ? ADDITION : SUBTRACTION, a, negation.getOperand());
+        }
+        return new BinaryOperation<>(operator, a, b);
     }
 
     /**

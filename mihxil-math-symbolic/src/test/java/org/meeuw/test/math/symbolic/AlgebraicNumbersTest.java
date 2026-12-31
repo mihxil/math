@@ -52,4 +52,22 @@ class AlgebraicNumbersTest {
         // and read again, it is the same
         assertThat(ExpressionFormatter.unicode(simplified(written))).isEqualTo(unicode);
     }
+
+    /**
+     * Factored over {@code ℚ̄}: into factors of degree 1, where their roots can be written with square roots.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 - 2                    | (x + √2) (x - √2)",
+        "x^2 + 1                    | (x + i) (x - i)",
+        "x^2 + x + 1                | (x + 1 / 2 + √3 i / 2) (x + 1 / 2 - √3 i / 2)",
+        "x^4 - 4                    | (x + √2) (x + √2 i) (x - √2) (x - √2 i)",
+        "x^2 - 2 * sqrt(2) * x + 2  | (x - √2)²",
+        "x^2 + y^2                  | (x + i y) (x - i y)",
+        "x^3 - 2                    | x³ - 2",
+    })
+    void factor(String formula, String expected) {
+        Expression<ComplexAlgebraicNumber> parsed = Simplifier.substitute(AST.formula(formula, FIELD), "i", new Value<>(FIELD.i()));
+        assertThat(ExpressionFormatter.unicode(AlgebraicNumbers.written(Simplifier.factor(parsed, FIELD)))).isEqualTo(expected);
+    }
 }

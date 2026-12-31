@@ -104,15 +104,21 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * {@code 2 sin(x) cos(x) = sin(2 x)}. Not when they are {@link #trigExpand expanded}.
      */
     private final boolean contract;
+    /**
+     * Whether {@link #factor} splits polynomials into factors of degree 1, with their roots, if they can be calculated
+     * exactly.
+     */
+    private final boolean splitting;
 
     Simplifier(AlgebraicStructure<E> structure) {
-        this(structure, true);
+        this(structure, true, false);
     }
 
     @SuppressWarnings("unchecked")
-    private Simplifier(AlgebraicStructure<E> structure, boolean contract) {
+    private Simplifier(AlgebraicStructure<E> structure, boolean contract, boolean splitting) {
         this.structure = structure;
         this.contract = contract;
+        this.splitting = splitting;
         this.zero = structure instanceof AdditiveMonoid<?> monoid ? (E) monoid.zero() : null;
         this.one = structure instanceof MultiplicativeMonoid<?> monoid ? (E) monoid.one() : null;
         Set<AlgebraicBinaryOperator> operators = structure.getSupportedOperators();
@@ -186,7 +192,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * @since 1.1
      */
     public static <E extends AlgebraicElement<E>> Expression<E> trigExpand(Expression<E> expression, AlgebraicStructure<E> structure) {
-        Simplifier<E> simplifier = new Simplifier<>(structure, false);
+        Simplifier<E> simplifier = new Simplifier<>(structure, false, false);
         if (!simplifier.collect) {
             return simplify(expression, structure);
         }
@@ -222,6 +228,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * factors are irreducible (over the rational numbers), so {@code x⁴ + 4} is {@code (x² + 2 x + 2) (x² - 2 x + 2)},
      * and {@code x⁴ + 1} stays as it is (see {@link MultivariatePolynomial#factor(MultivariatePolynomial)}), but for
      * polynomials too large to factor quickly, of which some factors may be not found.
+     * <p>
+     * In a structure in which square roots, also of negative numbers, are exact, like the algebraic numbers of
+     * {@code ℚ̄}, those factors are split further into factors of degree 1, if their roots can be calculated with square
+     * roots: of degree 2, by the quadratic formula, and polynomials in {@code x²} of which that is so, like
+     * {@code x⁴ + 1}, also if their coefficients are not rational. So {@code x² - 2} is {@code (x - √2) (x + √2)}, and
+     * {@code x² + 1} is {@code (x - i) (x + i)}. Like the homogeneous polynomials in two variables: {@code x² + y²} is
+     * {@code (x - i y) (x + i y)}. Factors of which the roots are not like that, like {@code x³ - 2}, stay as they
+     * are.
      *
      * @param structure the structure of its elements, in which it must be possible to divide
      * @return an expression of the same value, for any values of its variables (that it has a value for)
@@ -230,7 +244,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * @since 1.1
      */
     public static <E extends AlgebraicElement<E>> Expression<E> factor(Expression<E> expression, AlgebraicStructure<E> structure) {
-        Simplifier<E> simplifier = new Simplifier<>(structure);
+        Simplifier<E> simplifier = new Simplifier<>(structure, true, true);
         if (!simplifier.collect || !simplifier.divisible || !simplifier.negatable) {
             return simplify(expression, structure);
         }
@@ -864,7 +878,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (fraction.numerator().isEmpty()) {
             return new Value<>(zero);
         }
-        Factored<E> numerator = factored(fraction.numerator());
+        Factored<E> numerator = split(factored(fraction.numerator()));
         E coefficient = numerator.coefficient();
         // the integer the coefficient is still to be divided by, like 3 for real numbers, or 2 for 0.5
         BigInteger divisor = BigInteger.ONE;
@@ -875,7 +889,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         List<Denominator<E>> denominators = new ArrayList<>();
         for (Denominator<E> d : fraction.denominators()) {
-            Factored<E> factored = factored(d.polynomial());
+            Factored<E> factored = split(factored(d.polynomial()));
             E number = BasicAlgebraicIntOperator.POWER.apply(factored.coefficient(), (int) d.exponent());
             E divided = DIVISION.apply(coefficient, number);
             Optional<BigInteger[]> a = rational(coefficient);
@@ -976,6 +990,150 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             factors.add(new Denominator<>(sum, exponent));
         });
         return new Factored<>(coefficient, factors);
+    }
+
+    /**
+     * The factors {@link #split(Map) split} into factors of degree 1, if {@link #splitting}.
+     */
+    private Factored<E> split(Factored<E> factored) {
+        if (!splitting || !exactRoots()) {
+            return factored;
+        }
+        E coefficient = factored.coefficient();
+        List<Denominator<E>> factors = new ArrayList<>();
+        for (Denominator<E> factor : factored.factors()) {
+            Optional<Factored<E>> split = split(factor.polynomial());
+            if (split.isEmpty()) {
+                factors.add(factor);
+                continue;
+            }
+            coefficient = MULTIPLICATION.apply(coefficient, BasicAlgebraicIntOperator.POWER.apply(split.get().coefficient(), (int) factor.exponent()));
+            for (Denominator<E> f : split.get().factors()) {
+                factors.add(new Denominator<>(f.polynomial(), f.exponent() * factor.exponent()));
+            }
+        }
+        return new Factored<>(coefficient, factors);
+    }
+
+    /**
+     * Whether square roots, also of negative numbers, can be calculated exactly, like those of the algebraic numbers.
+     */
+    private boolean exactRoots() {
+        if (!structure.getSupportedUnaryOperators().contains(SQRT) || !negatable) {
+            return false;
+        }
+        try {
+            return acceptable(SQRT.apply(NEGATION.apply(one)));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The polynomial, in one variable, or homogeneous in two, as a number times factors of degree 1, if its
+     * {@link #roots} can be calculated: {@code a (x - r₁) (x - r₂) ...}, and {@code a (x - r₁ y) (x - r₂ y) ...}.
+     */
+    private Optional<Factored<E>> split(Map<Monomial<E>, E> polynomial) {
+        List<Expression<E>> variables = polynomial.keySet().stream()
+            .flatMap(m -> m.factors().keySet().stream())
+            .distinct()
+            .sorted(Comparator.comparingInt((Expression<E> f) -> kind(f, structure)).thenComparing(ExpressionFormatter::unicode))
+            .toList();
+        if (variables.isEmpty() || variables.size() > 2 || variables.stream().anyMatch(v -> v instanceof Value<E>)
+            || polynomial.keySet().stream().anyMatch(m -> m.factors().values().stream().anyMatch(e -> e < 0 || e > MAX_EXPONENT))) {
+            return Optional.empty();
+        }
+        Expression<E> x = variables.get(0);
+        Expression<E> y = variables.size() == 2 ? variables.get(1) : null;
+        long degree = polynomial.keySet().stream().mapToLong(Monomial::degree).max().orElse(0);
+        if (y != null && polynomial.keySet().stream().anyMatch(m -> m.degree() != degree)) {
+            // not homogeneous
+            return Optional.empty();
+        }
+        List<E> coefficients = coefficients(polynomial, x);
+        if (coefficients.size() < 3) {
+            return Optional.empty();
+        }
+        Optional<List<E>> roots = roots(coefficients);
+        if (roots.isEmpty()) {
+            return Optional.empty();
+        }
+        Map<E, Long> multiplicities = new LinkedHashMap<>();
+        roots.get().forEach(r -> multiplicities.merge(r, 1L, Long::sum));
+        List<Denominator<E>> factors = new ArrayList<>();
+        multiplicities.forEach((r, multiplicity) -> {
+            // x - r, or x - r y
+            Map<Monomial<E>, E> factor = new LinkedHashMap<>();
+            factor.put(Monomial.of(x, 1), one);
+            if (!isZero(r)) {
+                factor.put(y == null ? Monomial.one() : Monomial.of(y, 1), NEGATION.apply(r));
+            }
+            factors.add(new Denominator<>(factor, multiplicity));
+        });
+        return Optional.of(new Factored<>(coefficients.get(coefficients.size() - 1), factors));
+    }
+
+    /**
+     * The roots of a polynomial (of {@code x⁰} first), each as often as its multiplicity, if they can be calculated
+     * exactly: of degree 1 and 2, by the quadratic formula, and of polynomials in {@code x²}, as the square roots of
+     * the roots of that, and {@code 0} as a root, if the polynomial has no constant term.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Quadratic_formula">Wikipedia: Quadratic formula</a>
+     */
+    private Optional<List<E>> roots(List<E> polynomial) {
+        List<E> c = trimmed(polynomial);
+        int degree = c.size() - 1;
+        if (degree <= 0) {
+            return Optional.of(new ArrayList<>());
+        }
+        try {
+            if (isZero(c.get(0))) {
+                return roots(c.subList(1, c.size())).map(r -> {
+                    List<E> result = new ArrayList<>(r);
+                    result.add(zero);
+                    return result;
+                });
+            }
+            if (degree == 1) {
+                return exact(List.of(NEGATION.apply(DIVISION.apply(c.get(0), c.get(1)))));
+            }
+            if (degree == 2) {
+                E a = c.get(2);
+                E b = c.get(1);
+                E discriminant = SUBTRACTION.apply(MULTIPLICATION.apply(b, b), MULTIPLICATION.apply(integer(BigInteger.valueOf(4)), MULTIPLICATION.apply(a, c.get(0))));
+                E root = SQRT.apply(discriminant);
+                E twoA = MULTIPLICATION.apply(integer(BigInteger.TWO), a);
+                E minusB = NEGATION.apply(b);
+                return exact(List.of(DIVISION.apply(ADDITION.apply(minusB, root), twoA), DIVISION.apply(SUBTRACTION.apply(minusB, root), twoA)));
+            }
+            boolean even = true;
+            for (int i = 1; i < c.size(); i += 2) {
+                even &= isZero(c.get(i));
+            }
+            if (even) {
+                List<E> inSquare = new ArrayList<>();
+                for (int i = 0; i < c.size(); i += 2) {
+                    inSquare.add(c.get(i));
+                }
+                Optional<List<E>> squares = roots(inSquare);
+                if (squares.isPresent()) {
+                    List<E> result = new ArrayList<>();
+                    for (E square : squares.get()) {
+                        E root = SQRT.apply(square);
+                        result.add(root);
+                        result.add(NEGATION.apply(root));
+                    }
+                    return exact(result);
+                }
+            }
+        } catch (RuntimeException e) {
+            // not calculated
+        }
+        return Optional.empty();
+    }
+
+    private Optional<List<E>> exact(List<E> values) {
+        return values.stream().allMatch(this::acceptable) ? Optional.of(values) : Optional.empty();
     }
 
     /**
