@@ -1,3 +1,4 @@
+// suppress inspection "AsciiDocAttributeShouldBeDefined" for whole file
 = Algebraic interfaces for Java
 algebraic structures, physics, statistics, time, shapes and theories
 Michiel Meeuwissen <michiel.meeuwissen@gmail.com>
@@ -41,6 +42,8 @@ really obeys the rules of its structure.
 On top of that there are more practical things: numbers that keep track of their uncertainty, physical values with units
 that can be converted between all kinds of systems of measurements, running statistics, and parsing of dates like
 'tomorrow'.
+
+Also, some other mathematical things are implemented, like a parser for expressions of algebraic elements, and symbolic manipulation of those expressions (simplifying, differentiating, integrating, factoring), and representation of two and three-dimensional shapes, which can be drawn as SVG.
 
 It is mainly a hobby project, though several things are used in production. Everything is open source, and available from Maven Central. I initiated this years ago, and slowly added more and more things to it. Recently, I fixed a bunch of loose ends and added new ideas quickly using AI.
 

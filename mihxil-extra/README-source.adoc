@@ -1,3 +1,4 @@
+[#_extra]
 = extra
 :site: https://mihxil.github.io/math/
 image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-extra.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-extra]

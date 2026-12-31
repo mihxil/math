@@ -1,3 +1,4 @@
+[#_algebra]
 = algebra
 :gh: https://github.com/mihxil/math/
 :ghraw: https://raw.githubusercontent.com/mihxil/math/main/
