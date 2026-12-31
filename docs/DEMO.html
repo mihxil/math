@@ -2043,45 +2043,39 @@ async solveOnServer() {
 <div class="paragraph">
 <p>A notebook, a bit like Mathematica&#8217;s, in which expressions can be simplified, differentiated, integrated, multiplied out, factored and put together as one fraction, see <a href="./#_math_symbolic" target="_blank" rel="noopener"><code>mihxil-math-symbolic</code></a>. Enter one, and it is simplified, or ask for something else:</p>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Tip</div>
-</td>
-<td class="content">
+<details id="notebook_tips" class="tips">
+<summary class="title">Tips</summary>
+<div class="content">
 <div class="ulist">
 <ul>
 <li>
-<p><code>D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code>D[D[x^3, x], x]</code></p>
+<p><code class="try">D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code class="try">D[D[x^3, x], x]</code></p>
 </li>
 <li>
-<p><code>Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code>Integrate[1 / (x^2 + 1), x]</code>, and of elementary functions, also times polynomials</p>
+<p><code class="try">Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code class="try">Integrate[1 / (x^2 + 1), x]</code>, and of elementary functions, also times polynomials</p>
 </li>
 <li>
-<p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code>Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code>Factor[x^3 - x]</code></p>
+<p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code class="try">Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code class="try">Factor[x^3 - x]</code></p>
 </li>
 <li>
-<p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code>Together[1 / x + 1 / (x + 1)]</code></p>
+<p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code class="try">Together[1 / x + 1 / (x + 1)]</code></p>
 </li>
 <li>
-<p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code>N[sin(pi / 4)]</code></p>
+<p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
 </li>
 <li>
-<p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it.</p>
+<p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it, and so does clicking an underlined example here.</p>
 </li>
 <li>
 <p>the arrow keys bring back what was entered before</p>
 </li>
 <li>
-<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code>sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code>sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. There are no functions like <code>sin</code> then.</p>
+<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. There are no functions like <code>sin</code> then.</p>
 </li>
 </ul>
 </div>
-</td>
-</tr>
-</table>
 </div>
+</details>
 <form id="notebook" class="demo">
   <ol class="cells" aria-live="polite">
    <!-- the inputs and outputs, filled by notebook.js -->
@@ -3515,7 +3509,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-31 11:28:29 UTC
+Last updated 2026-12-31 11:57:44 UTC
 </div>
 </div>
 </body>

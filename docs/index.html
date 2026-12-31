@@ -843,63 +843,85 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
+<col style="width: 22.2222%;">
+<col style="width: 33.3333%;">
+<col style="width: 22.2222%;">
+<col style="width: 22.2223%;">
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">method</th>
+<th class="tableblock halign-left valign-top">operation</th>
 <th class="tableblock halign-left valign-top">uncertainty in the result</th>
+<th class="tableblock halign-left valign-top">method</th>
+<th class="tableblock halign-left valign-top">used in</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>additionUncertainty(Δa, Δb)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(a + b\), \(a - b\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\sqrt{\Delta a^{2} + \Delta b^{2}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L109"><code>additionUncertainty(Δa, Δb)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L118"><code>BigDecimalElement.minus</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainDouble.java#L186"><code>UncertainDouble.plus</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainNumber.java#L142"><code>UncertainNumber.plus</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L245"><code>AbstractStatisticalDouble.plus</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expUncertainty(a, Δa, c)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(e^{a}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \Delta a\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L165"><code>expUncertainty(a, Δa, c)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L190"><code>BigDecimalElement.exp</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L428"><code>DoubleElement.exp</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lnUncertainty(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\ln\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\left|a\right|}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L152"><code>lnUncertainty(a, Δa)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L200"><code>BigDecimalElement.ln</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L445"><code>DoubleElement.ln</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>multiplicationUncertainty(c, δa, δb)</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \sqrt{\delta a^{2} + \delta b^{2}}\)</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>powerUncertainty(a, Δa, b, Δb, c)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(a^{b}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \sqrt{\left(\frac{b \Delta a}{a}\right)^{2} + \left(\ln\left(a\right) \Delta b\right)^{2}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L124"><code>powerUncertainty(a, Δa, b, Δb, c)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L167"><code>BigDecimalElement.rootUncertainty</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L334"><code>DoubleElement.rootUncertainty</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L412"><code>DoubleElement.pow</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L120"><code>AbstractStatisticalDouble.pow</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>productUncertainty(a, Δa, b, Δb)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(a b\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\sqrt{b^{2} \Delta a^{2} + a^{2} \Delta b^{2} + \Delta a^{2} \Delta b^{2}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L67"><code>productUncertainty(a, Δa, b, Δb)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L147"><code>BigDecimalElement.dividedBy</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L263"><code>DoubleElement.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainDouble.java#L173"><code>UncertainDouble.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainNumber.java#L131"><code>UncertainNumber.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L237"><code>AbstractStatisticalDouble.times</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>acos(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\arccos\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\sqrt{1 - a^{2}}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L481"><code>acos(a, Δa)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L236"><code>BigDecimalElement.acos</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L373"><code>DoubleElement.acos</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>asin(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\arcsin\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\sqrt{1 - a^{2}}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L421"><code>asin(a, Δa)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L219"><code>BigDecimalElement.asin</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L358"><code>DoubleElement.asin</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>atan2(y, Δy, x, Δx)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\arctan\left(\frac{y}{x}\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\sqrt{\left(y \Delta x\right)^{2} + \left(x \Delta y\right)^{2}}}{x^{2} + y^{2}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L516"><code>atan2(y, Δy, x, Δx)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L249"><code>BigDecimalElement.atan</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.java#L83"><code>BigDecimalField.atan2</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L383"><code>DoubleElement.atan</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cos(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\cos\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\sin\left(a\right)\right| \Delta a + \frac{\Delta a^{2}}{2}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L457"><code>cos(a, Δa)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L227"><code>BigDecimalElement.cos</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L364"><code>DoubleElement.cos</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sin(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\sin\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\cos\left(a\right)\right| \Delta a + \frac{\Delta a^{2}}{2}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L407"><code>sin(a, Δa)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L210"><code>BigDecimalElement.sin</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L352"><code>DoubleElement.sin</code></a></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>tan(a, Δa)</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">\(\tan\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\cos\left(a\right)^{2}}\)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L498"><code>tan(a, Δa)</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L389"><code>DoubleElement.tan</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -5116,45 +5138,39 @@ async solveOnServer() {
 <div class="paragraph">
 <p>A notebook, a bit like Mathematica&#8217;s, in which expressions can be simplified, differentiated, integrated, multiplied out, factored and put together as one fraction, see <a href="#_math_symbolic" target="_blank" rel="noopener"><code>mihxil-math-symbolic</code></a>. Enter one, and it is simplified, or ask for something else:</p>
 </div>
-<div class="admonitionblock tip">
-<table>
-<tr>
-<td class="icon">
-<div class="title">Tip</div>
-</td>
-<td class="content">
+<details id="notebook_tips" class="tips">
+<summary class="title">Tips</summary>
+<div class="content">
 <div class="ulist">
 <ul>
 <li>
-<p><code>D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code>D[D[x^3, x], x]</code></p>
+<p><code class="try">D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code class="try">D[D[x^3, x], x]</code></p>
 </li>
 <li>
-<p><code>Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code>Integrate[1 / (x^2 + 1), x]</code>, and of elementary functions, also times polynomials</p>
+<p><code class="try">Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code class="try">Integrate[1 / (x^2 + 1), x]</code>, and of elementary functions, also times polynomials</p>
 </li>
 <li>
-<p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code>Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code>Factor[x^3 - x]</code></p>
+<p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code class="try">Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code class="try">Factor[x^3 - x]</code></p>
 </li>
 <li>
-<p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code>Together[1 / x + 1 / (x + 1)]</code></p>
+<p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code class="try">Together[1 / x + 1 / (x + 1)]</code></p>
 </li>
 <li>
-<p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code>N[sin(pi / 4)]</code></p>
+<p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
 </li>
 <li>
-<p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it.</p>
+<p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it, and so does clicking an underlined example here.</p>
 </li>
 <li>
 <p>the arrow keys bring back what was entered before</p>
 </li>
 <li>
-<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code>sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code>sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. There are no functions like <code>sin</code> then.</p>
+<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. There are no functions like <code>sin</code> then.</p>
 </li>
 </ul>
 </div>
-</td>
-</tr>
-</table>
 </div>
+</details>
 <form id="notebook" class="demo">
   <ol class="cells" aria-live="polite">
    <!-- the inputs and outputs, filled by notebook.js -->
