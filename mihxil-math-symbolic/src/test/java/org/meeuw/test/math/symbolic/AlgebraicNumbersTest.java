@@ -50,6 +50,7 @@ class AlgebraicNumbersTest {
         "(1 + 2^(1 / 3))^2          | 1 + 2 ∛2 + ∛4       | 1 + 2 ⋅ 2^(1 / 3) + 4^(1 / 3)",
         "4^(1 / 4)                  | √2                  | sqrt(2)",
         "2^(1 / 2)                  | √2                  | sqrt(2)",
+        "sqrt(2^(1 / 3) / 4)        | ⁶√2 / 2             | 2^(1 / 6) / 2",
     })
     void written(String formula, String unicode, String written) {
         Expression<ComplexAlgebraicNumber> expression = simplified(formula);
@@ -70,7 +71,12 @@ class AlgebraicNumbersTest {
         "x^4 - 4                    | (x + √2) (x + √2 i) (x - √2) (x - √2 i)",
         "x^2 - 2 * sqrt(2) * x + 2  | (x - √2)²",
         "x^2 + y^2                  | (x + i y) (x - i y)",
-        "x^3 - 2                    | x³ - 2",
+        "x^3 - 2                    | (x + ∛2 / 2 + √3 ∛2 i / 2) (x + ∛2 / 2 - √3 ∛2 i / 2) (x - ∛2)",
+        "x^3 + 2                    | (x + ∛2) (x - ∛2 / 2 - √3 ∛2 i / 2) (x - ∛2 / 2 + √3 ∛2 i / 2)",
+        "x^3 - 8                    | (x + 1 + √3 i) (x + 1 - √3 i) (x - 2)",
+        "x^3 - y^3                  | (x + (1 / 2 + √3 i / 2) y) (x + (1 / 2 - √3 i / 2) y) (x - y)",
+        "x^3 + x + 1                | x³ + x + 1",
+        "x^6 + x^3 + 1              | x⁶ + x³ + 1",
     })
     void factor(String formula, String expected) {
         Expression<ComplexAlgebraicNumber> parsed = Simplifier.substitute(AST.formula(formula, FIELD), "i", new Value<>(FIELD.i()));

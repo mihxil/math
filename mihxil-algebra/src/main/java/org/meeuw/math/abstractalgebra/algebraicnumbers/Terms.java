@@ -85,6 +85,10 @@ final class Terms {
             if (field.getDegree() == 2 && !isRoot(field)) {
                 return quadratic(field, polynomial);
             }
+            Optional<AlgebraicNumber> radicand = field.getRadicand();
+            if (radicand.isPresent() && radicand.get().isRational() && field.getDegree() == field.getRootIndex() && !isRoot(field)) {
+                return ofRoot(realRoot(radicand.get().toRational(), field.getRootIndex()), polynomial);
+            }
             AlgebraicNumber generator = field.generator();
             for (int k = 0; k <= polynomial.degree(); k++) {
                 add(result, k == 0 ? Map.of() : Map.of(generator, k), polynomial.getCoefficient(k));
@@ -103,6 +107,23 @@ final class Terms {
                 raw(power(parts.get(0).generator(), exponents[0])),
                 raw(power(parts.get(1).generator(), exponents[1])));
             product.forEach((key, c) -> add(result, key, c.times(coordinate)));
+        }
+        return result;
+    }
+
+    /**
+     * The polynomial in a generator that is the root of a rational number that is not written as such, like
+     * {@code ⁶√(1/32)}, written with the root as {@link #realRoot(RationalNumber, int)} makes it, as {@code ⁶√2 / 2}.
+     */
+    private static Map<Map<AlgebraicNumber, Integer>, RationalNumber> ofRoot(AlgebraicNumber root, Polynomial<RationalNumber> p) {
+        Map<Map<AlgebraicNumber, Integer>, RationalNumber> rootTerms = raw(root);
+        Map<Map<AlgebraicNumber, Integer>, RationalNumber> power = new LinkedHashMap<>();
+        add(power, Map.of(), RationalNumber.ONE);
+        Map<Map<AlgebraicNumber, Integer>, RationalNumber> result = new LinkedHashMap<>();
+        for (int k = 0; k <= p.degree(); k++) {
+            RationalNumber coefficient = p.getCoefficient(k);
+            power.forEach((key, c) -> add(result, key, c.times(coefficient)));
+            power = product(power, rootTerms);
         }
         return result;
     }

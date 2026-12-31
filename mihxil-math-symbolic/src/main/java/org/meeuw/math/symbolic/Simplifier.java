@@ -252,8 +252,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * roots: of degree 2, by the quadratic formula, and polynomials in {@code x²} of which that is so, like
      * {@code x⁴ + 1}, also if their coefficients are not rational. So {@code x² - 2} is {@code (x - √2) (x + √2)}, and
      * {@code x² + 1} is {@code (x - i) (x + i)}. Like the homogeneous polynomials in two variables: {@code x² + y²} is
-     * {@code (x - i y) (x + i y)}. Factors of which the roots are not like that, like {@code x³ - 2}, stay as they
-     * are.
+     * {@code (x - i y) (x + i y)}. Polynomials in {@code x³} with real roots as polynomial in that, like {@code x³ - 2}, are
+     * split with cube roots: into {@code (x - ∛2) (x + ∛2 / 2 + √3 ∛2 i / 2) (x + ∛2 / 2 - √3 ∛2 i / 2)}. Factors of
+     * which the roots are not like that, like {@code x³ + x + 1}, stay as they are.
      *
      * @param structure the structure of its elements, in which it must be possible to divide
      * @return an expression of the same value, for any values of its variables (that it has a value for)
@@ -1099,8 +1100,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * The roots of a polynomial (of {@code x⁰} first), each as often as its multiplicity, if they can be calculated
-     * exactly: of degree 1 and 2, by the quadratic formula, and of polynomials in {@code x²}, as the square roots of
-     * the roots of that, and {@code 0} as a root, if the polynomial has no constant term.
+     * exactly: of degree 1 and 2, by the quadratic formula, of polynomials in {@code x²}, as the square roots of
+     * the roots of that, of polynomials in {@code x³}, like {@code x³ - 2}, as the {@link #cubeRoots cube roots} of the
+     * roots of that, if they are real, and {@code 0} as a root, if the polynomial has no constant term.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Quadratic_formula">Wikipedia: Quadratic formula</a>
      */
@@ -1130,22 +1132,23 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 E minusB = NEGATION.apply(b);
                 return exact(List.of(DIVISION.apply(ADDITION.apply(minusB, root), twoA), DIVISION.apply(SUBTRACTION.apply(minusB, root), twoA)));
             }
-            boolean even = true;
-            for (int i = 1; i < c.size(); i += 2) {
-                even &= isZero(c.get(i));
-            }
-            if (even) {
-                List<E> inSquare = new ArrayList<>();
-                for (int i = 0; i < c.size(); i += 2) {
-                    inSquare.add(c.get(i));
+            for (int m = 2; m <= 3; m++) {
+                boolean inPower = true;
+                for (int i = 1; i < c.size(); i++) {
+                    inPower &= i % m == 0 || isZero(c.get(i));
                 }
-                Optional<List<E>> squares = roots(inSquare);
-                if (squares.isPresent()) {
+                if (!inPower) {
+                    continue;
+                }
+                List<E> inPowerOf = new ArrayList<>();
+                for (int i = 0; i < c.size(); i += m) {
+                    inPowerOf.add(c.get(i));
+                }
+                Optional<List<E>> powers = roots(inPowerOf);
+                if (powers.isPresent()) {
                     List<E> result = new ArrayList<>();
-                    for (E square : squares.get()) {
-                        E root = SQRT.apply(square);
-                        result.add(root);
-                        result.add(NEGATION.apply(root));
+                    for (E power : powers.get()) {
+                        result.addAll(m == 2 ? squareRoots(power) : cubeRoots(power));
                     }
                     return exact(result);
                 }
@@ -1154,6 +1157,40 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // not calculated
         }
         return Optional.empty();
+    }
+
+    /**
+     * The two square roots of a number.
+     */
+    private List<E> squareRoots(E number) {
+        E root = SQRT.apply(number);
+        return List.of(root, NEGATION.apply(root));
+    }
+
+    /**
+     * The three cube roots of a real number {@code y}, if it is an {@link ExactRootElement}: {@code r}, {@code r ω} and
+     * {@code r ω²}, for {@code r} its real cube root (the negation of that of {@code -y}, if {@code y} is negative), and
+     * {@code ω = (-1 + √-3) / 2}, a primitive cube root of unity. Cube roots of numbers that are not real are not
+     * calculated.
+     *
+     * @throws UnsupportedOperationException if they can't be calculated
+     * @see <a href="https://en.wikipedia.org/wiki/Cube_root#Complex_numbers">Wikipedia: Cube root, Complex numbers</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Root_of_unity#Elementary_properties">Wikipedia: Root of unity</a>
+     */
+    @SuppressWarnings("unchecked")
+    private List<E> cubeRoots(E number) {
+        if (!(number instanceof ExactRootElement<?>)) {
+            throw new UnsupportedOperationException("No exact cube roots of " + number);
+        }
+        E root;
+        try {
+            root = (E) ((ExactRootElement<?>) number).exactRoot(3);
+        } catch (ArithmeticException e) {
+            // a negative number: -∛(-y)
+            root = NEGATION.apply((E) ((ExactRootElement<?>) NEGATION.apply(number)).exactRoot(3));
+        }
+        E omega = DIVISION.apply(ADDITION.apply(NEGATION.apply(one), SQRT.apply(integer(BigInteger.valueOf(-3)))), integer(BigInteger.TWO));
+        return List.of(root, MULTIPLICATION.apply(root, omega), MULTIPLICATION.apply(root, MULTIPLICATION.apply(omega, omega)));
     }
 
     private Optional<List<E>> exact(List<E> values) {
