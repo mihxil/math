@@ -61,7 +61,8 @@ clean: ## clean
 
 
 algebras.dot.m4: ../mihxil-algebra/src/test/java/org/meeuw/test/math/abstractalgebra/DocumentationTest.java  ## creates .m4 using mvn
-	(cd ../mihxil-algebra ; if `which $(MVN) > /dev/null` ; then $(MVN) -DskipTests=false -Dtest=DocumentationTest test ;fi )
+	# from the root, with the modules it depends on (-am), so those of this checkout, not snapshots published before it
+	(cd .. ; if `which $(MVN) > /dev/null` ; then $(MVN) -B -pl mihxil-algebra -am -DskipTests=false -Dtest=DocumentationTest -Dsurefire.failIfNoSpecifiedTests=false test ;fi )
 
 run:  ## Serve locally
 	npx serve
