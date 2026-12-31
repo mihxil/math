@@ -5147,13 +5147,16 @@ async solveOnServer() {
 <p><code class="try">D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code class="try">D[D[x^3, x], x]</code></p>
 </li>
 <li>
-<p><code class="try">Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code class="try">Integrate[1 / (x^2 + 1), x]</code>, and of elementary functions, also times polynomials</p>
+<p><code class="try">Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code class="try">Integrate[1 / (x^2 + 1), x]</code>, of elementary functions, also times polynomials, of products of sines, cosines and exponentials, like <code class="try">Integrate[exp(x) * sin(x), x]</code>, and of square roots of quadratics, like <code class="try">Integrate[1 / sqrt(1 - x^2), x]</code></p>
 </li>
 <li>
 <p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code class="try">Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code class="try">Factor[x^3 - x]</code></p>
 </li>
 <li>
 <p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code class="try">Together[1 / x + 1 / (x + 1)]</code></p>
+</li>
+<li>
+<p><code>TrigExpand[&#8230;&#8203;]</code> expands sines and cosines of sums and multiples, like <code class="try">TrigExpand[sin(3 * x)]</code>, and <code>TrigReduce[&#8230;&#8203;]</code> makes products and powers of them into multiple angles, like <code class="try">TrigReduce[sin(x)^2]</code></p>
 </li>
 <li>
 <p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
@@ -5213,6 +5216,7 @@ async solveOnServer() {
     <option value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
     <option value="sin(pi - x) + cos(5 * pi / 12)">exact trigonometric values</option>
     <option value="exp(x)^2 * exp(-x) * x^y / x">powers together</option>
+    <option value="sin(x) / cos(x) + 2 * sin(x) * cos(x) + asin(1 / 2)">trigonometric identities</option>
     <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
     <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
@@ -5272,12 +5276,20 @@ async solveOnServer() {
             arity(name, arguments, <span class="integer">1</span>);
             yield Simplifier.together(expression(arguments.get(<span class="integer">0</span>), field), field);
         }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">TrigExpand</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield Simplifier.trigExpand(expression(arguments.get(<span class="integer">0</span>), field), field);
+        }
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">TrigReduce</span><span class="delimiter">&quot;</span></span> -&gt; {
+            arity(name, arguments, <span class="integer">1</span>);
+            yield Simplifier.trigReduce(expression(arguments.get(<span class="integer">0</span>), field), field);
+        }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
             yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field)));
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Plot</span><span class="delimiter">&quot;</span></span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Plot can only be on its own, not in another expression</span><span class="delimiter">&quot;</span></span>);
-        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Expand, Factor, Integrate, N, Plot, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
+        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Expand, Factor, Integrate, N, Plot, Simplify, Together, TrigExpand and TrigReduce</span><span class="delimiter">&quot;</span></span>);
     };
 }</code></pre>
 </div>
