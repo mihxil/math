@@ -301,6 +301,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             Expression<E> argument = simplify(unary.getOperand());
             if (operator == EXP && collect) {
+                if (sum(argument).isEmpty()) {
+                    // exp(0) = 1
+                    return constant(one);
+                }
+                Optional<Long> n = integer(sum(argument));
+                if (n.isPresent() && structure.getConstant("e").isPresent()) {
+                    // exp(1) = e, exp(n) = eⁿ
+                    return power(atom(new Variable<>("e", () -> structure.getConstant("e").orElseThrow())), n.get());
+                }
                 Optional<Map<Monomial<E>, E>> logarithms = exponentOfLogarithms(sum(argument));
                 if (logarithms.isPresent()) {
                     return logarithms.get();
@@ -311,6 +320,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 if (trigonometric.isPresent()) {
                     return trigonometric.get();
                 }
+            }
+            if (operator == LN && isE(argument)) {
+                // ln(e) = 1
+                return constant(one);
+            }
+            if (operator == LN && argument instanceof BinaryOperation<E> power && power.getOperator() == POWER && isE(power.getLeft())) {
+                // ln(eⁿ) = n
+                return sum(power.getRight());
             }
             if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP) {
                 // ln(e^x) = x, for every x for which e^x is in the structure
@@ -639,7 +656,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return roots(result);
+        return powers(roots(result));
     }
 
     /**
@@ -1375,6 +1392,17 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (integer.isPresent()) {
             return power(sum(power.getLeft()), integer.get());
         }
+        if (!(power instanceof IntPowerOperation<E>) && collect) {
+            if (isE(power.getLeft()) && structure.getSupportedUnaryOperators().contains(EXP)) {
+                // e^u = exp(u)
+                return sum(new UnaryOperation<>(EXP, expression(exponent)));
+            }
+            Optional<Long> halves = halves(exponent);
+            if (halves.isPresent()) {
+                // x^(n / 2) = √x^n
+                return power(root(sum(power.getLeft())), halves.get());
+            }
+        }
         Expression<E> base = simplify(power.getLeft());
         Expression<E> simplifiedExponent = expression(exponent);
         return atom(power instanceof IntPowerOperation<E> intPower ?
@@ -1424,7 +1452,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
         }
-        return roots(result);
+        return powers(roots(result));
     }
 
     /**
@@ -1958,6 +1986,113 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             || (first instanceof Value<E> value && isNegative(value.getValue()));
     }
 
+    /**
+     * The number of halves the sum is, if it is a number that is a whole number of halves.
+     */
+    private Optional<Long> halves(Map<Monomial<E>, E> sum) {
+        return divisible ? integer(times(sum, constant(integer(BigInteger.TWO)))) : Optional.empty();
+    }
+
+    /**
+     * Whether it is the constant {@code e}.
+     */
+    private boolean isE(Expression<E> expression) {
+        return expression instanceof Variable<E> variable && variable.getName().equals("e")
+            && structure.getConstant(variable.getName()).isPresent();
+    }
+
+    /**
+     * The base of a factor that is a power, {@code b^u} (or, for {@code exp(u)}, {@link #euler}), and its exponent.
+     */
+    private record Power<E extends AlgebraicElement<E>>(Expression<E> base, Expression<E> exponent) {
+    }
+
+    /**
+     * Stands for the base of {@code exp(u)}, in {@link #powers}.
+     */
+    private final Variable<E> euler = new Variable<>("exp", () -> {
+        throw new UnsupportedOperationException("A base");
+    });
+
+    private Optional<Power<E>> power(Expression<E> factor) {
+        if (factor instanceof UnaryOperation<E> unary && unary.getOperator() == EXP) {
+            return Optional.of(new Power<>(euler, unary.getOperand()));
+        }
+        if (factor instanceof BinaryOperation<E> binary && binary.getOperator() == POWER && !(binary instanceof IntPowerOperation<E>)) {
+            return Optional.of(new Power<>(binary.getLeft(), binary.getRight()));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The sum, with in each term the powers of the same base together, as one power of the sum of their exponents:
+     * {@code exp(u) exp(v) = exp(u + v)}, {@code xᵃ xᵇ = x^(a + b)}, {@code xᵃ x = x^(a + 1)}, and
+     * {@code (xᵃ)ⁿ = x^(n a)}, for integers {@code n}, and {@code e exp(x) = exp(x + 1)}. So {@code exp(x) exp(-x) = 1}. An exponent that is an integer
+     * gives a power with that exponent, and one of halves a power of the square root, see {@link #power(BinaryOperation)}.
+     * Numbers are not taken into powers: {@code 2 · 2ˣ} stays what it is.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation#Identities_and_properties">Wikipedia: Exponentiation, Identities and properties</a>
+     */
+    private Map<Monomial<E>, E> powers(Map<Monomial<E>, E> sum) {
+        if (!collect || sum.keySet().stream().noneMatch(this::combinable)) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            if (!combinable(term.getKey())) {
+                add(result, term.getKey(), term.getValue());
+                continue;
+            }
+            Map<Expression<E>, Map<Monomial<E>, E>> exponents = new LinkedHashMap<>();
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                Optional<Power<E>> power = power(factor.getKey());
+                if (power.isPresent()) {
+                    exponents.merge(power.get().base(), times(constant(integer(BigInteger.valueOf(factor.getValue()))), sum(power.get().exponent())), this::plus);
+                } else {
+                    rest.put(factor.getKey(), factor.getValue());
+                }
+            }
+            // a factor that is the base of a power, is that to the power of its exponent
+            rest.entrySet().removeIf(factor -> {
+                Expression<E> base = isE(factor.getKey()) ? euler : factor.getKey();
+                Map<Monomial<E>, E> exponent = exponents.get(base);
+                if (exponent == null) {
+                    return false;
+                }
+                exponents.put(base, plus(exponent, constant(integer(BigInteger.valueOf(factor.getValue())))));
+                return true;
+            });
+            Map<Monomial<E>, E> product = new LinkedHashMap<>();
+            product.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
+            for (Map.Entry<Expression<E>, Map<Monomial<E>, E>> power : exponents.entrySet()) {
+                Expression<E> exponent = expression(power.getValue());
+                Map<Monomial<E>, E> factor = power.getKey() == euler
+                    ? sum(new UnaryOperation<>(EXP, exponent))
+                    : power(new BinaryOperation<>(POWER, power.getKey(), exponent));
+                product = times(product, factor);
+            }
+            product.forEach((m, c) -> add(result, m, c));
+        }
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    /**
+     * Whether a term has powers that {@link #powers} puts together: two of the same base, or one with an exponent
+     * other than {@code 1}, or a power and its base.
+     */
+    private boolean combinable(Monomial<E> monomial) {
+        Set<Expression<E>> bases = new HashSet<>();
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            Optional<Power<E>> power = power(factor.getKey());
+            if (power.isPresent() && (factor.getValue() != 1 || !bases.add(power.get().base()))) {
+                return true;
+            }
+        }
+        return monomial.factors().keySet().stream().anyMatch(f -> bases.contains(f) || (isE(f) && bases.contains(euler)));
+    }
+
     private Optional<Long> integer(Map<Monomial<E>, E> sum) {
         if (sum.isEmpty()) {
             return Optional.of(0L);
@@ -2047,8 +2182,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         record Term<E extends AlgebraicElement<E>>(Monomial<E> monomial, String text, Expression<E> expression, boolean negative) {
         }
         List<Term<E>> terms = new ArrayList<>();
-        // a number on its own is written as itself, in a sum like the other terms, as a fraction if it is one
-        boolean fractions = sum.size() > 1;
+        // a number that is a fraction is written as one, also on its own, like 1 / 2, and not like 0.5
+        boolean fractions = true;
         sum.forEach((monomial, coefficient) -> {
             boolean negative = isNegative(coefficient);
             Expression<E> expression = term(monomial, negative ? NEGATION.apply(coefficient) : coefficient, fractions);

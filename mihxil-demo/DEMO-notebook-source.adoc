@@ -56,6 +56,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
     <option value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
     <option value="sin(pi - x) + cos(5 * pi / 12)">exact trigonometric values</option>
+    <option value="exp(x)^2 * exp(-x) * x^y / x">powers together</option>
     <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
     <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>

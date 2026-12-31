@@ -166,11 +166,11 @@ class SimplifierTest {
         "sin(pi / 4)                    ; √2 / 2",
         "sin(-pi / 4)                   ; -√2 / 2",
         "2 * sin(pi / 6)                ; 1",
-        "cos(pi / 3)                    ; 0.5",
-        "cos(-2 * pi / 3)               ; -0.5",
+        "cos(pi / 3)                    ; 1 / 2",
+        "cos(-2 * pi / 3)               ; -1 / 2",
         "sin(7 * pi / 3)                ; √3 / 2",
         "sin(3 * pi / 2)                ; -1",
-        "cos(pi / 4)^2                  ; 0.5",
+        "cos(pi / 4)^2                  ; 1 / 2",
         "tan(pi / 4)                    ; 1",
         "tan(5 * pi / 6)                ; -√3 / 3",
         "cot(pi / 3)                    ; √3 / 3",
@@ -200,6 +200,44 @@ class SimplifierTest {
         "abs(1 - x)                     ; |x - 1|",
     })
     void trigonometric(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * Powers of the same base in a term as one power, with the sum of their exponents.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "exp(x) * exp(y)                ; exp(x + y)",
+        "exp(x)^2                       ; exp(2 x)",
+        "exp(x) / exp(y)                ; exp(x - y)",
+        "exp(x) * exp(-x)               ; 1",
+        "x * exp(x) * exp(-x) + 1       ; x + 1",
+        "exp(2 * x) * exp(x)            ; exp(3 x)",
+        "exp(x + 1) * exp(-1)           ; exp(x)",
+        "e^x * e^y                      ; exp(x + y)",
+        "exp(0)                         ; 1",
+        "exp(1)                         ; e",
+        "exp(2)                         ; e²",
+        "exp(-1)                        ; 1 / e",
+        "e * exp(x)                     ; exp(x + 1)",
+        "ln(e)                          ; 1",
+        "ln(exp(3))                     ; 3",
+        "ln(e^2)                        ; 2",
+        "x^y * x^x                      ; x^(x + y)",
+        "x^y * x                        ; x^(y + 1)",
+        "x^y / x                        ; x^(y - 1)",
+        "x^2 * x^y                      ; x^(y + 2)",
+        "(x^y)^2                        ; x^(2 y)",
+        "(x^2)^y                        ; (x²)^y",
+        "x^y / x^y                      ; 1",
+        "2^x * 2^y                      ; 2^(x + y)",
+        "2 * 2^x                        ; 2 · 2^x",
+        "x^(1 / 2)                      ; √x",
+        "x^(3 / 2)                      ; x √x",
+        "x^(-1 / 2)                     ; 1 / √x",
+    })
+    void powers(String formula, String expected) {
         check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
     }
 
@@ -262,7 +300,7 @@ class SimplifierTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "1 / 3 + 1 / 6                  | 0.5",
+        "1 / 3 + 1 / 6                  | 1 / 2",
         "x / 3 + x / 6                  | x / 2",
         "x / 3 - x / 3                  | 0",
         "(x^2 - 1) / (3 * x - 3)        | x / 3 + 1 / 3",
