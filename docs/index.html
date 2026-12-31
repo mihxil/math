@@ -5171,7 +5171,7 @@ async solveOnServer() {
 <p>the arrow keys bring back what was entered before</p>
 </li>
 <li>
-<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. There are no functions like <code>sin</code> then.</p>
+<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>. <code>Factor</code> then also splits into factors of degree 1, like <code class="try algebraic">Factor[x^2 + 1]</code>. There are no functions like <code>sin</code> then.</p>
 </li>
 </ul>
 </div>
@@ -5220,6 +5220,7 @@ async solveOnServer() {
     <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
     <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
+    <option value="Factor[x^4 + 1]">in ℚ̄: factored into linear factors</option>
     <option value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
     <option value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
     <option value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>
