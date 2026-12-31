@@ -113,7 +113,8 @@ final class Terms {
 
     /**
      * The polynomial in a generator that is the root of a rational number that is not written as such, like
-     * {@code ⁶√(1/32)}, written with the root as {@link #realRoot(RationalNumber, int)} makes it, as {@code ⁶√2 / 2}.
+     * {@code ⁶√(1/32)}, written with the root as {@link #realRoot(RationalNumber, int)} makes it, as {@code ⁶√2 / 2}, and
+     * {@code ⁶√108} as {@code √3 ∛2}.
      */
     private static Map<Map<AlgebraicNumber, Integer>, RationalNumber> ofRoot(AlgebraicNumber root, Polynomial<RationalNumber> p) {
         Map<Map<AlgebraicNumber, Integer>, RationalNumber> rootTerms = raw(root);
@@ -210,12 +211,16 @@ final class Terms {
 
     /**
      * The real {@code n}-th root of a rational number (the non-negative one, if {@code n} is even), as a rational number
-     * times the generator of {@code ℚ(ᵐ√d)}, with {@code d} a positive integer without {@code m}-th powers as factors
-     * (of primes below {@link #MAX_PRIME}), that is no {@code p}-th power for any prime {@code p} that divides
-     * {@code m}, and {@code m} dividing {@code n}: so {@code √8} is {@code 2 √2}, {@code √(1/2)} is {@code √2 / 2},
-     * {@code ∛(-16)} is {@code -2 ∛2}, and {@code ∜4} is {@code √2}. Then {@code xᵐ - d} is the minimal polynomial,
-     * which {@link AlgebraicNumberField#of(org.meeuw.math.abstractalgebra.polynomial.Polynomial, int)} checks, as it
-     * must be irreducible. An {@code n}-th power has its rational root.
+     * times a product of roots {@code ᵐ√d} of positive integers {@code d} without {@code m}-th powers as factors, for
+     * {@code m} dividing {@code n}, one for each {@code m}: {@code ⁿ√(a / b) = ⁿ√(a bⁿ⁻¹) / b}, and of
+     * {@code a bⁿ⁻¹ = ∏ pᵉ} each {@code p^(e / n)} is {@code p^⌊e / n⌋} times {@code ᵐ√(pᵏ)}, for
+     * {@code e mod n = k n / m}, with {@code k} and {@code m} coprime, and those of the same {@code m} are one root. So
+     * {@code √8} is {@code 2 √2}, {@code √(1/2)} is {@code √2 / 2}, {@code ∛(-16)} is {@code -2 ∛2}, {@code ∜4} is
+     * {@code √2}, and {@code ⁶√108} is {@code √3 ∛2}, see {@link IntegerUtils#simplifiedRoot(BigInteger, int, long)},
+     * with primes below {@link #MAX_PRIME}. Then {@code xᵐ - d} is the minimal polynomial of each root, as {@code d}
+     * is no {@code p}-th power for any prime {@code p} that divides {@code m}, which
+     * {@link AlgebraicNumberField#of(org.meeuw.math.abstractalgebra.polynomial.Polynomial, int)} checks, as it must be
+     * irreducible. An {@code n}-th power has its rational root.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
      */
@@ -226,55 +231,22 @@ final class Terms {
             }
             return realRoot(r.negation(), n).negation();
         }
-        // ⁿ√(a / b) = ⁿ√(a bⁿ⁻¹) / b
         BigInteger b = r.getDenominator();
-        BigInteger d = r.getNumerator().multiply(b.pow(n - 1));
-        BigInteger outside = BigInteger.ONE;
-        for (int p = 2; p < MAX_PRIME && BigInteger.valueOf(p).pow(n).compareTo(d) <= 0; p++) {
-            BigInteger pn = BigInteger.valueOf(p).pow(n);
-            while (d.mod(pn).signum() == 0) {
-                d = d.divide(pn);
-                outside = outside.multiply(BigInteger.valueOf(p));
-            }
+        if (r.isZero()) {
+            return AlgebraicNumberField.RATIONALS.zero();
         }
-        // a root of a p-th power: ⁿ√(cᵖ) = ⁿᐟᵖ√c
-        boolean reduced = true;
-        while (reduced && n > 1) {
-            reduced = false;
-            for (int p = 2; p <= n; p++) {
-                if (n % p == 0 && isPrime(p)) {
-                    BigInteger root = IntegerUtils.floorRoot(d, p);
-                    if (root.pow(p).equals(d)) {
-                        d = root;
-                        n /= p;
-                        reduced = true;
-                        break;
-                    }
-                }
-            }
+        IntegerUtils.SimplifiedRoot root = IntegerUtils.simplifiedRoot(r.getNumerator().multiply(b.pow(n - 1)), n, MAX_PRIME);
+        AlgebraicNumber result = AlgebraicNumberField.RATIONALS.element(RationalNumber.of(root.outside(), b));
+        for (Map.Entry<Integer, BigInteger> radicand : root.radicands().entrySet()) {
+            int m = radicand.getKey();
+            RationalNumber[] coefficients = new RationalNumber[m + 1];
+            Arrays.fill(coefficients, RationalNumber.ZERO);
+            coefficients[0] = RationalNumber.of(radicand.getValue()).negation();
+            coefficients[m] = RationalNumber.ONE;
+            AlgebraicNumberField field = AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.newElement(coefficients), m % 2 == 0 ? 1 : 0);
+            result = result.times(field.generator());
         }
-        RationalNumber coefficient = RationalNumber.of(outside, b);
-        if (n == 1) {
-            return AlgebraicNumberField.RATIONALS.element(coefficient.times(RationalNumber.of(d)));
-        }
-        if (d.equals(BigInteger.ONE)) {
-            return AlgebraicNumberField.RATIONALS.element(coefficient);
-        }
-        RationalNumber[] coefficients = new RationalNumber[n + 1];
-        Arrays.fill(coefficients, RationalNumber.ZERO);
-        coefficients[0] = RationalNumber.of(d).negation();
-        coefficients[n] = RationalNumber.ONE;
-        AlgebraicNumberField field = AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.newElement(coefficients), n % 2 == 0 ? 1 : 0);
-        return field.generator().times(coefficient);
-    }
-
-    private static boolean isPrime(int p) {
-        for (int q = 2; q * q <= p; q++) {
-            if (p % q == 0) {
-                return false;
-            }
-        }
-        return true;
+        return result;
     }
 
     private static Basis basis(AlgebraicNumberField field) {

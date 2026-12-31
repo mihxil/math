@@ -393,6 +393,81 @@ public final class IntegerUtils {
         return low;
     }
 
+    /**
+     * A simplified {@code n}-th root of a positive integer: {@code ⁿ√d = outside ∏ ᵐ√radicands[m]}, for {@code m}
+     * dividing {@code n}, see {@link #simplifiedRoot(BigInteger, int, long)}.
+     *
+     * @param outside   the integer before the roots
+     * @param radicands for each index {@code m} of a root, at least {@code 2}, the integer under it, which has no
+     *                  {@code p}-th power as a factor, for any prime {@code p} that divides {@code m}
+     * @since 1.1
+     */
+    public record SimplifiedRoot(BigInteger outside, SortedMap<Integer, BigInteger> radicands) {
+    }
+
+    /**
+     * The {@code n}-th root of a positive integer, simplified: as an integer times a product of roots of different
+     * indices. For {@code d = ∏ pᵉ}, each {@code p^(e / n)} is {@code p^⌊e / n⌋} times {@code ᵐ√(pᵏ)}, for
+     * {@code e mod n = k n / m}, with {@code k} and {@code m} coprime, and those of the same index {@code m} are one root.
+     * So {@code √8} is {@code 2 √2}, {@code ∜4} is {@code √2}, and {@code ⁶√108 = ⁶√(2² 3³)} is {@code √3 ∛2}. Then each
+     * {@code xᵐ - radicand} is irreducible.
+     * <p>
+     * The primes are looked for below {@code maxPrime}; what is left of {@code d} is taken as the power of an integer
+     * that is not a power itself, as if it were prime.
+     *
+     * @param d        a positive integer
+     * @param n        the index of the root, at least {@code 1}
+     * @param maxPrime below which primes are looked for
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
+     * @since 1.1
+     */
+    public static SimplifiedRoot simplifiedRoot(BigInteger d, int n, long maxPrime) {
+        if (d.signum() <= 0 || n < 1) {
+            throw new IllegalArgumentException("No simplified root " + n + " of " + d);
+        }
+        BigInteger outside = BigInteger.ONE;
+        SortedMap<Integer, BigInteger> radicands = new TreeMap<>();
+        for (Map.Entry<BigInteger, Integer> factor : factors(d, maxPrime).entrySet()) {
+            BigInteger p = factor.getKey();
+            int e = factor.getValue();
+            outside = outside.multiply(p.pow(e / n));
+            int k = e % n;
+            if (k > 0) {
+                int g = gcd(k, n);
+                radicands.merge(n / g, p.pow(k / g), BigInteger::multiply);
+            }
+        }
+        return new SimplifiedRoot(outside, Collections.unmodifiableSortedMap(radicands));
+    }
+
+    /**
+     * The factors of a positive integer, with their exponents: the primes below {@code maxPrime}, and what is left, as
+     * a power of an integer that is not a power itself.
+     */
+    private static SortedMap<BigInteger, Integer> factors(BigInteger d, long maxPrime) {
+        SortedMap<BigInteger, Integer> result = new TreeMap<>();
+        for (long p = 2; p < maxPrime && BigInteger.valueOf(p).pow(2).compareTo(d) <= 0; p++) {
+            BigInteger bp = BigInteger.valueOf(p);
+            while (d.mod(bp).signum() == 0) {
+                d = d.divide(bp);
+                result.merge(bp, 1, Integer::sum);
+            }
+        }
+        if (d.compareTo(BigInteger.ONE) > 0) {
+            int exponent = 1;
+            for (int k = d.bitLength(); k >= 2; k--) {
+                BigInteger root = floorRoot(d, k);
+                if (root.compareTo(BigInteger.ONE) > 0 && root.pow(k).equals(d)) {
+                    d = root;
+                    exponent = k;
+                    break;
+                }
+            }
+            result.merge(d, exponent, Integer::sum);
+        }
+        return result;
+    }
+
 
     /**
      * Straightforward implementation of the factorial function.

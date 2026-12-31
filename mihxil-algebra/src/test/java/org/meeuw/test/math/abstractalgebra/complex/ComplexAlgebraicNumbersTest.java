@@ -120,12 +120,24 @@ class ComplexAlgebraicNumbersTest implements FieldTheory<ComplexAlgebraicNumber>
         assertThat(r.getReal().doubleValue()).isCloseTo(Math.cos(2 * Math.PI / 9), offset(1e-12));
     }
 
+    /**
+     * Of Gaussian rationals: the cube roots of numbers with irrational parts, like {@code √2 + √3 i}, need fields of
+     * a high degree, which takes long.
+     */
     @Property(tries = 10)
-    void cubeRootCubed(@ForAll("elements") ComplexAlgebraicNumber z) {
+    void cubeRootCubed(@ForAll("gaussianRationals") ComplexAlgebraicNumber z) {
         ComplexAlgebraicNumber r = z.exactRoot(3);
         assertThat(r.pow(3)).isEqualTo(z);
         // the principal root, with an argument in (-π / 3, π / 3]
         assertThat(z.isZero() || r.getReal().signum() > 0).isTrue();
+    }
+
+    @Provide
+    Arbitrary<ComplexAlgebraicNumber> gaussianRationals() {
+        return Arbitraries.randomValue(random -> ComplexAlgebraicNumber.of(
+                reals.of(RationalNumber.of(random.nextInt(21) - 10, random.nextInt(5) + 1)),
+                reals.of(RationalNumber.of(random.nextInt(21) - 10, random.nextInt(5) + 1))))
+            .dontShrink();
     }
 
     @Override

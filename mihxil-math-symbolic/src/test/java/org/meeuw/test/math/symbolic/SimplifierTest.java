@@ -179,7 +179,7 @@ class SimplifierTest {
 
     /**
      * Roots of numbers other than square roots, as powers {@code 1 / n}, which are written {@code ∛2}: with the
-     * {@code n}-th powers taken out, and taken together.
+     * {@code n}-th powers taken out, and taken together, and split into roots of lower indices where they can be.
      */
     @ParameterizedTest
     @CsvSource(delimiter = ';', value = {
@@ -195,6 +195,8 @@ class SimplifierTest {
         "4^(1 / 4)                      ; √2",
         "32^(1 / 5) + 2^(1 / 5)         ; ⁵√2 + 2",
         "x * 27^(1 / 3)                 ; 3 x",
+        "108^(1 / 6)                    ; √3 ∛2",
+        "4^(1 / 3) * 27^(1 / 6)         ; √3 ∛4",
     })
     void nthRoots(String formula, String expected) {
         check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);

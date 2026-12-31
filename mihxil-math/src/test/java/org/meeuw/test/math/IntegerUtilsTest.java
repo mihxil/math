@@ -3,10 +3,12 @@ package org.meeuw.test.math;
 import lombok.extern.java.Log;
 
 import java.math.*;
+import java.util.Map;
 
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.math.*;
@@ -75,6 +77,29 @@ class IntegerUtilsTest {
         assertThat(IntegerUtils.floorRoot(big.pow(3).subtract(BigInteger.ONE), 3)).isEqualTo(big.subtract(BigInteger.ONE));
         assertThatThrownBy(() -> IntegerUtils.floorRoot(BigInteger.valueOf(-8), 3)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> IntegerUtils.floorRoot(BigInteger.TEN, 0)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "8     | 2 | 2 | {2=2}",
+        "4     | 4 | 1 | {2=2}",
+        "16    | 4 | 2 | {}",
+        "108   | 6 | 1 | {2=3, 3=2}",
+        "12    | 6 | 1 | {3=2, 6=3}",
+        "72    | 3 | 2 | {3=9}",
+        "1     | 5 | 1 | {}",
+        "1000003000003000001 | 3 | 1000001 | {}",
+    })
+    void simplifiedRoot(String d, int n, String outside, String radicands) {
+        IntegerUtils.SimplifiedRoot root = IntegerUtils.simplifiedRoot(new BigInteger(d), n, 10_000);
+        assertThat(root.outside()).isEqualTo(new BigInteger(outside));
+        assertThat(root.radicands().toString()).isEqualTo(radicands);
+        BigInteger product = root.outside().pow(n);
+        for (Map.Entry<Integer, BigInteger> r : root.radicands().entrySet()) {
+            assertThat(n % r.getKey()).isZero();
+            product = product.multiply(r.getValue().pow(n / r.getKey()));
+        }
+        assertThat(product).isEqualTo(new BigInteger(d));
     }
 
 

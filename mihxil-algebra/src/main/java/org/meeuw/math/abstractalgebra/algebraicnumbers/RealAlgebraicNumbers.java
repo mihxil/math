@@ -202,11 +202,38 @@ public class RealAlgebraicNumbers extends AbstractAlgebraicStructure<AlgebraicNu
     }
 
     /**
-     * Parses a rational number, or one times the (real) {@code n}-th root of one, like {@code 3/4}, {@code √2},
-     * {@code 2√3}, {@code 2·√(1/2)}, {@code ∛2}, {@code ∜2} or {@code ⁵√2}.
+     * Parses a rational number, or one times (real) {@code n}-th roots of them, like {@code 3/4}, {@code √2},
+     * {@code 2√3}, {@code 2·√(1/2)}, {@code ∛2}, {@code ∜2}, {@code ⁵√2} or {@code √3·∛2}.
      */
     @Override
     public AlgebraicNumber fromString(String string) {
+        AlgebraicNumber result = null;
+        int depth = 0;
+        int start = 0;
+        String s = string.strip();
+        for (int i = 0; i <= s.length(); i++) {
+            char c = i < s.length() ? s.charAt(i) : '·';
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth--;
+            } else if (depth == 0 && (c == '·' || c == '*') && (i == s.length() || i > start && s.substring(start, i).chars().anyMatch(RealAlgebraicNumbers::isRootSign) && s.substring(i + 1).chars().anyMatch(RealAlgebraicNumbers::isRootSign))) {
+                AlgebraicNumber factor = factor(s.substring(start, i));
+                result = result == null ? factor : result.times(factor);
+                start = i + 1;
+            }
+        }
+        return result;
+    }
+
+    private static boolean isRootSign(int c) {
+        return c == '√' || c == '∛' || c == '∜';
+    }
+
+    /**
+     * A rational number, or one times the {@code n}-th root of one.
+     */
+    private AlgebraicNumber factor(String string) {
         String s = string.strip();
         int root = -1;
         int n = 2;

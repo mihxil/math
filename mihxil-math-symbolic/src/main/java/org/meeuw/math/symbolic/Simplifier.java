@@ -1929,9 +1929,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * The real {@code n}-th root of a positive fraction {@code a / b}, with the {@code n}-th powers taken out:
-     * {@code ⁿ√(a / b) = ⁿ√(a bⁿ⁻¹) / b}, and {@code ⁿ√(sⁿ m) = s ⁿ√m}, and a root of a {@code p}-th power, for a
-     * prime {@code p} dividing {@code n}, as a root with index {@code n / p}: {@code ∜4 = √2}. So {@code ∛(1 / 2)} is
-     * {@code ∛4 / 2}. Factors above {@link #MAX_SQUARE_SEARCH} are not looked for.
+     * {@code ⁿ√(a / b) = ⁿ√(a bⁿ⁻¹) / b}, and {@code ⁿ√(sⁿ m) = s ⁿ√m}, and as a product of roots of lower indices,
+     * where it can be, see {@link IntegerUtils#simplifiedRoot(BigInteger, int, long)}: {@code ∜4 = √2}, and
+     * {@code ⁶√108 = √3 ∛2}. So {@code ∛(1 / 2)} is {@code ∛4 / 2}. Primes above {@link #MAX_SQUARE_SEARCH} are not
+     * looked for.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
      */
@@ -1939,39 +1940,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (a.signum() == 0) {
             return new LinkedHashMap<>();
         }
-        BigInteger m = a.multiply(b.pow(n - 1));
-        BigInteger outside = BigInteger.ONE;
-        for (long f = 2; f <= MAX_SQUARE_SEARCH && BigInteger.valueOf(f).pow(n).compareTo(m) <= 0; f++) {
-            BigInteger fn = BigInteger.valueOf(f).pow(n);
-            while (m.mod(fn).signum() == 0) {
-                m = m.divide(fn);
-                outside = outside.multiply(BigInteger.valueOf(f));
-            }
+        IntegerUtils.SimplifiedRoot root = IntegerUtils.simplifiedRoot(a.multiply(b.pow(n - 1)), n, MAX_SQUARE_SEARCH);
+        Map<Monomial<E>, E> result = fraction(root.outside(), b);
+        for (Map.Entry<Integer, BigInteger> radicand : root.radicands().entrySet()) {
+            int m = radicand.getKey();
+            Value<E> under = new Value<>(integer(radicand.getValue()));
+            result = times(result, atom(m == 2 ? new UnaryOperation<>(SQRT, under)
+                : new BinaryOperation<>(POWER, under, new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(m)))))));
         }
-        boolean reduced = true;
-        while (reduced && n > 1) {
-            reduced = false;
-            for (int p = 2; p <= n; p++) {
-                if (n % p == 0 && BigInteger.valueOf(p).isProbablePrime(20)) {
-                    BigInteger root = IntegerUtils.floorRoot(m, p);
-                    if (root.pow(p).equals(m)) {
-                        m = root;
-                        n /= p;
-                        reduced = true;
-                        break;
-                    }
-                }
-            }
-        }
-        Map<Monomial<E>, E> result = fraction(outside, b);
-        if (m.equals(BigInteger.ONE) || n == 1) {
-            return times(result, constant(integer(m)));
-        }
-        if (n == 2) {
-            return times(result, atom(new UnaryOperation<>(SQRT, new Value<>(integer(m)))));
-        }
-        return times(result, atom(new BinaryOperation<>(POWER, new Value<>(integer(m)),
-            new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(n)))))));
+        return result;
     }
 
     /**
