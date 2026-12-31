@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
+import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.arithmetic.ast.Expression;
 import org.meeuw.math.arithmetic.ast.ExpressionFormatter;
 
@@ -117,6 +118,57 @@ class NotebookTest {
     @Test
     void unknownField() {
         assertThatThrownBy(() -> Notebook.evaluate("x", "quaternions")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Plot[sin(x)]                          | Plot[sin(x), {x, -5, 5}]",
+        "Plot[sin(t), {t, 0, 2 * pi}]          | Plot[sin(t), {t, 0, 6.3}]",
+        "Plot[{sin(x), cos(x)}, {x, -pi, pi}]  | Plot[{sin(x), cos(x)}, {x, -3.1, 3.1}]",
+        "Plot[D[x^3, x]]                       | Plot[3 x², {x, -5, 5}]",
+        "Plot[tan(x)]                          | Plot[tan(x), {x, -5, 5}]",
+        "Plot[ln(x)]                           | Plot[ln(x), {x, -5, 5}]",
+        "Plot[1 / x]                           | Plot[1 / x, {x, -5, 5}]",
+        "Plot[2]                               | Plot[2, {x, -5, 5}]",
+    })
+    void plot(String input, String title) {
+        String json = Notebook.evaluate(input, "real");
+        assertThat(json)
+            .startsWith("{\"svg\":\"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\"")
+            .contains("\"text\":\"" + title + "\"")
+            .contains("<path ")
+            .doesNotContain("NaN", "Infinity");
+    }
+
+    /**
+     * Where a function has no value, or jumps far out of sight, the curve is broken.
+     */
+    @Test
+    void plotHasGaps() {
+        String svg = Notebook.plot("Plot[tan(x)]", RealField.INSTANCE).orElseThrow()[0];
+        String d = svg.replaceAll("(?s).*<path [^>]* d=\"([^\"]*)\".*", "$1");
+        // tan has four asymptotes between -5 and 5, at ±π/2 and ±3π/2, so five pieces
+        assertThat(d.chars().filter(c -> c == 'M').count()).isEqualTo(5);
+        String ln = Notebook.plot("Plot[ln(x)]", RealField.INSTANCE).orElseThrow()[0];
+        assertThat(ln.replaceAll("(?s).*<path [^>]* d=\"([^\"]*)\".*", "$1").chars().filter(c -> c == 'M').count()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Plot[x * y]", "Plot[sin(x), {x, 1, 0}]", "Plot[sin(x), x]", "Plot[a, b, c]", "D[Plot[x], x]", "Plot[ln(-1 - x^2)]"})
+    void plotWrong(String input) {
+        assertThatThrownBy(() -> Notebook.evaluate(input, "real")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void plotOnlyReal() {
+        assertThatThrownBy(() -> Notebook.evaluate("Plot[x]", "algebraic")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void step() {
+        assertThat(Plot.step(10)).isEqualTo(2);
+        assertThat(Plot.step(2 * Math.PI)).isEqualTo(1);
+        assertThat(Plot.step(0.3)).isEqualTo(0.05);
     }
 
     @Test

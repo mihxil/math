@@ -42,7 +42,9 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
  *     <li>{@code Expand[expression]}, multiplied out, see {@link Simplifier#expand},</li>
  *     <li>{@code Factor[expression]}, as a product of factors, see {@link Simplifier#factor},</li>
  *     <li>{@code Together[expression]}, as one fraction, see {@link Simplifier#together},</li>
- *     <li>{@code N[expression]}, its value, if it has no variables.</li>
+ *     <li>{@code Integrate[expression, x]}, the integral to {@code x}, see {@link Integrator},</li>
+ *     <li>{@code N[expression]}, its value, if it has no variables,</li>
+ *     <li>{@code Plot[expression, {x, a, b}]}, a plot of it, see {@link #plot(String, AlgebraicStructure)}.</li>
  * </ul>
  * They can be nested, like {@code D[D[x^3, x], x]}. The expressions are of {@link RealField real numbers}, and may
  * have any name as a variable, except those of constants, like {@code pi} and {@code e}. Or of the
@@ -80,7 +82,8 @@ public class Notebook {
      * @param input what is entered, like {@code D[x^2 * sin(x), x]}
      * @param field the field of the expressions: {@code real} (the default), or {@code algebraic}, see {@link #FIELDS}
      * @return a JSON object with the result as MathML ({@code mathml}), in unicode ({@code text}), and as a formula that can be
-     * entered again ({@code formula}), see {@link ExpressionFormatter}
+     * entered again ({@code formula}), see {@link ExpressionFormatter}; or, of {@code Plot[...]}, with the plot as SVG
+     * ({@code svg}), and what it is of ({@code text}), see {@link #plot(String, AlgebraicStructure)}
      * @throws IllegalArgumentException if it can't be evaluated, with the reason
      */
     @GET
@@ -90,6 +93,13 @@ public class Notebook {
         AlgebraicStructure<?> structure = FIELDS.get(field);
         if (structure == null) {
             throw new IllegalArgumentException("Unknown field " + field + ", known are " + new TreeSet<>(FIELDS.keySet()));
+        }
+        Optional<String[]> plot = plot(input, structure);
+        if (plot.isPresent()) {
+            return Json.of(Json.fields(
+                "svg", plot.get()[0],
+                "text", plot.get()[1]
+            ));
         }
         Expression<?> result = written(expression(input, structure), structure);
         return Json.of(Json.fields(
@@ -112,6 +122,61 @@ public class Notebook {
             return AlgebraicNumbers.written((Expression<ComplexAlgebraicNumber>) expression);
         }
         return expression;
+    }
+
+    /**
+     * A plot, if that is what is asked, like in Mathematica: {@code Plot[f, {x, a, b}]}, of {@code f} for {@code x} from
+     * {@code a} to {@code b}, or of more functions at once, {@code Plot[{f, g}, {x, a, b}]}. Unlike in Mathematica, the
+     * range may be left out, if the functions have one variable: then it is from {@link Plot#DEFAULT_FROM} to
+     * {@link Plot#DEFAULT_TO}. The functions are evaluated first, like anything entered, so {@code Plot[D[sin(x), x]]}
+     * plots {@code cos(x)}. Only of real numbers.
+     *
+     * @return the plot as SVG, and what it is of, like {@code Plot[sin(x), {x, -5, 5}]}; or empty if it is not a plot
+     * @throws IllegalArgumentException if it can't be plotted
+     */
+    static Optional<String[]> plot(String input, AlgebraicStructure<?> field) {
+        String trimmed = input.strip();
+        Matcher function = FUNCTION.matcher(trimmed);
+        if (!function.matches() || !function.group(1).equals("Plot") || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1) {
+            return Optional.empty();
+        }
+        if (field != RealField.INSTANCE) {
+            throw new IllegalArgumentException("Plot needs real numbers");
+        }
+        List<String> arguments = arguments(function.group(2));
+        if (arguments.size() > 2) {
+            throw new IllegalArgumentException("Plot needs a function, or {functions}, and maybe the range, like {x, 0, 2 pi}, not " + arguments.size() + " arguments");
+        }
+        String plotted = arguments.get(0).strip();
+        List<Expression<RealNumber>> functions = (braced(plotted) ? arguments(plotted.substring(1, plotted.length() - 1)) : List.of(plotted))
+            .stream()
+            .map(Notebook::expression)
+            .toList();
+        Plot.Range range;
+        if (arguments.size() == 2) {
+            String given = arguments.get(1).strip();
+            List<String> parts = braced(given) ? arguments(given.substring(1, given.length() - 1)) : List.of();
+            if (parts.size() != 3) {
+                throw new IllegalArgumentException("The range should be like {x, 0, 2 pi}, not " + given);
+            }
+            range = new Plot.Range(variable(parts.get(0)), number(parts.get(1)), number(parts.get(2)));
+        } else {
+            SortedSet<String> variables = new TreeSet<>();
+            functions.forEach(f -> variables.addAll(Plot.variables(f)));
+            if (variables.size() > 1) {
+                throw new IllegalArgumentException("Which variable? There are " + variables + ": give the range, like Plot[f, {x, -5, 5}]");
+            }
+            range = new Plot.Range(variables.isEmpty() ? "x" : variables.first(), Plot.DEFAULT_FROM, Plot.DEFAULT_TO);
+        }
+        return Optional.of(new String[]{Plot.svg(functions, range), Plot.title(functions, range)});
+    }
+
+    private static boolean braced(String text) {
+        return text.startsWith("{") && text.endsWith("}");
+    }
+
+    private static double number(String text) {
+        return value(expression(text)).doubleValue();
     }
 
     // tag::evaluate[]
@@ -159,7 +224,8 @@ public class Notebook {
                 arity(name, arguments, 1);
                 yield new Value<>(value(expression(arguments.get(0), field)));
             }
-            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Simplify and Together");
+            case "Plot" -> throw new IllegalArgumentException("Plot can only be on its own, not in another expression");
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Plot, Simplify and Together");
         };
     }
     // end::evaluate[]
@@ -227,7 +293,7 @@ public class Notebook {
     }
 
     /**
-     * The arguments, separated by commas, but not those in brackets, like in {@code D[f[x, y], x]}.
+     * The arguments, separated by commas, but not those in brackets or braces, like in {@code D[f[x, y], x]}.
      */
     static List<String> arguments(String text) {
         List<String> result = new ArrayList<>();
@@ -235,9 +301,9 @@ public class Notebook {
         int start = 0;
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
-            if (c == '[' || c == '(') {
+            if (c == '[' || c == '(' || c == '{') {
                 depth++;
-            } else if (c == ']' || c == ')') {
+            } else if (c == ']' || c == ')' || c == '}') {
                 depth--;
             } else if (c == ',' && depth == 0) {
                 result.add(text.substring(start, i));
