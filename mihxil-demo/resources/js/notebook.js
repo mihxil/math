@@ -22,6 +22,24 @@ export class Notebook extends BaseClass {
         // how far back the arrow keys went in the inputs
         this.back = 0;
         this.input.addEventListener('keydown', event => this.recall(event));
+        this.examples();
+    }
+
+    /**
+     * The examples in the tips (marked 'try') are entered when clicked, and, if they are about the algebraic numbers
+     * (marked 'algebraic' too), that field is chosen.
+     */
+    examples() {
+        for (const example of document.querySelectorAll('#notebook_tips code.try')) {
+            example.title = 'click to enter it';
+            example.addEventListener('click', () => {
+                if (example.classList.contains('algebraic')) {
+                    this.field.value = 'algebraic';
+                }
+                this.input.value = example.textContent;
+                this.input.focus();
+            });
+        }
     }
 
 // tag::notebook[]
