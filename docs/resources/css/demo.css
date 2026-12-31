@@ -825,6 +825,16 @@ form#notebook .out math {
 form#notebook .out:hover math {
   background-color: rgba(0, 153, 153, 0.05);
 }
+form#notebook .out.plot {
+  cursor: default;
+}
+form#notebook .out.plot svg {
+  vertical-align: top;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  background-color: white;
+}
 form#notebook input[type=text] {
   width: 60%;
   font-family: monospace;
@@ -865,9 +875,13 @@ form#notebook input[type=text] {
 }
 #demo_section details.tips > summary {
   margin: 0;
+  padding-left: 1em;
   color: #009999;
   font-weight: bold;
   cursor: pointer;
+}
+#demo_section details.tips > summary::before {
+  left: 0;
 }
 #demo_section details.tips[open] > summary {
   margin-bottom: 0.4em;

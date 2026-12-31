@@ -2064,6 +2064,9 @@ async solveOnServer() {
 <p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
 </li>
 <li>
+<p><code>Plot[&#8230;&#8203;]</code> draws it, like <code class="try">Plot[sin(x)]</code> (from -5 to 5), or more at once, in a range: <code class="try">Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]</code></p>
+</li>
+<li>
 <p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it, and so does clicking an underlined example here.</p>
 </li>
 <li>
@@ -2111,6 +2114,8 @@ async solveOnServer() {
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
+    <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
+    <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
     <option value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
     <option value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
@@ -2172,7 +2177,8 @@ async solveOnServer() {
             arity(name, arguments, <span class="integer">1</span>);
             yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field)));
         }
-        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Expand, Factor, Integrate, N, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
+        <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Plot</span><span class="delimiter">&quot;</span></span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Plot can only be on its own, not in another expression</span><span class="delimiter">&quot;</span></span>);
+        <span class="keyword">default</span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Unknown function </span><span class="delimiter">&quot;</span></span> + name + <span class="string"><span class="delimiter">&quot;</span><span class="content">. Known are D, Expand, Factor, Integrate, N, Plot, Simplify and Together</span><span class="delimiter">&quot;</span></span>);
     };
 }</code></pre>
 </div>
@@ -2192,7 +2198,8 @@ async solveOnServer() {
     <span class="keyword">try</span> {
         const result = JSON.parse(await Notebook.evaluate(<span class="local-variable">this</span>.substituted(entered), <span class="local-variable">this</span>.field.value));
         <span class="local-variable">this</span>.inputs.push(entered);
-        <span class="local-variable">this</span>.outputs.push(result.formula);
+        <span class="comment">// a plot has no formula: it can't be used in another input</span>
+        <span class="local-variable">this</span>.outputs.push(result.formula ?? <span class="predefined-constant">null</span>);
         <span class="local-variable">this</span>.cell(<span class="local-variable">this</span>.outputs.length, entered, result);
         <span class="local-variable">this</span>.input.value = <span class="string"><span class="delimiter">'</span><span class="delimiter">'</span></span>;
         <span class="local-variable">this</span>.input.classList.remove(<span class="string"><span class="delimiter">'</span><span class="content">invalid</span><span class="delimiter">'</span></span>);
@@ -2214,6 +2221,9 @@ substituted(text) {
         const formula = <span class="local-variable">this</span>.outputs[n - <span class="integer">1</span>];
         <span class="keyword">if</span> (formula === <span class="predefined-constant">undefined</span>) {
             <span class="keyword">throw</span> <span class="keyword">new</span> Error(<span class="error">`</span>There is no Out[<span class="predefined">$</span>{n}]<span class="error">`</span>);
+        }
+        <span class="keyword">if</span> (formula === <span class="predefined-constant">null</span>) {
+            <span class="keyword">throw</span> <span class="keyword">new</span> Error(<span class="error">`</span>Out[<span class="predefined">$</span>{n}] is a plot, not an expression<span class="error">`</span>);
         }
         <span class="keyword">return</span> <span class="error">`</span>(<span class="predefined">$</span>{formula})<span class="error">`</span>;
     });
@@ -3509,7 +3519,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-31 11:57:44 UTC
+Last updated 2026-12-31 12:25:29 UTC
 </div>
 </div>
 </body>

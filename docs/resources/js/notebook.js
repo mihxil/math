@@ -52,7 +52,8 @@ export class Notebook extends BaseClass {
         try {
             const result = JSON.parse(await Notebook.evaluate(this.substituted(entered), this.field.value));
             this.inputs.push(entered);
-            this.outputs.push(result.formula);
+            // a plot has no formula: it can't be used in another input
+            this.outputs.push(result.formula ?? null);
             this.cell(this.outputs.length, entered, result);
             this.input.value = '';
             this.input.classList.remove('invalid');
@@ -75,6 +76,9 @@ export class Notebook extends BaseClass {
             if (formula === undefined) {
                 throw new Error(`There is no Out[${n}]`);
             }
+            if (formula === null) {
+                throw new Error(`Out[${n}] is a plot, not an expression`);
+            }
             return `(${formula})`;
         });
     }
@@ -91,13 +95,20 @@ export class Notebook extends BaseClass {
 
         const output = document.createElement('div');
         output.className = 'out';
-        // made by ExpressionFormatter, which escapes what was entered
-        output.innerHTML = `<span class="prompt">Out[${n}]=</span> ${result.mathml}`;
-        output.title = `${result.text}\nclick to use it: %${n}`;
-        output.addEventListener('click', () => {
-            this.input.value += `%${n}`;
-            this.input.focus();
-        });
+        if (result.svg) {
+            // made by Plot, which escapes what was entered
+            output.classList.add('plot');
+            output.innerHTML = `<span class="prompt">Out[${n}]=</span> ${result.svg}`;
+            output.title = result.text;
+        } else {
+            // made by ExpressionFormatter, which escapes what was entered
+            output.innerHTML = `<span class="prompt">Out[${n}]=</span> ${result.mathml}`;
+            output.title = `${result.text}\nclick to use it: %${n}`;
+            output.addEventListener('click', () => {
+                this.input.value += `%${n}`;
+                this.input.focus();
+            });
+        }
 
         li.append(input, output);
         this.cells.appendChild(li);

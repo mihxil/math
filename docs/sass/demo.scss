@@ -1034,6 +1034,17 @@ form#notebook {
     &:hover math {
       background-color: $row-stripe;
     }
+    // a plot, made by Plot.java, which can't be used in another input
+    &.plot {
+      cursor: default;
+      svg {
+        vertical-align: top;
+        width: 100%;
+        max-width: 480px;
+        height: auto;
+        background-color: white;
+      }
+    }
   }
   input[type=text] {
     width: 60%;
@@ -1088,9 +1099,15 @@ form#notebook {
 
     > summary {
       margin: 0;
+      // room for the triangle, which the asciidoctor stylesheet puts left of the summary, where our border is
+      padding-left: 1em;
       color: $element-color;
       font-weight: bold;
       cursor: pointer;
+
+      &::before {
+        left: 0;
+      }
     }
 
     &[open] > summary {
