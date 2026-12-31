@@ -121,8 +121,9 @@ body {
     background: #a0a0a0;
     padding: 15px;
 */  }
-  // too long for a small screen
-  #dynamicdate_toparse-examples {
+  // too long for a small screen, and the completion of the input offers them anyway
+  #dynamicdate_toparse-examples,
+  #notebook_input-examples {
     display: none !important;
   }
 }
