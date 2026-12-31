@@ -47,11 +47,6 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     private static final int MAX_DEPTH = 20;
 
     /**
-     * The largest integer of which the square factors are taken out of a square root. Our choice.
-     */
-    private static final long MAX_SQUARE_SEARCH = 1_000_000;
-
-    /**
      * The name of the variable of the roots in a {@link LogarithmicSum}.
      */
     private static final String ROOT = "α";
@@ -711,21 +706,9 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      * {@code n d = s² r}.
      */
     private Expression<E> squareRoot(RationalNumber value) {
-        BigInteger product = value.getNumerator().multiply(value.getDenominator());
-        BigInteger root = product.sqrt();
-        if (root.multiply(root).equals(product)) {
-            return constant(RationalNumber.of(root, value.getDenominator()));
-        }
-        BigInteger square = BigInteger.ONE;
-        BigInteger rest = product;
-        for (long p = 2; p * p <= MAX_SQUARE_SEARCH && BigInteger.valueOf(p * p).compareTo(rest) <= 0; p++) {
-            BigInteger pp = BigInteger.valueOf(p * p);
-            while (rest.mod(pp).signum() == 0) {
-                rest = rest.divide(pp);
-                square = square.multiply(BigInteger.valueOf(p));
-            }
-        }
-        return times(constant(RationalNumber.of(square, value.getDenominator())), new UnaryOperation<>(SQRT, new Value<>(simplifier.integer(rest))));
+        BigInteger[] square = Simplifier.squareFactor(value.getNumerator().multiply(value.getDenominator()));
+        Expression<E> outside = constant(RationalNumber.of(square[0], value.getDenominator()));
+        return square[1].equals(BigInteger.ONE) ? outside : times(outside, new UnaryOperation<>(SQRT, new Value<>(simplifier.integer(square[1]))));
     }
 
     private Expression<E> polynomialIntegral(Polynomial<RationalNumber> polynomial) {

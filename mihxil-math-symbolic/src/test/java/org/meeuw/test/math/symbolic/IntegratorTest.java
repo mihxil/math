@@ -98,16 +98,16 @@ class IntegratorTest {
         "1 / x^2                          | -1 / x",
         "1 / (x^2 + 1)                    | atan(x)",
         "1 / (x^2 + 4)                    | atan(x / 2) / 2",
-        "1 / (x^2 + x + 1)                | 2 atan((2 x + 1) / √3) / √3",
+        "1 / (x^2 + x + 1)                | 2 √3 atan(√3 (2 x + 1) / 3) / 3",
         "x / (x^2 + 1)                    | ln(x² + 1) / 2",
         "1 / (x^2 - 1)                    | -ln(x + 1) / 2 + ln(x - 1) / 2",
         "(x^3 + 1) / (x^2 - 3 * x + 2)    | x² / 2 + 3 x - 2 ln(x - 1) + 9 ln(x - 2)",
-        "1 / (x^2 - 2)                    | -(ln(x + √2) - ln(x - √2)) / (2 √2)",
+        "1 / (x^2 - 2)                    | -√2 ln(x + √2) / 4 + √2 ln(x - √2) / 4",
         "(3 * x^2 + 1) / (x^3 + x + 1)    | ln(x³ + x + 1)",
         "(3 * x^2 + 1) / (x^3 + x + 1)^2  | -1 / (x³ + x + 1)",
         "x^3 / (x^4 - 2)                  | ln(x⁴ - 2) / 4",
         "(1 - 2 * x^3) / (x^3 + x + 1)^2  | x / (x³ + x + 1)",
-        "x / (x^4 - 2)                    | -ln(x² + √2) √2 / 8 + ln(x² - √2) √2 / 8",
+        "x / (x^4 - 2)                    | -√2 ln(x² + √2) / 8 + √2 ln(x² - √2) / 8",
         "1 / (x^3 + x + 1)                | RootSum[α³ + α + 1, (6 α² - 9 α + 4) ln(x - α) / 31]",
         "1 / (x^4 + 1)                    | RootSum[α⁴ + 1, -α ln(x - α) / 4]",
         "1 / (x * (x + 1)^2)              | -ln(x + 1) + ln(x) + 1 / (x + 1)",
@@ -124,7 +124,7 @@ class IntegratorTest {
         "x * exp(x)                       | x exp(x) - exp(x)",
         "x^2 * sin(x)                     | -x² cos(x) + 2 x sin(x) + 2 cos(x)",
         "x * ln(x)                        | x² ln(x) / 2 - x² / 4",
-        "(sin(x) + x) * x                 | -x cos(x) + x³ / 3 + sin(x)",
+        "(sin(x) + x) * x                 | x³ / 3 - x cos(x) + sin(x)",
     })
     void integrals(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(Integrator.integral(AST.formula(formula, RealField.INSTANCE), "x", RealField.INSTANCE)))

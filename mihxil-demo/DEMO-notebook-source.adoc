@@ -53,6 +53,8 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="N[sqrt(2) * pi]">a value</option>
+    <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
+    <option value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
     <option value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
     <option value="Plot[tan(x)]">a plot with asymptotes</option>
     <option value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>

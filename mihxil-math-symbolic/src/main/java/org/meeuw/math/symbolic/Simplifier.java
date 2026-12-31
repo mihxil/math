@@ -18,6 +18,7 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.function.ToLongFunction;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
@@ -71,6 +72,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The largest integer exponent that is calculated with. Our choice, to keep powers from becoming too large.
      */
     static final int MAX_EXPONENT = 1000;
+
+    /**
+     * Up to which number square factors are looked for in the integer under a square root, see
+     * {@link #squareFactor(BigInteger)}. Our choice, to keep that from taking too long.
+     */
+    static final long MAX_SQUARE_SEARCH = 1_000_000;
 
     /**
      * The root of sums over roots, of which the polynomials are compared with this name for their roots.
@@ -288,7 +295,16 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (operator == RECIPROCAL && divisible) {
                 return reciprocal(unary.getOperand()).orElseGet(() -> power(sum(unary.getOperand()), -1));
             }
+            if (operator == SQRT && collect) {
+                return root(sum(unary.getOperand()));
+            }
             Expression<E> argument = simplify(unary.getOperand());
+            if (operator == EXP && collect) {
+                Optional<Map<Monomial<E>, E>> logarithms = exponentOfLogarithms(sum(argument));
+                if (logarithms.isPresent()) {
+                    return logarithms.get();
+                }
+            }
             if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP) {
                 // ln(e^x) = x, for every x for which e^x is in the structure
                 return sum(inner.getOperand());
@@ -469,7 +485,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return result;
+        return roots(result);
     }
 
     /**
@@ -865,11 +881,16 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return complex.getImaginary().isZero() ? rationalValue(complex.getReal()) : Optional.empty();
         }
         if (value instanceof Number number && acceptable((E) value) && Double.isFinite(number.doubleValue())) {
-            java.math.BigDecimal decimal = new java.math.BigDecimal(Double.toString(number.doubleValue()));
+            // without trailing zeros, so that 2.0 is 2, and not 20 / 10
+            java.math.BigDecimal decimal = new java.math.BigDecimal(Double.toString(number.doubleValue())).stripTrailingZeros();
             if (decimal.scale() <= 0) {
                 return Optional.of(new BigInteger[]{decimal.toBigIntegerExact(), BigInteger.ONE});
             }
-            return Optional.of(new BigInteger[]{decimal.unscaledValue(), BigInteger.TEN.pow(decimal.scale())});
+            // in lowest terms, so that 0.5 is 1 / 2, and not 5 / 10
+            BigInteger numerator = decimal.unscaledValue();
+            BigInteger denominator = BigInteger.TEN.pow(decimal.scale());
+            BigInteger gcd = numerator.gcd(denominator);
+            return Optional.of(new BigInteger[]{numerator.divide(gcd), denominator.divide(gcd)});
         }
         return Optional.empty();
     }
@@ -1220,6 +1241,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (n < 0 && !divisible) {
             return atom(power(expression(base), n));
         }
+        if (n < 0 && base.size() > 1) {
+            Optional<Map<Monomial<E>, E>> rationalized = rationalizedReciprocal(base);
+            if (rationalized.isPresent()) {
+                return power(rationalized.get(), -n);
+            }
+        }
         if (base.size() > 1) {
             Map<Monomial<E>, E> result = new LinkedHashMap<>();
             result.put(Monomial.of(expression(base), n), one);
@@ -1234,7 +1261,320 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
         }
+        return roots(result);
+    }
+
+    /**
+     * The square root of a sum, with what can be taken out of it, see {@link #rootOfTerm(Monomial, AlgebraicElement)}.
+     * Of a sum of more terms, only its value is taken, if it has one: {@code √(x² + 2x + 1)} stays what it is.
+     */
+    private Map<Monomial<E>, E> root(Map<Monomial<E>, E> radicand) {
+        if (radicand.isEmpty()) {
+            return radicand;
+        }
+        if (radicand.size() == 1) {
+            Map.Entry<Monomial<E>, E> term = radicand.entrySet().iterator().next();
+            return rootOfTerm(term.getKey(), term.getValue());
+        }
+        return atom(new UnaryOperation<>(SQRT, expression(radicand)));
+    }
+
+    /**
+     * The square root of a term, with the squares in it taken out of the root:
+     * <ul>
+     *     <li>of a fraction {@code n / d}: {@code √(n / d) = s √r / d}, with {@code n d = s² r}, like {@code √8 = 2 √2}
+     *     and {@code √(1 / 2) = √2 / 2}, see {@link #squareFactor(BigInteger)},</li>
+     *     <li>of real numbers, of a factor to a power: {@code √(x²ᵏ⁺ⁱ) = |x|ᵏ √(xⁱ)}, so {@code √(x²) = |x|} and
+     *     {@code √(x³) = |x| √x}; the absolute value is left out if {@code k} is even, or the factor can't be negative,
+     *     like {@code √(x⁴) = x²}. That is not so for complex numbers: {@code √((-1)²)} is not {@code -1}.</li>
+     * </ul>
+     * Of complex numbers, the root of a negative number is the principal one: {@code √(-8) = 2 √(-2)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: Nth root, Simplified form of a radical expression</a>
+     */
+    private Map<Monomial<E>, E> rootOfTerm(Monomial<E> monomial, E coefficient) {
+        Map<Monomial<E>, E> outside = constant(one);
+        Map<Monomial<E>, E> inside;
+        Optional<BigInteger[]> rational = rational(coefficient);
+        if (rational.isPresent() && divisible) {
+            BigInteger numerator = rational.get()[0];
+            BigInteger denominator = rational.get()[1];
+            if (denominator.signum() < 0) {
+                numerator = numerator.negate();
+                denominator = denominator.negate();
+            }
+            BigInteger[] square = squareFactor(numerator.abs().multiply(denominator));
+            outside = fraction(square[0], denominator);
+            inside = constant(integer(numerator.signum() < 0 ? square[1].negate() : square[1]));
+        } else {
+            inside = constant(coefficient);
+        }
+        boolean real = structure instanceof ScalarField<?, ?>;
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            long exponent = factor.getValue();
+            if (real) {
+                long k = exponent / 2;
+                long i = exponent % 2;
+                if (k != 0) {
+                    boolean absolute = k % 2 != 0 && !nonNegative(factor.getKey());
+                    Expression<E> base = absolute ? new FunctionApplication<>(BasicFunction.ABS, factor.getKey()) : factor.getKey();
+                    outside = times(outside, power(atom(base), k));
+                }
+                if (i != 0) {
+                    inside = times(inside, power(atom(factor.getKey()), i));
+                }
+            } else {
+                inside = times(inside, power(atom(factor.getKey()), exponent));
+            }
+        }
+        if (inside.size() == 1 && inside.containsKey(Monomial.<E>one()) && isOne(inside.get(Monomial.<E>one()))) {
+            return outside;
+        }
+        return times(outside, atom(new UnaryOperation<>(SQRT, expression(inside))));
+    }
+
+    /**
+     * Whether a factor can't be negative, as far as is seen: a square root, an absolute value, or an exponential.
+     */
+    private static boolean nonNegative(Expression<?> factor) {
+        return (factor instanceof UnaryOperation<?> unary && (unary.getOperator() == SQRT || unary.getOperator() == EXP))
+            || (factor instanceof FunctionApplication<?> application && application.getFunction() == BasicFunction.ABS);
+    }
+
+    /**
+     * The positive integer as {@code s² r}, with {@code r} not divisible by a square: {@code {s, r}}, like {@code {2, 2}}
+     * of {@code 8}. Squares of numbers above {@link #MAX_SQUARE_SEARCH} are not looked for.
+     */
+    static BigInteger[] squareFactor(BigInteger n) {
+        BigInteger root = n.sqrt();
+        if (root.multiply(root).equals(n)) {
+            return new BigInteger[]{root, BigInteger.ONE};
+        }
+        BigInteger square = BigInteger.ONE;
+        BigInteger rest = n;
+        for (long p = 2; p <= MAX_SQUARE_SEARCH && BigInteger.valueOf(p * p).compareTo(rest) <= 0; p++) {
+            BigInteger pp = BigInteger.valueOf(p * p);
+            while (rest.mod(pp).signum() == 0) {
+                rest = rest.divide(pp);
+                square = square.multiply(BigInteger.valueOf(p));
+            }
+        }
+        return new BigInteger[]{square, rest};
+    }
+
+    /**
+     * The sum, with the square roots in its terms reduced: {@code √u √u = u}, so {@code √x √x = x}, and
+     * {@code (√2)³ = 2 √2}, and {@code x / √x = √x}. Roots of positive integers are also taken together, and out of the denominator:
+     * {@code √2 √6 = √12 = 2 √3}, and {@code 1 / √2 = √2 / 2}.
+     */
+    private Map<Monomial<E>, E> roots(Map<Monomial<E>, E> sum) {
+        if (!collect || sum.keySet().stream().noneMatch(this::reducible)) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Monomial<E>, E> reduced;
+            if (reducible(term.getKey())) {
+                reduced = rootsReduced(term.getKey(), term.getValue());
+            } else {
+                reduced = new LinkedHashMap<>();
+                reduced.put(term.getKey(), term.getValue());
+            }
+            result = plus(result, reduced);
+        }
         return result;
+    }
+
+    private boolean reducible(Monomial<E> monomial) {
+        int integers = 0;
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            Optional<Expression<E>> radicand = radicand(factor.getKey());
+            if (radicand.isEmpty()) {
+                continue;
+            }
+            if (Math.abs(factor.getValue()) >= 2) {
+                return true;
+            }
+            // not of numbers, which are factors only if they are not exact, like 3⁻¹ of real numbers
+            Long power = positiveInteger(radicand.get()).isPresent() ? null : monomial.factors().get(radicand.get());
+            if (power != null) {
+                // uᵃ (√u)ᵇ, which is reduced to u^(c / 2) (√u)^(c % 2), with c = 2a + b
+                long c = 2 * power + factor.getValue();
+                if (power != c / 2 || factor.getValue() != c % 2) {
+                    return true;
+                }
+            }
+            if (positiveInteger(radicand.get()).isPresent()) {
+                if (factor.getValue() < 0 && divisible) {
+                    return true;
+                }
+                integers++;
+            }
+        }
+        return integers > 1;
+    }
+
+    private Map<Monomial<E>, E> rootsReduced(Monomial<E> monomial, E coefficient) {
+        Map<Monomial<E>, E> result = constant(coefficient);
+        Map<Expression<E>, Long> kept = new LinkedHashMap<>();
+        BigInteger integers = BigInteger.ONE;
+        // what is also under a root: u √u = (√u)³
+        Set<Expression<E>> radicands = new HashSet<>();
+        monomial.factors().keySet().forEach(factor -> radicand(factor)
+            .filter(radicand -> positiveInteger(radicand).isEmpty())
+            .ifPresent(radicands::add));
+        for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+            long exponent = factor.getValue();
+            Optional<Expression<E>> radicand = radicand(factor.getKey());
+            if (radicand.isEmpty()) {
+                if (!radicands.contains(factor.getKey())) {
+                    kept.put(factor.getKey(), exponent);
+                }
+                continue;
+            }
+            if (radicands.contains(radicand.get())) {
+                exponent += 2 * monomial.factors().getOrDefault(radicand.get(), 0L);
+            }
+            Optional<BigInteger> integer = positiveInteger(radicand.get());
+            if (integer.isPresent() && divisible) {
+                // so that what is left is √n, not 1 / √n
+                long k = Math.floorDiv(exponent, 2);
+                if (k != 0) {
+                    result = times(result, k > 0 ? fraction(integer.get().pow((int) k), BigInteger.ONE) : fraction(BigInteger.ONE, integer.get().pow((int) -k)));
+                }
+                if (Math.floorMod(exponent, 2) != 0) {
+                    integers = integers.multiply(integer.get());
+                }
+            } else {
+                long k = exponent / 2;
+                if (k != 0) {
+                    result = times(result, power(sum(radicand.get()), k));
+                }
+                if (exponent % 2 != 0) {
+                    kept.put(factor.getKey(), exponent % 2);
+                }
+            }
+        }
+        Map<Monomial<E>, E> rest = new LinkedHashMap<>();
+        rest.put(new Monomial<>(Collections.unmodifiableMap(kept)), one);
+        result = times(result, rest);
+        if (!integers.equals(BigInteger.ONE)) {
+            result = times(result, root(constant(integer(integers))));
+        }
+        return result;
+    }
+
+    /**
+     * What a factor is the square root of, if it is one.
+     */
+    private Optional<Expression<E>> radicand(Expression<E> factor) {
+        return factor instanceof UnaryOperation<E> unary && unary.getOperator() == SQRT ? Optional.of(unary.getOperand()) : Optional.empty();
+    }
+
+    private Optional<BigInteger> positiveInteger(Expression<E> expression) {
+        if (!(expression instanceof Value<E> value)) {
+            return Optional.empty();
+        }
+        return rational(value.getValue())
+            .filter(r -> r[1].abs().equals(BigInteger.ONE) && r[0].signum() * r[1].signum() > 0)
+            .map(r -> r[0].abs());
+    }
+
+    /**
+     * The reciprocal of {@code a + b √r}, with {@code a} and {@code b} fractions and {@code r} a positive integer,
+     * without a root in its denominator: {@code (a - b √r) / (a² - b² r)}, like {@code 1 / (√2 - 1) = √2 + 1}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Rationalisation_(mathematics)">Wikipedia: Rationalisation (mathematics)</a>
+     */
+    private Optional<Map<Monomial<E>, E>> rationalizedReciprocal(Map<Monomial<E>, E> base) {
+        if (!negatable || base.size() > 2) {
+            return Optional.empty();
+        }
+        E a = zero;
+        E b = null;
+        Expression<E> root = null;
+        for (Map.Entry<Monomial<E>, E> term : base.entrySet()) {
+            if (rational(term.getValue()).isEmpty()) {
+                return Optional.empty();
+            }
+            Map<Expression<E>, Long> factors = term.getKey().factors();
+            if (factors.isEmpty()) {
+                a = term.getValue();
+                continue;
+            }
+            if (factors.size() != 1 || b != null) {
+                return Optional.empty();
+            }
+            Map.Entry<Expression<E>, Long> factor = factors.entrySet().iterator().next();
+            Optional<Expression<E>> radicand = radicand(factor.getKey());
+            if (factor.getValue() != 1 || radicand.isEmpty() || positiveInteger(radicand.get()).isEmpty()) {
+                return Optional.empty();
+            }
+            b = term.getValue();
+            root = factor.getKey();
+        }
+        if (b == null) {
+            return Optional.empty();
+        }
+        E r = ((Value<E>) radicand(root).orElseThrow()).getValue();
+        E norm = SUBTRACTION.apply(MULTIPLICATION.apply(a, a), MULTIPLICATION.apply(MULTIPLICATION.apply(b, b), r));
+        if (isZero(norm)) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> conjugate = new LinkedHashMap<>();
+        if (!isZero(a)) {
+            conjugate.put(Monomial.one(), a);
+        }
+        conjugate.put(Monomial.of(root, 1), NEGATION.apply(b));
+        return Optional.of(times(conjugate, power(constant(norm), -1)));
+    }
+
+    /**
+     * {@code n / d} as a sum: of real numbers, which can't be exactly {@code 1 / d}, with {@code d} as a factor to the
+     * power {@code -1}, see {@link #power(Map, long)}.
+     */
+    private Map<Monomial<E>, E> fraction(BigInteger numerator, BigInteger denominator) {
+        Map<Monomial<E>, E> result = constant(integer(numerator));
+        return denominator.equals(BigInteger.ONE) ? result : times(result, power(constant(integer(denominator)), -1));
+    }
+
+    /**
+     * {@code e} to a power with logarithms in it: {@code exp(n ln(u) + v) = uⁿ exp(v)}, for integers {@code n}, like
+     * {@code exp(ln(x)) = x} and {@code exp(2 ln(x)) = x²}, and halves: {@code exp(ln(x) / 2) = √x}. Empty if there is no
+     * such logarithm.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Natural_logarithm">Wikipedia: Natural logarithm</a>
+     */
+    private Optional<Map<Monomial<E>, E>> exponentOfLogarithms(Map<Monomial<E>, E> exponent) {
+        Map<Monomial<E>, E> result = constant(one);
+        Map<Monomial<E>, E> rest = new LinkedHashMap<>();
+        boolean found = false;
+        for (Map.Entry<Monomial<E>, E> term : exponent.entrySet()) {
+            Map<Expression<E>, Long> factors = term.getKey().factors();
+            if (factors.size() == 1 && factors.values().iterator().next() == 1
+                && factors.keySet().iterator().next() instanceof UnaryOperation<E> ln && ln.getOperator() == LN) {
+                Optional<Long> n = integer(constant(term.getValue()));
+                if (n.isPresent()) {
+                    result = times(result, power(sum(ln.getOperand()), n.get()));
+                    found = true;
+                    continue;
+                }
+                Optional<Long> halves = divisible ? integer(constant(MULTIPLICATION.apply(term.getValue(), integer(BigInteger.TWO)))) : Optional.empty();
+                if (halves.isPresent()) {
+                    result = times(result, power(root(sum(ln.getOperand())), halves.get()));
+                    found = true;
+                    continue;
+                }
+            }
+            rest.put(term.getKey(), term.getValue());
+        }
+        if (!found) {
+            return Optional.empty();
+        }
+        if (!rest.isEmpty()) {
+            result = times(result, atom(new UnaryOperation<>(EXP, expression(rest))));
+        }
+        return Optional.of(result);
     }
 
     private Optional<Long> integer(Map<Monomial<E>, E> sum) {
@@ -1348,8 +1688,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             return 0;
         };
-        // by degree, and then like x³ + x² y + x y² + y³
-        terms.sort(Comparator.comparingLong((Term<E> t) -> -t.monomial().degree()).thenComparing(exponents).thenComparing(Term::text));
+        // by degree, not counting factors without variables, like √2, and then like x³ + x² y + x y² + y³
+        ToLongFunction<Term<E>> degree = t -> t.monomial().factors().entrySet().stream()
+            .filter(f -> kind(f.getKey(), structure) > 1)
+            .mapToLong(Map.Entry::getValue)
+            .sum();
+        terms.sort(Comparator.comparingLong((Term<E> t) -> -degree.applyAsLong(t)).thenComparing(exponents).thenComparing(Term::text));
         Expression<E> result = null;
         for (Term<E> term : terms) {
             if (result == null) {
@@ -1401,12 +1745,20 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return denominator == null ? numerator : new BinaryOperation<>(DIVISION, numerator, denominator);
     }
 
+    /**
+     * In which order factors are written: numbers, then constants and their square roots (like {@code π} and
+     * {@code √2}), then variables, then the rest.
+     */
     private static int kind(Expression<?> factor, AlgebraicStructure<?> structure) {
         if (factor instanceof Value<?>) {
             return 0;
         }
         if (factor instanceof Variable<?> variable) {
             return structure.getConstant(variable.getName()).isPresent() ? 1 : 2;
+        }
+        if (factor instanceof UnaryOperation<?> root && root.getOperator() == SQRT
+            && !contains(factor, variable -> structure.getConstant(variable.getName()).isEmpty())) {
+            return 1;
         }
         return 3;
     }

@@ -117,6 +117,53 @@ class SimplifierTest {
         assertThat(ExpressionFormatter.unicode(Simplifier.simplify(expression, RealField.INSTANCE))).isEqualTo(expected);
     }
 
+    /**
+     * Square roots, with squares taken out of them, and out of denominators, and {@code e} to the power of a logarithm.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "sqrt(8)                        ; 2 √2",
+        "sqrt(12) / 2                   ; √3",
+        "sqrt(1 / 2)                    ; √2 / 2",
+        "1 / sqrt(2)                    ; √2 / 2",
+        "sqrt(2) * sqrt(2)              ; 2",
+        "sqrt(2) * sqrt(6)              ; 2 √3",
+        "sqrt(2)^3                      ; 2 √2",
+        "1 / sqrt(2) - sqrt(2) / 2      ; 0",
+        "1 / (sqrt(2) - 1)              ; √2 + 1",
+        "2 / (3 - sqrt(3))              ; (√3 + 3) / 3",
+        "sqrt(x) * sqrt(x)              ; x",
+        "sqrt(x)^3                      ; x √x",
+        "x / sqrt(x)                    ; √x",
+        "1 / sqrt(x)                    ; 1 / √x",
+        "sqrt(x^2)                      ; |x|",
+        "sqrt(x^4)                      ; x²",
+        "sqrt(x^3 * y^2)                ; |x| |y| √x",
+        "sqrt(8 * x^2)                  ; 2 √2 |x|",
+        "sqrt(x^2 + 1)^2                ; x² + 1",
+        "exp(ln(x))                     ; x",
+        "exp(2 * ln(x))                 ; x²",
+        "exp(-ln(x))                    ; 1 / x",
+        "exp(ln(x) / 2)                 ; √x",
+        "exp(ln(x) + y)                 ; x exp(y)",
+        "exp(x) * exp(ln(y))            ; y exp(x)",
+    })
+    void roots(String formula, String expected) {
+        check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * {@code √(x²) = |x|}, also if {@code x} is negative.
+     */
+    @Test
+    void rootOfSquare() {
+        Expression<RealNumber> simplified = Simplifier.simplify(AST.formula("sqrt(x^2 * y^4)", RealField.INSTANCE), RealField.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(simplified)).isEqualTo("y² |x|");
+        Map<String, RealNumber> values = Map.of("x", RealNumber.of(-3), "y", RealNumber.of(-2));
+        assertThat(AST.formula(ExpressionFormatter.formula(simplified), RealField.INSTANCE, name -> Optional.ofNullable(values.get(name))).eval().doubleValue())
+            .isEqualTo(12);
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "1 / 3 + 1 / 6                  | 0.5",
