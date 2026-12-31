@@ -2016,6 +2016,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option class="real" value="Plot[tan(x)]">a plot with asymptotes</option>
     <option class="algebraic" value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
     <option class="algebraic" value="Factor[x^4 + 1]">in ℚ̄: factored into linear factors</option>
+    <option class="algebraic" value="Factor[x^3 + x + 1]">in ℚ̄: the roots of a cubic, by Cardano's formula</option>
     <option class="algebraic" value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
     <option class="algebraic" value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
     <option class="algebraic" value="1 / (1 + 2^(1 / 3))">in ℚ̄: a denominator without cube roots</option>
