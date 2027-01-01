@@ -57,6 +57,9 @@ class NotebookTest {
         "RootSum[β^3 + β + 1, ln(x - β) / (3 * β^2 + 1)] | RootSum[α³ + α + 1, (6 α² - 9 α + 4) ln(x - α) / 31]",
         "D[RootSum[α^4 + 1, -α * ln(x - α) / 4], x] | 1 / (x⁴ + 1)",
         "Integrate[x * exp(x), x]              | x exp(x) - exp(x)",
+        "Integrate[x exp(x^2), x]              | exp(x²) / 2",
+        "Integrate[1 / (x ln(x)), x]           | ln(ln(x))",
+        "sin(x)^4 - cos(x)^4                   | -cos(2 x)",
         "D[Integrate[1 / (x^2 - 1), x], x]     | 1 / ((x + 1) (x - 1))",
     })
     void evaluate(String input, String expected) {
@@ -153,11 +156,16 @@ class NotebookTest {
         "real      | Solve[x/(x - 1) = 1/(x - 1)] | {}",
         "real      | Solve[D[x^3, x] = 3, x]     | {x = -1, x = 1}",
         "real      | x^2 + 2*x = 5               | x² + 2 x = 5",
+        "real      | Solve[(sqrt(x + 2) = x)]    | {x = 2}",
+        "real      | (x^2 = 5)                   | x² = 5",
         "real      | Solve[a * x^2 - b = 0, x]   | {x = -√(b / a), x = √(b / a)}",
         "algebraic | Solve[x^2 + 1 = 0]          | {x = -i, x = i}",
         "algebraic | Solve[x^2 = 2 x - 1]        | {x = 1}",
         "real      | Solve[sin(x) = 1/2]         | {x = π / 6 + 2 π n, x = 5 π / 6 + 2 π n}, n ∈ ℤ",
         "real      | Solve[sqrt(x + 1) = x - 1]  | {x = 3}",
+        "algebraic | Solve[sqrt(x + 2) = x]      | {x = 2}",
+        "real      | Solve[x^3 - 3 x + 1 = 0]    | {x = 2 cos(8 π / 9), x = 2 cos(4 π / 9), x = 2 cos(2 π / 9)}",
+        "real      | Solve[exp(2 x) - 3 exp(x) + 2 = 0] | {x = 0, x = ln(2)}",
         "real      | 2 x (x + 1) - x^2           | x² + 2 x",
         "algebraic | Solve[x^4 = 16]             | {x = -2, x = -2 i, x = 2 i, x = 2}",
         "algebraic | Solve[x^3 = 2]              | {x = -∛2 / 2 - √3 ∛2 i / 2, x = -∛2 / 2 + √3 ∛2 i / 2, x = ∛2}",
@@ -169,7 +177,7 @@ class NotebookTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Solve[x^2]", "Solve[x = y]", "Solve[sin(x) = x]", "Solve[x^5 = x + 1]", "Solve[1 = 1]", "Solve[x = 1, 2]", "x = 1 = 2", "Solve[x = 1] + 1", "D[Solve[x = 1], x]"})
+    @ValueSource(strings = {"Solve[x^2]", "Solve[x = y]", "Solve[sin(x) = x]", "Solve[x^5 = x + 1]", "Solve[x^5 = x + 1]", "Solve[1 = 1]", "Solve[x = 1, 2]", "x = 1 = 2", "Solve[x = 1] + 1", "D[Solve[x = 1], x]"})
     void equationsWrong(String input) {
         assertThatThrownBy(() -> Notebook.evaluate(input, "real")).isInstanceOf(IllegalArgumentException.class);
     }

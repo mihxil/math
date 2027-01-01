@@ -54,6 +54,10 @@ class SolverTest {
         "x / (x - 1) = 1 / (x - 1) | {}",
         "(x^2 - 1) / (x - 1) = 0   | {x = -1}",
         "x^4 - 5 * x^2 + 6 = 0     | {x = -√3, x = -√2, x = √2, x = √3}",
+        "x^3 - 3 * x + 1 = 0       | {x = 2 cos(8 π / 9), x = 2 cos(4 π / 9), x = 2 cos(2 π / 9)}",
+        "x^3 + x + 1 = 0           | {x = ∛(√93 / 18 - 1 / 2) - ∛(√93 / 18 + 1 / 2)}",
+        "x^3 - 2 * x - 5 = 0       | {x = ∛(5 / 2 - √1929 / 18) + ∛(√1929 / 18 + 5 / 2)}",
+        "x^3 - 6 * x^2 + 11 * x - 7 = 0 | {x = ∛(1 / 2 - √69 / 18) + ∛(√69 / 18 + 1 / 2) + 2}",
     })
     void real(String equation, String expected) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
@@ -112,6 +116,11 @@ class SolverTest {
         "real      | x^2 + 2 * y * x + y^2 = 0 | {x = -y}",
         "algebraic | x^3 = a                 | {x = -(1 / 2 + √3 i / 2) ∛a, x = -(1 / 2 - √3 i / 2) ∛a, x = ∛a}",
         "algebraic | x^2 + y^2 = 0           | {x = i y, x = -i y}",
+        "algebraic | sqrt(x + 2) = x         | {x = 2}",
+        "algebraic | sqrt(x + 1) = x - 1     | {x = 3}",
+        "algebraic | sqrt(x) = -2            | {}",
+        "real      | sqrt(x + 2) = x         | {x = 2}",
+        "real      | sqrt(x + a) = x         | {x = 1 / 2 - √(4 a + 1) / 2, x = √(4 a + 1) / 2 + 1 / 2}",
     })
     void withVariables(String field, String equation, String expected) {
         assertThat(field.equals("real") ? written(equation, RealField.INSTANCE) : written(equation, ComplexAlgebraicNumbers.INSTANCE))
@@ -161,6 +170,14 @@ class SolverTest {
         "sqrt(x) = -2             | {}",
         "sqrt(x + 1) = x - 1      | {x = 3}",
         "x = sqrt(x)              | {x = 0, x = 1}",
+        "exp(2 x) - 3 exp(x) + 2 = 0 | {x = 0, x = ln(2)}",
+        "exp(x) + exp(-x) = 2     | {x = 0}",
+        "ln(x)^2 = 1              | {x = 1 / e, x = e}",
+        "x - 5 sqrt(x) + 6 = 0    | {x = 4, x = 9}",
+        "sqrt(x) + x = 6          | {x = 4}",
+        "tan(x)^2 = 3             | {x = -π / 3 + π n, x = π / 3 + π n}, n ∈ ℤ",
+        "2 sin(x)^2 - sin(x) - 1 = 0 | {x = -π / 6 + 2 π n, x = 7 π / 6 + 2 π n, x = π / 2 + 2 π n}, n ∈ ℤ",
+        "cos(2 x) = cos(x)        | {x = 2 π / 3 + 2 π n, x = -2 π / 3 + 2 π n, x = 2 π n}, n ∈ ℤ",
     })
     void functions(String equation, String expected) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE)
@@ -184,7 +201,7 @@ class SolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = cos(x)"})
+    @ValueSource(strings = {"x^5 = x + 1", "x^4 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = cos(x)"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);

@@ -184,9 +184,17 @@ public class Notebook {
     }
 
     /**
-     * The text as an equation, if it has one {@code =}, not in brackets, of both sides {@link #expression evaluated}.
+     * The text as an equation, if it has one {@code =}, not in brackets, of both sides {@link #expression evaluated}. Also
+     * if it is all in parentheses, like {@code %} is when the last output was an equation: {@code (x^2 = 5)}.
      */
     private static <E extends AlgebraicElement<E>> Optional<Equation<E>> equation(String text, AlgebraicStructure<E> field) {
+        String stripped = text.strip();
+        if (stripped.startsWith("(") && closing(stripped, 0, '(', ')') == stripped.length() - 1) {
+            Optional<Equation<E>> inside = equation(stripped.substring(1, stripped.length() - 1), field);
+            if (inside.isPresent()) {
+                return inside;
+            }
+        }
         int depth = 0;
         int equals = -1;
         for (int i = 0; i < text.length(); i++) {
@@ -380,6 +388,22 @@ public class Notebook {
         if (arguments.size() != arity) {
             throw new IllegalArgumentException(name + " needs " + arity + " argument" + (arity == 1 ? "" : "s") + ", not " + arguments.size());
         }
+    }
+
+    /**
+     * Where the parenthesis (or other bracket) that opens at {@code open} closes, or {@code -1}.
+     */
+    private static int closing(String text, int open, char opening, char closing) {
+        int depth = 0;
+        for (int i = open; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == opening) {
+                depth++;
+            } else if (c == closing && --depth == 0) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /**

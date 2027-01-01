@@ -99,6 +99,15 @@ class IntegratorTest {
         "x^2 * atan(x)",
         "x * (x + 1) * exp(x)",
         "(sin(x) + x) * x",
+        "x * exp(x^2)",
+        "1 / (x * ln(x))",
+        "cos(x) * exp(sin(x))",
+        "ln(x) / x",
+        "x * sin(x^2)",
+        "x * sqrt(x^2 + 1)",
+        "exp(x) / (1 + exp(x))",
+        "x^2 * cos(x^3)",
+        "1 / (x * (1 + ln(x)^2))",
     };
 
     static Stream<String> integrands() {
@@ -137,6 +146,12 @@ class IntegratorTest {
         "x^y                              | x^(y + 1) / (y + 1)",
         "sin(x)^2                         | x / 2 - sin(2 x) / 4",
         "x * exp(x)                       | x exp(x) - exp(x)",
+        "x * exp(x^2)                     | exp(x²) / 2",
+        "1 / (x * ln(x))                  | ln(ln(x))",
+        "cos(x) * exp(sin(x))             | exp(sin(x))",
+        "ln(x) / x                        | ln(x)² / 2",
+        "x * sqrt(x^2 + 1)                | (x² + 1) √(x² + 1) / 3",
+        "1 / (x * (1 + ln(x)^2))          | atan(ln(x))",
         "x^2 * sin(x)                     | 2 x sin(x) - x² cos(x) + 2 cos(x)",
         "x * ln(x)                        | x² ln(x) / 2 - x² / 4",
         "(sin(x) + x) * x                 | x³ / 3 - x cos(x) + sin(x)",

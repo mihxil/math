@@ -153,6 +153,14 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             result = unary(unary.getOperator(), unary.getOperand());
         }
         if (result.isEmpty() && depth < MAX_DEPTH) {
+            depth++;
+            try {
+                result = substituted(expression);
+            } finally {
+                depth--;
+            }
+        }
+        if (result.isEmpty() && depth < MAX_DEPTH) {
             Expression<E> expanded = Simplifier.expand(expression, structure);
             if (!expanded.equals(expression)) {
                 depth++;
@@ -178,6 +186,87 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             }
         }
         return result.orElseThrow(() -> new IllegalArgumentException("Can't integrate " + ExpressionFormatter.unicode(expression)));
+    }
+
+    /**
+     * By substitution: {@code ∫ f(g(x)) g'(x) dx = ∫ f(u) du}, with {@code u = g(x)}. Of each expression {@code g} in the
+     * integrand that is not linear (the argument of a function, the base of a power, or such a function itself), the
+     * integrand is divided by {@code g'}, and if that is a function of {@code g} only, that is integrated in
+     * {@code u}. So {@code ∫ x exp(x²) = exp(x²) / 2}, with {@code u = x²}, and {@code ∫ 1 / (x ln(x)) = ln(ln(x))},
+     * with {@code u = ln(x)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>
+     */
+    private Optional<Expression<E>> substituted(Expression<E> expression) {
+        Set<Expression<E>> candidates = new LinkedHashSet<>();
+        candidates(expression, candidates);
+        String u = "u";
+        for (int i = 1; uses(expression, u); i++) {
+            u = "u" + i;
+        }
+        final String uName = u;
+        Variable<E> substitute = new Variable<>(uName, () -> {
+            throw new IllegalStateException("No value for " + uName);
+        });
+        for (Expression<E> g : candidates) {
+            Expression<E> derivative = Differentiator.derivative(g, name, structure);
+            if (!depends(derivative) || isZero(derivative)) {
+                // linear: that is done already
+                continue;
+            }
+            Expression<E> quotient = Simplifier.simplify(divide(expression, derivative), structure);
+            Expression<E> inU = replace(quotient, Simplifier.simplify(g, structure), substitute);
+            if (depends(inU)) {
+                continue;
+            }
+            try {
+                Integrator<E> inner = new Integrator<>(substitute, structure);
+                // so that substituting again and again ends
+                inner.depth = depth + 1;
+                Expression<E> integral = Simplifier.simplify(inner.integral(inU), structure);
+                return Optional.of(replace(integral, substitute, g));
+            } catch (IllegalArgumentException | UnsupportedOperationException e) {
+                // another one, perhaps
+            }
+        }
+        return Optional.empty();
+    }
+
+    private boolean uses(Expression<E> expression, String candidate) {
+        return candidate.equals(name) || Simplifier.contains(expression, v -> v.getName().equals(candidate));
+    }
+
+    /**
+     * Collects the expressions that may be substituted: the arguments of functions, the bases of powers, and functions
+     * themselves, that depend on the variable, but are not the variable itself.
+     */
+    private void candidates(Expression<E> expression, Set<Expression<E>> result) {
+        if (!depends(expression) || expression.equals(variable)) {
+            return;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() != NEGATION) {
+                result.add(unary);
+                if (!unary.getOperand().equals(variable) && depends(unary.getOperand())) {
+                    result.add(unary.getOperand());
+                }
+            }
+            candidates(unary.getOperand(), result);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            if ((binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) && !binary.getLeft().equals(variable) && depends(binary.getLeft())) {
+                result.add(binary.getLeft());
+            }
+            if (binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) {
+                // x² in exp(x²), or x² + 1 in 1 / (x² + 1)²
+                if (depends(binary.getLeft()) && !depends(binary.getRight())) {
+                    result.add(binary);
+                }
+            }
+            candidates(binary.getLeft(), result);
+            candidates(binary.getRight(), result);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            candidates(application.getArgument(), result);
+        }
     }
 
     private Optional<Expression<E>> binary(BinaryOperation<E> binary) {

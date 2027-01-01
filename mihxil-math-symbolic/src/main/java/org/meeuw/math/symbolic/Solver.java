@@ -15,6 +15,7 @@
  */
 package org.meeuw.math.symbolic;
 
+import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
 
@@ -38,7 +39,9 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
  * exact, like {@code ℚ̄}, those factors are of degree 1 where their roots can be written with roots, so also
  * {@code x^2 = -1} has solutions, {@code x = -i} and {@code x = i}, and {@code x^3 = 2} three. Of real numbers, factors
  * of degree 2 are solved with the quadratic formula, and those like {@code a xⁿ + c} with {@code n}-th roots, and only
- * real solutions are given, so {@code x^2 = -1} has none.
+ * real solutions are given, so {@code x^2 = -1} has none. Cubics of real numbers are solved by Cardano's formula, or, if
+ * they have three real solutions, which can't be written with real roots, by the trigonometric formula of Viète:
+ * {@code x^3 - 3 x + 1 = 0} has {@code x = 2 cos(2 π / 9)}, {@code 2 cos(4 π / 9)} and {@code 2 cos(8 π / 9)}.
  * <p>
  * Other variables can be coefficients, like in {@code a x^2 + b x + c = 0}, of which the solutions are those of the
  * quadratic formula, or in {@code x^2 = y}. Then whether a solution is real can't be known, and it is assumed that the
@@ -48,9 +51,12 @@ import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
  * the other side, like {@code exp(x) = 2}, which is {@code x = ln(2)}, or {@code sqrt(x) = 2}, which is {@code x = 4}.
  * Periodic functions have infinitely many solutions, which are given with a variable that is any integer, like
  * Mathematica does: {@code sin(x) = 0} has the solutions {@code x = 2 π n} and {@code x = π + 2 π n}, with
- * {@code n ∈ ℤ}. A product is zero if one of its factors is, so {@code x sin(x) = 0} has {@code x = 0} too.
+ * {@code n ∈ ℤ}. A product is zero if one of its factors is, so {@code x sin(x) = 0} has {@code x = 0} too. A polynomial
+ * in one function of the variable is solved for that, like {@code exp(2 x) - 3 exp(x) + 2 = 0}, which has {@code x = 0}
+ * and {@code x = ln(2)}, or {@code 2 sin(x)^2 - sin(x) - 1 = 0}.
  *
  * @see <a href="https://reference.wolfram.com/language/ref/Solve.html">Wolfram Language: Solve</a>
+ * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Trigonometric_solution_for_three_real_roots">Wikipedia: Cubic equation, trigonometric solution for three real roots</a>
  * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#General_solutions">Wikipedia: Inverse trigonometric functions, general solutions</a>
  * @since 1.1
  */
@@ -71,12 +77,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     private final AlgebraicStructure<E> structure;
+    private final Simplifier<E> simplifier;
     private final String variable;
     private final Set<String> names;
     private final List<String> integers = new ArrayList<>();
 
     private Solver(AlgebraicStructure<E> structure, String variable, Set<String> names) {
         this.structure = structure;
+        this.simplifier = new Simplifier<>(structure);
         this.variable = variable;
         this.names = names;
     }
@@ -133,6 +141,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
         try {
             return Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, left, right), variable, structure);
         } catch (Simplifier.NotPolynomialException notPolynomial) {
+            Optional<List<Expression<E>>> substituted = substituted(new BinaryOperation<>(SUBTRACTION, left, right), notPolynomial);
+            if (substituted.isPresent()) {
+                return substituted.get();
+            }
             if (!hasVariable(right)) {
                 return isolated(left, right, notPolynomial);
             }
@@ -153,17 +165,228 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The values of the variable for which {@code √u = v}: those for which {@code u = v²}, of which those for which
-     * {@code v} is negative are solutions of {@code -√u = v} instead.
+     * The functions that a polynomial in them may be solved for, see {@link #substituted}.
+     */
+    private static final Set<AlgebraicUnaryOperator> KERNELS = Set.of(EXP, LN, SIN, COS, TAN, SQRT);
+
+    /**
+     * The values of the variable for which the expression is zero, if it is a polynomial in one function of it, the
+     * kernel {@code f(u)}: if every place the variable is in, is in the same {@code f(u)}, or in an exponential
+     * {@code exp(k u)}, with {@code k} an integer, which is {@code exp(u)ᵏ}, or, with {@code √x}, is {@code x}, which is
+     * {@code (√x)²}. Then it is solved for {@code y = f(u)}, and
+     * {@code f(u) = y} for each of those: {@code exp(2 x) - 3 exp(x) + 2 = 0} is {@code y² - 3 y + 2 = 0}, so
+     * {@code exp(x)} is {@code 1} or {@code 2}, and {@code x} is {@code 0} or {@code ln(2)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>, the same idea
+     */
+    private Optional<List<Expression<E>>> substituted(Expression<E> expression, RuntimeException unsolvable) {
+        // as it is, and simplified, which may have other functions, like cos(2 x) for 2 sin(x)² - 1, and so expanded
+        // again, with the squares of cosines as 1 - sin², or the other way around
+        List<Expression<E>> forms = new ArrayList<>(List.of(expression, simplified(expression)));
+        if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS))) {
+            Expression<E> expanded = Simplifier.trigExpand(expression, structure);
+            forms.add(squares(expanded, COS, SIN));
+            forms.add(squares(expanded, SIN, COS));
+        }
+        for (Expression<E> form : forms) {
+            Optional<List<Expression<E>>> result = substitutedIn(form, unsolvable);
+            if (result.isPresent()) {
+                return result;
+            }
+        }
+        return Optional.empty();
+    }
+
+    private Optional<List<Expression<E>>> substitutedIn(Expression<E> simplified, RuntimeException unsolvable) {
+        List<UnaryOperation<E>> kernels = new ArrayList<>();
+        if (!kernels(simplified, kernels) || kernels.isEmpty()) {
+            return Optional.empty();
+        }
+        // the variable itself, if it is outside the kernel, only in √x, as (√x)²
+        if (bare(simplified) && !(kernels.size() == 1 && kernels.get(0).getOperator() == SQRT && isVariable(kernels.get(0).getOperand()))) {
+            return Optional.empty();
+        }
+        // the kernel, and the powers of it that the others are
+        for (UnaryOperation<E> kernel : kernels) {
+            Map<UnaryOperation<E>, Long> powers = new HashMap<>();
+            for (UnaryOperation<E> other : kernels) {
+                Optional<Long> k = power(other, kernel);
+                if (k.isEmpty()) {
+                    powers = null;
+                    break;
+                }
+                powers.put(other, k.get());
+            }
+            if (powers == null) {
+                continue;
+            }
+            String y = fresh("y");
+            Variable<E> unknown = new Variable<>(y, () -> {
+                throw new IllegalStateException("No value for " + y);
+            });
+            Expression<E> polynomial = replaced(simplified, powers, unknown);
+            List<Expression<E>> result = new ArrayList<>();
+            for (Expression<E> root : Simplifier.zeros(polynomial, y, structure)) {
+                result.addAll(isolated(kernel, root, unsolvable));
+            }
+            return Optional.of(result);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The expression with the even powers of {@code f(u)} written with {@code g(u)}: {@code f(u)²ᵏ = (1 - g(u)²)ᵏ}, by
+     * {@code sin²u + cos²u = 1}.
+     */
+    private Expression<E> squares(Expression<E> expression, AlgebraicUnaryOperator f, AlgebraicUnaryOperator g) {
+        if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
+            && power.getLeft() instanceof UnaryOperation<E> base && base.getOperator() == f) {
+            OptionalDouble k = value(power.getRight());
+            if (k.isPresent() && k.getAsDouble() == Math.rint(k.getAsDouble()) && k.getAsDouble() > 0 && k.getAsDouble() % 2 == 0 && k.getAsDouble() <= 100) {
+                Expression<E> oneMinus = new BinaryOperation<>(SUBTRACTION, number(1),
+                    new IntPowerOperation<>(new UnaryOperation<>(g, base.getOperand()), two()));
+                long half = (long) k.getAsDouble() / 2;
+                return half == 1 ? oneMinus : new IntPowerOperation<>(oneMinus, number(half));
+            }
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), squares(unary.getOperand(), f, g));
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(squares(power.getLeft(), f, g), power.getRight());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), squares(binary.getLeft(), f, g), squares(binary.getRight(), f, g));
+        }
+        return expression;
+    }
+
+    /**
+     * Collects the kernels in the expression: the {@link #KERNELS functions} of the variable that are not in another
+     * one, and whether the variable is in nothing else.
+     */
+    private boolean kernels(Expression<E> expression, List<UnaryOperation<E>> kernels) {
+        if (!hasVariable(expression)) {
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary && KERNELS.contains(unary.getOperator())) {
+            if (!kernels.contains(unary)) {
+                kernels.add(unary);
+            }
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return kernels(unary.getOperand(), kernels);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if ((binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) && hasVariable(binary.getRight())) {
+                return false;
+            }
+            return kernels(binary.getLeft(), kernels) && kernels(binary.getRight(), kernels);
+        }
+        // the variable itself, see bare, or in a function that isn't a kernel
+        return isVariable(expression);
+    }
+
+    private boolean isVariable(Expression<E> expression) {
+        return expression instanceof Variable<E> v && v.getName().equals(variable);
+    }
+
+    /**
+     * Whether the variable itself is in the expression, not in a kernel.
+     */
+    private boolean bare(Expression<E> expression) {
+        if (isVariable(expression)) {
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return !KERNELS.contains(unary.getOperator()) && bare(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return bare(binary.getLeft()) || bare(binary.getRight());
+        }
+        return false;
+    }
+
+    /**
+     * Which power of {@code kernel} the other one is: {@code 1} if it is the same, and of exponentials {@code exp(a)}
+     * and {@code exp(b)}, {@code a / b}, if that is an integer.
+     */
+    private Optional<Long> power(UnaryOperation<E> other, UnaryOperation<E> kernel) {
+        if (other.equals(kernel)) {
+            return Optional.of(1L);
+        }
+        if (other.getOperator() != EXP || kernel.getOperator() != EXP) {
+            return Optional.empty();
+        }
+        Expression<E> quotient = simplified(new BinaryOperation<>(DIVISION, other.getOperand(), kernel.getOperand()));
+        OptionalDouble k = value(quotient);
+        if (k.isEmpty() || k.getAsDouble() != Math.rint(k.getAsDouble()) || k.getAsDouble() == 0 || Math.abs(k.getAsDouble()) > 100) {
+            return Optional.empty();
+        }
+        return Optional.of((long) k.getAsDouble());
+    }
+
+    /**
+     * The expression with each kernel replaced by its power of {@code y}.
+     */
+    private Expression<E> replaced(Expression<E> expression, Map<UnaryOperation<E>, Long> powers, Variable<E> y) {
+        if (isVariable(expression)) {
+            // x = (√x)²
+            return new IntPowerOperation<>(y, number(2));
+        }
+        if (expression instanceof UnaryOperation<E> unary && powers.containsKey(unary)) {
+            long k = powers.get(unary);
+            Expression<E> power = k == 1 ? y : new IntPowerOperation<>(y, number(Math.abs(k)));
+            return k < 0 ? new BinaryOperation<>(DIVISION, number(1), power) : power;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), replaced(unary.getOperand(), powers, y));
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(replaced(power.getLeft(), powers, y), power.getRight());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), replaced(binary.getLeft(), powers, y), replaced(binary.getRight(), powers, y));
+        }
+        return expression;
+    }
+
+    /**
+     * The values of the variable for which {@code √u = v}: those for which {@code u = v²}, but not those of them that are
+     * solutions of {@code -√u = v} instead, for which, if they have values, {@code √u} isn't {@code v}.
      */
     private List<Expression<E>> squared(Expression<E> u, Expression<E> v) {
         List<Expression<E>> result = new ArrayList<>();
         for (Expression<E> solution : solve(u, new BinaryOperation<>(MULTIPLICATION, v, v))) {
-            if (!negative(Simplifier.substitute(v, variable, solution))) {
+            if (!different(Simplifier.substitute(new UnaryOperation<>(SQRT, u), variable, solution), Simplifier.substitute(v, variable, solution))) {
                 result.add(solution);
             }
         }
         return result;
+    }
+
+    /**
+     * Whether two expressions have values, and those are not the same: exactly, or, of numbers that are not exact, like
+     * real numbers, not even close.
+     */
+    private boolean different(Expression<E> a, Expression<E> b) {
+        try {
+            E left = simplified(a).eval();
+            E right = simplified(b).eval();
+            if (left.equals(right)) {
+                return false;
+            }
+            if (left instanceof Scalar<?> l && right instanceof Scalar<?> r) {
+                double x = l.doubleValue();
+                double y = r.doubleValue();
+                return Math.abs(x - y) > 1e-9 * Math.max(1, Math.max(Math.abs(x), Math.abs(y)));
+            }
+            return true;
+        } catch (RuntimeException noValue) {
+            // like with other variables: generically a solution
+            return false;
+        }
     }
 
     /**
@@ -181,7 +404,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return isolated(u, new UnaryOperation<>(NEGATION, value), unsolvable);
             }
             if (operator == SQRT) {
-                return negative(value) ? List.of() : isolated(u, new BinaryOperation<>(MULTIPLICATION, value, value), unsolvable);
+                return negative(value) ? List.of() : squared(u, value);
             }
             if (operator == EXP) {
                 return negative(value) || isZero(value) ? List.of() : isolated(u, new UnaryOperation<>(LN, value), unsolvable);
@@ -271,7 +494,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                     OptionalDouble power = value(value);
                     if (base.isPresent() && power.isPresent()) {
                         long k = Math.round(Math.log(power.getAsDouble()) / Math.log(base.getAsDouble()));
-                        Expression<E> exponent = simplified(AST.parse(Long.toString(k), structure));
+                        Expression<E> exponent = simplified(number(k));
                         if (simplified(new BinaryOperation<>(POWER, a, exponent)).equals(simplified(value))) {
                             return isolated(b, exponent, unsolvable);
                         }
@@ -355,7 +578,15 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     private Expression<E> two() {
-        return AST.parse("2", structure);
+        return number(2);
+    }
+
+    /**
+     * An integer, exactly, also in structures in which a parsed one may not be, like real numbers when they are parsed as
+     * rounded.
+     */
+    private Expression<E> number(long n) {
+        return new Value<>(simplifier.integer(BigInteger.valueOf(n)));
     }
 
     private Expression<E> simplified(Expression<E> expression) {

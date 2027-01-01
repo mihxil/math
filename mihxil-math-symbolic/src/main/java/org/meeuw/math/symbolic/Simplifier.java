@@ -386,6 +386,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             return degree % 2 == 0 ? List.of(simplified(new UnaryOperation<>(NEGATION, root)), root) : List.of(root);
         }
+        if (degree == 3 && structure.getSupportedUnaryOperators().containsAll(List.of(COS, ACOS)) && pi().isPresent()) {
+            return realCubic(c);
+        }
         throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
     }
 
@@ -444,6 +447,91 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     private Expression<E> simplified(Expression<E> expression) {
         return simplify(expression, structure);
+    }
+
+    /**
+     * The real zeros of {@code a x³ + b x² + c x + d}, of real numbers, as {@code x = t - b / (3 a)}, where
+     * {@code t³ + p t + q = 0}: if that has one real zero, by Cardano's formula with real cube roots,
+     * {@code t = ∛(-q / 2 + √D) + ∛(-q / 2 - √D)}, with {@code D = q² / 4 + p³ / 27}, and if it has three, which can't be
+     * written with real roots (the casus irreducibilis), by the trigonometric formula of Viète:
+     * {@code tₖ = 2 √(-p / 3) cos(acos(3 q / (2 p) √(-3 / p)) / 3 - 2 π k / 3)}, for {@code k = 0, 1, 2}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Cardano's_formula">Wikipedia: Cubic equation, Cardano's formula</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Trigonometric_solution_for_three_real_roots">Wikipedia: Cubic equation, trigonometric solution for three real roots</a>
+     */
+    private List<Expression<E>> realCubic(List<E> coefficients) {
+        Expression<E> a = new Value<>(coefficients.get(3));
+        Expression<E> b = new Value<>(coefficients.get(2));
+        Expression<E> c = new Value<>(coefficients.get(1));
+        Expression<E> d = new Value<>(coefficients.get(0));
+        Expression<E> p = simplified(quotient(
+            difference(product(number(3), a, c), product(b, b)),
+            product(number(3), a, a)));
+        Expression<E> q = simplified(quotient(
+            sumOf(difference(product(number(2), b, b, b), product(number(9), a, b, c)), product(number(27), a, a, d)),
+            product(number(27), a, a, a)));
+        Expression<E> shift = quotient(b, product(number(3), a));
+        Expression<E> discriminant = simplified(sumOf(quotient(product(q, q), number(4)), quotient(product(p, p, p), number(27))));
+        List<Expression<E>> result = new ArrayList<>();
+        if (doubleValue(discriminant) >= 0) {
+            Expression<E> minusHalfQ = new UnaryOperation<>(NEGATION, quotient(q, number(2)));
+            Expression<E> root = new UnaryOperation<>(SQRT, discriminant);
+            Expression<E> t = sumOf(realCubeRoot(sumOf(minusHalfQ, root)), realCubeRoot(difference(minusHalfQ, root)));
+            result.add(simplified(difference(t, shift)));
+        } else {
+            Expression<E> amplitude = product(number(2), new UnaryOperation<>(SQRT, new UnaryOperation<>(NEGATION, quotient(p, number(3)))));
+            Expression<E> angle = quotient(new UnaryOperation<>(ACOS, product(quotient(product(number(3), q), product(number(2), p)),
+                new UnaryOperation<>(SQRT, quotient(number(-3), p)))), number(3));
+            for (int k = 0; k < 3; k++) {
+                Expression<E> phase = difference(angle, quotient(product(number(2 * k), pi().orElseThrow()), number(3)));
+                result.add(simplified(difference(product(amplitude, new UnaryOperation<>(COS, phase)), shift)));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The real cube root: of a negative number the negation of that of its negation.
+     */
+    private Expression<E> realCubeRoot(Expression<E> value) {
+        Expression<E> third = quotient(number(1), number(3));
+        if (doubleValue(value) < 0) {
+            return new UnaryOperation<>(NEGATION, new BinaryOperation<>(POWER, new UnaryOperation<>(NEGATION, value), third));
+        }
+        return new BinaryOperation<>(POWER, value, third);
+    }
+
+    private double doubleValue(Expression<E> expression) {
+        if (simplified(expression).eval() instanceof org.meeuw.math.numbers.Scalar<?> scalar) {
+            return scalar.doubleValue();
+        }
+        throw new UnsupportedOperationException("Not a real number: " + ExpressionFormatter.unicode(expression));
+    }
+
+    private Expression<E> number(long value) {
+        Expression<E> n = new Value<>(integer(BigInteger.valueOf(Math.abs(value))));
+        return value < 0 ? new UnaryOperation<>(NEGATION, n) : n;
+    }
+
+    @SafeVarargs
+    private Expression<E> product(Expression<E> first, Expression<E>... rest) {
+        Expression<E> result = first;
+        for (Expression<E> factor : rest) {
+            result = new BinaryOperation<>(MULTIPLICATION, result, factor);
+        }
+        return result;
+    }
+
+    private Expression<E> quotient(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(DIVISION, a, b);
+    }
+
+    private Expression<E> sumOf(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(ADDITION, a, b);
+    }
+
+    private Expression<E> difference(Expression<E> a, Expression<E> b) {
+        return new BinaryOperation<>(SUBTRACTION, a, b);
     }
 
     /**
@@ -641,7 +729,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     private Expression<E> written(Map<Monomial<E>, E> terms) {
         // multiple angles only now, so that they don't hide squares from pythagoras
-        Map<Monomial<E>, E> sum = contract ? doubleAngles(trigonometricFactors(rootSums(terms), true)) : rootSums(terms);
+        Map<Monomial<E>, E> sum = contract ? doubleAngles(trigonometricFactors(reducedSquares(rootSums(terms)), true)) : rootSums(terms);
         if (divisible) {
             long fractions = sum.keySet().stream()
                 .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))
@@ -2106,6 +2194,22 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (rational.isPresent() && divisible) {
             BigInteger numerator = rational.get()[0];
             BigInteger denominator = rational.get()[1];
+            // integers that are factors, like the 108 of 31 ⋅ 108⁻¹, as 1 / 108 of real numbers isn't exact, are part of the fraction
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
+                Optional<BigInteger[]> integer = factor.getKey() instanceof Value<E> value ? rational(value.getValue()) : Optional.empty();
+                if (integer.isPresent() && integer.get()[1].equals(BigInteger.ONE) && integer.get()[0].signum() > 0 && Math.abs(factor.getValue()) <= MAX_EXPONENT) {
+                    BigInteger power = integer.get()[0].pow((int) Math.abs(factor.getValue()));
+                    if (factor.getValue() < 0) {
+                        denominator = denominator.multiply(power);
+                    } else {
+                        numerator = numerator.multiply(power);
+                    }
+                } else {
+                    rest.put(factor.getKey(), factor.getValue());
+                }
+            }
+            monomial = new Monomial<>(Collections.unmodifiableMap(rest));
             if (denominator.signum() < 0) {
                 numerator = numerator.negate();
                 denominator = denominator.negate();
@@ -3083,8 +3187,103 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The sum with, by {@code sin²u + cos²u = 1}, the squares of the cosines replaced by {@code 1 - sin²u}, or those of
+     * the sines by {@code 1 - cos²u}, if that is simpler: of a lower degree in sines and cosines, or with fewer terms.
+     * So {@code sin⁴x - cos⁴x}, which is {@code (sin²x - cos²x) (sin²x + cos²x)}, is {@code 2 sin²x - 1}, and
+     * {@code sin⁴x + 2 sin²x cos²x + cos⁴x} is {@code 1}. What is simpler is our choice.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Pythagorean_trigonometric_identity">Wikipedia: Pythagorean trigonometric identity</a>
+     */
+    private Map<Monomial<E>, E> reducedSquares(Map<Monomial<E>, E> sum) {
+        if (!negatable || sum.size() < 2) {
+            return sum;
+        }
+        Map<Monomial<E>, E> best = sum;
+        for (AlgebraicUnaryOperator squared : List.of(COS, SIN)) {
+            Map<Monomial<E>, E> candidate = squaresReplaced(sum, squared, squared == COS ? SIN : COS);
+            if (candidate != null && simpler(candidate, best)) {
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The sum with each {@code f(u)ᵏ}, for {@code k ≥ 2}, replaced by {@code f(u)ᵏ ᵐᵒᵈ ² (1 - g(u)²)ᵏ ᐟ ²}, multiplied out,
+     * or {@code null} if there is nothing to replace.
+     */
+    private Map<Monomial<E>, E> squaresReplaced(Map<Monomial<E>, E> sum, AlgebraicUnaryOperator f, AlgebraicUnaryOperator g) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        boolean replaced = false;
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            Map<Monomial<E>, E> product = null;
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getValue() >= 2 && factor.getValue() <= MAX_EXPONENT && factor.getKey() instanceof UnaryOperation<E> unary && unary.getOperator() == f) {
+                    replaced = true;
+                    if (factor.getValue() % 2 == 1) {
+                        rest.put(factor.getKey(), 1L);
+                    }
+                    // 1 - g(u)²
+                    Map<Monomial<E>, E> oneMinus = new LinkedHashMap<>();
+                    oneMinus.put(Monomial.one(), one);
+                    oneMinus.put(Monomial.of(new UnaryOperation<>(g, unary.getOperand()), 2), NEGATION.apply(one));
+                    for (long i = 0; i < factor.getValue() / 2; i++) {
+                        product = product == null ? oneMinus : multiplied(product, oneMinus);
+                    }
+                } else {
+                    rest.put(factor.getKey(), factor.getValue());
+                }
+            }
+            Map<Monomial<E>, E> t = new LinkedHashMap<>();
+            t.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
+            if (product != null) {
+                t = multiplied(t, product);
+            }
+            t.forEach((monomial, coefficient) -> add(result, monomial, coefficient));
+        }
+        result.values().removeIf(this::isZero);
+        return replaced ? result : null;
+    }
+
+    /**
+     * The product of two sums, multiplied out, without more.
+     */
+    private Map<Monomial<E>, E> multiplied(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> left : a.entrySet()) {
+            for (Map.Entry<Monomial<E>, E> right : b.entrySet()) {
+                multiply(result, left, right);
+            }
+        }
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    /**
+     * Whether a sum is simpler than another: of a lower degree in sines and cosines, or of the same, with fewer terms.
+     */
+    private boolean simpler(Map<Monomial<E>, E> a, Map<Monomial<E>, E> b) {
+        long degreeA = trigonometricDegree(a);
+        long degreeB = trigonometricDegree(b);
+        return degreeA < degreeB || (degreeA == degreeB && a.size() < b.size());
+    }
+
+    private long trigonometricDegree(Map<Monomial<E>, E> sum) {
+        return sum.keySet().stream()
+            .mapToLong(m -> m.factors().entrySet().stream()
+                .filter(f -> f.getKey() instanceof UnaryOperation<E> unary && (unary.getOperator() == SIN || unary.getOperator() == COS))
+                .mapToLong(f -> Math.abs(f.getValue()))
+                .sum())
+            .max()
+            .orElse(0);
+    }
+
+    /**
      * {@code cos²u - sin²u = cos(2 u)}: two terms that are the same but for those squares, and have opposite
-     * coefficients, are replaced by one with {@code cos(2 u)}, unless {@link #trigExpand expanded}.
+     * coefficients, are replaced by one with {@code cos(2 u)}, unless {@link #trigExpand expanded}. And so are
+     * {@code 2 cos²u - 1} and {@code 1 - 2 sin²u}: a term with the square, and one without it with minus half its
+     * coefficient.
      *
      * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Double-angle_formulae">Wikipedia: List of trigonometric identities, Double-angle formulae</a>
      */
@@ -3094,10 +3293,20 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getValue() == 2 && factor.getKey() instanceof UnaryOperation<E> sin && sin.getOperator() == SIN) {
+                    Optional<Map<Monomial<E>, E>> halved = halfAngle(sum, term, term.getKey().times(Monomial.of(sin, -2)), sin, false);
+                    if (halved.isPresent()) {
+                        return doubleAngles(halved.get());
+                    }
+                }
                 if (factor.getValue() < 2 || !(factor.getKey() instanceof UnaryOperation<E> cos) || cos.getOperator() != COS) {
                     continue;
                 }
                 Monomial<E> common = term.getKey().times(Monomial.of(factor.getKey(), -2));
+                Optional<Map<Monomial<E>, E>> halved = halfAngle(sum, term, common, cos, true);
+                if (halved.isPresent()) {
+                    return doubleAngles(halved.get());
+                }
                 Monomial<E> other = common.times(Monomial.of(new UnaryOperation<>(SIN, cos.getOperand()), 2));
                 E coefficient = sum.get(other);
                 if (coefficient != null && coefficient.equals(NEGATION.apply(term.getValue()))) {
@@ -3113,6 +3322,28 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return sum;
+    }
+
+    /**
+     * {@code c cos²u - c / 2 = (c / 2) cos(2 u)}, and {@code c sin²u - c / 2 = -(c / 2) cos(2 u)}: the sum with the term
+     * with the square, and the one with its common factors and minus half its coefficient, replaced, if it has that.
+     */
+    private Optional<Map<Monomial<E>, E>> halfAngle(Map<Monomial<E>, E> sum, Map.Entry<Monomial<E>, E> term, Monomial<E> common, UnaryOperation<E> f, boolean cosine) {
+        if (!divisible) {
+            return Optional.empty();
+        }
+        E half = DIVISION.apply(term.getValue(), integer(BigInteger.TWO));
+        E coefficient = sum.get(common);
+        if (coefficient == null || !coefficient.equals(NEGATION.apply(half))) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>(sum);
+        result.remove(term.getKey());
+        result.remove(common);
+        Map<Monomial<E>, E> doubled = sum(new UnaryOperation<>(COS, expression(times(constant(integer(BigInteger.TWO)), sum(f.getOperand())))));
+        Map<Monomial<E>, E> c = new LinkedHashMap<>();
+        c.put(common, cosine ? half : NEGATION.apply(half));
+        return Optional.of(plus(result, times(c, doubled)));
     }
 
     /**
