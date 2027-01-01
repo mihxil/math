@@ -33,6 +33,25 @@ java -jar mihxil-demo-server/target/mihxil-demo-server-*.jar
 
 The jar with the page is made by `bundle-page.sh`, from the published page in `docs/`.
 
+== The notebook on the command line [[notebook]]
+
+The same jar has the notebook of the demo on the command line, without a browser, if `notebook` is the first argument:
+
+[source,bash]
+----
+$ java -jar math-demo.jar notebook
+In[1]:= D[x^2 sin(x), x]
+Out[1]= x² cos(x) + 2 x sin(x)
+In[2]:= Integrate[%, x]
+Out[2]= x² sin(x)
+In[3]:= :field algebraic
+The field is algebraic
+In[3]:= Solve[x^4 - 10 x^2 + 1 = 0]
+Out[3]= {x = -√3 - √2, x = √2 - √3, x = √3 - √2, x = √3 + √2}
+----
+
+As in the notebook, `%` is the last output, `%%` the one before, and `%n` `Out[n]`. `:help` says what it can do, like `:format latex`, for the outputs in LaTeX. Plots are written to files, `plot-n.svg`. The inputs can be given as arguments too, after `notebook`, like `java -jar math-demo.jar notebook 'Solve[x^2 = 5]'`. It doesn't edit lines itself, nor remember them: `rlwrap java -jar math-demo.jar notebook` does that.
+
 == How it works
 
 The classes of `mihxil-demo` that the demos call, `Calculator`, `DateParser`, `Notebook`, `Shapes`, `UnitConverter` and `ExpressionFinder`, carry JAX-RS annotations themselves: with the parameters by name, their static methods are also services. In the browser the annotations are not there, and are ignored. The server (https://resteasy.dev/[RESTEasy] on https://undertow.io/[Undertow]) offers them under `/api`, and serves the page. Its own `resources/js/backend.js` tells the javascript of the page to call those services, instead of loading cheerpj.
