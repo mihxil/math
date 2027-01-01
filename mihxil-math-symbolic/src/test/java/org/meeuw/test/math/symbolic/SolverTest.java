@@ -178,6 +178,10 @@ class SolverTest {
         "ln(x)^2 = 1              | {x = 1 / e, x = e}",
         "x - 5 sqrt(x) + 6 = 0    | {x = 4, x = 9}",
         "sqrt(x) + x = 6          | {x = 4}",
+        "sqrt(x + 5) + sqrt(x) = 5 | {x = 4}",
+        "sqrt(2 x + 3) - sqrt(x + 1) = 1 | {x = -1, x = 3}",
+        "sqrt(3 x + 1) - sqrt(x - 1) = 2 | {x = 1, x = 5}",
+        "sqrt(x) + sqrt(x - 5) = 1 | {}",
         "tan(x)^2 = 3             | {x = -π / 3 + π n, x = π / 3 + π n}, n ∈ ℤ",
         "2 sin(x)^2 - sin(x) - 1 = 0 | {x = -π / 6 + 2 π n, x = 7 π / 6 + 2 π n, x = π / 2 + 2 π n}, n ∈ ℤ",
         "cos(2 x) = cos(x)        | {x = 2 π / 3 + 2 π n, x = -2 π / 3 + 2 π n, x = 2 π n}, n ∈ ℤ",
@@ -209,7 +213,7 @@ class SolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^4 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = x cos(x)"})
+    @ValueSource(strings = {"x^5 = x + 1", "x^4 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = x cos(x)", "sqrt(x + 1) + sqrt(x + 2) + sqrt(x + 3) = 6"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);

@@ -86,22 +86,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
 </form>
 ++++
 
-The same notebook can be used on the command line, with the jar of `mihxil-demo` with its dependencies, which has no others, and needs only java:
-
-[source,shell]
-----
-$ java -jar mihxil-demo-1.1-SNAPSHOT.jar
-In[1]:= D[x^2 sin(x), x]
-Out[1]= x² cos(x) + 2 x sin(x)
-In[2]:= Integrate[%, x]
-Out[2]= x² sin(x)
-In[3]:= :field algebraic
-The field is algebraic
-In[3]:= Solve[x^4 - 10 x^2 + 1 = 0]
-Out[3]= {x = -√3 - √2, x = √2 - √3, x = √3 - √2, x = √3 + √2}
-----
-
-`:help` says what it can do, like `:format latex`; plots are written to files, and inputs can be given as arguments too (`java -jar mihxil-demo-1.1-SNAPSHOT.jar 'Solve[x^2 = 5]'`). For line editing and a history, use `rlwrap java -jar ...`.
+It can also be used on the command line, with the jar of the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server#notebook[demo server,window=_blank].
 
 [%collapsible, title=java source code]
 ====

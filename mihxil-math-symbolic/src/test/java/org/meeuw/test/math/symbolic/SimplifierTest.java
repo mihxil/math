@@ -124,6 +124,8 @@ class SimplifierTest {
     @CsvSource(delimiter = ';', value = {
         "sqrt(8)                        ; 2 √2",
         "sqrt(7 + 4 * sqrt(3))          ; √3 + 2",
+        "abs(x)^2                       ; x²",
+        "abs(x - 1)^4 * abs(x)          ; (x - 1)⁴ |x|",
         "sqrt(5 - 2 * sqrt(6))          ; √3 - √2",
         "sqrt(2 + sqrt(3))              ; √2 / 2 + √6 / 2",
         "sqrt(1 + sqrt(2))              ; √(√2 + 1)",

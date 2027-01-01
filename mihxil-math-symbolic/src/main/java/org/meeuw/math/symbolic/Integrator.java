@@ -229,7 +229,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             Expression<E> inU = divide(replaced, times(slope, u));
             Optional<Expression<E>> integral = integralIn(inU, u);
             if (integral.isPresent()) {
-                return Optional.of(replace(integral.get(), u, base));
+                return Optional.of(replace(absoluteLogarithms(integral.get(), u, true), u, base));
             }
         }
         return Optional.empty();
@@ -269,7 +269,63 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         Expression<E> inT = divide(times(two, replaced), times(slope, onePlus));
         // atan(t) is g / 2, but for a constant on each interval where tan(g / 2) is continuous
         return integralIn(inT, t)
-            .map(integral -> replace(replace(integral, new UnaryOperation<>(ATAN, t), divide(g, two)), t, new UnaryOperation<>(TAN, divide(g, two))));
+            .map(integral -> replace(replace(absoluteLogarithms(integral, t, false), new UnaryOperation<>(ATAN, t), divide(g, two)), t, new UnaryOperation<>(TAN, divide(g, two))));
+    }
+
+    /**
+     * Of real numbers, the logarithms in an integral in a substituted variable {@code s}, of polynomials in it that can
+     * be negative, with the absolute value of those: {@code ln|p(s)|}, of which the derivative is {@code p'(s) / p(s)}
+     * too, and which has a real value where {@code p(s)} is negative, like {@code tan(x / 2) - 1} for
+     * {@code |x| < π / 2}. A polynomial is not negative if it has no real zeros, and is positive somewhere, or, if
+     * {@code s} is positive, like {@code exp(x)}, if its coefficients are not negative. Of complex numbers the
+     * logarithm is that of complex numbers, and nothing changes.
+     *
+     * @param positive whether {@code s} is positive
+     * @see <a href="https://en.wikipedia.org/wiki/Lists_of_integrals#Integrals_of_simple_functions">Wikipedia: Lists
+     * of integrals, Integrals of simple functions</a>
+     */
+    private Expression<E> absoluteLogarithms(Expression<E> integral, Variable<E> s, boolean positive) {
+        if (!(structure instanceof ScalarField<?, ?>)) {
+            return integral;
+        }
+        if (integral instanceof UnaryOperation<E> ln && ln.getOperator() == LN
+            && Simplifier.contains(ln.getOperand(), v -> v.getName().equals(s.getName())) && mayBeNegative(ln.getOperand(), s, positive)) {
+            return new UnaryOperation<>(LN, new FunctionApplication<>(BasicFunction.ABS, ln.getOperand()));
+        }
+        if (integral instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(absoluteLogarithms(power.getLeft(), s, positive), power.getRight(), power.getMaxExponent());
+        }
+        if (integral instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), absoluteLogarithms(binary.getLeft(), s, positive), absoluteLogarithms(binary.getRight(), s, positive));
+        }
+        if (integral instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), absoluteLogarithms(unary.getOperand(), s, positive));
+        }
+        return integral;
+    }
+
+    private boolean mayBeNegative(Expression<E> argument, Variable<E> s, boolean positive) {
+        if (positive && argument.equals(s)) {
+            return false;
+        }
+        Optional<Simplifier.RationalFunction> function = simplifier.rationalFunction(argument, s.getName());
+        if (function.isEmpty() || function.get().denominator().degree() != 0) {
+            return true;
+        }
+        Polynomial<RationalNumber> p = function.get().numerator();
+        if (positive) {
+            for (int i = 0; i <= p.degree(); i++) {
+                if (p.getCoefficient(i).signum() < 0) {
+                    return true;
+                }
+            }
+            return function.get().denominator().getCoefficient(0).signum() < 0;
+        }
+        // of even degree, without real zeros: of the sign of its leading coefficient everywhere
+        return p.degree() % 2 != 0 || p.getLeadingCoefficient().signum() * function.get().denominator().getCoefficient(0).signum() < 0
+            || Factorization.of(p).factors().keySet().stream().anyMatch(f -> f.degree() % 2 != 0 || (f.degree() == 2
+                && f.getCoefficient(1).times(f.getCoefficient(1)).minus(f.getCoefficient(2).times(f.getCoefficient(0)).times(4)).signum() >= 0)
+                || f.degree() > 2);
     }
 
     /**

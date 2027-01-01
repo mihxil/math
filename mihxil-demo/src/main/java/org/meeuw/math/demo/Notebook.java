@@ -71,7 +71,7 @@ public class Notebook {
     /**
      * The fields that expressions can be of, by the {@code field} that {@link #evaluate(String, String)} gets.
      */
-    static final Map<String, AlgebraicStructure<?>> FIELDS = Map.of(
+    public static final Map<String, AlgebraicStructure<?>> FIELDS = Map.of(
         "real", RealField.INSTANCE,
         "algebraic", ComplexAlgebraicNumbers.INSTANCE
     );
@@ -119,16 +119,18 @@ public class Notebook {
      * @param latex   in LaTeX, or {@code null} for a plot
      * @param mathml  as MathML, or {@code null} for a plot
      * @param svg     the plot as SVG, or {@code null} if it is not one
+     * @since 1.1
      */
-    record Result(String text, String formula, String latex, String mathml, String svg) {
+    public record Result(String text, String formula, String latex, String mathml, String svg) {
     }
 
     /**
-     * Evaluates an input, see {@link #evaluate(String, String)}.
+     * Evaluates an input, see {@link #evaluate(String, String)}. The command line of the demo server uses this too.
      *
      * @throws IllegalArgumentException if it can't be evaluated, with the reason
+     * @since 1.1
      */
-    static Result result(String input, String field) {
+    public static Result result(String input, String field) {
         AlgebraicStructure<?> structure = FIELDS.get(field);
         if (structure == null) {
             throw new IllegalArgumentException("Unknown field " + field + ", known are " + new TreeSet<>(FIELDS.keySet()));

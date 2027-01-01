@@ -1183,7 +1183,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return trigonometricFactors(numberRoots(powers(roots(result))), false);
+        return trigonometricFactors(numberRoots(powers(roots(absolutes(result)))), false);
     }
 
     /**
@@ -2315,7 +2315,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
         }
-        return trigonometricFactors(numberRoots(powers(roots(result))), false);
+        return trigonometricFactors(numberRoots(powers(roots(absolutes(result)))), false);
     }
 
     /**
@@ -2667,6 +2667,38 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return new BigInteger[]{square, rest};
+    }
+
+    /**
+     * Of real numbers, the sum with even powers of absolute values without them: {@code |u|²ᵏ = u²ᵏ}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Absolute_value#Real_numbers">Wikipedia: Absolute value, Real numbers</a>
+     */
+    private Map<Monomial<E>, E> absolutes(Map<Monomial<E>, E> sum) {
+        if (!collect || !(structure instanceof ScalarField<?, ?>) || sum.keySet().stream().noneMatch(this::evenAbsolute)) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>();
+            Map<Monomial<E>, E> product = constant(term.getValue());
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getKey() instanceof FunctionApplication<E> abs && abs.getFunction() == BasicFunction.ABS && factor.getValue() % 2 == 0) {
+                    product = times(product, power(sum(abs.getArgument()), factor.getValue()));
+                } else {
+                    rest.put(factor.getKey(), factor.getValue());
+                }
+            }
+            Map<Monomial<E>, E> restTerm = new LinkedHashMap<>();
+            restTerm.put(new Monomial<>(Collections.unmodifiableMap(rest)), one);
+            result = plus(result, times(product, restTerm));
+        }
+        return result;
+    }
+
+    private boolean evenAbsolute(Monomial<E> monomial) {
+        return monomial.factors().entrySet().stream()
+            .anyMatch(f -> f.getKey() instanceof FunctionApplication<E> abs && abs.getFunction() == BasicFunction.ABS && f.getValue() % 2 == 0);
     }
 
     /**

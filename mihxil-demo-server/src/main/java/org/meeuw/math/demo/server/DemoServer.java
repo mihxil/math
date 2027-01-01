@@ -20,9 +20,11 @@ import io.undertow.server.handlers.resource.*;
 import lombok.Getter;
 import lombok.extern.java.Log;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 
 import org.jboss.resteasy.plugins.server.undertow.UndertowJaxrsServer;
 
@@ -141,9 +143,15 @@ public final class DemoServer implements AutoCloseable {
 
     /**
      * @param args the port, the directory of the page of the demo ({@value #DEFAULT} for the default, to be able to give
-     *             a host), and the host to listen to, all optional
+     *             a host), and the host to listen to, all optional; or {@code notebook}, and the arguments of the
+     *             {@link NotebookCli notebook on the command line}, which is then started instead
      */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
+        if (args.length > 0 && args[0].equals("notebook")) {
+            // the notebook on the command line, instead of the server
+            NotebookCli.main(Arrays.copyOfRange(args, 1, args.length));
+            return;
+        }
         int port = args.length > 0 ? Integer.parseInt(args[0]) : PORT;
         Path directory;
         if (args.length > 1 && !args[1].equals(DEFAULT)) {

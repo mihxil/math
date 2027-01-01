@@ -145,6 +145,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (substituted.isPresent()) {
                 return substituted.get();
             }
+            Optional<List<Expression<E>>> roots = rootsSquared(left, right);
+            if (roots.isPresent()) {
+                return roots.get();
+            }
             if (!hasVariable(right)) {
                 return isolated(left, right, notPolynomial);
             }
@@ -158,6 +162,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (right instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
                 return squared(root.getOperand(), left);
             }
+
             // both sides have it: of a product that is zero, one of its factors is
             Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
             Expression<E> factored = Simplifier.factor(difference, structure);
@@ -428,6 +433,108 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         return result;
+    }
+
+    /**
+     * The values of the variable for which {@code left = right}, of which the terms have square roots of it, like
+     * {@code √(x + 5) + √x = 5}: one such term {@code t} is taken to one side, {@code t = r}, and both sides are
+     * squared, {@code t² = r²}, in which that root is gone, and which is solved in the same way, until there are no
+     * roots left. This is done if more than one term has a root, or the other terms have the variable too, and there are no
+     * more than two roots: of three, squaring makes products of them, which don't go. Its solutions are those of the equation, and maybe others, of {@code t = -r}, so each is checked in
+     * the equation itself: {@code √(x + 5) + √x = 5} gives {@code x = 4}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Equation_solving#Radical_equations">Wikipedia: Equation solving,
+     * Radical equations</a>
+     */
+    private Optional<List<Expression<E>>> rootsSquared(Expression<E> left, Expression<E> right) {
+        List<Expression<E>> terms = new ArrayList<>();
+        terms(simplified(new BinaryOperation<>(SUBTRACTION, left, right)), false, terms);
+        Optional<Expression<E>> withRoot = terms.stream().filter(this::hasRoot).findFirst();
+        long withRoots = terms.stream().filter(this::hasRoot).count();
+        Set<Expression<E>> distinct = new HashSet<>();
+        terms.forEach(term -> roots(term, distinct));
+        if (distinct.size() > 2) {
+            // squaring makes products of them, and the roots don't go: √a + √b + √c = d
+            return Optional.empty();
+        }
+        // one root, of which the other terms don't have the variable, is isolated, and squared, by isolated
+        if (withRoots == 0 || roots > MAX_ROOTS
+            || (withRoots == 1 && terms.stream().filter(term -> term != withRoot.get()).noneMatch(this::hasVariable))) {
+            return Optional.empty();
+        }
+        // t = r, of the other terms
+        Expression<E> rest = zero();
+        for (Expression<E> term : terms) {
+            if (term != withRoot.get()) {
+                rest = new BinaryOperation<>(SUBTRACTION, rest, term);
+            }
+        }
+        Expression<E> t = withRoot.get();
+        roots++;
+        List<Expression<E>> candidates;
+        try {
+            candidates = solve(simplified(new BinaryOperation<>(MULTIPLICATION, t, t)), simplified(new BinaryOperation<>(MULTIPLICATION, rest, rest)));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        } finally {
+            roots--;
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> candidate : candidates) {
+            if (!different(Simplifier.substitute(left, variable, candidate), Simplifier.substitute(right, variable, candidate))) {
+                result.add(candidate);
+            }
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * How often both sides were squared, in {@link #rootsSquared}, and at most. Our choice.
+     */
+    private int roots = 0;
+    private static final int MAX_ROOTS = 3;
+
+    /**
+     * The terms of a sum, negated if {@code negated}.
+     */
+    private void terms(Expression<E> expression, boolean negated, List<Expression<E>> result) {
+        if (expression instanceof BinaryOperation<E> binary && !(expression instanceof IntPowerOperation<E>)
+            && (binary.getOperator() == ADDITION || binary.getOperator() == SUBTRACTION)) {
+            terms(binary.getLeft(), negated, result);
+            terms(binary.getRight(), negated != (binary.getOperator() == SUBTRACTION), result);
+        } else if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == NEGATION) {
+            terms(unary.getOperand(), !negated, result);
+        } else {
+            result.add(negated ? new UnaryOperation<>(NEGATION, expression) : expression);
+        }
+    }
+
+    /**
+     * Collects the square roots of expressions with the variable.
+     */
+    private void roots(Expression<E> expression, Set<Expression<E>> result) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == SQRT && hasVariable(unary.getOperand())) {
+                result.add(unary);
+            }
+            roots(unary.getOperand(), result);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            roots(binary.getLeft(), result);
+            roots(binary.getRight(), result);
+        }
+    }
+
+    /**
+     * Whether the expression has a square root of the variable, of an expression with it.
+     */
+    private boolean hasRoot(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            return (unary.getOperator() == SQRT && hasVariable(unary.getOperand())) || hasRoot(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return hasRoot(binary.getLeft()) || hasRoot(binary.getRight());
+        }
+        return false;
     }
 
     /**

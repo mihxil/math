@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.math.demo;
+package org.meeuw.math.demo.server;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +22,8 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import org.meeuw.math.demo.Notebook;
 
 /**
  * The {@link Notebook} on the command line, without other dependencies: every line that is read is evaluated, and
@@ -35,7 +37,8 @@ import java.util.regex.Pattern;
  * <p>
  * With {@code --field} and {@code --format} the field and format can be chosen at the start, and the other arguments
  * are evaluated as inputs, instead of the lines of the standard input. Line editing and a history are not offered:
- * {@code rlwrap} can do that, like {@code rlwrap java -jar mihxil-demo.jar}.
+ * {@code rlwrap} can do that, like {@code rlwrap java -jar math-demo.jar notebook}. The jar of the
+ * {@link DemoServer demo server} starts it, with {@code notebook} as first argument.
  *
  * @since 1.1
  */
@@ -238,6 +241,6 @@ public class NotebookCli {
               :format unicode|formula|latex|mathml
               :help                       this
               :quit                       stop (or the end of the input)
-            Arguments: --field ..., --format ..., and inputs to evaluate instead of reading them.""");
+            Arguments (after notebook): --field ..., --format ..., and inputs to evaluate instead of reading them.""");
     }
 }

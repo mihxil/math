@@ -13,7 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.meeuw.math.demo;
+package org.meeuw.math.demo.server;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
