@@ -5163,13 +5163,16 @@ async findOnServer() {
 <p><code>TrigExpand[&#8230;&#8203;]</code> expands sines and cosines of sums and multiples, like <code class="try">TrigExpand[sin(3 * x)]</code>, and <code>TrigReduce[&#8230;&#8203;]</code> makes products and powers of them into multiple angles, like <code class="try">TrigReduce[sin(x)^2]</code></p>
 </li>
 <li>
-<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code>. With more variables, say for which: <code class="try">Solve[a * x^2 + b * x + c = 0, x]</code></p>
+<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code>. With more variables, say for which: <code class="try">Solve[a x^2 + b x + c = 0, x]</code>, and with functions, like <code class="try">Solve[sin(x) = 1/2]</code>, of which there are infinitely many solutions</p>
 </li>
 <li>
 <p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
 </li>
 <li>
 <p><code>Plot[&#8230;&#8203;]</code> draws it, like <code class="try">Plot[sin(x)]</code> (from -5 to 5), or more at once, in a range: <code class="try">Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]</code></p>
+</li>
+<li>
+<p>Factors can be multiplied without <code>*</code>, like in <code class="try">2 x (x + 1)</code>, but <code>2 -x</code> is a subtraction.</p>
 </li>
 <li>
 <p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it, and so does clicking an underlined example here.</p>
@@ -5195,9 +5198,9 @@ async findOnServer() {
   </select>
   <br />
   <label for="notebook_input">In[<span class="count">1</span>]:=</label>
-  <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 * x * (x + 1) - x^2" />
+  <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 x (x + 1) - x^2" />
   <datalist id="notebook_input-examples">
-    <option value="2 * x * (x + 1) - x^2">multiplied out and collected</option>
+    <option value="2 x (x + 1) - x^2">multiplied out and collected</option>
     <option value="x / 3 + x / 6"></option>
     <option value="x * x^2 / x"></option>
     <option class="real" value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
@@ -5208,7 +5211,7 @@ async findOnServer() {
     <option class="real" value="D[exp(-x^2 / 2), x]">the chain rule</option>
     <option value="D[x^x, x]"></option>
     <option class="real" value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
-    <option value="D[a * x^2 + b * x + c, a]">to another variable</option>
+    <option value="D[a x^2 + b x + c, a]">to another variable</option>
     <option class="real" value="Integrate[x^2 * sin(x), x]">an integral</option>
     <option value="Integrate[1 / (x^2 - 1), x]">an integral by partial fractions</option>
     <option value="Integrate[x / (x^4 - 2), x]">an integral with algebraic numbers</option>
@@ -5219,7 +5222,9 @@ async findOnServer() {
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="Solve[x^2 - x = 1]">solutions of an equation</option>
-    <option value="Solve[a * x^2 + b * x + c = 0, x]">the quadratic formula</option>
+    <option value="Solve[a x^2 + b x + c = 0, x]">the quadratic formula</option>
+    <option class="real" value="Solve[sqrt(x + 1) = x - 1]">an equation with a square root</option>
+    <option class="real" value="Solve[sin(2 x) = 1]">a trigonometric equation</option>
     <option class="algebraic" value="Solve[x^4 = 16]">in ℚ̄: complex solutions</option>
     <option class="real" value="N[sqrt(2) * pi]">a value</option>
     <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
