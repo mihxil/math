@@ -34,7 +34,8 @@ class NotebookCliTest {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
         new NotebookCli(out, false, directory).run(new BufferedReader(new StringReader(input)));
-        return bytes.toString(StandardCharsets.UTF_8);
+        // println writes the line separator of the platform, \r\n on windows
+        return bytes.toString(StandardCharsets.UTF_8).replace(System.lineSeparator(), "\n");
     }
 
     @Test
