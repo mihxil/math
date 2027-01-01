@@ -90,6 +90,7 @@ class AlgebraicNumbersTest {
         "x^6 + x^3 + 1              | x⁶ + x³ + 1",
         "x^6 + 64                   | (x + 2 i) (x + √3 + i) (x + √3 - i) (x - 2 i) (x - √3 - i) (x - √3 + i)",
         "x^9 - 2                    | x⁹ - 2",
+        "x^6 - 4 * x^3 + 125        | (x + 1 + √3 / 2 + (√3 - 1 / 2) i) (x + 1 + √3 / 2 - (√3 - 1 / 2) i) (x + 1 - √3 / 2 + (1 / 2 + √3) i) (x + 1 - √3 / 2 - (1 / 2 + √3) i) (x - 2 - i) (x - 2 + i)",
     })
     void factor(String formula, String expected) {
         Expression<ComplexAlgebraicNumber> parsed = Simplifier.substitute(AST.formula(formula, FIELD), "i", new Value<>(FIELD.i()));

@@ -257,7 +257,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * split with cube roots: into {@code (x - ∛2) (x + ∛2 / 2 + √3 ∛2 i / 2) (x + ∛2 / 2 - √3 ∛2 i / 2)}, and other
      * cubics by {@link #cardano Cardano's formula}, like {@code x³ + x + 1}, with a root
      * {@code ∛(√93 / 18 - 1 / 2) - ∛(1 / 2 + √93 / 18)}. Factors of which the roots can't be written with roots, like
-     * {@code x³ - 3 x + 1}, which has three real roots (casus irreducibilis), stay as they are.
+     * {@code x³ - 3 x + 1}, which has three real roots (casus irreducibilis), stay as they are. A factor of which the
+     * roots can't be calculated by itself may have those of the polynomial itself: {@code x⁶ - 4 x³ + 125} is
+     * {@code (x² - 4 x + 5) (x⁴ + 4 x³ + 11 x² + 20 x + 25)}, but its roots are the cube roots of {@code 2 ± 11 i}, so
+     * it is split into six factors of degree 1.
      *
      * @param structure the structure of its elements, in which it must be possible to divide
      * @return an expression of the same value, for any values of its variables (that it has a value for)
@@ -1021,7 +1024,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The factors {@link #split(Map) split} into factors of degree 1, if {@link #splitting}.
+     * The factors {@link #split(Map) split} into factors of degree 1, if {@link #splitting}. A factor of which the roots
+     * can't be calculated by itself, like {@code x⁴ + 4 x³ + 11 x² + 20 x + 25}, may have roots of the product of all
+     * factors, if that is a polynomial in {@code x³}, like {@code x⁶ - 4 x³ + 125}, of which it is a factor: then it is
+     * split with those, see {@link #rootsOfProduct}.
      */
     private Factored<E> split(Factored<E> factored) {
         if (!splitting || !exactRoots()) {
@@ -1029,8 +1035,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         E coefficient = factored.coefficient();
         List<Denominator<E>> factors = new ArrayList<>();
+        Optional<List<E>> rootsOfProduct = null;
         for (Denominator<E> factor : factored.factors()) {
             Optional<Factored<E>> split = split(factor.polynomial());
+            if (split.isEmpty() && factored.factors().size() > 1) {
+                if (rootsOfProduct == null) {
+                    rootsOfProduct = rootsOfProduct(factored.factors());
+                }
+                split = rootsOfProduct.flatMap(roots -> split(factor.polynomial(), roots));
+            }
             if (split.isEmpty()) {
                 factors.add(factor);
                 continue;
@@ -1041,6 +1054,55 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return new Factored<>(coefficient, factors);
+    }
+
+    /**
+     * The {@link #roots} of the product of the polynomials, if they are all in the same one variable.
+     */
+    private Optional<List<E>> rootsOfProduct(List<Denominator<E>> factors) {
+        Set<Expression<E>> variables = new HashSet<>();
+        Map<Monomial<E>, E> product = constant(one);
+        for (Denominator<E> factor : factors) {
+            factor.polynomial().keySet().forEach(m -> variables.addAll(m.factors().keySet()));
+            product = distributed(product, factor.polynomial());
+        }
+        if (variables.size() != 1 || variables.iterator().next() instanceof Value<E>) {
+            return Optional.empty();
+        }
+        return roots(coefficients(product, variables.iterator().next()));
+    }
+
+    /**
+     * The polynomial in one variable as a number times {@code (x - r)} for those of the candidates that are its roots, if
+     * as many are as its degree.
+     */
+    private Optional<Factored<E>> split(Map<Monomial<E>, E> polynomial, List<E> candidates) {
+        Set<Expression<E>> variables = new HashSet<>();
+        polynomial.keySet().forEach(m -> variables.addAll(m.factors().keySet()));
+        if (variables.size() != 1) {
+            return Optional.empty();
+        }
+        Expression<E> x = variables.iterator().next();
+        List<E> c = trimmed(coefficients(polynomial, x));
+        List<Denominator<E>> factors = new ArrayList<>();
+        for (E candidate : new LinkedHashSet<>(candidates)) {
+            E value = zero;
+            for (int i = c.size() - 1; i >= 0; i--) {
+                value = ADDITION.apply(MULTIPLICATION.apply(value, candidate), c.get(i));
+            }
+            if (isZero(value)) {
+                Map<Monomial<E>, E> factor = new LinkedHashMap<>();
+                factor.put(Monomial.of(x, 1), one);
+                if (!isZero(candidate)) {
+                    factor.put(Monomial.one(), NEGATION.apply(candidate));
+                }
+                factors.add(new Denominator<>(factor, 1));
+            }
+        }
+        if (factors.size() != c.size() - 1) {
+            return Optional.empty();
+        }
+        return Optional.of(new Factored<>(c.get(c.size() - 1), factors));
     }
 
     /**
