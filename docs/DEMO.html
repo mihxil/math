@@ -2064,7 +2064,7 @@ async findOnServer() {
 <p><code>TrigExpand[&#8230;&#8203;]</code> expands sines and cosines of sums and multiples, like <code class="try">TrigExpand[sin(3 * x)]</code>, and <code>TrigReduce[&#8230;&#8203;]</code> makes products and powers of them into multiple angles, like <code class="try">TrigReduce[sin(x)^2]</code></p>
 </li>
 <li>
-<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code>. With more variables, say for which: <code class="try">Solve[a x^2 + b x + c = 0, x]</code>, and with functions, like <code class="try">Solve[sin(x) = 1/2]</code>, of which there are infinitely many solutions</p>
+<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code>. With more variables, say for which: <code class="try">Solve[a x^2 + b x + c = 0, x]</code>, and with functions, like <code class="try">Solve[sin(x) = 1/2]</code>, of which there are infinitely many solutions. Systems of polynomial equations are solved too, in braces, like <code class="try">Solve[{x^2 + y^2 = 1, x = y}]</code>, or with the variables to solve it for, like <code class="try">Solve[{x + y = a, x - y = b}, {x, y}]</code></p>
 </li>
 <li>
 <p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
@@ -2129,6 +2129,7 @@ async findOnServer() {
     <option class="real" value="Solve[sin(2 x) = 1]">a trigonometric equation</option>
     <option class="real" value="Solve[x^3 - 3 x + 1 = 0]">a cubic with three real roots</option>
     <option class="real" value="Solve[exp(2 x) - 3 exp(x) + 2 = 0]">an equation in exp(x)</option>
+    <option value="Solve[{x^2 + y^2 = 4, x^2 - y = 2}]">a system of equations</option>
     <option class="algebraic" value="Solve[x^4 = 16]">in ℚ̄: complex solutions</option>
     <option class="real" value="N[sqrt(2) * pi]">a value</option>
     <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
@@ -3557,7 +3558,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2027-01-01 14:47:33 UTC
+Last updated 2027-01-01 15:19:28 UTC
 </div>
 </div>
 </body>
