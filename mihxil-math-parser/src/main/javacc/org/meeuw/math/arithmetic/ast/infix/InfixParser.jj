@@ -270,6 +270,7 @@ TOKEN : {
 |   < LBRACKET: "[" >
 |   < RBRACKET: "]" >
 |   < COMMA: "," >
+|   < EQUALS: "=" >
 |   < FUNCTION: (["a"-"z"]) (["a"-"z", "0"-"9"])* >
 |   < UNARY_POSTFIX: ( "!!" | "!" | "'" ) >
     // a greek letter may be followed by more letters: Δa, the uncertainty in a
@@ -286,6 +287,20 @@ Expression<E> parse() :
    expression = sum() <EOF>   // sum has lower priority, so that goes first
   {return expression; }
 
+}
+
+
+/**
+ * An equation of two expressions, like x^2 = 5.
+ */
+Equation<E> equation() :
+{
+   Expression<E> left;
+   Expression<E> right;
+}
+{
+   left = sum() <EQUALS> right = sum() <EOF>
+   { return new Equation<>(left, right); }
 }
 
 

@@ -283,6 +283,26 @@ public class AST {
             })));
     }
 
+    /**
+     * Parses an {@link Equation} of two {@link #formula(String, AlgebraicStructure) formulas}, like {@code x^2 = 5}.
+     *
+     * @throws IllegalArgumentException if it can't be parsed, or is not an equation
+     * @since 1.1
+     */
+    public static <E extends AlgebraicElement<E>> Equation<E> equation(String equation, AlgebraicStructure<E> field) {
+        try {
+            return new InfixParser<>(equation, field, (sign, name) -> Optional.<E>empty())
+                .withVariables(name -> Optional.of(field.getConstant(name)
+                    .<Supplier<E>>map(value -> () -> value)
+                    .orElse(() -> {
+                        throw new IllegalStateException("No value for " + name + " in " + equation);
+                    })))
+                .equation();
+        } catch (ParseException | TokenMgrException e) {
+            throw new IllegalArgumentException(equation + ": " + e.getMessage(), e);
+        }
+    }
+
     private static <E extends AlgebraicElement<E>> Expression<E> parseFormula(String formula, AlgebraicStructure<E> field, Function<String, Optional<Supplier<E>>> variables) {
         try {
             return new InfixParser<>(formula, field, (sign, name) -> Optional.<E>empty())

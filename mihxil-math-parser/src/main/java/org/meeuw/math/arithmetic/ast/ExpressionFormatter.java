@@ -185,6 +185,53 @@ public final class ExpressionFormatter {
     }
 
     /**
+     * An equation, as its two sides with {@code =} between them, like {@code x² = 5}: as a MathML {@code <math>}
+     * element, in that style.
+     *
+     * @throws IllegalArgumentException in the Java styles, which have no equations
+     * @since 1.1
+     */
+    public static String format(Equation<?> equation, Style style) {
+        return math(equation(new Writer(style), equation), style);
+    }
+
+    /**
+     * Equations, like the solutions of one, as a set: {@code {x = -√5, x = √5}}, or {@code {}} if there are none.
+     *
+     * @throws IllegalArgumentException in the Java styles, which have no equations
+     * @since 1.1
+     */
+    public static String format(List<? extends Equation<?>> equations, Style style) {
+        Writer writer = new Writer(style);
+        StringBuilder text = new StringBuilder();
+        for (Equation<?> equation : equations) {
+            if (!text.isEmpty()) {
+                text.append(style == Style.MATHML ? Writer.mo(",") : ", ");
+            }
+            text.append(equation(writer, equation));
+        }
+        String set = switch (style) {
+            case MATHML -> Writer.row(Writer.mo("{") + text + Writer.mo("}"));
+            case LATEX -> "\\{" + text + "\\}";
+            default -> "{" + text + "}";
+        };
+        return math(set, style);
+    }
+
+    private static String equation(Writer writer, Equation<?> equation) {
+        if (writer.style == Style.JAVA || writer.style == Style.JAVA_DOUBLE) {
+            throw new IllegalArgumentException("No equations in " + writer.style);
+        }
+        String left = writer.write(equation.left()).text();
+        String right = writer.write(equation.right()).text();
+        return writer.style == Style.MATHML ? Writer.row(left + Writer.mo("=") + right) : left + " = " + right;
+    }
+
+    private static String math(String text, Style style) {
+        return style == Style.MATHML ? "<math xmlns=\"" + MATHML_NAMESPACE + "\">" + text + "</math>" : text;
+    }
+
+    /**
      * A name, as it is written in an expression: e.g. {@code r1} as {@code r₁}, {@code pi} as {@code π}.
      */
     public static String name(String name, Style style) {

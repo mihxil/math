@@ -139,6 +139,36 @@ class NotebookTest {
         assertThatThrownBy(() -> Notebook.evaluate(input, "algebraic")).isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * Equations, and their solutions.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "real      | Solve[x^2 = 5]              | {x = -√5, x = √5}",
+        "real      | Solve[x^2 + 1 = 0]          | {}",
+        "real      | Solve[x^2 - 2*x - 3 = 0]    | {x = -1, x = 3}",
+        "real      | Solve[2*x + 1 = 4]          | {x = 3 / 2}",
+        "real      | Solve[x^3 = -2]             | {x = -∛2}",
+        "real      | Solve[x^4 = 16]             | {x = -2, x = 2}",
+        "real      | Solve[x/(x - 1) = 1/(x - 1)] | {}",
+        "real      | Solve[D[x^3, x] = 3, x]     | {x = -1, x = 1}",
+        "real      | x^2 + 2*x = 5               | x² + 2 x = 5",
+        "algebraic | Solve[x^2 + 1 = 0]          | {x = -i, x = i}",
+        "algebraic | Solve[x^4 = 16]             | {x = -2, x = -2 i, x = 2 i, x = 2}",
+        "algebraic | Solve[x^3 = 2]              | {x = -∛2 / 2 - √3 ∛2 i / 2, x = -∛2 / 2 + √3 ∛2 i / 2, x = ∛2}",
+    })
+    void equations(String field, String input, String expected) {
+        assertThat(Notebook.evaluate(input, field))
+            .startsWith("{\"mathml\":\"<math")
+            .contains("\"text\":\"" + expected + "\"");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Solve[x^2]", "Solve[x = y]", "Solve[x^5 = x + 1]", "Solve[1 = 1]", "Solve[x = 1, 2]", "x = 1 = 2", "Solve[x = 1] + 1", "D[Solve[x = 1], x]"})
+    void equationsWrong(String input) {
+        assertThatThrownBy(() -> Notebook.evaluate(input, "real")).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test
     void unknownField() {
         assertThatThrownBy(() -> Notebook.evaluate("x", "quaternions")).isInstanceOf(IllegalArgumentException.class);

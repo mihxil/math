@@ -277,6 +277,107 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The values of the variable for which the expression is {@code 0}, each once, see {@link Solver}: from the factors
+     * of its numerator, as {@link #factor} makes them, but not those for which its denominator is {@code 0}.
+     *
+     * @throws UnsupportedOperationException if they can't be calculated (exactly)
+     */
+    static <E extends AlgebraicElement<E>> List<Expression<E>> zeros(Expression<E> expression, String variable, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure, true, true);
+        if (!simplifier.collect || !simplifier.divisible || !simplifier.negatable) {
+            throw new UnsupportedOperationException("Can't solve in " + structure);
+        }
+        return simplifier.zeros(simplifier.sum(expression), variable);
+    }
+
+    private List<Expression<E>> zeros(Map<Monomial<E>, E> sum, String variable) {
+        Fraction<E> fraction = fraction(sum);
+        if (fraction.numerator().isEmpty()) {
+            throw new UnsupportedOperationException("Every " + variable + " is a solution");
+        }
+        List<Expression<E>> poles = new ArrayList<>();
+        for (Denominator<E> d : fraction.denominators()) {
+            for (Denominator<E> factor : split(factored(d.polynomial())).factors()) {
+                poles.addAll(zerosOfFactor(factor.polynomial(), variable));
+            }
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (Denominator<E> factor : split(factored(fraction.numerator())).factors()) {
+            for (Expression<E> zero : zerosOfFactor(factor.polynomial(), variable)) {
+                if (!result.contains(zero) && !poles.contains(zero)) {
+                    result.add(zero);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The zeros of a polynomial that is a factor: of one of degree 1 {@code -c₀ / c₁}, of one of degree 2 by the quadratic
+     * formula, with the square root as an expression, so {@code ±√5}, if it is not of a negative number (which, if it had
+     * an exact square root, would have been split), and of {@code a xⁿ + c} the (real) {@code n}-th roots of
+     * {@code -c / a}, as powers {@code 1 / n}, so {@code ∛2}.
+     */
+    private List<Expression<E>> zerosOfFactor(Map<Monomial<E>, E> polynomial, String variable) {
+        Optional<Expression<E>> x = polynomial.keySet().stream()
+            .flatMap(m -> m.factors().keySet().stream())
+            .filter(f -> f instanceof Variable<E> v && v.getName().equals(variable))
+            .findFirst();
+        if (x.isEmpty()) {
+            return List.of();
+        }
+        // a polynomial in x only, with numbers as coefficients
+        if (polynomial.keySet().stream().anyMatch(m -> m.factors().keySet().stream().anyMatch(f -> !f.equals(x.get()))
+            || m.factors().values().stream().anyMatch(e -> e < 0 || e > MAX_EXPONENT))) {
+            throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable);
+        }
+        List<E> c = trimmed(coefficients(polynomial, x.get()));
+        int degree = c.size() - 1;
+        if (degree == 1) {
+            return List.of(simplified(new UnaryOperation<>(NEGATION, new BinaryOperation<>(DIVISION, new Value<>(c.get(0)), new Value<>(c.get(1))))));
+        }
+        if (degree == 2) {
+            E discriminant = SUBTRACTION.apply(MULTIPLICATION.apply(c.get(1), c.get(1)),
+                MULTIPLICATION.apply(integer(BigInteger.valueOf(4)), MULTIPLICATION.apply(c.get(0), c.get(2))));
+            if (isNegative(discriminant)) {
+                return List.of();
+            }
+            Expression<E> minusB = new Value<>(NEGATION.apply(c.get(1)));
+            Expression<E> twoA = new Value<>(MULTIPLICATION.apply(integer(BigInteger.TWO), c.get(2)));
+            if (isZero(discriminant)) {
+                return List.of(simplified(new BinaryOperation<>(DIVISION, minusB, twoA)));
+            }
+            Expression<E> root = new UnaryOperation<>(SQRT, new Value<>(discriminant));
+            Expression<E> first = simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, minusB, root), twoA));
+            Expression<E> second = simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(ADDITION, minusB, root), twoA));
+            return isNegative(c.get(2)) ? List.of(second, first) : List.of(first, second);
+        }
+        boolean binomial = true;
+        for (int i = 1; i < degree; i++) {
+            binomial &= isZero(c.get(i));
+        }
+        if (binomial) {
+            // x = ⁿ√(-c₀ / cₙ)
+            boolean negative = isNegative(c.get(0)) == isNegative(c.get(degree));
+            if (negative && degree % 2 == 0) {
+                return List.of();
+            }
+            Expression<E> r = new BinaryOperation<>(DIVISION, new Value<>(negative ? c.get(0) : NEGATION.apply(c.get(0))), new Value<>(c.get(degree)));
+            Expression<E> exponent = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(degree))));
+            Expression<E> root = simplified(new BinaryOperation<>(POWER, r, exponent));
+            if (negative) {
+                return List.of(simplified(new UnaryOperation<>(NEGATION, root)));
+            }
+            return degree % 2 == 0 ? List.of(simplified(new UnaryOperation<>(NEGATION, root)), root) : List.of(root);
+        }
+        throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
+    }
+
+    private Expression<E> simplified(Expression<E> expression) {
+        return simplify(expression, structure);
+    }
+
+    /**
      * Whether the operator multiplies: {@link BasicAlgebraicBinaryOperator#MULTIPLICATION}, or the
      * {@link BasicAlgebraicBinaryOperator#OPERATION operation} of a structure in which that is the multiplication, like
      * a ring, in which {@code *} is parsed as it.

@@ -1,0 +1,103 @@
+/*
+ *  Copyright 2027 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.test.math.symbolic;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
+import org.meeuw.math.abstractalgebra.reals.DoubleElement;
+import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.abstractalgebra.reals.RealNumber;
+import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.symbolic.Simplifier;
+import org.meeuw.math.symbolic.Solver;
+
+import static org.assertj.core.api.Assertions.*;
+
+class SolverTest {
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 = 5                   | {x = -√5, x = √5}",
+        "x^2 + 1 = 0               | {}",
+        "x^2 - 2 * x - 3 = 0       | {x = -1, x = 3}",
+        "x^2 = 2 * x - 1           | {x = 1}",
+        "2 * x + 1 = 4             | {x = 3 / 2}",
+        "1 / x = 2                 | {x = 1 / 2}",
+        "x^3 = -2                  | {x = -∛2}",
+        "3 * x^3 = 2               | {x = ∛18 / 3}",
+        "x^4 = 16                  | {x = -2, x = 2}",
+        "x^3 = x                   | {x = -1, x = 0, x = 1}",
+        "x^2 + x = 1               | {x = -√5 / 2 - 1 / 2, x = √5 / 2 - 1 / 2}",
+        "x / (x - 1) = 1 / (x - 1) | {}",
+        "(x^2 - 1) / (x - 1) = 0   | {x = -1}",
+        "x^4 - 5 * x^2 + 6 = 0     | {x = -√3, x = -√2, x = √2, x = √3}",
+    })
+    void real(String equation, String expected) {
+        Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
+        List<Equation<RealNumber>> solutions = Solver.solve(parsed, RealField.INSTANCE);
+        assertThat(ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+        for (Equation<RealNumber> solution : solutions) {
+            RealNumber x = solution.right().eval();
+            RealNumber left = Simplifier.substitute(parsed.left(), "x", new Value<>(x)).eval();
+            RealNumber right = Simplifier.substitute(parsed.right(), "x", new Value<>(x)).eval();
+            assertThat(left.doubleValue()).as(solution.toString()).isCloseTo(right.doubleValue(), within(1e-9));
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 = 5      | {x = -√5, x = √5}",
+        "x^2 + 1 = 0  | {x = -i, x = i}",
+        "x^4 = 16     | {x = -2, x = -2i, x = 2i, x = 2}",
+    })
+    void algebraic(String equation, String expected) {
+        ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
+        Equation<ComplexAlgebraicNumber> parsed = AST.equation(equation, field)
+            .map(e -> Simplifier.substitute(e, "i", new Value<>(field.i())));
+        List<Equation<ComplexAlgebraicNumber>> solutions = Solver.solve(parsed, field);
+        assertThat(ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+        for (Equation<ComplexAlgebraicNumber> solution : solutions) {
+            // exactly
+            ComplexAlgebraicNumber x = solution.right().eval();
+            assertThat(Simplifier.substitute(parsed.left(), "x", new Value<>(x)).eval())
+                .as(solution.toString())
+                .isEqualTo(Simplifier.substitute(parsed.right(), "x", new Value<>(x)).eval());
+        }
+    }
+
+    @Test
+    void variable() {
+        Equation<RealNumber> equation = AST.equation("a * x^2 = 4 * a", RealField.INSTANCE);
+        assertThatThrownBy(() -> Solver.solve(equation, RealField.INSTANCE)).isInstanceOf(IllegalArgumentException.class);
+        Equation<RealNumber> withA = equation.map(e -> Simplifier.substitute(e, "a", new Value<>(DoubleElement.exactly(3))));
+        assertThat(ExpressionFormatter.format(Solver.solve(withA, "x", RealField.INSTANCE), ExpressionFormatter.Style.UNICODE))
+            .isEqualTo("{x = -2, x = 2}");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"x^5 = x + 1", "x^2 = y", "x = x"})
+    void unsolvable(String equation) {
+        Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
+        assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);
+    }
+}

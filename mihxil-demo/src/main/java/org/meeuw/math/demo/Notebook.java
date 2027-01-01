@@ -48,8 +48,10 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
  *     {@link Simplifier#trigReduce},</li>
  *     <li>{@code Integrate[expression, x]}, the integral to {@code x}, see {@link Integrator},</li>
  *     <li>{@code N[expression]}, its value, if it has no variables,</li>
- *     <li>{@code Plot[expression, {x, a, b}]}, a plot of it, see {@link #plot(String, AlgebraicStructure)}.</li>
+ *     <li>{@code Plot[expression, {x, a, b}]}, a plot of it, see {@link #plot(String, AlgebraicStructure)},</li>
+ *     <li>{@code Solve[equation, x]}, the solutions of an equation, like {@code Solve[x^2 = 5]}, see {@link org.meeuw.math.symbolic.Solver}.</li>
  * </ul>
+ * An equation, like {@code x^2 + 2 * x = 5}, can be entered too: both sides are evaluated.
  * They can be nested, like {@code D[D[x^3, x], x]}. The expressions are of {@link RealField real numbers}, and may
  * have any name as a variable, except those of constants, like {@code pi} and {@code e}. Or of the
  * {@link ComplexAlgebraicNumbers algebraic numbers}, if that is the {@code field}: then {@code i} is the imaginary unit,
@@ -105,12 +107,91 @@ public class Notebook {
                 "text", plot.get()[1]
             ));
         }
+        Optional<List<? extends Equation<?>>> equations = equations(input, structure);
+        if (equations.isPresent()) {
+            List<? extends Equation<?>> result = equations.get();
+            if (result.size() == 1 && !solve(input)) {
+                return Json.of(Json.fields(
+                    "mathml", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.MATHML),
+                    "text", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.UNICODE),
+                    "formula", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.FORMULA)
+                ));
+            }
+            return Json.of(Json.fields(
+                "mathml", ExpressionFormatter.format(result, ExpressionFormatter.Style.MATHML),
+                "text", ExpressionFormatter.format(result, ExpressionFormatter.Style.UNICODE),
+                "formula", ExpressionFormatter.format(result, ExpressionFormatter.Style.FORMULA)
+            ));
+        }
         Expression<?> result = written(expression(input, structure), structure);
         return Json.of(Json.fields(
             "mathml", ExpressionFormatter.mathml(result),
             "text", ExpressionFormatter.unicode(result),
             "formula", ExpressionFormatter.formula(result)
         ));
+    }
+
+    private static boolean solve(String input) {
+        Matcher function = FUNCTION.matcher(input.strip());
+        return function.matches() && function.group(1).equals("Solve");
+    }
+
+    /**
+     * Equations, if that is what is entered: an equation, with both sides evaluated, like {@code x^2 = 5}, or its
+     * solutions, {@code Solve[x^2 = 5]}, or {@code Solve[x^2 = 5, x]}, see {@link org.meeuw.math.symbolic.Solver}, written like the expressions.
+     */
+    @SuppressWarnings("unchecked")
+    static <E extends AlgebraicElement<E>> Optional<List<? extends Equation<?>>> equations(String input, AlgebraicStructure<E> field) {
+        String trimmed = input.strip();
+        List<Equation<E>> result;
+        if (solve(trimmed)) {
+            Matcher function = FUNCTION.matcher(trimmed);
+            function.matches();
+            List<String> arguments = arguments(function.group(2));
+            if (arguments.isEmpty() || arguments.size() > 2) {
+                throw new IllegalArgumentException("Solve needs an equation, and maybe the variable, like Solve[x^2 = 5, x], not " + arguments.size() + " arguments");
+            }
+            Equation<E> equation = equation(arguments.get(0), field)
+                .orElseThrow(() -> new IllegalArgumentException("Not an equation: " + arguments.get(0).strip() + ". Like Solve[x^2 = 5]"));
+            try {
+                result = arguments.size() == 2 ? org.meeuw.math.symbolic.Solver.solve(equation, variable(arguments.get(1)), field)
+                    : org.meeuw.math.symbolic.Solver.solve(equation, field);
+            } catch (UnsupportedOperationException e) {
+                throw new IllegalArgumentException(e.getMessage(), e);
+            }
+        } else {
+            Optional<Equation<E>> equation = equation(trimmed, field);
+            if (equation.isEmpty()) {
+                return Optional.empty();
+            }
+            result = List.of(equation.get());
+        }
+        return Optional.of(result.stream().map(e -> new Equation<>((Expression<E>) written(e.left(), field), (Expression<E>) written(e.right(), field))).toList());
+    }
+
+    /**
+     * The text as an equation, if it has one {@code =}, not in brackets, of both sides {@link #expression evaluated}.
+     */
+    private static <E extends AlgebraicElement<E>> Optional<Equation<E>> equation(String text, AlgebraicStructure<E> field) {
+        int depth = 0;
+        int equals = -1;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '[' || c == '(' || c == '{') {
+                depth++;
+            } else if (c == ']' || c == ')' || c == '}') {
+                depth--;
+            } else if (c == '=' && depth == 0) {
+                if (equals >= 0) {
+                    throw new IllegalArgumentException("More than one = in " + text.strip());
+                }
+                equals = i;
+            }
+        }
+        if (equals < 0) {
+            return Optional.empty();
+        }
+        return Optional.of(new Equation<>(expression(text.substring(0, equals), field), expression(text.substring(equals + 1), field)));
     }
 
     static Expression<RealNumber> expression(String input) {
@@ -235,7 +316,8 @@ public class Notebook {
                 yield new Value<>(value(expression(arguments.get(0), field)));
             }
             case "Plot" -> throw new IllegalArgumentException("Plot can only be on its own, not in another expression");
-            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Plot, Simplify, Together, TrigExpand and TrigReduce");
+            case "Solve" -> throw new IllegalArgumentException("Solve can only be on its own, not in another expression");
+            default -> throw new IllegalArgumentException("Unknown function " + name + ". Known are D, Expand, Factor, Integrate, N, Plot, Simplify, Solve, Together, TrigExpand and TrigReduce");
         };
     }
     // end::evaluate[]

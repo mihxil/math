@@ -434,4 +434,31 @@ class ExpressionFormatterTest {
             }
         }
     }
+
+    @Test
+    void equation() {
+        Equation<RealNumber> equation = AST.equation("x^2 + 1 = 5 * y", RealField.INSTANCE);
+        assertThat(ExpressionFormatter.format(equation, ExpressionFormatter.Style.UNICODE)).isEqualTo("x² + 1 = 5 y");
+        assertThat(ExpressionFormatter.format(equation, ExpressionFormatter.Style.FORMULA)).isEqualTo("x^2 + 1 = 5 * y");
+        assertThat(ExpressionFormatter.format(equation, ExpressionFormatter.Style.LATEX)).isEqualTo("x^{2} + 1 = 5 y");
+        assertThat(ExpressionFormatter.format(equation, ExpressionFormatter.Style.MATHML))
+            .startsWith("<math xmlns=\"" + ExpressionFormatter.MATHML_NAMESPACE + "\"><mrow>")
+            .contains("<mo>=</mo>");
+        // and read again
+        Equation<RealNumber> again = AST.equation(ExpressionFormatter.format(equation, ExpressionFormatter.Style.FORMULA), RealField.INSTANCE);
+        assertThat(ExpressionFormatter.format(again, ExpressionFormatter.Style.UNICODE)).isEqualTo("x² + 1 = 5 y");
+        assertThatThrownBy(() -> ExpressionFormatter.format(equation, ExpressionFormatter.Style.JAVA)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> AST.equation("x^2 + 1", RealField.INSTANCE)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> AST.formula("x = 1", RealField.INSTANCE)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void equations() {
+        List<Equation<RealNumber>> equations = List.of(
+            AST.equation("x = -sqrt(5)", RealField.INSTANCE), AST.equation("x = sqrt(5)", RealField.INSTANCE));
+        assertThat(ExpressionFormatter.format(equations, ExpressionFormatter.Style.UNICODE)).isEqualTo("{x = -√5, x = √5}");
+        assertThat(ExpressionFormatter.format(equations, ExpressionFormatter.Style.FORMULA)).isEqualTo("{x = -sqrt(5), x = sqrt(5)}");
+        assertThat(ExpressionFormatter.format(equations, ExpressionFormatter.Style.LATEX)).isEqualTo("\\{x = -\\sqrt{5}, x = \\sqrt{5}\\}");
+        assertThat(ExpressionFormatter.format(List.<Equation<RealNumber>>of(), ExpressionFormatter.Style.UNICODE)).isEqualTo("{}");
+    }
 }
