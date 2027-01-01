@@ -28,9 +28,10 @@ resources:  ## copy resources from ../mihxil-demo
 	find ../mihxil-demo/resources/js -type f -name '*.js' -exec sh -c 'echo "/* DO NOT EDIT. Copied from ../mihxil-demo/js/resources/ */" > resources/js/$$(basename $$1) ; cat $$1 >> resources/js/$$(basename $$1)' sh \{\} \;
 	find ../mihxil-demo/resources/images -type f -name '*.svg' -exec sh -c 'echo "<!-- DO NOT EDIT. Copied from ../mihxil-demo/images/resources/ -->" > resources/images/$$(basename $$1) ; cat $$1 >> resources/images/$$(basename $$1)' sh \{\} \;
 
+# at the end, so that its lines are those of the original, and so are the source maps of the css compiled from either
 sass/%.scss: ../mihxil-demo/sass/%.scss
-	echo '// DO NOT EDIT' > $@
-	cat $< >> $@
+	cat $< > $@
+	echo '// DO NOT EDIT: a copy of $<' >> $@
 
 resources/css/%.css: sass/%.scss
 	sass $< $@
