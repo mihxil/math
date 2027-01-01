@@ -1,0 +1,54 @@
+= Progress of mihxil-math-symbolic
+
+What changed between the rounds of the comparison, and what to do next. This is for working on mihxil-math, and is not
+part of the documentation. How mihxil-math compares with the others is in
+link:../../../PERFORMANCE.adoc[PERFORMANCE.adoc].
+
+== Rounds
+
+The number of problems that mihxil-math solves completely right, of all problems at that moment. Between parentheses the
+problems that were new in that round, which say more about how good it is at problems it was not improved with.
+
+[cols="2,2,2,2,2"]
+|===
+|Date |Commit |Equations |Systems |Integrals
+
+|2027-01-01 |before `4588eb8b` |99 of 107 (16 of 16) |65 of 72 (9 of 10) |86 of 91 (12 of 14)
+|2027-01-01 |`6e754446` |109 of 123 (10 of 16) |71 of 82 (6 of 10) |98 of 105 (11 of 14)
+|2027-01-01 |`a6ec7de3` |117 of 139 (8 of 16) |77 of 92 (6 of 10) |104 of 110 (5 of 5)
+|2027-01-02 |`b7ce8894` |117 of 139 |90 of 92 |104 of 110
+|===
+
+The new problems of `a6ec7de3`, for all systems:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (16) |8 |9 |15 |16
+|Systems of equations (10) |6 |6 |10 |10
+|Integrals (5) |5 |5 |5 |5
+|===
+
+The speed in `PERFORMANCE.adoc` was measured with `a6ec7de3`. Only `Solver` changed between that and `b7ce8894`.
+
+== Wrong answers
+
+Open:
+
+* `ln(x) * ln(x - 1) = 0` gives `x = 1` too, where `ln(x - 1)` doesn't exist. Filling in the solutions would detect it.
+* `2^x * 2^y = 8; x - y = 1` gives no solutions, since `b7ce8894`. It is `x = 2, y = 1`.
+
+Solved:
+
+* Integrals like `x^2 / sqrt(4 - x^2)` were wrong for negative `x` (`6e754446`).
+* Integrals like `1 / (1 + cos(x)^2)` had the variable of the substitution in their `RootSum` (`a6ec7de3`).
+
+== Ideas
+
+* `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`: multiply by the denominators that are left.
+* `sqrt(x) + x^(1/4) = 6`: substitute the smallest root, `x^(1/4)`, and not `sqrt(x)`.
+* An exact `Root` object, for polynomials that can't be solved otherwise.
+* The Lambert W function.
+* Factoring in more variables is the largest gap in speed. Lifting the factors modulo a power of a prime number, and not
+over the rational numbers, should be much faster.

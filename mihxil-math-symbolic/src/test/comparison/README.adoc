@@ -24,6 +24,7 @@ after 10 seconds of CPU time.
 
 [cols="1,3"]
 |===
+|`PROGRESS.adoc` |How mihxil-math itself did in every round, its wrong answers, and ideas. Not in the documentation.
 |`problems/equations.txt`, `systems.txt`, `integrals.txt` |What is counted in `PERFORMANCE.adoc`
 |`problems/other.txt` |Simplifying, factoring and differentiating, and some more integrals and equations. Not counted.
 |`problems/polynomials.txt`, `groebner.txt` |What the speed is measured with
@@ -55,7 +56,7 @@ script.
 == Adding problems
 
 Problems that were used to improve mihxil-math say little about how good it is at others. So add new ones every time,
-and report their score separately:
+and report their score separately, in link:PROGRESS.adoc[PROGRESS.adoc]:
 
 * Choose them before looking at what mihxil-math does with them.
 * Put them at the end of the file, below a comment with the date.

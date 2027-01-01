@@ -80,10 +80,13 @@
   to compare again, use the problems and scripts of `mihxil-math-symbolic/src/test/comparison`, and follow its
   `README.adoc`: it describes how to run them, how the answers are counted, and how to add problems. Don't write new
   scripts for it.
+- `PERFORMANCE.adoc` is part of the documentation: it only tells how mihxil-math compares with the others now, not how
+  mihxil-math itself evolved. That (scores per round, new problems, wrong answers that were solved, ideas) goes in
+  `mihxil-math-symbolic/src/test/comparison/PROGRESS.adoc`, which must not be included in the documentation.
 - Compile first, and state the commit (and whether there were uncommitted changes) and the versions of the other systems in
   `PERFORMANCE.adoc`.
 - Every time, add new problems that mihxil-math was not improved with, check that they are not in the files already, and
-  report their score separately.
+  report their score separately, in `PROGRESS.adoc`.
 - Read the answers, don't only count `ok` and `WRONG`: missing solutions are not detected. Report wrong answers of
   mihxil-math explicitly, they are worse than unsolved problems.
 - Times are CPU times, but still differ if the computer is busy. Repeat a surprising one on its own, before reporting it.
