@@ -748,45 +748,45 @@ form#unitconverter output.outdated {
   display: none;
 }
 
-form#solver .results {
+form#expressionfinder .results {
   display: flex;
   flex-direction: column;
   gap: 0.5em;
 }
 @media (min-width: 60em) {
-  form#solver .results {
+  form#expressionfinder .results {
     flex-direction: row;
     align-items: flex-start;
   }
-  form#solver .results > * {
+  form#expressionfinder .results > * {
     flex: 1 1 50%;
     min-width: 0;
   }
 }
-form#solver .results .formulas {
+form#expressionfinder .results .formulas {
   max-height: 20em;
   overflow: auto;
   border: 1px solid #b9c6c6;
 }
-form#solver .results .formulas:has(tbody:empty) {
+form#expressionfinder .results .formulas:has(tbody:empty) {
   display: none;
 }
-form#solver .results table {
+form#expressionfinder .results table {
   width: 100%;
   border-collapse: collapse;
   font-size: 120%;
 }
-form#solver .results td {
+form#expressionfinder .results td {
   padding: 0.3em 0.7em;
   border-bottom: 1px solid #b9c6c6;
 }
-form#solver .results tr:last-child td {
+form#expressionfinder .results tr:last-child td {
   border-bottom: none;
 }
-form#solver .results tr:nth-child(even) td {
+form#expressionfinder .results tr:nth-child(even) td {
   background-color: rgba(0, 153, 153, 0.05);
 }
-form#solver .results math {
+form#expressionfinder .results math {
   display: inline math;
   math-style: normal;
 }

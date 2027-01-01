@@ -18,7 +18,7 @@
 <script src="resources/js/demo.js" type="module" ></script>
 <script src="resources/js/calculator.js" type="module" ></script>
 <script src="resources/js/dynamicdate.js" type="module" ></script>
-<script src="resources/js/solver.js" type="module" ></script>
+<script src="resources/js/expressionfinder.js" type="module" ></script>
 <script src="resources/js/notebook.js" type="module" ></script>
 <script src="resources/js/unitconverter.js" type="module" ></script>
 <script src="resources/js/shapes.js" type="module" ></script>
@@ -188,7 +188,7 @@
 <li><a href="#demo_section">14. Demos</a>
 <ul class="sectlevel2">
 <li><a href="#demo_calculator">14.1. Calculator</a></li>
-<li><a href="#demo_solver">14.2. Solver</a></li>
+<li><a href="#demo_expressionfinder">14.2. Expression finder</a></li>
 <li><a href="#demo_notebook">14.3. Notebook</a></li>
 <li><a href="#demo_dynamicdate">14.4. Dynamic date parsing</a></li>
 <li><a href="#demo_unitconverter">14.5. Physical value converter</a></li>
@@ -1392,7 +1392,7 @@ digits eventually repeat, which are exactly the rational numbers. So it is a fie
 <div class="paragraph">
 <p>There are variants backed by <code>BigDecimal</code> (<a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/BigComplexNumbers.java"><code>BigComplexNumbers</code></a>),
 and with rational parts, the <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/complex/GaussianRationals.java"><code>GaussianRationals</code></a>. The latter are
-exact, and are used by the <a href="https://mihxil.github.io/math/DEMO.html#demo_solver">solver demo</a> if the input contains complex numbers.</p>
+exact, and are used by the <a href="https://mihxil.github.io/math/DEMO.html#demo_expressionfinder">expression finder demo</a> if the input contains complex numbers.</p>
 </div>
 </div>
 <div class="sect3">
@@ -1629,7 +1629,7 @@ expression.eval(); <span class="comment">// 2</span></code></pre>
 </div>
 <div class="paragraph">
 <p><code>AST.stream</code> produces all expressions that can be made from a list of values and a set of operators, and <code>AST.toInfix</code>
-writes an expression back with the necessary brackets. The <a href="https://mihxil.github.io/math/DEMO.html#demo_solver">solver demo</a> uses these.</p>
+writes an expression back with the necessary brackets. The <a href="https://mihxil.github.io/math/DEMO.html#demo_expressionfinder">expression finder demo</a> uses these.</p>
 </div>
 <div class="paragraph">
 <p>Expressions can be simplified, differentiated and factored with <a href="#_math_symbolic">math symbolic</a>.</p>
@@ -4449,7 +4449,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </details>
 </div>
 <div class="sect2">
-<h3 id="demo_solver">14.2. Solver</h3>
+<h3 id="demo_expressionfinder">14.2. Expression finder</h3>
 <div class="paragraph">
 <p>The same idea as my <a href="https://meeuw.org/flippo/flippo.html" target="_blank" rel="noopener">very first applet</a>. Solving the '24 flippo game'.</p>
 </div>
@@ -4503,36 +4503,36 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <p>This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.</p>
 </div>
 <div class="paragraph">
-<p>Served by the <a href="https://github.com/mihxil/math/tree/main/mihxil-demo-server" target="_blank" rel="noopener">demo server</a>, the server solves, and sends what it finds, and how far it is, as server-sent events.</p>
+<p>Served by the <a href="https://github.com/mihxil/math/tree/main/mihxil-demo-server" target="_blank" rel="noopener">demo server</a>, the server finds the expressions, and sends what it finds, and how far it is, as server-sent events.</p>
 </div>
 </td>
 </tr>
 </table>
 </div>
-<form id="solver" class="demo">
-  <label for="solver_outcome">Desired outcome:</label>
+<form id="expressionfinder" class="demo">
+  <label for="expressionfinder_outcome">Desired outcome:</label>
   <input type="text"
          required="required"
-         id="solver_outcome"  list="solver_outcome-examples"
+         id="expressionfinder_outcome"  list="expressionfinder_outcome-examples"
          data-parser="parseOutcome"
          data-error-message="enter one (fractional) number"
          value="24"/>
-  <datalist id="solver_outcome-examples">
+  <datalist id="expressionfinder_outcome-examples">
      <option value="24">the original 24 game value</option>
      <option value="4 1/3">fractions are allowed</option>
      <option value="41"></option>
      <option value="120">a nicer value for 5 input numbers</option>
    </datalist>
    <br />
-  <label for="solver_input">Input numbers:</label>
-  <input type="text" id="solver_input"
-         list="solver_input-examples"
+  <label for="expressionfinder_input">Input numbers:</label>
+  <input type="text" id="expressionfinder_input"
+         list="expressionfinder_input-examples"
          required="required"
          placeholder="Enter a few numbers (probably no more than 5)"
           data-parser="parseInput"
           data-error-message="enter one or more (fractional) numbers"
          />
-   <datalist id="solver_input-examples">
+   <datalist id="expressionfinder_input-examples">
      <option value="8 8 3 3">a hard one to make 24 with</option>
      <option value="4 7 7 7 8" >a hard one to make 120 with</option>
      <option value="6 6 9 9">makes 24 only with a power</option>
@@ -4542,9 +4542,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
   <!-- above the results, which can be long, so that it stays in view -->
   <button name="submit" class="cheerpjprogress">go!</button>
   <div class="results">
-    <output id="solver_output"  for="solver_result solver_numbers"> </output>
+    <output id="expressionfinder_output"  for="expressionfinder_result expressionfinder_numbers"> </output>
     <div class="formulas">
-      <table id="solver_formulas" aria-label="found expressions"><tbody></tbody></table>
+      <table id="expressionfinder_formulas" aria-label="found expressions"><tbody></tbody></table>
     </div>
   </div>
 </form>
@@ -4597,12 +4597,12 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
  * &lt;p&gt;
  * It is used in two ways. In the browser, the demo calls its java directly: &lt;a href=&quot;https://cheerpj.com/&quot;&gt;cheerpj&lt;/a&gt;
  * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, where
- * {@link #events} sends what it finds, and how far it is, while solving, as server-sent events. cheerpj has no JAX-RS,
+ * {@link #events} sends what it finds, and how far it is, while finding, as server-sent events. cheerpj has no JAX-RS,
  * so it ignores the annotations, which are only needed while compiling.
  */</span>
 <span class="annotation">@Log</span>
-<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solver</span><span class="delimiter">&quot;</span></span>)
-<span class="directive">public</span>  <span class="type">class</span> <span class="class">Solver</span>&lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; {
+<span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">expressionfinder</span><span class="delimiter">&quot;</span></span>)
+<span class="directive">public</span>  <span class="type">class</span> <span class="class">ExpressionFinder</span>&lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; {
 
     <span class="comment">/**
      * How often {@link #events} tells how far it is, at most. Our choice: often enough to see it going, without sending
@@ -4633,18 +4633,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     <span class="annotation">@Getter</span>
     <span class="directive">private</span> <span class="directive">final</span> Ring&lt;E&gt; structure;
 
-    <span class="directive">public</span> Solver(Ring&lt;E&gt; structure) {
+    <span class="directive">public</span> ExpressionFinder(Ring&lt;E&gt; structure) {
         <span class="local-variable">this</span>.structure = structure;
     }
 
     <span class="comment">/**
-     * A solver in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
+     * A finder in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
      * another. For JAX-RS, which makes an instance to call the {@link #events services} on, though they are static.
      *
      * @since 1.1
      */</span>
     <span class="annotation">@SuppressWarnings</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">unchecked</span><span class="delimiter">&quot;</span></span>)
-    <span class="directive">public</span> Solver() {
+    <span class="directive">public</span> ExpressionFinder() {
         <span class="local-variable">this</span>((Ring&lt;E&gt;) RationalNumbers.INSTANCE);
     }
 
@@ -4674,7 +4674,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
                 AST.stream(
                     permuted,
                     OPERATORS,
-                    Solver::operation
+                    ExpressionFinder::operation
                 )
             )
             .peek((p) -&gt; {
@@ -4695,7 +4695,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 
 
     <span class="comment">/**
-     * The power is that with an integer exponent: the structures the solver calculates in have no other.
+     * The power is that with an integer exponent: the structures the finder calculates in have no other.
      */</span>
     <span class="directive">private</span> <span class="directive">static</span> &lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; BinaryOperation&lt;E&gt; operation(AlgebraicBinaryOperator operator, <span class="predefined-type">Expression</span>&lt;E&gt; left, <span class="predefined-type">Expression</span>&lt;E&gt; right) {
         <span class="keyword">if</span> (operator == POWER) {
@@ -4723,13 +4723,13 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     <span class="comment">/**
      *
      */</span>
-    <span class="directive">public</span> SolverResult solve(<span class="predefined-type">String</span> outcomeString, <span class="predefined-type">String</span> inputStrings) {
+    <span class="directive">public</span> <span class="predefined-type">Result</span> find(<span class="predefined-type">String</span> outcomeString, <span class="predefined-type">String</span> inputStrings) {
 
         ParseResult&lt;E&gt; outcome = parseOutcome(outcomeString);
         ParseResult&lt;E<span class="type">[]</span>&gt; input = parseInput(inputStrings);
         <span class="keyword">if</span> (outcome.success() &amp;&amp; input.success()) {
-            SolverResult result = solve(outcome.result(), input.result());
-            log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">solved: </span><span class="delimiter">&quot;</span></span> + result);
+            <span class="predefined-type">Result</span> result = find(outcome.result(), input.result());
+            log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">found: </span><span class="delimiter">&quot;</span></span> + result);
             <span class="keyword">return</span> result;
         } <span class="keyword">else</span> {
             <span class="keyword">throw</span> <span class="keyword">new</span> NotParsable(outcome.error() + <span class="string"><span class="delimiter">&quot;</span><span class="content">/</span><span class="delimiter">&quot;</span></span> + input.error());
@@ -4737,11 +4737,11 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
 
-    <span class="directive">public</span> SolverResult solve(E outcome, E<span class="type">[]</span> input) {
+    <span class="directive">public</span> <span class="predefined-type">Result</span> find(E outcome, E<span class="type">[]</span> input) {
         <span class="predefined-type">AtomicLong</span> matches = <span class="keyword">new</span> <span class="predefined-type">AtomicLong</span>();
-        log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Solving input </span><span class="delimiter">&quot;</span></span> + <span class="predefined-type">List</span>.of(input) + <span class="string"><span class="delimiter">&quot;</span><span class="content"> for </span><span class="delimiter">&quot;</span></span> + outcome + <span class="string"><span class="delimiter">&quot;</span><span class="content"> ( in field </span><span class="delimiter">&quot;</span></span> + structure + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>);
+        log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Finding expressions of </span><span class="delimiter">&quot;</span></span> + <span class="predefined-type">List</span>.of(input) + <span class="string"><span class="delimiter">&quot;</span><span class="content"> for </span><span class="delimiter">&quot;</span></span> + outcome + <span class="string"><span class="delimiter">&quot;</span><span class="content"> ( in field </span><span class="delimiter">&quot;</span></span> + structure + <span class="string"><span class="delimiter">&quot;</span><span class="content">)</span><span class="delimiter">&quot;</span></span>);
 
-        <span class="keyword">return</span> <span class="keyword">new</span> SolverResult(
+        <span class="keyword">return</span> <span class="keyword">new</span> <span class="predefined-type">Result</span>(
             evaledStream(input)
             .filter(e -&gt;
                 e.result().eq(outcome)
@@ -4802,7 +4802,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * What happens while {@link #solveWith solving}.
+     * What happens while {@link #findWith finding}.
      *
      * @since 1.1
      */</span>
@@ -4827,7 +4827,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="type">void</span> match(Match match);
 
         <span class="comment">/**
-         * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
+         * Whether to stop. Then {@link #findWith} throws a {@link CancellationException}.
          */</span>
         <span class="keyword">default</span> <span class="type">boolean</span> cancelled() {
             <span class="keyword">return</span> <span class="predefined-constant">false</span>;
@@ -4835,7 +4835,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * What {@link #solveWith} found, in the end.
+     * What {@link #findWith} found, in the end.
      *
      * @param field   the algebraic structure that was calculated in
      * @param matches how many expressions have the desired outcome
@@ -4853,12 +4853,12 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      * @throws CancellationException if the listener {@link Listener#cancelled() cancelled}
      * @since 1.1
      */</span>
-    <span class="directive">public</span> <span class="directive">static</span> Summary solveWith(<span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, Listener listener) {
-        <span class="keyword">return</span> solveWith(algebraicStructureFor(outcome, input), outcome, input, listener);
+    <span class="directive">public</span> <span class="directive">static</span> Summary findWith(<span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, Listener listener) {
+        <span class="keyword">return</span> findWith(algebraicStructureFor(outcome, input), outcome, input, listener);
     }
 
-    <span class="directive">private</span> <span class="directive">static</span> &lt;F <span class="directive">extends</span> RingElement&lt;F&gt;&gt; Summary solveWith(Ring&lt;F&gt; field, <span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, Listener listener) {
-        Solver&lt;F&gt; solver = <span class="keyword">new</span> Solver&lt;&gt;(field) {
+    <span class="directive">private</span> <span class="directive">static</span> &lt;F <span class="directive">extends</span> RingElement&lt;F&gt;&gt; Summary findWith(Ring&lt;F&gt; field, <span class="predefined-type">String</span> outcome, <span class="predefined-type">String</span> input, Listener listener) {
+        ExpressionFinder&lt;F&gt; finder = <span class="keyword">new</span> ExpressionFinder&lt;&gt;(field) {
             <span class="annotation">@Override</span>
             <span class="type">void</span> callBack(<span class="type">long</span> considered, <span class="type">long</span> tried, <span class="type">long</span> total, <span class="predefined-type">Expression</span>&lt;F&gt; expression) {
                 listener.progress(considered, tried, total);
@@ -4870,7 +4870,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             }
         };
         listener.field(field.toString());
-        SolverResult result = solver.solve(outcome, input);
+        <span class="predefined-type">Result</span> result = finder.find(outcome, input);
         result.stream().forEach(listener::match);
         <span class="keyword">return</span> <span class="keyword">new</span> Summary(field.toString(), result.matches().get(), result.tries().get());
     }
@@ -4902,15 +4902,15 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
     }
 
     <span class="comment">/**
-     * {@link #solveWith Solves}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
+     * {@link #findWith Finds}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
      * {@code progress} (at most every {@link #PROGRESS_INTERVAL}), with {@code considered/total (tried)}, {@code match}, with
      * each expression that has the outcome, and finally {@code done}, with the {@link Summary} as JSON, or {@code failure},
-     * with why it could not. When the client closes the connection, solving stops.
+     * with why it could not. When the client closes the connection, finding stops.
      *
      * @since 1.1
      */</span>
     <span class="annotation">@GET</span>
-    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">solve</span><span class="delimiter">&quot;</span></span>)
+    <span class="annotation">@Path</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">find</span><span class="delimiter">&quot;</span></span>)
     <span class="annotation">@Produces</span>(MediaType.SERVER_SENT_EVENTS)
     <span class="directive">public</span> <span class="directive">static</span> <span class="type">void</span> events(
         <span class="annotation">@QueryParam</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">outcome</span><span class="delimiter">&quot;</span></span>) <span class="annotation">@DefaultValue</span>(<span class="string"><span class="delimiter">&quot;</span><span class="delimiter">&quot;</span></span>) <span class="predefined-type">String</span> outcome,
@@ -4918,7 +4918,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         <span class="annotation">@Context</span> SseEventSink sink,
         <span class="annotation">@Context</span> Sse sse) {
         <span class="comment">// not on the thread of the request, which would then be blocked until done</span>
-        <span class="predefined-type">Thread</span> thread = <span class="keyword">new</span> <span class="predefined-type">Thread</span>(() -&gt; sendEvents(outcome, input, sink, sse), <span class="string"><span class="delimiter">&quot;</span><span class="content">solver</span><span class="delimiter">&quot;</span></span>);
+        <span class="predefined-type">Thread</span> thread = <span class="keyword">new</span> <span class="predefined-type">Thread</span>(() -&gt; sendEvents(outcome, input, sink, sse), <span class="string"><span class="delimiter">&quot;</span><span class="content">finder</span><span class="delimiter">&quot;</span></span>);
         thread.setDaemon(<span class="predefined-constant">true</span>);
         thread.start();
     }
@@ -4963,10 +4963,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
                 }
             };
             <span class="keyword">try</span> {
-                Summary summary = solveWith(outcome, input, listener);
+                Summary summary = findWith(outcome, input, listener);
                 listener.send(<span class="string"><span class="delimiter">&quot;</span><span class="content">done</span><span class="delimiter">&quot;</span></span>, Json.of(Json.fields(<span class="string"><span class="delimiter">&quot;</span><span class="content">field</span><span class="delimiter">&quot;</span></span>, summary.field(), <span class="string"><span class="delimiter">&quot;</span><span class="content">matches</span><span class="delimiter">&quot;</span></span>, summary.matches(), <span class="string"><span class="delimiter">&quot;</span><span class="content">tries</span><span class="delimiter">&quot;</span></span>, summary.tries())));
             } <span class="keyword">catch</span> (<span class="exception">CancellationException</span> ce) {
-                log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Cancelled solving </span><span class="delimiter">&quot;</span></span> + outcome + <span class="string"><span class="delimiter">&quot;</span><span class="content"> from </span><span class="delimiter">&quot;</span></span> + input);
+                log.fine(() -&gt; <span class="string"><span class="delimiter">&quot;</span><span class="content">Cancelled finding </span><span class="delimiter">&quot;</span></span> + outcome + <span class="string"><span class="delimiter">&quot;</span><span class="content"> from </span><span class="delimiter">&quot;</span></span> + input);
             } <span class="keyword">catch</span> (<span class="exception">IllegalArgumentException</span> | MathException e) {
                 listener.send(<span class="string"><span class="delimiter">&quot;</span><span class="content">failure</span><span class="delimiter">&quot;</span></span>, e.getMessage());
             }
@@ -4990,7 +4990,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         }
     }
 
-    <span class="directive">public</span> record SolverResult(Stream&lt;Match&gt; stream, <span class="predefined-type">AtomicLong</span> tries, <span class="predefined-type">AtomicLong</span> matches, Ring&lt;?&gt; field) {
+    <span class="directive">public</span> record <span class="predefined-type">Result</span>(Stream&lt;Match&gt; stream, <span class="predefined-type">AtomicLong</span> tries, <span class="predefined-type">AtomicLong</span> matches, Ring&lt;?&gt; field) {
         <span class="comment">/**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
          */</span>
@@ -5008,7 +5008,7 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
      * This is a dummy implementation for use in main.
      * @param &lt;E&gt;
      */</span>
-    <span class="directive">static</span> <span class="type">class</span> <span class="class">Impl</span>&lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; <span class="directive">extends</span> Solver&lt;E&gt; {
+    <span class="directive">static</span> <span class="type">class</span> <span class="class">Impl</span>&lt;E <span class="directive">extends</span> RingElement&lt;E&gt;&gt; <span class="directive">extends</span> ExpressionFinder&lt;E&gt; {
 
         <span class="directive">private</span> <span class="directive">final</span> <span class="predefined-type">Level</span> level;
         <span class="directive">public</span> Impl(Ring&lt;E&gt; structure, <span class="predefined-type">Level</span> level) {
@@ -5040,10 +5040,10 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
         Ring&lt;?&gt; field = algebraicStructureFor(resultString, inputStrings);
 
         <span class="type">long</span> start = <span class="predefined-type">System</span>.nanoTime();
-        Solver&lt;?&gt; solver = <span class="keyword">new</span> Impl&lt;&gt;(field, <span class="predefined-type">Level</span>.FINE);
-        SolverResult solverResult = solver.solve(resultString, inputStrings);
-        solverResult.stream().forEach(<span class="predefined-type">System</span>.out::println);
-        <span class="predefined-type">System</span>.out.println(<span class="string"><span class="delimiter">&quot;</span><span class="content">ready, found </span><span class="delimiter">&quot;</span></span> + solverResult.matches().get() + <span class="string"><span class="delimiter">&quot;</span><span class="content">, tried </span><span class="delimiter">&quot;</span></span> + solverResult.tries.get() + <span class="string"><span class="delimiter">&quot;</span><span class="content">, field </span><span class="delimiter">&quot;</span></span> + solverResult.field().toString() + <span class="string"><span class="delimiter">&quot;</span><span class="content">, took </span><span class="delimiter">&quot;</span></span> + <span class="predefined-type">Duration</span>.ofNanos(<span class="predefined-type">System</span>.nanoTime() - start));
+        ExpressionFinder&lt;?&gt; finder = <span class="keyword">new</span> Impl&lt;&gt;(field, <span class="predefined-type">Level</span>.FINE);
+        <span class="predefined-type">Result</span> result = finder.find(resultString, inputStrings);
+        result.stream().forEach(<span class="predefined-type">System</span>.out::println);
+        <span class="predefined-type">System</span>.out.println(<span class="string"><span class="delimiter">&quot;</span><span class="content">ready, found </span><span class="delimiter">&quot;</span></span> + result.matches().get() + <span class="string"><span class="delimiter">&quot;</span><span class="content">, tried </span><span class="delimiter">&quot;</span></span> + result.tries.get() + <span class="string"><span class="delimiter">&quot;</span><span class="content">, field </span><span class="delimiter">&quot;</span></span> + result.field().toString() + <span class="string"><span class="delimiter">&quot;</span><span class="content">, took </span><span class="delimiter">&quot;</span></span> + <span class="predefined-type">Duration</span>.ofNanos(<span class="predefined-type">System</span>.nanoTime() - start));
     }
 }</code></pre>
 </div>
@@ -5058,18 +5058,18 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="CodeRay highlight"><code data-lang="javascript">async solveInBrowser(Solver) {
-    const field = await Solver.algebraicStructureFor(<span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
+<pre class="CodeRay highlight"><code data-lang="javascript">async findInBrowser(ExpressionFinder) {
+    const field = await ExpressionFinder.algebraicStructureFor(<span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
     <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="content">using: </span><span class="delimiter">&quot;</span></span> + await field.toString();
-    const solver = await <span class="keyword">new</span> Solver(field);
-    console.log(solver, <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
-    const solverResult = await solver.solve(
+    const finder = await <span class="keyword">new</span> ExpressionFinder(field);
+    console.log(finder, <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value);
+    const result = await finder.find(
         <span class="local-variable">this</span>.outcome.value, <span class="local-variable">this</span>.input.value
     );
-    <span class="comment">//console.log(&quot;solverResult&quot;, await (await solverResult.list()).toString());</span>
+    <span class="comment">//console.log(&quot;result&quot;, await (await result.list()).toString());</span>
     <span class="comment">// using iterator, because I can't figure out java lambda's here.</span>
     <span class="keyword">try</span> {
-        const stream = await solverResult.iterator();
+        const stream = await result.iterator();
         <span class="keyword">while</span>(await stream.hasNext() &amp;&amp; ! <span class="local-variable">this</span>.cancelled) {
             const match = await stream.next();
             <span class="local-variable">this</span>.output.value += <span class="string"><span class="delimiter">&quot;</span><span class="char">\n</span><span class="delimiter">&quot;</span></span> + await match.text();
@@ -5081,9 +5081,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
             <span class="keyword">throw</span> e;
         }
     }
-    const matches = await (await solverResult.matches()).get();
+    const matches = await (await result.matches()).get();
     <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nFound: <span class="predefined">$</span>{matches}<span class="error">`</span>;
-    const tries = await (await solverResult.tries()).get();
+    const tries = await (await result.tries()).get();
     <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nTried: <span class="predefined">$</span>{tries}<span class="error">`</span>;
     <span class="keyword">if</span> (<span class="local-variable">this</span>.cancelled) {
         <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nAnd cancelled<span class="error">`</span>;
@@ -5099,9 +5099,9 @@ NumberConfiguration aspect = configuration.getAspect(NumberConfiguration.class);
 <pre class="CodeRay highlight"><code data-lang="javascript"><span class="comment">/**
  * The server sends what it finds, and how far it is, as server-sent events. Closing them stops it.
  */</span>
-async solveOnServer() {
+async findOnServer() {
     const query = <span class="keyword">new</span> URLSearchParams({<span class="key">outcome</span>: <span class="local-variable">this</span>.outcome.value, <span class="key">input</span>: <span class="local-variable">this</span>.input.value});
-    const events = <span class="keyword">new</span> EventSource(<span class="error">`</span><span class="predefined">$</span>{API}/solver/solve?<span class="predefined">$</span>{query}<span class="error">`</span>);
+    const events = <span class="keyword">new</span> EventSource(<span class="error">`</span><span class="predefined">$</span>{API}/expressionfinder/find?<span class="predefined">$</span>{query}<span class="error">`</span>);
     let cancelling;
     <span class="keyword">try</span> {
         await <span class="keyword">new</span> Promise((resolve, reject) =&gt; {
@@ -5117,9 +5117,9 @@ async solveOnServer() {
                 <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nFound: <span class="predefined">$</span>{matches}<span class="error">\</span>nTried: <span class="predefined">$</span>{tries}<span class="error">`</span>;
                 resolve();
             });
-            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">failure</span><span class="delimiter">'</span></span>, e =&gt; reject(SolverClass.error(e.data)));
+            events.addEventListener(<span class="string"><span class="delimiter">'</span><span class="content">failure</span><span class="delimiter">'</span></span>, e =&gt; reject(ExpressionFinderClass.error(e.data)));
             <span class="comment">// also when the server closes the connection, but then it was done already</span>
-            events.onerror = () =&gt; reject(SolverClass.error(<span class="string"><span class="delimiter">'</span><span class="content">The connection with the server failed</span><span class="delimiter">'</span></span>));
+            events.onerror = () =&gt; reject(ExpressionFinderClass.error(<span class="string"><span class="delimiter">'</span><span class="content">The connection with the server failed</span><span class="delimiter">'</span></span>));
             cancelling = setInterval(() =&gt; {
                 <span class="keyword">if</span> (<span class="local-variable">this</span>.cancelled) {
                     <span class="local-variable">this</span>.output.value += <span class="error">`</span><span class="error">\</span>nAnd cancelled<span class="error">`</span>;
@@ -5163,7 +5163,7 @@ async solveOnServer() {
 <p><code>TrigExpand[&#8230;&#8203;]</code> expands sines and cosines of sums and multiples, like <code class="try">TrigExpand[sin(3 * x)]</code>, and <code>TrigReduce[&#8230;&#8203;]</code> makes products and powers of them into multiple angles, like <code class="try">TrigReduce[sin(x)^2]</code></p>
 </li>
 <li>
-<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code></p>
+<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code>. With more variables, say for which: <code class="try">Solve[a * x^2 + b * x + c = 0, x]</code></p>
 </li>
 <li>
 <p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
@@ -5219,6 +5219,7 @@ async solveOnServer() {
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="Solve[x^2 - x = 1]">solutions of an equation</option>
+    <option value="Solve[a * x^2 + b * x + c = 0, x]">the quadratic formula</option>
     <option class="algebraic" value="Solve[x^4 = 16]">in ℚ̄: complex solutions</option>
     <option class="real" value="N[sqrt(2) * pi]">a value</option>
     <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
