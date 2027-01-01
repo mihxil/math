@@ -25,7 +25,7 @@ expression.eval(); // 2
 ----
 
 `AST.stream` produces all expressions that can be made from a list of values and a set of operators, and `AST.toInfix`
-writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] uses these.
+writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_expressionfinder[expression finder demo] uses these.
 
 Expressions can be simplified, differentiated and factored with <<_math_symbolic,math symbolic>>.
 

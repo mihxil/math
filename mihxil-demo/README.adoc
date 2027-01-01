@@ -1302,8 +1302,8 @@ This is the source code for the above.
 
 :leveloffset: +1
 
-[#demo_solver]
-= Solver
+[#demo_expressionfinder]
+= Expression finder
 
 The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet,window=_blank]. Solving the '24 flippo game'.
 
@@ -1325,34 +1325,34 @@ This combines several aspects of this project:
 ====
 This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.
 
-Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[demo server,window=_blank], the server solves, and sends what it finds, and how far it is, as server-sent events.
+Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[demo server,window=_blank], the server finds the expressions, and sends what it finds, and how far it is, as server-sent events.
 ====
 
 ++++
-<form id="solver" class="demo">
-  <label for="solver_outcome">Desired outcome:</label>
+<form id="expressionfinder" class="demo">
+  <label for="expressionfinder_outcome">Desired outcome:</label>
   <input type="text"
          required="required"
-         id="solver_outcome"  list="solver_outcome-examples"
+         id="expressionfinder_outcome"  list="expressionfinder_outcome-examples"
          data-parser="parseOutcome"
          data-error-message="enter one (fractional) number"
          value="24"/>
-  <datalist id="solver_outcome-examples">
+  <datalist id="expressionfinder_outcome-examples">
      <option value="24">the original 24 game value</option>
      <option value="4 1/3">fractions are allowed</option>
      <option value="41"></option>
      <option value="120">a nicer value for 5 input numbers</option>
    </datalist>
    <br />
-  <label for="solver_input">Input numbers:</label>
-  <input type="text" id="solver_input"
-         list="solver_input-examples"
+  <label for="expressionfinder_input">Input numbers:</label>
+  <input type="text" id="expressionfinder_input"
+         list="expressionfinder_input-examples"
          required="required"
          placeholder="Enter a few numbers (probably no more than 5)"
           data-parser="parseInput"
           data-error-message="enter one or more (fractional) numbers"
          />
-   <datalist id="solver_input-examples">
+   <datalist id="expressionfinder_input-examples">
      <option value="8 8 3 3">a hard one to make 24 with</option>
      <option value="4 7 7 7 8" >a hard one to make 120 with</option>
      <option value="6 6 9 9">makes 24 only with a power</option>
@@ -1362,9 +1362,9 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
   <!-- above the results, which can be long, so that it stays in view -->
   <button name="submit" class="cheerpjprogress">go!</button>
   <div class="results">
-    <output id="solver_output"  for="solver_result solver_numbers"> </output>
+    <output id="expressionfinder_output"  for="expressionfinder_result expressionfinder_numbers"> </output>
     <div class="formulas">
-      <table id="solver_formulas" aria-label="found expressions"><tbody></tbody></table>
+      <table id="expressionfinder_formulas" aria-label="found expressions"><tbody></tbody></table>
     </div>
   </div>
 </form>
@@ -1416,12 +1416,12 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
  * <p>
  * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
  * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, where
- * {@link #events} sends what it finds, and how far it is, while solving, as server-sent events. cheerpj has no JAX-RS,
+ * {@link #events} sends what it finds, and how far it is, while finding, as server-sent events. cheerpj has no JAX-RS,
  * so it ignores the annotations, which are only needed while compiling.
  */
 @Log
-@Path("solver")
-public  class Solver<E extends RingElement<E>> {
+@Path("expressionfinder")
+public  class ExpressionFinder<E extends RingElement<E>> {
 
     /**
      * How often {@link #events} tells how far it is, at most. Our choice: often enough to see it going, without sending
@@ -1452,18 +1452,18 @@ public  class Solver<E extends RingElement<E>> {
     @Getter
     private final Ring<E> structure;
 
-    public Solver(Ring<E> structure) {
+    public ExpressionFinder(Ring<E> structure) {
         this.structure = structure;
     }
 
     /**
-     * A solver in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
+     * A finder in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
      * another. For JAX-RS, which makes an instance to call the {@link #events services} on, though they are static.
      *
      * @since 1.1
      */
     @SuppressWarnings("unchecked")
-    public Solver() {
+    public ExpressionFinder() {
         this((Ring<E>) RationalNumbers.INSTANCE);
     }
 
@@ -1493,7 +1493,7 @@ public  class Solver<E extends RingElement<E>> {
                 AST.stream(
                     permuted,
                     OPERATORS,
-                    Solver::operation
+                    ExpressionFinder::operation
                 )
             )
             .peek((p) -> {
@@ -1514,7 +1514,7 @@ public  class Solver<E extends RingElement<E>> {
 
 
     /**
-     * The power is that with an integer exponent: the structures the solver calculates in have no other.
+     * The power is that with an integer exponent: the structures the finder calculates in have no other.
      */
     private static <E extends RingElement<E>> BinaryOperation<E> operation(AlgebraicBinaryOperator operator, Expression<E> left, Expression<E> right) {
         if (operator == POWER) {
@@ -1542,13 +1542,13 @@ public  class Solver<E extends RingElement<E>> {
     /**
      *
      */
-    public SolverResult solve(String outcomeString, String inputStrings) {
+    public Result find(String outcomeString, String inputStrings) {
 
         ParseResult<E> outcome = parseOutcome(outcomeString);
         ParseResult<E[]> input = parseInput(inputStrings);
         if (outcome.success() && input.success()) {
-            SolverResult result = solve(outcome.result(), input.result());
-            log.fine(() -> "solved: " + result);
+            Result result = find(outcome.result(), input.result());
+            log.fine(() -> "found: " + result);
             return result;
         } else {
             throw new NotParsable(outcome.error() + "/" + input.error());
@@ -1556,11 +1556,11 @@ public  class Solver<E extends RingElement<E>> {
     }
 
 
-    public SolverResult solve(E outcome, E[] input) {
+    public Result find(E outcome, E[] input) {
         AtomicLong matches = new AtomicLong();
-        log.fine(() -> "Solving input " + List.of(input) + " for " + outcome + " ( in field " + structure + ")");
+        log.fine(() -> "Finding expressions of " + List.of(input) + " for " + outcome + " ( in field " + structure + ")");
 
-        return new SolverResult(
+        return new Result(
             evaledStream(input)
             .filter(e ->
                 e.result().eq(outcome)
@@ -1621,7 +1621,7 @@ public  class Solver<E extends RingElement<E>> {
     }
 
     /**
-     * What happens while {@link #solveWith solving}.
+     * What happens while {@link #findWith finding}.
      *
      * @since 1.1
      */
@@ -1646,7 +1646,7 @@ public  class Solver<E extends RingElement<E>> {
         void match(Match match);
 
         /**
-         * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
+         * Whether to stop. Then {@link #findWith} throws a {@link CancellationException}.
          */
         default boolean cancelled() {
             return false;
@@ -1654,7 +1654,7 @@ public  class Solver<E extends RingElement<E>> {
     }
 
     /**
-     * What {@link #solveWith} found, in the end.
+     * What {@link #findWith} found, in the end.
      *
      * @param field   the algebraic structure that was calculated in
      * @param matches how many expressions have the desired outcome
@@ -1672,12 +1672,12 @@ public  class Solver<E extends RingElement<E>> {
      * @throws CancellationException if the listener {@link Listener#cancelled() cancelled}
      * @since 1.1
      */
-    public static Summary solveWith(String outcome, String input, Listener listener) {
-        return solveWith(algebraicStructureFor(outcome, input), outcome, input, listener);
+    public static Summary findWith(String outcome, String input, Listener listener) {
+        return findWith(algebraicStructureFor(outcome, input), outcome, input, listener);
     }
 
-    private static <F extends RingElement<F>> Summary solveWith(Ring<F> field, String outcome, String input, Listener listener) {
-        Solver<F> solver = new Solver<>(field) {
+    private static <F extends RingElement<F>> Summary findWith(Ring<F> field, String outcome, String input, Listener listener) {
+        ExpressionFinder<F> finder = new ExpressionFinder<>(field) {
             @Override
             void callBack(long considered, long tried, long total, Expression<F> expression) {
                 listener.progress(considered, tried, total);
@@ -1689,7 +1689,7 @@ public  class Solver<E extends RingElement<E>> {
             }
         };
         listener.field(field.toString());
-        SolverResult result = solver.solve(outcome, input);
+        Result result = finder.find(outcome, input);
         result.stream().forEach(listener::match);
         return new Summary(field.toString(), result.matches().get(), result.tries().get());
     }
@@ -1721,15 +1721,15 @@ public  class Solver<E extends RingElement<E>> {
     }
 
     /**
-     * {@link #solveWith Solves}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
+     * {@link #findWith Finds}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
      * {@code progress} (at most every {@link #PROGRESS_INTERVAL}), with {@code considered/total (tried)}, {@code match}, with
      * each expression that has the outcome, and finally {@code done}, with the {@link Summary} as JSON, or {@code failure},
-     * with why it could not. When the client closes the connection, solving stops.
+     * with why it could not. When the client closes the connection, finding stops.
      *
      * @since 1.1
      */
     @GET
-    @Path("solve")
+    @Path("find")
     @Produces(MediaType.SERVER_SENT_EVENTS)
     public static void events(
         @QueryParam("outcome") @DefaultValue("") String outcome,
@@ -1737,7 +1737,7 @@ public  class Solver<E extends RingElement<E>> {
         @Context SseEventSink sink,
         @Context Sse sse) {
         // not on the thread of the request, which would then be blocked until done
-        Thread thread = new Thread(() -> sendEvents(outcome, input, sink, sse), "solver");
+        Thread thread = new Thread(() -> sendEvents(outcome, input, sink, sse), "finder");
         thread.setDaemon(true);
         thread.start();
     }
@@ -1782,10 +1782,10 @@ public  class Solver<E extends RingElement<E>> {
                 }
             };
             try {
-                Summary summary = solveWith(outcome, input, listener);
+                Summary summary = findWith(outcome, input, listener);
                 listener.send("done", Json.of(Json.fields("field", summary.field(), "matches", summary.matches(), "tries", summary.tries())));
             } catch (CancellationException ce) {
-                log.fine(() -> "Cancelled solving " + outcome + " from " + input);
+                log.fine(() -> "Cancelled finding " + outcome + " from " + input);
             } catch (IllegalArgumentException | MathException e) {
                 listener.send("failure", e.getMessage());
             }
@@ -1809,7 +1809,7 @@ public  class Solver<E extends RingElement<E>> {
         }
     }
 
-    public record SolverResult(Stream<Match> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
+    public record Result(Stream<Match> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
         /**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
          */
@@ -1827,7 +1827,7 @@ public  class Solver<E extends RingElement<E>> {
      * This is a dummy implementation for use in main.
      * @param <E>
      */
-    static class Impl<E extends RingElement<E>> extends Solver<E> {
+    static class Impl<E extends RingElement<E>> extends ExpressionFinder<E> {
 
         private final Level level;
         public Impl(Ring<E> structure, Level level) {
@@ -1859,10 +1859,10 @@ public  class Solver<E extends RingElement<E>> {
         Ring<?> field = algebraicStructureFor(resultString, inputStrings);
 
         long start = System.nanoTime();
-        Solver<?> solver = new Impl<>(field, Level.FINE);
-        SolverResult solverResult = solver.solve(resultString, inputStrings);
-        solverResult.stream().forEach(System.out::println);
-        System.out.println("ready, found " + solverResult.matches().get() + ", tried " + solverResult.tries.get() + ", field " + solverResult.field().toString() + ", took " + Duration.ofNanos(System.nanoTime() - start));
+        ExpressionFinder<?> finder = new Impl<>(field, Level.FINE);
+        Result result = finder.find(resultString, inputStrings);
+        result.stream().forEach(System.out::println);
+        System.out.println("ready, found " + result.matches().get() + ", tried " + result.tries.get() + ", field " + result.field().toString() + ", took " + Duration.ofNanos(System.nanoTime() - start));
     }
 }
 ----
@@ -1872,18 +1872,18 @@ public  class Solver<E extends RingElement<E>> {
 This is the source code for the above.
 [source,javascript]
 ----
-async solveInBrowser(Solver) {
-    const field = await Solver.algebraicStructureFor(this.outcome.value, this.input.value);
+async findInBrowser(ExpressionFinder) {
+    const field = await ExpressionFinder.algebraicStructureFor(this.outcome.value, this.input.value);
     this.output.value += "using: " + await field.toString();
-    const solver = await new Solver(field);
-    console.log(solver, this.outcome.value, this.input.value);
-    const solverResult = await solver.solve(
+    const finder = await new ExpressionFinder(field);
+    console.log(finder, this.outcome.value, this.input.value);
+    const result = await finder.find(
         this.outcome.value, this.input.value
     );
-    //console.log("solverResult", await (await solverResult.list()).toString());
+    //console.log("result", await (await result.list()).toString());
     // using iterator, because I can't figure out java lambda's here.
     try {
-        const stream = await solverResult.iterator();
+        const stream = await result.iterator();
         while(await stream.hasNext() && ! this.cancelled) {
             const match = await stream.next();
             this.output.value += "\n" + await match.text();
@@ -1895,9 +1895,9 @@ async solveInBrowser(Solver) {
             throw e;
         }
     }
-    const matches = await (await solverResult.matches()).get();
+    const matches = await (await result.matches()).get();
     this.output.value += `\nFound: ${matches}`;
-    const tries = await (await solverResult.tries()).get();
+    const tries = await (await result.tries()).get();
     this.output.value += `\nTried: ${tries}`;
     if (this.cancelled) {
         this.output.value += `\nAnd cancelled`;
@@ -1910,9 +1910,9 @@ Run by the server, it receives the events instead:
 /**
  * The server sends what it finds, and how far it is, as server-sent events. Closing them stops it.
  */
-async solveOnServer() {
+async findOnServer() {
     const query = new URLSearchParams({outcome: this.outcome.value, input: this.input.value});
-    const events = new EventSource(`${API}/solver/solve?${query}`);
+    const events = new EventSource(`${API}/expressionfinder/find?${query}`);
     let cancelling;
     try {
         await new Promise((resolve, reject) => {
@@ -1928,9 +1928,9 @@ async solveOnServer() {
                 this.output.value += `\nFound: ${matches}\nTried: ${tries}`;
                 resolve();
             });
-            events.addEventListener('failure', e => reject(SolverClass.error(e.data)));
+            events.addEventListener('failure', e => reject(ExpressionFinderClass.error(e.data)));
             // also when the server closes the connection, but then it was done already
-            events.onerror = () => reject(SolverClass.error('The connection with the server failed'));
+            events.onerror = () => reject(ExpressionFinderClass.error('The connection with the server failed'));
             cancelling = setInterval(() => {
                 if (this.cancelled) {
                     this.output.value += `\nAnd cancelled`;
@@ -1963,7 +1963,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
 - `Expand[...]` multiplies it out, like [.try]`Expand[(x + 1)^3]`, and `Factor[...]` makes a product of factors of it, like [.try]`Factor[x^3 - x]`
 - `Together[...]` makes one fraction of it, like [.try]`Together[1 / x + 1 / (x + 1)]`
 - `TrigExpand[...]` expands sines and cosines of sums and multiples, like [.try]`TrigExpand[sin(3 * x)]`, and `TrigReduce[...]` makes products and powers of them into multiple angles, like [.try]`TrigReduce[sin(x)^2]`
-- `Solve[...]` gives the solutions of an equation, like [.try]`Solve[x^2 = 5]`: of real numbers the real ones, in ℚ̄ also the complex ones, like those of [.try]`Solve[x^3 = 2]`
+- `Solve[...]` gives the solutions of an equation, like [.try]`Solve[x^2 = 5]`: of real numbers the real ones, in ℚ̄ also the complex ones, like those of [.try]`Solve[x^3 = 2]`. With more variables, say for which: [.try]`Solve[a * x^2 + b * x + c = 0, x]`
 - `N[...]` gives the value, if there are no variables, like [.try]`N[sin(pi / 4)]`
 - `Plot[...]` draws it, like [.try]`Plot[sin(x)]` (from -5 to 5), or more at once, in a range: [.try]`Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]`
 - `%` is the last output, `%%` the one before, and `%3` is `Out[3]`. Clicking an output also enters it, and so does clicking an underlined example here.
@@ -2007,6 +2007,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
     <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
     <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
     <option value="Solve[x^2 - x = 1]">solutions of an equation</option>
+    <option value="Solve[a * x^2 + b * x + c = 0, x]">the quadratic formula</option>
     <option class="algebraic" value="Solve[x^4 = 16]">in ℚ̄: complex solutions</option>
     <option class="real" value="N[sqrt(2) * pi]">a value</option>
     <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>

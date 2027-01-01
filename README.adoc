@@ -739,7 +739,7 @@ Another well-known field is the field of complex numbers.
 
 There are variants backed by `BigDecimal` (link:{gha}abstractalgebra/complex/BigComplexNumbers.java[`BigComplexNumbers`]),
 and with rational parts, the link:{gha}abstractalgebra/complex/GaussianRationals.java[`GaussianRationals`]. The latter are
-exact, and are used by the link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] if the input contains complex numbers.
+exact, and are used by the link:https://mihxil.github.io/math/DEMO.html#demo_expressionfinder[expression finder demo] if the input contains complex numbers.
 
 === Quaternions
 
@@ -894,7 +894,7 @@ expression.eval(); // 2
 ----
 
 `AST.stream` produces all expressions that can be made from a list of values and a set of operators, and `AST.toInfix`
-writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_solver[solver demo] uses these.
+writes an expression back with the necessary brackets. The link:https://mihxil.github.io/math/DEMO.html#demo_expressionfinder[expression finder demo] uses these.
 
 Expressions can be simplified, differentiated and factored with <<_math_symbolic,math symbolic>>.
 
