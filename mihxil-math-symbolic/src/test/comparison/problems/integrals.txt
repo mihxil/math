@@ -1,0 +1,113 @@
+# Integrals over x. Format: int|<integrand>
+# earlier rounds
+int|x * exp(x)
+int|1 / (x^3 + 1)
+int|1 / (x^4 + 1)
+int|1 / (x^3 + x + 1)
+int|x^2 * sin(x)
+int|exp(x) * sin(x)
+int|sin(x)^3
+int|x * exp(x^2)
+int|1 / (x * ln(x))
+int|sqrt(1 - x^2)
+int|exp(-x^2)
+int|sin(x) / x
+int|1 / (1 + sin(x))
+int|x^2 * exp(x^3)
+int|cos(x) * exp(sin(x))
+int|ln(x)^2 / x
+int|x / sqrt(1 + x^2)
+int|sin(x)^2 * cos(x)
+int|1 / (1 + cos(x))
+int|1 / (1 + exp(x))
+int|1 / sin(x)
+int|exp(x) / x
+int|sqrt(1 + x^2)
+int|1 / (exp(x) + exp(-x))
+int|exp(2*x) / (1 + exp(x))
+int|1 / (2 + sin(x))
+int|1 / cos(x)
+int|tan(x)^2
+int|sin(x) / (1 + cos(x)^2)
+int|1 / (1 + sqrt(x))
+int|x^3 * exp(-x^2)
+int|ln(x^2 + 1)
+int|x * atan(x)
+int|exp(sqrt(x))
+int|sin(ln(x))
+int|1 / (x * sqrt(x^2 + 1))
+int|cos(x)^4
+int|1 / (x^2 + 4*x + 5)
+int|x^2 * ln(x)
+int|asin(x)
+int|1 / (x^4 - 1)
+int|sin(2*x) * cos(3*x)
+int|1 / (sqrt(x) * (1 + x))
+int|tan(x)^3
+int|1 / sqrt(x^2 + 4)
+int|exp(2*x) * cos(3*x)
+int|sqrt(x) * ln(x)
+int|1 / cos(x)^2
+int|x / (x^4 + 1)
+int|1 / (x^2 * (x + 1))
+int|x^2 * atan(x)
+int|1 / (1 + tan(x))
+int|sin(x)^2 * cos(x)^2
+int|x^3 * ln(x)^2
+int|ln(x) / x^2
+int|1 / (x * sqrt(x^2 - 1))
+int|x * sin(x) * cos(x)
+int|acos(x)
+int|1 / (5 + 4*cos(x))
+int|sinh(x)^2
+int|x * sqrt(x + 1)
+int|atan(sqrt(x))
+int|1 / cos(x)^3
+int|(x + 1) / (x^2 + x + 1)
+int|1 / (x^2 + 1)^2
+int|x^2 / (x^6 + 1)
+int|x^3 / sqrt(1 - x^2)
+int|sqrt(x) / (1 + x)
+int|exp(x) * ln(1 + exp(x))
+int|ln(x + sqrt(1 + x^2))
+int|sin(sqrt(x))
+int|1 / (x^2 * sqrt(1 + x^2))
+int|sin(x) / cos(x)^3
+int|x * exp(x) * cos(x)
+int|cosh(x) * sinh(x)
+int|1 / (sin(x) * cos(x))
+int|ln(x)^3
+int|x^5 / (x^3 + 1)
+int|1 / (x^3 - x^2 + x - 1)
+int|(2*x + 3) / (x^2 + 1)^2
+int|sqrt(x^2 - 1)
+int|x^2 / sqrt(4 - x^2)
+int|1 / (x * ln(x)^2)
+int|x / cos(x)^2
+int|sin(x)^5
+int|sin(x) * exp(cos(x))
+int|exp(x) / sqrt(1 + exp(x))
+int|1 / (exp(x) + 1)^2
+int|1 / (3*sin(x) + 4*cos(x))
+int|x^2 * exp(-x) * sin(x)
+int|ln(x + 1) / x^2
+int|x^3 / sqrt(1 + x^2)
+int|sqrt(x^2 + 2*x + 5)
+int|1 / (x^2 * sqrt(x^2 - 1))
+int|1 / sqrt(x - x^2)
+int|x^2 * ln(x)^2
+int|x * sin(x)^2
+int|1 / (1 + cos(x)^2)
+int|sin(3*x) * sin(5*x)
+int|sinh(x) / cosh(x)
+int|1 / cosh(x)
+int|x^3 * exp(-x)
+int|(x^2 + 1) / (x^4 + 1)
+int|x * asin(x)
+int|ln(x) / sqrt(x)
+# new on 2027-01-01
+int|1 / (x^3 - x)
+int|x / sqrt(x + 1)
+int|1 / (x^2 + x + 1)^2
+int|1 / (x * sqrt(1 + x))
+int|cos(x)^2 * sin(x)^2

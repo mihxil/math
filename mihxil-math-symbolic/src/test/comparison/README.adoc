@@ -1,0 +1,62 @@
+= Comparison with other computer algebra systems
+
+The problems and scripts behind link:../../../PERFORMANCE.adoc[PERFORMANCE.adoc]. They are not tests, and are not part
+of the maven build.
+
+== Running
+
+Compile mihxil-math first (`mvn -pl mihxil-math-symbolic -am test-compile` in the root of the project), and then, in
+this directory (and don't compile again while it is running):
+
+[source,bash]
+----
+make -j3 mihxil
+make -j3 sympy PYTHON=/path/to/venv/bin/python   # a virtual environment with sympy
+make -j3 symja                                   # needs jbang
+make wolfram                                     # needs an activated Wolfram Engine (wolframscript -activate)
+----
+
+The answers are written to `target/comparison/<system>/<problems>.txt` of the module. `mihxil` always runs again, the
+others only if their script or the problems changed (or after `rm -r` of their directory). Every problem is stopped
+after 10 seconds of CPU time.
+
+== Files
+
+[cols="1,3"]
+|===
+|`problems/equations.txt`, `systems.txt`, `integrals.txt` |What is counted in `PERFORMANCE.adoc`
+|`problems/other.txt` |Simplifying, factoring and differentiating, and some more integrals and equations. Not counted.
+|`problems/polynomials.txt`, `groebner.txt` |What the speed is measured with
+|`MihxilComparison.java` |Solves them with mihxil-math
+|`sympy_comparison.py` |Solves them with SymPy
+|`SymjaComparison.java` |Solves them with Symja
+|`wolfram_comparison.py`, `wolfram.wl` |Translates them for Mathematica, and solves them
+|===
+
+The first lines of the files with problems describe their format.
+
+== Counting
+
+The counts in `PERFORMANCE.adoc` are the number of problems with a completely right answer over the real numbers. The
+scripts help with that, but can't decide it:
+
+* `ok` and `WRONG` are about the solutions that were given. Solutions that are *missing* are not detected, so compare
+the answers of the systems with each other. Solutions of periodic equations can be written in many ways.
+* `NO SOLUTIONS` is wrong if another system did find some.
+* `UNCHECKED, or no solution` has to be looked at: `x = 1` is no solution of `ln(x) * ln(x - 1) = 0`, because there is
+no `ln(0)`.
+* `WRONG` for an integral only counts at points where the function itself is real. `1 / sqrt(1 - x^2)` has no real
+value for `x = 2`, and systems may choose another branch there.
+* The answers of SymPy may be right in `solve` or in `solveset`; one of them is enough.
+* Symja solves over the complex numbers. Extra complex solutions are fine. Its solutions are not checked by the
+script.
+* Exact objects for the roots of a polynomial (`Root`, `CRootOf`) count, numeric solutions don't.
+
+== Adding problems
+
+Problems that were used to improve mihxil-math say little about how good it is at others. So add new ones every time,
+and report their score separately:
+
+* Choose them before looking at what mihxil-math does with them.
+* Put them at the end of the file, below a comment with the date.
+* Check that they are really new: `grep -hv '^#' problems/*.txt | tr -d ' ' | sort | uniq -d` must print nothing.

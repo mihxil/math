@@ -1,0 +1,95 @@
+# Systems of equations. Format: sys|<equation>; <equation>...#<variables to solve for>. Other variables are parameters.
+# earlier rounds
+sys|x + y + z = 6; x - y = 1; x + 2*z = 5#x,y,z
+sys|x^2 + y^2 = 1; x = y#x,y
+sys|x^2 + y^2 = 25; x*y = 12#x,y
+sys|x^2 + y^2 = 4; y = x^2#x,y
+sys|x + y + z = 6; x*y + y*z + z*x = 11; x*y*z = 6#x,y,z
+sys|x^2 + y + z = 1; x + y^2 + z = 1; x + y + z^2 = 1#x,y,z
+sys|x*y = 1; x = 0#x,y
+sys|x*y = x; y^2 = 1#x,y
+sys|x*y = 0#x,y
+sys|x*y = 0; x*z = 0#x,y,z
+sys|x^2 = y^2; x + y = 2#x,y
+sys|1/x + 1/y = 1/2; x + y = 9#x,y
+sys|x^3 + y^3 = 9; x + y = 3#x,y
+sys|x^2 + y^2 + z^2 = 1; x = y; y = z#x,y,z
+sys|x + y + z = 0; x*y + y*z + z*x = 0; x*y*z = 1#x,y,z
+sys|sqrt(x) + sqrt(y) = 5; x + y = 13#x,y
+sys|exp(x) + y = 2; exp(x) - y = 0#x,y
+sys|a*x + b*y = p; c*x + d*y = q#x,y
+sys|x^2 + y^2 = r^2; y = m*x#x,y
+sys|x^2 + y^2 = 1; (x - 1)^2 + y^2 = 1#x,y
+sys|y = 2*k*x; x = 2*k*y; x^2 + y^2 = 1#x,y,k
+sys|x^2 + x*y + y^2 = 7; x^2 - x*y + y^2 = 3#x,y
+sys|x^3 = y; y^3 = x#x,y
+sys|x^2 = 2; y^2 = 3; z = x*y#x,y,z
+sys|x^2 + y^2 = 1; x^3 = y#x,y
+sys|x^2 + y = 3; y^2 + x = 5#x,y
+sys|x*y = 2; x^2 + y^2 = 5#x,y
+sys|x*(y - 1) = 0; y*(x - 1) = 0#x,y
+sys|x^2 + y^2 = 4; y = x^2 - 2#x,y
+sys|x*y*z = 0; x + y + z = 1; x = y#x,y,z
+sys|x^2 + y^2 = 2; x^2 - y^2 = 4#x,y
+sys|x + y = 5; x^2 + y^2 = 13; x*y = 6#x,y
+sys|x^2 = x; y^2 = y; x + y = 1#x,y
+sys|a*x + y = 1; x + a*y = 1#x,y
+sys|x^2 + a*y = 0; y = x#x,y
+sys|x^3 = y^3; x + y = 2#x,y
+sys|x/y = 2; x - y = 3#x,y
+sys|x^2*y = 4; x*y^2 = 2#x,y
+sys|2^x = y; y^2 = 16#x,y
+sys|sqrt(x + y) = 3; x - y = 1#x,y
+sys|x^2 + y^2 = 10; x - y = 2#x,y
+sys|x + 1/y = 2; y + 1/x = 2#x,y
+sys|x^2 = y + 1; y^2 = x + 1#x,y
+sys|sqrt(x) + y = 4; x - y = 2#x,y
+sys|a*x + b*y = 0; b*x + a*y = 0#x,y
+sys|x*y*z = 1; x = y; y = z#x,y,z
+sys|x^2 + y^2 + z^2 = 14; x + y + z = 6; x*y = 2#x,y,z
+sys|exp(x)*y = 1; y = 2#x,y
+sys|ln(x) + ln(y) = 0; x + y = 2#x,y
+sys|abs(x) + y = 3; x + y = 1#x,y
+sys|x^4 + y^4 = 17; x + y = 3#x,y
+sys|x^3 + y = 1; y^3 + x = 1#x,y
+sys|x^2 + y^2 = 5; x^2*y^2 = 4#x,y
+sys|x^2 - y^2 = 3; x*y = 2#x,y
+sys|x + y = z; x*y = z; z = 4#x,y,z
+sys|x*y = 1; y*z = 2; x*z = 2#x,y,z
+sys|x^2 + y^2 + z^2 = 1; x + y + z = 1; x = y#x,y,z
+sys|a*x^2 + y = 0; x + y = 0#x,y
+sys|sqrt(x) - sqrt(y) = 1; x - y = 3#x,y
+sys|x^2 + x*y = 6; y^2 + x*y = 3#x,y
+sys|x^3 + y^3 = 35; x^2*y + x*y^2 = 30#x,y
+sys|exp(x + y) = 1; x - y = 2#x,y
+sys|x^2 + y^2 = 8; x*y = 4#x,y
+sys|x^2 + y = 1; x + y^2 = 1#x,y
+sys|x*(x + y) = 0; y*(x - 2) = 0#x,y
+sys|x + y + z = 3; x^2 + y^2 + z^2 = 5; x*y*z = 0#x,y,z
+sys|x^2 - 3*y^2 = 1; x - 2*y = 0#x,y
+sys|x^3 - y^3 = 7; x - y = 1#x,y
+sys|a*x + y = a; x + y = 1#x,y
+sys|sqrt(x) * y = 2; x + y = 3#x,y
+sys|exp(x) = y; y^2 - 3*y + 2 = 0#x,y
+sys|x^2 + y^2 = 1; x + y = 2#x,y
+sys|x + y = 4; x*y = 1#x,y
+sys|x^2 + y^2 = 1; y = abs(x)#x,y
+sys|exp(x) = y; exp(2*x) + y = 6#x,y
+sys|ln(x) + ln(y) = ln(6); x + y = 5#x,y
+sys|2^x * 2^y = 8; x - y = 1#x,y
+sys|x^2 + y^2 + z^2 = 6; x + y = 3; x*y = 2#x,y,z
+sys|x^2 + x*y = y; y^2 + x*y = x#x,y
+sys|a*x = b*y; x + y = 1#x,y
+sys|sqrt(x + y) = 2; sqrt(x - y) = 1#x,y
+sys|x^5 = y; y = x#x,y
+# new on 2027-01-01
+sys|x^2 + y^2 = 13; x + y = 5#x,y
+sys|x + y + z = 2; x*y = -1; z = 2*x#x,y,z
+sys|x^2 - x*y = 2; y^2 - x*y = -1#x,y
+sys|x^3 + y = 2; x + y = 2#x,y
+sys|exp(x) + exp(y) = 3; exp(x) - exp(y) = 1#x,y
+sys|ln(x) - ln(y) = 1; x - y = 1#x,y
+sys|abs(x) + abs(y) = 1; x = y#x,y
+sys|x + y = a; x*y = b#x,y
+sys|x^2 + y^2 = a; x - y = 0#x,y
+sys|sin(x) = 1/2; y = 2*x#x,y

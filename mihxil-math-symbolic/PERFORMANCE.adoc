@@ -1,0 +1,101 @@
+= Comparison with Symja, SymPy and Mathematica
+
+How `mihxil-math-symbolic` compares with other computer algebra systems, in what it can solve, and how fast it is.
+
+Measured on 2027-01-01, on an Apple M1 Pro:
+
+* mihxil-math `1.1-SNAPSHOT` (commit `b7ce8894`; the speed with `a6ec7de3`, its code for polynomials is the same), java 25
+* https://github.com/axkr/symja_android_library[Symja] 3.2.0
+* https://www.sympy.org[SymPy] 1.14.0
+* Mathematica, as Wolfram Engine 15.0
+
+== What is solved
+
+The number of problems with a completely right answer, over the real numbers.
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (139) |117 |89 |134 |139
+|Systems of equations (92) |90 |63 |89 |92
+|Integrals (110) |104 |109 |107 |110
+|===
+
+Most of these problems were used in earlier rounds too, and mihxil-math was improved with their results. The problems
+that were new in this round give a fairer picture (with commit `a6ec7de3`, before they were used for improvements):
+
+[cols="3,>1,>1,>1,>1"]
+|===
+|New problems only |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (16) |8 |9 |15 |16
+|Systems of equations (10) |6 |6 |10 |10
+|Integrals (5) |5 |5 |5 |5
+|===
+
+* The problems were written for this comparison, and are not a standard benchmark. They are in
+link:src/test/comparison/README.adoc[src/test/comparison], with the scripts to run them.
+* Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative `x`.
+* Exact objects for the roots of a polynomial (`Root` in Mathematica, `CRootOf` in SymPy) count as a solution, numeric
+solutions (Symja) don't.
+* Symja solves over the complex numbers; extra complex solutions are not counted as errors.
+
+=== Not solved by mihxil-math
+
+* Equations
+** of degree 5 and higher that can't be factored or substituted, like `x^5 - 3*x + 1 = 0`
+** that need the Lambert W function, like `x * exp(x) = 1`
+** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
+** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6` and `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`
+* Systems with `sin`
+* Integrals
+** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
+** `x / cos(x)^2`, `1 / cosh(x)`, `x * asin(x)`
+
+Known errors:
+
+* `ln(x) * ln(x - 1) = 0` gives `x = 1` besides `x = 2`, but `ln(x - 1)` doesn't exist there.
+* `2^x * 2^y = 8; x - y = 1` gives no solutions, but `x = 2, y = 1` is one.
+
+=== Where mihxil-math does well
+
+* Nested roots: `sqrt(5 - 2*sqrt(6))` is simplified to `√3 - √2`. `FullSimplify` of Mathematica and `simplify` of SymPy
+leave it as it is (SymPy has `sqrtdenest` for it).
+* Cubic and quartic equations are solved with roots and cosines, where `Solve` of Mathematica mostly gives `Root`
+objects.
+* Systems with parameters also give the special cases, like `a = 1` for `a*x + y = a; x + y = 1`. Mathematica needs
+`Reduce` for that.
+
+== Speed
+
+Milliseconds of CPU time, the median of repeated runs after warming up. `>10 s` was stopped.
+
+[cols="4,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+5+h|Factoring
+|`x^105 - 1` |0.5 |1.5 |2.4 |0.1
+|2 random factors of degree 100 |266 |>10 s |3732 |15
+|`x^20 - y^20` |16 |280 |118 |0.8
+|`(x + y + z + t)^6 - 1` |115 |63 |20 |0.8
+|2 random factors in `x, y`, of degree 10 |624 |>10 s |34 |2.3
+|3 random factors in `x, y, z`, of degree 6 |2525 |not factored |69 |3.0
+
+5+h|Greatest common divisor
+|1 variable, degree 400 |133 |>10 s |16 |1.5
+|3 variables, degree 20 |27 |>10 s |19 |4.1
+|3 variables, degree 30 |911 |>10 s |233 |8.8
+
+5+h|Gröbner basis (lexicographic)
+|cyclic-4 |0.1 |0.6 |2.5 |0.7
+|cyclic-5 |340 |797 |>10 s |32
+|katsura-3 |2.3 |16 |17 |1.9
+|katsura-4 |>10 s |>10 s |>10 s |12
+|===
+
+Polynomials in one variable are factored faster than by SymPy and Symja. Factoring random polynomials in more variables
+is the largest gap: about 20 to 40 times slower than SymPy, and hundreds of times slower than Mathematica.
+
+The computer was not idle during the measurements, so small differences mean little.

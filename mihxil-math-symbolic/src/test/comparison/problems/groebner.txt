@@ -1,0 +1,12 @@
+# Lexicographic Gröbner bases. Format: groebner|<name>|<variables>|<polynomial>;<polynomial>...
+groebner|circle and line|x,y|x^2+y^2-1;x-y
+groebner|Cox-Little-O'Shea|x,y,z|x^2+y+z-1;x+y^2+z-1;x+y+z^2-1
+groebner|twisted cubic (x,y,z,t)|t,x,y,z|x-t;y-t^2;z-t^3
+groebner|cyclic-3|x,y,z|x+y+z;x*y+y*z+z*x;x*y*z-1
+groebner|cyclic-4|x,y,z,t|x+y+z+t;x*y+y*z+z*t+t*x;x*y*z+y*z*t+z*t*x+t*x*y;x*y*z*t-1
+groebner|cyclic-5|x,y,z,t,u|x+y+z+t+u;x*y+y*z+z*t+t*u+u*x;x*y*z+y*z*t+z*t*u+t*u*x+u*x*y;x*y*z*t+y*z*t*u+z*t*u*x+t*u*x*y+u*x*y*z;x*y*z*t*u-1
+groebner|katsura-2|x,y,z|x+2*y+2*z-1;x^2+2*y^2+2*z^2-x;2*x*y+2*y*z-y
+groebner|katsura-3|x,y,z,t|x+2*y+2*z+2*t-1;x^2+2*y^2+2*z^2+2*t^2-x;2*x*y+2*y*z+2*z*t-y;y^2+2*x*z+2*y*t-z
+groebner|katsura-4|x,y,z,t,u|x+2*y+2*z+2*t+2*u-1;x^2+2*y^2+2*z^2+2*t^2+2*u^2-x;2*x*y+2*y*z+2*z*t+2*t*u-y;y^2+2*x*z+2*y*t+2*z*u-z;2*x*t+2*y*z+2*y*u-t
+groebner|two dense cubics|x,y|x^3+2*x^2*y-3*x*y^2+y^3+5*x-7;2*x^3-x^2*y+x*y^2+4*y^3-3*y+2
+groebner|three quadrics|x,y,z|x^2+2*y^2-3*z^2+x*y-4;3*x^2-y^2+z^2+y*z-2;x^2+y^2+z^2+x*z-5
