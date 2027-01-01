@@ -51,7 +51,7 @@ Out[3]= {x = -√3 - √2, x = √2 - √3, x = √3 - √2, x = √3 + √2}
 
 As in the notebook, `%` is the last output, `%%` the one before, and `%n` `Out[n]`. `:help` says what it can do, like `:format latex`, for the outputs in LaTeX. Plots are written to files, `plot-n.svg`. The inputs can be given as arguments too, after `notebook`, like `java -jar math-demo.jar notebook 'Solve[x^2 = 5]'`. It doesn't edit lines itself, nor remember them: `rlwrap java -jar math-demo.jar notebook` does that.
 
-With docker, the image has it too, with `notebook` as argument (`-it` to type in it, or `-i` to pipe the inputs into it), and the plots in the directory that is mounted on `/work`:
+With docker, the image has it too, with `notebook` as argument (`-it` to type in it, with the lines edited and remembered by `rlwrap` in the image, or `-i` to pipe the inputs into it), and the plots in the directory that is mounted on `/work`:
 
 [source,bash]
 ----

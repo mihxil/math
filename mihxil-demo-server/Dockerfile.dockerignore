@@ -1,3 +1,4 @@
-# The image needs only the jar of the server with the page of the demo in it, see bundle-page.sh
+# The image needs only the jar of the server with the page of the demo in it, see bundle-page.sh, and its entry point
 *
 !mihxil-demo-server/target/math-demo.jar
+!mihxil-demo-server/docker-entrypoint.sh

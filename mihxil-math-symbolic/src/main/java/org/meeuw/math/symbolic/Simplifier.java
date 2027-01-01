@@ -969,7 +969,145 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Map<Monomial<E>, E> result = new LinkedHashMap<>(a);
         b.forEach((monomial, coefficient) -> add(result, monomial, coefficient));
         result.values().removeIf(this::isZero);
-        return pythagoras(result);
+        return logarithmsCombined(pythagoras(result));
+    }
+
+    /**
+     * The largest absolute value of the coefficients, and the number of bits of the numbers, of logarithms that are
+     * {@link #logarithmsCombined combined}. Our choice, so that the numbers stay small.
+     */
+    private static final long MAX_LOGARITHM_COEFFICIENT = 64;
+    private static final int MAX_LOGARITHM_BITS = 256;
+
+    /**
+     * The sum, with its terms that are the same but for a logarithm of a positive rational number, with an integer
+     * coefficient, as one logarithm, with the greatest common divisor of the coefficients, and with a number larger than
+     * {@code 1}: {@code ln(2) + ln(3)} is {@code ln(6)}, {@code 2 ln(2) - ln(3)} is {@code ln(4 / 3)},
+     * {@code -2 ln(2) - 2 ln(5)} is {@code -2 ln(10)}, and {@code x ln(2) + x ln(3)} is {@code x ln(6)}. One such term stays as it is, so
+     * {@code 3 ln(2)} is not {@code ln(8)}, like {@code Simplify} of Mathematica does. A fraction is written as a
+     * quotient of integers, {@code ln(4 / 3)}, not as a number, which of real numbers may be not exact, or a decimal
+     * one.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm,
+     * Product, quotient, power, and root</a>
+     */
+    /**
+     * The number, if it is a positive rational one: a value, or a quotient of them, like {@code 1 / 2}, as numerator
+     * and denominator.
+     */
+    private Optional<BigInteger[]> positiveRational(Expression<E> number) {
+        Optional<BigInteger[]> result = Optional.empty();
+        if (number instanceof Value<E> value) {
+            result = rational(value.getValue());
+        } else if (number instanceof BinaryOperation<E> quotient && quotient.getOperator() == DIVISION
+            && quotient.getLeft() instanceof Value<E> a && quotient.getRight() instanceof Value<E> b) {
+            Optional<BigInteger[]> p = rational(a.getValue());
+            Optional<BigInteger[]> q = rational(b.getValue());
+            if (p.isPresent() && q.isPresent() && q.get()[0].signum() != 0) {
+                BigInteger n = p.get()[0].multiply(q.get()[1]);
+                BigInteger d = p.get()[1].multiply(q.get()[0]);
+                if (d.signum() < 0) {
+                    n = n.negate();
+                    d = d.negate();
+                }
+                BigInteger gcd = n.gcd(d);
+                result = Optional.of(new BigInteger[] {n.divide(gcd), d.divide(gcd)});
+            }
+        }
+        return result.filter(r -> r[0].signum() > 0 && r[1].signum() > 0);
+    }
+
+    private Map<Monomial<E>, E> logarithmsCombined(Map<Monomial<E>, E> sum) {
+        if (!collect || sum.size() < 2) {
+            return sum;
+        }
+        // the terms with such a logarithm, by the rest of their factors
+        Map<Monomial<E>, Map<Monomial<E>, BigInteger[]>> groups = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Optional<Long> coefficient = integer(constant(term.getValue()));
+            if (coefficient.isEmpty() || Math.abs(coefficient.get()) > MAX_LOGARITHM_COEFFICIENT) {
+                continue;
+            }
+            Expression<E> logarithm = null;
+            BigInteger[] number = null;
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                if (factor.getValue() == 1 && factor.getKey() instanceof UnaryOperation<E> ln && ln.getOperator() == LN) {
+                    Optional<BigInteger[]> rational = positiveRational(ln.getOperand());
+                    if (rational.isPresent() && rational.get()[0].signum() > 0 && rational.get()[1].signum() > 0) {
+                        if (logarithm != null) {
+                            // like ln(2) ln(3)
+                            logarithm = null;
+                            break;
+                        }
+                        logarithm = ln;
+                        number = rational.get();
+                    }
+                }
+            }
+            if (logarithm == null) {
+                continue;
+            }
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>(term.getKey().factors());
+            rest.remove(logarithm);
+            groups.computeIfAbsent(new Monomial<>(Collections.unmodifiableMap(rest)), k -> new LinkedHashMap<>())
+                .put(term.getKey(), new BigInteger[] {number[0], number[1], BigInteger.valueOf(coefficient.get())});
+        }
+        Map<Monomial<E>, E> result = null;
+        for (Map.Entry<Monomial<E>, Map<Monomial<E>, BigInteger[]>> group : groups.entrySet()) {
+            if (group.getValue().size() < 2) {
+                continue;
+            }
+            // the greatest common divisor of the coefficients, g, is taken out
+            BigInteger g = BigInteger.ZERO;
+            for (BigInteger[] term : group.getValue().values()) {
+                g = g.gcd(term[2]);
+            }
+            // the product of the numbers to the powers of their coefficients divided by g, as a fraction, and of those
+            // with a positive, and with a negative one apart
+            BigInteger[] positive = {BigInteger.ONE, BigInteger.ONE};
+            BigInteger[] negative = {BigInteger.ONE, BigInteger.ONE};
+            for (BigInteger[] term : group.getValue().values()) {
+                int c = term[2].divide(g).intValue();
+                BigInteger[] target = c > 0 ? positive : negative;
+                target[0] = target[0].multiply(term[0].pow(Math.abs(c)));
+                target[1] = target[1].multiply(term[1].pow(Math.abs(c)));
+            }
+            BigInteger a = positive[0].multiply(negative[1]);
+            BigInteger b = negative[0].multiply(positive[1]);
+            if (a.compareTo(b) < 0) {
+                // so that the number is larger than 1: -2 ln(10), not 2 ln(1 / 100)
+                g = g.negate();
+                BigInteger swap = a;
+                a = b;
+                b = swap;
+            }
+            BigInteger gcd = a.gcd(b);
+            BigInteger numerator = a.divide(gcd);
+            BigInteger denominator = b.divide(gcd);
+            if (numerator.bitLength() > MAX_LOGARITHM_BITS || denominator.bitLength() > MAX_LOGARITHM_BITS) {
+                continue;
+            }
+            E coefficient = integer(g);
+            List<Map.Entry<Expression<E>, E>> logarithms = new ArrayList<>();
+            if (!numerator.equals(denominator)) {
+                Expression<E> number = new Value<>(integer(numerator));
+                logarithms.add(Map.entry(denominator.equals(BigInteger.ONE) ? number : new BinaryOperation<>(DIVISION, number, new Value<>(integer(denominator))), coefficient));
+            }
+            if (result == null) {
+                result = new LinkedHashMap<>(sum);
+            }
+            group.getValue().keySet().forEach(result::remove);
+            for (Map.Entry<Expression<E>, E> logarithm : logarithms) {
+                Map<Expression<E>, Long> factors = new LinkedHashMap<>(group.getKey().factors());
+                factors.put(new UnaryOperation<>(LN, logarithm.getKey()), 1L);
+                add(result, new Monomial<>(Collections.unmodifiableMap(factors)), logarithm.getValue());
+            }
+        }
+        if (result == null) {
+            return sum;
+        }
+        result.values().removeIf(this::isZero);
+        return result;
     }
 
     /**
