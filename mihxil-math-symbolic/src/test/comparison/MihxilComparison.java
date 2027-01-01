@@ -382,7 +382,9 @@ public class MihxilComparison {
                 default -> throw new IllegalArgumentException("Unknown operator " + operation.getOperator().name());
             };
         }
-        throw new IllegalArgumentException("Can't evaluate " + expression);
+        return Simplifier.approximation(expression)
+            .map(c -> new Complex(c.getReal().doubleValue(), c.getImaginary().doubleValue()))
+            .orElseThrow(() -> new IllegalArgumentException("Can't evaluate " + expression));
     }
 
     private record Complex(double real, double imaginary) {
@@ -424,7 +426,16 @@ public class MihxilComparison {
             expression = Simplifier.substitute(
                 expression, value.getKey(), new Value<>(DoubleElement.exactly(value.getValue())));
         }
-        return expression.eval().doubleValue();
+        try {
+            return expression.eval().doubleValue();
+        } catch (UnsupportedOperationException e) {
+            // a Root can't be evaluated exactly
+            Expression<RealNumber> root = expression;
+            return Simplifier.approximation(root)
+                .filter(c -> Math.abs(c.getImaginary().doubleValue()) < TOLERANCE)
+                .orElseThrow(() -> new IllegalArgumentException("No real value for " + unicode(root)))
+                .getReal().doubleValue();
+        }
     }
 
     private static String unicode(Expression<RealNumber> expression) {

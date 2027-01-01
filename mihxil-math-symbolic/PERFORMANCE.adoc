@@ -4,7 +4,7 @@ How `mihxil-math-symbolic` compares with other computer algebra systems, in what
 
 Measured on 2027-01-02, on an Apple M1 Pro:
 
-* mihxil-math `1.1-SNAPSHOT` (commit `b7ce8894`), java 25
+* mihxil-math `1.1-SNAPSHOT` (commit `6fca035b`), java 25
 * https://github.com/axkr/symja_android_library[Symja] 3.2.0
 * https://www.sympy.org[SymPy] 1.14.0
 * Mathematica, as Wolfram Engine 15.0
@@ -19,9 +19,9 @@ The number of problems with a completely right answer.
 |===
 | |mihxil-math |Symja |SymPy |Mathematica
 
-|Equations (139) |117 |89 |134 |139
-|Systems of equations (92) |90 |63 |89 |92
-|Integrals (110) |104 |109 |107 |110
+|Equations (155) |142 |101 |150 |155
+|Systems of equations (102) |100 |71 |99 |102
+|Integrals (124) |115 |123 |120 |124
 |===
 
 * The problems were written for this comparison, and are not a standard benchmark. They are in
@@ -29,7 +29,8 @@ https://github.com/mihxil/math/tree/main/mihxil-math-symbolic/src/test/compariso
 to run them.
 * mihxil-math was developed with the help of these problems, and the other systems were not, which is to its advantage.
 * Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative `x`.
-* Exact objects for the roots of a polynomial (`Root` in Mathematica, `CRootOf` in SymPy) count as a solution, numeric
+* Exact objects for the roots of a polynomial (`Root` in mihxil-math and Mathematica, `CRootOf` in SymPy) count as a
+solution, numeric
 solutions (Symja) don't.
 * Symja always solves over the complex numbers; extra complex solutions are not counted as errors here.
 
@@ -43,30 +44,26 @@ roots. An answer is only right if it has all complex solutions.
 |===
 | |mihxil-math |Symja |SymPy |Mathematica
 
-|Equations (53) |45 |46 |53 |53
-|Systems of equations (77) |75 |60 |75 |77
+|Equations (61) |56 |53 |61 |61
+|Systems of equations (84) |82 |66 |82 |84
 |===
 
 === Not solved by mihxil-math
 
 * Equations
-** of degree 5 and higher that can't be factored or substituted, like `x^5 - 3*x + 1 = 0`
-** that need the Lambert W function, like `x * exp(x) = 1`
+** that need the Lambert W function after rewriting them, like `x * ln(x) = 1`, `x^2 * exp(x) = 1` and `x^x = 4`
 ** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
 ** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6` and `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`
-* Systems with `sin`
+* Systems with `sin` or `cos`
 * Over the complex numbers also some equations with two square roots, like `sqrt(x + 4) - sqrt(x - 1) = 1`, and the
 system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
 * Integrals
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
-** `x / cos(x)^2`, `1 / cosh(x)`, `x * asin(x)`
+** `x / cos(x)^2`, `x * tan(x)^2`, `1 / cosh(x)`, `x * asin(x)`, `asin(x)^2`, `1 / (x^2 + 4)^(3/2)`
 
-Known errors:
+Known error:
 
-* `ln(x) * ln(x - 1) = 0` gives `x = 1` besides `x = 2`, but `ln(x - 1)` doesn't exist there.
-* `2^x * 2^y = 8; x - y = 1` gives no solutions, but `x = 2, y = 1` is one.
-* Over the complex numbers `x^2 + y = 3; y^2 + x = 5` only gives `x = 1, y = 2`, and not the other three solutions, and
-`2^x = y; y^2 = 16` gives none.
+* Over the complex numbers `x^2 + y = 3; y^2 + x = 5` only gives `x = 1, y = 2`, and not the other three solutions.
 
 === Where mihxil-math does well
 

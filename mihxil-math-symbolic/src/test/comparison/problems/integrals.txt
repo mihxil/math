@@ -111,3 +111,18 @@ int|x / sqrt(x + 1)
 int|1 / (x^2 + x + 1)^2
 int|1 / (x * sqrt(1 + x))
 int|cos(x)^2 * sin(x)^2
+# new on 2027-01-02
+int|x^4 / (x^2 + 1)
+int|1 / (x^4 - 16)
+int|(x + 2) / (x^2 + 4*x + 13)
+int|x^2 * sqrt(x + 1)
+int|1 / (x^2 + 4)^(3/2)
+int|sqrt(x^2 + 9) / x
+int|sin(x)^4
+int|1 / (sin(x)^2 * cos(x)^2)
+int|x * tan(x)^2
+int|exp(x)^2 / (exp(x) + 2)
+int|x^3 * ln(x)
+int|ln(x + sqrt(x^2 + 1))
+int|sqrt(x) * exp(sqrt(x))
+int|asin(x)^2
