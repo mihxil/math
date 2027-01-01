@@ -1,10 +1,17 @@
 [#_math_symbolic]
-= math symbolic
+= math symbolic <<_math_symbolic,math symbolic>>
+:toc:
+
 
 image:https://img.shields.io/maven-central/v/org.meeuw.math/mihxil-math-symbolic.svg[Maven Central,link=https://central.sonatype.com/artifact/org.meeuw.math/mihxil-math-symbolic]
 image:https://www.javadoc.io/badge/org.meeuw.math/mihxil-math-symbolic.svg?color=blue[javadoc,link=https://www.javadoc.io/doc/org.meeuw.math/mihxil-math-symbolic]
 
+
+
+
 Calculates with the expressions of <<_math_parser,math parser>> themselves, symbolically (`org.meeuw.math.symbolic`).
+
+NOTE: This module is under development. It is mostly done with heavy assistance of Claude.
 
 `Simplifier` simplifies them: numbers are calculated, as long as the result is exact (and a coefficient that is a
 fraction is written as one, so `x / 2` stays `x / 2`, and is not `0.5 x`), like terms are collected, terms are
@@ -29,3 +36,5 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula("x * exp(x)", RealFi
 ----
 
 The link:https://mihxil.github.io/math/DEMO.html#demo_notebook[notebook demo] uses these, a bit like Mathematica.
+
+include::PERFORMANCE.adoc[leveloffset=1]
