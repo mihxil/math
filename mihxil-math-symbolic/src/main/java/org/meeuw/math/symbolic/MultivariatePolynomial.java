@@ -337,6 +337,20 @@ final class MultivariatePolynomial {
             queue.add(part.getKey());
             while (!queue.isEmpty()) {
                 MultivariatePolynomial next = queue.pop();
+                Optional<List<MultivariatePolynomial>> univariate = next.univariateFactors();
+                if (univariate.isPresent()) {
+                    // all irreducible factors at once, which is faster than one at a time
+                    MultivariatePolynomial irreducibles = constant(polynomial.variables, RationalNumber.ONE);
+                    for (MultivariatePolynomial p : univariate.get()) {
+                        irreducibles = irreducibles.times(p);
+                        factors.merge(p, multiplicity, Integer::sum);
+                    }
+                    RationalNumber c = next.dividedBy(irreducibles).orElseThrow().leading().getValue();
+                    for (int i = 0; i < multiplicity; i++) {
+                        content = content.times(c);
+                    }
+                    continue;
+                }
                 Optional<MultivariatePolynomial> factor = next.factor();
                 if (factor.isEmpty()) {
                     factor = next.henselFactor();
@@ -755,6 +769,32 @@ final class MultivariatePolynomial {
      * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials">Wikipedia: Factorization of
      * polynomials</a>
      */
+    /**
+     * If only one variable occurs in this square-free polynomial, its irreducible factors, of
+     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization#ofSquareFree}, with content {@code 1}.
+     */
+    private Optional<List<MultivariatePolynomial>> univariateFactors() {
+        int occurring = -1;
+        for (int v = 0; v < variables; v++) {
+            if (degree(v) > 0) {
+                if (occurring >= 0) {
+                    return Optional.empty();
+                }
+                occurring = v;
+            }
+        }
+        if (occurring < 0) {
+            return Optional.empty();
+        }
+        int v = occurring;
+        return Optional.of(org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(univariate(v)).factors().keySet().stream()
+            .map(f -> {
+                MultivariatePolynomial p = of(f, variables, v);
+                return p.times(RationalNumber.ONE.dividedBy(p.content()));
+            })
+            .toList());
+    }
+
     private Optional<MultivariatePolynomial> henselFactor() {
         List<Integer> occurring = new ArrayList<>();
         for (int v = 0; v < variables; v++) {

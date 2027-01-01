@@ -3,9 +3,13 @@ package org.meeuw.test.math.abstractalgebra.polynomial;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.meeuw.math.abstractalgebra.integers.IntegerElement;
 import org.meeuw.math.abstractalgebra.polynomial.Factorization;
@@ -165,6 +169,46 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
         }
     }
 
+    /**
+     * Of high degree: {@code xⁿ ± 1} are split into cyclotomic polynomials, of which there are as many as {@code n} (or
+     * {@code 2 n}, not dividing {@code n}) has divisors, and otherwise the factors must be lifted and recombined quickly.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "x^200 - 1, 12",
+        "x^255 - 1, 8",
+        "x^200 + 1, 3",
+        "x^62 + x^60 + 3 x^2 + 3, 2",
+        "x^8 - 40 x^6 + 352 x^4 - 960 x^2 + 576, 1",
+    })
+    @Timeout(10)
+    void factorLarge(String polynomial, int count) {
+        Polynomial<RationalNumber> f = RATIONAL_POLYNOMIALS.fromString(polynomial);
+        Factorization factorization = Factorization.of(f);
+        assertThat(factorization.factors()).hasSize(count);
+        assertThat(factorization.product(RATIONAL_POLYNOMIALS)).isEqualTo(f);
+    }
+
+    @Test
+    @Timeout(20)
+    void factorProductOfLargeFactors() {
+        Random random = new Random(1);
+        Polynomial<RationalNumber> g = randomPolynomial(random, 100);
+        Polynomial<RationalNumber> h = randomPolynomial(random, 100);
+        Factorization factorization = Factorization.of(g.times(h));
+        assertThat(factorization.product(RATIONAL_POLYNOMIALS)).isEqualTo(g.times(h));
+        assertThat(factorization.factors().keySet()).allSatisfy(factor -> assertThat(factor.degree()).isEqualTo(100));
+    }
+
+    private static Polynomial<RationalNumber> randomPolynomial(Random random, int degree) {
+        RationalNumber[] coefficients = new RationalNumber[degree + 1];
+        for (int i = 0; i < degree; i++) {
+            coefficients[i] = RationalNumber.of(random.nextInt(201) - 100);
+        }
+        coefficients[degree] = RationalNumber.of(random.nextInt(9) + 1);
+        return RATIONAL_POLYNOMIALS.newElement(coefficients);
+    }
+
     @Test
     void factor() {
         assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("x^4 + 4")).toString())
@@ -172,7 +216,7 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
         assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("x^5 - x^4 - x + 1")).toString())
             .isEqualTo("(1 + x) (1 + x²) (-1 + x)²");
         assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("1/2 x^2 - 1/8")).toString())
-            .isEqualTo("¹⁄₈ (1 + 2·x) (-1 + 2·x)");
+            .isEqualTo("¹⁄₈ (-1 + 2·x) (1 + 2·x)");
         assertThat(Factorization.of(RATIONAL_POLYNOMIALS.fromString("x^3 + x")).toString())
             .isEqualTo("(x) (1 + x²)");
         // irreducible, according to sympy
