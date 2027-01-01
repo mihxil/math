@@ -48,6 +48,21 @@ public class SymjaComparison {
         return sum.toString();
     }
 
+    /** The same values as in compare_complex.py, for parameters, and for variables that are left free. */
+    static final String VALUES = "{a->3.37,b->1.68,c->1.99,d->2.3,p->2.61,q->2.92,r->3.23,m->3.54,"
+        + "x->3.85,y->4.16,z->4.47,k->4.78}";
+
+    static boolean complex = false;
+
+    /** The solutions as JSON, to be checked by compare_complex.py */
+    static String numbers(ExprEvaluator evaluator, String[] problem, String solutions) {
+        String variables = problem[0].equals("sys") ? problem[1].split("#")[1] : "x";
+        String numbers = evaluator.eval("Map(Function(s1,Map(Function(v1,{Re(v1),Im(v1)}),N({" + variables
+            + "}/.s1/.s1/."
+            + VALUES + "))),N(" + solutions + "))").toString();
+        return numbers.replace("\n", "").replace("*10^", "e").replace('{', '[').replace('}', ']');
+    }
+
     static String command(String[] p) {
         return switch (p[0]) {
             case "simplify" -> "FullSimplify(" + symja(p[1]) + ")";
@@ -93,6 +108,9 @@ public class SymjaComparison {
         // it uses a thread of its own, so this is not CPU time
         double milliseconds = (System.nanoTime() - start) / 1e6;
         boolean finished = !answer.contains("$Aborted");
+        if (complex && finished && answer.startsWith("{")) {
+            answer += "\n      numbers: " + numbers(evaluator, problem, answer);
+        }
         if (finished && problem[0].equals("int")) {
             try {
                 answer += "   [" + check(evaluator, problem[1], answer) + "]";
@@ -147,12 +165,14 @@ public class SymjaComparison {
     /** After a timeout the state of Symja is not reliable any more, so the rest is done by a new JVM. */
     static int restart(String file, int line) throws IOException, InterruptedException {
         return new ProcessBuilder(ProcessHandle.current().info().command().orElse("java"), "-Xmx2g",
-            "-cp", System.getProperty("java.class.path"), "SymjaComparison", file, String.valueOf(line))
+            "-cp", System.getProperty("java.class.path"), "SymjaComparison", file, String.valueOf(line),
+            complex ? "--complex" : "")
             .inheritIO().start().waitFor();
     }
 
-    /** The arguments are a file, and optionally the number of the line to start at. */
+    /** The arguments are a file, and optionally the number of the line to start at, and --complex. */
     public static void main(String[] args) throws Exception {
+        complex = args.length > 2 && args[2].equals("--complex");
         ExprEvaluator evaluator = new ExprEvaluator(false, (short) 100);
         List<String> lines = Files.readAllLines(Path.of(args[0]));
         for (int i = args.length > 1 ? Integer.parseInt(args[1]) : 0; i < lines.size(); i++) {

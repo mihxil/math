@@ -14,6 +14,7 @@ make -j3 mihxil
 make -j3 sympy PYTHON=/path/to/venv/bin/python   # a virtual environment with sympy
 make -j3 symja                                   # needs jbang
 make wolfram                                     # needs an activated Wolfram Engine (wolframscript -activate)
+make compare                                     # compares the complex solutions, when the others are finished
 ----
 
 The answers are written to `target/comparison/<system>/<problems>.txt` of the module. `mihxil` always runs again, the
@@ -28,6 +29,7 @@ after 10 seconds of CPU time.
 |`problems/equations.txt`, `systems.txt`, `integrals.txt` |What is counted in `PERFORMANCE.adoc`
 |`problems/other.txt` |Simplifying, factoring and differentiating, and some more integrals and equations. Not counted.
 |`problems/polynomials.txt`, `groebner.txt` |What the speed is measured with
+|`compare_complex.py` |Compares the complex solutions of the systems with each other
 |`MihxilComparison.java` |Solves them with mihxil-math
 |`sympy_comparison.py` |Solves them with SymPy
 |`SymjaComparison.java` |Solves them with Symja
@@ -52,6 +54,17 @@ value for `x = 2`, and systems may choose another branch there.
 * Symja solves over the complex numbers. Extra complex solutions are fine. Its solutions are not checked by the
 script.
 * Exact objects for the roots of a polynomial (`Root`, `CRootOf`) count, numeric solutions don't.
+
+== Complex numbers
+
+The equations and systems with nothing but polynomials, fractions and roots are also solved over the complex numbers
+(`complex.txt` in the results). The others are not, because mihxil-math solves over the algebraic numbers, which don't
+have functions like `exp`, and because they often have infinitely many complex solutions.
+
+This is counted by `make compare`. It fills in all solutions itself, and takes those that are right, of all systems
+together, as the reference. So it does detect missing solutions, unless they are missing in all systems. Solutions that
+are only valid for certain values of the parameters are ignored. Look at what it reports before using it: an answer that
+still contains another variable of the system may be evaluated wrongly.
 
 == Adding problems
 

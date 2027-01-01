@@ -7,6 +7,9 @@ import sys
 FUNCTIONS = dict(sin='Sin', cos='Cos', tan='Tan', asin='ArcSin', acos='ArcCos', atan='ArcTan', sinh='Sinh', cosh='Cosh',
                  tanh='Tanh', exp='Exp', ln='Log', sqrt='Sqrt', abs='Abs')
 
+COMPLEX = sys.argv[1] == '--complex'
+FILES = sys.argv[2:] if COMPLEX else sys.argv[1:]
+
 
 def wolfram(expression):
     """sin(x) = 1 is Sin[x] == 1"""
@@ -35,6 +38,9 @@ def polynomial(string):
 
 def command(kind, problem, *arguments):
     name = json.dumps(problem, ensure_ascii=False)
+    if COMPLEX:
+        equations, variables = problem.split('#') if kind == 'sys' else (problem, 'x')
+        return f'complex["{kind}", {name}, {{{", ".join(map(wolfram, equations.split(";")))}}}, {{{variables}}}]'
     match kind:
         case 'solve':
             return f'solve[{name}, {wolfram(problem)}]'
@@ -52,7 +58,7 @@ def command(kind, problem, *arguments):
 
 
 print(f'Get[{json.dumps(os.path.join(os.path.dirname(os.path.abspath(__file__)), "wolfram.wl"))}];')
-for file in sys.argv[1:]:
+for file in FILES:
     with open(file, encoding='utf-8') as lines:
         for line in lines:
             if line.strip() and not line.startswith('#'):

@@ -25,6 +25,8 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Supplier;
 
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.*;
 import org.meeuw.math.arithmetic.ast.*;
@@ -37,6 +39,7 @@ import org.meeuw.math.arithmetic.ast.*;
 public class MihxilComparison {
 
     private static final RealField REALS = RealField.INSTANCE;
+    private static final ComplexAlgebraicNumbers ALGEBRAIC = ComplexAlgebraicNumbers.INSTANCE;
     private static final ThreadMXBean THREADS = ManagementFactory.getThreadMXBean();
 
     private static final long SECOND = 1_000_000_000L;
@@ -67,11 +70,20 @@ public class MihxilComparison {
         return thread;
     });
 
+    /**
+     * Whether to solve equations over the complex algebraic numbers.
+     */
+    private static boolean complex = false;
+
     private MihxilComparison() {
     }
 
     public static void main(String[] files) throws Exception {
         for (String file : files) {
+            if (file.equals("--complex")) {
+                complex = true;
+                continue;
+            }
             run(Path.of(file));
         }
     }
@@ -220,10 +232,11 @@ public class MihxilComparison {
             case "factor" -> unicode(Simplifier.factor(AST.formula(problem, REALS), REALS));
             case "diff" -> unicode(Differentiator.derivative(AST.formula(problem, REALS), "x", REALS));
             case "int" -> integral(AST.formula(problem, REALS));
-            case "solve" -> equation(AST.equation(problem, REALS));
+            case "solve" -> complex ? complexEquation(problem) : equation(AST.equation(problem, REALS));
             case "sys" -> {
                 String[] parts = problem.split("#");
-                yield system(parts[0], List.of(parts[1].split(",")));
+                List<String> variables = List.of(parts[1].split(","));
+                yield complex ? complexSystem(parts[0], variables) : system(parts[0], variables);
             }
             default -> throw new IllegalArgumentException("Unknown kind of problem " + kind);
         };
@@ -301,6 +314,105 @@ public class MihxilComparison {
 
     private static String summary(int solutions) {
         return solutions == 0 ? "   [NO SOLUTIONS]" : "   [" + solutions + " ok]";
+    }
+
+    // over the complex numbers. These are checked by compare_complex.py
+
+    private static String complexEquation(String problem) {
+        Solver.Solutions<ComplexAlgebraicNumber> solutions =
+            Solver.solve(AST.equation(problem, ALGEBRAIC), "x", ALGEBRAIC);
+        return ExpressionFormatter.format(solutions.equations(), solutions.integers(),
+            ExpressionFormatter.Style.UNICODE)
+            + numbers(solutions.equations().stream().map(List::of).toList(), List.of("x"));
+    }
+
+    private static String complexSystem(String system, List<String> variables) {
+        List<Equation<ComplexAlgebraicNumber>> equations = Arrays.stream(system.split(";"))
+            .map(e -> AST.equation(e.strip(), ALGEBRAIC))
+            .toList();
+        List<List<Equation<ComplexAlgebraicNumber>>> solutions =
+            Solver.solve(equations, variables, ALGEBRAIC).solutions();
+        return ExpressionFormatter.formatSolutions(solutions, ExpressionFormatter.Style.UNICODE)
+            + numbers(solutions, variables);
+    }
+
+    /**
+     * The solutions as JSON, without those that are only for certain values of the parameters.
+     */
+    private static String numbers(List<List<Equation<ComplexAlgebraicNumber>>> solutions, List<String> variables) {
+        StringJoiner result = new StringJoiner(", ", "\n      numbers: [", "]");
+        for (List<Equation<ComplexAlgebraicNumber>> solution : solutions) {
+            if (!solution.stream().allMatch(e -> variables.contains(e.left().toString()))) {
+                continue;
+            }
+            Map<String, Complex> values = new HashMap<>();
+            VALUES.forEach((name, value) -> values.put(name, new Complex(value, 0)));
+            for (int i = 0; i < variables.size(); i++) {
+                solution.forEach(e -> values.put(e.left().toString(), complex(e.right(), values)));
+            }
+            result.add(variables.stream().map(values::get).toList().toString());
+        }
+        return result.toString();
+    }
+
+    private static Complex complex(Expression<ComplexAlgebraicNumber> expression, Map<String, Complex> values) {
+        if (expression instanceof Value<ComplexAlgebraicNumber> value) {
+            return new Complex(value.getValue().getReal().doubleValue(), value.getValue().getImaginary().doubleValue());
+        } else if (expression instanceof Variable<ComplexAlgebraicNumber> variable) {
+            return values.get(variable.getName());
+        } else if (expression instanceof BinaryOperation<ComplexAlgebraicNumber> operation) {
+            Complex left = complex(operation.getLeft(), values);
+            Complex right = complex(operation.getRight(), values);
+            return switch (operation.getOperator().name()) {
+                case "ADDITION" -> left.plus(right);
+                case "SUBTRACTION" -> left.plus(right.times(new Complex(-1, 0)));
+                case "MULTIPLICATION" -> left.times(right);
+                case "DIVISION" -> left.times(right.power(new Complex(-1, 0)));
+                case "POWER" -> left.power(right);
+                default -> throw new IllegalArgumentException("Unknown operator " + operation.getOperator().name());
+            };
+        } else if (expression instanceof UnaryOperation<ComplexAlgebraicNumber> operation) {
+            Complex operand = complex(operation.getOperand(), values);
+            return switch (operation.getOperator().name()) {
+                case "IDENTIFY" -> operand;
+                case "NEGATION" -> operand.times(new Complex(-1, 0));
+                case "RECIPROCAL", "INVERSION" -> operand.power(new Complex(-1, 0));
+                case "SQR" -> operand.times(operand);
+                case "SQRT" -> operand.power(new Complex(0.5, 0));
+                default -> throw new IllegalArgumentException("Unknown operator " + operation.getOperator().name());
+            };
+        }
+        throw new IllegalArgumentException("Can't evaluate " + expression);
+    }
+
+    private record Complex(double real, double imaginary) {
+
+        Complex plus(Complex other) {
+            return new Complex(real + other.real, imaginary + other.imaginary);
+        }
+
+        Complex times(Complex other) {
+            return new Complex(
+                real * other.real - imaginary * other.imaginary,
+                real * other.imaginary + imaginary * other.real);
+        }
+
+        /**
+         * The principal value of this to a real power.
+         */
+        Complex power(Complex exponent) {
+            if (exponent.imaginary != 0) {
+                throw new IllegalArgumentException("Not a real exponent " + exponent);
+            }
+            double modulus = Math.pow(Math.hypot(real, imaginary), exponent.real);
+            double argument = Math.atan2(imaginary, real) * exponent.real;
+            return new Complex(modulus * Math.cos(argument), modulus * Math.sin(argument));
+        }
+
+        @Override
+        public String toString() {
+            return "[" + real + ", " + imaginary + "]";
+        }
     }
 
     private static boolean holds(Equation<RealNumber> equation, Map<String, Double> values) {

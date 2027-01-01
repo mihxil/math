@@ -30,6 +30,15 @@ system[name_, equations_, vars_] := Module[{t, s}, {t, s} = limited[Solve[equati
   report["sys", name, t, show[s] <> "   [" <> check[equations, s] <> "]" <>
     If[FreeQ[equations, a | b | c | d | p | q | r | m], "",
       "\n      Reduce: " <> show[limited[Reduce[equations, vars] &][[2]]]]]];
+
+(* over the complex numbers. These are checked by compare_complex.py *)
+json[number_] := "[" <> StringRiffle[ToString[#, CForm] & /@ {Re[number], Im[number]}, ", "] <> "]";
+complex[kind_, name_, equations_, vars_] := Module[{t, s}, {t, s} = limited[Solve[equations, vars] &];
+  report[kind, name, t, show[s] <> If[ListQ[s], "\n      numbers: [" <> StringRiffle[
+    Function[solution,
+      "[" <> StringRiffle[json /@ N[vars //. solution /. parameters /. variables], ", "] <> "]"] /@ s,
+    ", "] <> "]", ""]]];
+
 integral[name_, f_] := Module[{t, i}, {t, i} = limited[Integrate[f, x] &];
   report["int", name, t, show[i] <> "   [" <> If[i === "TIMEOUT" || ! FreeQ[i, Integrate], "FAIL",
     StringRiffle[If[TrueQ[Abs[N[D[i, x] - f /. x -> #, 20]] < 10^-6], "ok",

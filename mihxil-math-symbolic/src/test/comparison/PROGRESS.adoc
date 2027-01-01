@@ -19,6 +19,15 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`b7ce8894` |117 of 139 |90 of 92 |104 of 110
 |===
 
+Over the complex numbers:
+
+[cols="2,2,2,2"]
+|===
+|Date |Commit |Equations |Systems
+
+|2027-01-02 |`b7ce8894` |45 of 53 |75 of 77
+|===
+
 The new problems of `a6ec7de3`, for all systems:
 
 [cols="3,>1,>1,>1,>1"]
@@ -38,6 +47,9 @@ Open:
 
 * `ln(x) * ln(x - 1) = 0` gives `x = 1` too, where `ln(x - 1)` doesn't exist. Filling in the solutions would detect it.
 * `2^x * 2^y = 8; x - y = 1` gives no solutions, since `b7ce8894`. It is `x = 2, y = 1`.
+* Over the complex numbers `x^2 + y = 3; y^2 + x = 5` gives 1 of its 4 solutions, without saying that it is not complete.
+It does give all 4 over the real numbers.
+* Over the complex numbers `2^x = y; y^2 = 16` gives no solutions.
 
 Solved:
 
@@ -46,6 +58,7 @@ Solved:
 
 == Ideas
 
+* Equations like `sqrt(x + 4) - sqrt(x - 1) = 1` are solved over the real numbers, but not over the complex numbers.
 * `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`: multiply by the denominators that are left.
 * `sqrt(x) + x^(1/4) = 6`: substitute the smallest root, `x^(1/4)`, and not `sqrt(x)`.
 * An exact `Root` object, for polynomials that can't be solved otherwise.

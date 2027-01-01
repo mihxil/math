@@ -103,6 +103,26 @@ def system(problem):
     return f'{solutions}   [{check}]'
 
 
+def complex_solutions(problem):
+    """Equations and systems over the complex numbers. These are checked by compare_complex.py"""
+    known = names(False)
+    equations, variables = problem.split('#') if '#' in problem else (problem, 'x')
+    equations = [parse_equation(e, known) for e in equations.split(';')]
+    variables = [known[v] for v in variables.split(',')]
+    # one equation must not be given as a system, because then it finds no CRootOfs
+    system_or_equation = equations if len(equations) > 1 else equations[0]
+    solutions = limited(lambda: sp.solve(system_or_equation, *variables, dict=True))
+    if isinstance(solutions, str):
+        return solutions
+    numbers = []
+    for solution in solutions:
+        values = {known[n]: sp.Float(v) for n, v in VALUES.items()}
+        for _ in variables:
+            values.update({v: sp.N(e.subs(values)) for v, e in solution.items()})
+        numbers.append([[complex(values[v]).real, complex(values[v]).imag] for v in variables])
+    return f'{solutions}\n      numbers: {numbers}'
+
+
 def polynomial(count, string):
     terms = (term.split(':') for term in string.split(';'))
     return sp.Poly({tuple(map(int, e.split(','))): int(c) for c, e in terms}, *sp.symbols('x y z t')[:int(count)])
@@ -126,6 +146,9 @@ def main(files):
         'factor': lambda p: limited(lambda: sp.factor(parse(p, names(True)))),
         'diff': lambda p: limited(lambda: sp.diff(parse(p, names(True)), sp.Symbol('x', real=True))),
         'int': integral, 'solve': equation, 'sys': system}
+    if files[0] == '--complex':
+        files = files[1:]
+        solvers.update(solve=complex_solutions, sys=complex_solutions)
     for file in files:
         with open(file, encoding='utf-8') as lines:
             for line in lines:
