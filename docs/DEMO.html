@@ -2173,8 +2173,8 @@ async findOnServer() {
         <span class="keyword">return</span> Simplifier.simplify(parse(trimmed, field), field);
     }
     <span class="predefined-type">String</span> name = function.group(<span class="integer">1</span>);
-    <span class="keyword">if</span> (name.equalsIgnoreCase(<span class="string"><span class="delimiter">&quot;</span><span class="content">RootSum</span><span class="delimiter">&quot;</span></span>)) {
-        <span class="comment">// a sum over roots, which the parser reads</span>
+    <span class="keyword">if</span> (parsed(name)) {
+        <span class="comment">// a sum over roots, or a root, which the parser reads</span>
         <span class="keyword">return</span> Simplifier.simplify(parse(trimmed, field), field);
     }
     <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; arguments = arguments(function.group(<span class="integer">2</span>));
@@ -2213,7 +2213,7 @@ async findOnServer() {
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field)));
+            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field), field));
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Plot</span><span class="delimiter">&quot;</span></span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Plot can only be on its own, not in another expression</span><span class="delimiter">&quot;</span></span>);
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Solve</span><span class="delimiter">&quot;</span></span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Solve can only be on its own, not in another expression</span><span class="delimiter">&quot;</span></span>);
@@ -3558,7 +3558,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2027-01-01 23:19:18 UTC
+Last updated 2027-01-01 23:40:44 UTC
 </div>
 </div>
 </body>
