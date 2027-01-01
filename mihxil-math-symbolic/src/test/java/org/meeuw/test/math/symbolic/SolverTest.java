@@ -270,7 +270,10 @@ class SolverTest {
     @CsvSource(delimiter = '|', value = {
         "x + y = a; x - y = b         | {{x = a / 2 + b / 2, y = a / 2 - b / 2}}",
         "a * x + y = 1; x - y = 0     | {{x = 1 / (a + 1), y = 1 / (a + 1)}}",
-        "x = a; x = b                 | {}",
+        "x = a; x = b                 | {{x = b, a = b}}",
+        "a * x = b                    | {{x = b / a}, {a = 0, b = 0}}",
+        "a * x^2 + x - 1 = 0          | {{x = -(√(4 a + 1) + 1) / (2 a)}, {x = (√(4 a + 1) - 1) / (2 a)}, {x = 1, a = 0}}",
+        "(a - 1) * x = a - 1          | {{x = 1}, {a = 1}}",
     })
     void systemsWithParameters(String equations, String expected) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
