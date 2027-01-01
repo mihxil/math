@@ -172,15 +172,40 @@ class ASTTest {
      */
     @Test
     void unknownFunction() {
-        assertThatThrownBy(() -> AST.formula("tanh(x)", INSTANCE))
+        assertThatThrownBy(() -> AST.formula("sech(x)", INSTANCE))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("Unknown function tanh")
+            .hasMessageContaining("Unknown function sech")
             .hasMessageContaining("sinh");
-        assertThatThrownBy(() -> AST.formula("2 - asinh(x)", INSTANCE)).hasMessageContaining("Unknown function asinh");
+        assertThatThrownBy(() -> AST.formula("2 - csch(x)", INSTANCE)).hasMessageContaining("Unknown function csch");
         assertThat(AST.formula("x(x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
         assertThat(AST.formula("ab (x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
         assertThat(AST.formula("ab * (x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
         assertThat(AST.parse("pi(1 + 1)", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
+    }
+
+    /**
+     * The hyperbolic functions that are no operators of their own are written with those that are.
+     */
+    @Test
+    void hyperbolic() {
+        assertThat(AST.formula("tanh(x)", INSTANCE, n -> Optional.of(exactly(0.5))).eval().doubleValue()).isCloseTo(Math.tanh(0.5), within(1e-12));
+        assertThat(AST.formula("coth(x)", INSTANCE, n -> Optional.of(exactly(0.5))).eval().doubleValue()).isCloseTo(1 / Math.tanh(0.5), within(1e-12));
+        assertThat(AST.formula("asinh(x)", INSTANCE, n -> Optional.of(exactly(0.5))).eval().doubleValue()).isCloseTo(Math.log(0.5 + Math.sqrt(1.25)), within(1e-12));
+        assertThat(AST.formula("acosh(x)", INSTANCE, n -> Optional.of(exactly(2))).eval().doubleValue()).isCloseTo(Math.log(2 + Math.sqrt(3)), within(1e-12));
+        assertThat(AST.formula("atanh(x)", INSTANCE, n -> Optional.of(exactly(0.5))).eval().doubleValue()).isCloseTo(Math.log(3) / 2, within(1e-12));
+        assertThat(ExpressionFormatter.unicode(AST.formula("tanh(x)", INSTANCE))).isEqualTo("sinh(x) / cosh(x)");
+    }
+
+    /**
+     * A power after a name and a parenthesis is that of what is between the parentheses only, like after a number.
+     */
+    @Test
+    void powerAfterImplicitProduct() {
+        assertThat(AST.formula("x (x + 1)^2", INSTANCE, n -> Optional.of(exactly(2))).eval().doubleValue()).isEqualTo(18d);
+        assertThat(AST.formula("x(x + 1)^2", INSTANCE, n -> Optional.of(exactly(2))).eval().doubleValue()).isEqualTo(18d);
+        assertThat(AST.formula("2 (x + 1)^2", INSTANCE, n -> Optional.of(exactly(2))).eval().doubleValue()).isEqualTo(18d);
+        assertThat(AST.formula("x (x + 1)^2 (x + 2)", INSTANCE, n -> Optional.of(exactly(2))).eval().doubleValue()).isEqualTo(72d);
+        assertThat(AST.formula("x (x + 1)", INSTANCE, n -> Optional.of(exactly(2))).eval().doubleValue()).isEqualTo(6d);
     }
 
     @Test

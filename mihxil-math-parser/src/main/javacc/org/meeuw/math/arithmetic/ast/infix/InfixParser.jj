@@ -241,7 +241,8 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     /**
      * The unary operator with the name, like {@code sqrt}, or else the {@link GenericFunction function}, like
      * {@code abs}, applied to the argument, or else, if it is neither, the name times it, like {@code x (x + 1)}.
-     * But a name of more than one letter directly followed by the parenthesis, that is not that of a constant (or of the
+     * The hyperbolic functions that are no operators of their own, like {@code tanh}, are written with those that are,
+     * see {@link #hyperbolic}. But a name of more than one letter directly followed by the parenthesis, that is not that of a constant (or of the
      * root of a root sum), like {@code tanh(x)}, is taken to be a function that is not known, rather than a product
      * (our choice: so that it is not silently read as {@code tanh x}); with a space, or a {@code *}, it is a product.
      */
@@ -255,6 +256,10 @@ public class InfixParser<E extends AlgebraicElement<E>> {
                 return new FunctionApplication<>(function, argument);
             }
         }
+        Expression<E> hyperbolic = hyperbolic(name.image, argument);
+        if (hyperbolic != null) {
+            return hyperbolic;
+        }
         // not a function that this structure lacks, like sin in the rational numbers
         boolean isName = !isFunction(name.image)
             && (variables != null || unknowns != null || roots.containsKey(name.image) || getConstant.apply(null, name.image).isPresent());
@@ -264,9 +269,83 @@ public class InfixParser<E extends AlgebraicElement<E>> {
                 throw new IllegalArgumentException("Unknown function " + name.image + " in " + structure + ". Known are " + functionNames()
                     + ". For a product write " + name.image + " * (...)");
             }
-            return new BinaryOperation<>(implicitMultiplication(), named(null, name), argument);
+            implicitProduct = new BinaryOperation<>(implicitMultiplication(), named(null, name), argument);
+            return implicitProduct;
         }
         return new UnaryOperation<>(getUnaryOperationBySymbol(name), argument);
+    }
+
+    /**
+     * The last product of a name and what is between parentheses after it, that {@link #applied} made, like
+     * {@code x (x + 1)}: a power after it is that of what is between the parentheses only, {@code x (x + 1)^2} is
+     * {@code x * (x + 1)^2}, like {@code 2 (x + 1)^2}.
+     */
+    private Expression<E> implicitProduct;
+
+    /**
+     * The power, see {@link #power(Token, Expression, Expression)}, of what is between the parentheses, if {@code left}
+     * is an {@link #implicitProduct}.
+     */
+    Expression<E> powerOfFactor(Token op, Expression<E> left, Expression<E> right) {
+        if (left != null && left == implicitProduct) {
+            // JavaCC knows no patterns in instanceof
+            BinaryOperation<E> product = (BinaryOperation<E>) left;
+            implicitProduct = new BinaryOperation<>(product.getOperator(), product.getLeft(), power(op, product.getRight(), right));
+            return implicitProduct;
+        }
+        return power(op, left, right);
+    }
+
+    /**
+     * The names of the hyperbolic functions that are written with others, see {@link #hyperbolic}.
+     */
+    private static final Set<String> HYPERBOLIC = Set.of("tanh", "coth", "asinh", "acosh", "atanh");
+
+    /**
+     * The hyperbolic functions that are not operators of their own, written with those that are, if the structure has
+     * them: {@code tanh(u) = sinh(u) / cosh(u)}, {@code coth(u) = cosh(u) / sinh(u)},
+     * {@code asinh(u) = ln(u + √(u² + 1))}, {@code acosh(u) = ln(u + √(u² - 1))} and
+     * {@code atanh(u) = (ln(1 + u) - ln(1 - u)) / 2}; else {@code null}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Hyperbolic_functions#Exponential_definitions">Wikipedia: Hyperbolic functions, Exponential definitions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_hyperbolic_functions#Definitions_in_terms_of_logarithms">Wikipedia: Inverse hyperbolic functions, Definitions in terms of logarithms</a>
+     */
+    private Expression<E> hyperbolic(String name, Expression<E> u) {
+        if (!HYPERBOLIC.contains(name)) {
+            return null;
+        }
+        Optional<AlgebraicUnaryOperator> sinh = structure.getUnaryOperationBySymbol("sinh");
+        Optional<AlgebraicUnaryOperator> cosh = structure.getUnaryOperationBySymbol("cosh");
+        Optional<AlgebraicUnaryOperator> ln = structure.getUnaryOperationBySymbol("ln");
+        Optional<AlgebraicUnaryOperator> sqrt = structure.getUnaryOperationBySymbol("sqrt");
+        Optional<AlgebraicBinaryOperator> plus = structure.getOperationBySymbol("+");
+        Optional<AlgebraicBinaryOperator> minus = structure.getOperationBySymbol("-");
+        Optional<AlgebraicBinaryOperator> divide = structure.getOperationBySymbol("/");
+        Optional<AlgebraicBinaryOperator> times = structure.getOperationBySymbol("*");
+        if (divide.isEmpty() || plus.isEmpty() || minus.isEmpty() || times.isEmpty() || !(structure instanceof MultiplicativeMonoid)) {
+            return null;
+        }
+        if (name.equals("tanh") || name.equals("coth")) {
+            if (sinh.isEmpty() || cosh.isEmpty()) {
+                return null;
+            }
+            Expression<E> s = new UnaryOperation<>(sinh.get(), u);
+            Expression<E> c = new UnaryOperation<>(cosh.get(), u);
+            return name.equals("tanh") ? new BinaryOperation<>(divide.get(), s, c) : new BinaryOperation<>(divide.get(), c, s);
+        }
+        if (ln.isEmpty() || sqrt.isEmpty()) {
+            return null;
+        }
+        Expression<E> one = new Value<>((E) ((MultiplicativeMonoid<?>) structure).one());
+        Expression<E> two = new BinaryOperation<>(plus.get(), one, one);
+        if (name.equals("atanh")) {
+            return new BinaryOperation<>(divide.get(), new BinaryOperation<>(minus.get(),
+                new UnaryOperation<>(ln.get(), new BinaryOperation<>(plus.get(), one, u)),
+                new UnaryOperation<>(ln.get(), new BinaryOperation<>(minus.get(), one, u))), two);
+        }
+        Expression<E> square = new BinaryOperation<>(times.get(), u, u);
+        Expression<E> root = new UnaryOperation<>(sqrt.get(), new BinaryOperation<>(name.equals("asinh") ? plus.get() : minus.get(), square, one));
+        return new UnaryOperation<>(ln.get(), new BinaryOperation<>(plus.get(), u, root));
     }
 
     /**
@@ -455,7 +534,7 @@ Expression<E> power() :
      (
         op = <POW>
         right = factor()
-        {left = power(op, left, right);}
+        {left = powerOfFactor(op, left, right);}
      )*
     {
       if (sign != null && "-".equals(sign.image)) {

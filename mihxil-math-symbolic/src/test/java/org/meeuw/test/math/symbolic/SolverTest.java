@@ -103,7 +103,8 @@ class SolverTest {
 
     /**
      * Cubics with three real zeros, that can't be written with real roots (the casus irreducibilis), and quartics of
-     * which the resolvent cubic is such a cubic, with cube roots of complex numbers, checked numerically.
+     * which the resolvent cubic is such a cubic, with cube roots of complex numbers, checked numerically. And a power
+     * with a fractional exponent, of which only the principal value counts.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -112,6 +113,7 @@ class SolverTest {
         "x^4 + x + 1 = 0               | 4 |",
         "x^4 - 4 * x^2 + x + 1 = 0     | 4 |",
         "x^4 - 4 * x + 2 = 0           | 4 |",
+        "x^(2/3) = 4                   | 1 | {x = 8}",
     })
     void algebraicWithComplexCubeRoots(String equation, int count, String expected) {
         ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
@@ -254,6 +256,14 @@ class SolverTest {
         "atan(x) = 2              | {}",
         "x^4 - 4 * x - 1 = 0      | {x = √2 / 2 - √(4 √2 - 2) / 2, x = √(4 √2 - 2) / 2 + √2 / 2}",
         "x^4 + x + 1 = 0          | {}",
+        "x^(2/3) = 4              | {x = 8}",
+        "x^(1/3) = 2              | {x = 8}",
+        "x^(2/3) = -4             | {}",
+        "x^(-1/2) = 3             | {x = 1 / 9}",
+        "tan(2 * x) = tan(x)      | {x = 2 π n, x = π + 2 π n}, n ∈ ℤ",
+        "tanh(x) = 1/2            | {x = ln(3) / 2}",
+        "sinh(x) = cosh(x) / 2    | {x = ln(3) / 2}",
+        "atanh(x) = 1/2           | {x = (e - 1) / (e + 1)}",
         "x^4 - 2 * x^3 - x^2 + 2 * x - 1 = 0 | {x = 1 / 2 - √(√2 + 5 / 4), x = √(√2 + 5 / 4) + 1 / 2}",
         "x^4 + 2 * x^3 - 4 * x^2 - 5 * x - 1 = 0 | {x = -√(√29 / 2 + 11 / 4) - 1 / 2, x = -√(11 / 4 - √29 / 2) - 1 / 2, x = √(11 / 4 - √29 / 2) - 1 / 2, x = √(√29 / 2 + 11 / 4) - 1 / 2}",
         "x^4 = x + 1              | {x = √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16)) / 2 - √(2 ∛(√849 / 144 - 1 / 16) - 2 ∛(√849 / 144 + 1 / 16) + 2 / √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16))) / 2, x = √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16)) / 2 + √(2 ∛(√849 / 144 - 1 / 16) - 2 ∛(√849 / 144 + 1 / 16) + 2 / √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16))) / 2}",

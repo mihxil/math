@@ -48,6 +48,11 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     private static final int MAX_DEPTH = 20;
 
     /**
+     * Whether {@link #reciprocalSubstitution(Expression)} may be tried: not again in the integral it makes.
+     */
+    private boolean reciprocalSubstitution = true;
+
+    /**
      * The name of the variable of the roots in a {@link LogarithmicSum}.
      */
     private static final String ROOT = "α";
@@ -349,6 +354,8 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 depth++;
                 try {
                     result = Optional.of(integral(reduced));
+                } catch (IllegalArgumentException e) {
+                    // perhaps by the substitution of Weierstrass
                 } finally {
                     depth--;
                 }
@@ -357,7 +364,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (result.isEmpty() && depth < MAX_DEPTH) {
             depth++;
             try {
-                result = exponential(expression).or(() -> weierstrass(expression));
+                result = exponential(expression).or(() -> weierstrass(expression)).or(() -> reciprocalSubstitution(expression));
             } finally {
                 depth--;
             }
@@ -439,6 +446,85 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         // atan(t) is g / 2, but for a constant on each interval where tan(g / 2) is continuous
         return integralIn(inT, t)
             .map(integral -> replace(replace(absoluteLogarithms(integral, t, false), new UnaryOperation<>(ATAN, t), divide(g, two)), t, new UnaryOperation<>(TAN, divide(g, two))));
+    }
+
+    /**
+     * Of a rational function of the variable and the square root of a quadratic polynomial {@code q = α x² + β x + γ},
+     * with {@code γ ≠ 0}, by the substitution {@code x = 1 / u}, with {@code √q = √Q / u} (for {@code u > 0}),
+     * {@code Q = γ u² + β u + α}, and {@code dx = -du / u²}, which makes {@code x⁻ᵐ √q} and {@code x⁻ᵐ / √q} polynomials
+     * in {@code u} times {@code √Q} or divided by it, of which {@code √Q} is written as {@code Q / √Q}. So
+     * {@code ∫ 1 / (x² √(1 + x²))} is {@code -√(x² + 1) / x}. The result, with {@code u = 1 / x} and
+     * {@code √Q = √q / x}, has only {@code x} and {@code √q}, of which the derivative is the integrand also if
+     * {@code x < 0}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>
+     */
+    private Optional<Expression<E>> reciprocalSubstitution(Expression<E> expression) {
+        if (!reciprocalSubstitution || depth > 1) {
+            return Optional.empty();
+        }
+        Set<UnaryOperation<E>> roots = new LinkedHashSet<>();
+        squareRoots(expression, roots);
+        if (roots.size() != 1) {
+            return Optional.empty();
+        }
+        UnaryOperation<E> root = roots.iterator().next();
+        Optional<Polynomial<RationalNumber>> q = polynomial(root.getOperand());
+        if (q.isEmpty() || q.get().degree() != 2 || q.get().getCoefficient(0).isZero()) {
+            return Optional.empty();
+        }
+        Variable<E> u = substitute(expression, "u");
+        Polynomial<RationalNumber> bigQ = RATIONAL_POLYNOMIALS.newElement(q.get().getCoefficient(2), q.get().getCoefficient(1), q.get().getCoefficient(0));
+        Expression<E> inU = polynomial(bigQ, u);
+        Expression<E> rootQ = new UnaryOperation<>(SQRT, inU);
+        Integrator<E> inner = new Integrator<>(u, structure);
+        inner.depth = depth + 1;
+        inner.reciprocalSubstitution = false;
+        Expression<E> integral = null;
+        // √q = √Q / u, or, with √Q = Q / √Q, so that √Q is only in denominators, √q = Q / (u √Q)
+        for (Expression<E> rootInU : List.of(divide(rootQ, u), divide(inU, times(u, rootQ)))) {
+            Expression<E> replaced = replace(replace(expression, root, rootInU), variable, divide(one, u));
+            Expression<E> integrand = Simplifier.together(Simplifier.simplify(negate(divide(replaced, power(u, 2))), structure), structure);
+            try {
+                integral = inner.integral(integrand);
+                break;
+            } catch (IllegalArgumentException | UnsupportedOperationException e) {
+                // perhaps the other way
+            }
+        }
+        if (integral == null) {
+            return Optional.empty();
+        }
+        // back: √Q = √q / x, and u = 1 / x
+        Set<UnaryOperation<E>> innerRoots = new LinkedHashSet<>();
+        squareRoots(integral, innerRoots);
+        Expression<E> back = integral;
+        for (UnaryOperation<E> innerRoot : innerRoots) {
+            if (inner.polynomial(innerRoot.getOperand()).filter(bigQ::equals).isEmpty()) {
+                return Optional.empty();
+            }
+            back = replace(back, innerRoot, divide(root, variable));
+        }
+        back = replace(back, u, divide(one, variable));
+        if (uses(back, u.getName())) {
+            return Optional.empty();
+        }
+        return Optional.of(Simplifier.simplify(back, structure));
+    }
+
+    /**
+     * Collects the square roots in the expression.
+     */
+    private static <E extends AlgebraicElement<E>> void squareRoots(Expression<E> expression, Set<UnaryOperation<E>> result) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == SQRT) {
+                result.add(unary);
+            }
+            squareRoots(unary.getOperand(), result);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            squareRoots(binary.getLeft(), result);
+            squareRoots(binary.getRight(), result);
+        }
     }
 
     /**
@@ -719,6 +805,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             if (reciprocalSquare.isPresent()) {
                 return Optional.of(times(u, reciprocalSquare.get()));
             }
+            Optional<Expression<E>> reciprocalPower = reciprocalPower(v);
+            if (reciprocalPower.isPresent()) {
+                return Optional.of(times(u, reciprocalPower.get()));
+            }
         }
         if (operator == DIVISION && u instanceof UnaryOperation<E> f && (f.getOperator() == LN || f.getOperator() == ATAN)) {
             // like ln(x) / x², as ln(x) times 1 / x²
@@ -797,6 +887,38 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         Expression<E> u = trigonometric.getOperand();
         return slope(u).map(a -> divide(trigonometric.getOperator() == COS ? new UnaryOperation<>(TAN, u) : negate(new UnaryOperation<>(COT, u)), a));
+    }
+
+    /**
+     * {@code ∫ 1 / cosⁿu = sin(u) / ((n - 1) a cosⁿ⁻¹u) + (n - 2) / (n - 1) ∫ 1 / cosⁿ⁻²u}, and
+     * {@code ∫ 1 / sinⁿu = -cos(u) / ((n - 1) a sinⁿ⁻¹u) + (n - 2) / (n - 1) ∫ 1 / sinⁿ⁻²u}, for {@code n ≥ 3} (up to
+     * {@link #MAX_TANGENT_POWER}), and {@code u} linear, with slope {@code a}: so {@code ∫ 1 / cos³x} is
+     * {@code sin(x) / (2 cos²x)} and half of {@code ∫ 1 / cos(x)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_trigonometric_functions#Integrands_involving_only_cosine">Wikipedia:
+     * List of integrals of trigonometric functions, Integrands involving only cosine</a>
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_trigonometric_functions#Integrands_involving_only_sine">Wikipedia:
+     * List of integrals of trigonometric functions, Integrands involving only sine</a>
+     */
+    private Optional<Expression<E>> reciprocalPower(Expression<E> denominator) {
+        if (!(denominator instanceof BinaryOperation<E> power) || !(power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
+            || !(power.getLeft() instanceof UnaryOperation<E> trigonometric) || (trigonometric.getOperator() != COS && trigonometric.getOperator() != SIN)) {
+            return Optional.empty();
+        }
+        OptionalLong n = integerValue(power.getRight());
+        Optional<Expression<E>> a = slope(trigonometric.getOperand());
+        if (a.isEmpty() || n.isEmpty() || n.getAsLong() < 3 || n.getAsLong() > MAX_TANGENT_POWER) {
+            return Optional.empty();
+        }
+        long k = n.getAsLong();
+        Expression<E> u = trigonometric.getOperand();
+        boolean cosine = trigonometric.getOperator() == COS;
+        Expression<E> other = new UnaryOperation<>(cosine ? SIN : COS, u);
+        Expression<E> first = divide(cosine ? other : negate(other),
+            times(times(constant(integer(k - 1)), a.get()), new IntPowerOperation<>(trigonometric, constant(integer(k - 1)))));
+        Expression<E> lower = k == 3 ? trigonometric : new IntPowerOperation<>(trigonometric, constant(integer(k - 2)));
+        Expression<E> rest = times(divide(constant(integer(k - 2)), constant(integer(k - 1))), integral(divide(one, lower)));
+        return Optional.of(plus(first, rest));
     }
 
     /**

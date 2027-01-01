@@ -129,6 +129,20 @@ class IntegratorTest {
         "1 / (5 + 3 * cos(x))",
         "cos(x) / (1 + cos(x))",
         "1 / (1 + sin(3 * x))",
+        "sinh(x)^2",
+        "cosh(x)^2",
+        "sinh(x)^3",
+        "x * sinh(x)^2",
+        "sinh(2 * x) * cosh(3 * x)",
+        "1 / cos(x)^3",
+        "1 / sin(x)^3",
+        "1 / cos(x)^4",
+        "1 / sin(2 * x)^5",
+        "1 / (x^2 * sqrt(1 + x^2))",
+        "sqrt(1 + x^2) / x^2",
+        "1 / (x^2 * sqrt(16 - x^2))",
+        "sqrt(16 - x^2) / x^2",
+        "1 / (x^4 * sqrt(x^2 + 1))",
     };
 
     static Stream<String> integrands() {
@@ -208,6 +222,11 @@ class IntegratorTest {
         "sin(ln(x))                       | x sin(ln(x)) / 2 - x cos(ln(x)) / 2",
         "1 / (sqrt(x) * (1 + x))          | 2 atan(√x)",
         "1 / (x * sqrt(x^2 + 1))          | ln(√(x² + 1) - 1) / 2 - ln(√(x² + 1) + 1) / 2",
+        "sinh(x)^2                        | sinh(2 x) / 4 - x / 2",
+        "cosh(x)^2                        | x / 2 + sinh(2 x) / 4",
+        "1 / cos(x)^3                     | 'ln(|tan(x / 2) + 1|) / 2 - ln(|tan(x / 2) - 1|) / 2 + tan(x) / (2 cos(x))'",
+        "1 / (x^2 * sqrt(1 + x^2))        | -√(x² + 1) / x",
+        "1 / (x^4 * sqrt(x^2 + 1))        | (2 x² - 1) √(x² + 1) / (3 x³)",
     })
     void integrals(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(Integrator.integral(AST.formula(formula, RealField.INSTANCE), "x", RealField.INSTANCE)))

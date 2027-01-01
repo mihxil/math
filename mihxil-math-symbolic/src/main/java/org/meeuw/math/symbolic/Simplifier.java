@@ -216,7 +216,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * Whether there is a fraction in a denominator of the expression, like in {@code 1 / (1 + 1 / x)}.
      */
     private static <E extends AlgebraicElement<E>> boolean nested(Expression<E> expression, boolean inDenominator) {
-        if (expression instanceof IntPowerOperation<E> power) {
+        if (expression instanceof IntPowerOperation<E> || (expression instanceof BinaryOperation<E> p && p.getOperator() == POWER)) {
+            BinaryOperation<E> power = (BinaryOperation<E>) expression;
             boolean negative = power.getRight() instanceof Value<E> v && v.getValue() instanceof Number n && n.doubleValue() < 0;
             return (negative && inDenominator) || nested(power.getLeft(), inDenominator || negative);
         }
@@ -250,7 +251,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (!contains(expression, v -> true)) {
             return new Expression[]{expression, null};
         }
-        if (expression instanceof IntPowerOperation<E> power && power.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(r -> r[1].equals(BigInteger.ONE)).isPresent()) {
+        boolean isPower = expression instanceof IntPowerOperation<E> || (expression instanceof BinaryOperation<E> p && p.getOperator() == POWER);
+        if (isPower && ((BinaryOperation<E>) expression).getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(r -> r[1].equals(BigInteger.ONE)).isPresent()) {
+            BinaryOperation<E> power = (BinaryOperation<E>) expression;
             long n = rational(exponent.getValue()).get()[0].longValueExact();
             Expression<E>[] base = numeratorDenominator(power.getLeft());
             Expression<E> numerator = n > 0 ? base[0] : base[1];
@@ -312,8 +315,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The expression with its sines and cosines of sums and of multiples expanded, and multiplied out, like
      * {@code TrigExpand} of Mathematica: {@code sin(u + v) = sin(u) cos(v) + cos(u) sin(v)},
      * {@code cos(u + v) = cos(u) cos(v) - sin(u) sin(v)}, and {@code sin(n u)} as {@code sin(u + (n - 1) u)}, for
-     * integers {@code n} up to {@value #MAX_TRIG_EXPAND}. So {@code sin(2 x)} is {@code 2 cos(x) sin(x)}. Those
-     * products are then not made into multiple angles again, like {@link #simplify} does.
+     * integers {@code n} up to {@value #MAX_TRIG_EXPAND}. So {@code sin(2 x)} is {@code 2 cos(x) sin(x)}. Tangents of
+     * sums and multiples are those of their sines and cosines, {@code tan(u) = sin(u) / cos(u)}, so {@code tan(2 x)}
+     * is {@code 2 cos(x) sin(x) / (cos(x)² - sin(x)²)}. Those products are then not made into multiple angles again,
+     * like {@link #simplify} does.
      *
      * @param structure the structure of its elements
      * @return an expression of the same value, for any values of its variables (that it has a value for)
@@ -333,12 +338,16 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The expression with its products and powers of sines and cosines as sums of sines and cosines of multiple angles,
      * like {@code TrigReduce} of Mathematica: {@code sin(u) sin(v) = (cos(u - v) - cos(u + v)) / 2},
      * {@code cos(u) cos(v) = (cos(u - v) + cos(u + v)) / 2}, and {@code sin(u) cos(v) = (sin(u + v) + sin(u - v)) / 2}.
-     * So {@code sin(x)²} is {@code 1 / 2 - cos(2 x) / 2}. The reverse of {@link #trigExpand}.
+     * So {@code sin(x)²} is {@code 1 / 2 - cos(2 x) / 2}. The reverse of {@link #trigExpand}. Likewise of hyperbolic
+     * sines and cosines: {@code sinh(u) sinh(v) = (cosh(u + v) - cosh(u - v)) / 2},
+     * {@code cosh(u) cosh(v) = (cosh(u + v) + cosh(u - v)) / 2}, and {@code sinh(u) cosh(v) = (sinh(u + v) + sinh(u - v)) / 2},
+     * so {@code sinh(x)²} is {@code cosh(2 x) / 2 - 1 / 2}.
      *
      * @param structure the structure of its elements
      * @return an expression of the same value, for any values of its variables (that it has a value for)
      * @see <a href="https://reference.wolfram.com/language/ref/TrigReduce.html">Wolfram Language: TrigReduce</a>
      * @see <a href="https://en.wikipedia.org/wiki/List_of_trigonometric_identities#Product-to-sum_and_sum-to-product_identities">Wikipedia: List of trigonometric identities, Product-to-sum identities</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Hyperbolic_functions#Product_formulas">Wikipedia: Hyperbolic functions, Product formulas</a>
      * @since 1.1
      */
     public static <E extends AlgebraicElement<E>> Expression<E> trigReduce(Expression<E> expression, AlgebraicStructure<E> structure) {
@@ -1147,6 +1156,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 if (logarithms.isPresent()) {
                     return logarithms.get();
                 }
+            }
+            if ((operator == SINH || operator == COSH) && collect && sum(argument).isEmpty()) {
+                // sinh(0) = 0, cosh(0) = 1
+                return operator == SINH ? new LinkedHashMap<>() : constant(one);
             }
             if (collect && INVERSE.contains(operator)) {
                 Optional<Map<Monomial<E>, E>> inverse = inverse(operator, sum(argument));
@@ -3896,6 +3909,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 if (factor.getValue() > 0 && factor.getKey() instanceof UnaryOperation<E> unary
                     && (unary.getOperator() == SIN || unary.getOperator() == COS)) {
                     f = power(expanded(trigExpanded(unary.getOperator(), sum(unary.getOperand()))), factor.getValue());
+                } else if (factor.getKey() instanceof UnaryOperation<E> unary && unary.getOperator() == TAN && divisible
+                    && !trigExpanded(SIN, sum(unary.getOperand())).equals(sum(new UnaryOperation<>(SIN, unary.getOperand())))) {
+                    // tan(u) = sin(u) / cos(u), if those are expanded
+                    Map<Monomial<E>, E> u = sum(unary.getOperand());
+                    f = power(times(expanded(trigExpanded(SIN, u)), power(expanded(trigExpanded(COS, u)), -1)), factor.getValue());
                 } else {
                     f = new LinkedHashMap<>();
                     f.put(Monomial.of(factor.getKey(), factor.getValue()), one);
@@ -3960,38 +3978,48 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
             Map<Expression<E>, Long> rest = new LinkedHashMap<>();
             List<UnaryOperation<E>> trigonometric = new ArrayList<>();
+            List<UnaryOperation<E>> hyperbolic = new ArrayList<>();
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
                 if (factor.getValue() > 0 && factor.getValue() <= MAX_EXPONENT && factor.getKey() instanceof UnaryOperation<E> unary
-                    && (unary.getOperator() == SIN || unary.getOperator() == COS)) {
+                    && (TRIGONOMETRIC.contains(unary.getOperator()) || HYPERBOLIC.contains(unary.getOperator()))) {
                     for (long i = 0; i < factor.getValue(); i++) {
-                        trigonometric.add(unary);
+                        (TRIGONOMETRIC.contains(unary.getOperator()) ? trigonometric : hyperbolic).add(unary);
                     }
                 } else {
                     rest.put(factor.getKey(), factor.getValue());
                 }
             }
-            // a sum of terms with at most one sine or cosine each
-            Map<Monomial<E>, E> reduced = constant(one);
-            for (UnaryOperation<E> f : trigonometric) {
-                Map<Monomial<E>, E> next = new LinkedHashMap<>();
-                for (Map.Entry<Monomial<E>, E> t : reduced.entrySet()) {
-                    Optional<Expression<E>> g = t.getKey().factors().keySet().stream()
-                        .filter(e -> e instanceof UnaryOperation<E> unary && (unary.getOperator() == SIN || unary.getOperator() == COS))
-                        .findFirst();
-                    Map<Monomial<E>, E> single = new LinkedHashMap<>();
-                    single.put(g.map(e -> t.getKey().times(Monomial.of(e, -1))).orElse(t.getKey()), t.getValue());
-                    Map<Monomial<E>, E> product = g.isPresent()
-                        ? productToSum((UnaryOperation<E>) g.get(), f)
-                        : atom(f);
-                    next = plus(next, times(single, product));
-                }
-                reduced = next;
-            }
             Map<Monomial<E>, E> r = new LinkedHashMap<>();
             r.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
-            result = plus(result, times(r, reduced));
+            result = plus(result, times(r, times(productsToSums(trigonometric, TRIGONOMETRIC), productsToSums(hyperbolic, HYPERBOLIC))));
         }
         return result;
+    }
+
+    private static final Set<AlgebraicUnaryOperator> TRIGONOMETRIC = Set.of(SIN, COS);
+    private static final Set<AlgebraicUnaryOperator> HYPERBOLIC = Set.of(SINH, COSH);
+
+    /**
+     * The product of sines and cosines, or of hyperbolic sines and cosines, as a sum of terms with at most one each.
+     */
+    private Map<Monomial<E>, E> productsToSums(List<UnaryOperation<E>> factors, Set<AlgebraicUnaryOperator> family) {
+        Map<Monomial<E>, E> reduced = constant(one);
+        for (UnaryOperation<E> f : factors) {
+            Map<Monomial<E>, E> next = new LinkedHashMap<>();
+            for (Map.Entry<Monomial<E>, E> t : reduced.entrySet()) {
+                Optional<Expression<E>> g = t.getKey().factors().keySet().stream()
+                    .filter(e -> e instanceof UnaryOperation<E> unary && family.contains(unary.getOperator()))
+                    .findFirst();
+                Map<Monomial<E>, E> single = new LinkedHashMap<>();
+                single.put(g.map(e -> t.getKey().times(Monomial.of(e, -1))).orElse(t.getKey()), t.getValue());
+                Map<Monomial<E>, E> product = g.isPresent()
+                    ? productToSum((UnaryOperation<E>) g.get(), f)
+                    : atom(f);
+                next = plus(next, times(single, product));
+            }
+            reduced = next;
+        }
+        return reduced;
     }
 
     /**
@@ -4003,7 +4031,17 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Expression<E> sum = expression(plus(a, b));
         Expression<E> difference = expression(plus(a, negate(b)));
         Map<Monomial<E>, E> result;
-        if (f.getOperator() == SIN && g.getOperator() == SIN) {
+        if (HYPERBOLIC.contains(f.getOperator())) {
+            // sinh(a) sinh(b) = (cosh(a + b) - cosh(a - b)) / 2, cosh(a) cosh(b) = (cosh(a + b) + cosh(a - b)) / 2,
+            // sinh(a) cosh(b) = (sinh(a + b) + sinh(a - b)) / 2, and cosh(a) sinh(b) = (sinh(a + b) - sinh(a - b)) / 2
+            if (f.getOperator() == g.getOperator()) {
+                Map<Monomial<E>, E> coshDifference = sum(new UnaryOperation<>(COSH, difference));
+                result = plus(sum(new UnaryOperation<>(COSH, sum)), f.getOperator() == SINH ? negate(coshDifference) : coshDifference);
+            } else {
+                Map<Monomial<E>, E> sinhDifference = sum(new UnaryOperation<>(SINH, difference));
+                result = plus(sum(new UnaryOperation<>(SINH, sum)), f.getOperator() == SINH ? sinhDifference : negate(sinhDifference));
+            }
+        } else if (f.getOperator() == SIN && g.getOperator() == SIN) {
             result = plus(sum(new UnaryOperation<>(COS, difference)), negate(sum(new UnaryOperation<>(COS, sum))));
         } else if (f.getOperator() == COS && g.getOperator() == COS) {
             result = plus(sum(new UnaryOperation<>(COS, difference)), sum(new UnaryOperation<>(COS, sum)));

@@ -589,6 +589,21 @@ public final class Solver<E extends AlgebraicElement<E>> {
      */
     private List<Expression<E>> solve(Expression<E> left, Expression<E> right) {
         try {
+            return solveOtherwise(left, right);
+        } catch (RuntimeException e) {
+            Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
+            Expression<E> exponentials = hyperbolicExponentials(difference);
+            if (exponentials.equals(difference) || !structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+                throw e;
+            }
+            // with the hyperbolic functions written with exponentials, only if it can't be solved otherwise, as that
+            // gives simpler solutions, if it can
+            return substitutedIn(simplified(exponentials), e).orElseThrow(() -> e);
+        }
+    }
+
+    private List<Expression<E>> solveOtherwise(Expression<E> left, Expression<E> right) {
+        try {
             return Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, left, right), variable, structure);
         } catch (Simplifier.NotPolynomialException notPolynomial) {
             Optional<List<Expression<E>>> substituted = substituted(new BinaryOperation<>(SUBTRACTION, left, right), notPolynomial);
@@ -762,6 +777,32 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm,
      * Product, quotient, power, and root</a>
      */
+    /**
+     * The expression with its hyperbolic sines and cosines written as {@code sinh(u) = (exp(u) - exp(-u)) / 2} and
+     * {@code cosh(u) = (exp(u) + exp(-u)) / 2}, so that {@code sinh(x) / cosh(x) = 1 / 2} is a rational function of
+     * {@code exp(x)}, and {@code x = ln(3) / 2}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Hyperbolic_functions#Exponential_definitions">Wikipedia: Hyperbolic functions, Exponential definitions</a>
+     */
+    private Expression<E> hyperbolicExponentials(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary && (unary.getOperator() == SINH || unary.getOperator() == COSH)) {
+            // sinh(u) = (exp(u) - exp(-u)) / 2, cosh(u) = (exp(u) + exp(-u)) / 2
+            Expression<E> u = hyperbolicExponentials(unary.getOperand());
+            return new BinaryOperation<>(DIVISION, new BinaryOperation<>(unary.getOperator() == SINH ? SUBTRACTION : ADDITION,
+                new UnaryOperation<>(EXP, u), new UnaryOperation<>(EXP, new UnaryOperation<>(NEGATION, u))), two());
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(hyperbolicExponentials(power.getLeft()), power.getRight());
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), hyperbolicExponentials(unary.getOperand()));
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), hyperbolicExponentials(binary.getLeft()), hyperbolicExponentials(binary.getRight()));
+        }
+        return expression;
+    }
+
     private Expression<E> exponentials(Expression<E> expression) {
         if (!hasVariable(expression)) {
             return expression;
@@ -959,6 +1000,26 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         List<Expression<E>> terms = new ArrayList<>();
         terms(simplified(expression), false, terms);
+        // the factors may be fractions, like in (ln(1 + x) - ln(1 - x)) / 2: then all is multiplied by the least common
+        // multiple of their denominators
+        long multiple = 1;
+        for (Expression<E> term : terms) {
+            Expression<E> t = term instanceof UnaryOperation<E> negation && negation.getOperator() == NEGATION ? negation.getOperand() : term;
+            long q = 1;
+            if (hasVariable(t) && t instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure) && !hasVariable(product.getLeft())) {
+                q = fraction(product.getLeft()).map(f -> f[1]).orElse(1L);
+            } else if (hasVariable(t) && t instanceof BinaryOperation<E> quotient && quotient.getOperator() == DIVISION && !hasVariable(quotient.getRight())) {
+                OptionalDouble d = value(quotient.getRight());
+                q = d.isPresent() && d.getAsDouble() == Math.rint(d.getAsDouble()) && Math.abs(d.getAsDouble()) <= MAX_LOGARITHM_FACTOR ? Math.abs((long) d.getAsDouble()) : 1;
+            }
+            if (q > 1) {
+                multiple = multiple / BigInteger.valueOf(multiple).gcd(BigInteger.valueOf(q)).longValue() * q;
+            }
+        }
+        if (multiple > 1) {
+            terms.clear();
+            terms(simplified(Simplifier.expand(new BinaryOperation<>(MULTIPLICATION, number(multiple), expression), structure)), false, terms);
+        }
         Expression<E> numerator = number(1);
         Expression<E> denominator = number(1);
         Expression<E> constant = zero();
@@ -1134,6 +1195,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 throw new IllegalStateException("No value for " + y);
             });
             Expression<E> polynomial = replaced(simplified, powers, unknown);
+            if (Simplifier.contains(polynomial, v -> true) && hasDivision(polynomial)) {
+                // a rational function of y, as one fraction, of which the numerator is zero
+                polynomial = Simplifier.together(polynomial, structure);
+            }
             List<Expression<E>> result = new ArrayList<>();
             for (Expression<E> root : Simplifier.zeros(polynomial, y, structure)) {
                 result.addAll(isolated(kernel, root, unsolvable));
@@ -1141,6 +1206,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return Optional.of(result);
         }
         return Optional.empty();
+    }
+
+    private static <F extends AlgebraicElement<F>> boolean hasDivision(Expression<F> expression) {
+        if (expression instanceof BinaryOperation<F> binary) {
+            return binary.getOperator() == DIVISION || hasDivision(binary.getLeft()) || hasDivision(binary.getRight());
+        }
+        return expression instanceof UnaryOperation<F> unary && hasDivision(unary.getOperand());
     }
 
     /**
@@ -1567,6 +1639,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
                         () -> isolated(b, new BinaryOperation<>(DIVISION, lnValue, lnBase), unsolvable));
                 }
                 if (!inB) {
+                    Optional<long[]> fraction = fraction(b);
+                    if (fraction.isPresent()) {
+                        return fractionalPower(a, fraction.get()[0], fraction.get()[1], value, unsolvable);
+                    }
                     // uᵏ = c: u is one of the values of y for which yᵏ = c
                     String y = fresh("y");
                     Variable<E> unknown = new Variable<>(y, () -> {
@@ -1582,6 +1658,72 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         throw unsolvable;
+    }
+
+    /**
+     * The largest denominator of an exponent that {@link #fraction} finds: our choice.
+     */
+    private static final int MAX_DENOMINATOR = 24;
+
+    /**
+     * The exponent as a fraction {@code p / q}, with {@code q > 1}, if it is one (with {@code q} at most
+     * {@link #MAX_DENOMINATOR}).
+     */
+    private Optional<long[]> fraction(Expression<E> exponent) {
+        if (hasVariable(exponent)) {
+            return Optional.empty();
+        }
+        Optional<ComplexNumber> approximation = Simplifier.approximation(exponent);
+        if (approximation.isEmpty() || approximation.get().getImaginary().doubleValue() != 0) {
+            return Optional.empty();
+        }
+        double v = approximation.get().getReal().doubleValue();
+        if (v == Math.rint(v)) {
+            return Optional.empty();
+        }
+        for (long q = 2; q <= MAX_DENOMINATOR; q++) {
+            double p = v * q;
+            if (Math.abs(p - Math.rint(p)) < 1e-12 && BigInteger.valueOf(Math.round(p)).gcd(BigInteger.valueOf(q)).equals(BigInteger.ONE)) {
+                return Optional.of(new long[]{Math.round(p), q});
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * {@code u^(p / q) = c}: with {@code w = u^(1 / q)}, the principal root, {@code wᵖ = c} and {@code u = w^q}. Of the
+     * values of {@code w}, those that are principal roots: of real numbers, those that are not negative (a negative
+     * number has no such power), and of complex numbers, those with an argument larger than {@code -π / q}, and not
+     * larger than {@code π / q}. So {@code x^(2 / 3) = 4} is {@code x = 8}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Principal_value_of_complex_roots">Wikipedia: nth root, Principal value of complex roots</a>
+     */
+    private List<Expression<E>> fractionalPower(Expression<E> u, long p, long q, Expression<E> value, RuntimeException unsolvable) {
+        String y = fresh("y");
+        Variable<E> unknown = new Variable<>(y, () -> {
+            throw new IllegalStateException("No value for " + y);
+        });
+        Expression<E> power = p < 0
+            ? new BinaryOperation<>(DIVISION, number(1), new IntPowerOperation<>(unknown, number(-p)))
+            : new IntPowerOperation<>(unknown, number(p));
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> w : Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, power, value), y, structure)) {
+            Optional<ComplexNumber> approximation = Simplifier.approximation(w);
+            if (approximation.isEmpty()) {
+                throw unsolvable;
+            }
+            double re = approximation.get().getReal().doubleValue();
+            double im = approximation.get().getImaginary().doubleValue();
+            double argument = Math.atan2(im, re);
+            double limit = Math.PI / q;
+            boolean principal = structure instanceof ScalarField<?, ?>
+                ? re >= 0
+                : argument > -limit + 1e-12 && argument <= limit + 1e-12;
+            if (principal) {
+                result.addAll(isolated(u, new IntPowerOperation<>(w, number(q)), unsolvable));
+            }
+        }
+        return result;
     }
 
     /**
