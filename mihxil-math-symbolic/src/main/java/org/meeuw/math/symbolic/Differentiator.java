@@ -105,6 +105,11 @@ public final class Differentiator<E extends AlgebraicElement<E>> {
             Expression<E> u = application.getArgument();
             return times(divide(u, application), derivative(u));
         }
+        if (expression instanceof FunctionApplication<E> application && application.getFunction() instanceof SpecialFunction) {
+            // W(u)' = W(u) / (u (1 + W(u))) u', where u isn't 0 or -1/e, for both branches
+            Expression<E> u = application.getArgument();
+            return times(divide(application, times(u, plus(one, application))), derivative(u));
+        }
         throw new IllegalArgumentException("Can't differentiate " + ExpressionFormatter.unicode(expression));
     }
 

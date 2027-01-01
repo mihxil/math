@@ -361,7 +361,27 @@ public class Notebook {
         if (equals < 0) {
             return Optional.empty();
         }
-        return Optional.of(new Equation<>(expression(text.substring(0, equals), field), expression(text.substring(equals + 1), field)));
+        return Optional.of(new Equation<>(side(text.substring(0, equals), field), side(text.substring(equals + 1), field)));
+    }
+
+    /**
+     * A side of an equation: as it is parsed, not simplified, so that the solver knows where it has no value, like
+     * {@code x / x} for {@code x = 0}, or, if it is a command, like {@code D[x^2, x]}, what that gives.
+     */
+    private static <E extends AlgebraicElement<E>> Expression<E> side(String text, AlgebraicStructure<E> field) {
+        String trimmed = text.strip();
+        Matcher function = FUNCTION.matcher(trimmed);
+        if (!trimmed.isEmpty() && (!function.matches() || closing(trimmed, function.start(2) - 1) != trimmed.length() - 1 || parsed(function.group(1)))) {
+            return parse(trimmed, field);
+        }
+        return expression(text, field);
+    }
+
+    /**
+     * Whether {@code name[...]} is read by the parser: a sum over the roots of a polynomial, or one of its roots.
+     */
+    private static boolean parsed(String name) {
+        return name.equalsIgnoreCase("RootSum") || name.equalsIgnoreCase("Root");
     }
 
     static Expression<RealNumber> expression(String input) {
@@ -429,7 +449,7 @@ public class Notebook {
     }
 
     private static double number(String text) {
-        return value(expression(text)).doubleValue();
+        return value(expression(text), FIELD).doubleValue();
     }
 
     // tag::evaluate[]
@@ -443,8 +463,8 @@ public class Notebook {
             return Simplifier.simplify(parse(trimmed, field), field);
         }
         String name = function.group(1);
-        if (name.equalsIgnoreCase("RootSum")) {
-            // a sum over roots, which the parser reads
+        if (parsed(name)) {
+            // a sum over roots, or a root, which the parser reads
             return Simplifier.simplify(parse(trimmed, field), field);
         }
         List<String> arguments = arguments(function.group(2));
@@ -483,7 +503,7 @@ public class Notebook {
             }
             case "N" -> {
                 arity(name, arguments, 1);
-                yield new Value<>(value(expression(arguments.get(0), field)));
+                yield new Value<>(value(expression(arguments.get(0), field), field));
             }
             case "Plot" -> throw new IllegalArgumentException("Plot can only be on its own, not in another expression");
             case "Solve" -> throw new IllegalArgumentException("Solve can only be on its own, not in another expression");
@@ -515,9 +535,18 @@ public class Notebook {
         }
     }
 
-    private static <E extends AlgebraicElement<E>> E value(Expression<E> expression) {
+    @SuppressWarnings("unchecked")
+    private static <E extends AlgebraicElement<E>> E value(Expression<E> expression, AlgebraicStructure<E> field) {
         try {
             return expression.eval();
+        } catch (UnsupportedOperationException e) {
+            // like a root of a polynomial, of which the approximation is a real number
+            Optional<ComplexNumber> approximation = Simplifier.approximation(expression);
+            if (field == RealField.INSTANCE && approximation.isPresent()
+                && Math.abs(approximation.get().getImaginary().doubleValue()) <= 1e-9 * Math.max(1, Math.abs(approximation.get().getReal().doubleValue()))) {
+                return (E) DoubleElement.of(approximation.get().getReal().doubleValue());
+            }
+            throw new IllegalArgumentException(e.getMessage(), e);
         } catch (RuntimeException e) {
             // like 'No value for x in x'
             throw new IllegalArgumentException(e.getMessage(), e);

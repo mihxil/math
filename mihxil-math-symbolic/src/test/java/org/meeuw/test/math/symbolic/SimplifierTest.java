@@ -138,6 +138,15 @@ class SimplifierTest {
         "2 * ln(2) - ln(3)              ; ln(4 / 3)",
         "-2 * ln(2) - 2 * ln(5)         ; -2 ln(10)",
         "ln(1 / 2) + ln(4)              ; ln(2)",
+        "ln(4) / ln(2) - ln(8) / ln(2)  ; -1",
+        "ln(8) / ln(2)                  ; 3",
+        "x * ln(4) / ln(8)              ; 2 x / 3",
+        "ln(6) / ln(2)                  ; ln(6) / ln(2)",
+        "lambertw(2 * exp(2))           ; 2",
+        "lambertw(e)                    ; 1",
+        "lambertw(-1 / e)               ; -1",
+        "lambertwm1(-2 * exp(-2))       ; -2",
+        "lambertw(1)                    ; W(1)",
         "sqrt(5 - 2 * sqrt(6))          ; √3 - √2",
         "sqrt(2 + sqrt(3))              ; √2 / 2 + √6 / 2",
         "sqrt(1 + sqrt(2))              ; √(√2 + 1)",
@@ -503,6 +512,7 @@ class SimplifierTest {
         "tan(x)                         | 1 / cos(x)²",
         "x^x                            | ln(x) x^x + x^x",
         "2^x                            | 2^x ln(2)",
+        "lambertw(x)                    | W(x) / (x (W(x) + 1))",
     })
     void derivatives(String formula, String expected) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);

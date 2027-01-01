@@ -292,8 +292,44 @@ class SolverTest {
         }
     }
 
+    /**
+     * Equations of which the solutions need the Lambert W function, or roots of polynomials that can't be written with
+     * radicals, checked numerically. And equations with a product of which a factor has no value at a zero of another.
+     */
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^6 = x + 1", "x^5 = x + a", "abs(x - 1) + abs(x + 2) = 3", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = x cos(x)", "sqrt(x + 1) + sqrt(x + 2) + sqrt(x + 3) = 6"})
+    @CsvSource(delimiter = '|', value = {
+        "x * exp(x) = 1                | {x = W(1)}",
+        "x + ln(x) = 1                 | {x = 1}",
+        "exp(x) = 3 * x                | {x = -W(-1 / 3), x = -W₋₁(-1 / 3)}",
+        "x * exp(x) = -1 / 4           | {x = W₋₁(-1 / 4), x = W(-1 / 4)}",
+        "x * exp(x) = -1               | {}",
+        "exp(x) = x                    | {}",
+        "x = exp(-x)                   | {x = W(1)}",
+        "(2 * x + 1) * exp(3 * x) = 5  | {x = W(15 exp(3 / 2) / 2) / 3 - 1 / 2}",
+        "2 * x + 3 * ln(x) = 4         | {x = 3 W(2 exp(4 / 3) / 3) / 2}",
+        "x^5 = x + 1                   | {x = Root[α⁵ - α - 1, 1]}",
+        "x^5 - 5 * x + 1 = 0           | {x = Root[α⁵ - 5 α + 1, 1], x = Root[α⁵ - 5 α + 1, 2], x = Root[α⁵ - 5 α + 1, 3]}",
+        "x^6 = x + 1                   | {x = Root[α⁶ - α - 1, 1], x = Root[α⁶ - α - 1, 2]}",
+        "ln(x) / 2 + ln(x + 1) / 3 = 1 | {x = Root[α⁵ + 2 α⁴ + α³ - e⁶, 1]}",
+        "ln(x) * ln(x - 1) = 0         | {x = 2}",
+        "x * ln(x) = 0                 | {x = 1}",
+        "x * ln(x) - 2 * ln(x) = 0     | {x = 1, x = 2}",
+        "x / x = 1 + x                 | {}",
+    })
+    void special(String equation, String expected) {
+        Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
+        Solver.Solutions<RealNumber> solutions = Solver.solve(parsed, "x", RealField.INSTANCE);
+        assertThat(ExpressionFormatter.format(solutions.equations(), ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+        for (Equation<RealNumber> solution : solutions.equations()) {
+            Expression<RealNumber> difference = new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION,
+                Simplifier.substitute(parsed.left(), "x", solution.right()), Simplifier.substitute(parsed.right(), "x", solution.right()));
+            ComplexNumber value = Simplifier.approximation(difference).orElseThrow();
+            assertThat(Math.hypot(value.getReal().doubleValue(), value.getImaginary().doubleValue())).as(solution.toString()).isLessThan(1e-9);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"x^5 = x + a", "abs(x - 1) + abs(x + 2) = 3", "x = x", "sin(x) = x", "x exp(x) = x^2 + 1", "sin(x) = x cos(x)", "sqrt(x + 1) + sqrt(x + 2) + sqrt(x + 3) = 6"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);
@@ -317,13 +353,17 @@ class SolverTest {
         "x^2 + y + z = 1; x + y^2 + z = 1; x + y + z^2 = 1 | {{x = -√2 - 1, y = -√2 - 1, z = -√2 - 1}, {x = 0, y = 0, z = 1}, {x = 0, y = 1, z = 0}, {x = √2 - 1, y = √2 - 1, z = √2 - 1}, {x = 1, y = 0, z = 0}}",
         "x * y = x; y^2 = 1                            | {{x = 0, y = -1}, {y = 1}}",
         "x * y = 0                                     | {{x = 0}, {y = 0}}",
-        "x^5 - x - 1 = y; y = 0                        | {{x⁵ - x - 1 = 0, y = 0}}",
+        "x^5 - x - 1 = y; y = 0                        | {{x = Root[α⁵ - α - 1, 1], y = 0}}",
         "sqrt(x + y) = 3; x - y = 1                    | {{x = 5, y = 4}}",
         "sqrt(x) + sqrt(y) = 3; x + y = 5              | {{x = 1, y = 4}, {x = 4, y = 1}}",
         "x + 2 * y = 0; 2 * x + 4 * y = 0              | {{x = -2 y}}",
         "x^2 + y^2 = 4; y = x^2                        | {{x = -√(√17 / 2 - 1 / 2), y = √17 / 2 - 1 / 2}, {x = √(√17 / 2 - 1 / 2), y = √17 / 2 - 1 / 2}}",
-        "(x^5 - x - 1) * (x - 2) = 0; y = x            | {{x = y, y⁵ - y - 1 = 0}, {x = 2, y = 2}}",
-        "y^5 - y - 1 = 0; x^2 = y                      | {{x = -√y, y⁵ - y - 1 = 0}, {x = √y, y⁵ - y - 1 = 0}}",
+        "(x^5 - x - 1) * (x - 2) = 0; y = x            | {{x = Root[α⁵ - α - 1, 1], y = Root[α⁵ - α - 1, 1]}, {x = 2, y = 2}}",
+        "y^5 - y - 1 = 0; x^2 = y                      | {{x = -√Root[α⁵ - α - 1, 1], y = Root[α⁵ - α - 1, 1]}, {x = √Root[α⁵ - α - 1, 1], y = Root[α⁵ - α - 1, 1]}}",
+        "x^5 - x - 1 = y; y^5 - y - 1 = 0              | {{x = Root[β⁵ - β - Root[α⁵ - α - 1, 1] - 1, 1], y = Root[α⁵ - α - 1, 1]}}",
+        "2^x * 2^y = 8; x - y = 1                      | {{x = 2, y = 1}}",
+        "3^x * 3^y = 27; x - y = 1                     | {{x = 2, y = 1}}",
+        "ln(x) = y; x + y = 1                          | {{x = 1, y = 0}}",
         "x * z = 0; y * z = 0                          | {{x = 0, y = 0}, {z = 0}}",
         "x * y * z = 0; x + y + z = 1                  | {{x = 1 - z, y = 0}, {x = 1 - y, z = 0}, {x = 0, y = 1 - z}}",
         "(x - 1) * (y - 2) = 0; x + y = 4              | {{x = 1, y = 3}, {x = 2, y = 2}}",
@@ -379,7 +419,7 @@ class SolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sin(x) + y = 1; x = y", "x^5 - x - 1 = 0", "x^5 - x - 1 = y; y^5 - y - 1 = 0"})
+    @ValueSource(strings = {"sin(x) + y = 1; x = y", "sin(x) = y; x = 2 * y"})
     void unsolvableSystems(String equations) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
             .map(e -> AST.equation(e, RealField.INSTANCE))

@@ -378,6 +378,9 @@ public final class ExpressionFormatter {
             if (expression instanceof RootSum<?> sum) {
                 return rootSum(write(sum.getPolynomial()), write(sum.getSummand()));
             }
+            if (expression instanceof Root<?> root) {
+                return root(write(root.getPolynomial()), root.getIndex());
+            }
             return Written.of(String.valueOf(expression), ATOM);
         }
 
@@ -704,6 +707,14 @@ public final class ExpressionFormatter {
                     default -> "|" + argument.text() + "|";
                 }, ATOM);
             }
+            if (function instanceof SpecialFunction && (style == Style.LATEX || style == Style.MATHML)) {
+                // W(x), and W₋₁(x) with its branch as a subscript
+                boolean principal = function == SpecialFunction.LAMBERTW;
+                if (style == Style.LATEX) {
+                    return Written.of((principal ? "W" : "W_{-1}") + brackets(argument.text()), ATOM);
+                }
+                return Written.of(row((principal ? "<mi>W</mi>" : "<msub><mi>W</mi>" + row(mo("-") + "<mn>1</mn>") + "</msub>") + mo("\u2061") + brackets(argument.text())), ATOM);
+            }
             if (style == Style.MATHML) {
                 return Written.of(row("<mi>" + escape(function.name().toLowerCase()) + "</mi>" + mo("\u2061") + brackets(argument.text())), ATOM);
             }
@@ -723,6 +734,18 @@ public final class ExpressionFormatter {
                 case LATEX -> Written.of("\\sum_{" + polynomial.text() + " = 0} " + brackets(summand.text()), PRODUCT);
                 case MATHML -> Written.of(row("<munder>" + mo("∑") + row(polynomial.text() + mo("=") + "<mn>0</mn>") + "</munder>" + brackets(summand.text())), PRODUCT);
                 default -> Written.of("RootSum[" + polynomial.text() + ", " + summand.text() + "]", ATOM);
+            };
+        }
+
+        /**
+         * Like {@code Root[α⁵ - α - 1, 1]}, as in Mathematica, but with the variable of the root in it.
+         */
+        private Written root(Written polynomial, int index) {
+            return switch (style) {
+                case JAVA, JAVA_DOUBLE -> throw new IllegalArgumentException("Can't write a root of a polynomial in Java");
+                case LATEX -> Written.of("\\operatorname{Root}\\left[" + polynomial.text() + ", " + index + "\\right]", ATOM);
+                case MATHML -> Written.of(row("<mi>Root</mi>" + mo("[") + polynomial.text() + mo(",") + "<mn>" + index + "</mn>" + mo("]")), ATOM);
+                default -> Written.of("Root[" + polynomial.text() + ", " + index + "]", ATOM);
             };
         }
 

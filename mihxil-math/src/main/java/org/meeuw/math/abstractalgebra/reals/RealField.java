@@ -15,6 +15,8 @@
  */
 package org.meeuw.math.abstractalgebra.reals;
 
+import java.util.List;
+import java.util.NavigableSet;
 import java.util.Optional;
 
 
@@ -24,6 +26,9 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.*;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.numbers.DoubleOperations;
+import org.meeuw.math.operators.GenericFunction;
+import org.meeuw.math.operators.OperatorInterface;
+import org.meeuw.math.operators.SpecialFunction;
 import org.meeuw.math.text.FormatService;
 import org.meeuw.math.text.JavadocLinks;
 
@@ -99,6 +104,19 @@ public class RealField
         return new DoubleElement(value,
             nan ? Double.NaN : Math.abs(0.05 * value * random.nextDouble())
         );
+    }
+
+    /**
+     * Those of {@link ScalarField}, and the real branches of the Lambert W function, see {@link SpecialFunction}.
+     */
+    public static final NavigableSet<GenericFunction> FUNCTIONS = CollectionUtils.navigableSet(OperatorInterface.COMPARATOR, ScalarField.FUNCTIONS, List.of(SpecialFunction.LAMBERTW, SpecialFunction.LAMBERTWM1));
+
+    /**
+     * @since 1.1
+     */
+    @Override
+    public NavigableSet<GenericFunction> getSupportedFunctions() {
+        return FUNCTIONS;
     }
 
     @Override

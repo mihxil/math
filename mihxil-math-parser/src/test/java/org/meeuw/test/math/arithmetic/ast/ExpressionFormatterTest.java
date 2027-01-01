@@ -70,6 +70,9 @@ class ExpressionFormatterTest {
         "RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]",
         "2 * RootSum[β^2 - 2, -β * ln(x - β)] + x",
         "RootSum[α^2 - 2, RootSum[α^2 - 3, ln(x - α)]]",
+        "Root[α^5 - α - 1, 1] + x",
+        "Root[β^5 - β - Root[α^5 - α - 1, 1] - 1, 2]",
+        "lambertw(x) + lambertwm1(-1 / 4)",
     })
     void formulaIsParsedBack(String formula) {
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
@@ -206,6 +209,35 @@ class ExpressionFormatterTest {
         assertThat(ExpressionFormatter.mathml(sum)).contains("<munder><mo>∑</mo>");
         assertThatThrownBy(sum::eval).isInstanceOf(UnsupportedOperationException.class);
         assertThatThrownBy(() -> ExpressionFormatter.java(sum)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void root() {
+        Expression<RealNumber> parsed = AST.formula("Root[α^5 - α - 1, 1]", RealField.INSTANCE);
+        assertThat(parsed).isInstanceOf(Root.class);
+        Root<RealNumber> root = (Root<RealNumber>) parsed;
+        assertThat(root.getRoot().getName()).isEqualTo("α");
+        assertThat(root.getIndex()).isEqualTo(1);
+        assertThat(root.getPolynomial()).isEqualTo(AST.formula("α^5 - α - 1", RealField.INSTANCE));
+        assertThatThrownBy(() -> AST.formula("Root[α^5 - α - 1, 0]", RealField.INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> AST.formula("Root[α^5 - α - 1, x]", RealField.INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThat(ExpressionFormatter.unicode(root)).isEqualTo("Root[α⁵ - α - 1, 1]");
+        assertThat(ExpressionFormatter.latex(root)).isEqualTo("\\operatorname{Root}\\left[α^{5} - α - 1, 1\\right]");
+        assertThat(ExpressionFormatter.mathml(root)).contains("<mi>Root</mi>");
+        assertThatThrownBy(root::eval).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> ExpressionFormatter.java(root)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void lambertW() {
+        Expression<RealNumber> w = AST.formula("lambertw(x) + lambertwm1(-1 / 4)", RealField.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(w)).isEqualTo("W(x) + W₋₁(-1 / 4)");
+        assertThat(ExpressionFormatter.latex(w)).isEqualTo("W\\left(x\\right) + W_{-1}\\left(\\frac{-1}{4}\\right)");
+        assertThat(ExpressionFormatter.mathml(w)).contains("<msub><mi>W</mi>");
+        assertThat(AST.formula("lambertw(1)", RealField.INSTANCE).eval().doubleValue()).isCloseTo(0.5671432904097838, within(1e-15));
     }
 
     /**

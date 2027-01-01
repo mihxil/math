@@ -23,6 +23,7 @@ import java.util.function.ToLongFunction;
 import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumberField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
@@ -532,7 +533,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return quartic.get();
             }
         }
-        throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
+        return rootObjects(polynomial, variable)
+            .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly"));
     }
 
     /**
@@ -697,6 +699,27 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (expression instanceof UnaryOperation<F> unary && ComplexNumbers.INSTANCE.getSupportedUnaryOperators().contains(unary.getOperator())) {
                 return approximation(unary.getOperand()).map(operand -> unary.getOperator().apply(operand));
             }
+            if (expression instanceof Root<F> root) {
+                return Roots.approximation(root);
+            }
+            if (expression instanceof Variable<F> constant) {
+                // a constant, like e, or a variable, of which there is no value
+                return approximation(new Value<>(constant.eval()));
+            }
+            if (expression instanceof FunctionApplication<F> application) {
+                Optional<ComplexNumber> argument = approximation(application.getArgument());
+                if (argument.isEmpty()) {
+                    return Optional.empty();
+                }
+                double real = argument.get().getReal().doubleValue();
+                double imaginary = argument.get().getImaginary().doubleValue();
+                if (application.getFunction() == BasicFunction.ABS) {
+                    return Optional.of(ComplexNumber.of(Math.hypot(real, imaginary), 0));
+                }
+                if (application.getFunction() instanceof SpecialFunction special && Math.abs(imaginary) < 1e-12) {
+                    return Optional.of(ComplexNumber.of(special.applyAsDouble(real), 0));
+                }
+            }
         } catch (RuntimeException e) {
             // no value
         }
@@ -804,7 +827,57 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, minusB, root), twoA)),
                 simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(ADDITION, minusB, root), twoA)));
         }
-        throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
+        return rootObjects(polynomial, variable)
+            .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly"));
+    }
+
+    /**
+     * The names of the variable of a {@link Root}: the first that is not in its polynomial, in which may be other roots,
+     * like {@code Root[β⁵ - β - Root[α⁵ - α - 1, 1] - 1, 1]}.
+     */
+    private static final List<String> ROOTS = List.of("α", "β", "γ", "δ");
+
+    /**
+     * The zeros of a polynomial of which they can't be written with radicals, like those of {@code x⁵ - x - 1}, as
+     * {@link Root}s: {@code Root[α⁵ - α - 1, 1]}. Of real numbers only its real zeros, which are counted exactly if it
+     * has rational coefficients, with Sturm sequences, and otherwise from the approximations of all of its zeros. Empty
+     * if its coefficients have no values, like those of {@code x⁵ - a}.
+     */
+    private Optional<List<Expression<E>>> rootObjects(Map<Monomial<E>, E> polynomial, String variable) {
+        Expression<E> written = expression(polynomial);
+        String name = ROOTS.stream()
+            .filter(n -> !ExpressionFormatter.unicode(written).contains(n))
+            .findFirst()
+            .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(written) + " = 0 for " + variable + " exactly"));
+        Variable<E> alpha = new Variable<>(name, () -> {
+            throw new IllegalStateException("No value for " + name);
+        });
+        Expression<E> p = simplified(substitute(written, variable, alpha));
+        Optional<double[][]> coefficients = Roots.coefficients(p, name);
+        if (coefficients.isEmpty()) {
+            return Optional.empty();
+        }
+        double[] leading = coefficients.get()[coefficients.get().length - 1];
+        if (leading[1] == 0 && leading[0] < 0) {
+            // with a positive leading coefficient, which has the same roots
+            p = simplified(new UnaryOperation<>(NEGATION, p));
+        }
+        int count;
+        if (structure instanceof ScalarField<?, ?>) {
+            Optional<Polynomial<RationalNumber>> rational = univariate(polynomial, variable);
+            if (rational.isPresent()) {
+                count = AlgebraicNumberField.realRoots(rational.get()).size();
+            } else {
+                count = Roots.realCount(p, name).orElse(0);
+            }
+        } else {
+            count = Roots.roots(coefficients.get()).size();
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (int k = 1; k <= count; k++) {
+            result.add(new Root<>(alpha, p, k));
+        }
+        return Optional.of(result);
     }
 
     private Expression<E> simplified(Expression<E> expression) {
@@ -1053,6 +1126,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             Predicate<Variable<?>> free = v -> !v.getName().equals(sum.getRoot().getName()) && predicate.test(v);
             return contains(sum.getPolynomial(), free) || contains(sum.getSummand(), free);
         }
+        if (expression instanceof Root<?> root) {
+            Predicate<Variable<?>> free = v -> !v.getName().equals(root.getRoot().getName()) && predicate.test(v);
+            return contains(root.getPolynomial(), free);
+        }
         return false;
     }
 
@@ -1202,7 +1279,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 }
                 return atom(new FunctionApplication<>(BasicFunction.ABS, expression(argument)));
             }
-            return atom(new FunctionApplication<>(application.getFunction(), simplify(application.getArgument())));
+            Expression<E> argument = simplify(application.getArgument());
+            if (application.getFunction() instanceof SpecialFunction special) {
+                Optional<Expression<E>> value = lambertW(special, argument);
+                if (value.isPresent()) {
+                    return sum(value.get());
+                }
+            }
+            return atom(new FunctionApplication<>(application.getFunction(), argument));
         }
         if (expression instanceof RootSum<E> rootSum) {
             return atom(Integrator.logarithmicSum(rootSum, structure)
@@ -1213,6 +1297,34 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     private Expression<E> simplify(Expression<E> expression) {
         return written(sum(expression));
+    }
+
+    /**
+     * The value of a branch of the Lambert W function if it is an integer {@code c}: if its argument is
+     * {@code c eᶜ}, like {@code W(e) = 1}, {@code W(-1/e) = -1}, or {@code W(2 e²) = 2}. Which integer is found from
+     * the approximation, and whether it is checked exactly.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Lambert_W_function#Special_values">Wikipedia: Lambert W function, Special values</a>
+     */
+    private Optional<Expression<E>> lambertW(SpecialFunction function, Expression<E> argument) {
+        Optional<ComplexNumber> approximation = approximation(argument);
+        if (approximation.isEmpty() || Math.abs(approximation.get().getImaginary().doubleValue()) > 1e-12) {
+            return Optional.empty();
+        }
+        double w;
+        try {
+            w = function.applyAsDouble(approximation.get().getReal().doubleValue());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        long c = Math.round(w);
+        if (Math.abs(w - c) > 1e-9 || Math.abs(c) > 100) {
+            return Optional.empty();
+        }
+        Expression<E> value = new Value<>(integer(BigInteger.valueOf(c)));
+        Expression<E> difference = simplified(new BinaryOperation<>(SUBTRACTION, argument,
+            new BinaryOperation<>(MULTIPLICATION, value, new UnaryOperation<>(EXP, value))));
+        return isZero(difference) ? Optional.of(value) : Optional.empty();
     }
 
     /**
@@ -1441,7 +1553,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             group.getValue().keySet().forEach(result::remove);
             for (Map.Entry<Expression<E>, E> logarithm : logarithms) {
                 Map<Expression<E>, Long> factors = new LinkedHashMap<>(group.getKey().factors());
-                factors.put(new UnaryOperation<>(LN, logarithm.getKey()), 1L);
+                // the rest may have it too, like ln(2) in ln(4) / ln(2) - ln(8) / ln(2), which is -ln(2) / ln(2)
+                if (factors.merge(new UnaryOperation<>(LN, logarithm.getKey()), 1L, Long::sum) == 0) {
+                    factors.remove(new UnaryOperation<>(LN, logarithm.getKey()));
+                }
                 add(result, new Monomial<>(Collections.unmodifiableMap(factors)), logarithm.getValue());
             }
         }
@@ -1663,7 +1778,104 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return trigonometricFactors(numberRoots(powers(roots(absolutes(result)))), false);
+        return trigonometricFactors(numberRoots(powers(roots(absolutes(logarithmQuotients(result))))), false);
+    }
+
+    /**
+     * The terms with the quotient of the logarithms of two integers that are powers of the same integer, as the quotient
+     * of those powers: {@code ln(8) / ln(2)} is {@code 3}, and {@code ln(4) / ln(8)} is {@code 2 / 3}, like
+     * {@code Simplify} of Mathematica does.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Change_of_base">Wikipedia: Logarithm, Change of base</a>
+     */
+    private Map<Monomial<E>, E> logarithmQuotients(Map<Monomial<E>, E> sum) {
+        Map<Monomial<E>, E> result = null;
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Map<Expression<E>, Long> factors = new LinkedHashMap<>(term.getKey().factors());
+            long ratioNumerator = 1;
+            long ratioDenominator = 1;
+            boolean changed = false;
+            boolean found = true;
+            while (found) {
+                found = false;
+                for (Map.Entry<Expression<E>, Long> numerator : factors.entrySet()) {
+                    Optional<BigInteger[]> p = numerator.getValue() > 0 ? integerLogarithm(numerator.getKey()) : Optional.empty();
+                    if (p.isEmpty()) {
+                        continue;
+                    }
+                    for (Map.Entry<Expression<E>, Long> denominator : factors.entrySet()) {
+                        Optional<BigInteger[]> q = denominator.getValue() < 0 ? integerLogarithm(denominator.getKey()) : Optional.empty();
+                        if (q.isPresent() && q.get()[0].equals(p.get()[0])) {
+                            ratioNumerator *= p.get()[1].longValueExact();
+                            ratioDenominator *= q.get()[1].longValueExact();
+                            Expression<E> n = numerator.getKey();
+                            Expression<E> d = denominator.getKey();
+                            if (factors.merge(n, -1L, Long::sum) == 0) {
+                                factors.remove(n);
+                            }
+                            if (factors.merge(d, 1L, Long::sum) == 0) {
+                                factors.remove(d);
+                            }
+                            found = changed = true;
+                            break;
+                        }
+                    }
+                    if (found) {
+                        break;
+                    }
+                }
+            }
+            if (changed) {
+                if (result == null) {
+                    result = new LinkedHashMap<>();
+                    for (Map.Entry<Monomial<E>, E> before : sum.entrySet()) {
+                        if (before == term) {
+                            break;
+                        }
+                        result.put(before.getKey(), before.getValue());
+                    }
+                }
+                // the ratio as a quotient of integers, as that is exact also if the coefficients are not
+                Map<Monomial<E>, E> rest = new LinkedHashMap<>();
+                rest.put(new Monomial<>(Collections.unmodifiableMap(factors)), term.getValue());
+                Map<Monomial<E>, E> ratio = sum(new BinaryOperation<>(DIVISION, new Value<>(integer(BigInteger.valueOf(ratioNumerator))), new Value<>(integer(BigInteger.valueOf(ratioDenominator)))));
+                for (Map.Entry<Monomial<E>, E> product : times(rest, ratio).entrySet()) {
+                    add(result, product.getKey(), product.getValue());
+                }
+            } else if (result != null) {
+                add(result, term.getKey(), term.getValue());
+            }
+        }
+        if (result == null) {
+            return sum;
+        }
+        result.values().removeIf(this::isZero);
+        return result;
+    }
+
+    /**
+     * Of the logarithm of an integer {@code n > 1}, the smallest integer {@code r} of which it is a power, and which power:
+     * {@code {2, 3}} of {@code ln(8)}.
+     */
+    private Optional<BigInteger[]> integerLogarithm(Expression<E> expression) {
+        if (!(expression instanceof UnaryOperation<E> ln) || ln.getOperator() != LN || !(ln.getOperand() instanceof Value<E> value)) {
+            return Optional.empty();
+        }
+        Optional<BigInteger[]> rational = rational(value.getValue());
+        if (rational.isEmpty() || !rational.get()[1].equals(BigInteger.ONE) || rational.get()[0].compareTo(BigInteger.ONE) <= 0
+            || rational.get()[0].bitLength() > MAX_LOGARITHM_BITS) {
+            return Optional.empty();
+        }
+        BigInteger n = rational.get()[0];
+        for (int m = n.bitLength(); m >= 2; m--) {
+            BigInteger r = BigInteger.valueOf(Math.round(Math.pow(n.doubleValue(), 1.0 / m)));
+            for (BigInteger candidate : List.of(r.subtract(BigInteger.ONE), r, r.add(BigInteger.ONE))) {
+                if (candidate.compareTo(BigInteger.ONE) > 0 && candidate.pow(m).equals(n)) {
+                    return Optional.of(new BigInteger[] {candidate, BigInteger.valueOf(m)});
+                }
+            }
+        }
+        return Optional.of(new BigInteger[] {n, BigInteger.ONE});
     }
 
     /**

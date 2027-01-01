@@ -123,19 +123,29 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * Starts the polynomial of a {@link RootSum}.
+     * Starts the polynomial of a {@link RootSum}, or of a {@link Root}.
      *
      * @return the unknowns of the polynomial of a sum around it, if it is in one
      */
     private List<Map<String, Variable<E>>> startRootSum(Token name) throws ParseException {
-        if (!"rootsum".equalsIgnoreCase(name.image)) {
-            throw new ParseException("Unknown " + name.image + "[...], only RootSum[polynomial, summand] is known");
+        if (!"rootsum".equalsIgnoreCase(name.image) && !isRoot(name)) {
+            throw new ParseException("Unknown " + name.image + "[...], only RootSum[polynomial, summand] and Root[polynomial, k] are known");
         }
         List<Map<String, Variable<E>>> outer = Arrays.asList(unknowns, outerRoots);
         unknowns = new LinkedHashMap<>();
         outerRoots = new LinkedHashMap<>();
         return outer;
     }
+
+    private boolean isRoot(Token name) {
+        return "root".equalsIgnoreCase(name.image);
+    }
+
+    /**
+     * The name before the brackets that are being parsed, once its first argument is: whether it is {@code Root}, of
+     * which the second is a number.
+     */
+    private Token bracketed;
 
     /**
      * Ends the polynomial of a {@link RootSum}: its root is the one name in it that is not a constant.
@@ -636,13 +646,14 @@ UnaryOperation<E> signedFunction() :
 
 /**
  * RootSum[α^3 + α + 1, ln(x - α) / (3 * α^2 + 1)]: the sum over the roots α of the polynomial, of which α is the only
- * name that is not a constant.
+ * name that is not a constant. Or Root[α^5 - α - 1, 1]: its first root.
  */
-RootSum<E> rootSum() :
+Expression<E> rootSum() :
 {
       Token name;
+      Token index = null;
       Expression<E> polynomial;
-      Expression<E> summand;
+      Expression<E> summand = null;
       List<Map<String, Variable<E>>> outer;
       Variable<E> root;
       Variable<E> previous;
@@ -654,13 +665,23 @@ RootSum<E> rootSum() :
     {
       root = root(name, outer);
       previous = roots.put(root.getName(), root);
+      bracketed = name;
     }
-    <COMMA> summand = sum() <RBRACKET>
+    <COMMA>
+    (
+      LOOKAHEAD({ bracketed != null && isRoot(bracketed) }) index = <NUMBER>
+    |
+      summand = sum()
+    )
+    <RBRACKET>
     {
       if (previous == null) {
         roots.remove(root.getName());
       } else {
         roots.put(root.getName(), previous);
+      }
+      if (index != null) {
+        return new Root<>(root, polynomial, Integer.parseInt(index.image));
       }
       return new RootSum<>(root, polynomial, summand);
     }

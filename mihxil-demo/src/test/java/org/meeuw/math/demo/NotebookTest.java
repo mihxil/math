@@ -184,7 +184,7 @@ class NotebookTest {
         "real      | 'Solve[{x + y = 1}, {y, x}]' | '{{y = 1 - x}}'",
         "real      | 'Solve[{x + y = a, x - y = b}, {x, y}]' | '{{x = a / 2 + b / 2, y = a / 2 - b / 2}}'",
         "real      | 'Solve[{x^2 + y^2 = 1, x + y = 3}]' | '{}'",
-        "real      | 'Solve[{x^5 - x - 1 = y, y = 0}]' | '{{x⁵ - x - 1 = 0, y = 0}}'",
+        "real      | 'Solve[{x^5 - x - 1 = y, y = 0}]' | '{{x = Root[α⁵ - α - 1, 1], y = 0}}'",
         "algebraic | 'Solve[{x^2 + y^2 = 1, x + y = 3}]' | '{{x = 3 / 2 - √7 i / 2, y = 3 / 2 + √7 i / 2}, {x = 3 / 2 + √7 i / 2, y = 3 / 2 - √7 i / 2}}'",
         "real      | Solve[sqrt(x + 1) = x - 1]  | {x = 3}",
         "algebraic | Solve[sqrt(x + 2) = x]      | {x = 2}",
@@ -201,7 +201,7 @@ class NotebookTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Solve[x^2]", "Solve[x = y]", "Solve[sin(x) = x]", "Solve[x^5 = x + 1]", "Solve[x^5 = x + 1]", "Solve[1 = 1]", "Solve[x = 1, 2]", "x = 1 = 2", "Solve[x = 1] + 1", "D[Solve[x = 1], x]"})
+    @ValueSource(strings = {"Solve[x^2]", "Solve[x = y]", "Solve[sin(x) = x]", "Solve[x exp(x) = x^2 + 1]", "Solve[1 = 1]", "Solve[x = 1, 2]", "x = 1 = 2", "Solve[x = 1] + 1", "D[Solve[x = 1], x]"})
     void equationsWrong(String input) {
         assertThatThrownBy(() -> Notebook.evaluate(input, "real")).isInstanceOf(IllegalArgumentException.class);
     }

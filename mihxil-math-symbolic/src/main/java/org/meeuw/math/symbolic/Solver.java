@@ -27,11 +27,13 @@ import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.exceptions.MathException;
 import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
 import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.operators.BasicFunction;
+import org.meeuw.math.operators.SpecialFunction;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
@@ -949,7 +951,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         List<Expression<F>> zeros = new ArrayList<>();
         for (Expression<F> found : solver.solve(equation.left(), equation.right())) {
             Expression<F> zero = solver.periodLast(found);
-            if (!zeros.contains(zero)) {
+            if (!zeros.contains(zero) && defined(equation, variable, zero, structure)) {
                 zeros.add(zero);
             }
         }
@@ -962,6 +964,47 @@ public final class Solver<E extends AlgebraicElement<E>> {
             result.add(new Equation<>(x, zero));
         }
         return new Solutions<>(List.copyOf(result), List.copyOf(solver.integers));
+    }
+
+    /**
+     * Whether both sides of the equation have a value for this value of the variable, if it is a number: not if one of
+     * them is, like {@code ln(x) ln(x - 1)} for {@code x = 1}, a product with a logarithm of zero, or, of real numbers, if
+     * it is not real, like with a logarithm of a negative number. That is found from the {@link Simplifier#approximation
+     * approximations}, so a value without one, like one with other variables, is.
+     */
+    private static <F extends AlgebraicElement<F>> boolean defined(Equation<F> equation, String variable, Expression<F> value, AlgebraicStructure<F> structure) {
+        for (Expression<F> side : List.of(equation.left(), equation.right())) {
+            Optional<ComplexNumber> approximation;
+            Expression<F> substituted;
+            try {
+                substituted = Simplifier.substitute(side, variable, value);
+                approximation = Simplifier.approximation(substituted);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            if (approximation.isEmpty()) {
+                if (!Simplifier.contains(substituted, v -> structure.getConstant(v.getName()).isEmpty())) {
+                    // no approximation, maybe as it has none, like ln(0)
+                    try {
+                        substituted.eval();
+                    } catch (MathException e) {
+                        return false;
+                    } catch (RuntimeException e) {
+                        // can't be evaluated, like a root of a polynomial
+                    }
+                }
+                continue;
+            }
+            double real = approximation.get().getReal().doubleValue();
+            double imaginary = approximation.get().getImaginary().doubleValue();
+            if (!Double.isFinite(real) || !Double.isFinite(imaginary)) {
+                return false;
+            }
+            if (structure instanceof ScalarField<?, ?> && Math.abs(imaginary) > 1e-9 * Math.max(1, Math.abs(real))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -1006,11 +1049,15 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (roots.isPresent()) {
                 return roots.get();
             }
+            Optional<List<Expression<E>>> lambert = lambertW(new BinaryOperation<>(SUBTRACTION, left, right));
+            if (lambert.isPresent()) {
+                return lambert.get();
+            }
             if (!hasVariable(right)) {
-                return isolated(left, right, notPolynomial);
+                return isolatedOrFactored(left, right, notPolynomial);
             }
             if (!hasVariable(left)) {
-                return isolated(right, left, notPolynomial);
+                return isolatedOrFactored(right, left, notPolynomial);
             }
             // √u = v: u = v², if v isn't negative for it
             if (left instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
@@ -1036,6 +1083,185 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 }
                 return isolated(expanded, zero(), notPolynomial);
             }
+        }
+    }
+
+    /**
+     * The zeros of an expression with one exponential or logarithm of a linear function of the variable, in which it is
+     * linear, with coefficients that are linear in the variable too, with the Lambert W function, see
+     * {@link SpecialFunction#LAMBERTW}. Each is written as {@code (a x + b) e^(c x + d) = k}:
+     * {@code p exp(c x + d) + q x + r = 0} is {@code (q x + r) e^(-c x - d) = -p}, and
+     * {@code q x + r + p ln(m x + n) = 0} is {@code (m x + n) e^((q x + r) / p) = 1}. With {@code t = c (x + b / a)} that
+     * is {@code t eᵗ = K}, with {@code K = k c e^(c b / a - d) / a}, so {@code t = W(K)}, and, of real numbers, also
+     * {@code t = W₋₁(K)}, if {@code -1/e < K < 0}, and none if {@code K < -1/e}. So {@code x eˣ = 1} has the solution
+     * {@code x = W(1)}, and {@code x + ln(x) = 1} has {@code x = W(e)}, which is {@code 1}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Lambert_W_function#Solving_equations">Wikipedia: Lambert W function, Solving equations</a>
+     */
+    private Optional<List<Expression<E>>> lambertW(Expression<E> difference) {
+        if (!(structure instanceof ScalarField<?, ?>) || !structure.getSupportedFunctions().contains(SpecialFunction.LAMBERTW)
+            || !structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+            return Optional.empty();
+        }
+        try {
+            Expression<E> simplified = simplified(difference);
+            Set<Expression<E>> kernels = new LinkedHashSet<>();
+            lambertKernels(simplified, kernels);
+            if (kernels.size() != 1) {
+                return Optional.empty();
+            }
+            UnaryOperation<E> kernel = (UnaryOperation<E>) kernels.iterator().next();
+            Optional<Expression<E>[]> argument = linear(kernel.getOperand());
+            if (argument.isEmpty()) {
+                return Optional.empty();
+            }
+            String k = "#l";
+            Variable<E> unknown = new Variable<>(k, () -> {
+                throw new IllegalStateException("No value for " + k);
+            });
+            Expression<E> replaced = simplified(Integrator.replace(simplified, kernel, unknown));
+            // replaced = P + Q #l, with P and Q linear in x
+            Expression<E> q = simplified(Differentiator.derivative(replaced, k, structure));
+            if (Simplifier.contains(q, v -> v.getName().equals(k))) {
+                return Optional.empty();
+            }
+            Expression<E> p = simplified(Simplifier.substitute(replaced, k, zero()));
+            Optional<Expression<E>[]> linearP = linear(p);
+            Optional<Expression<E>[]> linearQ = linear(q);
+            if (linearP.isEmpty() || linearQ.isEmpty()) {
+                return Optional.empty();
+            }
+            Expression<E> a;
+            Expression<E> b;
+            Expression<E> c;
+            Expression<E> d;
+            Expression<E> value;
+            if (kernel.getOperator() == EXP) {
+                Expression<E> c0 = argument.get()[0];
+                Expression<E> d0 = argument.get()[1];
+                if (isZero(linearQ.get()[0]) && !isZero(linearP.get()[0])) {
+                    // q0 e^(c x + d) + p1 x + p0 = 0: (p1 x + p0) e^(-c x - d) = -q0
+                    a = linearP.get()[0];
+                    b = linearP.get()[1];
+                    c = new UnaryOperation<>(NEGATION, c0);
+                    d = new UnaryOperation<>(NEGATION, d0);
+                    value = new UnaryOperation<>(NEGATION, linearQ.get()[1]);
+                } else if (isZero(linearP.get()[0]) && !isZero(linearQ.get()[0])) {
+                    // (q1 x + q0) e^(c x + d) = -p0
+                    a = linearQ.get()[0];
+                    b = linearQ.get()[1];
+                    c = c0;
+                    d = d0;
+                    value = new UnaryOperation<>(NEGATION, p);
+                } else {
+                    return Optional.empty();
+                }
+            } else {
+                // p1 x + p0 + q0 ln(m x + n) = 0: (m x + n) e^((p1 x + p0) / q0) = 1
+                if (!isZero(linearQ.get()[0]) || isZero(linearP.get()[0])) {
+                    return Optional.empty();
+                }
+                a = argument.get()[0];
+                b = argument.get()[1];
+                c = new BinaryOperation<>(DIVISION, linearP.get()[0], q);
+                d = new BinaryOperation<>(DIVISION, linearP.get()[1], q);
+                value = number(1);
+            }
+            return Optional.of(productLog(simplified(a), simplified(b), simplified(c), simplified(d), simplified(value)));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The solutions of {@code (a x + b) e^(c x + d) = k}, see {@link #lambertW(Expression)}.
+     */
+    private List<Expression<E>> productLog(Expression<E> a, Expression<E> b, Expression<E> c, Expression<E> d, Expression<E> k) {
+        if (isZero(c)) {
+            return List.of();
+        }
+        Expression<E> bOverA = new BinaryOperation<>(DIVISION, b, a);
+        Expression<E> argument = simplified(new BinaryOperation<>(DIVISION,
+            new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, k, c),
+                new UnaryOperation<>(EXP, new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(MULTIPLICATION, c, bOverA), d))), a));
+        OptionalDouble value = value(argument);
+        List<SpecialFunction> branches = new ArrayList<>();
+        if (value.isEmpty() || value.getAsDouble() >= 0) {
+            branches.add(SpecialFunction.LAMBERTW);
+        } else if (value.getAsDouble() >= -1 / Math.E - 1e-15) {
+            branches.add(SpecialFunction.LAMBERTWM1);
+            if (Math.abs(value.getAsDouble() + 1 / Math.E) > 1e-12) {
+                branches.add(SpecialFunction.LAMBERTW);
+            }
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (SpecialFunction branch : branches) {
+            // x = t / c - b / a
+            result.add(simplified(new BinaryOperation<>(SUBTRACTION,
+                new BinaryOperation<>(DIVISION, new FunctionApplication<>(branch, argument), c), bOverA)));
+        }
+        return result;
+    }
+
+    /**
+     * The exponentials and logarithms in the expression of which the argument has the variable.
+     */
+    private void lambertKernels(Expression<E> expression, Set<Expression<E>> kernels) {
+        if (expression instanceof UnaryOperation<E> unary && (unary.getOperator() == EXP || unary.getOperator() == LN) && hasVariable(unary.getOperand())) {
+            kernels.add(expression);
+            return;
+        }
+        if (expression instanceof IntPowerOperation<E> power && !hasVariable(power.getLeft()) && hasVariable(power.getRight())) {
+            // like 2^x, with which it is not solved here: two of them
+            kernels.add(expression);
+            kernels.add(power.getLeft());
+            return;
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            lambertKernels(binary.getLeft(), kernels);
+            lambertKernels(binary.getRight(), kernels);
+        } else if (expression instanceof UnaryOperation<E> unary) {
+            lambertKernels(unary.getOperand(), kernels);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            lambertKernels(application.getArgument(), kernels);
+        }
+    }
+
+    /**
+     * Of {@code c x + d}, with {@code c} and {@code d} without the variable, {@code {c, d}}.
+     */
+    @SuppressWarnings("unchecked")
+    private Optional<Expression<E>[]> linear(Expression<E> expression) {
+        Expression<E> c = simplified(Differentiator.derivative(expression, variable, structure));
+        if (hasVariable(c)) {
+            return Optional.empty();
+        }
+        Expression<E> d = simplified(new BinaryOperation<>(SUBTRACTION, expression, new BinaryOperation<>(MULTIPLICATION, c,
+            new Variable<>(variable, () -> {
+                throw new IllegalStateException("No value for " + variable);
+            }))));
+        if (hasVariable(d)) {
+            return Optional.empty();
+        }
+        return Optional.of(new Expression[] {c, d});
+    }
+
+    /**
+     * The values for which the expression is the value, see {@link #isolated}, or, if that can't be done, and it is
+     * zero, for which one of its factors is, like {@code x ln(x) - 2 ln(x) = ln(x) (x - 2)}.
+     */
+    private List<Expression<E>> isolatedOrFactored(Expression<E> expression, Expression<E> value, RuntimeException unsolvable) {
+        try {
+            return isolated(expression, value, unsolvable);
+        } catch (RuntimeException e) {
+            if (!isZero(value)) {
+                throw e;
+            }
+            Expression<E> factored = Simplifier.factor(expression, structure);
+            if (factored.equals(expression) || !(factored instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure))) {
+                throw e;
+            }
+            return isolated(factored, value, unsolvable);
         }
     }
 
