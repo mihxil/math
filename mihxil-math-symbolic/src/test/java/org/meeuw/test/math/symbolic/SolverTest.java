@@ -191,6 +191,21 @@ class SolverTest {
         "sin(x) cos(x) = 0        | {x = π n, x = π / 2 + π n}, n ∈ ℤ",
         "sin(x)^2 - sin(x) cos(x) = 0 | {x = π n, x = π / 4 + π n}, n ∈ ℤ",
         "sin(2 x) = cos(x)        | {x = π / 6 + 2 π n, x = 5 π / 6 + 2 π n, x = π / 2 + 2 π n, x = -π / 2 + 2 π n}, n ∈ ℤ",
+        "4^x - 2^x = 2            | {x = 1}",
+        "9^x - 4 * 3^x + 3 = 0    | {x = 0, x = 1}",
+        "8^x = 4^(x + 1)          | {x = 2}",
+        "4^x = 8                  | {x = 3 / 2}",
+        "2^x * 3^x = 6            | {x = 1}",
+        "2^x = 3^(x - 1)          | {x = -ln(3) / (ln(2) - ln(3))}",
+        "exp(x) = 12              | {x = ln(12)}",
+        "4^x + 2^x = -1           | {}",
+        "sinh(x) = 1              | {x = ln(√2 + 1)}",
+        "cosh(x) = 2              | {x = -ln(√3 + 2), x = ln(√3 + 2)}",
+        "cosh(x) = 0              | {}",
+        "'abs(x - 2) = 3'         | {x = -1, x = 5}",
+        "'abs(x^2 - 5) = 4'       | {x = -3, x = -1, x = 1, x = 3}",
+        "'abs(2 x + 1) = -1'      | {}",
+        "sqrt(x + 7) - sqrt(x) = 1 | {x = 9}",
     })
     void functions(String equation, String expected) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE)

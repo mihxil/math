@@ -1933,7 +1933,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     /**
      * A number as a fraction of integers, numerator and denominator, if it is one, exactly.
      */
-    private Optional<BigInteger[]> rational(E value) {
+    Optional<BigInteger[]> rational(E value) {
         return rationalValue(value);
     }
 

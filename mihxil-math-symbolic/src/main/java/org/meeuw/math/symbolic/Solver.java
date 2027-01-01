@@ -18,14 +18,17 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
+import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
+import org.meeuw.math.operators.BasicFunction;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
@@ -343,6 +346,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (substituted.isPresent()) {
                 return substituted.get();
             }
+            Optional<List<Expression<E>>> logarithms = logarithms(left, right);
+            if (logarithms.isPresent()) {
+                return logarithms.get();
+            }
             Optional<List<Expression<E>>> roots = rootsSquared(left, right);
             if (roots.isPresent()) {
                 return roots.get();
@@ -399,6 +406,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
         // as it is, and simplified, which may have other functions, like cos(2 x) for 2 sin(x)² - 1, and so expanded
         // again, with the squares of cosines as 1 - sin², or the other way around
         List<Expression<E>> forms = new ArrayList<>(List.of(expression, simplified(expression)));
+        if (structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+            Expression<E> exponentials = exponentials(expression);
+            if (!exponentials.equals(expression)) {
+                forms.add(simplified(exponentials));
+            }
+        }
         if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS))) {
             Expression<E> expanded = Simplifier.trigExpand(expression, structure);
             forms.add(squares(expanded, COS, SIN));
@@ -412,6 +425,151 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS, TAN))) {
             return tangent(Simplifier.trigExpand(expression, structure), unsolvable);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The largest prime that a base is divided by, to write its logarithm as one of primes. Our choice, to keep that
+     * cheap: what is left is a factor of which the logarithm is taken itself.
+     */
+    private static final int MAX_PRIME = 10_000;
+
+    /**
+     * The expression with powers {@code aᵘ} of which the exponent has the variable, and the base not, written as
+     * {@code exp(u ln(a))}, and of a rational base with the logarithms of its prime factors: {@code ln(4)} is
+     * {@code 2 ln(2)}, so that {@code 4ˣ} is {@code exp(2 x ln(2))}, which is {@code exp(x ln(2))²}, see
+     * {@link #power(UnaryOperation, UnaryOperation)}: powers with a common base.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation#Powers_via_logarithms">Wikipedia: Exponentiation, Powers
+     * via logarithms</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm,
+     * Product, quotient, power, and root</a>
+     */
+    private Expression<E> exponentials(Expression<E> expression) {
+        if (!hasVariable(expression)) {
+            return expression;
+        }
+        if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
+            && !hasVariable(power.getLeft()) && hasVariable(power.getRight())) {
+            Optional<Expression<E>> ln = logarithm(power.getLeft());
+            if (ln.isPresent()) {
+                return new UnaryOperation<>(EXP, new BinaryOperation<>(MULTIPLICATION, exponentials(power.getRight()), ln.get()));
+            }
+            return expression;
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(exponentials(power.getLeft()), power.getRight());
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), exponentials(unary.getOperand()));
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), exponentials(binary.getLeft()), exponentials(binary.getRight()));
+        }
+        return expression;
+    }
+
+    /**
+     * The logarithm of a positive number, of a rational one as a sum of the logarithms of its prime factors, like
+     * {@code 2 ln(2) - ln(3)} of {@code 4 / 3}.
+     */
+    private Optional<Expression<E>> logarithm(Expression<E> number) {
+        OptionalDouble value = value(number);
+        if (value.isEmpty() || value.getAsDouble() <= 0) {
+            return Optional.empty();
+        }
+        Optional<BigInteger[]> rational = Optional.empty();
+        try {
+            rational = simplifier.rational(simplified(number).eval());
+        } catch (RuntimeException e) {
+            // not a number
+        }
+        if (rational.isEmpty()) {
+            return Optional.of(new UnaryOperation<>(LN, number));
+        }
+        Map<BigInteger, Long> exponents = new TreeMap<>();
+        primes(rational.get()[0], 1, exponents);
+        primes(rational.get()[1], -1, exponents);
+        Expression<E> result = null;
+        for (Map.Entry<BigInteger, Long> prime : exponents.entrySet()) {
+            if (prime.getValue() == 0) {
+                continue;
+            }
+            Expression<E> term = new BinaryOperation<>(MULTIPLICATION, number(prime.getValue()), new UnaryOperation<>(LN, new Value<>(simplifier.integer(prime.getKey()))));
+            result = result == null ? term : new BinaryOperation<>(ADDITION, result, term);
+        }
+        return Optional.of(result == null ? zero() : result);
+    }
+
+    private static void primes(BigInteger n, long sign, Map<BigInteger, Long> exponents) {
+        BigInteger rest = n.abs();
+        for (long p = 2; p <= MAX_PRIME && rest.compareTo(BigInteger.ONE) > 0; p++) {
+            BigInteger prime = BigInteger.valueOf(p);
+            while (rest.mod(prime).signum() == 0) {
+                rest = rest.divide(prime);
+                exponents.merge(prime, sign, Long::sum);
+            }
+        }
+        if (rest.compareTo(BigInteger.ONE) > 0) {
+            exponents.merge(rest, sign, Long::sum);
+        }
+    }
+
+    /**
+     * The values of the variable for which {@code left = right}, if both are products of powers with the variable in
+     * their exponents, and of positive numbers: then so are their logarithms, which are sums, like
+     * {@code x ln(2) = (x - 1) ln(3)} of {@code 2ˣ = 3ˣ⁻¹}, that may be solved as polynomials.
+     */
+    private Optional<List<Expression<E>>> logarithms(Expression<E> left, Expression<E> right) {
+        if (!structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+            return Optional.empty();
+        }
+        if (isZero(right) && left instanceof BinaryOperation<E> difference && difference.getOperator() == SUBTRACTION) {
+            // a - b = 0
+            return logarithms(difference.getLeft(), difference.getRight());
+        }
+        Optional<Expression<E>> l = logarithmOfProduct(left);
+        Optional<Expression<E>> r = logarithmOfProduct(right);
+        if (l.isEmpty() || r.isEmpty()) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, l.get(), r.get()), variable, structure));
+        } catch (UnsupportedOperationException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The logarithm of a product of positive factors, as a sum, if it is one: of powers {@code aᵘ}, with a positive
+     * base, of exponentials, and of positive numbers.
+     */
+    private Optional<Expression<E>> logarithmOfProduct(Expression<E> expression) {
+        if (!hasVariable(expression)) {
+            return logarithm(expression);
+        }
+        if (expression instanceof UnaryOperation<E> exp && exp.getOperator() == EXP) {
+            return Optional.of(exp.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if ((binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER)) {
+                if (!hasVariable(binary.getLeft())) {
+                    return logarithm(binary.getLeft()).map(ln -> new BinaryOperation<>(MULTIPLICATION, binary.getRight(), ln));
+                }
+                if (!hasVariable(binary.getRight())) {
+                    return logarithmOfProduct(binary.getLeft()).map(ln -> new BinaryOperation<>(MULTIPLICATION, binary.getRight(), ln));
+                }
+                return Optional.empty();
+            }
+            if (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION) {
+                Optional<Expression<E>> a = logarithmOfProduct(binary.getLeft());
+                Optional<Expression<E>> b = logarithmOfProduct(binary.getRight());
+                if (a.isEmpty() || b.isEmpty()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new BinaryOperation<>(binary.getOperator() == MULTIPLICATION ? ADDITION : SUBTRACTION, a.get(), b.get()));
+            }
         }
         return Optional.empty();
     }
@@ -776,7 +934,27 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return negative(value) ? List.of() : squared(u, value);
             }
             if (operator == EXP) {
-                return negative(value) || isZero(value) ? List.of() : isolated(u, new UnaryOperation<>(LN, value), unsolvable);
+                if (negative(value) || isZero(value)) {
+                    return List.of();
+                }
+                return simplest(
+                    () -> isolated(u, new UnaryOperation<>(LN, value), unsolvable),
+                    () -> isolated(u, logarithm(value).orElseGet(() -> new UnaryOperation<>(LN, value)), unsolvable));
+            }
+            if (operator == SINH && structure.getSupportedUnaryOperators().containsAll(List.of(LN, SQRT))) {
+                // asinh(c) = ln(c + √(c² + 1))
+                return isolated(u, new UnaryOperation<>(LN, new BinaryOperation<>(ADDITION, value,
+                    new UnaryOperation<>(SQRT, new BinaryOperation<>(ADDITION, new IntPowerOperation<>(value, number(2)), number(1))))), unsolvable);
+            }
+            if (operator == COSH && structure instanceof ScalarField<?, ?> && structure.getSupportedUnaryOperators().containsAll(List.of(LN, SQRT))) {
+                // ±acosh(c) = ±ln(c + √(c² - 1)), if c ≥ 1
+                OptionalDouble c = value(value);
+                if (c.isPresent() && c.getAsDouble() < 1) {
+                    return List.of();
+                }
+                Expression<E> acosh = new UnaryOperation<>(LN, new BinaryOperation<>(ADDITION, value,
+                    new UnaryOperation<>(SQRT, new BinaryOperation<>(SUBTRACTION, new IntPowerOperation<>(value, number(2)), number(1)))));
+                return plusMinus(u, simplified(acosh), unsolvable);
             }
             if (operator == LN) {
                 return isolated(u, new UnaryOperation<>(EXP, value), unsolvable);
@@ -817,6 +995,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             throw unsolvable;
         }
+        if (expression instanceof FunctionApplication<E> abs && abs.getFunction() == BasicFunction.ABS && structure instanceof ScalarField<?, ?>) {
+            // |u| = c: u = ±c, if c isn't negative
+            return negative(value) ? List.of() : plusMinus(abs.getArgument(), simplified(value), unsolvable);
+        }
         if (expression instanceof BinaryOperation<E> binary) {
             Expression<E> a = binary.getLeft();
             Expression<E> b = binary.getRight();
@@ -828,6 +1010,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             if (operator == SUBTRACTION && inA != inB) {
                 return inA ? isolated(a, new BinaryOperation<>(ADDITION, value, b), unsolvable) : isolated(b, new BinaryOperation<>(SUBTRACTION, a, value), unsolvable);
+            }
+            if ((operator == ADDITION || operator == SUBTRACTION) && inA && inB) {
+                // like x ln(2) + x ln(3) = c: a polynomial, maybe
+                try {
+                    return Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, expression, value), variable, structure);
+                } catch (Simplifier.NotPolynomialException notPolynomial) {
+                    throw unsolvable;
+                }
             }
             if (Simplifier.isMultiplication(operator, structure)) {
                 if (inA && inB) {
@@ -868,7 +1058,11 @@ public final class Solver<E extends AlgebraicElement<E>> {
                             return isolated(b, exponent, unsolvable);
                         }
                     }
-                    return isolated(b, new BinaryOperation<>(DIVISION, new UnaryOperation<>(LN, value), new UnaryOperation<>(LN, a)), unsolvable);
+                    Expression<E> lnValue = logarithm(value).orElseGet(() -> new UnaryOperation<>(LN, value));
+                    Expression<E> lnBase = logarithm(a).orElseGet(() -> new UnaryOperation<>(LN, a));
+                    return simplest(
+                        () -> isolated(b, new BinaryOperation<>(DIVISION, new UnaryOperation<>(LN, value), new UnaryOperation<>(LN, a)), unsolvable),
+                        () -> isolated(b, new BinaryOperation<>(DIVISION, lnValue, lnBase), unsolvable));
                 }
                 if (!inB) {
                     // uᵏ = c: u is one of the values of y for which yᵏ = c
@@ -886,6 +1080,51 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         throw unsolvable;
+    }
+
+    /**
+     * Of the solutions with logarithms as they are ({@code ln(12)}), and with logarithms of primes, which may cancel
+     * ({@code ln(8) / ln(2)} is {@code 3 ln(2) / ln(2)}, so {@code 3}), those with the fewest logarithms, the first if
+     * that is a tie.
+     */
+    private List<Expression<E>> simplest(Supplier<List<Expression<E>>> plain, Supplier<List<Expression<E>>> primes) {
+        List<Expression<E>> first = plain.get();
+        List<Expression<E>> second;
+        try {
+            second = primes.get();
+        } catch (RuntimeException e) {
+            return first;
+        }
+        return logarithms(second) < logarithms(first) ? second : first;
+    }
+
+    private static <F extends AlgebraicElement<F>> int logarithms(List<Expression<F>> expressions) {
+        return expressions.stream().mapToInt(Solver::logarithms).sum();
+    }
+
+    private static <F extends AlgebraicElement<F>> int logarithms(Expression<F> expression) {
+        if (expression instanceof UnaryOperation<F> unary) {
+            return (unary.getOperator() == LN ? 1 : 0) + logarithms(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            return logarithms(binary.getLeft()) + logarithms(binary.getRight());
+        }
+        return 0;
+    }
+
+    /**
+     * The values of the variable for which {@code u = -c} or {@code u = c}, once if {@code c} is zero.
+     */
+    private List<Expression<E>> plusMinus(Expression<E> u, Expression<E> c, RuntimeException unsolvable) {
+        List<Expression<E>> result = new ArrayList<>(isolated(u, new UnaryOperation<>(NEGATION, c), unsolvable));
+        if (!isZero(c)) {
+            for (Expression<E> solution : isolated(u, c, unsolvable)) {
+                if (!result.contains(solution)) {
+                    result.add(solution);
+                }
+            }
+        }
+        return result;
     }
 
     /**
