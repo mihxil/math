@@ -124,6 +124,23 @@ public class RationalNumber extends Number
         this.denominator = adenominator.divide(gcd);
     }
 
+    /**
+     * Of a numerator and a positive denominator without common divisors, so they need not be divided by their greatest
+     * common divisor, which is what takes the most time.
+     */
+    private RationalNumber(@NonNull BigInteger numerator, @NonNull @NotZero BigInteger denominator, boolean reduced) {
+        assert reduced && denominator.signum() > 0 && numerator.gcd(denominator).equals(BigInteger.ONE) || numerator.signum() == 0 && denominator.equals(BigInteger.ONE);
+        this.numerator = numerator;
+        this.denominator = denominator;
+    }
+
+    private static RationalNumber reduced(BigInteger numerator, BigInteger denominator) {
+        if (numerator.signum() == 0) {
+            return ZERO;
+        }
+        return new RationalNumber(numerator, denominator, true);
+    }
+
     @Override
     public @NonNull RationalNumbers getStructure() {
         return RationalNumbers.INSTANCE;
@@ -147,7 +164,7 @@ public class RationalNumber extends Number
         if (numerator.equals(BigInteger.ZERO)) {
             throw new DivisionByZeroException("Denominator cannot be zero", "reciprocal(" + this + ")");
         }
-        return new RationalNumber(denominator, numerator);
+        return numerator.signum() < 0 ? reduced(denominator.negate(), numerator.negate()) : reduced(denominator, numerator);
     }
 
     @Override
@@ -157,13 +174,12 @@ public class RationalNumber extends Number
             if (numerator.equals(BigInteger.ZERO)) {
                 throw new IllegalPowerException("Cannot take negative exponent (" + exponent + ") of zero", BasicAlgebraicIntOperator.POWER.stringify(toString(), Integer.toString(exponent)));
             }
-            return new RationalNumber(
-                denominator.pow(positiveExponent),
-                numerator.pow(positiveExponent));
+            return reciprocal().pow(positiveExponent);
         } else if (exponent == 0) {
             return ONE;
         } else {
-            return new RationalNumber(
+            // powers of numbers without common divisors have none either
+            return reduced(
                 numerator.pow(exponent),
                 denominator.pow(exponent));
         }
@@ -247,7 +263,7 @@ public class RationalNumber extends Number
         if (!n.multiply(n).equals(numerator) || !d.multiply(d).equals(denominator)) {
             throw new IllegalSqrtException("Not the square of a rational number", "√(" + this + ")");
         }
-        return new RationalNumber(n, d);
+        return reduced(n, d);
     }
 
     @Override
@@ -266,7 +282,7 @@ public class RationalNumber extends Number
 
     @Override
     public RationalNumber sqr() {
-        return new RationalNumber(numerator.multiply(numerator), denominator.multiply(denominator));
+        return reduced(numerator.multiply(numerator), denominator.multiply(denominator));
     }
 
     @Override
@@ -283,16 +299,35 @@ public class RationalNumber extends Number
 
     @Override
     public RationalNumber plus(RationalNumber summand) {
-        return new RationalNumber(
-            numerator.multiply(summand.denominator).add(summand.numerator.multiply(denominator)),
-            denominator.multiply(summand.denominator)
-        );
+        return sum(numerator, denominator, summand.numerator, summand.denominator);
+    }
+
+    /**
+     * {@code a / b + c / d}, of fractions without common divisors, reduced with greatest common divisors of smaller
+     * numbers than those of the numerator and denominator of the sum: with {@code g = gcd(b, d)}, it is
+     * {@code t / (b / g · d)}, with {@code t = a · (d / g) + c · (b / g)}, and {@code t} can only have common divisors
+     * with {@code g}, so it is reduced by {@code gcd(t, g)}. (Our own explanation.)
+     */
+    private static RationalNumber sum(BigInteger a, BigInteger b, BigInteger c, BigInteger d) {
+        if (b.equals(BigInteger.ONE) && d.equals(BigInteger.ONE)) {
+            return reduced(a.add(c), BigInteger.ONE);
+        }
+        BigInteger g = b.gcd(d);
+        if (g.equals(BigInteger.ONE)) {
+            return reduced(a.multiply(d).add(c.multiply(b)), b.multiply(d));
+        }
+        BigInteger bg = b.divide(g);
+        BigInteger t = a.multiply(d.divide(g)).add(c.multiply(bg));
+        BigInteger h = t.gcd(g);
+        if (h.equals(BigInteger.ONE)) {
+            return reduced(t, bg.multiply(d));
+        }
+        return reduced(t.divide(h), bg.multiply(d.divide(h)));
     }
 
     @Override
     public RationalNumber negation() {
-        return new RationalNumber(
-                numerator.multiply(IntegerUtils.MINUS_ONE), denominator);
+        return reduced(numerator.negate(), denominator);
     }
 
     @Override
@@ -303,7 +338,7 @@ public class RationalNumber extends Number
 
     @Override
     public RationalNumber minus(RationalNumber subtrahend) {
-        return plus(subtrahend.times(-1));
+        return sum(numerator, denominator, subtrahend.numerator.negate(), subtrahend.denominator);
     }
 
     public BigDecimalElement toBigDecimalElement() {
@@ -330,18 +365,35 @@ public class RationalNumber extends Number
 
     @Override
     public RationalNumber times(RationalNumber multiplier) {
-        return new RationalNumber(
-                numerator.multiply(multiplier.numerator),
-                denominator.multiply(multiplier.denominator)
-        );
+        return product(numerator, denominator, multiplier.numerator, multiplier.denominator);
+    }
+
+    /**
+     * {@code a / b · c / d}, of fractions without common divisors, reduced crosswise, with greatest common divisors of
+     * smaller numbers than those of the numerator and denominator of the product: {@code gcd(a, d)} and
+     * {@code gcd(c, b)}, as {@code a} and {@code b}, and {@code c} and {@code d}, have none already. (Our own
+     * explanation.)
+     */
+    private static RationalNumber product(BigInteger a, BigInteger b, BigInteger c, BigInteger d) {
+        if (a.signum() == 0 || c.signum() == 0) {
+            return ZERO;
+        }
+        BigInteger g = a.gcd(d);
+        BigInteger h = c.gcd(b);
+        if (!g.equals(BigInteger.ONE)) {
+            a = a.divide(g);
+            d = d.divide(g);
+        }
+        if (!h.equals(BigInteger.ONE)) {
+            c = c.divide(h);
+            b = b.divide(h);
+        }
+        return reduced(a.multiply(c), b.multiply(d));
     }
 
     @Override
     public RationalNumber times(BigInteger multiplier) {
-        return new RationalNumber(
-                numerator.multiply(multiplier),
-                denominator
-        );
+        return product(numerator, denominator, multiplier, BigInteger.ONE);
     }
 
     @Override
@@ -439,7 +491,7 @@ public class RationalNumber extends Number
 
     @Override
     public RationalNumber abs() {
-        return new RationalNumber(numerator.abs(), denominator);
+        return reduced(numerator.abs(), denominator);
     }
 
     @Override

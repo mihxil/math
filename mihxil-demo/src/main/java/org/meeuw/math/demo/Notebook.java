@@ -27,6 +27,8 @@ import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
+import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
@@ -57,7 +59,9 @@ import org.meeuw.math.text.configuration.UncertaintyConfiguration;
  * {@link ComplexAlgebraicNumbers algebraic numbers}, if that is the {@code field}: then {@code i} is the imaginary unit,
  * numbers, also square roots, are exact, so {@code sqrt(2) * sqrt(8)} is {@code 4} and {@code sqrt(-4)} is
  * {@code 2 i}, and they are written with square roots and {@code i}. There are no functions like {@code sin} then, and
- * {@code N} gives the exact value.
+ * {@code N}, on its own, gives the value as a complex number of doubles, see {@link Simplifier#approximation}, also
+ * of cube roots of complex numbers, that are not calculated exactly, like {@code ∛(-1 / 2 + √3 i / 2)} (in another
+ * expression, it gives the exact value).
  * <p>
  * Like {@link DateParser}, it runs in the browser, or is a REST service of the demo server.
  *
@@ -139,6 +143,15 @@ public class Notebook {
         if (plot.isPresent()) {
             return new Result(plot.get()[1], null, null, null, plot.get()[0]);
         }
+        Optional<Expression<ComplexNumber>> numeric = numeric(input, structure);
+        if (numeric.isPresent()) {
+            return new Result(
+                ExpressionFormatter.unicode(numeric.get()),
+                ExpressionFormatter.formula(numeric.get()),
+                ExpressionFormatter.latex(numeric.get()),
+                ExpressionFormatter.mathml(numeric.get()),
+                null);
+        }
         Optional<List<List<Equation<?>>>> system = system(input, structure);
         if (system.isPresent()) {
             return new Result(
@@ -175,6 +188,35 @@ public class Notebook {
             ExpressionFormatter.latex(result),
             ExpressionFormatter.mathml(result),
             null);
+    }
+
+    /**
+     * Of the algebraic numbers, if {@code N[expression]} is entered on its own: the value of the expression as a complex
+     * number of doubles, see {@link Simplifier#approximation}, as it can't be an algebraic number.
+     *
+     * @throws IllegalArgumentException if it has no such value, like if it has a variable
+     */
+    static Optional<Expression<ComplexNumber>> numeric(String input, AlgebraicStructure<?> field) {
+        Matcher function = FUNCTION.matcher(input.strip());
+        if (field != ComplexAlgebraicNumbers.INSTANCE || !function.matches() || !function.group(1).equals("N")) {
+            return Optional.empty();
+        }
+        List<String> arguments = arguments(function.group(2));
+        arity("N", arguments, 1);
+        Expression<?> expression = expression(arguments.get(0), field);
+        ComplexNumber value = Simplifier.approximation(expression)
+            .orElseThrow(() -> new IllegalArgumentException("No numerical value of " + ExpressionFormatter.unicode(written(expression, field))));
+        return Optional.of(new Value<>(ComplexNumber.of(part(value.getReal()), part(value.getImaginary()))));
+    }
+
+    /**
+     * The real or imaginary part of an approximation: {@code 0} if it is not larger than its uncertainty (that of the
+     * rounding errors), like the imaginary part of the sum of two conjugate complex numbers, and exactly an integer if
+     * it is one as a double, so that {@code 1 i} is written as {@code i}, and else the double.
+     */
+    private static RealNumber part(RealNumber part) {
+        double value = Math.abs(part.getValue()) <= part.getUncertainty() ? 0 : part.getValue();
+        return value == Math.rint(value) ? DoubleElement.exactly(value) : DoubleElement.of(value);
     }
 
     private static boolean solve(String input) {

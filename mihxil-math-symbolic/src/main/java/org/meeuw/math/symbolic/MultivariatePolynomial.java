@@ -406,9 +406,12 @@ final class MultivariatePolynomial {
     private static final int HEURISTIC_GCD_TRIES = 6;
 
     /**
-     * The largest number of bits of the numbers with which {@link #heuristicGcd} calculates, about. Our choice.
+     * The largest number of bits of the numbers with which {@link #heuristicGcd} calculates, about. Our choice: as each
+     * variable that is evaluated makes the coefficients about {@code ξ} times larger, a lower limit, like {@code 20 000},
+     * is soon reached, and then the much slower pseudo-remainders are used, while with this one, greatest common
+     * divisors that reached that took 5 to 870 ms (measured by us).
      */
-    private static final int HEURISTIC_GCD_MAX_BITS = 20_000;
+    private static final int HEURISTIC_GCD_MAX_BITS = 5_000_000;
 
     /**
      * The greatest common divisor of two polynomials, primitive, with a positive leading coefficient: by the

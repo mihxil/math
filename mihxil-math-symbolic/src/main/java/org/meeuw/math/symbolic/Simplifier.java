@@ -531,9 +531,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * {@code y⁴ + p y² + q y + r}, which, for a positive zero {@code m} of the resolvent cubic
      * {@code 8 m³ + 8 p m² + (2 p² - 8 r) m - q²}, is {@code (y² + p / 2 + m)² - 2 m (y - q / (4 m))²}: the product of
      * {@code y² ± √(2 m) y + p / 2 + m ∓ q / (2 √(2 m))}, of which the zeros are
-     * {@code y = (∓√(2 m) ± √(-2 p - 2 m ± 2 q / √(2 m))) / 2}. Of real numbers only the real ones. Empty if the
-     * resolvent can't be solved exactly, or has no positive zero (then {@code q = 0}, and it is a polynomial in
-     * {@code y²}).
+     * {@code y = (∓√(2 m) ± √(-2 p - 2 m ± 2 q / √(2 m))) / 2}. Of real numbers only the real ones. If
+     * {@code q = 0}, {@code y⁴ + p y² + r} is a polynomial in {@code y²}, of which the zeros are those of the
+     * quadratic, and their square roots. Empty if the resolvent can't be solved exactly, or has no positive zero.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Quartic_function#Ferrari's_solution">Wikipedia: Quartic function,
      * Ferrari's solution</a>
@@ -551,8 +551,24 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         E r = ADDITION.apply(SUBTRACTION.apply(ADDITION.apply(d, MULTIPLICATION.apply(fraction(-1, 4), MULTIPLICATION.apply(a, c))),
                 MULTIPLICATION.apply(fraction(3, 256), MULTIPLICATION.apply(a2, a2))),
             MULTIPLICATION.apply(fraction(1, 16), MULTIPLICATION.apply(a2, b)));
+        Expression<E> shift = new Value<>(DIVISION.apply(a, integer(BigInteger.valueOf(4))));
         if (isZero(q)) {
-            return Optional.empty();
+            // y⁴ + p y² + r, with x for y
+            Map<Monomial<E>, E> depressed = new LinkedHashMap<>();
+            depressed.put(Monomial.of(x, 4), one);
+            if (!isZero(p)) {
+                depressed.put(Monomial.of(x, 2), p);
+            }
+            if (!isZero(r)) {
+                depressed.put(Monomial.one(), r);
+            }
+            List<Expression<E>> ys;
+            try {
+                ys = zeros(depressed, variable);
+            } catch (UnsupportedOperationException e) {
+                return Optional.empty();
+            }
+            return Optional.of(ys.stream().map(y -> simplified(new BinaryOperation<>(SUBTRACTION, y, shift))).toList());
         }
         Map<Monomial<E>, E> resolvent = new LinkedHashMap<>();
         resolvent.put(Monomial.of(x, 3), integer(BigInteger.valueOf(8)));
@@ -582,7 +598,6 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         boolean real = structure instanceof ScalarField<?, ?>;
         Expression<E> rootTwoM = simplified(new UnaryOperation<>(SQRT, new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.TWO)), m)));
-        Expression<E> shift = new Value<>(DIVISION.apply(a, integer(BigInteger.valueOf(4))));
         List<Expression<E>> result = new ArrayList<>();
         for (int sign : new int[]{1, -1}) {
             // y² + s √(2 m) y + p / 2 + m - s q / (2 √(2 m)) = 0

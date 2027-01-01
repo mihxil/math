@@ -136,6 +136,23 @@ class NotebookTest {
         assertThat(Notebook.evaluate(input, "algebraic")).contains("\"text\":\"" + ExpressionFormatter.unicode(written));
     }
 
+    /**
+     * {@code N} on its own gives, of the algebraic numbers, the value as a complex number of doubles, also of cube
+     * roots of complex numbers, which are not calculated exactly.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "N[sqrt(2)]                                        | 1.414213562373095",
+        "N[sqrt(2) + i]                                    | 1.414213562373095 + i",
+        "N[(-1/2 + sqrt(3) * i / 2)^(1/3)]                 | 0.766044443118978 + 0.642787609686539i",
+        "N[(-1/2 + sqrt(3) * i / 2)^(1/3) + (-1/2 - sqrt(3) * i / 2)^(1/3)] | 1.532088886237956",
+        "N[-i]                                             | -i",
+        "N[5]                                              | 5",
+    })
+    void algebraicNumeric(String input, String expected) {
+        assertThat(Notebook.result(input, "algebraic").text()).isEqualTo(expected);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"sin(x)", "N[x]", "x +", "exp(x)"})
     void algebraicWrong(String input) {

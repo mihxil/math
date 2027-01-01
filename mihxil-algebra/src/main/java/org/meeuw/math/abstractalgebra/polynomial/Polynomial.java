@@ -546,7 +546,8 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
      * The resultant of this polynomial {@code A} and an other {@code B}: {@code lc(A)^deg(B)} times the product of the
      * values of {@code B} at the roots of {@code A}, which is zero if and only if they have a common root. By the
      * Euclidean algorithm: {@code res(A, B) = (-1)^(deg(A) deg(B)) lc(B)^(deg(A) - deg(R)) res(B, R)}, with {@code R}
-     * the remainder of {@code A} divided by {@code B}. That of the polynomial {@code 0} is {@code 0}.
+     * the remainder of {@code A} divided by {@code B}. That of the polynomial {@code 0} is {@code 0}. Of rational
+     * coefficients it is {@link #rationalResultant calculated modulo primes}, which is faster.
      *
      * @throws NotInvertibleException if a leading coefficient is not invertible in the meantime, which can't happen if
      *                                the coefficients are those of a {@link Field}
@@ -554,7 +555,11 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
      * @see <a href="https://en.wikipedia.org/wiki/Resultant#Computation">Wikipedia: Resultant, Computation</a>
      * @since 1.1
      */
+    @SuppressWarnings("unchecked")
     public E resultant(Polynomial<E> other) {
+        if (ring.getCoefficientRing() instanceof RationalNumbers) {
+            return (E) rationalResultant((Polynomial<RationalNumber>) this, (Polynomial<RationalNumber>) other);
+        }
         E zero = ring.getCoefficientRing().zero();
         int m = degree();
         int n = other.degree();
@@ -573,6 +578,166 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         }
         E result = power(other.getLeadingCoefficient(), m - remainder.degree()).times(other.resultant(remainder));
         return (m * n) % 2 == 0 ? result : result.negation();
+    }
+
+    /**
+     * The resultant of polynomials with rational coefficients: that of them times the least common multiples of the
+     * denominators of their coefficients, {@code c} and {@code d}, which have integer coefficients, divided by
+     * {@code cⁿ dᵐ} (of their degrees {@code m} and {@code n}), see {@link #integerResultant}.
+     */
+    private static RationalNumber rationalResultant(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q) {
+        int m = p.degree();
+        int n = q.degree();
+        if (m < 0 || n < 0) {
+            return RationalNumber.ZERO;
+        }
+        BigInteger[] a = integers(p);
+        BigInteger[] b = integers(q);
+        BigInteger c = a[m].divide(p.getLeadingCoefficient().getNumerator()).multiply(p.getLeadingCoefficient().getDenominator());
+        BigInteger d = b[n].divide(q.getLeadingCoefficient().getNumerator()).multiply(q.getLeadingCoefficient().getDenominator());
+        return RationalNumber.of(integerResultant(a, b), c.pow(n).multiply(d.pow(m)));
+    }
+
+    /**
+     * The resultant of polynomials with integer coefficients (lowest first, of degree at least {@code 0}), modulo primes
+     * below {@code 2³¹}, as their coefficients are then {@code long}s, and calculated with those, combined by the Chinese
+     * remainder theorem, until the product of the primes is larger than twice the bound
+     * {@code ‖a‖ⁿ ‖b‖ᵐ} of its absolute value (of the Euclidean norms of the coefficients, and the degrees {@code m} and
+     * {@code n}), so that the symmetric remainder modulo that product is the resultant. Primes that divide one of the
+     * leading coefficients are skipped, as the degree would be lower modulo those.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Resultant#Computation">Wikipedia: Resultant, Computation</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">Wikipedia: Chinese remainder theorem</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Hadamard%27s_inequality">Wikipedia: Hadamard's inequality</a>
+     */
+    static BigInteger integerResultant(BigInteger[] a, BigInteger[] b) {
+        int m = a.length - 1;
+        int n = b.length - 1;
+        if (m == 0) {
+            return a[0].pow(n);
+        }
+        if (n == 0) {
+            return b[0].pow(m);
+        }
+        // log₂ of the bound, of the Euclidean norms, by Hadamard's inequality for the Sylvester matrix
+        double bits = n * log2Norm(a) + m * log2Norm(b) + 2;
+        BigInteger modulus = BigInteger.ONE;
+        BigInteger result = BigInteger.ZERO;
+        long prime = (1L << 31) - 1;
+        while (modulus.bitLength() <= bits) {
+            prime = previousPrime(prime);
+            BigInteger bigPrime = BigInteger.valueOf(prime);
+            if (a[m].mod(bigPrime).signum() == 0 || b[n].mod(bigPrime).signum() == 0) {
+                continue;
+            }
+            long r = resultantModulo(reduced(a, prime), reduced(b, prime), prime);
+            // result ≡ r modulo the prime, and stays the same modulo the modulus
+            long current = result.mod(bigPrime).longValue();
+            long inverse = modulus.mod(bigPrime).modInverse(bigPrime).longValue();
+            long k = Math.floorMod(r - current, prime) * inverse % prime;
+            result = result.add(modulus.multiply(BigInteger.valueOf(k)));
+            modulus = modulus.multiply(bigPrime);
+        }
+        // the symmetric remainder
+        return result.compareTo(modulus.shiftRight(1)) > 0 ? result.subtract(modulus) : result;
+    }
+
+    private static double log2Norm(BigInteger[] coefficients) {
+        BigInteger sum = BigInteger.ZERO;
+        for (BigInteger c : coefficients) {
+            sum = sum.add(c.multiply(c));
+        }
+        // half of the log of the sum of squares, rounded up
+        return (sum.bitLength() + 1) / 2.0;
+    }
+
+    private static long previousPrime(long n) {
+        long candidate = n - 1;
+        while (!BigInteger.valueOf(candidate).isProbablePrime(30)) {
+            candidate--;
+        }
+        return candidate;
+    }
+
+    private static long[] reduced(BigInteger[] coefficients, long prime) {
+        BigInteger p = BigInteger.valueOf(prime);
+        long[] result = new long[coefficients.length];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = coefficients[i].mod(p).longValue();
+        }
+        return result;
+    }
+
+    /**
+     * The resultant modulo a prime of polynomials of which the leading coefficients are not zero modulo it, by the
+     * Euclidean algorithm: {@code res(A, B) = (-1)^(deg(A) deg(B)) lc(B)^(deg(A) - deg(R)) res(B, R)}.
+     */
+    private static long resultantModulo(long[] a, long[] b, long p) {
+        long result = 1;
+        int m = a.length - 1;
+        int n = b.length - 1;
+        long[] f = a.clone();
+        long[] g = b.clone();
+        while (true) {
+            if (m == 0) {
+                return result * powerModulo(f[0], n, p) % p;
+            }
+            if (n == 0) {
+                return result * powerModulo(g[0], m, p) % p;
+            }
+            if (m < n) {
+                // res(A, B) = (-1)^(deg(A) deg(B)) res(B, A)
+                if ((m & 1) == 1 && (n & 1) == 1) {
+                    result = (p - result) % p;
+                }
+                long[] swap = f;
+                f = g;
+                g = swap;
+                int d = m;
+                m = n;
+                n = d;
+            }
+            // f modulo g
+            long inverse = powerModulo(g[n], p - 2, p);
+            for (int i = m; i >= n; i--) {
+                long c = f[i] * inverse % p;
+                if (c != 0) {
+                    for (int j = 0; j <= n; j++) {
+                        f[i - n + j] = Math.floorMod(f[i - n + j] - c * g[j] % p, p);
+                    }
+                }
+            }
+            int k = n - 1;
+            while (k >= 0 && f[k] == 0) {
+                k--;
+            }
+            if (k < 0) {
+                return 0;
+            }
+            result = result * powerModulo(g[n], m - k, p) % p;
+            if ((m & 1) == 1 && (n & 1) == 1) {
+                result = (p - result) % p;
+            }
+            long[] next = Arrays.copyOf(f, k + 1);
+            f = g;
+            g = next;
+            m = n;
+            n = k;
+        }
+    }
+
+    private static long powerModulo(long base, long exponent, long p) {
+        long result = 1;
+        long b = Math.floorMod(base, p);
+        long e = exponent;
+        while (e > 0) {
+            if ((e & 1) == 1) {
+                result = result * b % p;
+            }
+            b = b * b % p;
+            e >>= 1;
+        }
+        return result;
     }
 
     private E power(E base, int exponent) {
