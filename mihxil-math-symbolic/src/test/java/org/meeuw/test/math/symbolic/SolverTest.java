@@ -178,6 +178,11 @@ class SolverTest {
         "tan(x)^2 = 3             | {x = -π / 3 + π n, x = π / 3 + π n}, n ∈ ℤ",
         "2 sin(x)^2 - sin(x) - 1 = 0 | {x = -π / 6 + 2 π n, x = 7 π / 6 + 2 π n, x = π / 2 + 2 π n}, n ∈ ℤ",
         "cos(2 x) = cos(x)        | {x = 2 π / 3 + 2 π n, x = -2 π / 3 + 2 π n, x = 2 π n}, n ∈ ℤ",
+        "sin(x) = cos(x)          | {x = π / 4 + π n}, n ∈ ℤ",
+        "sin(x) = 2 cos(x)        | {x = atan(2) + π n}, n ∈ ℤ",
+        "sin(x) cos(x) = 0        | {x = π n, x = π / 2 + π n}, n ∈ ℤ",
+        "sin(x)^2 - sin(x) cos(x) = 0 | {x = π n, x = π / 4 + π n}, n ∈ ℤ",
+        "sin(2 x) = cos(x)        | {x = π / 6 + 2 π n, x = 5 π / 6 + 2 π n, x = π / 2 + 2 π n, x = -π / 2 + 2 π n}, n ∈ ℤ",
     })
     void functions(String equation, String expected) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE)
@@ -201,7 +206,7 @@ class SolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^4 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = cos(x)"})
+    @ValueSource(strings = {"x^5 = x + 1", "x^4 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = x cos(x)"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);

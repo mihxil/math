@@ -156,7 +156,30 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     public static <E extends AlgebraicElement<E>> Expression<E> simplify(Expression<E> expression, AlgebraicStructure<E> structure) {
         Simplifier<E> simplifier = new Simplifier<>(structure);
-        return simplifier.collect ? simplifier.written(simplifier.sum(expression)) : simplifier.local(expression);
+        if (!simplifier.collect) {
+            return simplifier.local(expression);
+        }
+        Map<Monomial<E>, E> sum = simplifier.sum(expression);
+        return simplifier.written(simplifier.reducedIfSimpler(sum));
+    }
+
+    /**
+     * The sum with its products and powers of sines and cosines as sines and cosines of multiple angles, like
+     * {@link #trigReduce} does, if it has powers higher than squares otherwise, and that has no more terms, and no powers, like
+     * {@code Simplify} of Mathematica: {@code sin⁴x + cos⁴x} is {@code cos(4 x) / 4 + 3 / 4}, but {@code sin²x cos²x}
+     * stays {@code sin(2 x)² / 4}. What is simpler is our choice.
+     */
+    private Map<Monomial<E>, E> reducedIfSimpler(Map<Monomial<E>, E> sum) {
+        if (!contract || !divisible || trigonometricDegree(sum) < 2) {
+            return sum;
+        }
+        Map<Monomial<E>, E> contracted = contracted(sum);
+        if (trigonometricDegree(contracted) <= 2) {
+            // squares stay: cos²x + 2 sin²x is not 3 / 2 - cos(2 x) / 2
+            return sum;
+        }
+        Map<Monomial<E>, E> reduced = trigReduced(sum);
+        return trigonometricDegree(reduced) <= 1 && reduced.size() <= contracted.size() ? reduced : sum;
     }
 
     /**
@@ -724,12 +747,21 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The sum with its roots of sums together, and, unless {@link #trigExpand expanded}, its squares of sines and cosines
+     * reduced, and its multiple angles, see {@link #reducedSquares}, {@link #trigonometricFactors} and
+     * {@link #doubleAngles}.
+     */
+    private Map<Monomial<E>, E> contracted(Map<Monomial<E>, E> terms) {
+        // multiple angles only now, so that they don't hide squares from pythagoras
+        return contract ? doubleAngles(trigonometricFactors(reducedSquares(rootSums(terms)), true)) : rootSums(terms);
+    }
+
+    /**
      * The sum, written as an expression: as {@link #together(Map) one fraction} if more than one of its terms is a
      * fraction, and else as a sum of terms.
      */
     private Expression<E> written(Map<Monomial<E>, E> terms) {
-        // multiple angles only now, so that they don't hide squares from pythagoras
-        Map<Monomial<E>, E> sum = contract ? doubleAngles(trigonometricFactors(reducedSquares(rootSums(terms)), true)) : rootSums(terms);
+        Map<Monomial<E>, E> sum = contracted(terms);
         if (divisible) {
             long fractions = sum.keySet().stream()
                 .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))

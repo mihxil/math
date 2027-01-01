@@ -159,8 +159,21 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return squared(root.getOperand(), left);
             }
             // both sides have it: of a product that is zero, one of its factors is
-            Expression<E> factored = Simplifier.factor(new BinaryOperation<>(SUBTRACTION, left, right), structure);
-            return isolated(factored, zero(), notPolynomial);
+            Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
+            Expression<E> factored = Simplifier.factor(difference, structure);
+            try {
+                return isolated(factored, zero(), notPolynomial);
+            } catch (RuntimeException e) {
+                if (!structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS))) {
+                    throw e;
+                }
+                // with sines and cosines of single angles, like cos(x) - sin(2 x) = cos(x) (1 - 2 sin(x))
+                Expression<E> expanded = Simplifier.factor(Simplifier.trigExpand(difference, structure), structure);
+                if (expanded.equals(factored)) {
+                    throw e;
+                }
+                return isolated(expanded, zero(), notPolynomial);
+            }
         }
     }
 
@@ -193,6 +206,57 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (result.isPresent()) {
                 return result;
             }
+        }
+        if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS, TAN))) {
+            return tangent(Simplifier.trigExpand(expression, structure), unsolvable);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The zeros of a homogeneous polynomial in {@code sin(u)} and {@code cos(u)}, of degree {@code k}: divided by
+     * {@code cos(u)ᵏ}, that is a polynomial in {@code tan(u)}. It is zero where {@code cos(u)} is too if it has no
+     * term {@code sin(u)ᵏ}. So {@code sin(x) = cos(x)} gives {@code x = π / 4 + π n}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Homogeneous_polynomial">Wikipedia: Homogeneous polynomial</a>
+     */
+    private Optional<List<Expression<E>>> tangent(Expression<E> expanded, RuntimeException unsolvable) {
+        List<UnaryOperation<E>> kernels = new ArrayList<>();
+        if (!kernels(expanded, kernels) || kernels.size() != 2 || bare(expanded)) {
+            return Optional.empty();
+        }
+        Expression<E> u = kernels.get(0).getOperand();
+        if (!kernels.get(1).getOperand().equals(u) || kernels.stream().map(UnaryOperation::getOperator).distinct().count() != 2
+            || !kernels.stream().allMatch(k -> k.getOperator() == SIN || k.getOperator() == COS)) {
+            return Optional.empty();
+        }
+        UnaryOperation<E> sin = new UnaryOperation<>(SIN, u);
+        UnaryOperation<E> cos = new UnaryOperation<>(COS, u);
+        String yName = fresh("y");
+        Variable<E> y = new Variable<>(yName, () -> {
+            throw new IllegalStateException("No value for " + yName);
+        });
+        String zName = fresh("z");
+        Variable<E> z = new Variable<>(zName, () -> {
+            throw new IllegalStateException("No value for " + zName);
+        });
+        // E(y z, z) = zᵏ E(y, 1)
+        Expression<E> scaled = Integrator.replace(Integrator.replace(expanded, sin, new BinaryOperation<>(MULTIPLICATION, y, z)), cos, z);
+        Expression<E> polynomial = simplified(Integrator.replace(Integrator.replace(expanded, sin, y), cos, number(1)));
+        for (long k = 1; k <= 10; k++) {
+            Expression<E> difference = new BinaryOperation<>(SUBTRACTION, scaled, new BinaryOperation<>(MULTIPLICATION, new IntPowerOperation<>(z, number(k)), polynomial));
+            if (!isZero(simplified(difference))) {
+                continue;
+            }
+            List<Expression<E>> result = new ArrayList<>();
+            for (Expression<E> root : Simplifier.zeros(polynomial, yName, structure)) {
+                result.addAll(isolated(new UnaryOperation<>(TAN, u), root, unsolvable));
+            }
+            // the coefficient of sin(u)ᵏ
+            if (isZero(simplified(Integrator.replace(Integrator.replace(expanded, sin, number(1)), cos, zero())))) {
+                result.addAll(isolated(cos, zero(), unsolvable));
+            }
+            return Optional.of(result);
         }
         return Optional.empty();
     }
