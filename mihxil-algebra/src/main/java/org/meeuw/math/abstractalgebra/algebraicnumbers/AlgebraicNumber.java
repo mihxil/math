@@ -209,6 +209,12 @@ public class AlgebraicNumber extends Number implements
             return root.in(field.compositum(root.getStructure()));
         }
         Polynomial<RationalNumber> m = minimalPolynomial();
+        if (n == 2 && m.degree() == 2) {
+            Optional<AlgebraicNumber> denested = denested(m);
+            if (denested.isPresent()) {
+                return denested.get().in(field.compositum(denested.get().getStructure()));
+            }
+        }
         RationalNumber[] coefficients = new RationalNumber[n * m.degree() + 1];
         Arrays.fill(coefficients, RationalNumber.ZERO);
         for (int i = 0; i <= m.degree(); i++) {
@@ -222,6 +228,34 @@ public class AlgebraicNumber extends Number implements
             rootField.radicand(this, n);
         }
         return root.in(field.compositum(rootField));
+    }
+
+    /**
+     * The square root of this number {@code a + b √c}, of which {@code m} is the minimal polynomial
+     * {@code y² - 2 a y + q}, with {@code q = a² - b² c}, without a root in it, if {@code q} is the square of a rational
+     * number {@code s}, and {@code a} is positive: {@code √(a + b √c) = √((a + s) / 2) ± √((a - s) / 2)}, with the sign
+     * of {@code b}. So {@code √(5 - 2 √6)} is {@code √3 - √2}, rather than a root in a field of degree 4.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nested_radical#Two_nested_square_roots">Wikipedia: Nested radical, Two
+     * nested square roots</a>
+     */
+    private Optional<AlgebraicNumber> denested(Polynomial<RationalNumber> m) {
+        RationalNumber leading = m.getCoefficient(2);
+        RationalNumber a = m.getCoefficient(1).dividedBy(leading).negation().dividedBy(2);
+        RationalNumber q = m.getCoefficient(0).dividedBy(leading);
+        if (a.signum() <= 0 || q.signum() <= 0) {
+            return Optional.empty();
+        }
+        BigInteger numerator = q.getNumerator().sqrt();
+        BigInteger denominator = q.getDenominator().sqrt();
+        if (!numerator.pow(2).equals(q.getNumerator()) || !denominator.pow(2).equals(q.getDenominator())) {
+            return Optional.empty();
+        }
+        RationalNumber root = RationalNumber.of(numerator, denominator);
+        AlgebraicNumber first = Terms.realRoot(a.plus(root).dividedBy(2), 2);
+        AlgebraicNumber second = Terms.realRoot(a.minus(root).dividedBy(2), 2);
+        // b is positive if this is greater than its conjugate, so than a
+        return Optional.of(bigDecimalValue().compareTo(a.bigDecimalValue()) > 0 ? first.plus(second) : first.minus(second));
     }
 
     /**

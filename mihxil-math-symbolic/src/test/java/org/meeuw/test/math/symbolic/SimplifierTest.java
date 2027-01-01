@@ -123,6 +123,10 @@ class SimplifierTest {
     @ParameterizedTest
     @CsvSource(delimiter = ';', value = {
         "sqrt(8)                        ; 2 √2",
+        "sqrt(7 + 4 * sqrt(3))          ; √3 + 2",
+        "sqrt(5 - 2 * sqrt(6))          ; √3 - √2",
+        "sqrt(2 + sqrt(3))              ; √2 / 2 + √6 / 2",
+        "sqrt(1 + sqrt(2))              ; √(√2 + 1)",
         "sqrt(12) / 2                   ; √3",
         "sqrt(1 / 2)                    ; √2 / 2",
         "1 / sqrt(2)                    ; √2 / 2",
@@ -503,6 +507,9 @@ class SimplifierTest {
         "x / (x + 1) + 1 / (x + 1)      | 1",
         "1 / (x * y) + 1 / x            | (y + 1) / (x y)",
         "sin(x) + 1 / sin(x)            | (sin(x)² + 1) / sin(x)",
+        "1 / (1 + 1 / x)                | x / (x + 1)",
+        "1 / (x - 1 / x) / x            | 1 / (x² - 1)",
+        "2 / ((1 + (1 - x^2) / (1 + x^2)) * (1 + x^2)) | 1",
         "2                              | 2",
     })
     void together(String formula, String expected) {

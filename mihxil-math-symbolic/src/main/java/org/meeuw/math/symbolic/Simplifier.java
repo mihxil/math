@@ -200,7 +200,86 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (!simplifier.collect || !simplifier.divisible) {
             return simplify(expression, structure);
         }
-        return simplifier.together(simplifier.sum(expression));
+        return simplifier.together(simplifier.sum(nested(expression, false) ? simplifier.denominatorsTogether(expression) : expression));
+    }
+
+    /**
+     * Whether there is a fraction in a denominator of the expression, like in {@code 1 / (1 + 1 / x)}.
+     */
+    private static <E extends AlgebraicElement<E>> boolean nested(Expression<E> expression, boolean inDenominator) {
+        if (expression instanceof IntPowerOperation<E> power) {
+            boolean negative = power.getRight() instanceof Value<E> v && v.getValue() instanceof Number n && n.doubleValue() < 0;
+            return (negative && inDenominator) || nested(power.getLeft(), inDenominator || negative);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if (binary.getOperator() == DIVISION) {
+                return inDenominator || nested(binary.getLeft(), inDenominator) || nested(binary.getRight(), true);
+            }
+            return nested(binary.getLeft(), inDenominator) || nested(binary.getRight(), inDenominator);
+        }
+        return false;
+    }
+
+    /**
+     * The expression as one fraction of a numerator and a denominator, in which there are no fractions, so that
+     * {@link #together(Map)} can cancel it: {@code a / (b + c / d)} is {@code a d / (b d + c)}.
+     */
+    private Expression<E> denominatorsTogether(Expression<E> expression) {
+        Expression<E>[] fraction = numeratorDenominator(expression);
+        if (fraction[1] == null) {
+            return fraction[0];
+        }
+        // multiplied out, so that their common factors are found
+        return new BinaryOperation<>(DIVISION, expand(fraction[0], structure), expand(fraction[1], structure));
+    }
+
+    /**
+     * The numerator and the denominator of an expression, of which the denominator is {@code null} if it is {@code 1}.
+     */
+    @SuppressWarnings("unchecked")
+    private Expression<E>[] numeratorDenominator(Expression<E> expression) {
+        if (!contains(expression, v -> true)) {
+            return new Expression[]{expression, null};
+        }
+        if (expression instanceof IntPowerOperation<E> power && power.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(r -> r[1].equals(BigInteger.ONE)).isPresent()) {
+            long n = rational(exponent.getValue()).get()[0].longValueExact();
+            Expression<E>[] base = numeratorDenominator(power.getLeft());
+            Expression<E> numerator = n > 0 ? base[0] : base[1];
+            Expression<E> denominator = n > 0 ? base[1] : base[0];
+            Expression<E> k = new Value<>(integer(BigInteger.valueOf(Math.abs(n))));
+            return new Expression[]{
+                numerator == null ? new Value<>(one) : new IntPowerOperation<>(numerator, k),
+                denominator == null ? null : new IntPowerOperation<>(denominator, k)};
+        }
+        if (expression instanceof BinaryOperation<E> binary && !(expression instanceof IntPowerOperation<E>)) {
+            AlgebraicBinaryOperator operator = binary.getOperator();
+            boolean multiplication = isMultiplication(operator, structure);
+            if (multiplication || operator == DIVISION || operator == ADDITION || operator == SUBTRACTION) {
+                Expression<E>[] a = numeratorDenominator(binary.getLeft());
+                Expression<E>[] b = numeratorDenominator(binary.getRight());
+                if (multiplication) {
+                    return new Expression[]{timesOrNull(a[0], b[0]), timesOrNull(a[1], b[1])};
+                }
+                if (operator == DIVISION) {
+                    return new Expression[]{timesOrNull(a[0], b[1]), b[0] instanceof Value<E> v && isOne(v.getValue()) && a[1] == null ? null : timesOrNull(a[1], b[0])};
+                }
+                return new Expression[]{
+                    new BinaryOperation<>(operator, timesOrNull(a[0], b[1]), timesOrNull(b[0], a[1])),
+                    a[1] == null ? b[1] : b[1] == null ? a[1] : new BinaryOperation<>(MULTIPLICATION, a[1], b[1])};
+            }
+        }
+        return new Expression[]{expression, null};
+    }
+
+    /**
+     * The product of two expressions, of which the second may be {@code null} for {@code 1}, and the first too, if
+     * they both are.
+     */
+    private Expression<E> timesOrNull(Expression<E> a, Expression<E> b) {
+        if (a == null) {
+            return b;
+        }
+        return b == null ? a : new BinaryOperation<>(MULTIPLICATION, a, b);
     }
 
     /**
@@ -412,7 +491,55 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (degree == 3 && structure.getSupportedUnaryOperators().containsAll(List.of(COS, ACOS)) && pi().isPresent()) {
             return realCubic(c);
         }
+        int g = 0;
+        for (int i = 1; i <= degree; i++) {
+            if (!isZero(c.get(i))) {
+                g = BigInteger.valueOf(g).gcd(BigInteger.valueOf(i)).intValue();
+            }
+        }
+        if (g > 1) {
+            return zerosOfPower(c, g, x.get(), variable);
+        }
         throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
+    }
+
+    /**
+     * The zeros of a polynomial in {@code x} that is one in {@code y = xᵍ}, like {@code x⁴ - 10 x² + 1}: the
+     * {@code g}-th roots of its zeros in {@code y}, both of them if {@code g} is even, and only of those that are not
+     * negative, if it is of real numbers. So {@code x⁴ - 10 x² + 1} has the zeros {@code ±√(5 ± 2 √6)}, which are
+     * {@code ±√3 ± √2}.
+     */
+    private List<Expression<E>> zerosOfPower(List<E> c, int g, Expression<E> x, String variable) {
+        Map<Monomial<E>, E> reduced = new LinkedHashMap<>();
+        for (int i = 0; i < c.size(); i += g) {
+            if (!isZero(c.get(i))) {
+                reduced.put(i == 0 ? Monomial.one() : Monomial.of(x, i / g), c.get(i));
+            }
+        }
+        Expression<E> exponent = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(g))));
+        boolean real = structure instanceof ScalarField<?, ?>;
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> zero : zerosOfFactor(reduced, variable)) {
+            boolean negative = real && isNegative(zero.eval());
+            if (negative && g % 2 == 0) {
+                continue;
+            }
+            if (g % 2 == 0 || !real) {
+                Expression<E> root = simplified(new BinaryOperation<>(POWER, zero, exponent));
+                if (g == 2 || real) {
+                    result.add(simplified(new UnaryOperation<>(NEGATION, root)));
+                    result.add(root);
+                } else {
+                    // of complex numbers, there are g of them
+                    throw new UnsupportedOperationException("Can't solve x^" + g + " = " + ExpressionFormatter.unicode(zero) + " for " + variable + " exactly");
+                }
+            } else {
+                // the real root of an odd power, also of a negative number
+                Expression<E> root = simplified(new BinaryOperation<>(POWER, negative ? new UnaryOperation<>(NEGATION, zero) : zero, exponent));
+                result.add(negative ? simplified(new UnaryOperation<>(NEGATION, root)) : root);
+            }
+        }
+        return result;
     }
 
     /**
@@ -2203,7 +2330,71 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             Map.Entry<Monomial<E>, E> term = radicand.entrySet().iterator().next();
             return rootOfTerm(term.getKey(), term.getValue());
         }
+        Optional<Map<Monomial<E>, E>> denested = denested(radicand);
+        if (denested.isPresent()) {
+            return denested.get();
+        }
         return atom(new UnaryOperation<>(SQRT, expression(radicand)));
+    }
+
+    /**
+     * The square root of {@code a + b √c}, of rational {@code a}, {@code b} and {@code c}, without a root in it, if
+     * {@code a² - b² c} is the square of a rational number {@code s}, and {@code a} is positive:
+     * {@code √(a + b √c) = √((a + s) / 2) ± √((a - s) / 2)}, with the sign of {@code b}. So {@code √(7 + 4 √3)} is
+     * {@code 2 + √3}, and {@code √(5 - 2 √6)} is {@code √3 - √2}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Nested_radical#Two_nested_square_roots">Wikipedia: Nested radical, Two
+     * nested square roots</a>
+     */
+    private Optional<Map<Monomial<E>, E>> denested(Map<Monomial<E>, E> radicand) {
+        if (radicand.size() != 2 || !divisible) {
+            return Optional.empty();
+        }
+        BigInteger[] a = null;
+        BigInteger[] b = null;
+        BigInteger c = null;
+        for (Map.Entry<Monomial<E>, E> term : radicand.entrySet()) {
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>(term.getKey().factors());
+            Optional<Map.Entry<Expression<E>, Long>> root = rest.entrySet().stream()
+                .filter(f -> f.getValue() == 1 && f.getKey() instanceof UnaryOperation<E> u && u.getOperator() == SQRT && u.getOperand() instanceof Value<E>)
+                .findFirst();
+            if (root.isPresent()) {
+                Optional<BigInteger[]> under = rational(((Value<E>) ((UnaryOperation<E>) root.get().getKey()).getOperand()).getValue());
+                if (c != null || under.isEmpty() || !under.get()[1].equals(BigInteger.ONE) || under.get()[0].signum() <= 0) {
+                    return Optional.empty();
+                }
+                c = under.get()[0];
+                rest.remove(root.get().getKey());
+                b = rational(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue()).orElse(null);
+                if (b == null) {
+                    return Optional.empty();
+                }
+            } else {
+                a = rational(term.getKey(), term.getValue()).orElse(null);
+                if (a == null) {
+                    return Optional.empty();
+                }
+            }
+        }
+        if (a == null || b == null || c == null || a[0].signum() <= 0) {
+            return Optional.empty();
+        }
+        // a² - b² c = (an² bd² - bn² c ad²) / (ad² bd²)
+        BigInteger denominator = a[1].pow(2).multiply(b[1].pow(2));
+        BigInteger numerator = a[0].pow(2).multiply(b[1].pow(2)).subtract(b[0].pow(2).multiply(c).multiply(a[1].pow(2)));
+        if (numerator.signum() < 0) {
+            return Optional.empty();
+        }
+        BigInteger sn = numerator.sqrt();
+        BigInteger sd = denominator.sqrt();
+        if (!sn.pow(2).equals(numerator) || !sd.pow(2).equals(denominator)) {
+            return Optional.empty();
+        }
+        // (a ± s) / 2 = (an sd ± sn ad) / (2 ad sd)
+        BigInteger d = a[1].multiply(sd).multiply(BigInteger.TWO);
+        Map<Monomial<E>, E> first = root(fraction(a[0].multiply(sd).add(sn.multiply(a[1])), d));
+        Map<Monomial<E>, E> second = root(fraction(a[0].multiply(sd).subtract(sn.multiply(a[1])), d));
+        return Optional.of(b[0].signum() < 0 ? plus(first, negate(second)) : plus(first, second));
     }
 
     /**

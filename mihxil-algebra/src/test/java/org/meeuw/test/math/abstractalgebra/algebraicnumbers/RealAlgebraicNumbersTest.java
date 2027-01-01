@@ -69,6 +69,24 @@ class RealAlgebraicNumbersTest {
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
+        "7 | 4  | 3 | 2 + √3",
+        "5 | -2 | 6 | √3 - √2",
+        "2 | 1  | 3 | ¹⁄₂·√6 + ¹⁄₂·√2",
+            })
+    void denestedSquareRoot(long a, long b, long c, String expected) {
+        AlgebraicNumber radicand = structure.fromString(Long.toString(a)).plus(structure.fromString("√" + c).times(b));
+        AlgebraicNumber root = radicand.squareRoot();
+        assertThat(root.times(root)).isEqualTo(radicand);
+        // as a sum of the terms, as the order of them is not fixed
+        AlgebraicNumber sum = structure.zero();
+        for (String term : expected.replace(" - ", " + -").split(" \\+ ")) {
+            sum = sum.plus(structure.fromString(term));
+        }
+        assertThat(root).isEqualTo(sum);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
         "2       | 3 | ∛2",
         "16      | 3 | 2·∛2",
         "-16     | 3 | -2·∛2",

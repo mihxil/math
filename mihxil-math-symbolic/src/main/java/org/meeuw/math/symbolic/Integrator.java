@@ -185,7 +185,172 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 }
             }
         }
+        if (result.isEmpty() && depth < MAX_DEPTH) {
+            depth++;
+            try {
+                result = exponential(expression).or(() -> weierstrass(expression));
+            } finally {
+                depth--;
+            }
+        }
         return result.orElseThrow(() -> new IllegalArgumentException("Can't integrate " + ExpressionFormatter.unicode(expression)));
+    }
+
+    /**
+     * Of a function of {@code exp(k a x)} only, for integers {@code k}, by the substitution {@code u = exp(a x)}, with
+     * {@code dx = du / (a u)}, which makes it a rational function of {@code u}: {@code ∫ 1 / (1 + exp(x))} is
+     * {@code x - ln(exp(x) + 1)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>
+     */
+    private Optional<Expression<E>> exponential(Expression<E> expression) {
+        Set<UnaryOperation<E>> kernels = new LinkedHashSet<>();
+        collect(expression, Set.of(EXP), kernels);
+        for (UnaryOperation<E> base : kernels) {
+            Expression<E> slope = Differentiator.derivative(base.getOperand(), name, structure);
+            if (depends(slope) || isZero(slope)) {
+                continue;
+            }
+            Variable<E> u = substitute(expression, "u");
+            Expression<E> replaced = expression;
+            boolean ok = true;
+            for (UnaryOperation<E> kernel : kernels) {
+                Optional<Long> k = integerRatio(kernel.getOperand(), base.getOperand());
+                if (k.isEmpty()) {
+                    ok = false;
+                    break;
+                }
+                int n = (int) (long) k.get();
+                replaced = replace(replaced, kernel, n < 0 ? divide(one, power(u, -n)) : power(u, n));
+            }
+            if (!ok) {
+                continue;
+            }
+            Expression<E> inU = divide(replaced, times(slope, u));
+            Optional<Expression<E>> integral = integralIn(inU, u);
+            if (integral.isPresent()) {
+                return Optional.of(replace(integral.get(), u, base));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Of a function of {@code sin(g)}, {@code cos(g)} and {@code tan(g)} only, for {@code g} linear, by the
+     * substitution of Weierstrass, {@code t = tan(g / 2)}, with {@code sin(g) = 2 t / (1 + t²)},
+     * {@code cos(g) = (1 - t²) / (1 + t²)}, {@code tan(g) = 2 t / (1 - t²)} and {@code dx = 2 dt / (g' (1 + t²))},
+     * which makes it a rational function of {@code t}: {@code ∫ 1 / sin(x)} is {@code ln(tan(x / 2))}. An {@code atan(t)} in the
+     * result is written as {@code g / 2}, which differs from it by a constant on each interval on which {@code tan(g / 2)}
+     * is continuous, so that it is an antiderivative too, and simpler.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Tangent_half-angle_substitution">Wikipedia: Tangent half-angle
+     * substitution</a>
+     */
+    private Optional<Expression<E>> weierstrass(Expression<E> expression) {
+        if (!structure.getSupportedUnaryOperators().contains(TAN)) {
+            return Optional.empty();
+        }
+        Set<UnaryOperation<E>> kernels = new LinkedHashSet<>();
+        collect(expression, Set.of(SIN, COS, TAN), kernels);
+        if (kernels.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> g = kernels.iterator().next().getOperand();
+        Expression<E> slope = Differentiator.derivative(g, name, structure);
+        if (depends(slope) || isZero(slope) || !kernels.stream().allMatch(k -> k.getOperand().equals(g))) {
+            return Optional.empty();
+        }
+        Variable<E> t = substitute(expression, "t");
+        Expression<E> two = constant(integer(2));
+        Expression<E> onePlus = plus(one, power(t, 2));
+        Expression<E> replaced = replace(expression, new UnaryOperation<>(SIN, g), divide(times(two, t), onePlus));
+        replaced = replace(replaced, new UnaryOperation<>(COS, g), divide(minus(one, power(t, 2)), onePlus));
+        replaced = replace(replaced, new UnaryOperation<>(TAN, g), divide(times(two, t), minus(one, power(t, 2))));
+        Expression<E> inT = divide(times(two, replaced), times(slope, onePlus));
+        // atan(t) is g / 2, but for a constant on each interval where tan(g / 2) is continuous
+        return integralIn(inT, t)
+            .map(integral -> replace(replace(integral, new UnaryOperation<>(ATAN, t), divide(g, two)), t, new UnaryOperation<>(TAN, divide(g, two))));
+    }
+
+    /**
+     * The integral of an expression in a new variable, as a rational function of it, if it is one.
+     */
+    private Optional<Expression<E>> integralIn(Expression<E> expression, Variable<E> substitute) {
+        // as one fraction, as the substitution makes fractions in fractions
+        Expression<E> simplified = Simplifier.together(Simplifier.simplify(expression, structure), structure);
+        if (depends(simplified) || simplifier.rationalFunction(simplified, substitute.getName()).isEmpty()) {
+            return Optional.empty();
+        }
+        Integrator<E> inner = new Integrator<>(substitute, structure);
+        inner.depth = depth + 1;
+        try {
+            return Optional.of(Simplifier.simplify(inner.integral(simplified), structure));
+        } catch (IllegalArgumentException | UnsupportedOperationException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * A new variable, with a name that the expression doesn't have.
+     */
+    private Variable<E> substitute(Expression<E> expression, String prefix) {
+        String candidate = prefix;
+        for (int i = 1; uses(expression, candidate); i++) {
+            candidate = prefix + i;
+        }
+        final String n = candidate;
+        return new Variable<>(n, () -> {
+            throw new IllegalStateException("No value for " + n);
+        });
+    }
+
+    /**
+     * {@code a / b}, if that is an integer.
+     */
+    private Optional<Long> integerRatio(Expression<E> a, Expression<E> b) {
+        Expression<E> ratio = Simplifier.simplify(divide(a, b), structure);
+        if (depends(ratio)) {
+            return Optional.empty();
+        }
+        try {
+            if (!(ratio.eval() instanceof Number number)) {
+                return Optional.empty();
+            }
+            double value = number.doubleValue();
+            return value == Math.rint(value) && Math.abs(value) <= 20 && value != 0 ? Optional.of((long) value) : Optional.empty();
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Collects the applications of the operators that depend on the variable, if it is in nothing else; else the set is
+     * emptied.
+     */
+    private void collect(Expression<E> expression, Set<AlgebraicUnaryOperator> operators, Set<UnaryOperation<E>> result) {
+        if (!collected(expression, operators, result)) {
+            result.clear();
+        }
+    }
+
+    private boolean collected(Expression<E> expression, Set<AlgebraicUnaryOperator> operators, Set<UnaryOperation<E>> result) {
+        if (!depends(expression)) {
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary && operators.contains(unary.getOperator())) {
+            result.add(unary);
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return collected(unary.getOperand(), operators, result);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if ((binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) && depends(binary.getRight())) {
+                return false;
+            }
+            return collected(binary.getLeft(), operators, result) && collected(binary.getRight(), operators, result);
+        }
+        return false;
     }
 
     /**
