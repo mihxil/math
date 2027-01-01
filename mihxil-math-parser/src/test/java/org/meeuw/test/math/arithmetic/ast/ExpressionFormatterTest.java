@@ -465,4 +465,16 @@ class ExpressionFormatterTest {
         assertThat(ExpressionFormatter.format(periodic, List.of("n"), ExpressionFormatter.Style.LATEX)).isEqualTo("\\{x = 2 \\pi n\\}, n \\in \\mathbb{Z}");
         assertThat(ExpressionFormatter.format(periodic, List.of("n"), ExpressionFormatter.Style.MATHML)).contains("<mo>∈</mo><mi mathvariant=\"double-struck\">Z</mi>");
     }
+
+    @Test
+    void solutions() {
+        List<List<Equation<RealNumber>>> solutions = List.of(
+            List.of(AST.equation("x = 2", RealField.INSTANCE), AST.equation("y = 3", RealField.INSTANCE)),
+            List.of(AST.equation("x = 3", RealField.INSTANCE), AST.equation("y = 2", RealField.INSTANCE)));
+        assertThat(ExpressionFormatter.formatSolutions(solutions, ExpressionFormatter.Style.UNICODE)).isEqualTo("{{x = 2, y = 3}, {x = 3, y = 2}}");
+        assertThat(ExpressionFormatter.formatSolutions(solutions, ExpressionFormatter.Style.LATEX)).isEqualTo("\\{\\{x = 2, y = 3\\}, \\{x = 3, y = 2\\}\\}");
+        assertThat(ExpressionFormatter.formatSolutions(solutions, ExpressionFormatter.Style.MATHML))
+            .startsWith("<math xmlns=\"" + ExpressionFormatter.MATHML_NAMESPACE + "\"><mrow><mo>{</mo><mrow><mo>{</mo>");
+        assertThat(ExpressionFormatter.formatSolutions(List.<List<Equation<RealNumber>>>of(), ExpressionFormatter.Style.UNICODE)).isEqualTo("{}");
+    }
 }

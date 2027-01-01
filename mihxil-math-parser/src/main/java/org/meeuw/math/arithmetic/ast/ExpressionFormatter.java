@@ -215,18 +215,7 @@ public final class ExpressionFormatter {
      */
     public static String format(List<? extends Equation<?>> equations, List<String> integers, Style style) {
         Writer writer = new Writer(style);
-        StringBuilder text = new StringBuilder();
-        for (Equation<?> equation : equations) {
-            if (!text.isEmpty()) {
-                text.append(style == Style.MATHML ? Writer.mo(",") : ", ");
-            }
-            text.append(equation(writer, equation));
-        }
-        String set = switch (style) {
-            case MATHML -> Writer.row(Writer.mo("{") + text + Writer.mo("}"));
-            case LATEX -> "\\{" + text + "\\}";
-            default -> "{" + text + "}";
-        };
+        String set = set(writer, equations.stream().map(e -> equation(writer, e)).toList());
         if (!integers.isEmpty()) {
             List<String> names = integers.stream().map(writer::name).toList();
             set += switch (style) {
@@ -239,6 +228,29 @@ public final class ExpressionFormatter {
             }
         }
         return math(set, style);
+    }
+
+    /**
+     * The solutions of a system of equations, each a set of equations of the variables and their values, as a set of
+     * them, like {@code {{x = 2, y = 1}, {x = 1, y = 2}}}.
+     *
+     * @since 1.1
+     */
+    public static String formatSolutions(List<? extends List<? extends Equation<?>>> solutions, Style style) {
+        Writer writer = new Writer(style);
+        List<String> sets = solutions.stream()
+            .map(solution -> set(writer, solution.stream().map(e -> equation(writer, e)).toList()))
+            .toList();
+        return math(set(writer, sets), style);
+    }
+
+    private static String set(Writer writer, List<String> elements) {
+        String text = String.join(writer.style == Style.MATHML ? Writer.mo(",") : ", ", elements);
+        return switch (writer.style) {
+            case MATHML -> Writer.row(Writer.mo("{") + text + Writer.mo("}"));
+            case LATEX -> "\\{" + text + "\\}";
+            default -> "{" + text + "}";
+        };
     }
 
     private static String equation(Writer writer, Equation<?> equation) {

@@ -139,6 +139,15 @@ public class Notebook {
         if (plot.isPresent()) {
             return new Result(plot.get()[1], null, null, null, plot.get()[0]);
         }
+        Optional<List<List<Equation<?>>>> system = system(input, structure);
+        if (system.isPresent()) {
+            return new Result(
+                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.UNICODE),
+                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.FORMULA),
+                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.LATEX),
+                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.MATHML),
+                null);
+        }
         Optional<Equations> equations = equations(input, structure);
         if (equations.isPresent()) {
             List<? extends Equation<?>> result = equations.get().equations();
@@ -171,6 +180,67 @@ public class Notebook {
     private static boolean solve(String input) {
         Matcher function = FUNCTION.matcher(input.strip());
         return function.matches() && function.group(1).equals("Solve");
+    }
+
+    /**
+     * The solutions of a system of equations, if that is what is entered: {@code Solve[{x + y = 3, x - y = 1}]}, or
+     * {@code Solve[{x + y = 3, x - y = 1}, {x, y}]}, with the variables to solve it for, see
+     * {@link org.meeuw.math.symbolic.Solver#solve(List, List, AlgebraicStructure)}, written like the expressions.
+     */
+    @SuppressWarnings("unchecked")
+    static <E extends AlgebraicElement<E>> Optional<List<List<Equation<?>>>> system(String input, AlgebraicStructure<E> field) {
+        String trimmed = input.strip();
+        if (!solve(trimmed)) {
+            return Optional.empty();
+        }
+        Matcher function = FUNCTION.matcher(trimmed);
+        function.matches();
+        List<String> arguments = arguments(function.group(2));
+        Optional<List<String>> list = list(arguments.get(0));
+        if (list.isEmpty()) {
+            return Optional.empty();
+        }
+        if (arguments.size() > 2) {
+            throw new IllegalArgumentException("Solve needs equations, and maybe the variables, like Solve[{x + y = 3, x - y = 1}, {x, y}], not " + arguments.size() + " arguments");
+        }
+        List<Equation<E>> equations = new ArrayList<>();
+        for (String argument : list.get()) {
+            equations.add(equation(argument, field)
+                .orElseThrow(() -> new IllegalArgumentException("Not an equation: " + argument.strip() + ". Like Solve[{x + y = 3, x - y = 1}]")));
+        }
+        try {
+            org.meeuw.math.symbolic.Solver.SystemSolutions<E> solutions;
+            if (arguments.size() == 2) {
+                List<String> variables = list(arguments.get(1)).orElse(List.of(arguments.get(1))).stream()
+                    .map(Notebook::variable)
+                    .toList();
+                solutions = org.meeuw.math.symbolic.Solver.solve(equations, variables, field);
+            } else {
+                solutions = org.meeuw.math.symbolic.Solver.solve(equations, field);
+            }
+            List<List<Equation<?>>> result = new ArrayList<>();
+            for (List<Equation<E>> solution : solutions.solutions()) {
+                List<Equation<?>> written = new ArrayList<>();
+                for (Equation<E> e : solution) {
+                    written.add(new Equation<>((Expression<E>) written(e.left(), field), (Expression<E>) written(e.right(), field)));
+                }
+                result.add(written);
+            }
+            return Optional.of(result);
+        } catch (UnsupportedOperationException e) {
+            throw new IllegalArgumentException(e.getMessage(), e);
+        }
+    }
+
+    /**
+     * The elements of a list in braces, like {@code {x, y}}, if it is one.
+     */
+    private static Optional<List<String>> list(String text) {
+        String stripped = text.strip();
+        if (stripped.startsWith("{") && closing(stripped, 0, '{', '}') == stripped.length() - 1) {
+            return Optional.of(arguments(stripped.substring(1, stripped.length() - 1)));
+        }
+        return Optional.empty();
     }
 
     /**

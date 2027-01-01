@@ -76,6 +76,204 @@ public final class Solver<E extends AlgebraicElement<E>> {
     public record Solutions<E extends AlgebraicElement<E>>(List<Equation<E>> equations, List<String> integers) {
     }
 
+    /**
+     * Solutions of a system of equations.
+     *
+     * @param solutions each solution, as equations of the variables and their values, in the order of the variables,
+     *                  like {@code {x = 1, y = 2}}; without those that can have any value, of which the others are then
+     *                  expressions
+     * @param variables the variables it is solved for
+     * @since 1.1
+     */
+    public record SystemSolutions<E extends AlgebraicElement<E>>(List<List<Equation<E>>> solutions, List<String> variables) {
+    }
+
+    /**
+     * The solutions of a system of equations in the variables that they have, see {@link #solve(List, List, AlgebraicStructure)}.
+     *
+     * @since 1.1
+     */
+    public static <F extends AlgebraicElement<F>> SystemSolutions<F> solve(List<Equation<F>> equations, AlgebraicStructure<F> structure) {
+        SortedSet<String> names = new TreeSet<>();
+        for (Equation<F> equation : equations) {
+            variables(equation.left(), structure, names);
+            variables(equation.right(), structure, names);
+        }
+        if (names.isEmpty()) {
+            throw new IllegalArgumentException("There are no variables in " + equations);
+        }
+        return solve(equations, List.copyOf(names), structure);
+    }
+
+    /**
+     * The solutions of a system of polynomial equations, with rational coefficients, in the variables, like
+     * {@code Solve} of Mathematica: {@code x² + y² = 1} and {@code x = y} have the solutions
+     * {@code {x = -√2 / 2, y = -√2 / 2}} and {@code {x = √2 / 2, y = √2 / 2}}. The {@link Groebner Gröbner basis} of the
+     * polynomials {@code left - right} (of their numerators, if they are fractions), in the lexicographic order with the
+     * first variable highest, is triangular: its last polynomials have only the last variable, which are solved for it,
+     * like an equation in one variable, and the values found are substituted into those with the variable before it,
+     * and so on. A variable that no polynomial of the basis starts with can have any value, and the others are then
+     * expressions of it, like {@code x = 1 - y} of {@code x + y = 1}. Other names in the equations are parameters, which
+     * come after the variables in the order, so that the solutions are expressions of them, like
+     * {@code {x = (a + b) / 2, y = (a - b) / 2}} of {@code x + y = a} and {@code x - y = b}: generic solutions, that
+     * may not be ones for some values of the parameters (like for which a denominator is zero), and there are none if
+     * the basis has a condition on the parameters alone. Every solution is checked in the equations
+     * themselves, so that those for which a denominator is zero are not solutions.
+     *
+     * @param variables the variables to solve it for, of which the values are found in the reverse order
+     * @throws UnsupportedOperationException if they are not polynomials with rational coefficients in the variables, if
+     * the basis takes too long to calculate, or if its polynomials in one variable can't be solved exactly
+     * @see <a href="https://en.wikipedia.org/wiki/System_of_polynomial_equations">Wikipedia: System of polynomial
+     * equations</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Gr%C3%B6bner_basis#Solving_equations">Wikipedia: Gröbner basis, Solving
+     * equations</a>
+     * @since 1.1
+     */
+    public static <F extends AlgebraicElement<F>> SystemSolutions<F> solve(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure) {
+        // the other names are parameters, after the variables, so lowest in the order
+        List<String> names = new ArrayList<>(variables);
+        SortedSet<String> parameters = new TreeSet<>();
+        for (Equation<F> equation : equations) {
+            variables(equation.left(), structure, parameters);
+            variables(equation.right(), structure, parameters);
+        }
+        parameters.removeAll(variables);
+        names.addAll(parameters);
+        List<MultivariatePolynomial> polynomials = new ArrayList<>();
+        List<Expression<F>> differences = new ArrayList<>();
+        for (Equation<F> equation : equations) {
+            Expression<F> difference = new BinaryOperation<>(SUBTRACTION, equation.left(), equation.right());
+            differences.add(difference);
+            Expression<F> together = Simplifier.together(difference, structure);
+            Expression<F> numerator = together instanceof BinaryOperation<F> fraction && fraction.getOperator() == DIVISION ? fraction.getLeft() : together;
+            polynomials.add(Simplifier.multivariate(numerator, names, structure)
+                .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + equation + ": it is not a polynomial with rational coefficients in " + names)));
+        }
+        List<Variable<F>> unknowns = names.stream()
+            .map(name -> new Variable<F>(name, () -> {
+                throw new IllegalStateException("No value for " + name);
+            }))
+            .toList();
+        List<MultivariatePolynomial> basis = Groebner.basis(polynomials, names.size());
+        if (basis.stream().anyMatch(p -> Groebner.leadingVariable(p) < 0 || Groebner.leadingVariable(p) >= variables.size())) {
+            // 1, or a condition on the parameters: no (generic) solutions
+            return new SystemSolutions<>(List.of(), variables);
+        }
+        // the values found, from the last variable to the first
+        List<Map<String, Expression<F>>> partial = new ArrayList<>();
+        partial.add(new LinkedHashMap<>());
+        Set<String> free = new LinkedHashSet<>();
+        for (int v = variables.size() - 1; v >= 0; v--) {
+            int k = v;
+            List<MultivariatePolynomial> starting = basis.stream().filter(p -> Groebner.leadingVariable(p) == k).toList();
+            if (starting.isEmpty()) {
+                free.add(variables.get(v));
+                continue;
+            }
+            List<Map<String, Expression<F>>> next = new ArrayList<>();
+            for (Map<String, Expression<F>> values : partial) {
+                List<Expression<F>> substituted = new ArrayList<>();
+                for (MultivariatePolynomial p : starting) {
+                    substituted.add(Simplifier.simplify(substitute(Simplifier.primitiveExpression(p, unknowns, structure), values), structure));
+                }
+                // the one of the lowest degree in it is solved, the others checked
+                Expression<F> first = substituted.get(substituted.size() - 1);
+                for (Expression<F> zero : Simplifier.zeros(first, variables.get(v), structure)) {
+                    Map<String, Expression<F>> with = new LinkedHashMap<>(values);
+                    with.put(variables.get(v), zero);
+                    if (substituted.stream().allMatch(q -> vanishes(substitute(q, Map.of(variables.get(k), zero)), structure))) {
+                        next.add(with);
+                    }
+                }
+            }
+            partial = next;
+        }
+        List<List<Equation<F>>> result = new ArrayList<>();
+        for (Map<String, Expression<F>> values : partial) {
+            if (!differences.stream().allMatch(d -> vanishes(substitute(d, values), structure))) {
+                continue;
+            }
+            List<Equation<F>> solution = new ArrayList<>();
+            for (int v = 0; v < variables.size(); v++) {
+                if (!free.contains(variables.get(v))) {
+                    solution.add(new Equation<>(unknowns.get(v), Simplifier.simplify(values.get(variables.get(v)), structure)));
+                }
+            }
+            if (!result.contains(solution)) {
+                result.add(solution);
+            }
+        }
+        result.sort(Solver::compare);
+        return new SystemSolutions<>(List.copyOf(result), variables);
+    }
+
+    private static <F extends AlgebraicElement<F>> Expression<F> substitute(Expression<F> expression, Map<String, Expression<F>> values) {
+        Expression<F> result = expression;
+        for (Map.Entry<String, Expression<F>> value : values.entrySet()) {
+            result = Simplifier.substitute(result, value.getKey(), value.getValue());
+        }
+        return result;
+    }
+
+    /**
+     * Whether the expression is zero: exactly, or, if it is a number that is not exact, close to it, or, if it has
+     * other variables, generically. Not if it has no value, like when a denominator is zero.
+     */
+    private static <F extends AlgebraicElement<F>> boolean vanishes(Expression<F> expression, AlgebraicStructure<F> structure) {
+        Expression<F> simplified;
+        try {
+            simplified = Simplifier.simplify(expression, structure);
+        } catch (ArithmeticException e) {
+            return false;
+        }
+        if (Simplifier.contains(simplified, v -> true)) {
+            // with other variables: generically
+            return true;
+        }
+        try {
+            F value = simplified.eval();
+            if (value instanceof Scalar<?> scalar) {
+                return Math.abs(scalar.doubleValue()) < 1e-9;
+            }
+            return Simplifier.isZero(value, structure);
+        } catch (ArithmeticException e) {
+            return false;
+        } catch (RuntimeException noValue) {
+            return true;
+        }
+    }
+
+    /**
+     * Solutions by the values of their variables, as far as they are numbers, in their order: real numbers by their
+     * values, complex ones by their real, then by their imaginary parts.
+     */
+    private static <F extends AlgebraicElement<F>> int compare(List<Equation<F>> a, List<Equation<F>> b) {
+        for (int i = 0; i < Math.min(a.size(), b.size()); i++) {
+            double[] x = doubleValues(a.get(i).right());
+            double[] y = doubleValues(b.get(i).right());
+            int compared = Double.compare(x[0], y[0]);
+            if (compared == 0) {
+                compared = Double.compare(x[1], y[1]);
+            }
+            if (compared != 0) {
+                return compared;
+            }
+        }
+        return 0;
+    }
+
+    private static <F extends AlgebraicElement<F>> double[] doubleValues(Expression<F> expression) {
+        try {
+            F value = expression.eval();
+            if (value instanceof AbstractComplexNumber<?, ?, ?, ?> c) {
+                return new double[] {c.getReal().doubleValue(), c.getImaginary().doubleValue()};
+            }
+            return new double[] {value instanceof Scalar<?> scalar ? scalar.doubleValue() : 0, 0};
+        } catch (RuntimeException e) {
+            return new double[] {0, 0};
+        }
+    }
+
     private final AlgebraicStructure<E> structure;
     private final Simplifier<E> simplifier;
     private final String variable;

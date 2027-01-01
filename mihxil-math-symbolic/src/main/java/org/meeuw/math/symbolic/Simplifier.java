@@ -1388,6 +1388,58 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The expression as a polynomial in the variables with the given names, numbered in that order, if it is one with
+     * rational coefficients, multiplied out, see {@link Groebner}.
+     */
+    static <E extends AlgebraicElement<E>> Optional<MultivariatePolynomial> multivariate(Expression<E> expression, List<String> variables, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        if (!simplifier.collect) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> polynomial = simplifier.numbersFolded(simplifier.expanded(simplifier.sum(expression)));
+        Map<MultivariatePolynomial.Exponents, RationalNumber> terms = new HashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : polynomial.entrySet()) {
+            int[] exponents = new int[variables.size()];
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                int v = factor.getKey() instanceof Variable<E> variable ? variables.indexOf(variable.getName()) : -1;
+                if (v < 0 || factor.getValue() < 0 || factor.getValue() > MAX_EXPONENT) {
+                    return Optional.empty();
+                }
+                exponents[v] = factor.getValue().intValue();
+            }
+            Optional<BigInteger[]> rational = simplifier.rational(term.getValue());
+            if (rational.isEmpty()) {
+                return Optional.empty();
+            }
+            terms.merge(new MultivariatePolynomial.Exponents(exponents), RationalNumber.of(rational.get()[0], rational.get()[1]), RationalNumber::plus);
+        }
+        return Optional.of(new MultivariatePolynomial(variables.size(), terms));
+    }
+
+    /**
+     * The polynomial, divided by its {@link MultivariatePolynomial#content() content}, so with integer coefficients
+     * (that are exact in any structure, unlike fractions of real numbers), as an expression, in the variables, numbered
+     * in that order. It has the same zeros.
+     */
+    static <E extends AlgebraicElement<E>> Expression<E> primitiveExpression(MultivariatePolynomial polynomial, List<Variable<E>> variables, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        if (polynomial.isZero()) {
+            return new Value<>(simplifier.zero);
+        }
+        Map<Monomial<E>, E> sum = new LinkedHashMap<>();
+        polynomial.times(RationalNumber.ONE.dividedBy(polynomial.content())).terms().forEach((exponents, c) -> {
+            Map<Expression<E>, Long> monomial = new LinkedHashMap<>();
+            for (int v = 0; v < variables.size(); v++) {
+                if (exponents.exponents()[v] != 0) {
+                    monomial.put(variables.get(v), (long) exponents.exponents()[v]);
+                }
+            }
+            sum.put(new Monomial<>(Collections.unmodifiableMap(monomial)), simplifier.element(c));
+        });
+        return simplifier.expression(sum);
+    }
+
+    /**
      * The polynomial as a number times its factors, if it is one with rational coefficients, see
      * {@link MultivariatePolynomial#factor(MultivariatePolynomial)}, of which the variables are the factors of its terms
      * that are not numbers (like {@code x}, or {@code sin(x)}), and else as itself.
@@ -3790,6 +3842,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     private boolean acceptable(E value) {
         return !(value instanceof Uncertain uncertain) || uncertain.isExact();
+    }
+
+    /**
+     * Whether the value is the zero of the structure.
+     */
+    static <E extends AlgebraicElement<E>> boolean isZero(E value, AlgebraicStructure<E> structure) {
+        return new Simplifier<>(structure).isZero(value);
     }
 
     private boolean isZero(E value) {

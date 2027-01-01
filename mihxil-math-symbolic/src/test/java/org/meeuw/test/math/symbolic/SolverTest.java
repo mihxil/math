@@ -15,6 +15,7 @@
  */
 package org.meeuw.test.math.symbolic;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -217,5 +218,67 @@ class SolverTest {
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x + y = 3; x - y = 1                          | {{x = 2, y = 1}}",
+        "x^2 + y^2 = 1; x = y                          | {{x = -√2 / 2, y = -√2 / 2}, {x = √2 / 2, y = √2 / 2}}",
+        "x * y = 6; x + y = 5                          | {{x = 2, y = 3}, {x = 3, y = 2}}",
+        "x^2 + y^2 = 4; x^2 - y = 2                    | {{x = -√3, y = 1}, {x = 0, y = -2}, {x = √3, y = 1}}",
+        "x + y + z = 6; x - y = 0; y * z = 4           | {{x = 1, y = 1, z = 4}, {x = 2, y = 2, z = 2}}",
+        "x^2 + y^2 + z^2 = 1; x + 2 * y = 0; z = x     | {{x = -2 / 3, y = 1 / 3, z = -2 / 3}, {x = 2 / 3, y = -1 / 3, z = 2 / 3}}",
+        "x^2 + y = 1; x + y^2 = 1                      | {{x = -√5 / 2 - 1 / 2, y = -√5 / 2 - 1 / 2}, {x = 0, y = 1}, {x = √5 / 2 - 1 / 2, y = √5 / 2 - 1 / 2}, {x = 1, y = 0}}",
+        "x^2 - 2 = 0; y^2 - 3 = 0; z = x * y           | {{x = -√2, y = -√3, z = √6}, {x = -√2, y = √3, z = -√6}, {x = √2, y = -√3, z = -√6}, {x = √2, y = √3, z = √6}}",
+        "1 / x + 1 / y = 1; x * y = 4                  | {{x = 2, y = 2}}",
+        "x / y = 1; x - y = 0                          | {{x = y}}",
+        "x + y = 1                                     | {{x = 1 - y}}",
+        "x^2 + y^2 = 1; x + y = 3                      | {}",
+        "x = 1; x = 2                                  | {}",
+    })
+    void systems(String equations, String expected) {
+        List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
+            .map(e -> AST.equation(e, RealField.INSTANCE))
+            .toList();
+        Solver.SystemSolutions<RealNumber> solutions = Solver.solve(parsed, RealField.INSTANCE);
+        assertThat(ExpressionFormatter.formatSolutions(solutions.solutions(), ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x + y = a; x - y = b         | {{x = a / 2 + b / 2, y = a / 2 - b / 2}}",
+        "a * x + y = 1; x - y = 0     | {{x = 1 / (a + 1), y = 1 / (a + 1)}}",
+        "x = a; x = b                 | {}",
+    })
+    void systemsWithParameters(String equations, String expected) {
+        List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
+            .map(e -> AST.equation(e, RealField.INSTANCE))
+            .toList();
+        Solver.SystemSolutions<RealNumber> solutions = Solver.solve(parsed, List.of("x", "y"), RealField.INSTANCE);
+        assertThat(ExpressionFormatter.formatSolutions(solutions.solutions(), ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+    }
+
+    @Test
+    void complexSystem() {
+        List<Equation<ComplexAlgebraicNumber>> parsed = List.of(
+            AST.equation("x^2 + y^2 = 1", ComplexAlgebraicNumbers.INSTANCE),
+            AST.equation("x + y = 3", ComplexAlgebraicNumbers.INSTANCE));
+        Solver.SystemSolutions<ComplexAlgebraicNumber> solutions = Solver.solve(parsed, ComplexAlgebraicNumbers.INSTANCE);
+        assertThat(solutions.solutions()).hasSize(2);
+        for (List<Equation<ComplexAlgebraicNumber>> solution : solutions.solutions()) {
+            ComplexAlgebraicNumber x = solution.get(0).right().eval();
+            ComplexAlgebraicNumber y = solution.get(1).right().eval();
+            assertThat(x.plus(y)).isEqualTo(ComplexAlgebraicNumbers.INSTANCE.one().times(3));
+            assertThat(x.sqr().plus(y.sqr()).isOne()).isTrue();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sin(x) + y = 1; x = y", "x^5 - x - 1 = y; y = 0"})
+    void unsolvableSystems(String equations) {
+        List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
+            .map(e -> AST.equation(e, RealField.INSTANCE))
+            .toList();
+        assertThatThrownBy(() -> Solver.solve(parsed, RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);
     }
 }
