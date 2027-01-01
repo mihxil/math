@@ -958,7 +958,9 @@ Measured on 2027-01-02, on an Apple M1 Pro:
 
 == What is solved
 
-The number of problems with a completely right answer, over the real numbers.
+=== Over the real numbers
+
+The number of problems with a completely right answer.
 
 [cols="3,>1,>1,>1,>1"]
 |===
@@ -976,7 +978,21 @@ to run them.
 * Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative `x`.
 * Exact objects for the roots of a polynomial (`Root` in Mathematica, `CRootOf` in SymPy) count as a solution, numeric
 solutions (Symja) don't.
-* Symja solves over the complex numbers; extra complex solutions are not counted as errors.
+* Symja always solves over the complex numbers; extra complex solutions are not counted as errors here.
+
+=== Over the complex numbers
+
+mihxil-math can also solve over the (complex) algebraic numbers, `ComplexAlgebraicNumbers`. These don't have functions
+like `exp` and `sin`, so this is about the equations and systems above with nothing but polynomials, fractions and
+roots. An answer is only right if it has all complex solutions.
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (53) |45 |46 |53 |53
+|Systems of equations (77) |75 |60 |75 |77
+|===
 
 === Not solved by mihxil-math
 
@@ -986,6 +1002,8 @@ solutions (Symja) don't.
 ** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
 ** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6` and `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`
 * Systems with `sin`
+* Over the complex numbers also some equations with two square roots, like `sqrt(x + 4) - sqrt(x - 1) = 1`, and the
+system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
 * Integrals
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
 ** `x / cos(x)^2`, `1 / cosh(x)`, `x * asin(x)`
@@ -994,6 +1012,8 @@ Known errors:
 
 * `ln(x) * ln(x - 1) = 0` gives `x = 1` besides `x = 2`, but `ln(x - 1)` doesn't exist there.
 * `2^x * 2^y = 8; x - y = 1` gives no solutions, but `x = 2, y = 1` is one.
+* Over the complex numbers `x^2 + y = 3; y^2 + x = 5` only gives `x = 1, y = 2`, and not the other three solutions, and
+`2^x = y; y^2 = 16` gives none.
 
 === Where mihxil-math does well
 
