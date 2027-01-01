@@ -327,6 +327,15 @@ class SolverTest {
         "x * z = 0; y * z = 0                          | {{x = 0, y = 0}, {z = 0}}",
         "x * y * z = 0; x + y + z = 1                  | {{x = 1 - z, y = 0}, {x = 1 - y, z = 0}, {x = 0, y = 1 - z}}",
         "(x - 1) * (y - 2) = 0; x + y = 4              | {{x = 1, y = 3}, {x = 2, y = 2}}",
+        "exp(x) + y = 3; y = 1                         | {{x = ln(2), y = 1}}",
+        "exp(x) + exp(y) = 3; exp(x) - exp(y) = 1      | {{x = ln(2), y = 0}}",
+        "2^x + 2^y = 6; x + y = 3                      | {{x = 1, y = 2}, {x = 2, y = 1}}",
+        "2^x = 4^y; x + y = 3                          | {{x = 2, y = 1}}",
+        "ln(x) + ln(y) = ln(6); x + y = 5              | {{x = 2, y = 3}, {x = 3, y = 2}}",
+        "abs(x) + y = 3; x - y = 1                     | {{x = 2, y = 1}}",
+        "abs(x) + abs(y) = 1; x = 2 * y                | {{x = -2 / 3, y = -1 / 3}, {x = 2 / 3, y = 1 / 3}}",
+        "exp(x) = y; y^2 = 4                           | {{x = ln(2), y = 2}}",
+        "exp(x + y) = 1; x - y = 2                     | {{x = 1, y = -1}}",
     })
     void systems(String equations, String expected) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))

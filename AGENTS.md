@@ -73,3 +73,17 @@
   from another package).
 - Don't prefix test method names with the euphemistic `test`; name the method after the behaviour
   it checks (`fetchAclFromCacheUsingViz`, not `testFetchAclFromCacheUsingViz`).
+
+## Comparison with Symja, SymPy and Mathematica
+
+- `mihxil-math-symbolic/PERFORMANCE.adoc` compares `mihxil-math-symbolic` with other computer algebra systems. When asked
+  to compare again, use the problems and scripts of `mihxil-math-symbolic/src/test/comparison`, and follow its
+  `README.adoc`: it describes how to run them, how the answers are counted, and how to add problems. Don't write new
+  scripts for it.
+- Compile first, and state the commit (and whether there were uncommitted changes) and the versions of the other systems in
+  `PERFORMANCE.adoc`.
+- Every time, add new problems that mihxil-math was not improved with, check that they are not in the files already, and
+  report their score separately.
+- Read the answers, don't only count `ok` and `WRONG`: missing solutions are not detected. Report wrong answers of
+  mihxil-math explicitly, they are worse than unsolved problems.
+- Times are CPU times, but still differ if the computer is busy. Repeat a surprising one on its own, before reporting it.

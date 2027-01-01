@@ -143,6 +143,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * @since 1.1
      */
     public static <F extends AlgebraicElement<F>> SystemSolutions<F> solve(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure) {
+        if (equations.stream().anyMatch(e -> hasKernel(e.left(), variables, structure) || hasKernel(e.right(), variables, structure))) {
+            return new SystemSolutions<>(transcendental(equations, variables, structure, 0), variables);
+        }
         // the other names are parameters, after the variables, so lowest in the order
         List<String> names = new ArrayList<>(variables);
         SortedSet<String> parameters = new TreeSet<>();
@@ -232,6 +235,298 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         return new SystemSolutions<>(List.copyOf(general), variables);
+    }
+
+    /**
+     * How often {@link #transcendental} solves a system again, at most, with what it found. Our choice.
+     */
+    private static final int MAX_TRANSCENDENTAL_DEPTH = 4;
+
+    /**
+     * Whether the expression has a function of the variables that {@link #transcendental} replaces by an unknown: an
+     * exponential {@code exp(u)}, a power {@code aᵘ} of a base without them, a logarithm {@code ln(u)}, or, of real
+     * numbers, an absolute value {@code |u|}.
+     */
+    private static <F extends AlgebraicElement<F>> boolean hasKernel(Expression<F> expression, List<String> variables, AlgebraicStructure<F> structure) {
+        if (isKernel(expression, variables, structure)) {
+            return true;
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            return hasKernel(binary.getLeft(), variables, structure) || hasKernel(binary.getRight(), variables, structure);
+        }
+        if (expression instanceof UnaryOperation<F> unary) {
+            return hasKernel(unary.getOperand(), variables, structure);
+        }
+        if (expression instanceof FunctionApplication<F> application) {
+            return hasKernel(application.getArgument(), variables, structure);
+        }
+        return false;
+    }
+
+    private static <F extends AlgebraicElement<F>> boolean isKernel(Expression<F> expression, List<String> variables, AlgebraicStructure<F> structure) {
+        Predicate<Variable<?>> isVariable = v -> variables.contains(v.getName());
+        if (expression instanceof UnaryOperation<F> unary && (unary.getOperator() == EXP || unary.getOperator() == LN)) {
+            return Simplifier.contains(unary.getOperand(), isVariable);
+        }
+        if (expression instanceof BinaryOperation<F> power && (power instanceof IntPowerOperation<F> || power.getOperator() == POWER)) {
+            return !Simplifier.contains(power.getLeft(), isVariable) && Simplifier.contains(power.getRight(), isVariable);
+        }
+        if (expression instanceof FunctionApplication<F> application && application.getFunction() == BasicFunction.ABS) {
+            return structure instanceof ScalarField<?, ?> && Simplifier.contains(application.getArgument(), isVariable);
+        }
+        return false;
+    }
+
+    /**
+     * The solutions of a system with exponentials, powers {@code aᵘ}, logarithms and absolute values of the variables,
+     * see {@link #hasKernel}. Each of those is replaced by an unknown of its own, and constants that are not rational
+     * numbers, like {@code ln(6)}, by parameters, so that it is a system of polynomial equations, which is solved, see
+     * {@link #solve(List, List, AlgebraicStructure)}. Of each of its solutions, the values of the variables are
+     * substituted in the equations, with those of the unknowns: {@code f(u) = c}. If {@code c} is a number, that is
+     * {@code u = ln(c)} for {@code exp(u)}, {@code u = exp(c)} for {@code ln(u)}, {@code u = ln(c) / ln(a)} for
+     * {@code aᵘ}, and {@code u² = c²} for {@code |u|}. Those equations, in the variables that have no value yet, are
+     * solved again, in the same way, or, if they have one of them, like equations in one variable. So
+     * {@code exp(x) + exp(y) = 3} and {@code exp(x) - exp(y) = 1} have {@code {x = ln(2), y = 0}}, and
+     * {@code 2^x + 2^y = 6} and {@code x + y = 3}, with {@code x = 3 - y}, are {@code 2^(3 - y) + 2^y = 6}, so
+     * {@code {x = 1, y = 2}} and {@code {x = 2, y = 1}}. Every solution is checked in the equations themselves, so that,
+     * of real numbers, there are none with a logarithm of a negative number, and none with the wrong sign in an absolute
+     * value. The unknowns and how it solves again are our choice.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/System_of_polynomial_equations">Wikipedia: System of polynomial equations</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>, the same idea
+     */
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> transcendental(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure, int depth) {
+        if (depth > MAX_TRANSCENDENTAL_DEPTH) {
+            throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
+        }
+        List<Equation<F>> relevant = equations.stream()
+            .filter(e -> !vanishesIdentically(e, structure))
+            .toList();
+        List<List<Equation<F>>> result = new ArrayList<>();
+        if (variables.size() == 1) {
+            result.addAll(inOneVariable(relevant, variables.get(0), structure));
+        } else {
+            result.addAll(bySubstitution(relevant, variables, structure, depth));
+        }
+        // checked in the equations themselves
+        List<List<Equation<F>>> checked = new ArrayList<>();
+        for (List<Equation<F>> solution : result) {
+            Map<String, Expression<F>> values = new LinkedHashMap<>();
+            for (Equation<F> e : solution) {
+                if (e.left() instanceof Variable<F> v) {
+                    values.put(v.getName(), e.right());
+                }
+            }
+            if (equations.stream().allMatch(e -> vanishes(substitute(new BinaryOperation<>(SUBTRACTION, e.left(), e.right()), values), structure))
+                && values.values().stream().allMatch(v -> real(v, structure))
+                && !checked.contains(solution)) {
+                checked.add(solution);
+            }
+        }
+        checked.sort(Solver::compare);
+        return checked;
+    }
+
+    /**
+     * Whether the value is real, if it should be, as the structure is that of real numbers: so not {@code ln(-2)}, of
+     * which {@code exp(ln(-2)) = -2} nevertheless. Values with other variables, or without an approximation, are.
+     */
+    private static <F extends AlgebraicElement<F>> boolean real(Expression<F> value, AlgebraicStructure<F> structure) {
+        if (!(structure instanceof ScalarField<?, ?>) || Simplifier.contains(value, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return true;
+        }
+        Optional<ComplexNumber> approximation = Simplifier.approximation(value);
+        return approximation.isEmpty() || (Math.abs(approximation.get().getImaginary().doubleValue()) < 1e-12
+            && Double.isFinite(approximation.get().getReal().doubleValue()));
+    }
+
+    private static <F extends AlgebraicElement<F>> boolean vanishesIdentically(Equation<F> equation, AlgebraicStructure<F> structure) {
+        return identicallyZero(new BinaryOperation<>(SUBTRACTION, equation.left(), equation.right()), structure)
+            && Simplifier.simplify(new BinaryOperation<>(SUBTRACTION, equation.left(), equation.right()), structure) instanceof Value<F>;
+    }
+
+    /**
+     * The solutions of equations in one variable: those of the first that can be solved, that are solutions of the
+     * others too.
+     */
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> inOneVariable(List<Equation<F>> equations, String variable, AlgebraicStructure<F> structure) {
+        RuntimeException unsolvable = null;
+        for (Equation<F> equation : equations) {
+            Set<String> names = new HashSet<>();
+            variables(equation.left(), structure, names);
+            variables(equation.right(), structure, names);
+            if (!names.contains(variable)) {
+                continue;
+            }
+            try {
+                Solutions<F> solutions = solve(equation, variable, structure);
+                List<List<Equation<F>>> result = new ArrayList<>();
+                for (Equation<F> solution : solutions.equations()) {
+                    result.add(List.of(solution));
+                }
+                return result;
+            } catch (RuntimeException e) {
+                unsolvable = e;
+            }
+        }
+        if (unsolvable != null) {
+            throw unsolvable;
+        }
+        // it can have any value
+        return List.of(List.of());
+    }
+
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> bySubstitution(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure, int depth) {
+        Map<Expression<F>, Variable<F>> kernels = new LinkedHashMap<>();
+        Map<Expression<F>, Variable<F>> constants = new LinkedHashMap<>();
+        List<Equation<F>> replaced = new ArrayList<>();
+        for (Equation<F> e : equations) {
+            Expression<F> difference = Simplifier.simplify(new BinaryOperation<>(SUBTRACTION, e.left(), e.right()), structure);
+            replaced.add(new Equation<>(kernelsReplaced(difference, variables, kernels, constants, structure), Simplifier.zero(structure)));
+        }
+        List<String> unknowns = new ArrayList<>(variables);
+        kernels.values().forEach(k -> unknowns.add(k.getName()));
+        Set<String> parameters = new HashSet<>();
+        constants.values().forEach(c -> parameters.add(c.getName()));
+        SystemSolutions<F> polynomial = solve(replaced, unknowns, structure);
+        Map<String, Expression<F>> back = new LinkedHashMap<>();
+        kernels.forEach((kernel, unknown) -> back.put(unknown.getName(), kernel));
+        constants.forEach((constant, unknown) -> back.put(unknown.getName(), constant));
+        List<List<Equation<F>>> result = new ArrayList<>();
+        for (List<Equation<F>> solution : polynomial.solutions()) {
+            if (solution.stream().anyMatch(e -> e.left() instanceof Variable<F> v && parameters.contains(v.getName()))) {
+                // a case for values of the constants, which have theirs
+                continue;
+            }
+            Map<String, Expression<F>> assigned = new LinkedHashMap<>();
+            List<Equation<F>> rest = new ArrayList<>();
+            for (Equation<F> e : solution) {
+                Expression<F> value = substitute(e.right(), back);
+                if (e.left() instanceof Variable<F> v && variables.contains(v.getName())
+                    && !Simplifier.contains(value, w -> w.getName().equals(v.getName()))) {
+                    assigned.put(v.getName(), value);
+                } else if (e.left() instanceof Variable<F> v && variables.contains(v.getName())) {
+                    // like x = 4 - |x|: an equation of it
+                    rest.add(new Equation<>(e.left(), value));
+                } else if (e.left() instanceof Variable<F> v && back.containsKey(v.getName())) {
+                    rest.add(inverted(back.get(v.getName()), value, variables, structure));
+                } else {
+                    // a polynomial that could not be solved exactly
+                    rest.add(new Equation<>(substitute(e.left(), back), substitute(e.right(), back)));
+                }
+            }
+            // the variables that have a value, in the others, and in the rest
+            rest.addAll(equations);
+            for (Map.Entry<String, Expression<F>> a : assigned.entrySet()) {
+                for (int i = 0; i < rest.size(); i++) {
+                    Equation<F> e = rest.get(i);
+                    rest.set(i, new Equation<>(Simplifier.substitute(e.left(), a.getKey(), a.getValue()), Simplifier.substitute(e.right(), a.getKey(), a.getValue())));
+                }
+                assigned.replaceAll((k, v) -> Simplifier.substitute(v, a.getKey(), a.getValue()));
+            }
+            List<String> remaining = variables.stream().filter(v -> !assigned.containsKey(v)).toList();
+            List<Equation<F>> remainingEquations = rest.stream()
+                .map(e -> new Equation<>(Simplifier.simplify(e.left(), structure), Simplifier.simplify(e.right(), structure)))
+                .filter(e -> !vanishesIdentically(e, structure))
+                .toList();
+            List<List<Equation<F>>> further;
+            if (remainingEquations.isEmpty() || remaining.isEmpty()) {
+                further = List.of(List.of());
+            } else if (remaining.size() == variables.size() && remainingEquations.stream().allMatch(e -> equations.stream().anyMatch(o -> same(o, e, structure)))) {
+                throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
+            } else {
+                further = transcendental(remainingEquations, remaining, structure, depth + 1);
+            }
+            for (List<Equation<F>> f : further) {
+                Map<String, Expression<F>> values = new LinkedHashMap<>();
+                for (Equation<F> e : f) {
+                    if (e.left() instanceof Variable<F> v) {
+                        values.put(v.getName(), e.right());
+                    }
+                }
+                List<Equation<F>> complete = new ArrayList<>();
+                for (String v : variables) {
+                    Variable<F> x = new Variable<>(v, () -> {
+                        throw new IllegalStateException("No value for " + v);
+                    });
+                    if (values.containsKey(v)) {
+                        complete.add(new Equation<>(x, values.get(v)));
+                    } else if (assigned.containsKey(v)) {
+                        complete.add(new Equation<>(x, Simplifier.simplify(substitute(assigned.get(v), values), structure)));
+                    }
+                }
+                result.add(complete);
+            }
+        }
+        return result;
+    }
+
+    private static <F extends AlgebraicElement<F>> boolean same(Equation<F> a, Equation<F> b, AlgebraicStructure<F> structure) {
+        return identicallyZero(new BinaryOperation<>(SUBTRACTION,
+            new BinaryOperation<>(SUBTRACTION, a.left(), a.right()), new BinaryOperation<>(SUBTRACTION, b.left(), b.right())), structure);
+    }
+
+    /**
+     * {@code f(u) = value}, with the inverse of {@code f} if the value is a number: {@code u = ln(c)} for {@code exp(u)},
+     * {@code u = exp(c)} for {@code ln(u)}, {@code u = ln(c) / ln(a)} for {@code aᵘ}, and {@code u² = c²} for {@code |u|}.
+     */
+    private static <F extends AlgebraicElement<F>> Equation<F> inverted(Expression<F> kernel, Expression<F> value, List<String> variables, AlgebraicStructure<F> structure) {
+        if (Simplifier.contains(value, v -> variables.contains(v.getName()))) {
+            return new Equation<>(kernel, value);
+        }
+        if (kernel instanceof UnaryOperation<F> unary && unary.getOperator() == EXP) {
+            return new Equation<>(unary.getOperand(), new UnaryOperation<>(LN, value));
+        }
+        if (kernel instanceof UnaryOperation<F> unary && unary.getOperator() == LN) {
+            return new Equation<>(unary.getOperand(), new UnaryOperation<>(EXP, value));
+        }
+        if (kernel instanceof BinaryOperation<F> power && (power instanceof IntPowerOperation<F> || power.getOperator() == POWER)) {
+            return new Equation<>(power.getRight(), new BinaryOperation<>(DIVISION, new UnaryOperation<>(LN, value), new UnaryOperation<>(LN, power.getLeft())));
+        }
+        if (kernel instanceof FunctionApplication<F> application && application.getFunction() == BasicFunction.ABS) {
+            Expression<F> two = new Value<>(Simplifier.integer(2, structure));
+            return new Equation<>(new IntPowerOperation<>(application.getArgument(), two), new IntPowerOperation<>(value, two));
+        }
+        return new Equation<>(kernel, value);
+    }
+
+    /**
+     * The expression with its functions of the variables that are {@link #isKernel kernels} replaced by unknowns of
+     * their own, and the parts without the variables that are not polynomials with rational coefficients, like
+     * {@code ln(6)}, by parameters. Their names, {@code #k1}, {@code #c1}, ..., can't be parsed.
+     */
+    private static <F extends AlgebraicElement<F>> Expression<F> kernelsReplaced(Expression<F> expression, List<String> variables,
+                                                                                   Map<Expression<F>, Variable<F>> kernels, Map<Expression<F>, Variable<F>> constants,
+                                                                                   AlgebraicStructure<F> structure) {
+        if (isKernel(expression, variables, structure)) {
+            return kernels.computeIfAbsent(Simplifier.simplify(expression, structure), k -> unknown("#k" + (kernels.size() + 1)));
+        }
+        if (!Simplifier.contains(expression, v -> variables.contains(v.getName()))) {
+            if (Simplifier.multivariate(expression, List.of(), structure).isPresent()) {
+                return expression;
+            }
+            return constants.computeIfAbsent(Simplifier.simplify(expression, structure), k -> unknown("#c" + (constants.size() + 1)));
+        }
+        if (expression instanceof IntPowerOperation<F> power) {
+            return new IntPowerOperation<>(kernelsReplaced(power.getLeft(), variables, kernels, constants, structure), power.getRight(), power.getMaxExponent());
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            return new BinaryOperation<>(binary.getOperator(), kernelsReplaced(binary.getLeft(), variables, kernels, constants, structure),
+                kernelsReplaced(binary.getRight(), variables, kernels, constants, structure));
+        }
+        if (expression instanceof UnaryOperation<F> unary) {
+            return new UnaryOperation<>(unary.getOperator(), kernelsReplaced(unary.getOperand(), variables, kernels, constants, structure));
+        }
+        if (expression instanceof FunctionApplication<F> application) {
+            return new FunctionApplication<>(application.getFunction(), kernelsReplaced(application.getArgument(), variables, kernels, constants, structure));
+        }
+        return expression;
+    }
+
+    private static <F extends AlgebraicElement<F>> Variable<F> unknown(String name) {
+        return new Variable<>(name, () -> {
+            throw new IllegalStateException("No value for " + name);
+        });
     }
 
     /**
