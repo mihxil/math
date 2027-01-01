@@ -187,9 +187,10 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
     }
 
     /**
-     * The greatest common divisor of polynomials with rational coefficients, monic, by the Euclidean algorithm with
-     * integer coefficients: with pseudo-remainders, of which only the primitive part is kept, so that the coefficients
-     * don't grow, as the fractions of the remainders over the rational numbers do.
+     * The greatest common divisor of polynomials with rational coefficients, monic: of their primitive parts with integer
+     * coefficients, by the {@link #heuristicGcd heuristic algorithm}, or, if that doesn't find it, by the Euclidean
+     * algorithm with pseudo-remainders, of which only the primitive part is kept, so that the coefficients don't grow, as
+     * the fractions of the remainders over the rational numbers do.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Primitive_pseudo-remainder_sequence">Wikipedia:
      * Polynomial greatest common divisor, Primitive pseudo-remainder sequence</a>
@@ -204,16 +205,123 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         }
         BigInteger[] a = primitive(integers(p));
         BigInteger[] b = primitive(integers(q));
-        while (b.length > 0) {
-            BigInteger[] remainder = primitive(pseudoRemainder(a, b));
-            a = b;
-            b = remainder;
+        Optional<BigInteger[]> heuristic = heuristicGcd(a, b);
+        if (heuristic.isPresent()) {
+            a = heuristic.get();
+        } else {
+            while (b.length > 0) {
+                BigInteger[] remainder = primitive(pseudoRemainder(a, b));
+                a = b;
+                b = remainder;
+            }
         }
         RationalNumber[] result = new RationalNumber[a.length];
         for (int i = 0; i < a.length; i++) {
             result[i] = RationalNumber.of(a[i]);
         }
         return ring.newElement(result).monic();
+    }
+
+    /**
+     * How often {@link #heuristicGcd} tries, with larger values, before it gives up. Our choice, like that of Char,
+     * Geddes and Gonnet.
+     */
+    private static final int HEURISTIC_GCD_TRIES = 6;
+
+    /**
+     * The largest number of bits of the values of the polynomials with which {@link #heuristicGcd} tries. Our choice.
+     */
+    private static final int HEURISTIC_GCD_MAX_BITS = 20_000;
+
+    /**
+     * The greatest common divisor of two primitive polynomials with integer coefficients (lowest first), primitive, by
+     * the heuristic algorithm of Char, Geddes and Gonnet, if it finds it: the integer greatest common divisor {@code γ}
+     * of their values at an integer {@code ξ ≥ 2 min(‖a‖, ‖b‖) + 2} (of the largest absolute values of their
+     * coefficients) is written in base {@code ξ}, with digits from {@code -ξ / 2} to {@code ξ / 2}, which are the
+     * coefficients of a polynomial {@code g}, that, if its primitive part divides both, is their greatest common
+     * divisor. Else it is tried with larger values of {@code ξ}, {@link #HEURISTIC_GCD_TRIES} times. This needs
+     * no remainders of polynomials, of which the coefficients grow, only calculations with integers.
+     *
+     * @see <a href="https://doi.org/10.1016/S0747-7171(89)80004-5">Char, Geddes, Gonnet: GCDHEU: Heuristic polynomial GCD algorithm based on integer GCD computation (1989)</a>
+     */
+    static Optional<BigInteger[]> heuristicGcd(BigInteger[] a, BigInteger[] b) {
+        int maxDegree = Math.min(a.length, b.length) - 1;
+        BigInteger xi = norm(a).min(norm(b)).shiftLeft(1).add(BigInteger.TWO);
+        for (int attempt = 0; attempt < HEURISTIC_GCD_TRIES; attempt++) {
+            if ((long) xi.bitLength() * Math.max(a.length, b.length) > HEURISTIC_GCD_MAX_BITS) {
+                return Optional.empty();
+            }
+            BigInteger gamma = value(a, xi).gcd(value(b, xi));
+            List<BigInteger> digits = new ArrayList<>();
+            BigInteger half = xi.shiftRight(1);
+            while (gamma.signum() != 0 && digits.size() <= maxDegree + 1) {
+                BigInteger digit = gamma.mod(xi);
+                if (digit.compareTo(half) > 0) {
+                    digit = digit.subtract(xi);
+                }
+                digits.add(digit);
+                gamma = gamma.subtract(digit).divide(xi);
+            }
+            if (gamma.signum() == 0) {
+                BigInteger[] g = primitive(digits.toArray(new BigInteger[0]));
+                if (g.length > 0 && divides(g, a) && divides(g, b)) {
+                    return Optional.of(g);
+                }
+            }
+            // by about the golden ratio, like Char, Geddes and Gonnet
+            xi = xi.multiply(BigInteger.valueOf(73794)).divide(BigInteger.valueOf(27011));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The largest absolute value of the coefficients.
+     */
+    private static BigInteger norm(BigInteger[] coefficients) {
+        BigInteger result = BigInteger.ZERO;
+        for (BigInteger c : coefficients) {
+            result = result.max(c.abs());
+        }
+        return result;
+    }
+
+    /**
+     * The value at {@code x}, by Horner's method.
+     */
+    private static BigInteger value(BigInteger[] coefficients, BigInteger x) {
+        BigInteger result = BigInteger.ZERO;
+        for (int i = coefficients.length - 1; i >= 0; i--) {
+            result = result.multiply(x).add(coefficients[i]);
+        }
+        return result;
+    }
+
+    /**
+     * Whether {@code divisor} divides {@code a} exactly, with an integer quotient, as polynomials with integer
+     * coefficients (lowest first).
+     */
+    private static boolean divides(BigInteger[] divisor, BigInteger[] a) {
+        int m = divisor.length - 1;
+        BigInteger[] r = a.clone();
+        BigInteger leading = divisor[m];
+        for (int i = r.length - 1; i >= m; i--) {
+            if (r[i].signum() == 0) {
+                continue;
+            }
+            BigInteger[] qr = r[i].divideAndRemainder(leading);
+            if (qr[1].signum() != 0) {
+                return false;
+            }
+            for (int j = 0; j <= m; j++) {
+                r[i - m + j] = r[i - m + j].subtract(qr[0].multiply(divisor[j]));
+            }
+        }
+        for (int i = 0; i < Math.min(m, r.length); i++) {
+            if (r[i].signum() != 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

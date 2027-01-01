@@ -116,6 +116,12 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
         assertThat(a.gcd(b)).isEqualTo(a.extendedGcd(b).gcd());
     }
 
+    @Property
+    void gcdOfMultiples(@ForAll("rationalPolynomials") Polynomial<RationalNumber> a, @ForAll("rationalPolynomials") Polynomial<RationalNumber> b, @ForAll("rationalPolynomials") Polynomial<RationalNumber> c) {
+        Polynomial<RationalNumber> gcd = a.times(c).gcd(b.times(c));
+        assertThat(gcd).isEqualTo(a.gcd(b).times(c).monic());
+    }
+
     @Test
     void gcdWithCommonFactor() {
         // (3x² - 2x + 5) times coprime polynomials of degree 8, of which the remainders over ℚ have large fractions

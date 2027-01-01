@@ -44,10 +44,11 @@ final class MultivariatePolynomial {
     private static final int MAX_CANDIDATES = 10_000;
 
     /**
-     * The largest degree of the polynomial in one variable that a polynomial is substituted into, to factor it. Our
-     * choice, to keep that cheap.
+     * Of how many points {@link #henselFactor()} takes the one of which the polynomial then has the fewest factors, and
+     * how many points it tries to find those. Our choice.
      */
-    private static final int MAX_KRONECKER_DEGREE = 400;
+    private static final int HENSEL_POINTS = 3;
+    private static final int MAX_HENSEL_ATTEMPTS = 50;
 
     /**
      * The polynomial in one variable.
@@ -284,9 +285,10 @@ final class MultivariatePolynomial {
      * factors {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as
      * polynomials in {@code v}, like in the rational root theorem. What remains, and is not linear in any of its
      * variables, is factored by the algorithm of Zassenhaus, see
-     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization} (after a Kronecker substitution, if it has more variables), like
-     * {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)}. Only that is not done for polynomials too large for it (of which the
-     * substitution would have a degree over 400, our choice), so some of their factors may be not found.
+     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}, like {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)},
+     * and, if it has more variables, by {@link #henselFactor() Hensel lifting} from the factors for integer values of all
+     * but one of them, like {@code x⁴ - y⁴ z⁴ = (x² + y² z²) (x + y z) (x - y z)}. Only that is not done for polynomials
+     * of which the value has too many factors (more than 20, our choice), so some of their factors may be not found.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: RationalNumber root theorem</a>
      * @see <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">Wikipedia: Gauss's lemma (polynomials)</a>
@@ -337,7 +339,7 @@ final class MultivariatePolynomial {
                 MultivariatePolynomial next = queue.pop();
                 Optional<MultivariatePolynomial> factor = next.factor();
                 if (factor.isEmpty()) {
-                    factor = next.kroneckerFactor();
+                    factor = next.henselFactor();
                 }
                 if (factor.isEmpty()) {
                     factors.merge(next, multiplicity, Integer::sum);
@@ -398,9 +400,21 @@ final class MultivariatePolynomial {
     }
 
     /**
-     * The greatest common divisor of two polynomials, primitive, with a positive leading coefficient: as polynomials in
-     * one of their variables, the greatest common divisor of their contents (with fewer variables), times that of their
-     * primitive parts, by the Euclidean algorithm with pseudo-remainders, keeping only the primitive parts of those.
+     * How often {@link #heuristicGcd} tries, with larger values, before it gives up. Our choice, like that of Char,
+     * Geddes and Gonnet.
+     */
+    private static final int HEURISTIC_GCD_TRIES = 6;
+
+    /**
+     * The largest number of bits of the numbers with which {@link #heuristicGcd} calculates, about. Our choice.
+     */
+    private static final int HEURISTIC_GCD_MAX_BITS = 20_000;
+
+    /**
+     * The greatest common divisor of two polynomials, primitive, with a positive leading coefficient: by the
+     * {@link #heuristicGcd heuristic algorithm}, or, if that doesn't find it, as polynomials in one of their variables,
+     * the greatest common divisor of their contents (with fewer variables), times that of their primitive parts, by the
+     * Euclidean algorithm with pseudo-remainders, keeping only the primitive parts of those.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Primitive_pseudo-remainder_sequence">Wikipedia:
      * Polynomial greatest common divisor, Primitive pseudo-remainder sequence</a>
@@ -414,6 +428,10 @@ final class MultivariatePolynomial {
         }
         if (a.isConstant() || b.isConstant()) {
             return constant(a.variables, RationalNumber.ONE);
+        }
+        Optional<MultivariatePolynomial> heuristic = heuristicGcd(a.normalized(), b.normalized());
+        if (heuristic.isPresent()) {
+            return heuristic.get().normalized();
         }
         int v = a.mainVariable();
         if (b.degree(v) == 0) {
@@ -440,6 +458,157 @@ final class MultivariatePolynomial {
             pb = remainder.isZero() ? remainder : remainder.dividedBy(remainder.content(v)).orElseThrow().normalized();
         }
         return content.times(pa.dividedBy(pa.content(v)).orElseThrow()).normalized();
+    }
+
+    /**
+     * The greatest common divisor of two primitive polynomials with integer coefficients, if the heuristic algorithm of
+     * Char, Geddes and Gonnet finds it: one of their variables {@code v} is given an integer value
+     * {@code ξ ≥ 2 min(‖a‖, ‖b‖) + 2} (of the largest absolute values of their coefficients), and the greatest common
+     * divisor {@code γ} of what they then are, with one variable less, is found in the same way (or, without variables,
+     * as that of integers), which is written in base {@code ξ}, with digits from {@code -ξ / 2} to {@code ξ / 2}
+     * (coefficient by coefficient), that are the coefficients of the powers of {@code v} of a polynomial {@code g},
+     * that, if its primitive part divides both, is their greatest common divisor. Else it is tried with larger values
+     * of {@code ξ}, {@link #HEURISTIC_GCD_TRIES} times. This needs no remainders of polynomials, of which the
+     * coefficients grow, and fewer calculations with them.
+     *
+     * @see <a href="https://doi.org/10.1016/S0747-7171(89)80004-5">Char, Geddes, Gonnet: GCDHEU: Heuristic polynomial GCD algorithm based on integer GCD computation (1989)</a>
+     */
+    static Optional<MultivariatePolynomial> heuristicGcd(MultivariatePolynomial a, MultivariatePolynomial b) {
+        if (a.isConstant() || b.isConstant()) {
+            return Optional.of(constant(a.variables, RationalNumber.ONE));
+        }
+        int v = -1;
+        for (int i = 0; i < a.variables && v < 0; i++) {
+            if (a.degree(i) > 0 || b.degree(i) > 0) {
+                v = i;
+            }
+        }
+        int maxDegree = Math.min(a.degree(v), b.degree(v));
+        BigInteger xi = a.norm().min(b.norm()).shiftLeft(1).add(BigInteger.TWO);
+        for (int attempt = 0; attempt < HEURISTIC_GCD_TRIES; attempt++) {
+            if ((long) xi.bitLength() * Math.max(a.totalDegree(), b.totalDegree()) > HEURISTIC_GCD_MAX_BITS) {
+                return Optional.empty();
+            }
+            Optional<MultivariatePolynomial> gamma = integerGcd(a.evaluated(v, xi), b.evaluated(v, xi));
+            if (gamma.isPresent()) {
+                Optional<MultivariatePolynomial> g = gamma.get().interpolated(v, xi, maxDegree);
+                if (g.isPresent() && !g.get().isZero()) {
+                    MultivariatePolynomial candidate = g.get().normalized();
+                    if (a.dividedBy(candidate).isPresent() && b.dividedBy(candidate).isPresent()) {
+                        return Optional.of(candidate);
+                    }
+                }
+            }
+            // by about the golden ratio, like Char, Geddes and Gonnet
+            xi = xi.multiply(BigInteger.valueOf(73794)).divide(BigInteger.valueOf(27011));
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The greatest common divisor of two polynomials with integer coefficients, with the greatest common divisor of their
+     * integer contents, by {@link #heuristicGcd} for their primitive parts, if that finds it.
+     */
+    private static Optional<MultivariatePolynomial> integerGcd(MultivariatePolynomial a, MultivariatePolynomial b) {
+        if (a.isZero() || b.isZero()) {
+            return Optional.empty();
+        }
+        BigInteger contentA = a.integerContent();
+        BigInteger contentB = b.integerContent();
+        RationalNumber content = RationalNumber.of(contentA.gcd(contentB));
+        if (a.isConstant() || b.isConstant()) {
+            return Optional.of(constant(a.variables, content));
+        }
+        return heuristicGcd(a.normalized(), b.normalized()).map(g -> g.times(content));
+    }
+
+    /**
+     * The greatest common divisor of the integer coefficients, positive.
+     */
+    private BigInteger integerContent() {
+        BigInteger result = BigInteger.ZERO;
+        for (RationalNumber coefficient : terms.values()) {
+            result = result.gcd(coefficient.getNumerator());
+        }
+        return result;
+    }
+
+    /**
+     * The largest absolute value of the (integer) coefficients.
+     */
+    private BigInteger norm() {
+        BigInteger result = BigInteger.ZERO;
+        for (RationalNumber coefficient : terms.values()) {
+            result = result.max(coefficient.getNumerator().abs());
+        }
+        return result;
+    }
+
+    /**
+     * The highest total degree of its terms.
+     */
+    private int totalDegree() {
+        int result = 0;
+        for (Exponents exponents : terms.keySet()) {
+            result = Math.max(result, exponents.degree());
+        }
+        return result;
+    }
+
+    /**
+     * With {@code value} for {@code variable}.
+     */
+    private MultivariatePolynomial evaluated(int variable, BigInteger value) {
+        Map<Exponents, RationalNumber> result = new HashMap<>();
+        Map<Integer, BigInteger> powers = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> {
+            int[] rest = exponents.exponents().clone();
+            int power = rest[variable];
+            rest[variable] = 0;
+            BigInteger p = powers.computeIfAbsent(power, value::pow);
+            result.merge(new Exponents(rest), coefficient.times(RationalNumber.of(p)), RationalNumber::plus);
+        });
+        return new MultivariatePolynomial(variables, result);
+    }
+
+    /**
+     * The polynomial of which the coefficients of the powers of {@code variable} are the digits of this one (with integer
+     * coefficients, without that variable) in base {@code base}, coefficient by coefficient, from {@code -base / 2} to
+     * {@code base / 2}: so that it is this one for {@code variable = base}. Empty if that has a higher degree than
+     * {@code maxDegree}.
+     */
+    private Optional<MultivariatePolynomial> interpolated(int variable, BigInteger base, int maxDegree) {
+        Map<Exponents, RationalNumber> result = new HashMap<>();
+        Map<Exponents, BigInteger> rest = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> rest.put(exponents, coefficient.getNumerator()));
+        BigInteger half = base.shiftRight(1);
+        int power = 0;
+        while (!rest.isEmpty()) {
+            if (power > maxDegree) {
+                return Optional.empty();
+            }
+            Iterator<Map.Entry<Exponents, BigInteger>> iterator = rest.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<Exponents, BigInteger> entry = iterator.next();
+                BigInteger digit = entry.getValue().mod(base);
+                if (digit.compareTo(half) > 0) {
+                    digit = digit.subtract(base);
+                }
+                if (digit.signum() != 0) {
+                    int[] exponents = entry.getKey().exponents().clone();
+                    exponents[variable] = power;
+                    result.put(new Exponents(exponents), RationalNumber.of(digit));
+                }
+                BigInteger next = entry.getValue().subtract(digit).divide(base);
+                if (next.signum() == 0) {
+                    iterator.remove();
+                } else {
+                    entry.setValue(next);
+                }
+            }
+            power++;
+        }
+        return Optional.of(new MultivariatePolynomial(variables, result));
     }
 
     /**
@@ -565,21 +734,26 @@ final class MultivariatePolynomial {
 
     /**
      * A factor of this primitive, square-free polynomial, of which no factor is linear in one of its variables, if it has
-     * one. By Kronecker's substitution: its variables are substituted by {@code t}, {@code t^D}, {@code t^(D²)}, ...,
-     * with {@code D} larger than its degree in each of them, and that polynomial in {@code t} is factored, see
-     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}. As {@code D} is larger than the degree of every factor in each variable, the substitution of
-     * every factor can be undone: the products of subsets of the factors in {@code t} are substituted back, and tried.
-     * That argument, and this use of the substitution for factoring, are ours: the sources only give the substitution
-     * (one-to-one for polynomials of lower degrees), and that Kronecker reduced factoring in more variables to factoring
-     * in one.
+     * one. In one variable by the algorithm of Zassenhaus (see
+     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}), and in more by Hensel lifting, like the algorithm
+     * of Wang (EEZ) does: the other variables than one, {@code x}, get integer values {@code a}, for which its leading
+     * coefficient in {@code x} is not zero, and it stays square-free, and of {@link #HENSEL_POINTS} of those the one of
+     * which the polynomial in {@code x} then has the fewest factors is taken. If it has one, the polynomial is
+     * irreducible. Else the factors are split into two groups, and the products {@code g} and {@code h} of those are
+     * lifted, variable by variable, to {@code G} and {@code H} with {@code G H = l f}, if they can: both are given the
+     * leading coefficient {@code l} of {@code f} (in {@code x}), and their coefficients of {@code (y - a)ᵏ} are found by
+     * solving {@code σ h + τ g = c} (by the extended Euclidean algorithm, in one variable, and for more variables in the
+     * same way, variable by variable). The primitive part of {@code G} is then a factor. Unlike Wang's algorithm, this is
+     * done with rational numbers, not modulo a power of a prime, and the leading coefficient is given to both, rather
+     * than distributed over the factors, which is simpler (our choice).
      *
-     * @see <a href="https://en.wikipedia.org/wiki/Kronecker_substitution">Wikipedia: Kronecker substitution</a>
+     * @see <a href="https://doi.org/10.1090/S0025-5718-1978-0568284-3">Wang: An improved multivariate polynomial factoring algorithm (1978)</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Hensel%27s_lemma">Wikipedia: Hensel's lemma</a>
      * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials">Wikipedia: Factorization of
      * polynomials</a>
      */
-    private Optional<MultivariatePolynomial> kroneckerFactor() {
+    private Optional<MultivariatePolynomial> henselFactor() {
         List<Integer> occurring = new ArrayList<>();
-        int base = 0;
         for (int v = 0; v < variables; v++) {
             int degree = degree(v);
             if (degree == 1) {
@@ -588,91 +762,322 @@ final class MultivariatePolynomial {
             }
             if (degree > 0) {
                 occurring.add(v);
-                base = Math.max(base, degree + 1);
             }
         }
         if (occurring.isEmpty()) {
             return Optional.empty();
         }
-        long limit = 1;
-        for (int i = 0; i < occurring.size(); i++) {
-            limit *= base;
-            if (limit > MAX_KRONECKER_DEGREE + 1) {
+        if (occurring.size() == 1) {
+            int v = occurring.get(0);
+            List<Polynomial<RationalNumber>> factors = new ArrayList<>(
+                org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(univariate(v)).factors().keySet());
+            return factors.size() > 1 ? Optional.of(of(factors.get(0), variables, v).normalized()) : Optional.empty();
+        }
+        // the main variable, in which it has the highest degree
+        int x = occurring.get(0);
+        for (int v : occurring) {
+            if (degree(v) > degree(x)) {
+                x = v;
+            }
+        }
+        List<Integer> others = new ArrayList<>(occurring);
+        others.remove(Integer.valueOf(x));
+        // the point with the fewest factors, as the polynomial shifted to it, so that it is at 0
+        MultivariatePolynomial shifted = null;
+        int[] point = null;
+        List<Polynomial<RationalNumber>> factors = null;
+        int found = 0;
+        for (int attempt = 0; attempt < MAX_HENSEL_ATTEMPTS && found < HENSEL_POINTS; attempt++) {
+            int[] candidate = point(attempt, others.size());
+            MultivariatePolynomial f = this;
+            for (int i = 0; i < others.size(); i++) {
+                f = f.shifted(others.get(i), candidate[i]);
+            }
+            MultivariatePolynomial image = f.atZero(others);
+            if (image.degree(x) != degree(x)) {
+                continue;
+            }
+            Polynomial<RationalNumber> u = image.univariate(x);
+            if (u.gcd(u.derivative()).degree() > 0) {
+                continue;
+            }
+            found++;
+            List<Polynomial<RationalNumber>> imageFactors = new ArrayList<>(
+                org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(u).factors().keySet());
+            if (factors == null || imageFactors.size() < factors.size()) {
+                factors = imageFactors;
+                shifted = f;
+                point = candidate;
+            }
+            if (factors.size() == 1) {
                 return Optional.empty();
             }
         }
-        // the substitution
-        Map<Exponents, RationalNumber> substituted = new HashMap<>();
-        for (Map.Entry<Exponents, RationalNumber> term : terms.entrySet()) {
-            int exponent = 0;
-            int power = 1;
-            for (int v : occurring) {
-                exponent += term.getKey().exponents()[v] * power;
-                power *= base;
-            }
-            substituted.merge(new Exponents(new int[]{exponent}), term.getValue(), RationalNumber::plus);
-        }
-        Polynomial<RationalNumber> univariate = new MultivariatePolynomial(1, substituted).univariate();
-        // its irreducible factors, as often as they occur
-        List<Polynomial<RationalNumber>> factors = new ArrayList<>();
-        List<Integer> multiplicities = new ArrayList<>();
-        // with one variable, the substitution changes nothing, and it is a square-free part already; with more, it may
-        // not be square-free, like (x + y) (x - y), which is (t + t³) (t - t³) = t² (1 + t²) (1 - t²)
-        (occurring.size() == 1
-            ? org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(univariate)
-            : org.meeuw.math.abstractalgebra.polynomial.Factorization.of(univariate)).factors().forEach((factor, multiplicity) -> {
-            factors.add(factor);
-            multiplicities.add(multiplicity);
-        });
-        if (factors.size() == 1 && multiplicities.get(0) == 1) {
+        if (factors == null) {
             return Optional.empty();
         }
-        // the products of the subsets of them, by how often each factor is in it
-        int[] counts = new int[factors.size()];
-        for (int tried = 0; tried < MAX_CANDIDATES; tried++) {
-            int i = 0;
-            while (i < counts.length && counts[i] == multiplicities.get(i)) {
-                counts[i] = 0;
-                i++;
-            }
-            if (i == counts.length) {
-                break;
-            }
-            counts[i]++;
-            Polynomial<RationalNumber> product = PolynomialRing.RATIONAL_POLYNOMIALS.one();
-            for (int j = 0; j < counts.length; j++) {
-                product = product.times(factors.get(j).pow(counts[j]));
-            }
-            Optional<MultivariatePolynomial> candidate = backSubstituted(product, occurring, base, limit);
-            if (candidate.isPresent() && !candidate.get().isConstant() && dividedBy(candidate.get()).isPresent()) {
-                MultivariatePolynomial factor = candidate.get().normalized();
-                if (!factor.equals(normalized())) {
-                    return Optional.of(factor);
+        // the splits into two groups, with the first factor in the first, so each split once
+        int r = factors.size();
+        if (r > 20) {
+            return Optional.empty();
+        }
+        int tried = 0;
+        for (int size = 1; size <= r / 2; size++) {
+            for (int mask = 1; mask < (1 << r); mask++) {
+                if (Integer.bitCount(mask) != size || (2 * size == r && (mask & 1) == 0)) {
+                    continue;
+                }
+                if (++tried > MAX_CANDIDATES) {
+                    return Optional.empty();
+                }
+                Polynomial<RationalNumber> g = PolynomialRing.RATIONAL_POLYNOMIALS.one();
+                Polynomial<RationalNumber> h = PolynomialRing.RATIONAL_POLYNOMIALS.one();
+                for (int i = 0; i < r; i++) {
+                    if ((mask & (1 << i)) != 0) {
+                        g = g.times(factors.get(i));
+                    } else {
+                        h = h.times(factors.get(i));
+                    }
+                }
+                Optional<MultivariatePolynomial> lifted = shifted.lifted(x, others, g, h);
+                if (lifted.isPresent()) {
+                    MultivariatePolynomial factor = lifted.get();
+                    for (int i = 0; i < others.size(); i++) {
+                        factor = factor.shifted(others.get(i), -point[i]);
+                    }
+                    factor = factor.normalized();
+                    if (!factor.isConstant() && dividedBy(factor).isPresent() && !factor.equals(normalized())) {
+                        return Optional.of(factor);
+                    }
                 }
             }
         }
         return Optional.empty();
     }
 
-    private Optional<MultivariatePolynomial> backSubstituted(Polynomial<RationalNumber> univariate, List<Integer> occurring, int base, long limit) {
-        Map<Exponents, RationalNumber> result = new HashMap<>();
-        for (int e = 0; e <= univariate.degree(); e++) {
-            RationalNumber coefficient = univariate.getCoefficient(e);
-            if (coefficient.isZero()) {
-                continue;
+    /**
+     * The how manieth point to try: first {@code 0}, then small integers, from {@code -k} to {@code k} for growing
+     * {@code k}, in a fixed order (our choice, so that the factors are always found in the same way).
+     */
+    private static int[] point(int attempt, int size) {
+        int[] result = new int[size];
+        if (attempt == 0) {
+            return result;
+        }
+        int range = 1 + attempt / 4;
+        long seed = attempt * 2654435761L;
+        for (int i = 0; i < size; i++) {
+            seed = seed * 6364136223846793005L + 1442695040888963407L;
+            result[i] = (int) Math.floorMod(seed >>> 33, 2L * range + 1) - range;
+        }
+        return result;
+    }
+
+    /**
+     * The factor {@code G} of {@code l f}, for {@code l} the leading coefficient of this {@code f} in {@code x}, of
+     * which the value for the {@code others} all {@code 0} is {@code g} (times a number), if it can be lifted from the
+     * factorization {@code g h} of that value, see {@link #henselFactor()}: empty if {@code G H} is not {@code l f}.
+     */
+    private Optional<MultivariatePolynomial> lifted(int x, List<Integer> others, Polynomial<RationalNumber> g, Polynomial<RationalNumber> h) {
+        List<MultivariatePolynomial> lcs = coefficients(x);
+        MultivariatePolynomial l = lcs.get(lcs.size() - 1);
+        MultivariatePolynomial target = times(l);
+        RationalNumber l0 = l.atZero(others).leading().getValue();
+        // both with leading coefficient l(0), so that their product is that of l f at 0
+        MultivariatePolynomial big = of(g.times(l0.dividedBy(g.getLeadingCoefficient())), variables, x);
+        MultivariatePolynomial small = of(h.times(l0.dividedBy(h.getLeadingCoefficient())), variables, x);
+        int dg = big.degree(x);
+        int dh = small.degree(x);
+        for (int j = 0; j < others.size(); j++) {
+            int y = others.get(j);
+            List<Integer> lower = others.subList(0, j);
+            List<Integer> higher = others.subList(j + 1, others.size());
+            // l f, and l, with the variables after y 0
+            MultivariatePolynomial f = target.atZero(higher);
+            MultivariatePolynomial lj = l.atZero(higher);
+            big = big.withLeading(x, dg, lj);
+            small = small.withLeading(x, dh, lj);
+            MultivariatePolynomial g0 = big.atZero(List.of(y));
+            MultivariatePolynomial h0 = small.atZero(List.of(y));
+            for (int k = 1; k <= f.degree(y); k++) {
+                MultivariatePolynomial error = f.minus(big.times(small));
+                if (error.isZero()) {
+                    break;
+                }
+                List<MultivariatePolynomial> coefficients = error.coefficients(y);
+                MultivariatePolynomial c = k < coefficients.size() ? coefficients.get(k) : constant(variables, RationalNumber.ZERO);
+                for (int i = 0; i < k && i < coefficients.size(); i++) {
+                    if (!coefficients.get(i).isZero()) {
+                        // not a factorization
+                        return Optional.empty();
+                    }
+                }
+                if (c.isZero()) {
+                    continue;
+                }
+                Optional<MultivariatePolynomial[]> solution = diophantine(g0, h0, c, x, lower, target.maxDegree(lower));
+                if (solution.isEmpty()) {
+                    return Optional.empty();
+                }
+                MultivariatePolynomial power = variable(variables, y, k);
+                big = big.plus(solution.get()[0].times(power));
+                small = small.plus(solution.get()[1].times(power));
             }
-            if (e >= limit) {
+            if (!f.minus(big.times(small)).isZero()) {
                 return Optional.empty();
             }
-            int[] exponents = new int[variables];
-            int rest = e;
-            for (int v : occurring) {
-                exponents[v] = rest % base;
-                rest /= base;
-            }
-            result.put(new Exponents(exponents), coefficient);
         }
-        return Optional.of(new MultivariatePolynomial(variables, result));
+        return Optional.of(big.dividedBy(big.content(x)).orElseThrow());
+    }
+
+    /**
+     * {@code σ} and {@code τ} with {@code σ h + τ g = c} (so that {@code (g + σ) (h + τ)} is {@code g h + c}, but for
+     * {@code σ τ}), with a degree of {@code σ} in {@code x} lower than that of {@code g}, for {@code g} and {@code h}
+     * without common factors, in {@code x} and the variables {@code ys}: for none, by the extended Euclidean algorithm,
+     * and else for the last of them, {@code y}, from the solution for {@code y = 0}, and those for the coefficients of
+     * the powers of {@code y} of what is left, up to {@code degree}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_Diophantine_equation">Wikipedia: Polynomial Diophantine
+     * equation</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#B%C3%A9zout's_identity_and_extended_GCD_algorithm">Wikipedia:
+     * Polynomial greatest common divisor, Bézout's identity and extended GCD algorithm</a>
+     */
+    private static Optional<MultivariatePolynomial[]> diophantine(MultivariatePolynomial g, MultivariatePolynomial h, MultivariatePolynomial c, int x, List<Integer> ys, int degree) {
+        int variables = g.variables;
+        if (ys.isEmpty()) {
+            Polynomial<RationalNumber> ug = g.univariate(x);
+            Polynomial<RationalNumber> uh = h.univariate(x);
+            Polynomial<RationalNumber> uc = c.univariate(x);
+            Polynomial.Bezout<RationalNumber> bezout = ug.extendedGcd(uh);
+            if (bezout.gcd().degree() != 0) {
+                return Optional.empty();
+            }
+            // s g + t h = 1, so t c h + s c g = c, and with σ = t c mod g
+            Polynomial<RationalNumber> sigma = bezout.t().times(uc).dividedWithRemainder(ug).remainder();
+            Polynomial<RationalNumber> tau = uc.minus(sigma.times(uh)).dividedWithRemainder(ug).quotient();
+            return Optional.of(new MultivariatePolynomial[]{of(sigma, variables, x), of(tau, variables, x)});
+        }
+        int y = ys.get(ys.size() - 1);
+        List<Integer> rest = ys.subList(0, ys.size() - 1);
+        MultivariatePolynomial g0 = g.atZero(List.of(y));
+        MultivariatePolynomial h0 = h.atZero(List.of(y));
+        Optional<MultivariatePolynomial[]> first = diophantine(g0, h0, c.atZero(List.of(y)), x, rest, degree);
+        if (first.isEmpty()) {
+            return Optional.empty();
+        }
+        MultivariatePolynomial sigma = first.get()[0];
+        MultivariatePolynomial tau = first.get()[1];
+        for (int k = 1; k <= degree; k++) {
+            MultivariatePolynomial error = c.minus(sigma.times(h)).minus(tau.times(g));
+            if (error.isZero()) {
+                break;
+            }
+            List<MultivariatePolynomial> coefficients = error.coefficients(y);
+            if (k >= coefficients.size()) {
+                continue;
+            }
+            MultivariatePolynomial ck = coefficients.get(k);
+            if (ck.isZero()) {
+                continue;
+            }
+            Optional<MultivariatePolynomial[]> next = diophantine(g0, h0, ck, x, rest, degree);
+            if (next.isEmpty()) {
+                return Optional.empty();
+            }
+            MultivariatePolynomial power = variable(variables, y, k);
+            sigma = sigma.plus(next.get()[0].times(power));
+            tau = tau.plus(next.get()[1].times(power));
+        }
+        return Optional.of(new MultivariatePolynomial[]{sigma, tau});
+    }
+
+    /**
+     * With {@code variable} replaced by {@code variable + value}.
+     */
+    private MultivariatePolynomial shifted(int variable, int value) {
+        if (value == 0) {
+            return this;
+        }
+        List<MultivariatePolynomial> coefficients = coefficients(variable);
+        MultivariatePolynomial binomial = variable(variables, variable, 1).plus(constant(variables, RationalNumber.of(value)));
+        // Horner's method
+        MultivariatePolynomial result = constant(variables, RationalNumber.ZERO);
+        for (int i = coefficients.size() - 1; i >= 0; i--) {
+            result = result.times(binomial).plus(coefficients.get(i));
+        }
+        return result;
+    }
+
+    /**
+     * With the variables {@code 0}.
+     */
+    private MultivariatePolynomial atZero(List<Integer> zeros) {
+        if (zeros.isEmpty()) {
+            return this;
+        }
+        Map<Exponents, RationalNumber> result = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> {
+            for (int v : zeros) {
+                if (exponents.exponents()[v] != 0) {
+                    return;
+                }
+            }
+            result.put(exponents, coefficient);
+        });
+        return new MultivariatePolynomial(variables, result);
+    }
+
+    /**
+     * With {@code leading} as the coefficient of {@code x} to the power {@code degree}.
+     */
+    private MultivariatePolynomial withLeading(int x, int degree, MultivariatePolynomial leading) {
+        List<MultivariatePolynomial> coefficients = coefficients(x);
+        MultivariatePolynomial power = variable(variables, x, degree);
+        MultivariatePolynomial old = degree < coefficients.size() ? coefficients.get(degree) : constant(variables, RationalNumber.ZERO);
+        return plus(leading.minus(old).times(power));
+    }
+
+    /**
+     * The highest degree in one of the variables.
+     */
+    private int maxDegree(List<Integer> variables) {
+        int result = 0;
+        for (int v : variables) {
+            result = Math.max(result, degree(v));
+        }
+        return result;
+    }
+
+    /**
+     * This polynomial in only {@code variable}, as a {@link Polynomial} of {@link PolynomialRing#RATIONAL_POLYNOMIALS}.
+     */
+    private Polynomial<RationalNumber> univariate(int variable) {
+        RationalNumber[] coefficients = new RationalNumber[degree(variable) + 1];
+        Arrays.fill(coefficients, RationalNumber.ZERO);
+        terms.forEach((exponents, coefficient) -> {
+            for (int v = 0; v < variables; v++) {
+                if (v != variable && exponents.exponents()[v] != 0) {
+                    throw new IllegalStateException(this + " is not a polynomial in one variable");
+                }
+            }
+            coefficients[exponents.exponents()[variable]] = coefficient;
+        });
+        return PolynomialRing.RATIONAL_POLYNOMIALS.newElement(coefficients);
+    }
+
+    /**
+     * The polynomial in one variable as one in {@code variable} of {@code variables}.
+     */
+    private static MultivariatePolynomial of(Polynomial<RationalNumber> polynomial, int variables, int variable) {
+        Map<Exponents, RationalNumber> terms = new HashMap<>();
+        for (int i = 0; i <= polynomial.degree(); i++) {
+            if (!polynomial.getCoefficient(i).isZero()) {
+                int[] exponents = new int[variables];
+                exponents[variable] = i;
+                terms.put(new Exponents(exponents), polynomial.getCoefficient(i));
+            }
+        }
+        return new MultivariatePolynomial(variables, terms);
     }
 
     /**
