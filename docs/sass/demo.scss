@@ -623,7 +623,9 @@ $panel: #f5f5f5;
       }
 
       th {
-        grid-column: 1 / -1;
+        // the whole row; not as 'grid-column: 1 / -1', which versions of sass write differently ('1/-1')
+        grid-column-start: 1;
+        grid-column-end: -1;
         font-size: 0.85em;
         line-height: 1.2;
       }
@@ -633,7 +635,8 @@ $panel: #f5f5f5;
       }
 
       td.numerals, td.error {
-        grid-column: 1 / -1;
+        grid-column-start: 1;
+        grid-column-end: -1;
       }
     }
 
