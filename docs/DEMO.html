@@ -2151,6 +2151,25 @@ async findOnServer() {
   <br />
   <output id="notebook_output" for="notebook_input"></output>
 </form>
+<div class="paragraph">
+<p>The same notebook can be used on the command line, with the jar of <code>mihxil-demo</code> with its dependencies, which has no others, and needs only java:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="CodeRay highlight"><code data-lang="shell">$ java -jar mihxil-demo-1.1-SNAPSHOT.jar
+In[1]:= D[x^2 sin(x), x]
+Out[1]= x² cos(x) + 2 x sin(x)
+In[2]:= Integrate[%, x]
+Out[2]= x² sin(x)
+In[3]:= :field algebraic
+The field is algebraic
+In[3]:= Solve[x^4 - 10 x^2 + 1 = 0]
+Out[3]= {x = -√3 - √2, x = √2 - √3, x = √3 - √2, x = √3 + √2}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>:help</code> says what it can do, like <code>:format latex</code>; plots are written to files, and inputs can be given as arguments too (<code>java -jar mihxil-demo-1.1-SNAPSHOT.jar 'Solve[x^2 = 5]'</code>). For line editing and a history, use <code>rlwrap java -jar &#8230;&#8203;</code>.</p>
+</div>
 <details>
 <summary class="title">java source code</summary>
 <div class="content">
@@ -3554,7 +3573,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2027-01-01 13:54:01 UTC
+Last updated 2027-01-01 14:09:56 UTC
 </div>
 </div>
 </body>
