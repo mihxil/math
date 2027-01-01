@@ -254,6 +254,9 @@ class SolverTest {
         "x^2 + y + z = 1; x + y^2 + z = 1; x + y + z^2 = 1 | {{x = -√2 - 1, y = -√2 - 1, z = -√2 - 1}, {x = 0, y = 0, z = 1}, {x = 0, y = 1, z = 0}, {x = √2 - 1, y = √2 - 1, z = √2 - 1}, {x = 1, y = 0, z = 0}}",
         "x * y = x; y^2 = 1                            | {{x = 0, y = -1}, {y = 1}}",
         "x * y = 0                                     | {{x = 0}, {y = 0}}",
+        "x^5 - x - 1 = y; y = 0                        | {{x⁵ - x - 1 = 0, y = 0}}",
+        "(x^5 - x - 1) * (x - 2) = 0; y = x            | {{x = y, y⁵ - y - 1 = 0}, {x = 2, y = 2}}",
+        "y^5 - y - 1 = 0; x^2 = y                      | {{x = -√y, y⁵ - y - 1 = 0}, {x = √y, y⁵ - y - 1 = 0}}",
         "x * z = 0; y * z = 0                          | {{x = 0, y = 0}, {z = 0}}",
         "x * y * z = 0; x + y + z = 1                  | {{x = 1 - z, y = 0}, {x = 1 - y, z = 0}, {x = 0, y = 1 - z}}",
         "(x - 1) * (y - 2) = 0; x + y = 4              | {{x = 1, y = 3}, {x = 2, y = 2}}",
@@ -299,7 +302,7 @@ class SolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"sin(x) + y = 1; x = y", "x^5 - x - 1 = y; y = 0"})
+    @ValueSource(strings = {"sin(x) + y = 1; x = y", "x^5 - x - 1 = 0", "x^5 - x - 1 = y; y^5 - y - 1 = 0"})
     void unsolvableSystems(String equations) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
             .map(e -> AST.equation(e, RealField.INSTANCE))

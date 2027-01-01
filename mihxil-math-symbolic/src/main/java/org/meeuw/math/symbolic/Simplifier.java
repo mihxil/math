@@ -3994,6 +3994,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The zero of the structure, as an expression.
+     */
+    static <E extends AlgebraicElement<E>> Expression<E> zero(AlgebraicStructure<E> structure) {
+        return new Value<>(new Simplifier<>(structure).zero);
+    }
+
+    /**
      * Whether the value is the zero of the structure.
      */
     static <E extends AlgebraicElement<E>> boolean isZero(E value, AlgebraicStructure<E> structure) {

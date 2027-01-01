@@ -85,7 +85,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
      *
      * @param solutions each solution, as equations of the variables and their values, in the order of the variables,
      *                  like {@code {x = 1, y = 2}}; without those that can have any value, of which the others are then
-     *                  expressions
+     *                  expressions; with an equation of a variable, if it could not be solved exactly, like
+     *                  {@code x⁵ - x - 1 = 0}, and with the values of the parameters, if the solution is for those
      * @param variables the variables it is solved for
      * @since 1.1
      */
@@ -126,11 +127,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * of their own, with the values of the parameters in the solutions, like {@code Reduce} of Mathematica does: so
      * {@code a x = b} has the solutions {@code {x = b / a}}, and {@code {a = 0, b = 0}}, for which {@code x} can have
      * any value, and {@code x = a} and {@code x = b} has {@code {x = b, a = b}}. Every solution is checked in the
-     * equations themselves, so that those for which a denominator is zero are not solutions.
+     * equations themselves, so that those for which a denominator is zero are not solutions. If in a case the polynomial
+     * in a variable can't be solved exactly, like {@code x⁵ - x - 1}, that case has it as an equation, of which the other
+     * variables may be expressions: {@code x⁵ - x - 1 = y} and {@code y = 0} have {@code {x⁵ - x - 1 = 0, y = 0}}.
      *
      * @param variables the variables to solve it for, of which the values are found in the reverse order
      * @throws UnsupportedOperationException if they are not polynomials with rational coefficients in the variables, if
-     * the basis takes too long to calculate, or if its polynomials in one variable can't be solved exactly
+     * the basis takes too long to calculate, or if in no case a polynomial in one variable can be solved exactly
      * @see <a href="https://en.wikipedia.org/wiki/System_of_polynomial_equations">Wikipedia: System of polynomial
      * equations</a>
      * @see <a href="https://en.wikipedia.org/wiki/Gr%C3%B6bner_basis#Solving_equations">Wikipedia: Gröbner basis, Solving
@@ -162,22 +165,30 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 throw new IllegalStateException("No value for " + name);
             }))
             .toList();
-        List<Map<String, Expression<F>>> partial = components(polynomials, variables.size(), names, unknowns, structure, 0);
+        List<Case<F>> cases = components(polynomials, variables.size(), names, unknowns, structure, 0);
         List<List<Equation<F>>> result = new ArrayList<>();
-        for (Map<String, Expression<F>> values : partial) {
-            if (!differences.stream().allMatch(d -> vanishes(substitute(d, values), structure))) {
+        for (Case<F> c : cases) {
+            if (!differences.stream().allMatch(d -> vanishes(substitute(d, c.values()), structure))) {
                 continue;
             }
             List<Equation<F>> solution = new ArrayList<>();
-            // the variables, and the parameters that have values in this case
+            // the variables, and the parameters that have values in this case, or an equation that was not solved
             for (int v = 0; v < names.size(); v++) {
-                if (values.containsKey(names.get(v))) {
-                    solution.add(new Equation<>(unknowns.get(v), Simplifier.simplify(values.get(names.get(v)), structure)));
+                if (c.values().containsKey(names.get(v))) {
+                    solution.add(new Equation<>(unknowns.get(v), Simplifier.simplify(c.values().get(names.get(v)), structure)));
+                } else if (c.unsolved().containsKey(names.get(v))) {
+                    solution.add(new Equation<>(c.unsolved().get(names.get(v)), Simplifier.zero(structure)));
                 }
             }
             if (!result.contains(solution)) {
                 result.add(solution);
             }
+        }
+        if (!cases.isEmpty() && cases.stream().allMatch(c -> c.values().isEmpty())) {
+            // nothing solved at all
+            throw new UnsupportedOperationException("Can't solve " + String.join(", ", cases.get(0).unsolved().entrySet().stream()
+                .map(e -> ExpressionFormatter.unicode(e.getValue()) + " = 0 for " + e.getKey())
+                .toList()) + " exactly");
         }
         // without the special cases of others, like {x = 0, z = 0} of {z = 0}
         List<List<Equation<F>>> general = result.stream()
@@ -189,6 +200,25 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 .count())
             .thenComparing(Solver::compare));
         return new SystemSolutions<>(List.copyOf(general), variables);
+    }
+
+    /**
+     * A case of a system: the values of its variables, and for those of which the polynomial could not be solved
+     * exactly that polynomial, which is zero, and of which the other variables may be expressions.
+     */
+    private record Case<F extends AlgebraicElement<F>>(Map<String, Expression<F>> values, Map<String, Expression<F>> unsolved) {
+
+        Case<F> with(String variable, Expression<F> value) {
+            Map<String, Expression<F>> result = new LinkedHashMap<>(values);
+            result.put(variable, value);
+            return new Case<>(result, unsolved);
+        }
+
+        Case<F> unsolved(String variable, Expression<F> polynomial) {
+            Map<String, Expression<F>> result = new LinkedHashMap<>(unsolved);
+            result.put(variable, polynomial);
+            return new Case<>(values, result);
+        }
     }
 
     /**
@@ -222,7 +252,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * @param variables how many of the names are variables; the others are parameters
      * @see <a href="https://en.wikipedia.org/wiki/Primary_decomposition">Wikipedia: Primary decomposition</a>
      */
-    private static <F extends AlgebraicElement<F>> List<Map<String, Expression<F>>> components(List<MultivariatePolynomial> polynomials, int variables, List<String> names, List<Variable<F>> unknowns, AlgebraicStructure<F> structure, int splits) {
+    private static <F extends AlgebraicElement<F>> List<Case<F>> components(List<MultivariatePolynomial> polynomials, int variables, List<String> names, List<Variable<F>> unknowns, AlgebraicStructure<F> structure, int splits) {
         List<MultivariatePolynomial> basis = Groebner.basis(polynomials, names.size());
         if (basis.stream().anyMatch(p -> Groebner.leadingVariable(p) < 0)) {
             // 1: no solutions
@@ -232,7 +262,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             for (MultivariatePolynomial p : basis) {
                 Map<MultivariatePolynomial, Integer> factors = MultivariatePolynomial.factor(p).factors();
                 if (factors.size() > 1 || factors.values().stream().anyMatch(e -> e > 1)) {
-                    List<Map<String, Expression<F>>> result = new ArrayList<>();
+                    List<Case<F>> result = new ArrayList<>();
                     for (MultivariatePolynomial factor : factors.keySet()) {
                         List<MultivariatePolynomial> with = new ArrayList<>(basis);
                         with.add(factor);
@@ -242,7 +272,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 }
             }
         }
-        List<Map<String, Expression<F>>> result = new ArrayList<>(backSubstituted(basis, names, unknowns, structure));
+        List<Case<F>> result = new ArrayList<>(backSubstituted(basis, names, unknowns, structure));
         if (splits < MAX_SPLITS) {
             // the cases in which a highest coefficient, in the parameters, is zero
             Set<MultivariatePolynomial> conditions = new LinkedHashSet<>();
@@ -271,9 +301,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * the first. Parameters are variables here too, which the basis may have values for, in a case, and else can have
      * any value.
      */
-    private static <F extends AlgebraicElement<F>> List<Map<String, Expression<F>>> backSubstituted(List<MultivariatePolynomial> basis, List<String> variables, List<Variable<F>> unknowns, AlgebraicStructure<F> structure) {
-        List<Map<String, Expression<F>>> partial = new ArrayList<>();
-        partial.add(new LinkedHashMap<>());
+    private static <F extends AlgebraicElement<F>> List<Case<F>> backSubstituted(List<MultivariatePolynomial> basis, List<String> variables, List<Variable<F>> unknowns, AlgebraicStructure<F> structure) {
+        List<Case<F>> partial = new ArrayList<>();
+        partial.add(new Case<>(new LinkedHashMap<>(), new LinkedHashMap<>()));
         for (int v = variables.size() - 1; v >= 0; v--) {
             int k = v;
             List<MultivariatePolynomial> starting = basis.stream().filter(p -> Groebner.leadingVariable(p) == k).toList();
@@ -281,11 +311,11 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 // it can have any value
                 continue;
             }
-            List<Map<String, Expression<F>>> next = new ArrayList<>();
-            for (Map<String, Expression<F>> values : partial) {
+            List<Case<F>> next = new ArrayList<>();
+            for (Case<F> c : partial) {
                 List<Expression<F>> substituted = new ArrayList<>();
                 for (MultivariatePolynomial p : starting) {
-                    Expression<F> q = Simplifier.simplify(substitute(Simplifier.primitiveExpression(p, unknowns, structure), values), structure);
+                    Expression<F> q = Simplifier.simplify(substitute(Simplifier.primitiveExpression(p, unknowns, structure), c.values()), structure);
                     // those that are zero for these values say nothing about it
                     if (!(q instanceof Value<F> value && Simplifier.isZero(value.getValue(), structure))) {
                         substituted.add(q);
@@ -293,16 +323,22 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 }
                 if (substituted.isEmpty()) {
                     // for these values it can have any value
-                    next.add(values);
+                    next.add(c);
                     continue;
                 }
                 // the one of the lowest degree in it is solved, the others checked
                 Expression<F> first = substituted.get(substituted.size() - 1);
-                for (Expression<F> zero : Simplifier.zeros(first, variables.get(v), structure)) {
-                    Map<String, Expression<F>> with = new LinkedHashMap<>(values);
-                    with.put(variables.get(v), zero);
+                List<Expression<F>> zeros;
+                try {
+                    zeros = Simplifier.zeros(first, variables.get(v), structure);
+                } catch (UnsupportedOperationException notExactly) {
+                    // like x⁵ - x - 1: this case has it as an equation, and the others may be expressions of it
+                    next.add(c.unsolved(variables.get(v), first));
+                    continue;
+                }
+                for (Expression<F> zero : zeros) {
                     if (substituted.stream().allMatch(q -> vanishes(substitute(q, Map.of(variables.get(k), zero)), structure))) {
-                        next.add(with);
+                        next.add(c.with(variables.get(v), zero));
                     }
                 }
             }
