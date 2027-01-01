@@ -2056,8 +2056,8 @@ static <E extends AlgebraicElement<E>> Expression<E> expression(String input, Al
         return Simplifier.simplify(parse(trimmed, field), field);
     }
     String name = function.group(1);
-    if (name.equalsIgnoreCase("RootSum")) {
-        // a sum over roots, which the parser reads
+    if (parsed(name)) {
+        // a sum over roots, or a root, which the parser reads
         return Simplifier.simplify(parse(trimmed, field), field);
     }
     List<String> arguments = arguments(function.group(2));
@@ -2096,7 +2096,7 @@ static <E extends AlgebraicElement<E>> Expression<E> expression(String input, Al
         }
         case "N" -> {
             arity(name, arguments, 1);
-            yield new Value<>(value(expression(arguments.get(0), field)));
+            yield new Value<>(value(expression(arguments.get(0), field), field));
         }
         case "Plot" -> throw new IllegalArgumentException("Plot can only be on its own, not in another expression");
         case "Solve" -> throw new IllegalArgumentException("Solve can only be on its own, not in another expression");
