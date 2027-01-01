@@ -564,12 +564,28 @@ final class MultivariatePolynomial {
     /**
      * The highest total degree of its terms.
      */
-    private int totalDegree() {
+    int totalDegree() {
         int result = 0;
         for (Exponents exponents : terms.keySet()) {
             result = Math.max(result, exponents.degree());
         }
         return result;
+    }
+
+    /**
+     * This polynomial with its variables in another order: variable {@code j} of the result is variable
+     * {@code permutation[j]} of this.
+     */
+    MultivariatePolynomial permuted(int[] permutation) {
+        Map<Exponents, RationalNumber> result = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> {
+            int[] permuted = new int[variables];
+            for (int j = 0; j < variables; j++) {
+                permuted[j] = exponents.exponents()[permutation[j]];
+            }
+            result.put(new Exponents(permuted), coefficient);
+        });
+        return new MultivariatePolynomial(variables, result);
     }
 
     /**

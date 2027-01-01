@@ -181,7 +181,11 @@ public final class Solver<E extends AlgebraicElement<E>> {
                     throw new IllegalStateException("No value for " + name);
                 })))
             .toList();
-        List<Case<F>> cases = components(polynomials, auxiliary.size() + variables.size(), names, unknowns, structure, 0);
+        int[] order = eliminationOrder(polynomials, auxiliary.size(), variables.size(), names.size());
+        List<MultivariatePolynomial> ordered = polynomials.stream().map(p -> p.permuted(order)).toList();
+        List<String> orderedNames = Arrays.stream(order).mapToObj(names::get).toList();
+        List<Variable<F>> orderedUnknowns = Arrays.stream(order).mapToObj(unknowns::get).toList();
+        List<Case<F>> cases = components(ordered, auxiliary.size() + variables.size(), orderedNames, orderedUnknowns, structure, 0);
         List<List<Equation<F>>> result = new ArrayList<>();
         for (Case<F> c : cases) {
             if (!differences.stream().allMatch(d -> vanishes(substitute(d, c.values()), structure))) {
@@ -228,6 +232,76 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         return new SystemSolutions<>(List.copyOf(general), variables);
+    }
+
+    /**
+     * The largest number of variables of which every order is tried, see {@link #eliminationOrder}. Our choice: each
+     * order has its own Gröbner basis to calculate.
+     */
+    private static final int MAX_ORDERED_VARIABLES = 4;
+
+    /**
+     * The order of the names in which the system is solved, as a permutation of them: the variables in the order of
+     * which the {@link Groebner Gröbner basis} is the simplest, with the smallest sum of the total degrees of its
+     * polynomials, then with the fewest terms; of those equally simple the first. The values of the variables are then
+     * found from the last in it to the first, and a simple basis gives simple solutions, fast: so {@code x² + y² = 1}
+     * and {@code x³ = y} are solved for {@code x} first, of which {@code x⁶ + x² - 1 = 0}, and then {@code y = x³}, and
+     * not for {@code y} first, as then {@code x} is a polynomial of degree 5 in {@code y}. The square roots stay first,
+     * and the parameters last. Which order is simplest is our choice.
+     *
+     * @param first the index of the first variable
+     * @param count how many variables there are
+     * @param size how many names there are
+     * @see <a href="https://en.wikipedia.org/wiki/Gr%C3%B6bner_basis#Elimination">Wikipedia: Gröbner basis, Elimination</a>
+     */
+    private static int[] eliminationOrder(List<MultivariatePolynomial> polynomials, int first, int count, int size) {
+        int[] identity = new int[size];
+        for (int i = 0; i < size; i++) {
+            identity[i] = i;
+        }
+        if (count < 2 || count > MAX_ORDERED_VARIABLES) {
+            return identity;
+        }
+        int[] best = identity;
+        long[] bestScore = null;
+        for (int[] order : permutations(identity, first, first + count)) {
+            List<MultivariatePolynomial> basis;
+            try {
+                basis = Groebner.basis(polynomials.stream().map(p -> p.permuted(order)).toList(), size);
+            } catch (UnsupportedOperationException tooLong) {
+                continue;
+            }
+            long[] score = {
+                basis.stream().mapToLong(MultivariatePolynomial::totalDegree).sum(),
+                basis.stream().mapToLong(p -> p.terms().size()).sum()
+            };
+            if (bestScore == null || Arrays.compare(score, bestScore) < 0) {
+                best = order;
+                bestScore = score;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * The permutations of the array that differ only at the indices from {@code from} to {@code to}, the array itself
+     * first.
+     */
+    private static List<int[]> permutations(int[] array, int from, int to) {
+        if (to - from <= 1) {
+            return List.of(array.clone());
+        }
+        List<int[]> result = new ArrayList<>();
+        for (int i = from; i < to; i++) {
+            int[] swapped = array.clone();
+            int t = swapped[from];
+            swapped[from] = swapped[i];
+            swapped[i] = t;
+            // the rest in its order, so that the array itself is first
+            Arrays.sort(swapped, from + 1, to);
+            result.addAll(permutations(swapped, from + 1, to));
+        }
+        return result;
     }
 
     /**

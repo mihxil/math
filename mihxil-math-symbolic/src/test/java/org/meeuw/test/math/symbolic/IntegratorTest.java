@@ -143,6 +143,13 @@ class IntegratorTest {
         "1 / (x^2 * sqrt(16 - x^2))",
         "sqrt(16 - x^2) / x^2",
         "1 / (x^4 * sqrt(x^2 + 1))",
+        "x^2 / sqrt(4 - x^2)",
+        "x^2 / sqrt(1 - x^2)",
+        "x^2 / sqrt(1 + x^2)",
+        "x^2 * sqrt(1 - x^2)",
+        "x^3 / sqrt(1 + x^2)",
+        "x^3 * sqrt(16 - x^2)",
+        "(x^3 + 2 * x) * sqrt(x^2 + 2 * x + 5)",
     };
 
     static Stream<String> integrands() {
@@ -227,6 +234,10 @@ class IntegratorTest {
         "1 / cos(x)^3                     | 'ln(|tan(x / 2) + 1|) / 2 - ln(|tan(x / 2) - 1|) / 2 + tan(x) / (2 cos(x))'",
         "1 / (x^2 * sqrt(1 + x^2))        | -√(x² + 1) / x",
         "1 / (x^4 * sqrt(x^2 + 1))        | (2 x² - 1) √(x² + 1) / (3 x³)",
+        "x^2 / sqrt(4 - x^2)              | 2 asin(x / 2) - x √(4 - x²) / 2",
+        "x^2 / sqrt(1 + x^2)              | x √(x² + 1) / 2 - ln(x + √(x² + 1)) / 2",
+        "x^2 * sqrt(1 - x^2)              | x³ √(1 - x²) / 4 - x √(1 - x²) / 8 + asin(x) / 8",
+        "x^3 / sqrt(1 + x^2)              | (x² - 2) √(x² + 1) / 3",
     })
     void integrals(String formula, String expected) {
         assertThat(ExpressionFormatter.unicode(Integrator.integral(AST.formula(formula, RealField.INSTANCE), "x", RealField.INSTANCE)))
@@ -234,19 +245,34 @@ class IntegratorTest {
     }
 
     /**
-     * The derivative of the integral, approximated by a central difference, is the integrand.
+     * The derivative of the integral, approximated by a central difference, is the integrand: also for negative values
+     * of the variable, where the integrand has a real value, so that an integral that is only right for positive
+     * values, with {@code |x|} for {@code √(x²)}, is found.
      */
     @ParameterizedTest
     @MethodSource("integrands")
     void slopes(String formula) {
         double h = 1e-5;
-        for (double x : new double[]{2.5, 2.7, 3.1}) {
-            double slope = (integral(formula, x + h) - integral(formula, x - h)) / (2 * h);
-            double value = formula(formula, x).eval().doubleValue();
+        int checked = 0;
+        for (double x : new double[]{-3.1, -2.7, -2.5, -0.5, 0.5, 2.5, 2.7, 3.1}) {
+            double value;
+            double slope;
+            try {
+                value = formula(formula, x).eval().doubleValue();
+                // at the edge of where it has a value, like x = -1 / 2 of √(2 x + 1), the integral may have none
+                slope = (integral(formula, x + h) - integral(formula, x - h)) / (2 * h);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            if (!Double.isFinite(value) || !Double.isFinite(slope)) {
+                continue;
+            }
+            checked++;
             assertThat(slope)
                 .as("%s at %s: %s", formula, x, ExpressionFormatter.unicode(Integrator.integral(formula(formula, x), "x", RealField.INSTANCE)))
                 .isCloseTo(value, within(1e-5 * Math.max(1, Math.abs(value))));
         }
+        assertThat(checked).as(formula).isPositive();
     }
 
     /**

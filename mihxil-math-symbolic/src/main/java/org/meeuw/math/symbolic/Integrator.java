@@ -509,7 +509,54 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (uses(back, u.getName())) {
             return Optional.empty();
         }
-        return Optional.of(Simplifier.simplify(back, structure));
+        Expression<E> result = Simplifier.simplify(back, structure);
+        // √q = √Q / u is so for positive x only
+        return verified(result, expression) ? Optional.of(result) : Optional.empty();
+    }
+
+    /**
+     * The points at which {@link #verified} checks an integral, at both sides of zero. Our choice.
+     */
+    private static final int[][] CHECK_POINTS = {{-5, 2}, {-3, 2}, {-7, 10}, {-3, 10}, {3, 10}, {7, 10}, {3, 2}, {5, 2}};
+
+    /**
+     * Whether the derivative of the integral is the integrand, of real numbers at the {@link #CHECK_POINTS} at which
+     * the integrand has a real value, for integrals found by a substitution that is so for some values of the variable
+     * only. Else it is not checked.
+     */
+    private boolean verified(Expression<E> integral, Expression<E> integrand) {
+        if (!(structure instanceof ScalarField<?, ?>)) {
+            return true;
+        }
+        Expression<E> derivative;
+        try {
+            derivative = Differentiator.derivative(integral, name, structure);
+        } catch (RuntimeException e) {
+            return false;
+        }
+        for (int[] point : CHECK_POINTS) {
+            Expression<E> x = divide(constant(integer(point[0])), constant(integer(point[1])));
+            Optional<double[]> expected = realValue(Simplifier.substitute(integrand, name, x));
+            if (expected.isEmpty()) {
+                continue;
+            }
+            Optional<double[]> actual = realValue(Simplifier.substitute(derivative, name, x));
+            if (actual.isEmpty() || Math.abs(actual.get()[0] - expected.get()[0]) > 1e-9 * (1 + Math.abs(expected.get()[0]))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static <E extends AlgebraicElement<E>> Optional<double[]> realValue(Expression<E> expression) {
+        try {
+            return Simplifier.approximation(expression)
+                .filter(c -> Math.abs(c.getImaginary().doubleValue()) < 1e-12)
+                .map(c -> new double[] {c.getReal().doubleValue()})
+                .filter(v -> Double.isFinite(v[0]));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -692,7 +739,8 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             }
             Expression<E> quotient = Simplifier.simplify(divide(expression, derivative), structure);
             Expression<E> inU = replace(quotient, Simplifier.simplify(g, structure), substitute);
-            if (depends(inU)) {
+            boolean inverted = depends(inU);
+            if (inverted) {
                 // with x = g⁻¹(u) for what is left of x, like x sin(u) for ∫ sin(ln(x)), which is exp(u) sin(u)
                 Optional<Expression<E>> inverse = inverse(g, substitute);
                 if (inverse.isEmpty()) {
@@ -708,7 +756,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 // so that substituting again and again ends
                 inner.depth = depth + 1;
                 Expression<E> integral = Simplifier.simplify(inner.integral(inU), structure);
-                return Optional.of(replace(integral, substitute, g));
+                Expression<E> result = replace(integral, substitute, g);
+                // x = g⁻¹(u) may be so for some x only, like √(1 - u²) of √(1 - x²) for positive x
+                if (inverted && !verified(result, expression)) {
+                    continue;
+                }
+                return Optional.of(result);
             } catch (IllegalArgumentException | UnsupportedOperationException e) {
                 // another one, perhaps
             }
@@ -791,6 +844,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             if (!depends(v)) {
                 return Optional.of(times(integral(u), v));
             }
+            Optional<Expression<E>> timesRoot = polynomialTimesRoot(u, v).or(() -> polynomialTimesRoot(v, u));
+            if (timesRoot.isPresent()) {
+                return timesRoot;
+            }
             return exponentialTrigonometric(u, v)
                 .or(() -> exponentialTrigonometric(v, u))
                 .or(() -> byParts(u, v))
@@ -818,12 +875,24 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             }
         }
         if (operator == DIVISION && v instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
-            return polynomial(u).flatMap(p -> polynomial(root.getOperand()).flatMap(q -> root(p, q)));
+            return polynomial(u).flatMap(p -> polynomial(root.getOperand()).flatMap(q -> rootOfQuadratic(p, q)));
         }
         if (operator == POWER || binary instanceof IntPowerOperation<E>) {
             return power(u, v);
         }
         return Optional.empty();
+    }
+
+    /**
+     * {@code ∫ p √q = ∫ p q / √q}, for polynomials {@code p} and {@code q}, of degree 2, see {@link #rootOfQuadratic}.
+     */
+    private Optional<Expression<E>> polynomialTimesRoot(Expression<E> p, Expression<E> root) {
+        if (!(root instanceof UnaryOperation<E> sqrt && sqrt.getOperator() == SQRT)) {
+            return Optional.empty();
+        }
+        return polynomial(p).flatMap(pp -> polynomial(sqrt.getOperand())
+            .filter(q -> q.degree() == 2)
+            .flatMap(q -> rootOfQuadratic(pp.times(q), q)));
     }
 
     /**
@@ -1193,6 +1262,48 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      */
     private Optional<Expression<E>> root(Polynomial<RationalNumber> q) {
         return root(null, q);
+    }
+
+    /**
+     * {@code ∫ p / √q}, for a polynomial {@code p}, and {@code q} of degree 2: {@code P √q + λ ∫ 1 / √q}, with
+     * {@code P} a polynomial of one degree less than {@code p}, and {@code λ} a number, for which
+     * {@code p = P' q + P q' / 2 + λ}, the derivative of that times {@code √q}; those are found from the highest
+     * coefficient down. So {@code ∫ x² / √(1 - x²)} is {@code asin(x) / 2 - x √(1 - x²) / 2}, and, as
+     * {@code p √q = p q / √q}, {@code ∫ x² √(1 - x²)} likewise. Of lower degrees, see {@link #root(Polynomial, Polynomial)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Ostrogradsky%E2%80%93Hermite_method">Wikipedia: Ostrogradsky–Hermite method</a>
+     */
+    private Optional<Expression<E>> rootOfQuadratic(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q) {
+        if (q.degree() != 2 || p.degree() <= 1) {
+            return root(p, q);
+        }
+        RationalNumber alpha = q.getCoefficient(2);
+        RationalNumber beta = q.getCoefficient(1);
+        RationalNumber gamma = q.getCoefficient(0);
+        int n = p.degree();
+        RationalNumber[] rest = new RationalNumber[n + 1];
+        for (int k = 0; k <= n; k++) {
+            rest[k] = p.getCoefficient(k);
+        }
+        RationalNumber[] c = new RationalNumber[n];
+        // x^j in P gives (j x^(j - 1)) q + x^j q' / 2 = α (j + 1) x^(j + 1) + β (j + 1 / 2) x^j + γ j x^(j - 1)
+        for (int j = n - 1; j >= 0; j--) {
+            c[j] = rest[j + 1].dividedBy(alpha.times(integer(j + 1)));
+            rest[j + 1] = RationalNumber.ZERO;
+            rest[j] = rest[j].minus(c[j].times(beta).times(integer(2 * j + 1)).dividedBy(integer(2)));
+            if (j >= 1) {
+                rest[j - 1] = rest[j - 1].minus(c[j].times(gamma).times(integer(j)));
+            }
+        }
+        Expression<E> result = times(polynomial(RATIONAL_POLYNOMIALS.newElement(c)), new UnaryOperation<>(SQRT, polynomial(q)));
+        if (!rest[0].isZero()) {
+            Optional<Expression<E>> reciprocal = root(RATIONAL_POLYNOMIALS.newElement(rest[0]), q);
+            if (reciprocal.isEmpty()) {
+                return Optional.empty();
+            }
+            result = plus(result, reciprocal.get());
+        }
+        return Optional.of(result);
     }
 
     /**
