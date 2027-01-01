@@ -171,6 +171,45 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * Whether the token is an infix operator of a product: a symbol like {@code *}, or a word that the structure has as
+     * an operator, like {@code eml}.
+     */
+    boolean isOperator(Token token) {
+        return token.kind == MULT || (token.kind == FUNCTION && structure.getOperationBySymbol(token.image).isPresent());
+    }
+
+    /**
+     * Whether the token starts a factor that is multiplied with the one before it without an operator, like the
+     * {@code x} of {@code 2 x}: a number, a quoted literal, a parenthesis, or a name that is not an operator. Not a sign,
+     * which makes a sum.
+     */
+    boolean isImplicitFactor(Token token) {
+        switch (token.kind) {
+            case NUMBER:
+            case QUOTED_STRING:
+            case LPAREN:
+            case SYMBOLS:
+                return true;
+            case FUNCTION:
+                return !isOperator(token);
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * The operator of {@code *} in the structure, with which factors without an operator between them are multiplied.
+     */
+    AlgebraicBinaryOperator implicitMultiplication() {
+        return structure.getOperationBySymbol("*").orElseThrow(
+              new Supplier<IllegalArgumentException>() {
+          public IllegalArgumentException get() {
+             return new IllegalArgumentException("No multiplication in " + structure + " (" + structure.getSupportedOperators() + ")");
+          }
+        });
+    }
+
+    /**
      * {@code a^b}: the power of two elements, or, if the structure has no such power, like the rational numbers, the
      * integer power, for which {@code b} must be an integer.
      */
@@ -183,8 +222,25 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * Whether the name is that of a unary operator or function of any structure, like {@code sin} or {@code abs}.
+     */
+    static boolean isFunction(String name) {
+        for (BasicAlgebraicUnaryOperator operator : BasicAlgebraicUnaryOperator.values()) {
+            if (operator.getSymbol().equals(name)) {
+                return true;
+            }
+        }
+        for (BasicFunction function : BasicFunction.values()) {
+            if (function.name().equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * The unary operator with the name, like {@code sqrt}, or else the {@link GenericFunction function}, like
-     * {@code abs}, applied to the argument.
+     * {@code abs}, applied to the argument, or else, if it is neither, the name times it, like {@code x (x + 1)}.
      */
     Expression<E> applied(Token name, Expression<E> argument) {
         Optional<AlgebraicUnaryOperator> operator = structure.getUnaryOperationBySymbol(name.image);
@@ -195,6 +251,12 @@ public class InfixParser<E extends AlgebraicElement<E>> {
             if (function.name().equalsIgnoreCase(name.image)) {
                 return new FunctionApplication<>(function, argument);
             }
+        }
+        // not a function that this structure lacks, like sin in the rational numbers
+        boolean isName = !isFunction(name.image)
+            && (variables != null || unknowns != null || roots.containsKey(name.image) || getConstant.apply(null, name.image).isPresent());
+        if (isName && structure.getOperationBySymbol("*").isPresent()) {
+            return new BinaryOperation<>(implicitMultiplication(), named(null, name), argument);
         }
         return new UnaryOperation<>(getUnaryOperationBySymbol(name), argument);
     }
@@ -330,9 +392,15 @@ Expression<E> product() :
     left = power()
      (
         // a word may be an infix operator too, e.g. 'a eml b'
+        LOOKAHEAD({ isOperator(getToken(1)) })
         ( op = <MULT> | op = <FUNCTION> )
         right = power()
         {left = new BinaryOperation<>(getOperationBySymbol(op), left, right);}
+     |
+        // a factor right after another is multiplied with it, like 2 x, or 2 (x + 1), but after a sign is a sum: 2 -x
+        LOOKAHEAD({ isImplicitFactor(getToken(1)) })
+        right = power()
+        {left = new BinaryOperation<>(implicitMultiplication(), left, right);}
      )*
     { return left; }
 }

@@ -460,5 +460,9 @@ class ExpressionFormatterTest {
         assertThat(ExpressionFormatter.format(equations, ExpressionFormatter.Style.FORMULA)).isEqualTo("{x = -sqrt(5), x = sqrt(5)}");
         assertThat(ExpressionFormatter.format(equations, ExpressionFormatter.Style.LATEX)).isEqualTo("\\{x = -\\sqrt{5}, x = \\sqrt{5}\\}");
         assertThat(ExpressionFormatter.format(List.<Equation<RealNumber>>of(), ExpressionFormatter.Style.UNICODE)).isEqualTo("{}");
+        List<Equation<RealNumber>> periodic = List.of(AST.equation("x = 2 * pi * n", RealField.INSTANCE));
+        assertThat(ExpressionFormatter.format(periodic, List.of("n"), ExpressionFormatter.Style.UNICODE)).isEqualTo("{x = 2 π n}, n ∈ ℤ");
+        assertThat(ExpressionFormatter.format(periodic, List.of("n"), ExpressionFormatter.Style.LATEX)).isEqualTo("\\{x = 2 \\pi n\\}, n \\in \\mathbb{Z}");
+        assertThat(ExpressionFormatter.format(periodic, List.of("n"), ExpressionFormatter.Style.MATHML)).contains("<mo>∈</mo><mi mathvariant=\"double-struck\">Z</mi>");
     }
 }

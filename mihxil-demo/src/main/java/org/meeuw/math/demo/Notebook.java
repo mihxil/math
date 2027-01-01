@@ -107,9 +107,10 @@ public class Notebook {
                 "text", plot.get()[1]
             ));
         }
-        Optional<List<? extends Equation<?>>> equations = equations(input, structure);
+        Optional<Equations> equations = equations(input, structure);
         if (equations.isPresent()) {
-            List<? extends Equation<?>> result = equations.get();
+            List<? extends Equation<?>> result = equations.get().equations();
+            List<String> integers = equations.get().integers();
             if (result.size() == 1 && !solve(input)) {
                 return Json.of(Json.fields(
                     "mathml", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.MATHML),
@@ -118,9 +119,9 @@ public class Notebook {
                 ));
             }
             return Json.of(Json.fields(
-                "mathml", ExpressionFormatter.format(result, ExpressionFormatter.Style.MATHML),
-                "text", ExpressionFormatter.format(result, ExpressionFormatter.Style.UNICODE),
-                "formula", ExpressionFormatter.format(result, ExpressionFormatter.Style.FORMULA)
+                "mathml", ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.MATHML),
+                "text", ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.UNICODE),
+                "formula", ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.FORMULA)
             ));
         }
         Expression<?> result = written(expression(input, structure), structure);
@@ -140,10 +141,18 @@ public class Notebook {
      * Equations, if that is what is entered: an equation, with both sides evaluated, like {@code x^2 = 5}, or its
      * solutions, {@code Solve[x^2 = 5]}, or {@code Solve[x^2 = 5, x]}, see {@link org.meeuw.math.symbolic.Solver}, written like the expressions.
      */
+    /**
+     * Equations, with the names of the variables in them that are any integer, like the {@code n} of
+     * {@code x = 2 π n}.
+     */
+    record Equations(List<? extends Equation<?>> equations, List<String> integers) {
+    }
+
     @SuppressWarnings("unchecked")
-    static <E extends AlgebraicElement<E>> Optional<List<? extends Equation<?>>> equations(String input, AlgebraicStructure<E> field) {
+    static <E extends AlgebraicElement<E>> Optional<Equations> equations(String input, AlgebraicStructure<E> field) {
         String trimmed = input.strip();
         List<Equation<E>> result;
+        List<String> integers = List.of();
         if (solve(trimmed)) {
             Matcher function = FUNCTION.matcher(trimmed);
             function.matches();
@@ -154,8 +163,11 @@ public class Notebook {
             Equation<E> equation = equation(arguments.get(0), field)
                 .orElseThrow(() -> new IllegalArgumentException("Not an equation: " + arguments.get(0).strip() + ". Like Solve[x^2 = 5]"));
             try {
-                result = arguments.size() == 2 ? org.meeuw.math.symbolic.Solver.solve(equation, variable(arguments.get(1)), field)
+                org.meeuw.math.symbolic.Solver.Solutions<E> solutions = arguments.size() == 2
+                    ? org.meeuw.math.symbolic.Solver.solve(equation, variable(arguments.get(1)), field)
                     : org.meeuw.math.symbolic.Solver.solve(equation, field);
+                result = solutions.equations();
+                integers = solutions.integers();
             } catch (UnsupportedOperationException e) {
                 throw new IllegalArgumentException(e.getMessage(), e);
             }
@@ -166,7 +178,9 @@ public class Notebook {
             }
             result = List.of(equation.get());
         }
-        return Optional.of(result.stream().map(e -> new Equation<>((Expression<E>) written(e.left(), field), (Expression<E>) written(e.right(), field))).toList());
+        return Optional.of(new Equations(
+            result.stream().map(e -> new Equation<>((Expression<E>) written(e.left(), field), (Expression<E>) written(e.right(), field))).toList(),
+            integers));
     }
 
     /**

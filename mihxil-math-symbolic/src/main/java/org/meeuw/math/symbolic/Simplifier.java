@@ -290,6 +290,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return simplifier.zeros(simplifier.sum(expression), variable);
     }
 
+    /**
+     * Thrown by {@link #zeros} if the expression is not a polynomial in the variable, like {@code sin(x)}.
+     */
+    static class NotPolynomialException extends UnsupportedOperationException {
+        NotPolynomialException(String message) {
+            super(message);
+        }
+    }
+
     private List<Expression<E>> zeros(Map<Monomial<E>, E> sum, String variable) {
         Fraction<E> fraction = fraction(sum);
         if (fraction.numerator().isEmpty()) {
@@ -323,6 +332,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             .flatMap(m -> m.factors().keySet().stream())
             .filter(f -> f instanceof Variable<E> v && v.getName().equals(variable))
             .findFirst();
+        Predicate<Variable<?>> isX = v -> v.getName().equals(variable);
+        if (polynomial.keySet().stream().flatMap(m -> m.factors().keySet().stream()).anyMatch(f -> !f.equals(x.orElse(null)) && contains(f, isX))) {
+            // like sin(x)
+            throw new NotPolynomialException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + ": it is not a polynomial in it");
+        }
         if (x.isEmpty()) {
             return List.of();
         }
@@ -644,7 +658,6 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * {@code c₁ Σ s₁(α) + c₂ Σ s₂(α) = Σ (c₁ s₁(α) + c₂ s₂(α))}. As a {@link LogarithmicSum} if it is one. Not if some of
      * them are, but the sum is not, as that could not be evaluated any more.
      */
-    @SuppressWarnings("unchecked")
     private Map<Monomial<E>, E> rootSums(Map<Monomial<E>, E> sum) {
         Map<Expression<E>, List<Map.Entry<Monomial<E>, E>>> byPolynomial = new LinkedHashMap<>();
         for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
@@ -855,15 +868,17 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 Optional<Exact<E>> other = exact(term.getKey(), term.getValue());
                 if (other.isPresent() && other.get().symbolic().equals(exact.get().symbolic())) {
                     result.remove(term.getKey());
-                    exactTerm(exact.get().symbolic(),
-                        exact.get().numerator().multiply(other.get().denominator()).add(other.get().numerator().multiply(exact.get().denominator())),
-                        exact.get().denominator().multiply(other.get().denominator()))
-                        .forEach(result::put);
+                    result.putAll(exactTerm(exact.get().symbolic(),
+                        exact.get()
+                            .numerator()
+                            .multiply(other.get().denominator())
+                            .add(other.get().numerator().multiply(exact.get().denominator())),
+                        exact.get().denominator().multiply(other.get().denominator())));
                     return;
                 }
             }
             if (existing == null) {
-                exactTerm(exact.get().symbolic(), exact.get().numerator(), exact.get().denominator()).forEach(result::put);
+                result.putAll(exactTerm(exact.get().symbolic(), exact.get().numerator(), exact.get().denominator()));
                 return;
             }
         }
@@ -1401,7 +1416,6 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * @see <a href="https://en.wikipedia.org/wiki/Cube_root#Complex_numbers">Wikipedia: Cube root, Complex numbers</a>
      * @see <a href="https://en.wikipedia.org/wiki/Root_of_unity#Elementary_properties">Wikipedia: Root of unity</a>
      */
-    @SuppressWarnings("unchecked")
     private List<E> cubeRoots(E number) {
         if (!(number instanceof ExactRootElement<?>)) {
             throw new UnsupportedOperationException("No exact cube roots of " + number);
@@ -2177,7 +2191,6 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      *
      * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
      */
-    @SuppressWarnings("unchecked")
     private Optional<Map<Monomial<E>, E>> numberRoot(Map<Monomial<E>, E> base, BigInteger p, BigInteger q) {
         if (base.size() != 1) {
             return Optional.empty();

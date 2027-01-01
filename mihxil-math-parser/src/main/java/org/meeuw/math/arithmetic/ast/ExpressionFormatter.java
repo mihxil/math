@@ -202,6 +202,18 @@ public final class ExpressionFormatter {
      * @since 1.1
      */
     public static String format(List<? extends Equation<?>> equations, Style style) {
+        return format(equations, List.of(), style);
+    }
+
+    /**
+     * Equations, like the solutions of one, as a set, with the variables in them that are any integer, like
+     * {@code {x = 2 π n, x = π + 2 π n}, n ∈ ℤ}.
+     *
+     * @param integers the names of the variables that are any integer
+     * @throws IllegalArgumentException in the Java styles, which have no equations
+     * @since 1.1
+     */
+    public static String format(List<? extends Equation<?>> equations, List<String> integers, Style style) {
         Writer writer = new Writer(style);
         StringBuilder text = new StringBuilder();
         for (Equation<?> equation : equations) {
@@ -215,6 +227,17 @@ public final class ExpressionFormatter {
             case LATEX -> "\\{" + text + "\\}";
             default -> "{" + text + "}";
         };
+        if (!integers.isEmpty()) {
+            List<String> names = integers.stream().map(writer::name).toList();
+            set += switch (style) {
+                case MATHML -> Writer.mo(",") + String.join(Writer.mo(","), names) + Writer.mo("∈") + "<mi mathvariant=\"double-struck\">Z</mi>";
+                case LATEX -> ", " + String.join(", ", names) + " \\in \\mathbb{Z}";
+                default -> ", " + String.join(", ", names) + " ∈ ℤ";
+            };
+            if (style == Style.MATHML) {
+                set = Writer.row(set);
+            }
+        }
         return math(set, style);
     }
 

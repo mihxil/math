@@ -141,6 +141,31 @@ class ASTTest {
         assertThat(AST.formula("-sin(x)^2", INSTANCE, n -> Optional.of(exactly(0))).eval().doubleValue()).isEqualTo(-0d);
     }
 
+    /**
+     * Factors without an operator between them are multiplied, like in Mathematica, as tightly as {@code *}: but a sign
+     * makes a sum, and a word that is an operator stays one.
+     */
+    @Test
+    void implicitMultiplication() {
+        assertThat(AST.parse("2 3", INSTANCE).eval().doubleValue()).isEqualTo(6d);
+        assertThat(AST.parse("2 (3 + 1)", INSTANCE).eval().doubleValue()).isEqualTo(8d);
+        assertThat(AST.parse("(1 + 1)(3 + 1)", INSTANCE).eval().doubleValue()).isEqualTo(8d);
+        assertThat(AST.parse("2 3^2", INSTANCE).eval().doubleValue()).isEqualTo(18d);
+        assertThat(AST.parse("1 / 2 4", INSTANCE).eval().doubleValue()).isEqualTo(2d);
+        assertThat(AST.parse("2 -3", INSTANCE).eval().doubleValue()).isEqualTo(-1d);
+        assertThat(AST.parse("2 + 3 4", INSTANCE).eval().doubleValue()).isEqualTo(14d);
+        assertThat(AST.parse("2 sqrt(4)", INSTANCE).eval().doubleValue()).isEqualTo(4d);
+        assertThat(AST.parse("2 pi", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
+        assertThat(AST.formula("x (x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
+        assertThat(AST.parse("pi (1 + 1)", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
+        assertThatThrownBy(() -> AST.parse("foo(1)", INSTANCE)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(AST.formula("2 x y", INSTANCE, n -> Optional.of(exactly(n.equals("x") ? 3 : 5))).eval().doubleValue()).isEqualTo(30d);
+        // as the unicode of the formatter writes it, so that can be entered again
+        Expression<RealNumber> written = AST.formula("2 * x * sin(x)^2", INSTANCE);
+        assertThat(ExpressionFormatter.unicode(written)).isEqualTo("2 x sin(x)²");
+        assertThat(AST.formula("2 x sin(x)^2", INSTANCE)).isEqualTo(written);
+    }
+
     @Test
     void negativeBaseToInfix() {
         Expression<RealNumber> power = new BinaryOperation<>(POWER, new Value<>(exactly(-2)), new Value<>(exactly(2)));

@@ -57,7 +57,7 @@ class SolverTest {
     })
     void real(String equation, String expected) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
-        List<Equation<RealNumber>> solutions = Solver.solve(parsed, RealField.INSTANCE);
+        List<Equation<RealNumber>> solutions = Solver.solve(parsed, RealField.INSTANCE).equations();
         assertThat(ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
         for (Equation<RealNumber> solution : solutions) {
             RealNumber x = solution.right().eval();
@@ -77,7 +77,7 @@ class SolverTest {
         ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
         Equation<ComplexAlgebraicNumber> parsed = AST.equation(equation, field)
             .map(e -> Simplifier.substitute(e, "i", new Value<>(field.i())));
-        List<Equation<ComplexAlgebraicNumber>> solutions = Solver.solve(parsed, field);
+        List<Equation<ComplexAlgebraicNumber>> solutions = Solver.solve(parsed, field).equations();
         assertThat(ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
         for (Equation<ComplexAlgebraicNumber> solution : solutions) {
             // exactly
@@ -93,7 +93,7 @@ class SolverTest {
         Equation<RealNumber> equation = AST.equation("a * x^2 = 4 * a", RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(equation, RealField.INSTANCE)).isInstanceOf(IllegalArgumentException.class);
         Equation<RealNumber> withA = equation.map(e -> Simplifier.substitute(e, "a", new Value<>(DoubleElement.exactly(3))));
-        assertThat(ExpressionFormatter.format(Solver.solve(withA, "x", RealField.INSTANCE), ExpressionFormatter.Style.UNICODE))
+        assertThat(ExpressionFormatter.format(Solver.solve(withA, "x", RealField.INSTANCE).equations(), ExpressionFormatter.Style.UNICODE))
             .isEqualTo("{x = -2, x = 2}");
     }
 
@@ -125,7 +125,7 @@ class SolverTest {
             Value<E> i = new Value<>((E) algebraic.i());
             parsed = parsed.map(e -> Simplifier.substitute(e, "i", i));
         }
-        List<Equation<E>> solutions = Solver.solve(parsed, "x", field);
+        List<Equation<E>> solutions = Solver.solve(parsed, "x", field).equations();
         if (field instanceof ComplexAlgebraicNumbers) {
             solutions = solutions.stream()
                 .map(solution -> solution.map(e -> (Expression<E>) (Expression) AlgebraicNumbers.written((Expression<ComplexAlgebraicNumber>) (Expression) e)))
@@ -134,8 +134,57 @@ class SolverTest {
         return ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE);
     }
 
+    /**
+     * Equations with functions of the variable, solved with their inverses, and of periodic ones all solutions, with an
+     * integer {@code n}.
+     */
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^5 = x + a", "x = x"})
+    @CsvSource(delimiter = '|', value = {
+        "sin(x) = 0               | {x = 2 π n, x = π + 2 π n}, n ∈ ℤ",
+        "sin(x) = 1 / 2           | {x = π / 6 + 2 π n, x = 5 π / 6 + 2 π n}, n ∈ ℤ",
+        "sin(x) = 1               | {x = π / 2 + 2 π n}, n ∈ ℤ",
+        "sin(x) = 2               | {}",
+        "cos(x) = 1 / 2           | {x = π / 3 + 2 π n, x = -π / 3 + 2 π n}, n ∈ ℤ",
+        "tan(x) = 1               | {x = π / 4 + π n}, n ∈ ℤ",
+        "sin(2 x) = 1             | {x = π / 4 + π n}, n ∈ ℤ",
+        "x sin(x) = 0             | {x = 0, x = 2 π n, x = π + 2 π n}, n ∈ ℤ",
+        "sin(x)^2 = 1 / 4         | {x = π / 6 + 2 π n, x = 5 π / 6 + 2 π n, x = -π / 6 + 2 π n, x = 7 π / 6 + 2 π n}, n ∈ ℤ",
+        "sin(x + n) = 0           | {x = -n + 2 π m, x = π + 2 π m - n}, m ∈ ℤ",
+        "exp(x) = 2               | {x = ln(2)}",
+        "exp(x) = -1              | {}",
+        "exp(2 x + 1) = 3         | {x = ln(3) / 2 - 1 / 2}",
+        "ln(x) = 1                | {x = e}",
+        "2^x = 8                  | {x = 3}",
+        "10^x = 1 / 100           | {x = -2}",
+        "2^x = 3                  | {x = ln(3) / ln(2)}",
+        "sqrt(x) = 2              | {x = 4}",
+        "sqrt(x) = -2             | {}",
+        "sqrt(x + 1) = x - 1      | {x = 3}",
+        "x = sqrt(x)              | {x = 0, x = 1}",
+    })
+    void functions(String equation, String expected) {
+        Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE)
+            .map(e -> Simplifier.simplify(e, RealField.INSTANCE));
+        Solver.Solutions<RealNumber> solutions = Solver.solve(parsed, "x", RealField.INSTANCE);
+        assertThat(ExpressionFormatter.format(solutions.equations(), solutions.integers(), ExpressionFormatter.Style.UNICODE))
+            .isEqualTo(expected);
+        // each is a solution, also for other integers
+        for (Equation<RealNumber> solution : solutions.equations()) {
+            for (int n = -2; n <= 2; n++) {
+                Expression<RealNumber> value = solution.right();
+                for (String integer : solutions.integers()) {
+                    value = Simplifier.substitute(value, integer, new Value<>(DoubleElement.exactly(n)));
+                }
+                Expression<RealNumber> x = Simplifier.substitute(value, "n", new Value<>(DoubleElement.exactly(0.3)));
+                Expression<RealNumber> left = Simplifier.substitute(Simplifier.substitute(parsed.left(), "n", new Value<>(DoubleElement.exactly(0.3))), "x", x);
+                Expression<RealNumber> right = Simplifier.substitute(Simplifier.substitute(parsed.right(), "n", new Value<>(DoubleElement.exactly(0.3))), "x", x);
+                assertThat(left.eval().doubleValue()).as(solution + " for " + n).isCloseTo(right.eval().doubleValue(), within(1e-9));
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"x^5 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = cos(x)"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);
