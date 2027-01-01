@@ -954,8 +954,8 @@ form#unitconverter output.outdated {
   }
 }
 
-// the text the solver writes, and the expressions it found, as formulas: side by side if there is room
-form#solver .results {
+// the text the expression finder writes, and the expressions it found, as formulas: side by side if there is room
+form#expressionfinder .results {
   display: flex;
   flex-direction: column;
   gap: 0.5em;

@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Solver" type="Application" factoryName="Application" nameIsGenerated="true">
-    <option name="MAIN_CLASS_NAME" value="org.meeuw.math.demo.Solver" />
+  <configuration default="false" name="ExpressionFinder" type="Application" factoryName="Application" nameIsGenerated="true">
+    <option name="MAIN_CLASS_NAME" value="org.meeuw.math.demo.ExpressionFinder" />
     <module name="mihxil-demo" />
     <option name="PROGRAM_PARAMETERS" value="24 8 8 3 3" />
     <extension name="coverage">

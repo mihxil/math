@@ -1,5 +1,5 @@
-[#demo_solver]
-= Solver
+[#demo_expressionfinder]
+= Expression finder
 
 The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet,window=_blank]. Solving the '24 flippo game'.
 
@@ -21,34 +21,34 @@ This combines several aspects of this project:
 ====
 This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.
 
-Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[demo server,window=_blank], the server solves, and sends what it finds, and how far it is, as server-sent events.
+Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[demo server,window=_blank], the server finds the expressions, and sends what it finds, and how far it is, as server-sent events.
 ====
 
 ++++
-<form id="solver" class="demo">
-  <label for="solver_outcome">Desired outcome:</label>
+<form id="expressionfinder" class="demo">
+  <label for="expressionfinder_outcome">Desired outcome:</label>
   <input type="text"
          required="required"
-         id="solver_outcome"  list="solver_outcome-examples"
+         id="expressionfinder_outcome"  list="expressionfinder_outcome-examples"
          data-parser="parseOutcome"
          data-error-message="enter one (fractional) number"
          value="24"/>
-  <datalist id="solver_outcome-examples">
+  <datalist id="expressionfinder_outcome-examples">
      <option value="24">the original 24 game value</option>
      <option value="4 1/3">fractions are allowed</option>
      <option value="41"></option>
      <option value="120">a nicer value for 5 input numbers</option>
    </datalist>
    <br />
-  <label for="solver_input">Input numbers:</label>
-  <input type="text" id="solver_input"
-         list="solver_input-examples"
+  <label for="expressionfinder_input">Input numbers:</label>
+  <input type="text" id="expressionfinder_input"
+         list="expressionfinder_input-examples"
          required="required"
          placeholder="Enter a few numbers (probably no more than 5)"
           data-parser="parseInput"
           data-error-message="enter one or more (fractional) numbers"
          />
-   <datalist id="solver_input-examples">
+   <datalist id="expressionfinder_input-examples">
      <option value="8 8 3 3">a hard one to make 24 with</option>
      <option value="4 7 7 7 8" >a hard one to make 120 with</option>
      <option value="6 6 9 9">makes 24 only with a power</option>
@@ -58,9 +58,9 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
   <!-- above the results, which can be long, so that it stays in view -->
   <button name="submit" class="cheerpjprogress">go!</button>
   <div class="results">
-    <output id="solver_output"  for="solver_result solver_numbers"> </output>
+    <output id="expressionfinder_output"  for="expressionfinder_result expressionfinder_numbers"> </output>
     <div class="formulas">
-      <table id="solver_formulas" aria-label="found expressions"><tbody></tbody></table>
+      <table id="expressionfinder_formulas" aria-label="found expressions"><tbody></tbody></table>
     </div>
   </div>
 </form>
@@ -71,7 +71,7 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
 This is the source code for the above.
 [source,java]
 ----
-include::src/main/java/org/meeuw/math/demo/Solver.java[indent=-]
+include::src/main/java/org/meeuw/math/demo/ExpressionFinder.java[indent=-]
 ----
 ====
 [%collapsible, title=javascript]
@@ -79,11 +79,11 @@ include::src/main/java/org/meeuw/math/demo/Solver.java[indent=-]
 This is the source code for the above.
 [source,javascript]
 ----
-include::resources/js/solver.js[indent=-,tag=solver]
+include::resources/js/expressionfinder.js[indent=-,tag=expressionfinder]
 ----
 Run by the server, it receives the events instead:
 [source,javascript]
 ----
-include::resources/js/solver.js[indent=-,tag=events]
+include::resources/js/expressionfinder.js[indent=-,tag=events]
 ----
 ====

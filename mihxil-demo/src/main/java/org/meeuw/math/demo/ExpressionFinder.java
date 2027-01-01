@@ -39,12 +39,12 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
  * <p>
  * It is used in two ways. In the browser, the demo calls its java directly: <a href="https://cheerpj.com/">cheerpj</a>
  * runs it there. And it is a REST service of a server ({@code mihxil-demo-server}), by its JAX-RS annotations, where
- * {@link #events} sends what it finds, and how far it is, while solving, as server-sent events. cheerpj has no JAX-RS,
+ * {@link #events} sends what it finds, and how far it is, while finding, as server-sent events. cheerpj has no JAX-RS,
  * so it ignores the annotations, which are only needed while compiling.
  */
 @Log
-@Path("solver")
-public  class Solver<E extends RingElement<E>> {
+@Path("expressionfinder")
+public  class ExpressionFinder<E extends RingElement<E>> {
 
     /**
      * How often {@link #events} tells how far it is, at most. Our choice: often enough to see it going, without sending
@@ -75,18 +75,18 @@ public  class Solver<E extends RingElement<E>> {
     @Getter
     private final Ring<E> structure;
 
-    public Solver(Ring<E> structure) {
+    public ExpressionFinder(Ring<E> structure) {
         this.structure = structure;
     }
 
     /**
-     * A solver in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
+     * A finder in the {@link RationalNumbers}, the structure {@link #algebraicStructureFor} chooses if nothing asks for
      * another. For JAX-RS, which makes an instance to call the {@link #events services} on, though they are static.
      *
      * @since 1.1
      */
     @SuppressWarnings("unchecked")
-    public Solver() {
+    public ExpressionFinder() {
         this((Ring<E>) RationalNumbers.INSTANCE);
     }
 
@@ -116,7 +116,7 @@ public  class Solver<E extends RingElement<E>> {
                 AST.stream(
                     permuted,
                     OPERATORS,
-                    Solver::operation
+                    ExpressionFinder::operation
                 )
             )
             .peek((p) -> {
@@ -137,7 +137,7 @@ public  class Solver<E extends RingElement<E>> {
 
 
     /**
-     * The power is that with an integer exponent: the structures the solver calculates in have no other.
+     * The power is that with an integer exponent: the structures the finder calculates in have no other.
      */
     private static <E extends RingElement<E>> BinaryOperation<E> operation(AlgebraicBinaryOperator operator, Expression<E> left, Expression<E> right) {
         if (operator == POWER) {
@@ -165,13 +165,13 @@ public  class Solver<E extends RingElement<E>> {
     /**
      *
      */
-    public SolverResult solve(String outcomeString, String inputStrings) {
+    public Result find(String outcomeString, String inputStrings) {
 
         ParseResult<E> outcome = parseOutcome(outcomeString);
         ParseResult<E[]> input = parseInput(inputStrings);
         if (outcome.success() && input.success()) {
-            SolverResult result = solve(outcome.result(), input.result());
-            log.fine(() -> "solved: " + result);
+            Result result = find(outcome.result(), input.result());
+            log.fine(() -> "found: " + result);
             return result;
         } else {
             throw new NotParsable(outcome.error() + "/" + input.error());
@@ -179,11 +179,11 @@ public  class Solver<E extends RingElement<E>> {
     }
 
 
-    public SolverResult solve(E outcome, E[] input) {
+    public Result find(E outcome, E[] input) {
         AtomicLong matches = new AtomicLong();
-        log.fine(() -> "Solving input " + List.of(input) + " for " + outcome + " ( in field " + structure + ")");
+        log.fine(() -> "Finding expressions of " + List.of(input) + " for " + outcome + " ( in field " + structure + ")");
 
-        return new SolverResult(
+        return new Result(
             evaledStream(input)
             .filter(e ->
                 e.result().eq(outcome)
@@ -244,7 +244,7 @@ public  class Solver<E extends RingElement<E>> {
     }
 
     /**
-     * What happens while {@link #solveWith solving}.
+     * What happens while {@link #findWith finding}.
      *
      * @since 1.1
      */
@@ -269,7 +269,7 @@ public  class Solver<E extends RingElement<E>> {
         void match(Match match);
 
         /**
-         * Whether to stop. Then {@link #solveWith} throws a {@link CancellationException}.
+         * Whether to stop. Then {@link #findWith} throws a {@link CancellationException}.
          */
         default boolean cancelled() {
             return false;
@@ -277,7 +277,7 @@ public  class Solver<E extends RingElement<E>> {
     }
 
     /**
-     * What {@link #solveWith} found, in the end.
+     * What {@link #findWith} found, in the end.
      *
      * @param field   the algebraic structure that was calculated in
      * @param matches how many expressions have the desired outcome
@@ -295,12 +295,12 @@ public  class Solver<E extends RingElement<E>> {
      * @throws CancellationException if the listener {@link Listener#cancelled() cancelled}
      * @since 1.1
      */
-    public static Summary solveWith(String outcome, String input, Listener listener) {
-        return solveWith(algebraicStructureFor(outcome, input), outcome, input, listener);
+    public static Summary findWith(String outcome, String input, Listener listener) {
+        return findWith(algebraicStructureFor(outcome, input), outcome, input, listener);
     }
 
-    private static <F extends RingElement<F>> Summary solveWith(Ring<F> field, String outcome, String input, Listener listener) {
-        Solver<F> solver = new Solver<>(field) {
+    private static <F extends RingElement<F>> Summary findWith(Ring<F> field, String outcome, String input, Listener listener) {
+        ExpressionFinder<F> finder = new ExpressionFinder<>(field) {
             @Override
             void callBack(long considered, long tried, long total, Expression<F> expression) {
                 listener.progress(considered, tried, total);
@@ -312,7 +312,7 @@ public  class Solver<E extends RingElement<E>> {
             }
         };
         listener.field(field.toString());
-        SolverResult result = solver.solve(outcome, input);
+        Result result = finder.find(outcome, input);
         result.stream().forEach(listener::match);
         return new Summary(field.toString(), result.matches().get(), result.tries().get());
     }
@@ -344,15 +344,15 @@ public  class Solver<E extends RingElement<E>> {
     }
 
     /**
-     * {@link #solveWith Solves}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
+     * {@link #findWith Finds}, sending server-sent events while doing so: {@code field}, with the algebraic structure,
      * {@code progress} (at most every {@link #PROGRESS_INTERVAL}), with {@code considered/total (tried)}, {@code match}, with
      * each expression that has the outcome, and finally {@code done}, with the {@link Summary} as JSON, or {@code failure},
-     * with why it could not. When the client closes the connection, solving stops.
+     * with why it could not. When the client closes the connection, finding stops.
      *
      * @since 1.1
      */
     @GET
-    @Path("solve")
+    @Path("find")
     @Produces(MediaType.SERVER_SENT_EVENTS)
     public static void events(
         @QueryParam("outcome") @DefaultValue("") String outcome,
@@ -360,7 +360,7 @@ public  class Solver<E extends RingElement<E>> {
         @Context SseEventSink sink,
         @Context Sse sse) {
         // not on the thread of the request, which would then be blocked until done
-        Thread thread = new Thread(() -> sendEvents(outcome, input, sink, sse), "solver");
+        Thread thread = new Thread(() -> sendEvents(outcome, input, sink, sse), "finder");
         thread.setDaemon(true);
         thread.start();
     }
@@ -405,10 +405,10 @@ public  class Solver<E extends RingElement<E>> {
                 }
             };
             try {
-                Summary summary = solveWith(outcome, input, listener);
+                Summary summary = findWith(outcome, input, listener);
                 listener.send("done", Json.of(Json.fields("field", summary.field(), "matches", summary.matches(), "tries", summary.tries())));
             } catch (CancellationException ce) {
-                log.fine(() -> "Cancelled solving " + outcome + " from " + input);
+                log.fine(() -> "Cancelled finding " + outcome + " from " + input);
             } catch (IllegalArgumentException | MathException e) {
                 listener.send("failure", e.getMessage());
             }
@@ -432,7 +432,7 @@ public  class Solver<E extends RingElement<E>> {
         }
     }
 
-    public record SolverResult(Stream<Match> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
+    public record Result(Stream<Match> stream, AtomicLong tries, AtomicLong matches, Ring<?> field) {
         /**
          * Calling stream().iterator() in cheerpj doesn't seem to work. I don't get it either.
          */
@@ -450,7 +450,7 @@ public  class Solver<E extends RingElement<E>> {
      * This is a dummy implementation for use in main.
      * @param <E>
      */
-    static class Impl<E extends RingElement<E>> extends Solver<E> {
+    static class Impl<E extends RingElement<E>> extends ExpressionFinder<E> {
 
         private final Level level;
         public Impl(Ring<E> structure, Level level) {
@@ -482,9 +482,9 @@ public  class Solver<E extends RingElement<E>> {
         Ring<?> field = algebraicStructureFor(resultString, inputStrings);
 
         long start = System.nanoTime();
-        Solver<?> solver = new Impl<>(field, Level.FINE);
-        SolverResult solverResult = solver.solve(resultString, inputStrings);
-        solverResult.stream().forEach(System.out::println);
-        System.out.println("ready, found " + solverResult.matches().get() + ", tried " + solverResult.tries.get() + ", field " + solverResult.field().toString() + ", took " + Duration.ofNanos(System.nanoTime() - start));
+        ExpressionFinder<?> finder = new Impl<>(field, Level.FINE);
+        Result result = finder.find(resultString, inputStrings);
+        result.stream().forEach(System.out::println);
+        System.out.println("ready, found " + result.matches().get() + ", tried " + result.tries.get() + ", field " + result.field().toString() + ", took " + Duration.ofNanos(System.nanoTime() - start));
     }
 }

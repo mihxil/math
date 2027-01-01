@@ -21,30 +21,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Log4j2
-class SolverTest {
+class ExpressionFinderTest {
 
-    Solver<RationalNumber> solver = new Solver.Impl<>(RationalNumbers.INSTANCE, Level.INFO);
+    ExpressionFinder<RationalNumber> finder = new ExpressionFinder.Impl<>(RationalNumbers.INSTANCE, Level.INFO);
 
     @Test
-    void solve1() {
-        Solver.SolverResult solve = solver.solve("24", "8 8 3 3");
-        List<Solver.Match> list = solve.stream().toList();
-        log.info(() -> "Solved %s -> %s".formatted(solve, list));
+    void find24() {
+        ExpressionFinder.Result found = finder.find("24", "8 8 3 3");
+        List<ExpressionFinder.Match> list = found.stream().toList();
+        log.info(() -> "Found %s -> %s".formatted(found, list));
     }
 
     @Test
-    void solveWith() {
+    void findWith() {
         List<String> found = new ArrayList<>();
         List<String> mathml = new ArrayList<>();
         long[] progress = new long[1];
-        Solver.Summary summary = Solver.solveWith("24", "8 8 3 3", new Solver.Listener() {
+        ExpressionFinder.Summary summary = ExpressionFinder.findWith("24", "8 8 3 3", new ExpressionFinder.Listener() {
             @Override
             public void progress(long considered, long tried, long total) {
                 progress[0] = tried;
             }
 
             @Override
-            public void match(Solver.Match match) {
+            public void match(ExpressionFinder.Match match) {
                 found.add(match.text());
                 mathml.add(match.mathml());
             }
@@ -59,29 +59,29 @@ class SolverTest {
 
     @Test
     void powers() {
-        assertThat(solver.solve("8", "2 3").stream().map(Solver.Match::text)).containsExactly("2 ^ 3 = 8");
-        assertThat(solver.solve("1/8", "2 -3").stream().map(Solver.Match::text)).containsExactly("2 ^ -3 = ¹⁄₈");
+        assertThat(finder.find("8", "2 3").stream().map(ExpressionFinder.Match::text)).containsExactly("2 ^ 3 = 8");
+        assertThat(finder.find("1/8", "2 -3").stream().map(ExpressionFinder.Match::text)).containsExactly("2 ^ -3 = ¹⁄₈");
         // the example of the demo, which needs a power
-        assertThat(solver.solve("24", "6 6 9 9").stream().map(Solver.Match::text)).containsExactly("(6 ^ (9 - 6)) / 9 = 24");
+        assertThat(finder.find("24", "6 6 9 9").stream().map(ExpressionFinder.Match::text)).containsExactly("(6 ^ (9 - 6)) / 9 = 24");
         // only with an integer exponent
-        assertThat(solver.solve("2", "4 1/2").stream().map(Solver.Match::text)).containsExactly("4 ⋅ ¹⁄₂ = 2");
+        assertThat(finder.find("2", "4 1/2").stream().map(ExpressionFinder.Match::text)).containsExactly("4 ⋅ ¹⁄₂ = 2");
     }
 
     /**
      * {@code 9^(9^9)} is among what is tried, but not calculated: its exponent is larger than
-     * {@link Solver#MAX_EXPONENT}.
+     * {@link ExpressionFinder#MAX_EXPONENT}.
      */
     @Test
     @Timeout(10)
     void largePowers() {
-        assertThat(solver.solve("1", "9 9 9").stream().map(Solver.Match::text)).contains("(9 / 9) ^ 9 = 1", "9 ^ (9 - 9) = 1");
+        assertThat(finder.find("1", "9 9 9").stream().map(ExpressionFinder.Match::text)).contains("(9 / 9) ^ 9 = 1", "9 ^ (9 - 9) = 1");
     }
 
     @Test
-    void solveWithCancelled() {
-        assertThatThrownBy(() -> Solver.solveWith("24", "8 8 3 3", new Solver.Listener() {
+    void findWithCancelled() {
+        assertThatThrownBy(() -> ExpressionFinder.findWith("24", "8 8 3 3", new ExpressionFinder.Listener() {
             @Override
-            public void match(Solver.Match match) {
+            public void match(ExpressionFinder.Match match) {
             }
 
             @Override
@@ -93,17 +93,17 @@ class SolverTest {
 
     @Test
     @Disabled("no assertions, takes a bit long")
-    void solve2() {
+    void find120() {
         StatisticalDurationImpl duration = new StatisticalDurationImpl();
         for (int i = 0; i < 5; i++) {
             Instant start = Instant.now();
-            Solver.SolverResult solve = solver.solve("120", "4 7 7 7 8");
-            List<Solver.Match> list = solve.stream()
+            ExpressionFinder.Result found = finder.find("120", "4 7 7 7 8");
+            List<ExpressionFinder.Match> list = found.stream()
                 .toList();
             Duration d = Duration.between(start, Instant.now());
             duration.enter(d);
-            log.info(() -> "Solved %s ->%s (%s)".formatted(solve, list, d));
+            log.info(() -> "Found %s ->%s (%s)".formatted(found, list, d));
         }
-        log.info(() -> "Solved: %s".formatted(duration.toString()));
+        log.info(() -> "Found: %s".formatted(duration.toString()));
     }
 }

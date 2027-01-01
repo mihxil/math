@@ -34,6 +34,10 @@ import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.SUBTRACTION;
  * has solutions, {@code x = -i} and {@code x = i}, and {@code x^3 = 2} three. Of real numbers, factors of degree 2 are
  * solved with the quadratic formula, and those like {@code a xⁿ + c} with {@code n}-th roots, and only real solutions
  * are given, so {@code x^2 = -1} has none.
+ * <p>
+ * Other variables can be coefficients, like in {@code a x^2 + b x + c = 0}, of which the solutions are those of the
+ * quadratic formula, or in {@code x^2 = y}. Then whether a solution is real can't be known, and it is assumed that the
+ * coefficient of the highest power isn't zero, like Mathematica does: it gives the generic solutions.
  *
  * @see <a href="https://reference.wolfram.com/language/ref/Solve.html">Wolfram Language: Solve</a>
  * @since 1.1
@@ -62,7 +66,7 @@ public final class Solver {
      * The solutions of the equation for a variable, as equations of it and its values, like {@code x = √5}, each
      * once, from small to large, if they are real numbers.
      *
-     * @throws UnsupportedOperationException if they can't be calculated exactly, like those of {@code x^5 = x + 1}
+     * @throws UnsupportedOperationException if they can't be calculated exactly, like those of {@code x^5 = x + 1}, or those of {@code x^5 = x + a}
      */
     public static <E extends AlgebraicElement<E>> List<Equation<E>> solve(Equation<E> equation, String variable, AlgebraicStructure<E> structure) {
         Variable<E> x = new Variable<>(variable, () -> {
@@ -82,7 +86,7 @@ public final class Solver {
      * real parts first, and then by their imaginary parts, like {@code Sort} of Mathematica does.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static <E extends AlgebraicElement<E>> void sort(List<Expression<E>> zeros) {
+    static <E extends AlgebraicElement<E>> void sort(List<Expression<E>> zeros) {
         try {
             Map<Expression<E>, Comparable> values = new HashMap<>();
             Map<Expression<E>, double[]> complex = new HashMap<>();

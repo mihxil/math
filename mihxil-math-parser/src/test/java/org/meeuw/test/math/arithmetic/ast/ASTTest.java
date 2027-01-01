@@ -83,7 +83,7 @@ class ASTTest {
 
     /**
      * Products and sums that only differ in how they are grouped, are not essentially different either. Built like the
-     * solver of the demo builds them: {@code *} is parsed as the group operation, not as multiplication.
+     * expression finder of the demo builds them: {@code *} is parsed as the group operation, not as multiplication.
      */
     @Test
     void associativity() {

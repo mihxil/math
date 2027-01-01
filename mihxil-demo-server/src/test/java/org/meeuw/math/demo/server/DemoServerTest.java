@@ -125,11 +125,11 @@ class DemoServerTest {
     }
 
     /**
-     * The solver sends what it finds as server-sent events, and closes them when done.
+     * The expression finder sends what it finds as server-sent events, and closes them when done.
      */
     @Test
-    void solverEvents() throws Exception {
-        HttpResponse<String> response = get("/api/solver/solve?outcome=24&input=8%208%203%203");
+    void expressionFinderEvents() throws Exception {
+        HttpResponse<String> response = get("/api/expressionfinder/find?outcome=24&input=8%208%203%203");
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.headers().firstValue("Content-Type")).hasValueSatisfying(type -> assertThat(type).startsWith("text/event-stream"));
         assertThat(response.body())
@@ -139,14 +139,14 @@ class DemoServerTest {
     }
 
     @Test
-    void solverFailure() throws Exception {
-        assertThat(get("/api/solver/solve?outcome=24&input=8%20x").body()).contains("event: failure");
+    void expressionFinderFailure() throws Exception {
+        assertThat(get("/api/expressionfinder/find?outcome=24&input=8%20x").body()).contains("event: failure");
     }
 
     @Test
-    void solverValidation() throws Exception {
-        assertThat(get("/api/solver/outcomeError?outcome=24&input=8%208%203%203").body()).isEmpty();
-        assertThat(get("/api/solver/inputError?outcome=24&input=8%20x").body()).isNotEmpty();
+    void expressionFinderValidation() throws Exception {
+        assertThat(get("/api/expressionfinder/outcomeError?outcome=24&input=8%208%203%203").body()).isEmpty();
+        assertThat(get("/api/expressionfinder/inputError?outcome=24&input=8%20x").body()).isNotEmpty();
     }
 
     @Test

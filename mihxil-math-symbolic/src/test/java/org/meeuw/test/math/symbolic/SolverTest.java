@@ -22,12 +22,15 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import org.meeuw.math.abstractalgebra.AlgebraicElement;
+import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.symbolic.AlgebraicNumbers;
 import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.symbolic.Solver;
 
@@ -94,8 +97,45 @@ class SolverTest {
             .isEqualTo("{x = -2, x = 2}");
     }
 
+    /**
+     * With other variables as coefficients, whatever their signs: so also of real numbers there are two square roots.
+     */
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^2 = y", "x = x"})
+    @CsvSource(delimiter = '|', value = {
+        "real      | a * x^2 - b = 0         | {x = -√(b / a), x = √(b / a)}",
+        "real      | a * x^2 + b * x + c = 0 | {x = -(b + √(b² - 4 a c)) / (2 a), x = -(b - √(b² - 4 a c)) / (2 a)}",
+        "real      | a * x + b = c           | {x = -(b - c) / a}",
+        "real      | x^2 = y                 | {x = -√y, x = √y}",
+        "real      | x^3 = a                 | {x = ∛a}",
+        "real      | x^4 = a                 | {x = -∜a, x = ∜a}",
+        "real      | a * x^2 = 4 * a         | {x = -2, x = 2}",
+        "real      | x^2 + 2 * y * x + y^2 = 0 | {x = -y}",
+        "algebraic | x^3 = a                 | {x = -(1 / 2 + √3 i / 2) ∛a, x = -(1 / 2 - √3 i / 2) ∛a, x = ∛a}",
+        "algebraic | x^2 + y^2 = 0           | {x = i y, x = -i y}",
+    })
+    void withVariables(String field, String equation, String expected) {
+        assertThat(field.equals("real") ? written(equation, RealField.INSTANCE) : written(equation, ComplexAlgebraicNumbers.INSTANCE))
+            .isEqualTo(expected);
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <E extends AlgebraicElement<E>> String written(String equation, AlgebraicStructure<E> field) {
+        Equation<E> parsed = AST.equation(equation, field);
+        if (field instanceof ComplexAlgebraicNumbers algebraic) {
+            Value<E> i = new Value<>((E) algebraic.i());
+            parsed = parsed.map(e -> Simplifier.substitute(e, "i", i));
+        }
+        List<Equation<E>> solutions = Solver.solve(parsed, "x", field);
+        if (field instanceof ComplexAlgebraicNumbers) {
+            solutions = solutions.stream()
+                .map(solution -> solution.map(e -> (Expression<E>) (Expression) AlgebraicNumbers.written((Expression<ComplexAlgebraicNumber>) (Expression) e)))
+                .toList();
+        }
+        return ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"x^5 = x + 1", "x^5 = x + a", "x = x"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);

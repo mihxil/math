@@ -31,7 +31,7 @@ endif::[]
 
 include::DEMO-calculator-source.adoc[leveloffset=+1]
 
-include::DEMO-solver-source.adoc[leveloffset=+1]
+include::DEMO-expressionfinder-source.adoc[leveloffset=+1]
 
 include::DEMO-notebook-source.adoc[leveloffset=+1]
 

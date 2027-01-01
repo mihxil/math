@@ -29,10 +29,10 @@ export const JAR_SIZES = {
     "mihxil-functional-2.0.jar": 147994,
     "mihxil-math-1.1-SNAPSHOT.jar": 363607,
     "mihxil-math-parser-1.1-SNAPSHOT.jar": 98148,
-    "mihxil-math-symbolic-1.1-SNAPSHOT.jar": 128545,
+    "mihxil-math-symbolic-1.1-SNAPSHOT.jar": 129667,
     "mihxil-physics-1.1-SNAPSHOT.jar": 197849,
     "mihxil-shapes-1.1-SNAPSHOT.jar": 482411,
     "mihxil-statistics-1.1-SNAPSHOT.jar": 86095,
     "mihxil-time-1.1-SNAPSHOT.jar": 114171,
-    "original-mihxil-demo-1.1-SNAPSHOT.jar": 111585,
+    "original-mihxil-demo-1.1-SNAPSHOT.jar": 111791,
 };

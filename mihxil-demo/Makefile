@@ -81,7 +81,7 @@ test_real:  ## test real
 test_gaussian:
 	java -cp target/mihxil-demo-$(VERSION).jar org.meeuw.math.demo.Calculator "$(EXPR)" gaussian
 
-test_solver:
-	java -cp target/mihxil-demo-$(VERSION).jar org.meeuw.math.demo.Solver 24 8 8 4 4
+test_expressionfinder:
+	java -cp target/mihxil-demo-$(VERSION).jar org.meeuw.math.demo.ExpressionFinder 24 8 8 4 4
 
 test: test_big test_rational test_complex test_real

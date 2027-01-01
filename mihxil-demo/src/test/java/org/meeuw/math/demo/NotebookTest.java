@@ -153,6 +153,7 @@ class NotebookTest {
         "real      | Solve[x/(x - 1) = 1/(x - 1)] | {}",
         "real      | Solve[D[x^3, x] = 3, x]     | {x = -1, x = 1}",
         "real      | x^2 + 2*x = 5               | x² + 2 x = 5",
+        "real      | Solve[a * x^2 - b = 0, x]   | {x = -√(b / a), x = √(b / a)}",
         "algebraic | Solve[x^2 + 1 = 0]          | {x = -i, x = i}",
         "algebraic | Solve[x^4 = 16]             | {x = -2, x = -2 i, x = 2 i, x = 2}",
         "algebraic | Solve[x^3 = 2]              | {x = -∛2 / 2 - √3 ∛2 i / 2, x = -∛2 / 2 + √3 ∛2 i / 2, x = ∛2}",

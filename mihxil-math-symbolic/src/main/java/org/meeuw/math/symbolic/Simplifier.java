@@ -326,11 +326,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (x.isEmpty()) {
             return List.of();
         }
-        // a polynomial in x only, with numbers as coefficients
-        if (polynomial.keySet().stream().anyMatch(m -> m.factors().keySet().stream().anyMatch(f -> !f.equals(x.get()))
-            || m.factors().values().stream().anyMatch(e -> e < 0 || e > MAX_EXPONENT))) {
+        if (polynomial.keySet().stream().anyMatch(m -> m.factors().getOrDefault(x.get(), 0L) < 0 || m.factors().getOrDefault(x.get(), 0L) > MAX_EXPONENT)) {
             throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable);
         }
+        if (polynomial.keySet().stream().anyMatch(m -> m.factors().keySet().stream().anyMatch(f -> !f.equals(x.get())))) {
+            return zerosWithExpressions(polynomial, x.get(), variable);
+        }
+        // a polynomial in x only, with numbers as coefficients
         List<E> c = trimmed(coefficients(polynomial, x.get()));
         int degree = c.size() - 1;
         if (degree == 1) {
@@ -369,6 +371,59 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return List.of(simplified(new UnaryOperation<>(NEGATION, root)));
             }
             return degree % 2 == 0 ? List.of(simplified(new UnaryOperation<>(NEGATION, root)), root) : List.of(root);
+        }
+        throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
+    }
+
+    /**
+     * The zeros of a polynomial in x of which the coefficients are expressions, like {@code a x² - b}, in the same way as
+     * those with numbers: {@code ±√(b / a)}. As it is not known whether what is under a root is positive, there are
+     * always two square roots, also of real numbers, and it is not known either whether the coefficient of the highest
+     * power is zero, which is assumed not to be, like {@code Solve} of Mathematica does.
+     */
+    private List<Expression<E>> zerosWithExpressions(Map<Monomial<E>, E> polynomial, Expression<E> x, String variable) {
+        // the coefficients, by the power of x
+        SortedMap<Long, Map<Monomial<E>, E>> byPower = new TreeMap<>();
+        polynomial.forEach((monomial, coefficient) -> {
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>(monomial.factors());
+            Long power = rest.remove(x);
+            byPower.computeIfAbsent(power == null ? 0L : power, k -> new LinkedHashMap<>())
+                .put(new Monomial<>(Collections.unmodifiableMap(rest)), coefficient);
+        });
+        int degree = byPower.lastKey().intValue();
+        List<Expression<E>> c = new ArrayList<>();
+        for (long i = 0; i <= degree; i++) {
+            Map<Monomial<E>, E> coefficient = byPower.get(i);
+            c.add(coefficient == null ? new Value<>(zero) : expression(coefficient));
+        }
+        if (degree == 1) {
+            return List.of(simplified(new UnaryOperation<>(NEGATION, new BinaryOperation<>(DIVISION, c.get(0), c.get(1)))));
+        }
+        if (byPower.size() == 2 && byPower.containsKey(0L)) {
+            // x = ⁿ√(-c₀ / cₙ) times the n-th roots of unity, the zeros of xⁿ - 1 (so of real numbers ±ⁿ√ if n is even)
+            Expression<E> exponent = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(degree))));
+            Expression<E> root = simplified(new BinaryOperation<>(POWER,
+                new UnaryOperation<>(NEGATION, new BinaryOperation<>(DIVISION, c.get(0), c.get(degree))), exponent));
+            Map<Monomial<E>, E> unity = new LinkedHashMap<>();
+            unity.put(Monomial.of(x, degree), one);
+            unity.put(Monomial.one(), NEGATION.apply(one));
+            List<Expression<E>> result = new ArrayList<>();
+            List<Expression<E>> roots = new ArrayList<>(zeros(unity, variable));
+            Solver.sort(roots);
+            for (Expression<E> zeta : roots) {
+                result.add(simplified(new BinaryOperation<>(MULTIPLICATION, zeta, root)));
+            }
+            return result;
+        }
+        if (degree == 2) {
+            Expression<E> discriminant = new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(MULTIPLICATION, c.get(1), c.get(1)),
+                new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.valueOf(4))), new BinaryOperation<>(MULTIPLICATION, c.get(0), c.get(2))));
+            Expression<E> root = new UnaryOperation<>(SQRT, discriminant);
+            Expression<E> minusB = new UnaryOperation<>(NEGATION, c.get(1));
+            Expression<E> twoA = new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.TWO)), c.get(2));
+            return List.of(
+                simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, minusB, root), twoA)),
+                simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(ADDITION, minusB, root), twoA)));
         }
         throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
     }

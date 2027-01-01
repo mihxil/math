@@ -102,6 +102,14 @@ its decimals don't end, rather than as `0.3333333333333333`, which isn't the sam
 `text()`, which is also their `toString()`, is what they gave, and their `mathml()` is the expression as a MathML formula, without the outcome.
 `Solver.Listener#match` gets a `Match` too. The server sends a `mathml` event after each `match` event.
 
+==== The solver of the demo is the `ExpressionFinder`
+
+`org.meeuw.math.demo.Solver` is renamed to `ExpressionFinder`, as it finds expressions, and does not solve equations,
+which `org.meeuw.math.symbolic.Solver` does. `solve` is `find`, `solveWith` is `findWith`, and `SolverResult` is
+`Result`. Its REST service is `expressionfinder/find`, where it was `solver/solve`, its page `DEMO.html#demo_expressionfinder`,
+where it was `#demo_solver`, and the parameters of a link to it are `expressionfinder_outcome` and
+`expressionfinder_input`, where they were `solver_outcome` and `solver_input`.
+
 ==== An `Angle` from radians keeps their uncertainty
 
 `Angle.radians(RealNumber)` made an exact fraction of a turn of it, so that the angle was shown with a hundred digits.
