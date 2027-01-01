@@ -38,7 +38,7 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula("x * exp(x)", RealFi
 
 The link:https://mihxil.github.io/math/DEMO.html#demo_notebook[notebook demo] uses these, a bit like Mathematica.
 
-:leveloffset: 1
+:leveloffset: +1
 
 = Comparison with Symja, SymPy and Mathematica
 
