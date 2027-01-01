@@ -1702,12 +1702,12 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula(<span class="string"
 <p>How <code>mihxil-math-symbolic</code> compares with other computer algebra systems, in what it can solve, and how fast it is.</p>
 </div>
 <div class="paragraph">
-<p>Measured on 2027-01-01, on an Apple M1 Pro:</p>
+<p>Measured on 2027-01-02, on an Apple M1 Pro:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>mihxil-math <code>1.1-SNAPSHOT</code> (commit <code>b7ce8894</code>; the speed with <code>a6ec7de3</code>, its code for polynomials is the same), java 25</p>
+<p>mihxil-math <code>1.1-SNAPSHOT</code> (commit <code>b7ce8894</code>), java 25</p>
 </li>
 <li>
 <p><a href="https://github.com/axkr/symja_android_library">Symja</a> 3.2.0</p>
@@ -1722,8 +1722,10 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula(<span class="string"
 </div>
 <div class="sect3">
 <h4 id="_what_is_solved">7.1.1. What is solved</h4>
+<div class="sect4">
+<h5 id="_over_the_real_numbers">Over the real numbers</h5>
 <div class="paragraph">
-<p>The number of problems with a completely right answer, over the real numbers.</p>
+<p>The number of problems with a completely right answer.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1766,9 +1768,35 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula(<span class="string"
 </tr>
 </tbody>
 </table>
+<div class="ulist">
+<ul>
+<li>
+<p>The problems were written for this comparison, and are not a standard benchmark. They are in
+<a href="https://github.com/mihxil/math/tree/main/mihxil-math-symbolic/src/test/comparison">src/test/comparison</a>, with the scripts
+to run them.</p>
+</li>
+<li>
+<p>mihxil-math was developed with the help of these problems, and the other systems were not, which is to its advantage.</p>
+</li>
+<li>
+<p>Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative <code>x</code>.</p>
+</li>
+<li>
+<p>Exact objects for the roots of a polynomial (<code>Root</code> in Mathematica, <code>CRootOf</code> in SymPy) count as a solution, numeric
+solutions (Symja) don&#8217;t.</p>
+</li>
+<li>
+<p>Symja always solves over the complex numbers; extra complex solutions are not counted as errors here.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_over_the_complex_numbers">Over the complex numbers</h5>
 <div class="paragraph">
-<p>Most of these problems were used in earlier rounds too, and mihxil-math was improved with their results. The problems
-that were new in this round give a fairer picture (with commit <code>a6ec7de3</code>, before they were used for improvements):</p>
+<p>mihxil-math can also solve over the (complex) algebraic numbers, <code>ComplexAlgebraicNumbers</code>. These don&#8217;t have functions
+like <code>exp</code> and <code>sin</code>, so this is about the equations and systems above with nothing but polynomials, fractions and
+roots. An answer is only right if it has all complex solutions.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -1780,7 +1808,7 @@ that were new in this round give a fairer picture (with commit <code>a6ec7de3</c
 </colgroup>
 <thead>
 <tr>
-<th class="tableblock halign-left valign-top">New problems only</th>
+<th class="tableblock halign-left valign-top"></th>
 <th class="tableblock halign-right valign-top">mihxil-math</th>
 <th class="tableblock halign-right valign-top">Symja</th>
 <th class="tableblock halign-right valign-top">SymPy</th>
@@ -1789,45 +1817,21 @@ that were new in this round give a fairer picture (with commit <code>a6ec7de3</c
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Equations (16)</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">8</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">9</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">15</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Equations (53)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">45</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">46</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">53</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">53</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Systems of equations (10)</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">6</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">6</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">10</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">10</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Integrals (5)</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Systems of equations (77)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">75</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">60</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">75</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">77</p></td>
 </tr>
 </tbody>
 </table>
-<div class="ulist">
-<ul>
-<li>
-<p>The problems were written for this comparison, and are not a standard benchmark. They are in
-<a href="src/test/comparison/README.adoc">src/test/comparison</a>, with the scripts to run them.</p>
-</li>
-<li>
-<p>Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative <code>x</code>.</p>
-</li>
-<li>
-<p>Exact objects for the roots of a polynomial (<code>Root</code> in Mathematica, <code>CRootOf</code> in SymPy) count as a solution, numeric
-solutions (Symja) don&#8217;t.</p>
-</li>
-<li>
-<p>Symja solves over the complex numbers; extra complex solutions are not counted as errors.</p>
-</li>
-</ul>
 </div>
 <div class="sect4">
 <h5 id="_not_solved_by_mihxil_math">Not solved by mihxil-math</h5>
@@ -1856,6 +1860,10 @@ solutions (Symja) don&#8217;t.</p>
 <p>Systems with <code>sin</code></p>
 </li>
 <li>
+<p>Over the complex numbers also some equations with two square roots, like <code>sqrt(x + 4) - sqrt(x - 1) = 1</code>, and the
+system <code>x^3 + y = 1; y^3 + x = 1</code> (not within 10 seconds)</p>
+</li>
+<li>
 <p>Integrals</p>
 <div class="ulist">
 <ul>
@@ -1880,6 +1888,10 @@ solutions (Symja) don&#8217;t.</p>
 </li>
 <li>
 <p><code>2^x * 2^y = 8; x - y = 1</code> gives no solutions, but <code>x = 2, y = 1</code> is one.</p>
+</li>
+<li>
+<p>Over the complex numbers <code>x^2 + y = 3; y^2 + x = 5</code> only gives <code>x = 1, y = 2</code>, and not the other three solutions, and
+<code>2^x = y; y^2 = 16</code> gives none.</p>
 </li>
 </ul>
 </div>
@@ -5635,8 +5647,8 @@ async findOnServer() {
         <span class="keyword">return</span> Simplifier.simplify(parse(trimmed, field), field);
     }
     <span class="predefined-type">String</span> name = function.group(<span class="integer">1</span>);
-    <span class="keyword">if</span> (name.equalsIgnoreCase(<span class="string"><span class="delimiter">&quot;</span><span class="content">RootSum</span><span class="delimiter">&quot;</span></span>)) {
-        <span class="comment">// a sum over roots, which the parser reads</span>
+    <span class="keyword">if</span> (parsed(name)) {
+        <span class="comment">// a sum over roots, or a root, which the parser reads</span>
         <span class="keyword">return</span> Simplifier.simplify(parse(trimmed, field), field);
     }
     <span class="predefined-type">List</span>&lt;<span class="predefined-type">String</span>&gt; arguments = arguments(function.group(<span class="integer">2</span>));
@@ -5675,7 +5687,7 @@ async findOnServer() {
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">N</span><span class="delimiter">&quot;</span></span> -&gt; {
             arity(name, arguments, <span class="integer">1</span>);
-            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field)));
+            yield <span class="keyword">new</span> Value&lt;&gt;(value(expression(arguments.get(<span class="integer">0</span>), field), field));
         }
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Plot</span><span class="delimiter">&quot;</span></span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Plot can only be on its own, not in another expression</span><span class="delimiter">&quot;</span></span>);
         <span class="keyword">case</span> <span class="string"><span class="delimiter">&quot;</span><span class="content">Solve</span><span class="delimiter">&quot;</span></span> -&gt; <span class="keyword">throw</span> <span class="keyword">new</span> <span class="exception">IllegalArgumentException</span>(<span class="string"><span class="delimiter">&quot;</span><span class="content">Solve can only be on its own, not in another expression</span><span class="delimiter">&quot;</span></span>);
