@@ -244,19 +244,75 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
      * enough to tell the roots apart.
      */
     static AlgebraicNumber nearest(Polynomial<RationalNumber> polynomial, BigDecimal value, MathContext context) {
-        AlgebraicNumber result = null;
-        BigDecimal distance = null;
-        for (AlgebraicNumber root : realRoots(polynomial)) {
-            BigDecimal d = root.approximate(context).subtract(value).abs();
-            if (distance == null || d.compareTo(distance) < 0) {
-                result = root;
-                distance = d;
+        // the intervals of the real roots of its irreducible factors, with their Sturm sequences, of which those are
+        // halved, until one is certainly the nearest, or they are as small as the precision: only for that one root a
+        // field is made
+        record Candidate(Polynomial<RationalNumber> factor, List<Polynomial<RationalNumber>> sturm, int index, RationalNumber[] interval) {
+        }
+        List<Candidate> candidates = new ArrayList<>();
+        for (Polynomial<RationalNumber> factor : Factorization.of(polynomial).factors().keySet()) {
+            if (factor.degree() < 2) {
+                continue;
+            }
+            Polynomial<RationalNumber> monic = factor.monic();
+            List<Polynomial<RationalNumber>> sturm = sturm(monic);
+            List<RationalNumber[]> intervals = isolate(sturm, rootCount(sturm));
+            for (int i = 0; i < intervals.size(); i++) {
+                candidates.add(new Candidate(monic, sturm, i, intervals.get(i)));
             }
         }
-        if (result == null) {
+        if (candidates.isEmpty()) {
             throw new IllegalStateException(polynomial + " has no real roots");
         }
-        return result;
+        RationalNumber x = RationalNumber.of(value);
+        // smaller than the value is precise; our choice
+        RationalNumber precision = RationalNumber.of(BigInteger.ONE, BigInteger.TEN.pow(Math.max(context.getPrecision() - 10, 10)));
+        while (true) {
+            // the largest distance of each to the value, and the smallest, of which those with a smallest distance
+            // larger than the least largest one are not the nearest
+            RationalNumber least = null;
+            for (Candidate c : candidates) {
+                RationalNumber far = max(x.minus(c.interval()[0]).abs(), x.minus(c.interval()[1]).abs());
+                if (least == null || far.compareTo(least) < 0) {
+                    least = far;
+                }
+            }
+            RationalNumber bound = least;
+            candidates.removeIf(c -> nearDistance(x, c.interval()).compareTo(bound) > 0);
+            if (candidates.size() == 1 || candidates.stream().allMatch(c -> c.interval()[1].minus(c.interval()[0]).compareTo(precision) < 0)) {
+                break;
+            }
+            for (Candidate c : candidates) {
+                RationalNumber[] interval = c.interval();
+                if (interval[1].minus(interval[0]).compareTo(precision) < 0) {
+                    continue;
+                }
+                RationalNumber middle = interval[0].plus(interval[1]).dividedBy(2);
+                if (variations(c.sturm(), interval[0]) - variations(c.sturm(), middle) == 1) {
+                    interval[1] = middle;
+                } else {
+                    interval[0] = middle;
+                }
+            }
+        }
+        Candidate nearest = candidates.stream()
+            .min(Comparator.comparing(c -> c.interval()[0].plus(c.interval()[1]).dividedBy(2).minus(x).abs()))
+            .orElseThrow();
+        return of(nearest.factor(), nearest.index()).generator();
+    }
+
+    private static RationalNumber max(RationalNumber a, RationalNumber b) {
+        return a.compareTo(b) >= 0 ? a : b;
+    }
+
+    /**
+     * The smallest distance of a number to an interval: zero if it is in it.
+     */
+    private static RationalNumber nearDistance(RationalNumber x, RationalNumber[] interval) {
+        if (x.compareTo(interval[0]) >= 0 && x.compareTo(interval[1]) <= 0) {
+            return RationalNumber.ZERO;
+        }
+        return x.compareTo(interval[0]) < 0 ? interval[0].minus(x) : x.minus(interval[1]);
     }
 
     /**
@@ -574,17 +630,77 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
 
     /**
      * The Sturm sequence of a polynomial without repeated roots: the polynomial, its derivative, and the negated
-     * remainders of the divisions of each by the next.
+     * remainders of the divisions of each by the next. As only their signs matter, each of them after the first is
+     * multiplied by a positive number, so that it has integer coefficients without a common factor: they are calculated
+     * as pseudo-remainders of integer polynomials, of which the divisor has a positive leading coefficient, so that
+     * that is positive too, and no fractions arise, of which the numerators and denominators would grow large.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Sturm%27s_theorem">Wikipedia: Sturm's theorem</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Pseudo-remainder_sequences">Wikipedia:
+     * Polynomial greatest common divisor, Pseudo-remainder sequences</a>
      */
     static List<Polynomial<RationalNumber>> sturm(Polynomial<RationalNumber> polynomial) {
         List<Polynomial<RationalNumber>> result = new ArrayList<>();
         result.add(polynomial);
-        Polynomial<RationalNumber> next = polynomial.derivative();
-        while (next.degree() >= 0) {
-            result.add(next);
-            next = result.get(result.size() - 2).dividedWithRemainder(next).remainder().negation();
+        BigInteger[] previous = primitive(integerCoefficients(polynomial));
+        BigInteger[] next = primitive(integerCoefficients(polynomial.derivative()));
+        while (next.length > 0) {
+            result.add(polynomial(next));
+            BigInteger[] divisor = next;
+            if (divisor[divisor.length - 1].signum() < 0) {
+                divisor = Arrays.stream(divisor).map(BigInteger::negate).toArray(BigInteger[]::new);
+            }
+            BigInteger[] remainder = primitive(pseudoRemainder(previous, divisor));
+            previous = next;
+            next = Arrays.stream(remainder).map(BigInteger::negate).toArray(BigInteger[]::new);
         }
         return result;
+    }
+
+    private static Polynomial<RationalNumber> polynomial(BigInteger[] coefficients) {
+        return PolynomialRing.RATIONAL_POLYNOMIALS.newElement(Arrays.stream(coefficients).map(RationalNumber::of).toArray(RationalNumber[]::new));
+    }
+
+    /**
+     * The coefficients divided by the (positive) greatest common divisor of them, without the zeros at the end.
+     */
+    private static BigInteger[] primitive(BigInteger[] coefficients) {
+        int length = coefficients.length;
+        while (length > 0 && coefficients[length - 1].signum() == 0) {
+            length--;
+        }
+        BigInteger content = BigInteger.ZERO;
+        for (int i = 0; i < length; i++) {
+            content = content.gcd(coefficients[i]);
+        }
+        BigInteger[] result = new BigInteger[length];
+        for (int i = 0; i < length; i++) {
+            result[i] = coefficients[i].divide(content);
+        }
+        return result;
+    }
+
+    /**
+     * The remainder of {@code lc(b)ᵏ a} divided by {@code b}, for some {@code k}, of integer coefficients (lowest first),
+     * which needs no fractions.
+     */
+    private static BigInteger[] pseudoRemainder(BigInteger[] a, BigInteger[] b) {
+        BigInteger[] r = a.clone();
+        int m = b.length - 1;
+        BigInteger leading = b[m];
+        for (int i = r.length - 1; i >= m; i--) {
+            BigInteger c = r[i];
+            if (c.signum() == 0) {
+                continue;
+            }
+            for (int j = 0; j <= i; j++) {
+                r[j] = r[j].multiply(leading);
+            }
+            for (int j = 0; j <= m; j++) {
+                r[i - m + j] = r[i - m + j].subtract(c.multiply(b[j]));
+            }
+        }
+        return Arrays.copyOf(r, Math.min(r.length, m));
     }
 
     /**

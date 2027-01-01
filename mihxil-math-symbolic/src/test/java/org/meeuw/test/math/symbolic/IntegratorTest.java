@@ -150,6 +150,9 @@ class IntegratorTest {
         "x^3 / sqrt(1 + x^2)",
         "x^3 * sqrt(16 - x^2)",
         "(x^3 + 2 * x) * sqrt(x^2 + 2 * x + 5)",
+        "1 / (1 + cos(x)^2)",
+        "1 / (1 + sin(x)^2)",
+        "exp(x) / (exp(4 * x) + 1)",
     };
 
     static Stream<String> integrands() {

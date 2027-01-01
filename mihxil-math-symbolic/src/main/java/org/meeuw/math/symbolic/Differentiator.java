@@ -79,12 +79,13 @@ public final class Differentiator<E extends AlgebraicElement<E>> {
             return zero;
         }
         if (expression instanceof LogarithmicSum<E> sum) {
-            return sum.getDerivative();
+            // by the chain rule, if it is of an expression g
+            return times(sum.getDerivative(), derivative(sum.getArgument()));
         }
         if (expression instanceof RootSum<E> sum) {
             Optional<Expression<E>> logarithmic = Integrator.logarithmicSum(sum, structure);
             if (logarithmic.isPresent() && logarithmic.get() instanceof LogarithmicSum<E> known) {
-                return known.getDerivative();
+                return times(known.getDerivative(), derivative(known.getArgument()));
             }
             // the root does not depend on the variable
             return new RootSum<>(sum.getRoot(), sum.getPolynomial(), derivative(sum.getSummand()));

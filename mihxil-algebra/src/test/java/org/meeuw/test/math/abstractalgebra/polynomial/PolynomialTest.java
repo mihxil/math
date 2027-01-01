@@ -267,6 +267,29 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
         assertThat(RATIONAL_POLYNOMIALS.interpolate(points, values)).isEqualTo(p);
     }
 
+    /**
+     * The inverse modulo an irreducible polynomial, calculated modulo primes, is that of the extended Euclidean
+     * algorithm.
+     */
+    @Property
+    void inverseModulo(@ForAll("rationalPolynomials") Polynomial<RationalNumber> p) {
+        Polynomial<RationalNumber> modulus = RATIONAL_POLYNOMIALS.fromString("x^7 - 3x^2 + 5/3 x - 11");
+        Polynomial<RationalNumber> reduced = p.dividedWithRemainder(modulus).remainder();
+        Assume.that(!reduced.isZero());
+        Polynomial<RationalNumber> inverse = Polynomial.inverseModulo(p, modulus);
+        assertThat(inverse.times(p).dividedWithRemainder(modulus).remainder()).isEqualTo(RATIONAL_POLYNOMIALS.one());
+        assertThat(inverse).isEqualTo(reduced.extendedGcd(modulus).s().dividedWithRemainder(modulus).remainder());
+    }
+
+    @Test
+    void inverseModuloOfLargeCoefficients() {
+        Polynomial<RationalNumber> modulus = RATIONAL_POLYNOMIALS.fromString("x^12 - 123456789/1000 x^5 + 987654321 x - 7/13");
+        Polynomial<RationalNumber> p = RATIONAL_POLYNOMIALS.fromString("31415926/27 x^11 - 2718281828 x^3 + 1/7");
+        Polynomial<RationalNumber> inverse = Polynomial.inverseModulo(p, modulus);
+        assertThat(inverse.times(p).dividedWithRemainder(modulus).remainder()).isEqualTo(RATIONAL_POLYNOMIALS.one());
+        assertThat(inverse.degree()).isLessThan(12);
+    }
+
     @Provide
     Arbitrary<Polynomial<RationalNumber>> rationalPolynomials() {
         return Arbitraries.randomValue(RATIONAL_POLYNOMIALS::nextRandom);

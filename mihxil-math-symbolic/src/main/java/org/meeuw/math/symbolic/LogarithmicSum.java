@@ -25,7 +25,9 @@ import org.meeuw.math.arithmetic.ast.*;
  * {@code ∫ a / f}, for an irreducible polynomial {@code f} with rational coefficients, and {@code a} of a lower degree,
  * as the {@link RootSum sum} of {@code c(α) ln(x - α)} over the roots {@code α} of {@code f}, with {@code c = a / f'},
  * which is a polynomial in {@code α} modulo {@code f}. Its derivative is {@link #getDerivative() a / f}, and it can be
- * evaluated for real numbers: with the roots of {@code f} found approximately, see {@link #eval()}.
+ * evaluated for real numbers: with the roots of {@code f} found approximately, see {@link #eval()}. Instead of the
+ * variable {@code x}, it may be of an expression {@code g}, after a substitution, like {@code tan(x / 2)}: then its
+ * derivative to {@code g} is {@code a(g) / f(g)}.
  *
  * @see <a href="https://reference.wolfram.com/language/ref/RootSum.html">Wolfram Language: RootSum</a>
  * @see <a href="https://en.wikipedia.org/wiki/Partial_fraction_decomposition#Residue_method">Wikipedia: Partial fraction
@@ -50,23 +52,42 @@ final class LogarithmicSum<E extends AlgebraicElement<E>> extends RootSum<E> {
 
     private final Polynomial<RationalNumber> f;
     private final Polynomial<RationalNumber> c;
-    private final Variable<E> x;
+    private final Expression<E> argument;
     private final Expression<E> derivative;
 
+    /**
+     * @param argument   what the logarithms are of, minus the root: the variable {@code x}, or an expression {@code g}
+     * @param derivative its derivative to the argument, {@code a / f}, in the argument
+     */
     LogarithmicSum(Variable<E> root, Expression<E> polynomial, Expression<E> summand,
-                   Polynomial<RationalNumber> f, Polynomial<RationalNumber> c, Variable<E> x, Expression<E> derivative) {
+                   Polynomial<RationalNumber> f, Polynomial<RationalNumber> c, Expression<E> argument, Expression<E> derivative) {
         super(root, polynomial, summand);
         this.f = f;
         this.c = c;
-        this.x = x;
+        this.argument = argument;
         this.derivative = derivative;
     }
 
     /**
-     * Its derivative: {@code a / f}.
+     * Its derivative to its {@link #getArgument() argument}: {@code a / f}, of the argument.
      */
     Expression<E> getDerivative() {
         return derivative;
+    }
+
+    /**
+     * What the logarithms are of, minus the root: {@code x}, or {@code g}.
+     */
+    Expression<E> getArgument() {
+        return argument;
+    }
+
+    /**
+     * This sum, with another root, polynomial and summand, in which the argument is replaced.
+     */
+    LogarithmicSum<E> with(Variable<E> root, Expression<E> polynomial, Expression<E> summand, Expression<E> target, Expression<E> replacement) {
+        return new LogarithmicSum<>(root, polynomial, summand, f, c,
+            Integrator.replace(argument, target, replacement), Integrator.replace(derivative, target, replacement));
     }
 
     /**
@@ -80,7 +101,7 @@ final class LogarithmicSum<E extends AlgebraicElement<E>> extends RootSum<E> {
     @SuppressWarnings("unchecked")
     @Override
     public E eval() {
-        E value = x.eval();
+        E value = argument.eval();
         if (!(value instanceof RealNumber real) || !(value.getStructure() instanceof RealField)) {
             throw new UnsupportedOperationException("Can't evaluate " + ExpressionFormatter.unicode(this) + " for " + value);
         }

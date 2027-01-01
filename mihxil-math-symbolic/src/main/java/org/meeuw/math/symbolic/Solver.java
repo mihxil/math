@@ -556,6 +556,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
             // with other variables: generically
             return true;
         }
+        // not zero, if its approximation is not: that is fast, while calculating it exactly, like a square root of a
+        // complex number, can take long
+        Optional<ComplexNumber> approximation = Simplifier.approximation(simplified);
+        if (approximation.isPresent() && Math.hypot(approximation.get().getReal().doubleValue(), approximation.get().getImaginary().doubleValue()) > 1e-6) {
+            return false;
+        }
         try {
             F value = simplified.eval();
             if (value instanceof Scalar<?> scalar) {
@@ -589,6 +595,11 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     private static <F extends AlgebraicElement<F>> double[] doubleValues(Expression<F> expression) {
+        // approximately, as calculating it exactly, like a square root of a complex number, can take long
+        Optional<ComplexNumber> approximation = Simplifier.approximation(expression);
+        if (approximation.isPresent()) {
+            return new double[] {approximation.get().getReal().doubleValue(), approximation.get().getImaginary().doubleValue()};
+        }
         try {
             F value = expression.eval();
             if (value instanceof AbstractComplexNumber<?, ?, ?, ?> c) {

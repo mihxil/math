@@ -111,10 +111,27 @@ final class Composita {
     }
 
     /**
-     * The common root, in the field, of {@code p(y)} and {@code q(c₀ + c₁ y)}, of which there is one.
+     * The common root, in the field, of {@code p(y)} and {@code q(c₀ + c₁ y)}, of which there is one. If {@code c₀} is
+     * {@code u γ}, a rational multiple of the generator {@code γ} of the field, and {@code c₁} a rational number
+     * {@code v}, it is {@code -s₀(γ) / s₁(γ)}, of the first subresultant {@code s₁(x) y + s₀(x)} of {@code p(y)} and
+     * {@code q(u x + v y)}, as polynomials in {@code y}: for {@code x = γ}, of which their greatest common divisor has
+     * degree {@code 1}, it is that divisor, times a number that is not zero. Its coefficients {@code s₀} and {@code s₁}
+     * are polynomials in {@code x} with rational coefficients, which are interpolated from their values at integers
+     * {@code x}, determinants of rational numbers, so that only one number of the field is inverted. Otherwise it is
+     * calculated as their greatest common divisor in the field, by the Euclidean algorithm, which inverts numbers of the
+     * field in each step, of which the numerators and denominators of the coefficients grow large.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Subresultants">Wikipedia: Polynomial
+     * greatest common divisor, Subresultants</a>
      */
     private static AlgebraicNumber root(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q, AlgebraicNumberField field,
                                         AlgebraicNumber c0, AlgebraicNumber c1) {
+        Polynomial<RationalNumber> c0Polynomial = c0.getPolynomial();
+        Polynomial<RationalNumber> c1Polynomial = c1.getPolynomial();
+        if (p.degree() >= 2 && q.degree() >= 1 && field.getDegree() >= 2 && c0Polynomial.degree() == 1 && c0Polynomial.getCoefficient(0).isZero()
+            && c1Polynomial.degree() == 0) {
+            return subresultantRoot(p, q, field, c0Polynomial.getCoefficient(1), c1Polynomial.getCoefficient(0));
+        }
         PolynomialRing<AlgebraicNumber> ring = PolynomialRing.of(field, "y");
         Polynomial<AlgebraicNumber> gcd = compose(p, ring, field.zero(), field.one(), field::element)
             .gcd(compose(q, ring, c0, c1, field::element));
@@ -122,6 +139,114 @@ final class Composita {
             throw new IllegalStateException("No single common root of " + p + " and " + q + " in " + field + ": " + gcd);
         }
         return gcd.getCoefficient(0).negation().dividedBy(gcd.getCoefficient(1));
+    }
+
+    /**
+     * The common root of {@code p(y)} and {@code q(u γ + v y)}, see {@link #root}.
+     */
+    private static AlgebraicNumber subresultantRoot(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q, AlgebraicNumberField field,
+                                                    RationalNumber u, RationalNumber v) {
+        int m = p.degree();
+        int n = q.degree();
+        // the entries of the rows of q(u x + v y) have a degree of at most n in x, and there are m - 1 of those
+        int degree = (m - 1) * n;
+        List<RationalNumber> points = new ArrayList<>();
+        List<RationalNumber> s0 = new ArrayList<>();
+        List<RationalNumber> s1 = new ArrayList<>();
+        for (int x = 0; x <= degree; x++) {
+            RationalNumber point = RationalNumber.of(x);
+            Polynomial<RationalNumber> qx = compose(q, RATIONAL_POLYNOMIALS, point.times(u), v, r -> r);
+            RationalNumber[] s = firstSubresultant(p, qx);
+            points.add(point);
+            s0.add(s[0]);
+            s1.add(s[1]);
+        }
+        AlgebraicNumber a0 = field.element(RATIONAL_POLYNOMIALS.interpolate(points, s0));
+        AlgebraicNumber a1 = field.element(RATIONAL_POLYNOMIALS.interpolate(points, s1));
+        if (a1.isZero()) {
+            throw new IllegalStateException("No single common root of " + p + " and " + q + " in " + field);
+        }
+        return a0.negation().dividedBy(a1);
+    }
+
+    /**
+     * The coefficients {@code s₀} and {@code s₁} of the first subresultant {@code s₁ y + s₀} of two polynomials of
+     * degrees {@code m ≥ 2} and {@code n ≥ 1}: the determinants of the matrix of the coefficients of
+     * {@code yⁿ⁻² a, ..., a, yᵐ⁻² b, ..., b} in the columns of {@code yᵐ⁺ⁿ⁻², ..., y²}, and that of {@code y⁰}, or
+     * {@code y¹}.
+     */
+    private static RationalNumber[] firstSubresultant(Polynomial<RationalNumber> a, Polynomial<RationalNumber> b) {
+        int m = a.degree();
+        int n = b.degree();
+        int size = m + n - 2;
+        // the coefficients of the rows, by degree, highest first, in m + n - 1 columns
+        RationalNumber[][] rows = new RationalNumber[size][m + n - 1];
+        int row = 0;
+        for (int i = n - 2; i >= 0; i--) {
+            fill(rows[row++], a, i, m + n - 2);
+        }
+        for (int i = m - 2; i >= 0; i--) {
+            fill(rows[row++], b, i, m + n - 2);
+        }
+        RationalNumber[] result = new RationalNumber[2];
+        for (int j = 0; j <= 1; j++) {
+            RationalNumber[][] matrix = new RationalNumber[size][size];
+            for (int r = 0; r < size; r++) {
+                // the columns of yᵐ⁺ⁿ⁻² ... y², which are the first m + n - 3, and that of yʲ
+                System.arraycopy(rows[r], 0, matrix[r], 0, size - 1);
+                matrix[r][size - 1] = rows[r][m + n - 2 - j];
+            }
+            result[j] = determinant(matrix);
+        }
+        return result;
+    }
+
+    /**
+     * The coefficients of {@code yⁱ p}, by degree from {@code top} down to {@code 0}.
+     */
+    private static void fill(RationalNumber[] row, Polynomial<RationalNumber> p, int shift, int top) {
+        for (int d = top; d >= 0; d--) {
+            int k = d - shift;
+            row[top - d] = k >= 0 && k <= p.degree() ? p.getCoefficient(k) : RationalNumber.ZERO;
+        }
+    }
+
+    /**
+     * The determinant, by Gaussian elimination.
+     */
+    private static RationalNumber determinant(RationalNumber[][] matrix) {
+        int size = matrix.length;
+        RationalNumber[][] a = new RationalNumber[size][];
+        for (int i = 0; i < size; i++) {
+            a[i] = matrix[i].clone();
+        }
+        RationalNumber result = RationalNumber.ONE;
+        for (int c = 0; c < size; c++) {
+            int pivot = c;
+            while (pivot < size && a[pivot][c].isZero()) {
+                pivot++;
+            }
+            if (pivot == size) {
+                return RationalNumber.ZERO;
+            }
+            if (pivot != c) {
+                RationalNumber[] swap = a[pivot];
+                a[pivot] = a[c];
+                a[c] = swap;
+                result = result.negation();
+            }
+            result = result.times(a[c][c]);
+            for (int r = c + 1; r < size; r++) {
+                if (a[r][c].isZero()) {
+                    continue;
+                }
+                RationalNumber factor = a[r][c].dividedBy(a[c][c]);
+                for (int k = c; k < size; k++) {
+                    a[r][k] = a[r][k].minus(factor.times(a[c][k]));
+                }
+            }
+        }
+        return result;
     }
 
     /**

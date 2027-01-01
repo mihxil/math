@@ -104,7 +104,9 @@ class SolverTest {
     /**
      * Cubics with three real zeros, that can't be written with real roots (the casus irreducibilis), and quartics of
      * which the resolvent cubic is such a cubic, with cube roots of complex numbers, checked numerically. And a power
-     * with a fractional exponent, of which only the principal value counts.
+     * with a fractional exponent, of which only the principal value counts. And square roots of complex numbers in a
+     * field of a large degree, which are not calculated exactly, like those of the roots of {@code t³ + t - 1} for
+     * {@code x⁶ + x² - 1}.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -114,6 +116,7 @@ class SolverTest {
         "x^4 - 4 * x^2 + x + 1 = 0     | 4 |",
         "x^4 - 4 * x + 2 = 0           | 4 |",
         "x^(2/3) = 4                   | 1 | {x = 8}",
+        "x^6 + x^2 - 1 = 0             | 6 |",
     })
     void algebraicWithComplexCubeRoots(String equation, int count, String expected) {
         ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;

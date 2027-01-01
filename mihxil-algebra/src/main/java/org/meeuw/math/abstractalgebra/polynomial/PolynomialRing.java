@@ -2,6 +2,7 @@ package org.meeuw.math.abstractalgebra.polynomial;
 
 import lombok.Getter;
 
+import java.lang.reflect.Array;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
@@ -149,13 +150,16 @@ public class PolynomialRing<E extends AbelianRingElement<E>>
 
 
     /**
-     * The polynomial of the lowest degree that has the given values at the given points, which must differ, by Lagrange
-     * interpolation: {@code Σ yₖ Πⱼ (x - xⱼ) / (xₖ - xⱼ)}, of {@code j} other than {@code k}. Its degree is lower than the
-     * number of points. The coefficients must be those of a field.
+     * The polynomial of the lowest degree that has the given values at the given points, which must differ: the Lagrange
+     * polynomial, calculated in Newton's form, {@code c₀ + c₁ (x - x₀) + c₂ (x - x₀) (x - x₁) + ...}, with the divided
+     * differences {@code cₖ = [y₀, ..., yₖ]} as coefficients, which are multiplied out by Horner's method: with
+     * {@code n²} operations on the coefficients, for {@code n} points, instead of {@code n³} to multiply out the products
+     * of Lagrange's form. Its degree is lower than the number of points. The coefficients must be those of a field.
      *
      * @param points the points {@code xₖ}
      * @param values the values {@code yₖ} at them
      * @see <a href="https://en.wikipedia.org/wiki/Lagrange_polynomial">Wikipedia: Lagrange polynomial</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Newton_polynomial">Wikipedia: Newton polynomial</a>
      * @since 1.1
      */
     @SuppressWarnings("unchecked")
@@ -163,22 +167,37 @@ public class PolynomialRing<E extends AbelianRingElement<E>>
         if (points.size() != values.size()) {
             throw new IllegalArgumentException("As many points as values are needed: " + points + ", " + values);
         }
-        Polynomial<E> result = zero();
-        for (int k = 0; k < points.size(); k++) {
-            Polynomial<E> term = newElement(values.get(k));
-            for (int j = 0; j < points.size(); j++) {
-                if (j != k) {
-                    E difference = points.get(k).minus(points.get(j));
-                    if (!(difference instanceof MultiplicativeGroupElement<?> invertible)) {
-                        throw new NotInvertibleException(difference + " is not invertible in " + coefficientRing);
-                    }
-                    E inverse = (E) invertible.reciprocal();
-                    term = term.times(newElement(points.get(j).negation().times(inverse), inverse));
-                }
-            }
-            result = result.plus(term);
+        int n = points.size();
+        if (n == 0) {
+            return zero();
         }
-        return result;
+        // the divided differences, in place: after step k, c[i] = [y(i - k), ..., y(i)] for i ≥ k
+        E[] c = (E[]) Array.newInstance(coefficientRing.getElementClass(), n);
+        for (int i = 0; i < n; i++) {
+            c[i] = values.get(i);
+        }
+        for (int k = 1; k < n; k++) {
+            for (int i = n - 1; i >= k; i--) {
+                E difference = points.get(i).minus(points.get(i - k));
+                if (!(difference instanceof MultiplicativeGroupElement<?> invertible)) {
+                    throw new NotInvertibleException(difference + " is not invertible in " + coefficientRing);
+                }
+                c[i] = c[i].minus(c[i - 1]).times((E) invertible.reciprocal());
+            }
+        }
+        // Horner: ((c(n - 1) (x - x(n - 2)) + c(n - 2)) (x - x(n - 3)) + ...
+        E[] result = (E[]) Array.newInstance(coefficientRing.getElementClass(), n);
+        Arrays.fill(result, coefficientRing.zero());
+        result[0] = c[n - 1];
+        for (int k = n - 2; k >= 0; k--) {
+            E xk = points.get(k);
+            // result = result (x - x(k)) + c(k), of degree n - 1 - k
+            for (int i = n - 1 - k; i >= 1; i--) {
+                result[i] = result[i - 1].minus(result[i].times(xk));
+            }
+            result[0] = c[k].minus(result[0].times(xk));
+        }
+        return newElement(result);
     }
 
     @Override

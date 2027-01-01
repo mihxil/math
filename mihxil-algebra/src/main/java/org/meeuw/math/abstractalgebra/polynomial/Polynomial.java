@@ -328,17 +328,25 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
      * The coefficients times the least common multiple of their denominators, as integers.
      */
     private static BigInteger[] integers(Polynomial<RationalNumber> p) {
-        BigInteger multiple = BigInteger.ONE;
-        for (int i = 0; i <= p.degree(); i++) {
-            BigInteger d = p.getCoefficient(i).getDenominator();
-            multiple = multiple.divide(multiple.gcd(d)).multiply(d);
-        }
+        BigInteger multiple = denominatorMultiple(p);
         BigInteger[] result = new BigInteger[p.degree() + 1];
         for (int i = 0; i < result.length; i++) {
             RationalNumber c = p.getCoefficient(i);
             result[i] = c.getNumerator().multiply(multiple.divide(c.getDenominator()));
         }
         return result;
+    }
+
+    /**
+     * The least common multiple of the denominators of the coefficients.
+     */
+    private static BigInteger denominatorMultiple(Polynomial<RationalNumber> p) {
+        BigInteger multiple = BigInteger.ONE;
+        for (int i = 0; i <= p.degree(); i++) {
+            BigInteger d = p.getCoefficient(i).getDenominator();
+            multiple = multiple.divide(multiple.gcd(d)).multiply(d);
+        }
+        return multiple;
     }
 
     /**
@@ -640,6 +648,201 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         }
         // the symmetric remainder
         return result.compareTo(modulus.shiftRight(1)) > 0 ? result.subtract(modulus) : result;
+    }
+
+    /**
+     * The largest number of bits of the product of the primes with which {@link #inverseModulo} calculates, before it
+     * calculates with rational numbers instead. Our choice.
+     */
+    private static final int MAX_INVERSE_BITS = 1 << 20;
+
+    /**
+     * The inverse of a polynomial with rational coefficients modulo another one, with which it has no common factor:
+     * the polynomial {@code s} of a lower degree than {@code modulus}, with {@code s a ≡ 1} modulo it, like the inverse
+     * of an algebraic number modulo its minimal polynomial. It is calculated modulo primes below {@code 2³¹}, with
+     * {@code long}s, by the extended Euclidean algorithm, and those are combined by the Chinese remainder theorem; each
+     * time their number has doubled, the rational coefficients are reconstructed from their remainders modulo the
+     * product of the primes, and if {@code s a ≡ 1} for those, it is found. That needs no fractions of which the
+     * numerators and denominators grow large in the meantime, like the extended Euclidean algorithm with rational numbers
+     * does, which it falls back to if the product of the primes becomes very large (of more than
+     * {@value #MAX_INVERSE_BITS} bits, our choice). Primes for which the leading coefficient of the modulus is zero
+     * modulo it, or modulo which they have a common factor, are skipped.
+     *
+     * @throws ArithmeticException if they have a common factor
+     * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#Simple_algebraic_field_extensions">Wikipedia:
+     * Extended Euclidean algorithm, Simple algebraic field extensions</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem">Wikipedia: Chinese remainder theorem</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Rational_reconstruction_(mathematics)">Wikipedia: Rational reconstruction</a>
+     * @since 1.1
+     */
+    public static Polynomial<RationalNumber> inverseModulo(Polynomial<RationalNumber> a, Polynomial<RationalNumber> modulus) {
+        PolynomialRing<RationalNumber> ring = a.getStructure();
+        Polynomial<RationalNumber> reduced = a.dividedWithRemainder(modulus).remainder();
+        if (reduced.isZero()) {
+            throw new ArithmeticException("0 has no inverse modulo " + modulus);
+        }
+        int n = modulus.degree();
+        if (reduced.degree() == 0) {
+            return ring.newElement(RationalNumber.ONE.dividedBy(reduced.getCoefficient(0)));
+        }
+        BigInteger[] integerA = integers(reduced);
+        BigInteger[] integerM = integers(modulus);
+        // A = d a, for d the least common multiple of the denominators, so 1 / a = d / A
+        BigInteger d = denominatorMultiple(reduced);
+        BigInteger modulo = BigInteger.ONE;
+        BigInteger[] combined = new BigInteger[n];
+        Arrays.fill(combined, BigInteger.ZERO);
+        long prime = (1L << 31) - 1;
+        int primes = 0;
+        int next = 1;
+        while (modulo.bitLength() <= MAX_INVERSE_BITS) {
+            prime = previousPrime(prime);
+            BigInteger bigPrime = BigInteger.valueOf(prime);
+            if (integerM[n].mod(bigPrime).signum() == 0) {
+                continue;
+            }
+            long[] inverse = inverseModulo(reduced(integerA, prime), reduced(integerM, prime), prime);
+            if (inverse == null) {
+                continue;
+            }
+            long modInverse = modulo.mod(bigPrime).modInverse(bigPrime).longValue();
+            for (int i = 0; i < n; i++) {
+                long current = combined[i].mod(bigPrime).longValue();
+                long k = Math.floorMod((i < inverse.length ? inverse[i] : 0) - current, prime) * modInverse % prime;
+                combined[i] = combined[i].add(modulo.multiply(BigInteger.valueOf(k)));
+            }
+            modulo = modulo.multiply(bigPrime);
+            if (++primes == next) {
+                next *= 2;
+                Optional<Polynomial<RationalNumber>> candidate = reconstructed(combined, modulo, ring);
+                if (candidate.isPresent()) {
+                    // of A, so times d for a
+                    Polynomial<RationalNumber> s = candidate.get().times(RationalNumber.of(d));
+                    Polynomial<RationalNumber> product = s.times(reduced).dividedWithRemainder(modulus).remainder();
+                    if (product.degree() == 0 && product.getCoefficient(0).isOne()) {
+                        return s;
+                    }
+                }
+            }
+        }
+        return reduced.extendedGcd(modulus).s().dividedWithRemainder(modulus).remainder();
+    }
+
+    /**
+     * The polynomial with the rational numbers of which the coefficients are the remainders modulo {@code modulo}, with
+     * numerators and denominators of at most half its bits, if they all are.
+     */
+    private static Optional<Polynomial<RationalNumber>> reconstructed(BigInteger[] remainders, BigInteger modulo, PolynomialRing<RationalNumber> ring) {
+        BigInteger bound = modulo.shiftRight(1).sqrt();
+        RationalNumber[] result = new RationalNumber[remainders.length];
+        for (int i = 0; i < remainders.length; i++) {
+            BigInteger r0 = modulo;
+            BigInteger r1 = remainders[i].mod(modulo);
+            BigInteger t0 = BigInteger.ZERO;
+            BigInteger t1 = BigInteger.ONE;
+            while (r1.compareTo(bound) > 0) {
+                BigInteger q = r0.divide(r1);
+                BigInteger r = r0.subtract(q.multiply(r1));
+                r0 = r1;
+                r1 = r;
+                BigInteger t = t0.subtract(q.multiply(t1));
+                t0 = t1;
+                t1 = t;
+            }
+            if (t1.abs().compareTo(bound) > 0 || !r1.gcd(t1).equals(BigInteger.ONE) && r1.signum() != 0) {
+                return Optional.empty();
+            }
+            result[i] = r1.signum() == 0 ? RationalNumber.ZERO : RationalNumber.of(t1.signum() < 0 ? r1.negate() : r1, t1.abs());
+        }
+        return Optional.of(ring.newElement(result));
+    }
+
+    /**
+     * The inverse of {@code a} modulo {@code m} (of which the leading coefficient is not zero) modulo a prime, by the
+     * extended Euclidean algorithm, or {@code null} if they have a common factor modulo it.
+     */
+    private static long[] inverseModulo(long[] a, long[] m, long p) {
+        long[] r0 = trimmed(m);
+        long[] r1 = trimmed(remainderModulo(a, r0, p));
+        long[] s0 = new long[0];
+        long[] s1 = {1};
+        while (r1.length > 1) {
+            long[][] division = divideModulo(r0, r1, p);
+            long[] remainder = trimmed(division[1]);
+            long[] s = subtractModulo(s0, multiplyModulo(division[0], s1, p), p);
+            r0 = r1;
+            r1 = remainder;
+            s0 = s1;
+            s1 = s;
+        }
+        if (r1.length == 0) {
+            return null;
+        }
+        long inverse = powerModulo(r1[0], p - 2, p);
+        long[] result = trimmed(remainderModulo(s1, trimmed(m), p));
+        for (int i = 0; i < result.length; i++) {
+            result[i] = result[i] * inverse % p;
+        }
+        return result;
+    }
+
+    private static long[] trimmed(long[] a) {
+        int length = a.length;
+        while (length > 0 && a[length - 1] == 0) {
+            length--;
+        }
+        return length == a.length ? a : Arrays.copyOf(a, length);
+    }
+
+    private static long[] remainderModulo(long[] a, long[] b, long p) {
+        return divideModulo(a, b, p)[1];
+    }
+
+    /**
+     * The quotient and the remainder of {@code a} divided by {@code b} (which is trimmed, and not zero), modulo a prime.
+     */
+    private static long[][] divideModulo(long[] a, long[] b, long p) {
+        int n = b.length - 1;
+        long[] r = a.clone();
+        if (r.length <= n) {
+            return new long[][]{new long[0], r};
+        }
+        long[] q = new long[r.length - n];
+        long inverse = powerModulo(b[n], p - 2, p);
+        for (int i = r.length - 1; i >= n; i--) {
+            long c = r[i] * inverse % p;
+            q[i - n] = c;
+            if (c != 0) {
+                for (int j = 0; j <= n; j++) {
+                    r[i - n + j] = Math.floorMod(r[i - n + j] - c * b[j] % p, p);
+                }
+            }
+        }
+        return new long[][]{q, Arrays.copyOf(r, n)};
+    }
+
+    private static long[] multiplyModulo(long[] a, long[] b, long p) {
+        if (a.length == 0 || b.length == 0) {
+            return new long[0];
+        }
+        long[] result = new long[a.length + b.length - 1];
+        for (int i = 0; i < a.length; i++) {
+            if (a[i] == 0) {
+                continue;
+            }
+            for (int j = 0; j < b.length; j++) {
+                result[i + j] = (result[i + j] + a[i] * b[j]) % p;
+            }
+        }
+        return trimmed(result);
+    }
+
+    private static long[] subtractModulo(long[] a, long[] b, long p) {
+        long[] result = new long[Math.max(a.length, b.length)];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = Math.floorMod((i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0), p);
+        }
+        return trimmed(result);
     }
 
     private static double log2Norm(BigInteger[] coefficients) {

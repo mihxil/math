@@ -2233,9 +2233,20 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The largest product of the degrees of the fields of the real and the imaginary part of a number that is not real,
+     * of which the square roots are calculated exactly, in {@link #squareRoots}: those are in a field of a degree that
+     * can be many times that product, which takes too long to calculate. Our choice.
+     */
+    private static final int MAX_COMPLEX_ROOT_DEGREE = 6;
+
+    /**
      * The two square roots of a number.
      */
     private List<E> squareRoots(E number) {
+        if (number instanceof ComplexAlgebraicNumber complex && !complex.getImaginary().isZero()
+            && (long) complex.getReal().getStructure().getDegree() * complex.getImaginary().getStructure().getDegree() > MAX_COMPLEX_ROOT_DEGREE) {
+            throw new UnsupportedOperationException("The square roots of " + number + " take too long to calculate");
+        }
         E root = SQRT.apply(number);
         return List.of(root, NEGATION.apply(root));
     }

@@ -369,7 +369,8 @@ public class AlgebraicNumber extends Number implements
 
     /**
      * The inverse of the polynomial modulo the minimal polynomial, by the extended Euclidean algorithm: as the minimal
-     * polynomial is irreducible, their greatest common divisor is {@code 1}.
+     * polynomial is irreducible, their greatest common divisor is {@code 1}. It is calculated modulo primes, see
+     * {@link Polynomial#inverseModulo(Polynomial, Polynomial)}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#Simple_algebraic_field_extensions">Wikipedia:
      * Extended Euclidean algorithm, Simple algebraic field extensions</a>
@@ -380,7 +381,7 @@ public class AlgebraicNumber extends Number implements
         if (isZero()) {
             throw new DivisionByZeroException("Reciprocal of zero", "1/0");
         }
-        Polynomial<RationalNumber> inverse = polynomial.extendedGcd(field.ring(field.getMinimalPolynomial())).s();
+        Polynomial<RationalNumber> inverse = Polynomial.inverseModulo(polynomial, field.ring(field.getMinimalPolynomial()));
         return new AlgebraicNumber(field, field.reduce(inverse));
     }
 

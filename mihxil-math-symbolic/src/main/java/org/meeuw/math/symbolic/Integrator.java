@@ -17,6 +17,7 @@ package org.meeuw.math.symbolic;
 
 import java.math.BigInteger;
 import java.util.*;
+import java.util.function.Predicate;
 
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
@@ -1614,9 +1615,20 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         UnaryOperation<E> logarithm = logarithms.iterator().next();
-        if (!(Simplifier.simplify(new BinaryOperation<>(ADDITION, logarithm.getOperand(), sum.getRoot()), structure) instanceof Variable<E> x)
-            || x.getName().equals(root)) {
+        Expression<E> argument = Simplifier.simplify(new BinaryOperation<>(ADDITION, logarithm.getOperand(), sum.getRoot()), structure);
+        if (Simplifier.contains(argument, v -> v.getName().equals(root))) {
             return Optional.empty();
+        }
+        if (!(argument instanceof Variable<E> x)) {
+            // of an expression g, like tan(x / 2): as that of a variable for it, with g back in it
+            Variable<E> g = new Variable<>(GENERIC_ARGUMENT, () -> {
+                throw new IllegalStateException("No value for " + GENERIC_ARGUMENT);
+            });
+            RootSum<E> inG = new RootSum<>(sum.getRoot(), sum.getPolynomial(), replace(sum.getSummand(), argument, g));
+            if (Simplifier.contains(inG.getSummand(), v -> !v.getName().equals(root) && !v.getName().equals(GENERIC_ARGUMENT) && structure.getConstant(v.getName()).isEmpty())) {
+                return Optional.empty();
+            }
+            return logarithmicSum(inG, structure).map(r -> replace(r, g, argument));
         }
         Integrator<E> integrator = new Integrator<>(x, structure);
         Expression<E> coefficient = replace(sum.getSummand(), logarithm, integrator.one);
@@ -1636,6 +1648,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         Polynomial<RationalNumber> a = c.get().numerator().times(inverse.s()).times(derivative).dividedWithRemainder(f).remainder();
         return Optional.of(a.isZero() ? integrator.zero : integrator.rootSum(a, f));
     }
+
+    /**
+     * The name of the variable for the argument of a {@link LogarithmicSum} that is not a variable, while it is
+     * recognized, see {@link #logarithmicSum}. Not a name that can be parsed.
+     */
+    private static final String GENERIC_ARGUMENT = "#g";
 
     /**
      * The logarithms in the expression of something with the root in it.
@@ -1674,7 +1692,51 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (expression instanceof FunctionApplication<E> application) {
             return new FunctionApplication<>(application.getFunction(), replace(application.getArgument(), target, replacement));
         }
+        if (expression instanceof RootSum<E> sum) {
+            return replaceInRootSum(sum, target, replacement);
+        }
         return expression;
+    }
+
+    /**
+     * The sum over the roots, with {@code target} replaced in its polynomial and its summand: not its root, which is
+     * bound by it, and which is renamed first if the replacement has a variable with its name, like {@code t} for
+     * {@code tan(x / 2)} back in {@code RootSum[α⁴ + 1, ln(t - α) / α]}.
+     */
+    private static <E extends AlgebraicElement<E>> Expression<E> replaceInRootSum(RootSum<E> sum, Expression<E> target, Expression<E> replacement) {
+        Variable<E> root = sum.getRoot();
+        String rootName = root.getName();
+        Predicate<Variable<?>> isRoot = v -> v.getName().equals(rootName);
+        if (Simplifier.contains(target, isRoot)) {
+            // the root is not free in the sum
+            return sum;
+        }
+        Expression<E> polynomial = sum.getPolynomial();
+        Expression<E> summand = sum.getSummand();
+        if (Simplifier.contains(replacement, isRoot)) {
+            String name = root.getName() + 1;
+            for (int i = 2; isFree(replacement, name) || isFree(summand, name) || isFree(polynomial, name); i++) {
+                name = root.getName() + i;
+            }
+            String fresh = name;
+            Variable<E> renamed = new Variable<>(fresh, () -> {
+                throw new IllegalStateException("No value for " + fresh);
+            });
+            polynomial = replace(polynomial, root, renamed);
+            summand = replace(summand, root, renamed);
+            root = renamed;
+        }
+        Expression<E> replacedPolynomial = replace(polynomial, target, replacement);
+        Expression<E> replacedSummand = replace(summand, target, replacement);
+        if (sum instanceof LogarithmicSum<E> logarithmic) {
+            // so that it can still be evaluated and differentiated
+            return logarithmic.with(root, replacedPolynomial, replacedSummand, target, replacement);
+        }
+        return new RootSum<>(root, replacedPolynomial, replacedSummand);
+    }
+
+    private static <E extends AlgebraicElement<E>> boolean isFree(Expression<E> expression, String name) {
+        return Simplifier.contains(expression, v -> v.getName().equals(name));
     }
 
     /**
