@@ -96,40 +96,74 @@ public class Notebook {
     @Path("evaluate")
     @Produces(MediaType.APPLICATION_JSON)
     public static String evaluate(@QueryParam("input") @DefaultValue("") String input, @QueryParam("field") @DefaultValue("real") String field) {
+        Result result = result(input, field);
+        if (result.svg() != null) {
+            return Json.of(Json.fields(
+                "svg", result.svg(),
+                "text", result.text()
+            ));
+        }
+        return Json.of(Json.fields(
+            "mathml", result.mathml(),
+            "text", result.text(),
+            "formula", result.formula()
+        ));
+    }
+
+    /**
+     * What comes out of an input: in unicode, as a formula that can be entered again, in LaTeX, and as MathML, see
+     * {@link ExpressionFormatter}; or of a plot, the SVG, and, as its {@code text}, what it is of, and no formula.
+     *
+     * @param text    in unicode, like {@code x² sin(x)}
+     * @param formula as it can be entered again, or {@code null} for a plot
+     * @param latex   in LaTeX, or {@code null} for a plot
+     * @param mathml  as MathML, or {@code null} for a plot
+     * @param svg     the plot as SVG, or {@code null} if it is not one
+     */
+    record Result(String text, String formula, String latex, String mathml, String svg) {
+    }
+
+    /**
+     * Evaluates an input, see {@link #evaluate(String, String)}.
+     *
+     * @throws IllegalArgumentException if it can't be evaluated, with the reason
+     */
+    static Result result(String input, String field) {
         AlgebraicStructure<?> structure = FIELDS.get(field);
         if (structure == null) {
             throw new IllegalArgumentException("Unknown field " + field + ", known are " + new TreeSet<>(FIELDS.keySet()));
         }
         Optional<String[]> plot = plot(input, structure);
         if (plot.isPresent()) {
-            return Json.of(Json.fields(
-                "svg", plot.get()[0],
-                "text", plot.get()[1]
-            ));
+            return new Result(plot.get()[1], null, null, null, plot.get()[0]);
         }
         Optional<Equations> equations = equations(input, structure);
         if (equations.isPresent()) {
             List<? extends Equation<?>> result = equations.get().equations();
             List<String> integers = equations.get().integers();
             if (result.size() == 1 && !solve(input)) {
-                return Json.of(Json.fields(
-                    "mathml", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.MATHML),
-                    "text", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.UNICODE),
-                    "formula", ExpressionFormatter.format(result.get(0), ExpressionFormatter.Style.FORMULA)
-                ));
+                Equation<?> equation = result.get(0);
+                return new Result(
+                    ExpressionFormatter.format(equation, ExpressionFormatter.Style.UNICODE),
+                    ExpressionFormatter.format(equation, ExpressionFormatter.Style.FORMULA),
+                    ExpressionFormatter.format(equation, ExpressionFormatter.Style.LATEX),
+                    ExpressionFormatter.format(equation, ExpressionFormatter.Style.MATHML),
+                    null);
             }
-            return Json.of(Json.fields(
-                "mathml", ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.MATHML),
-                "text", ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.UNICODE),
-                "formula", ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.FORMULA)
-            ));
+            return new Result(
+                ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.UNICODE),
+                ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.FORMULA),
+                ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.LATEX),
+                ExpressionFormatter.format(result, integers, ExpressionFormatter.Style.MATHML),
+                null);
         }
         Expression<?> result = written(expression(input, structure), structure);
-        return Json.of(Json.fields(
-            "mathml", ExpressionFormatter.mathml(result),
-            "text", ExpressionFormatter.unicode(result),
-            "formula", ExpressionFormatter.formula(result)
-        ));
+        return new Result(
+            ExpressionFormatter.unicode(result),
+            ExpressionFormatter.formula(result),
+            ExpressionFormatter.latex(result),
+            ExpressionFormatter.mathml(result),
+            null);
     }
 
     private static boolean solve(String input) {

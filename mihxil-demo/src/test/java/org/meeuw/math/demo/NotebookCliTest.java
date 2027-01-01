@@ -1,0 +1,107 @@
+/*
+ *  Copyright 2027 Michiel Meeuwissen
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *        https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.meeuw.math.demo;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class NotebookCliTest {
+
+    @TempDir
+    Path directory;
+
+    private String run(String input) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+        new NotebookCli(out, false, directory).run(new BufferedReader(new StringReader(input)));
+        return bytes.toString(StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void outputsCanBeUsedAgain() throws IOException {
+        assertThat(run("""
+            x^2 sin(x)
+            D[%, x]
+            Integrate[%, x]
+            %1 - %%
+            """)).isEqualTo("""
+            In[1]:= x^2 sin(x)
+            Out[1]= x² sin(x)
+            In[2]:= D[%, x]
+            Out[2]= x² cos(x) + 2 x sin(x)
+            In[3]:= Integrate[%, x]
+            Out[3]= x² sin(x)
+            In[4]:= %1 - %%
+            Out[4]= x² sin(x) - x² cos(x) - 2 x sin(x)
+            """);
+    }
+
+    @Test
+    void equations() throws IOException {
+        assertThat(run("""
+            sqrt(x + 2) = x
+            Solve[%]
+            """)).endsWith("Out[2]= {x = 2}\n");
+    }
+
+    @Test
+    void commands() throws IOException {
+        assertThat(run("""
+            :field algebraic
+            sqrt(-4)
+            :format latex
+            1 / x
+            :format nonsense
+            :quit
+            x
+            """)).isEqualTo("""
+            The field is algebraic
+            In[1]:= sqrt(-4)
+            Out[1]= 2 i
+            The format is latex
+            In[2]:= 1 / x
+            Out[2]= \\frac{1}{x}
+            Unknown format nonsense, known are [unicode, formula, latex, mathml]
+            The format is latex
+            """);
+    }
+
+    @Test
+    void errors() throws IOException {
+        assertThat(run("""
+            %
+            x +
+            """)).startsWith("""
+            In[1]:= %
+            There is no Out[0]
+            In[1]:= x +
+            """);
+    }
+
+    @Test
+    void plotsAreWritten() throws IOException {
+        assertThat(run("Plot[sin(x), {x, 0, 1}]\n%\n")).contains("Out[1]= ").contains("plot-1.svg")
+            .contains("Out[1] is a plot, not an expression");
+        assertThat(Files.readString(directory.resolve("plot-1.svg"))).startsWith("<svg");
+    }
+}
