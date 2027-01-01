@@ -25,6 +25,7 @@ import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
@@ -1746,10 +1747,21 @@ public final class Solver<E extends AlgebraicElement<E>> {
 
     /**
      * From small to large, if their values can be compared, like those of real numbers, and complex numbers by their
-     * real parts first, and then by their imaginary parts, like {@code Sort} of Mathematica does.
+     * real parts first, and then by their imaginary parts, like {@code Sort} of Mathematica does. By their
+     * {@link Simplifier#approximation approximations}, if all have one, which, unlike their exact values, are calculated
+     * quickly, also of roots of algebraic numbers of a high degree.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static <F extends AlgebraicElement<F>> void sort(List<Expression<F>> zeros) {
+        Map<Expression<F>, ComplexNumber> approximations = new HashMap<>();
+        for (Expression<F> zero : zeros) {
+            Simplifier.approximation(zero).ifPresent(a -> approximations.put(zero, a));
+        }
+        if (approximations.size() == zeros.size()) {
+            zeros.sort(Comparator.<Expression<F>>comparingDouble(z -> approximations.get(z).getReal().doubleValue())
+                .thenComparingDouble(z -> approximations.get(z).getImaginary().doubleValue()));
+            return;
+        }
         try {
             Map<Expression<F>, Comparable> values = new HashMap<>();
             Map<Expression<F>, double[]> complex = new HashMap<>();

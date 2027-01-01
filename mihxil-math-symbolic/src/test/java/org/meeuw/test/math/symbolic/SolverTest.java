@@ -27,10 +27,12 @@ import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
 import org.meeuw.math.symbolic.AlgebraicNumbers;
 import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.symbolic.Solver;
@@ -95,6 +97,35 @@ class SolverTest {
             assertThat(Simplifier.substitute(parsed.left(), "x", new Value<>(x)).eval())
                 .as(solution.toString())
                 .isEqualTo(Simplifier.substitute(parsed.right(), "x", new Value<>(x)).eval());
+        }
+    }
+
+    /**
+     * Cubics with three real zeros, that can't be written with real roots (the casus irreducibilis), and quartics of
+     * which the resolvent cubic is such a cubic, with cube roots of complex numbers, checked numerically.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^3 - 3 * x + 1 = 0           | 3 | {x = -(1 / 2 - √3 i / 2) ∛(-1 / 2 + √3 i / 2) - (1 / 2 + √3 i / 2) ∛(-1 / 2 - √3 i / 2), x = -(1 / 2 + √3 i / 2) ∛(-1 / 2 + √3 i / 2) - (1 / 2 - √3 i / 2) ∛(-1 / 2 - √3 i / 2), x = ∛(-1 / 2 + √3 i / 2) + ∛(-1 / 2 - √3 i / 2)}",
+        "2 * x^3 - 3 * x^2 - 3 * x + 1 = 0 | 3 |",
+        "x^4 + x + 1 = 0               | 4 |",
+        "x^4 - 4 * x^2 + x + 1 = 0     | 4 |",
+        "x^4 - 4 * x + 2 = 0           | 4 |",
+    })
+    void algebraicWithComplexCubeRoots(String equation, int count, String expected) {
+        ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
+        Equation<ComplexAlgebraicNumber> parsed = AST.equation(equation, field)
+            .map(e -> Simplifier.substitute(e, "i", new Value<>(field.i())));
+        List<Equation<ComplexAlgebraicNumber>> solutions = Solver.solve(parsed, field).equations();
+        if (expected != null) {
+            assertThat(written(equation, field)).isEqualTo(expected);
+        }
+        assertThat(solutions).hasSize(count);
+        for (Equation<ComplexAlgebraicNumber> solution : solutions) {
+            Expression<ComplexAlgebraicNumber> difference = Simplifier.substitute(
+                new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", solution.right());
+            ComplexNumber value = Simplifier.approximation(difference).orElseThrow();
+            assertThat(value.abs().doubleValue()).as(solution.toString()).isCloseTo(0, within(1e-9));
         }
     }
 

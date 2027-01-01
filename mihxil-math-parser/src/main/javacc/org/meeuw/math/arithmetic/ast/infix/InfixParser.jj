@@ -241,8 +241,11 @@ public class InfixParser<E extends AlgebraicElement<E>> {
     /**
      * The unary operator with the name, like {@code sqrt}, or else the {@link GenericFunction function}, like
      * {@code abs}, applied to the argument, or else, if it is neither, the name times it, like {@code x (x + 1)}.
+     * But a name of more than one letter directly followed by the parenthesis, that is not that of a constant (or of the
+     * root of a root sum), like {@code tanh(x)}, is taken to be a function that is not known, rather than a product
+     * (our choice: so that it is not silently read as {@code tanh x}); with a space, or a {@code *}, it is a product.
      */
-    Expression<E> applied(Token name, Expression<E> argument) {
+    Expression<E> applied(Token name, Token parenthesis, Expression<E> argument) {
         Optional<AlgebraicUnaryOperator> operator = structure.getUnaryOperationBySymbol(name.image);
         if (operator.isPresent()) {
             return new UnaryOperation<>(operator.get(), argument);
@@ -256,9 +259,40 @@ public class InfixParser<E extends AlgebraicElement<E>> {
         boolean isName = !isFunction(name.image)
             && (variables != null || unknowns != null || roots.containsKey(name.image) || getConstant.apply(null, name.image).isPresent());
         if (isName && structure.getOperationBySymbol("*").isPresent()) {
+            boolean adjacent = name.endLine == parenthesis.beginLine && name.endColumn + 1 == parenthesis.beginColumn;
+            if (adjacent && name.image.length() > 1 && !isKnownName(name.image)) {
+                throw new IllegalArgumentException("Unknown function " + name.image + " in " + structure + ". Known are " + functionNames()
+                    + ". For a product write " + name.image + " * (...)");
+            }
             return new BinaryOperation<>(implicitMultiplication(), named(null, name), argument);
         }
         return new UnaryOperation<>(getUnaryOperationBySymbol(name), argument);
+    }
+
+    /**
+     * The names of the unary operators and functions of the structure that are written as functions, like {@code sin}
+     * and {@code abs}.
+     */
+    private String functionNames() {
+        List<String> names = new ArrayList<>();
+        for (AlgebraicUnaryOperator operator : structure.getSupportedUnaryOperators()) {
+            if (operator.getSymbol().matches("[a-z][a-z0-9]*")) {
+                names.add(operator.getSymbol());
+            }
+        }
+        for (GenericFunction function : structure.getSupportedFunctions()) {
+            names.add(function.name().toLowerCase());
+        }
+        return String.join(", ", names);
+    }
+
+    /**
+     * Whether the name is that of a root of a root sum, or of a constant.
+     */
+    private boolean isKnownName(String name) {
+        return roots.containsKey(name)
+            || structure.getConstant(name).isPresent()
+            || getConstant.apply(null, name).isPresent();
     }
 
     AlgebraicUnaryOperator getUnaryOperationBySymbol(Token  string) {
@@ -556,13 +590,14 @@ RootSum<E> rootSum() :
 Expression<E> function() :
 {
       Token functionName;
+      Token parenthesis;
       Expression<E> functionArgument;
 }
 {
     functionName = <FUNCTION>
-    "(" functionArgument = sum() ")"
+    parenthesis = "(" functionArgument = sum() ")"
    {
-     return applied(functionName, functionArgument);
+     return applied(functionName, parenthesis, functionArgument);
    }
 }
 

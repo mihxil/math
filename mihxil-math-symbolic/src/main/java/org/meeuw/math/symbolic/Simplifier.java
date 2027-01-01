@@ -25,6 +25,8 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -99,6 +101,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * from becoming too large.
      */
     static final int MAX_NUMBER_POWER = 20;
+
+    /**
+     * The largest degree of the field of an algebraic number of which roots are calculated exactly when an expression
+     * is {@link #fold folded}. Our choice.
+     */
+    static final int MAX_ROOT_DEGREE = 4;
 
     /**
      * How many times a denominator is rationalized, see {@link #rationalizedReciprocal}, each time for another square
@@ -359,8 +367,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * {@code (x - i y) (x + i y)}. Polynomials in {@code x³} with real roots as polynomial in that, like {@code x³ - 2}, are
      * split with cube roots: into {@code (x - ∛2) (x + ∛2 / 2 + √3 ∛2 i / 2) (x + ∛2 / 2 - √3 ∛2 i / 2)}, and other
      * cubics by {@link #cardano Cardano's formula}, like {@code x³ + x + 1}, with a root
-     * {@code ∛(√93 / 18 - 1 / 2) - ∛(1 / 2 + √93 / 18)}. Factors of which the roots can't be written with roots, like
-     * {@code x³ - 3 x + 1}, which has three real roots (casus irreducibilis), stay as they are. A factor of which the
+     * {@code ∛(√93 / 18 - 1 / 2) - ∛(1 / 2 + √93 / 18)}. Factors of which the roots are not numbers written with roots, like
+     * {@code x³ - 3 x + 1}, which has three real roots (casus irreducibilis), stay as they are (the zeros of such a
+     * factor are written with cube roots of complex numbers, like {@code ∛(-1 / 2 + √3 i / 2)}, which are not numbers
+     * of {@code ℚ̄} as it writes them). A factor of which the
      * roots can't be calculated by itself may have those of the polynomial itself: {@code x⁶ - 4 x³ + 125} is
      * {@code (x² - 4 x + 5) (x⁴ + 4 x³ + 11 x² + 20 x + 25)}, but its roots are the cube roots of {@code 2 ± 11 i}, so
      * it is split into six factors of degree 1.
@@ -492,6 +502,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (degree == 3 && structure.getSupportedUnaryOperators().containsAll(List.of(COS, ACOS)) && pi().isPresent()) {
             return realCubic(c);
         }
+        if (degree == 3 && c.stream().allMatch(e -> e instanceof AbstractComplexNumber<?, ?, ?, ?>)) {
+            Optional<List<Expression<E>>> cubic = complexCubic(c);
+            if (cubic.isPresent()) {
+                return cubic.get();
+            }
+        }
         int g = 0;
         for (int i = 1; i <= degree; i++) {
             if (!isZero(c.get(i))) {
@@ -596,11 +612,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * The value of an expression without variables, if it is a real number: also of complex numbers of which the
-     * imaginary part is zero.
+     * imaginary part is zero. If it can't be calculated exactly, like a cube root of a complex number in {@code ℚ̄}, which
+     * is not written with roots, its {@link #approximation} is used, of which an imaginary part that is smaller than
+     * {@code 10⁻⁹} (relative to the real part, our choice) is taken as zero.
      */
     private OptionalDouble realValue(Expression<E> expression) {
+        Expression<E> simplified = simplified(expression);
         try {
-            E value = simplified(expression).eval();
+            E value = simplified.eval();
             if (value instanceof AbstractComplexNumber<?, ?, ?, ?> complex) {
                 return Math.abs(complex.getImaginary().doubleValue()) < 1e-12 ? OptionalDouble.of(complex.getReal().doubleValue()) : OptionalDouble.empty();
             }
@@ -611,9 +630,53 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return OptionalDouble.of(scalar.doubleValue());
             }
         } catch (RuntimeException e) {
-            // no value
+            Optional<ComplexNumber> approximation = approximation(simplified);
+            if (approximation.isPresent()) {
+                double real = approximation.get().getReal().doubleValue();
+                double imaginary = approximation.get().getImaginary().doubleValue();
+                return Math.abs(imaginary) < 1e-9 * Math.max(1, Math.abs(real)) ? OptionalDouble.of(real) : OptionalDouble.empty();
+            }
         }
         return OptionalDouble.empty();
+    }
+
+    /**
+     * The value of an expression without variables as a complex number of doubles, with the principal values of roots
+     * and powers: also of the roots of complex numbers that can't be calculated exactly, like
+     * {@code ∛(-1 / 2 + √3 i / 2)}. Empty if it has a variable, or an operation that can't be calculated so.
+     *
+     * @since 1.1
+     */
+    public static <F extends AlgebraicElement<F>> Optional<ComplexNumber> approximation(Expression<F> expression) {
+        try {
+            if (expression instanceof Value<F> value) {
+                F v = value.getValue();
+                if (v instanceof AbstractComplexNumber<?, ?, ?, ?> complex) {
+                    return Optional.of(ComplexNumber.of(complex.getReal().doubleValue(), complex.getImaginary().doubleValue()));
+                }
+                if (v instanceof Number number) {
+                    return Optional.of(ComplexNumber.of(number.doubleValue(), 0));
+                }
+                if (v instanceof Scalar<?> scalar) {
+                    return Optional.of(ComplexNumber.of(scalar.doubleValue(), 0));
+                }
+                return Optional.empty();
+            }
+            if (expression instanceof BinaryOperation<F> binary && ComplexNumbers.INSTANCE.getSupportedOperators().contains(binary.getOperator())) {
+                Optional<ComplexNumber> left = approximation(binary.getLeft());
+                Optional<ComplexNumber> right = approximation(binary.getRight());
+                if (left.isPresent() && right.isPresent()) {
+                    return Optional.of(binary.getOperator().apply(left.get(), right.get()));
+                }
+                return Optional.empty();
+            }
+            if (expression instanceof UnaryOperation<F> unary && ComplexNumbers.INSTANCE.getSupportedUnaryOperators().contains(unary.getOperator())) {
+                return approximation(unary.getOperand()).map(operand -> unary.getOperator().apply(operand));
+            }
+        } catch (RuntimeException e) {
+            // no value
+        }
+        return Optional.empty();
     }
 
     private E fraction(long numerator, long denominator) {
@@ -819,6 +882,76 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return result;
+    }
+
+    /**
+     * The zeros of {@code a x³ + b x² + c x + d} of complex numbers, if they can't be calculated as numbers (see
+     * {@link #cardano}), like those of {@code x³ - 3 x + 1} in {@code ℚ̄}, which has three real zeros that can't be
+     * written with real roots (the casus irreducibilis): by Cardano's formula with the principal cube roots of complex
+     * numbers as expressions. With {@code x = t - b / (3 a)} it is {@code t³ + p t + q}, of which the zeros are
+     * {@code ωᵏ u + ω⁻ᵏ v}, for {@code k = 0, 1, 2}, with {@code u = ∛(-q / 2 + √D)}, {@code D = q² / 4 + p³ / 27}, and
+     * {@code ω = (-1 + √3 i) / 2}. If {@code D} is a negative real number, and {@code p} and {@code q} are real, then
+     * {@code v = ∛(-q / 2 - √D)}, the complex conjugate of {@code u} (so that {@code u v = -p / 3}), and else
+     * {@code v = -p / (3 u)}. So the zeros of {@code x³ - 3 x + 1} are {@code ∛(-1 / 2 + √3 i / 2) + ∛(-1 / 2 - √3 i / 2)},
+     * and twice more with {@code ω}. Empty if {@code D} has no exact square root, or the roots are {@code 0}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Cardano's_formula">Wikipedia: Cubic equation, Cardano's formula</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Casus_irreducibilis">Wikipedia: Casus irreducibilis</a>
+     */
+    private Optional<List<Expression<E>>> complexCubic(List<E> coefficients) {
+        E d = coefficients.get(0);
+        E c = coefficients.get(1);
+        E b = coefficients.get(2);
+        E a = coefficients.get(3);
+        E three = integer(BigInteger.valueOf(3));
+        E p = DIVISION.apply(SUBTRACTION.apply(MULTIPLICATION.apply(three, MULTIPLICATION.apply(a, c)), MULTIPLICATION.apply(b, b)),
+            MULTIPLICATION.apply(three, MULTIPLICATION.apply(a, a)));
+        E q = DIVISION.apply(
+            ADDITION.apply(SUBTRACTION.apply(
+                    MULTIPLICATION.apply(integer(BigInteger.TWO), MULTIPLICATION.apply(b, MULTIPLICATION.apply(b, b))),
+                    MULTIPLICATION.apply(integer(BigInteger.valueOf(9)), MULTIPLICATION.apply(a, MULTIPLICATION.apply(b, c)))),
+                MULTIPLICATION.apply(integer(BigInteger.valueOf(27)), MULTIPLICATION.apply(a, MULTIPLICATION.apply(a, d)))),
+            MULTIPLICATION.apply(integer(BigInteger.valueOf(27)), MULTIPLICATION.apply(a, MULTIPLICATION.apply(a, a))));
+        E halfQ = DIVISION.apply(q, integer(BigInteger.TWO));
+        E discriminant = ADDITION.apply(MULTIPLICATION.apply(halfQ, halfQ),
+            DIVISION.apply(MULTIPLICATION.apply(p, MULTIPLICATION.apply(p, p)), integer(BigInteger.valueOf(27))));
+        E root;
+        try {
+            root = SQRT.apply(discriminant);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        if (!acceptable(root)) {
+            return Optional.empty();
+        }
+        E w = SUBTRACTION.apply(root, halfQ);
+        E conjugate = NEGATION.apply(ADDITION.apply(halfQ, root));
+        if (isZero(w) || isZero(conjugate) || isZero(p)) {
+            return Optional.empty();
+        }
+        Expression<E> third = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(three));
+        Expression<E> u = new BinaryOperation<>(POWER, new Value<>(w), third);
+        Expression<E> v = real(p) && real(q) && isNegative(discriminant)
+            ? new BinaryOperation<>(POWER, new Value<>(conjugate), third)
+            : new UnaryOperation<>(NEGATION, new BinaryOperation<>(DIVISION, new Value<>(p), new BinaryOperation<>(MULTIPLICATION, new Value<>(three), u)));
+        E omega = omega();
+        Expression<E> shift = new Value<>(DIVISION.apply(b, MULTIPLICATION.apply(three, a)));
+        List<Expression<E>> ts = List.of(
+            new BinaryOperation<>(ADDITION, u, v),
+            new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, new Value<>(omega), u), new BinaryOperation<>(MULTIPLICATION, new Value<>(MULTIPLICATION.apply(omega, omega)), v)),
+            new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, new Value<>(MULTIPLICATION.apply(omega, omega)), u), new BinaryOperation<>(MULTIPLICATION, new Value<>(omega), v)));
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> t : ts) {
+            result.add(simplified(new BinaryOperation<>(SUBTRACTION, t, shift)));
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * Whether a number is real: not a complex number with an imaginary part.
+     */
+    private boolean real(E number) {
+        return !(number instanceof AbstractComplexNumber<?, ?, ?, ?> complex) || complex.getImaginary().isZero();
     }
 
     /**
@@ -1948,10 +2081,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (roots.isEmpty()) {
             return Optional.empty();
         }
-        Map<E, Long> multiplicities = new LinkedHashMap<>();
-        roots.get().forEach(r -> multiplicities.merge(r, 1L, Long::sum));
         List<Denominator<E>> factors = new ArrayList<>();
-        multiplicities.forEach((r, multiplicity) -> {
+        for (Map.Entry<E, Long> entry : multiplicities(roots.get())) {
+            E r = entry.getKey();
+            long multiplicity = entry.getValue();
             // x - r, or x - r y
             Map<Monomial<E>, E> factor = new LinkedHashMap<>();
             factor.put(Monomial.of(x, 1), one);
@@ -1959,8 +2092,52 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 factor.put(y == null ? Monomial.one() : Monomial.of(y, 1), NEGATION.apply(r));
             }
             factors.add(new Denominator<>(factor, multiplicity));
-        });
+        }
         return Optional.of(new Factored<>(coefficients.get(coefficients.size() - 1), factors));
+    }
+
+    /**
+     * How often each of the roots is in the list. Those of which the {@link #approximation approximations} differ are
+     * not equal, so that only those of which they don't are compared exactly, which is, of algebraic numbers, slow (as
+     * is their hash code, which is that of their minimal polynomial).
+     */
+    private List<Map.Entry<E, Long>> multiplicities(List<E> roots) {
+        List<E> distinct = new ArrayList<>();
+        List<Optional<ComplexNumber>> approximations = new ArrayList<>();
+        List<Long> counts = new ArrayList<>();
+        for (E root : roots) {
+            Optional<ComplexNumber> approximation = approximation(new Value<>(root));
+            int same = -1;
+            for (int i = 0; i < distinct.size() && same < 0; i++) {
+                Optional<ComplexNumber> other = approximations.get(i);
+                boolean differ = approximation.isPresent() && other.isPresent() && !close(approximation.get(), other.get());
+                if (!differ && distinct.get(i).equals(root)) {
+                    same = i;
+                }
+            }
+            if (same < 0) {
+                distinct.add(root);
+                approximations.add(approximation);
+                counts.add(1L);
+            } else {
+                counts.set(same, counts.get(same) + 1);
+            }
+        }
+        List<Map.Entry<E, Long>> result = new ArrayList<>();
+        for (int i = 0; i < distinct.size(); i++) {
+            result.add(new AbstractMap.SimpleImmutableEntry<>(distinct.get(i), counts.get(i)));
+        }
+        return result;
+    }
+
+    /**
+     * Whether two approximations differ less than {@code 10⁻⁶} of their sizes (our choice).
+     */
+    private static boolean close(ComplexNumber a, ComplexNumber b) {
+        double dr = a.getReal().doubleValue() - b.getReal().doubleValue();
+        double di = a.getImaginary().doubleValue() - b.getImaginary().doubleValue();
+        double scale = Math.max(1, Math.hypot(a.getReal().doubleValue(), a.getImaginary().doubleValue()));
+        return Math.hypot(dr, di) <= 1e-6 * scale;
     }
 
     /**
@@ -4159,11 +4336,44 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         try {
+            if (slowRoot(expression)) {
+                return Optional.empty();
+            }
             E value = expression.eval();
             return acceptable(value) ? Optional.of(value) : Optional.empty();
         } catch (RuntimeException e) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * Whether an expression without variables has a root of an algebraic number of a field of a degree larger than
+     * {@link #MAX_ROOT_DEGREE}, the exact calculation of which is slow (as it needs a field of a higher degree still), so
+     * that it is not {@link #fold folded}, but stays written as a root.
+     */
+    private boolean slowRoot(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            return slowRoot(unary.getOperand()) || (unary.getOperator() == SQRT && largeDegree(unary.getOperand()));
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if (slowRoot(binary.getLeft()) || slowRoot(binary.getRight())) {
+                return true;
+            }
+            return binary.getOperator() == POWER && !(binary.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(r -> r[1].abs().equals(BigInteger.ONE)).isPresent())
+                && largeDegree(binary.getLeft());
+        }
+        return false;
+    }
+
+    private boolean largeDegree(Expression<E> expression) {
+        try {
+            if (expression.eval() instanceof ComplexAlgebraicNumber number) {
+                return number.getReal().getStructure().getDegree() > MAX_ROOT_DEGREE || number.getImaginary().getStructure().getDegree() > MAX_ROOT_DEGREE;
+            }
+        } catch (RuntimeException e) {
+            // no value
+        }
+        return false;
     }
 
     /**
@@ -4175,15 +4385,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The zero of the structure, as an expression.
-     */
-    /**
      * The integer in the structure.
      */
     static <E extends AlgebraicElement<E>> E integer(long value, AlgebraicStructure<E> structure) {
         return new Simplifier<>(structure).integer(BigInteger.valueOf(value));
     }
 
+    /**
+     * The zero of the structure, as an expression.
+     */
     static <E extends AlgebraicElement<E>> Expression<E> zero(AlgebraicStructure<E> structure) {
         return new Value<>(new Simplifier<>(structure).zero);
     }

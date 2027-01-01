@@ -91,6 +91,12 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     private RationalNumber upper;
 
     /**
+     * The coefficients of the minimal polynomial, times the least common multiple of their denominators, for
+     * {@link #sign(BigInteger, BigInteger)}.
+     */
+    private BigInteger[] integerMinimal;
+
+    /**
      * The fields that are known to be contained in this one, with what their {@link #generator()} is in this one.
      */
     private final Map<AlgebraicNumberField, AlgebraicNumber> embeddings = new ConcurrentHashMap<>();
@@ -490,11 +496,14 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
      * {@code width}.
      */
     synchronized RationalNumber[] interval(RationalNumber width) {
-        if (minimal.degree() > 1) {
-            int sign = minimal.apply(upper).signum();
+        if (minimal.degree() > 1 && upper.minus(lower).compareTo(width) > 0) {
+            int sign = sign(upper.getNumerator(), upper.getDenominator());
             while (upper.minus(lower).compareTo(width) > 0) {
-                RationalNumber middle = lower.plus(upper).dividedBy(2);
-                if (minimal.apply(middle).signum() == sign) {
+                // (l / m + u / v) / 2 = (l v + u m) / (2 m v)
+                BigInteger numerator = lower.getNumerator().multiply(upper.getDenominator()).add(upper.getNumerator().multiply(lower.getDenominator()));
+                BigInteger denominator = lower.getDenominator().multiply(upper.getDenominator()).shiftLeft(1);
+                RationalNumber middle = RationalNumber.of(numerator, denominator);
+                if (sign(middle.getNumerator(), middle.getDenominator()) == sign) {
                     upper = middle;
                 } else {
                     lower = middle;
@@ -502,6 +511,61 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
             }
         }
         return new RationalNumber[]{lower, upper};
+    }
+
+    /**
+     * The sign of the minimal polynomial at {@code a / b}, for {@code b > 0}, see {@link #sign(BigInteger[], BigInteger, BigInteger)}.
+     */
+    private int sign(BigInteger a, BigInteger b) {
+        if (integerMinimal == null) {
+            integerMinimal = integerCoefficients(minimal);
+        }
+        return sign(integerMinimal, a, b);
+    }
+
+    /**
+     * The coefficients of a polynomial ({@code x⁰} first) times the least common multiple of their denominators: those of
+     * a positive multiple of it, with integer coefficients.
+     */
+    static BigInteger[] integerCoefficients(Polynomial<RationalNumber> polynomial) {
+        BigInteger lcm = denominator(polynomial);
+        BigInteger[] result = new BigInteger[polynomial.degree() + 1];
+        for (int i = 0; i <= polynomial.degree(); i++) {
+            RationalNumber c = polynomial.getCoefficient(i);
+            result[i] = c.getNumerator().multiply(lcm.divide(c.getDenominator()));
+        }
+        return result;
+    }
+
+    /**
+     * The least common multiple of the denominators of the coefficients of a polynomial.
+     */
+    static BigInteger denominator(Polynomial<RationalNumber> polynomial) {
+        BigInteger lcm = BigInteger.ONE;
+        for (int i = 0; i <= polynomial.degree(); i++) {
+            BigInteger d = polynomial.getCoefficient(i).getDenominator();
+            lcm = lcm.divide(lcm.gcd(d)).multiply(d);
+        }
+        return lcm;
+    }
+
+    /**
+     * The sign of a polynomial with the integer coefficients ({@code x⁰} first) at {@code a / b}, for {@code b > 0}:
+     * that of {@code bⁿ p(a / b) = Σ cᵢ aⁱ bⁿ⁻ⁱ}, calculated with integers only, which is faster than with rational
+     * numbers, that are reduced after every operation.
+     */
+    static int sign(BigInteger[] coefficients, BigInteger a, BigInteger b) {
+        int n = coefficients.length - 1;
+        if (n < 0) {
+            return 0;
+        }
+        BigInteger sum = coefficients[n];
+        BigInteger power = BigInteger.ONE;
+        for (int i = n - 1; i >= 0; i--) {
+            power = power.multiply(b);
+            sum = sum.multiply(a).add(coefficients[i].multiply(power));
+        }
+        return sum.signum();
     }
 
     synchronized RationalNumber[] interval() {
@@ -530,7 +594,7 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         int result = 0;
         int previous = 0;
         for (Polynomial<RationalNumber> p : sturm) {
-            int sign = p.apply(x).signum();
+            int sign = sign(integerCoefficients(p), x.getNumerator(), x.getDenominator());
             if (sign != 0) {
                 if (previous != 0 && sign != previous) {
                     result++;

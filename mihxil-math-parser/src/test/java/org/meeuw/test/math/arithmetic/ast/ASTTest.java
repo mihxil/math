@@ -166,6 +166,23 @@ class ASTTest {
         assertThat(AST.formula("2 x sin(x)^2", INSTANCE)).isEqualTo(written);
     }
 
+    /**
+     * A name of more than one letter directly followed by a parenthesis, that is not that of a function, is not taken as
+     * a product, but as a function that is not known.
+     */
+    @Test
+    void unknownFunction() {
+        assertThatThrownBy(() -> AST.formula("tanh(x)", INSTANCE))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("Unknown function tanh")
+            .hasMessageContaining("sinh");
+        assertThatThrownBy(() -> AST.formula("2 - asinh(x)", INSTANCE)).hasMessageContaining("Unknown function asinh");
+        assertThat(AST.formula("x(x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
+        assertThat(AST.formula("ab (x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
+        assertThat(AST.formula("ab * (x + 1)", INSTANCE, n -> Optional.of(exactly(3))).eval().doubleValue()).isEqualTo(12d);
+        assertThat(AST.parse("pi(1 + 1)", INSTANCE).eval().doubleValue()).isCloseTo(2 * Math.PI, within(1e-12));
+    }
+
     @Test
     void negativeBaseToInfix() {
         Expression<RealNumber> power = new BinaryOperation<>(POWER, new Value<>(exactly(-2)), new Value<>(exactly(2)));

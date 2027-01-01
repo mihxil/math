@@ -434,20 +434,33 @@ public class AlgebraicNumber extends Number implements
      */
     private RationalNumber[] bounds(RationalNumber width) {
         RationalNumber[] alpha = field.interval(width);
-        RationalNumber low = RationalNumber.ZERO;
-        RationalNumber high = RationalNumber.ZERO;
-        for (int i = polynomial.degree(); i >= 0; i--) {
-            // [low, high] · [α₀, α₁] + cᵢ
-            RationalNumber a = low.times(alpha[0]);
-            RationalNumber b = low.times(alpha[1]);
-            RationalNumber c = high.times(alpha[0]);
-            RationalNumber d = high.times(alpha[1]);
-            RationalNumber min = min(min(a, b), min(c, d));
-            RationalNumber max = max(max(a, b), max(c, d));
-            low = min.plus(polynomial.getCoefficient(i));
-            high = max.plus(polynomial.getCoefficient(i));
+        int n = polynomial.degree();
+        if (n < 0) {
+            return new RationalNumber[]{RationalNumber.ZERO, RationalNumber.ZERO};
         }
-        return new RationalNumber[]{low, high};
+        // with integers only, which is faster than with rational numbers, that are reduced after every operation:
+        // α in [A / D, B / D], the coefficients cᵢ = Cᵢ / L, and the values of the Horner scheme times L Dⁿ⁻ⁱ
+        BigInteger[] c = AlgebraicNumberField.integerCoefficients(polynomial);
+        BigInteger lcm = AlgebraicNumberField.denominator(polynomial);
+        BigInteger d = alpha[0].getDenominator().multiply(alpha[1].getDenominator());
+        BigInteger lowAlpha = alpha[0].getNumerator().multiply(alpha[1].getDenominator());
+        BigInteger highAlpha = alpha[1].getNumerator().multiply(alpha[0].getDenominator());
+        BigInteger low = c[n];
+        BigInteger high = c[n];
+        BigInteger power = BigInteger.ONE;
+        for (int i = n - 1; i >= 0; i--) {
+            // [low, high] · [A, B] + Cᵢ Dⁿ⁻ⁱ
+            power = power.multiply(d);
+            BigInteger a = low.multiply(lowAlpha);
+            BigInteger b = low.multiply(highAlpha);
+            BigInteger e = high.multiply(lowAlpha);
+            BigInteger f = high.multiply(highAlpha);
+            BigInteger term = c[i].multiply(power);
+            low = a.min(b).min(e.min(f)).add(term);
+            high = a.max(b).max(e.max(f)).add(term);
+        }
+        BigInteger denominator = lcm.multiply(power);
+        return new RationalNumber[]{RationalNumber.of(low, denominator), RationalNumber.of(high, denominator)};
     }
 
     /**
@@ -475,10 +488,6 @@ public class AlgebraicNumber extends Number implements
 
     private static RationalNumber min(RationalNumber a, RationalNumber b) {
         return a.compareTo(b) <= 0 ? a : b;
-    }
-
-    private static RationalNumber max(RationalNumber a, RationalNumber b) {
-        return a.compareTo(b) >= 0 ? a : b;
     }
 
     BigDecimalElement bigDecimalElement() {
@@ -594,14 +603,22 @@ public class AlgebraicNumber extends Number implements
         return bigDecimalValue().longValue();
     }
 
+    /**
+     * Approximated to 16 digits, more than a float has (so that it is rounded to the same float as the approximation to
+     * the digits of the configured {@link MathContext}, our choice), rather than to those, which is faster.
+     */
     @Override
     public float floatValue() {
-        return bigDecimalValue().floatValue();
+        return approximate(new MathContext(16)).floatValue();
     }
 
+    /**
+     * Approximated to 25 digits, more than a double has (so that it is rounded to the same double as the approximation to
+     * the digits of the configured {@link MathContext}, our choice), rather than to those, which is faster.
+     */
     @Override
     public double doubleValue() {
-        return bigDecimalValue().doubleValue();
+        return approximate(new MathContext(25)).doubleValue();
     }
 
     @SuppressWarnings("unchecked")
