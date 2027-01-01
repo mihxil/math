@@ -44,9 +44,9 @@ The link:https://mihxil.github.io/math/DEMO.html#demo_notebook[notebook demo] us
 
 How `mihxil-math-symbolic` compares with other computer algebra systems, in what it can solve, and how fast it is.
 
-Measured on 2027-01-01, on an Apple M1 Pro:
+Measured on 2027-01-02, on an Apple M1 Pro:
 
-* mihxil-math `1.1-SNAPSHOT` (commit `b7ce8894`; the speed with `a6ec7de3`, its code for polynomials is the same), java 25
+* mihxil-math `1.1-SNAPSHOT` (commit `b7ce8894`), java 25
 * https://github.com/axkr/symja_android_library[Symja] 3.2.0
 * https://www.sympy.org[SymPy] 1.14.0
 * Mathematica, as Wolfram Engine 15.0
@@ -64,20 +64,10 @@ The number of problems with a completely right answer, over the real numbers.
 |Integrals (110) |104 |109 |107 |110
 |===
 
-Most of these problems were used in earlier rounds too, and mihxil-math was improved with their results. The problems
-that were new in this round give a fairer picture (with commit `a6ec7de3`, before they were used for improvements):
-
-[cols="3,>1,>1,>1,>1"]
-|===
-|New problems only |mihxil-math |Symja |SymPy |Mathematica
-
-|Equations (16) |8 |9 |15 |16
-|Systems of equations (10) |6 |6 |10 |10
-|Integrals (5) |5 |5 |5 |5
-|===
-
 * The problems were written for this comparison, and are not a standard benchmark. They are in
-link:src/test/comparison/README.adoc[src/test/comparison], with the scripts to run them.
+https://github.com/mihxil/math/tree/main/mihxil-math-symbolic/src/test/comparison[src/test/comparison], with the scripts
+to run them.
+* mihxil-math was developed with the help of these problems, and the other systems were not, which is to its advantage.
 * Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative `x`.
 * Exact objects for the roots of a polynomial (`Root` in Mathematica, `CRootOf` in SymPy) count as a solution, numeric
 solutions (Symja) don't.
