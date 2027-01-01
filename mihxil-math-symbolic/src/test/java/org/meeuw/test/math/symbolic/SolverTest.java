@@ -111,8 +111,8 @@ class SolverTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "real      | a * x^2 - b = 0         | {x = -√(b / a), x = √(b / a)}",
-        "real      | a * x^2 + b * x + c = 0 | {x = -(b + √(b² - 4 a c)) / (2 a), x = -(b - √(b² - 4 a c)) / (2 a)}",
-        "real      | a * x + b = c           | {x = -(b - c) / a}",
+        "real      | a * x^2 + b * x + c = 0 | {x = -(b + √(b² - 4 a c)) / (2 a), x = (√(b² - 4 a c) - b) / (2 a)}",
+        "real      | a * x + b = c           | {x = (c - b) / a}",
         "real      | x^2 = y                 | {x = -√y, x = √y}",
         "real      | x^3 = a                 | {x = ∛a}",
         "real      | x^4 = a                 | {x = -∜a, x = ∜a}",

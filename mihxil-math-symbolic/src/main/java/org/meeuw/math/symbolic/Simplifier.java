@@ -1510,7 +1510,18 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         numerators.removeIf(d -> d.exponent() == 0);
         denominators.removeIf(d -> d.exponent() == 0);
-        Expression<E> product = product(numerators);
+        Expression<E> product;
+        if (negatable && isNegative(coefficient) && numerators.size() == 1 && numerators.get(0).exponent() == 1
+            && numerators.get(0).polynomial().size() > 1 && numerators.get(0).polynomial().values().stream().anyMatch(this::isNegative)) {
+            // a negative number times a sum that has a negative term: the sum negated, with a positive term first, like
+            // Mathematica does, so (3 - x) / 7, not -(x - 3) / 7
+            coefficient = NEGATION.apply(coefficient);
+            Map<Monomial<E>, E> negated = new LinkedHashMap<>();
+            numerators.get(0).polynomial().forEach((monomial, c) -> negated.put(monomial, NEGATION.apply(c)));
+            product = expression(negated, true);
+        } else {
+            product = product(numerators);
+        }
         Expression<E> result;
         if (product == null) {
             result = new Value<>(coefficient);

@@ -26,7 +26,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends graphviz m4
           sudo gem install asciidoctor coderay
-          npm install -g sass
+          # a fixed version, as others write the css a bit differently: then each compile changes it
+          npm install -g sass@1.92.1
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
