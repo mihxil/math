@@ -70,6 +70,47 @@ public record Factorization(RationalNumber constant, Map<Polynomial<RationalNumb
                 factors.merge(factor.map(RationalNumbers.INSTANCE, IntegerElement::toRational), part.getValue(), Integer::sum);
             }
         }
+        return withConstant(polynomial, factors);
+    }
+
+    /**
+     * The factorization of a polynomial that is square-free, so that its {@link Polynomial#squareFree() square-free
+     * parts} needn't be calculated, as {@link #of(Polynomial)} does: its irreducible factors, which all occur once.
+     *
+     * @throws IllegalArgumentException if it is {@code 0}, or it can be divided by the square of the variable, so isn't
+     *                                  square-free
+     * @since 1.1
+     */
+    public static Factorization ofSquareFree(Polynomial<RationalNumber> polynomial) {
+        Map<Polynomial<RationalNumber>, Integer> factors = new LinkedHashMap<>();
+        if (polynomial.degree() < 1) {
+            if (polynomial.degree() < 0) {
+                throw new IllegalArgumentException("0 is not square-free");
+            }
+            return new Factorization(polynomial.getCoefficient(0), factors);
+        }
+        Polynomial<RationalNumber> rest = polynomial;
+        if (polynomial.getCoefficient(0).isZero()) {
+            if (polynomial.getCoefficient(1).isZero()) {
+                throw new IllegalArgumentException(polynomial + " is not square-free");
+            }
+            Polynomial<RationalNumber> x = polynomial.getStructure().newElement(RationalNumber.ZERO, RationalNumber.ONE);
+            factors.put(x, 1);
+            rest = polynomial.dividedWithRemainder(x).quotient();
+        }
+        if (rest.degree() > 0) {
+            for (Polynomial<IntegerElement> factor : Zassenhaus.factor(primitive(rest))) {
+                factors.merge(factor.map(RationalNumbers.INSTANCE, IntegerElement::toRational), 1, Integer::sum);
+            }
+        }
+        return withConstant(polynomial, factors);
+    }
+
+    /**
+     * The factorization, with as its constant what the leading coefficient of the polynomial is divided by those of
+     * the factors.
+     */
+    private static Factorization withConstant(Polynomial<RationalNumber> polynomial, Map<Polynomial<RationalNumber>, Integer> factors) {
         RationalNumber leading = RationalNumber.ONE;
         for (Map.Entry<Polynomial<RationalNumber>, Integer> factor : factors.entrySet()) {
             leading = leading.times(factor.getKey().getLeadingCoefficient().pow(factor.getValue()));

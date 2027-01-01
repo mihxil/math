@@ -112,6 +112,30 @@ public class PolynomialTest implements RingTheory<Polynomial<IntegerElement>> {
     }
 
     @Property
+    void gcdIsThatOfBezout(@ForAll("rationalPolynomials") Polynomial<RationalNumber> a, @ForAll("rationalPolynomials") Polynomial<RationalNumber> b) {
+        assertThat(a.gcd(b)).isEqualTo(a.extendedGcd(b).gcd());
+    }
+
+    @Test
+    void gcdWithCommonFactor() {
+        // (3x² - 2x + 5) times coprime polynomials of degree 8, of which the remainders over ℚ have large fractions
+        Polynomial<RationalNumber> g = RATIONAL_POLYNOMIALS.fromString("3x^2 - 2x + 5");
+        Polynomial<RationalNumber> a = g.times(RATIONAL_POLYNOMIALS.fromString("7x^8 - 3x^5 + 2x^3 - x + 9"));
+        Polynomial<RationalNumber> b = g.times(RATIONAL_POLYNOMIALS.fromString("5x^8 + 4x^6 - 6x^2 + 8x - 1"));
+        assertThat(a.gcd(b)).isEqualTo(g.monic());
+        assertThat(a.gcd(RATIONAL_POLYNOMIALS.zero())).isEqualTo(a.monic());
+        assertThat(RATIONAL_POLYNOMIALS.zero().gcd(RATIONAL_POLYNOMIALS.zero())).isEqualTo(RATIONAL_POLYNOMIALS.zero());
+    }
+
+    @Test
+    void factorizationOfSquareFree() {
+        Polynomial<RationalNumber> p = RATIONAL_POLYNOMIALS.fromString("2x^4 - 2x");
+        assertThat(Factorization.ofSquareFree(p)).isEqualTo(Factorization.of(p));
+        assertThat(Factorization.ofSquareFree(p).product(RATIONAL_POLYNOMIALS)).isEqualTo(p);
+        assertThatThrownBy(() -> Factorization.ofSquareFree(RATIONAL_POLYNOMIALS.fromString("x^3 + x^2"))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Property
     void squareFree(@ForAll("rationalPolynomials") Polynomial<RationalNumber> a, @ForAll("rationalPolynomials") Polynomial<RationalNumber> b) {
         Assume.that(a.degree() > 0 && !b.isZero());
         Polynomial<RationalNumber> f = a.times(a).times(b);

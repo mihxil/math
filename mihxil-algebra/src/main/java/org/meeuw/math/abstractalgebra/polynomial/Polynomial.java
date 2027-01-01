@@ -8,6 +8,8 @@ import java.util.function.Function;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.math.ArrayUtils;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.exceptions.NotInvertibleException;
 import org.meeuw.math.text.TextUtils;
@@ -168,8 +170,110 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
      * Polynomial greatest common divisor, Euclidean algorithm</a>
      * @since 1.1
      */
+    @SuppressWarnings("unchecked")
     public Polynomial<E> gcd(Polynomial<E> other) {
-        return extendedGcd(other).gcd();
+        if (ring.getCoefficientRing() instanceof RationalNumbers) {
+            return (Polynomial<E>) rationalGcd((Polynomial<RationalNumber>) this, (Polynomial<RationalNumber>) other);
+        }
+        // without the coefficients of Bézout's identity, which are not needed, and with monic remainders
+        Polynomial<E> a = this;
+        Polynomial<E> b = other;
+        while (b.degree() >= 0) {
+            Polynomial<E> remainder = a.dividedWithRemainder(b).remainder();
+            a = b;
+            b = remainder.monic();
+        }
+        return a.monic();
+    }
+
+    /**
+     * The greatest common divisor of polynomials with rational coefficients, monic, by the Euclidean algorithm with
+     * integer coefficients: with pseudo-remainders, of which only the primitive part is kept, so that the coefficients
+     * don't grow, as the fractions of the remainders over the rational numbers do.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#Primitive_pseudo-remainder_sequence">Wikipedia:
+     * Polynomial greatest common divisor, Primitive pseudo-remainder sequence</a>
+     */
+    private static Polynomial<RationalNumber> rationalGcd(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q) {
+        PolynomialRing<RationalNumber> ring = p.getStructure();
+        if (p.degree() < 0) {
+            return q.monic();
+        }
+        if (q.degree() < 0) {
+            return p.monic();
+        }
+        BigInteger[] a = primitive(integers(p));
+        BigInteger[] b = primitive(integers(q));
+        while (b.length > 0) {
+            BigInteger[] remainder = primitive(pseudoRemainder(a, b));
+            a = b;
+            b = remainder;
+        }
+        RationalNumber[] result = new RationalNumber[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = RationalNumber.of(a[i]);
+        }
+        return ring.newElement(result).monic();
+    }
+
+    /**
+     * The coefficients times the least common multiple of their denominators, as integers.
+     */
+    private static BigInteger[] integers(Polynomial<RationalNumber> p) {
+        BigInteger multiple = BigInteger.ONE;
+        for (int i = 0; i <= p.degree(); i++) {
+            BigInteger d = p.getCoefficient(i).getDenominator();
+            multiple = multiple.divide(multiple.gcd(d)).multiply(d);
+        }
+        BigInteger[] result = new BigInteger[p.degree() + 1];
+        for (int i = 0; i < result.length; i++) {
+            RationalNumber c = p.getCoefficient(i);
+            result[i] = c.getNumerator().multiply(multiple.divide(c.getDenominator()));
+        }
+        return result;
+    }
+
+    /**
+     * The coefficients divided by their greatest common divisor, without the zeros at the end: the primitive part.
+     */
+    private static BigInteger[] primitive(BigInteger[] coefficients) {
+        int length = coefficients.length;
+        while (length > 0 && coefficients[length - 1].signum() == 0) {
+            length--;
+        }
+        BigInteger content = BigInteger.ZERO;
+        for (int i = 0; i < length; i++) {
+            content = content.gcd(coefficients[i]);
+        }
+        BigInteger[] result = new BigInteger[length];
+        for (int i = 0; i < length; i++) {
+            result[i] = coefficients[i].divide(content);
+        }
+        return result;
+    }
+
+    /**
+     * The pseudo-remainder of {@code a} divided by {@code b}, of integer coefficients (lowest first): the remainder of
+     * {@code lc(b)ᵏ a}, which needs no fractions.
+     */
+    private static BigInteger[] pseudoRemainder(BigInteger[] a, BigInteger[] b) {
+        BigInteger[] r = a.clone();
+        int m = b.length - 1;
+        BigInteger leading = b[m];
+        for (int i = r.length - 1; i >= m; i--) {
+            BigInteger c = r[i];
+            if (c.signum() == 0) {
+                continue;
+            }
+            // r = lc(b) r - c xⁱ⁻ᵐ b, which makes the coefficient of xⁱ zero
+            for (int j = 0; j <= i; j++) {
+                r[j] = r[j].multiply(leading);
+            }
+            for (int j = 0; j <= m; j++) {
+                r[i - m + j] = r[i - m + j].subtract(c.multiply(b[j]));
+            }
+        }
+        return Arrays.copyOf(r, Math.min(r.length, m));
     }
 
     /**

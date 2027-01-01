@@ -616,7 +616,11 @@ final class MultivariatePolynomial {
         // its irreducible factors, as often as they occur
         List<Polynomial<RationalNumber>> factors = new ArrayList<>();
         List<Integer> multiplicities = new ArrayList<>();
-        org.meeuw.math.abstractalgebra.polynomial.Factorization.of(univariate).factors().forEach((factor, multiplicity) -> {
+        // with one variable, the substitution changes nothing, and it is a square-free part already; with more, it may
+        // not be square-free, like (x + y) (x - y), which is (t + t³) (t - t³) = t² (1 + t²) (1 - t²)
+        (occurring.size() == 1
+            ? org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(univariate)
+            : org.meeuw.math.abstractalgebra.polynomial.Factorization.of(univariate)).factors().forEach((factor, multiplicity) -> {
             factors.add(factor);
             multiplicities.add(multiplicity);
         });
