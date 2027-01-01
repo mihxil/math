@@ -25,6 +25,7 @@ import org.meeuw.math.abstractalgebra.polynomial.Factorization;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.operators.*;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
@@ -115,7 +116,175 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             .orElseGet(() -> new Variable<>(variable, () -> {
                 throw new IllegalStateException("No value for " + variable);
             }));
-        return Simplifier.simplify(new Integrator<>(v, structure).integral(expression), structure);
+        Integrator<E> integrator = new Integrator<>(v, structure);
+        Set<Expression<E>> domain = new HashSet<>();
+        logarithmsOf(expression, domain);
+        return Simplifier.simplify(integrator.realLogarithms(integrator.integral(expression), domain), structure);
+    }
+
+    /**
+     * Of real numbers, the logarithms in an integral of what can be negative with its absolute value, {@code ln|u|}, of
+     * which the derivative is {@code u' / u} too, and which has a real value where {@code u} is negative, like
+     * {@code ln|x|} of {@code 1 / x}; and of what is negative everywhere, like {@code sin(x) - 2}, of its negation,
+     * {@code ln(2 - sin(x))}. What is positive everywhere, like {@code x² + 1} or {@code exp(x) + 1}, stays. Of complex
+     * numbers the logarithm is that of complex numbers, and nothing changes. Nor do the logarithms of what the integrand
+     * has logarithms of itself, like {@code x ln(x) - x} of {@code ln(x)}, which is only real where that is positive.
+     *
+     * @param domain what the integrand has logarithms of
+     * @see <a href="https://en.wikipedia.org/wiki/Lists_of_integrals#Integrals_of_simple_functions">Wikipedia: Lists
+     * of integrals, Integrals of simple functions</a>
+     */
+    private Expression<E> realLogarithms(Expression<E> integral, Set<Expression<E>> domain) {
+        if (!(structure instanceof ScalarField<?, ?>)) {
+            return integral;
+        }
+        if (integral instanceof UnaryOperation<E> ln && ln.getOperator() == LN && depends(ln.getOperand())
+            && !(ln.getOperand() instanceof FunctionApplication<E> application && application.getFunction() == BasicFunction.ABS)) {
+            Expression<E> u = realLogarithms(ln.getOperand(), domain);
+            double[] bounds = bounds(u);
+            if (domain.contains(u) || domain.contains(Simplifier.simplify(u, structure)) || bounds[0] > 0 || !mayBeNegative(u, variable, false) || rootDominates(u)) {
+                return ln(u);
+            }
+            if (bounds[1] < 0) {
+                return ln(Simplifier.simplify(negate(u), structure));
+            }
+            return ln(new FunctionApplication<>(BasicFunction.ABS, u));
+        }
+        if (integral instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(realLogarithms(power.getLeft(), domain), power.getRight(), power.getMaxExponent());
+        }
+        if (integral instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), realLogarithms(binary.getLeft(), domain), realLogarithms(binary.getRight(), domain));
+        }
+        if (integral instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), realLogarithms(unary.getOperand(), domain));
+        }
+        if (integral instanceof FunctionApplication<E> application) {
+            return new FunctionApplication<>(application.getFunction(), realLogarithms(application.getArgument(), domain));
+        }
+        return integral;
+    }
+
+    private static <E extends AlgebraicElement<E>> void logarithmsOf(Expression<E> expression, Set<Expression<E>> result) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN) {
+                result.add(unary.getOperand());
+            }
+            logarithmsOf(unary.getOperand(), result);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            logarithmsOf(binary.getLeft(), result);
+            logarithmsOf(binary.getRight(), result);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            logarithmsOf(application.getArgument(), result);
+        }
+    }
+
+    /**
+     * Whether it is {@code a + √b}, where {@code b - a²} is not negative, so that it is not negative either, as
+     * {@code √b ≥ |a|}, like {@code x + √(x² + 1)}, or {@code √(x² + 1) - 1}.
+     */
+    private boolean rootDominates(Expression<E> u) {
+        if (u instanceof BinaryOperation<E> sum && (sum.getOperator() == ADDITION || sum.getOperator() == SUBTRACTION)) {
+            // √b - c is √b + a with a = -c
+            int last = sum.getOperator() == ADDITION ? 2 : 1;
+            for (int i = 0; i < last; i++) {
+                Expression<E> root = i == 0 && last == 2 ? sum.getRight() : sum.getLeft();
+                Expression<E> a = last == 1 ? negate(sum.getRight()) : i == 0 ? sum.getLeft() : sum.getRight();
+                if (root instanceof UnaryOperation<E> sqrt && sqrt.getOperator() == SQRT
+                    && bounds(Simplifier.simplify(minus(sqrt.getOperand(), times(a, a)), structure))[0] >= 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static final double[] UNBOUNDED = {Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY};
+
+    /**
+     * Bounds of the real values of an expression, for all values of its variables, by interval arithmetic: {@code sin}
+     * and {@code cos} are between {@code -1} and {@code 1}, {@code exp} is positive, and an even power not negative. So
+     * {@code sin(x) - 2} is between {@code -3} and {@code -1}. They may be wider than the values are, as a variable
+     * that occurs more than once is bounded each time on its own (like {@code x² - 2 x + 2}): that is how interval
+     * arithmetic works.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Interval_arithmetic">Wikipedia: Interval arithmetic</a>
+     */
+    private double[] bounds(Expression<E> expression) {
+        try {
+            if (!Simplifier.contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+                double value = Simplifier.simplify(expression, structure).eval() instanceof Scalar<?> scalar ? scalar.doubleValue() : Double.NaN;
+                return Double.isNaN(value) ? UNBOUNDED : new double[]{value, value};
+            }
+            if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)) {
+                double[] base = bounds(power.getLeft());
+                double[] exponent = bounds(power.getRight());
+                if (exponent[0] != exponent[1] || exponent[0] != Math.rint(exponent[0]) || exponent[0] < 1) {
+                    return UNBOUNDED;
+                }
+                double lo = Math.pow(base[0], exponent[0]);
+                double hi = Math.pow(base[1], exponent[0]);
+                if (exponent[0] % 2 != 0) {
+                    return new double[]{lo, hi};
+                }
+                double max = Math.max(lo, hi);
+                return base[0] <= 0 && base[1] >= 0 ? new double[]{0, max} : new double[]{Math.min(lo, hi), max};
+            }
+            if (expression instanceof BinaryOperation<E> binary) {
+                double[] a = bounds(binary.getLeft());
+                double[] b = bounds(binary.getRight());
+                if (binary.getOperator() == ADDITION) {
+                    return new double[]{a[0] + b[0], a[1] + b[1]};
+                }
+                if (binary.getOperator() == SUBTRACTION) {
+                    return new double[]{a[0] - b[1], a[1] - b[0]};
+                }
+                if (binary.getOperator() == MULTIPLICATION) {
+                    return product(a, b);
+                }
+                if (binary.getOperator() == DIVISION && (b[0] > 0 || b[1] < 0)) {
+                    return product(a, new double[]{1 / b[1], 1 / b[0]});
+                }
+                return UNBOUNDED;
+            }
+            if (expression instanceof UnaryOperation<E> unary) {
+                double[] a = bounds(unary.getOperand());
+                return switch ((BasicAlgebraicUnaryOperator) unary.getOperator()) {
+                    case NEGATION -> new double[]{-a[1], -a[0]};
+                    case SIN, COS -> new double[]{-1, 1};
+                    // positive, also for -∞
+                    case EXP -> new double[]{Math.max(Math.exp(a[0]), Double.MIN_VALUE), Math.exp(a[1])};
+                    case SQRT -> new double[]{Math.sqrt(Math.max(a[0], 0)), Math.sqrt(Math.max(a[1], 0))};
+                    case COSH -> new double[]{1, Double.POSITIVE_INFINITY};
+                    case ATAN -> new double[]{-Math.PI / 2, Math.PI / 2};
+                    case SQR -> a[0] <= 0 && a[1] >= 0 ? new double[]{0, Math.max(a[0] * a[0], a[1] * a[1])} : new double[]{Math.min(a[0] * a[0], a[1] * a[1]), Math.max(a[0] * a[0], a[1] * a[1])};
+                    default -> UNBOUNDED;
+                };
+            }
+            if (expression instanceof FunctionApplication<E> application && application.getFunction() == BasicFunction.ABS) {
+                double[] a = bounds(application.getArgument());
+                double max = Math.max(Math.abs(a[0]), Math.abs(a[1]));
+                return a[0] <= 0 && a[1] >= 0 ? new double[]{0, max} : new double[]{Math.min(Math.abs(a[0]), Math.abs(a[1])), max};
+            }
+        } catch (RuntimeException e) {
+            return UNBOUNDED;
+        }
+        return UNBOUNDED;
+    }
+
+    private static double[] product(double[] a, double[] b) {
+        double[] products = {a[0] * b[0], a[0] * b[1], a[1] * b[0], a[1] * b[1]};
+        double lo = Double.POSITIVE_INFINITY;
+        double hi = Double.NEGATIVE_INFINITY;
+        for (double p : products) {
+            if (Double.isNaN(p)) {
+                // like 0 · ∞
+                return UNBOUNDED;
+            }
+            lo = Math.min(lo, p);
+            hi = Math.max(hi, p);
+        }
+        return new double[]{lo, hi};
     }
 
     private static <E extends AlgebraicElement<E>> Optional<Variable<E>> find(Expression<E> expression, String name) {
@@ -438,7 +607,15 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             Expression<E> quotient = Simplifier.simplify(divide(expression, derivative), structure);
             Expression<E> inU = replace(quotient, Simplifier.simplify(g, structure), substitute);
             if (depends(inU)) {
-                continue;
+                // with x = g⁻¹(u) for what is left of x, like x sin(u) for ∫ sin(ln(x)), which is exp(u) sin(u)
+                Optional<Expression<E>> inverse = inverse(g, substitute);
+                if (inverse.isEmpty()) {
+                    continue;
+                }
+                inU = Simplifier.simplify(Simplifier.substitute(inU, name, inverse.get()), structure);
+                if (depends(inU)) {
+                    continue;
+                }
             }
             try {
                 Integrator<E> inner = new Integrator<>(substitute, structure);
@@ -451,6 +628,30 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * {@code x} as a function of {@code u = g(x)}, if {@code g(x) = u} has one solution, or two, of which then the
+     * largest: {@code exp(u)} of {@code ln(x)}, {@code u²} of {@code √x}, and {@code √(u² - 1)} of {@code √(x² + 1)}.
+     * Which one is our choice: the integral is then that for the {@code x} for which it is the inverse.
+     */
+    private Optional<Expression<E>> inverse(Expression<E> g, Variable<E> u) {
+        if (!(g instanceof UnaryOperation<E> unary) || (unary.getOperator() != LN && unary.getOperator() != SQRT && unary.getOperator() != EXP)) {
+            return Optional.empty();
+        }
+        try {
+            List<Equation<E>> solutions = Solver.solve(new Equation<>(g, u), name, structure).equations();
+            if (solutions.isEmpty() || solutions.size() > 2) {
+                return Optional.empty();
+            }
+            Expression<E> x = solutions.get(solutions.size() - 1).right();
+            if (depends(x) || Simplifier.contains(x, v -> !v.getName().equals(u.getName()) && structure.getConstant(v.getName()).isEmpty())) {
+                return Optional.empty();
+            }
+            return Optional.of(x);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
     }
 
     private boolean uses(Expression<E> expression, String candidate) {
@@ -513,6 +714,19 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (operator == DIVISION && !depends(v)) {
             return Optional.of(divide(integral(u), v));
         }
+        if (operator == DIVISION && !depends(u)) {
+            Optional<Expression<E>> reciprocalSquare = reciprocalSquare(v);
+            if (reciprocalSquare.isPresent()) {
+                return Optional.of(times(u, reciprocalSquare.get()));
+            }
+        }
+        if (operator == DIVISION && u instanceof UnaryOperation<E> f && (f.getOperator() == LN || f.getOperator() == ATAN)) {
+            // like ln(x) / x², as ln(x) times 1 / x²
+            Optional<Expression<E>> parts = byParts(divide(one, v), u);
+            if (parts.isPresent()) {
+                return parts;
+            }
+        }
         if (operator == DIVISION && v instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
             return polynomial(u).flatMap(p -> polynomial(root.getOperand()).flatMap(q -> root(p, q)));
         }
@@ -529,6 +743,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      */
     private Optional<Expression<E>> power(Expression<E> base, Expression<E> exponent) {
         if (!depends(exponent)) {
+            Optional<Expression<E>> tangent = tangentPower(base, exponent);
+            if (tangent.isPresent()) {
+                return tangent;
+            }
             Expression<E> n = Simplifier.simplify(exponent, structure);
             if (isTwo(n) && base instanceof UnaryOperation<E> unary) {
                 Optional<Expression<E>> square = square(unary.getOperator(), unary.getOperand());
@@ -556,6 +774,69 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             return slope(exponent).map(a -> divide(new BinaryOperation<>(POWER, base, exponent), times(ln(base), a)));
         }
         return Optional.empty();
+    }
+
+    /**
+     * {@code ∫ 1 / cos²u = tan(u) / a}, and {@code ∫ 1 / sin²u = -cot(u) / a}, for {@code u} linear, with slope
+     * {@code a}, of which the derivatives are those.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_trigonometric_functions">Wikipedia: List of
+     * integrals of trigonometric functions</a>
+     */
+    private Optional<Expression<E>> reciprocalSquare(Expression<E> denominator) {
+        Expression<E> base;
+        if (denominator instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER) && isTwo(power.getRight())) {
+            base = power.getLeft();
+        } else if (denominator instanceof UnaryOperation<E> square && square.getOperator() == SQR) {
+            base = square.getOperand();
+        } else {
+            return Optional.empty();
+        }
+        if (!(base instanceof UnaryOperation<E> trigonometric) || (trigonometric.getOperator() != COS && trigonometric.getOperator() != SIN)) {
+            return Optional.empty();
+        }
+        Expression<E> u = trigonometric.getOperand();
+        return slope(u).map(a -> divide(trigonometric.getOperator() == COS ? new UnaryOperation<>(TAN, u) : negate(new UnaryOperation<>(COT, u)), a));
+    }
+
+    /**
+     * The largest power of {@code tan} or {@code cot} that {@link #tangentPower} reduces: our choice, as each step is an
+     * integral of its own.
+     */
+    private static final int MAX_TANGENT_POWER = 12;
+
+    /**
+     * {@code ∫ tanⁿu = tanⁿ⁻¹u / ((n - 1) a) - ∫ tanⁿ⁻²u}, and {@code ∫ cotⁿu = -cotⁿ⁻¹u / ((n - 1) a) - ∫ cotⁿ⁻²u},
+     * for {@code n ≥ 2}, as {@code tan²u = 1 / cos²u - 1}, so {@code ∫ tan³x = tan²x / 2 + ln|cos(x)|}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_trigonometric_functions#Integrands_involving_only_tangent">Wikipedia:
+     * List of integrals of trigonometric functions, Integrands involving only tangent</a>
+     */
+    private Optional<Expression<E>> tangentPower(Expression<E> base, Expression<E> exponent) {
+        if (!(base instanceof UnaryOperation<E> trigonometric) || (trigonometric.getOperator() != TAN && trigonometric.getOperator() != COT)) {
+            return Optional.empty();
+        }
+        Optional<Expression<E>> a = slope(trigonometric.getOperand());
+        OptionalLong n = integerValue(exponent);
+        if (a.isEmpty() || n.isEmpty() || n.getAsLong() < 2 || n.getAsLong() > MAX_TANGENT_POWER) {
+            return Optional.empty();
+        }
+        long k = n.getAsLong();
+        Expression<E> first = divide(k == 2 ? base : new IntPowerOperation<>(base, constant(integer(k - 1))), times(constant(integer(k - 1)), a.get()));
+        Expression<E> rest = k == 2 ? variable : integral(k == 3 ? base : new IntPowerOperation<>(base, constant(integer(k - 2))));
+        return Optional.of(minus(trigonometric.getOperator() == TAN ? first : negate(first), rest));
+    }
+
+    private OptionalLong integerValue(Expression<E> expression) {
+        try {
+            if (Simplifier.simplify(expression, structure).eval() instanceof Scalar<?> scalar) {
+                double v = scalar.doubleValue();
+                return v == Math.rint(v) ? OptionalLong.of((long) v) : OptionalLong.empty();
+            }
+        } catch (RuntimeException e) {
+            // no value
+        }
+        return OptionalLong.empty();
     }
 
     private boolean isTwo(Expression<E> expression) {
@@ -598,6 +879,18 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (a.isEmpty()) {
             if (basic == SQRT) {
                 return polynomial(u).flatMap(this::root);
+            }
+            if ((basic == LN || basic == ATAN) && depth < MAX_DEPTH) {
+                // by parts: ∫ f(u) = x f(u) - ∫ x f'(u) u', like ∫ ln(x² + 1) = x ln(x² + 1) - ∫ 2 x² / (x² + 1)
+                Expression<E> f = new UnaryOperation<>(basic, u);
+                depth++;
+                try {
+                    return Optional.of(minus(times(variable, f), integral(Simplifier.simplify(times(variable, Differentiator.derivative(f, name, structure)), structure))));
+                } catch (IllegalArgumentException e) {
+                    return Optional.empty();
+                } finally {
+                    depth--;
+                }
             }
             return Optional.empty();
         }
@@ -648,8 +941,24 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      * ({@code P g - ∫ P g'}, with {@code P} the integral of {@code p}), for {@code u} linear.
      */
     private Optional<Expression<E>> byParts(Expression<E> p, Expression<E> g) {
+        if (depth >= MAX_DEPTH) {
+            return Optional.empty();
+        }
         Optional<Simplifier.RationalFunction> polynomial = simplifier.rationalFunction(p, name);
-        if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0 || depth >= MAX_DEPTH) {
+        if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0) {
+            // like √x ln(x): P g - ∫ P g', with P = ∫ p, if that is one
+            if (g instanceof UnaryOperation<E> unary && (unary.getOperator() == LN || unary.getOperator() == ATAN) && slope(unary.getOperand()).isPresent()
+                && !Simplifier.contains(p, v -> false) && !hasLogarithm(p)) {
+                depth++;
+                try {
+                    Expression<E> integral = Simplifier.simplify(integral(p), structure);
+                    return Optional.of(minus(times(integral, g), integral(Simplifier.simplify(times(integral, Differentiator.derivative(g, name, structure)), structure))));
+                } catch (IllegalArgumentException e) {
+                    return Optional.empty();
+                } finally {
+                    depth--;
+                }
+            }
             return Optional.empty();
         }
         boolean repeatable = g instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)
@@ -683,6 +992,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         } finally {
             depth--;
         }
+    }
+
+    private static <E extends AlgebraicElement<E>> boolean hasLogarithm(Expression<E> expression) {
+        Set<Expression<E>> logarithms = new HashSet<>();
+        logarithmsOf(expression, logarithms);
+        return !logarithms.isEmpty();
     }
 
     /**

@@ -43,6 +43,8 @@ class SolverTest {
     @CsvSource(delimiter = '|', value = {
         "x^2 = 5                   | {x = -√5, x = √5}",
         "x^2 + 1 = 0               | {}",
+        "x^2 = -sqrt(17) / 2 - 1 / 2 | {}",
+        "x^2 = sqrt(2) - 1         | {x = -√(√2 - 1), x = √(√2 - 1)}",
         "x^2 - 2 * x - 3 = 0       | {x = -1, x = 3}",
         "x^2 = 2 * x - 1           | {x = 1}",
         "2 * x + 1 = 4             | {x = 3 / 2}",
@@ -125,6 +127,7 @@ class SolverTest {
         "algebraic | sqrt(x) = -2            | {}",
         "real      | sqrt(x + 2) = x         | {x = 2}",
         "real      | sqrt(x + a) = x         | {x = 1 / 2 - √(4 a + 1) / 2, x = √(4 a + 1) / 2 + 1 / 2}",
+        "real      | a * x^2 + 2 * b * x + c = 0 | {x = -(b + √(b² - a c)) / a, x = (√(b² - a c) - b) / a}",
     })
     void withVariables(String field, String equation, String expected) {
         assertThat(field.equals("real") ? written(equation, RealField.INSTANCE) : written(equation, ComplexAlgebraicNumbers.INSTANCE))
@@ -207,6 +210,19 @@ class SolverTest {
         "'abs(x^2 - 5) = 4'       | {x = -3, x = -1, x = 1, x = 3}",
         "'abs(2 x + 1) = -1'      | {}",
         "sqrt(x + 7) - sqrt(x) = 1 | {x = 9}",
+        "sin(x) + cos(x) = 1      | {x = 2 π n, x = π / 2 + 2 π n}, n ∈ ℤ",
+        "3 * sin(x) + 4 * cos(x) = 5 | {x = 2 atan(1 / 3) + 2 π n}, n ∈ ℤ",
+        "tan(x) = 2 * sin(x)      | {x = 2 π n, x = -π / 3 + 2 π n, x = π / 3 + 2 π n, x = π + 2 π n}, n ∈ ℤ",
+        "cos(x) = -1              | {x = π + 2 π n}, n ∈ ℤ",
+        "ln(x) + ln(x - 1) = ln(6) | {x = 3}",
+        "2 * ln(x) = ln(x + 2)    | {x = 2}",
+        "'abs(x - 1) + abs(x + 2) = 5' | {x = -3, x = 2}",
+        "'abs(x - 1) = abs(2 x + 1)' | {x = -2, x = 0}",
+        "atan(x) = 1              | {x = tan(1)}",
+        "atan(x) = 2              | {}",
+        "x^4 - 4 * x - 1 = 0      | {x = √2 / 2 - √(4 √2 - 2) / 2, x = √(4 √2 - 2) / 2 + √2 / 2}",
+        "x^4 + x + 1 = 0          | {}",
+        "x^4 = x + 1              | {x = √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16)) / 2 - √(2 ∛(√849 / 144 - 1 / 16) - 2 ∛(√849 / 144 + 1 / 16) + 2 / √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16))) / 2, x = √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16)) / 2 + √(2 ∛(√849 / 144 - 1 / 16) - 2 ∛(√849 / 144 + 1 / 16) + 2 / √(2 ∛(√849 / 144 + 1 / 16) - 2 ∛(√849 / 144 - 1 / 16))) / 2}",
     })
     void functions(String equation, String expected) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE)
@@ -230,7 +246,7 @@ class SolverTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"x^5 = x + 1", "x^4 = x + 1", "x^5 = x + a", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = x cos(x)", "sqrt(x + 1) + sqrt(x + 2) + sqrt(x + 3) = 6"})
+    @ValueSource(strings = {"x^5 = x + 1", "x^6 = x + 1", "x^5 = x + a", "abs(x - 1) + abs(x + 2) = 3", "x = x", "sin(x) = x", "exp(x) = x", "sin(x) = x cos(x)", "sqrt(x + 1) + sqrt(x + 2) + sqrt(x + 3) = 6"})
     void unsolvable(String equation) {
         Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
         assertThatThrownBy(() -> Solver.solve(parsed, "x", RealField.INSTANCE)).isInstanceOf(UnsupportedOperationException.class);
@@ -255,6 +271,10 @@ class SolverTest {
         "x * y = x; y^2 = 1                            | {{x = 0, y = -1}, {y = 1}}",
         "x * y = 0                                     | {{x = 0}, {y = 0}}",
         "x^5 - x - 1 = y; y = 0                        | {{x⁵ - x - 1 = 0, y = 0}}",
+        "sqrt(x + y) = 3; x - y = 1                    | {{x = 5, y = 4}}",
+        "sqrt(x) + sqrt(y) = 3; x + y = 5              | {{x = 1, y = 4}, {x = 4, y = 1}}",
+        "x + 2 * y = 0; 2 * x + 4 * y = 0              | {{x = -2 y}}",
+        "x^2 + y^2 = 4; y = x^2                        | {{x = -√(√17 / 2 - 1 / 2), y = √17 / 2 - 1 / 2}, {x = √(√17 / 2 - 1 / 2), y = √17 / 2 - 1 / 2}}",
         "(x^5 - x - 1) * (x - 2) = 0; y = x            | {{x = y, y⁵ - y - 1 = 0}, {x = 2, y = 2}}",
         "y^5 - y - 1 = 0; x^2 = y                      | {{x = -√y, y⁵ - y - 1 = 0}, {x = √y, y⁵ - y - 1 = 0}}",
         "x * z = 0; y * z = 0                          | {{x = 0, y = 0}, {z = 0}}",
@@ -277,6 +297,7 @@ class SolverTest {
         "a * x = b                    | {{x = b / a}, {a = 0, b = 0}}",
         "a * x^2 + x - 1 = 0          | {{x = -(√(4 a + 1) + 1) / (2 a)}, {x = (√(4 a + 1) - 1) / (2 a)}, {x = 1, a = 0}}",
         "(a - 1) * x = a - 1          | {{x = 1}, {a = 1}}",
+        "a * x + b * y = 1; c * x + d * y = 0 | {{x = d / (a d - b c), y = -c / (a d - b c)}, {x = (1 - b y) / a, c = 0, d = 0}, {y = 1 / b, a = 0, c = 0, d = 0}}",
     })
     void systemsWithParameters(String equations, String expected) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))

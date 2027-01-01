@@ -29,6 +29,7 @@ import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
+import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.operators.BasicFunction;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
@@ -150,30 +151,45 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         parameters.removeAll(variables);
         names.addAll(parameters);
-        List<MultivariatePolynomial> polynomials = new ArrayList<>();
         List<Expression<F>> differences = new ArrayList<>();
+        List<Expression<F>> withoutRoots = new ArrayList<>();
+        // the square roots with the variables, each an unknown s of its own, with s² = what it is of, first in the order,
+        // so that they are eliminated
+        Map<Expression<F>, Variable<F>> roots = new LinkedHashMap<>();
         for (Equation<F> equation : equations) {
             Expression<F> difference = new BinaryOperation<>(SUBTRACTION, equation.left(), equation.right());
             differences.add(difference);
-            Expression<F> together = Simplifier.together(difference, structure);
+            withoutRoots.add(rootsReplaced(difference, names, roots, structure));
+        }
+        for (Map.Entry<Expression<F>, Variable<F>> root : roots.entrySet()) {
+            withoutRoots.add(new BinaryOperation<>(SUBTRACTION, new IntPowerOperation<>(root.getValue(), new Value<>(Simplifier.integer(2, structure))), root.getKey()));
+        }
+        List<String> auxiliary = roots.values().stream().map(Variable::getName).toList();
+        names.addAll(0, auxiliary);
+        List<MultivariatePolynomial> polynomials = new ArrayList<>();
+        for (int i = 0; i < withoutRoots.size(); i++) {
+            Expression<F> together = Simplifier.together(withoutRoots.get(i), structure);
             Expression<F> numerator = together instanceof BinaryOperation<F> fraction && fraction.getOperator() == DIVISION ? fraction.getLeft() : together;
+            Equation<F> equation = i < equations.size() ? equations.get(i) : new Equation<>(withoutRoots.get(i), Simplifier.zero(structure));
             polynomials.add(Simplifier.multivariate(numerator, names, structure)
-                .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + equation + ": it is not a polynomial with rational coefficients in " + names)));
+                .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + equation + ": it is not a polynomial with rational coefficients in " + variables + " and " + parameters)));
         }
         List<Variable<F>> unknowns = names.stream()
-            .map(name -> new Variable<F>(name, () -> {
-                throw new IllegalStateException("No value for " + name);
-            }))
+            .map(name -> roots.values().stream().filter(r -> r.getName().equals(name)).findFirst()
+                .orElseGet(() -> new Variable<F>(name, () -> {
+                    throw new IllegalStateException("No value for " + name);
+                })))
             .toList();
-        List<Case<F>> cases = components(polynomials, variables.size(), names, unknowns, structure, 0);
+        List<Case<F>> cases = components(polynomials, auxiliary.size() + variables.size(), names, unknowns, structure, 0);
         List<List<Equation<F>>> result = new ArrayList<>();
         for (Case<F> c : cases) {
             if (!differences.stream().allMatch(d -> vanishes(substitute(d, c.values()), structure))) {
                 continue;
             }
             List<Equation<F>> solution = new ArrayList<>();
-            // the variables, and the parameters that have values in this case, or an equation that was not solved
-            for (int v = 0; v < names.size(); v++) {
+            // the variables, and the parameters that have values in this case, or an equation that was not solved; not the
+            // square roots
+            for (int v = auxiliary.size(); v < names.size(); v++) {
                 if (c.values().containsKey(names.get(v))) {
                     solution.add(new Equation<>(unknowns.get(v), Simplifier.simplify(c.values().get(names.get(v)), structure)));
                 } else if (c.unsolved().containsKey(names.get(v))) {
@@ -190,16 +206,69 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 .map(e -> ExpressionFormatter.unicode(e.getValue()) + " = 0 for " + e.getKey())
                 .toList()) + " exactly");
         }
-        // without the special cases of others, like {x = 0, z = 0} of {z = 0}
-        List<List<Equation<F>>> general = result.stream()
-            .filter(solution -> result.stream().noneMatch(other -> other != solution && specialCase(solution, other)))
-            .collect(Collectors.toCollection(ArrayList::new));
         // the generic solutions first, then those for values of the parameters
-        general.sort(Comparator.<List<Equation<F>>>comparingLong(solution -> solution.stream()
+        result.sort(Comparator.<List<Equation<F>>>comparingLong(solution -> solution.stream()
                 .filter(e -> e.left() instanceof Variable<F> v && parameters.contains(v.getName()))
                 .count())
             .thenComparing(Solver::compare));
+        // without the special cases of others, like {x = 0, z = 0} of {z = 0}, and {x = -d / (b c), y = 1 / b, a = 0}
+        // of {x = d / (a d - b c), y = -c / (a d - b c)}
+        List<List<Equation<F>>> general = new ArrayList<>();
+        for (int i = 0; i < result.size(); i++) {
+            List<Equation<F>> solution = result.get(i);
+            boolean special = false;
+            for (int j = 0; j < result.size() && !special; j++) {
+                List<Equation<F>> other = result.get(j);
+                // of two that are special cases of each other, the first is kept
+                special = j != i && specialCase(solution, other, structure) && (j < i || !specialCase(other, solution, structure));
+            }
+            if (!special) {
+                general.add(solution);
+            }
+        }
         return new SystemSolutions<>(List.copyOf(general), variables);
+    }
+
+    /**
+     * The expression with its square roots of expressions with the names replaced by unknowns of their own, the same for
+     * the same root, like {@code √1 - 3} for {@code √(x + y) - 3}. They are called {@code √1}, {@code √2}, ..., which
+     * are no names that can be parsed.
+     */
+    private static <F extends AlgebraicElement<F>> Expression<F> rootsReplaced(Expression<F> expression, List<String> names, Map<Expression<F>, Variable<F>> roots, AlgebraicStructure<F> structure) {
+        if (expression instanceof UnaryOperation<F> unary) {
+            Expression<F> operand = rootsReplaced(unary.getOperand(), names, roots, structure);
+            if (unary.getOperator() == SQRT && Simplifier.contains(operand, v -> names.contains(v.getName()) || v.getName().startsWith("√"))) {
+                Expression<F> key = Simplifier.simplify(operand, structure);
+                return roots.computeIfAbsent(key, k -> {
+                    String name = "√" + (roots.size() + 1);
+                    return new Variable<>(name, () -> {
+                        throw new IllegalStateException("No value for " + name);
+                    });
+                });
+            }
+            return new UnaryOperation<>(unary.getOperator(), operand);
+        }
+        if (expression instanceof IntPowerOperation<F> power) {
+            return new IntPowerOperation<>(rootsReplaced(power.getLeft(), names, roots, structure), power.getRight(), power.getMaxExponent());
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            if (binary.getOperator() == POWER && Simplifier.contains(binary.getLeft(), v -> names.contains(v.getName()))) {
+                // u^(1/2) is √u
+                try {
+                    if (Simplifier.isZero(Simplifier.simplify(new BinaryOperation<>(SUBTRACTION, binary.getRight(),
+                        new BinaryOperation<>(DIVISION, new Value<>(Simplifier.integer(1, structure)), new Value<>(Simplifier.integer(2, structure)))), structure).eval(), structure)) {
+                        return rootsReplaced(new UnaryOperation<>(SQRT, binary.getLeft()), names, roots, structure);
+                    }
+                } catch (RuntimeException e) {
+                    // not a number
+                }
+            }
+            return new BinaryOperation<>(binary.getOperator(), rootsReplaced(binary.getLeft(), names, roots, structure), rootsReplaced(binary.getRight(), names, roots, structure));
+        }
+        if (expression instanceof FunctionApplication<F> application) {
+            return new FunctionApplication<>(application.getFunction(), rootsReplaced(application.getArgument(), names, roots, structure));
+        }
+        return expression;
     }
 
     /**
@@ -222,12 +291,38 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * Whether the solution is a special case of the other: if the other has fewer equations, all of the solution, of
-     * which the values are numbers.
+     * Whether the solution is a special case of the other: if every name that has a value in the other has one in the
+     * solution, the same as that of the other with the values of the solution filled in, of which no denominator is then
+     * zero. So {@code {x = 0, z = 0}} is one of {@code {z = 0}}, and {@code {x = -d / (b c), y = 1 / b, a = 0}} one of
+     * {@code {x = d / (a d - b c), y = -c / (a d - b c)}}, but {@code {x = 1 / c, a = 0, b = 0}} not, as then
+     * {@code a d - b c} is zero. Not if one has an equation that was not solved.
      */
-    private static <F extends AlgebraicElement<F>> boolean specialCase(List<Equation<F>> solution, List<Equation<F>> other) {
-        return other.size() < solution.size() && solution.containsAll(other)
-            && other.stream().noneMatch(e -> Simplifier.contains(e.right(), v -> true));
+    private static <F extends AlgebraicElement<F>> boolean specialCase(List<Equation<F>> solution, List<Equation<F>> other, AlgebraicStructure<F> structure) {
+        Map<String, Expression<F>> values = new LinkedHashMap<>();
+        for (Equation<F> e : solution) {
+            if (!(e.left() instanceof Variable<F> variable)) {
+                return false;
+            }
+            values.put(variable.getName(), e.right());
+        }
+        for (Equation<F> e : other) {
+            if (!(e.left() instanceof Variable<F> variable) || !values.containsKey(variable.getName())) {
+                return false;
+            }
+            try {
+                Expression<F> together = Simplifier.together(e.right(), structure);
+                if (together instanceof BinaryOperation<F> fraction && fraction.getOperator() == DIVISION
+                    && identicallyZero(substitute(fraction.getRight(), values), structure)) {
+                    return false;
+                }
+                if (!identicallyZero(new BinaryOperation<>(SUBTRACTION, values.get(variable.getName()), substitute(e.right(), values)), structure)) {
+                    return false;
+                }
+            } catch (RuntimeException ex) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -245,6 +340,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * if {@code y = 0}). Likewise, if the highest coefficient of one, as a polynomial in the variable it starts with, is
      * a polynomial in the parameters, by which its solutions are divided, like {@code a + 1} of {@code (a + 1) y - 1},
      * the system is also solved with each of its factors: the case {@code a = -1}, in which the parameters have values.
+     * Also if it starts with a parameter, like {@code q} of {@code q a - c p}, which gives {@code a = c p / q}.
      * The factor is not in the ideal of the basis already (else the polynomial would not be in a reduced basis), so that
      * each case has a larger one, and it ends. Which cases are made is our choice: a simple form of what is done for
      * comprehensive Gröbner bases, which may not find all the values of the parameters for which the solutions differ.
@@ -277,10 +373,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
             // the cases in which a highest coefficient, in the parameters, is zero
             Set<MultivariatePolynomial> conditions = new LinkedHashSet<>();
             for (MultivariatePolynomial p : basis) {
+                // also of those that start with a parameter, like q of q a - c p
                 int v = Groebner.leadingVariable(p);
-                if (v >= variables) {
-                    continue;
-                }
                 List<MultivariatePolynomial> coefficients = p.coefficients(v);
                 MultivariatePolynomial highest = coefficients.get(coefficients.size() - 1);
                 if (!highest.isConstant() && Groebner.leadingVariable(highest) >= variables) {
@@ -353,6 +447,23 @@ public final class Solver<E extends AlgebraicElement<E>> {
             result = Simplifier.substitute(result, value.getKey(), value.getValue());
         }
         return result;
+    }
+
+    /**
+     * Whether the expression is zero, also if it has variables, for all their values: if the numerator of it as one
+     * fraction is zero, or, if it is a number that is not exact, close to it.
+     */
+    private static <F extends AlgebraicElement<F>> boolean identicallyZero(Expression<F> expression, AlgebraicStructure<F> structure) {
+        try {
+            Expression<F> together = Simplifier.simplify(Simplifier.together(expression, structure), structure);
+            Expression<F> numerator = together instanceof BinaryOperation<F> fraction && fraction.getOperator() == DIVISION ? fraction.getLeft() : together;
+            if (numerator instanceof Value<F> value) {
+                return Simplifier.isZero(value.getValue(), structure) || vanishes(numerator, structure);
+            }
+            return !Simplifier.contains(numerator, v -> true) && vanishes(numerator, structure);
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /**
@@ -487,6 +598,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (logarithms.isPresent()) {
                 return logarithms.get();
             }
+            Optional<List<Expression<E>>> combined = combinedLogarithms(new BinaryOperation<>(SUBTRACTION, left, right));
+            if (combined.isPresent()) {
+                return combined.get();
+            }
+            Optional<List<Expression<E>>> absolute = absoluteValues(new BinaryOperation<>(SUBTRACTION, left, right));
+            if (absolute.isPresent()) {
+                return absolute.get();
+            }
             Optional<List<Expression<E>>> roots = rootsSquared(left, right);
             if (roots.isPresent()) {
                 return roots.get();
@@ -560,10 +679,69 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return result;
             }
         }
-        if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS, TAN))) {
-            return tangent(Simplifier.trigExpand(expression, structure), unsolvable);
+        if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS, TAN, ATAN))) {
+            Optional<List<Expression<E>>> tangent = tangent(Simplifier.trigExpand(expression, structure), unsolvable);
+            if (tangent.isPresent()) {
+                return tangent;
+            }
+            return halfAngle(Simplifier.trigExpand(expression, structure), unsolvable);
         }
         return Optional.empty();
+    }
+
+    /**
+     * The values of the variable for which the expression is zero, if it is a rational function of {@code sin(u)},
+     * {@code cos(u)} and {@code tan(u)}, like {@code a sin(x) + b cos(x) - c} or {@code tan(x) - 2 sin(x)}: with the
+     * tangent half-angle substitution {@code t = tan(u / 2)}, of which they are {@code 2 t / (1 + t²)},
+     * {@code (1 - t²) / (1 + t²)} and {@code 2 t / (1 - t²)}, a rational function of {@code t}. The zeros of its
+     * numerator, for which its denominator is not zero, are those of {@code t}, and {@code u = 2 atan(t) + 2 π n}. And
+     * {@code u = π + 2 π n}, for which {@code t} has no value, if that is a zero too.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Tangent_half-angle_substitution">Wikipedia: Tangent half-angle
+     * substitution</a>
+     */
+    private Optional<List<Expression<E>>> halfAngle(Expression<E> expanded, RuntimeException unsolvable) {
+        List<UnaryOperation<E>> kernels = new ArrayList<>();
+        if (!kernels(expanded, kernels) || kernels.isEmpty() || bare(expanded)) {
+            return Optional.empty();
+        }
+        Expression<E> u = kernels.get(0).getOperand();
+        if (!kernels.stream().allMatch(k -> k.getOperand().equals(u) && (k.getOperator() == SIN || k.getOperator() == COS || k.getOperator() == TAN))) {
+            return Optional.empty();
+        }
+        String tName = fresh("t");
+        Variable<E> t = new Variable<>(tName, () -> {
+            throw new IllegalStateException("No value for " + tName);
+        });
+        Expression<E> onePlus = new BinaryOperation<>(ADDITION, number(1), new IntPowerOperation<>(t, number(2)));
+        Expression<E> oneMinus = new BinaryOperation<>(SUBTRACTION, number(1), new IntPowerOperation<>(t, number(2)));
+        Expression<E> twoT = new BinaryOperation<>(MULTIPLICATION, two(), t);
+        Expression<E> inT = Integrator.replace(expanded, new UnaryOperation<>(SIN, u), new BinaryOperation<>(DIVISION, twoT, onePlus));
+        inT = Integrator.replace(inT, new UnaryOperation<>(COS, u), new BinaryOperation<>(DIVISION, oneMinus, onePlus));
+        inT = Integrator.replace(inT, new UnaryOperation<>(TAN, u), new BinaryOperation<>(DIVISION, twoT, oneMinus));
+        Expression<E> together = Simplifier.together(simplified(inT), structure);
+        Expression<E> numerator = together;
+        Expression<E> denominator = number(1);
+        if (together instanceof BinaryOperation<E> fraction && fraction.getOperator() == DIVISION) {
+            numerator = fraction.getLeft();
+            denominator = fraction.getRight();
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        Expression<E> half = simplified(new BinaryOperation<>(DIVISION, u, two()));
+        for (Expression<E> root : Simplifier.zeros(numerator, tName, structure)) {
+            if (identicallyZero(Simplifier.substitute(denominator, tName, root), structure)) {
+                continue;
+            }
+            result.addAll(isolated(new UnaryOperation<>(TAN, half), root, unsolvable));
+        }
+        // u = π: sin(u) = 0, cos(u) = -1, tan(u) = 0
+        Expression<E> atPi = Integrator.replace(expanded, new UnaryOperation<>(SIN, u), zero());
+        atPi = Integrator.replace(atPi, new UnaryOperation<>(COS, u), number(-1));
+        atPi = Integrator.replace(atPi, new UnaryOperation<>(TAN, u), zero());
+        if (identicallyZero(atPi, structure)) {
+            result.addAll(isolated(new UnaryOperation<>(COS, u), number(-1), unsolvable));
+        }
+        return Optional.of(result);
     }
 
     /**
@@ -676,6 +854,174 @@ public final class Solver<E extends AlgebraicElement<E>> {
         } catch (UnsupportedOperationException e) {
             return Optional.empty();
         }
+    }
+
+    /**
+     * The largest number of absolute values in {@link #absoluteValues}: our choice, as there are {@code 2ⁿ} cases.
+     */
+    private static final int MAX_ABSOLUTE_VALUES = 4;
+
+    /**
+     * The real values of the variable for which the expression is zero, if it has absolute values {@code |uᵢ|} of
+     * expressions with it, like {@code |x - 1| + |x + 2| - 5}: for each choice of the signs of the {@code uᵢ}, it is
+     * solved with {@code ±uᵢ} for {@code |uᵢ|}, and of its solutions only those for which every {@code uᵢ} has that
+     * sign. So {@code x - 1 + x + 2 = 5}, for {@code x ≥ 1}, gives {@code x = 2}, and {@code 1 - x - x - 2 = 5}, for
+     * {@code x ≤ -2}, gives {@code x = -3}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Absolute_value#Real_numbers">Wikipedia: Absolute value, Real
+     * numbers</a>
+     */
+    private Optional<List<Expression<E>>> absoluteValues(Expression<E> expression) {
+        if (!(structure instanceof ScalarField<?, ?>)) {
+            return Optional.empty();
+        }
+        List<FunctionApplication<E>> absolutes = new ArrayList<>();
+        absolutes(expression, absolutes);
+        if (absolutes.isEmpty() || absolutes.size() > MAX_ABSOLUTE_VALUES) {
+            return Optional.empty();
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (int signs = 0; signs < 1 << absolutes.size(); signs++) {
+            Expression<E> replaced = expression;
+            for (int i = 0; i < absolutes.size(); i++) {
+                Expression<E> u = absolutes.get(i).getArgument();
+                replaced = Integrator.replace(replaced, absolutes.get(i), (signs & (1 << i)) == 0 ? u : new UnaryOperation<>(NEGATION, u));
+            }
+            if (identicallyZero(replaced, structure)) {
+                // like |x - 1| + |x + 2| = 3, for -2 ≤ x ≤ 1
+                List<String> conditions = new ArrayList<>();
+                for (int i = 0; i < absolutes.size(); i++) {
+                    conditions.add(ExpressionFormatter.unicode(absolutes.get(i).getArgument()) + ((signs & (1 << i)) == 0 ? " ≥ 0" : " ≤ 0"));
+                }
+                throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression) + " = 0 for " + variable
+                    + ": it is zero for every " + variable + " for which " + String.join(" and ", conditions));
+            }
+            List<Expression<E>> candidates;
+            try {
+                candidates = solve(simplified(replaced), zero());
+            } catch (UnsupportedOperationException e) {
+                return Optional.empty();
+            }
+            for (Expression<E> candidate : candidates) {
+                boolean valid = true;
+                for (int i = 0; i < absolutes.size() && valid; i++) {
+                    OptionalDouble v = value(Simplifier.substitute(absolutes.get(i).getArgument(), variable, candidate));
+                    if (v.isEmpty()) {
+                        // like with parameters: not known
+                        return Optional.empty();
+                    }
+                    valid = (signs & (1 << i)) == 0 ? v.getAsDouble() >= 0 : v.getAsDouble() <= 0;
+                }
+                if (valid && result.stream().noneMatch(r -> r.equals(candidate) || vanishes(new BinaryOperation<>(SUBTRACTION, r, candidate), structure))) {
+                    result.add(candidate);
+                }
+            }
+        }
+        sort(result);
+        return Optional.of(result);
+    }
+
+    private void absolutes(Expression<E> expression, List<FunctionApplication<E>> result) {
+        if (expression instanceof FunctionApplication<E> application) {
+            if (application.getFunction() == BasicFunction.ABS && hasVariable(application.getArgument()) && !result.contains(application)) {
+                result.add(application);
+            }
+            absolutes(application.getArgument(), result);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            absolutes(binary.getLeft(), result);
+            absolutes(binary.getRight(), result);
+        } else if (expression instanceof UnaryOperation<E> unary) {
+            absolutes(unary.getOperand(), result);
+        }
+    }
+
+    /**
+     * The largest integer factor of a logarithm in {@link #combinedLogarithms}: our choice, as it is a power of what it is
+     * of.
+     */
+    private static final int MAX_LOGARITHM_FACTOR = 10;
+
+    /**
+     * The values of the variable for which the expression is zero, if it is a sum of logarithms of expressions with it,
+     * times integers, and of terms without it, {@code k₁ ln(u₁) + k₂ ln(u₂) + ... + c}, like
+     * {@code ln(x) + ln(x - 1) - ln(6)}: then the product {@code u₁ᵏ¹ u₂ᵏ² ...} is {@code exp(-c)}, like
+     * {@code x (x - 1) = 6}. Of those solutions, only those for which every {@code uᵢ} is positive, if they are real
+     * numbers, as that is where their logarithms are real, so {@code x = 3}, and not {@code x = -2}; and else those for
+     * which the expression is zero.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm,
+     * Product, quotient, power, and root</a>
+     */
+    private Optional<List<Expression<E>>> combinedLogarithms(Expression<E> expression) {
+        if (!structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+            return Optional.empty();
+        }
+        List<Expression<E>> terms = new ArrayList<>();
+        terms(simplified(expression), false, terms);
+        Expression<E> numerator = number(1);
+        Expression<E> denominator = number(1);
+        Expression<E> constant = zero();
+        List<Expression<E>> arguments = new ArrayList<>();
+        for (Expression<E> term : terms) {
+            if (!hasVariable(term)) {
+                constant = new BinaryOperation<>(ADDITION, constant, term);
+                continue;
+            }
+            boolean negated = false;
+            Expression<E> t = term;
+            if (t instanceof UnaryOperation<E> negation && negation.getOperator() == NEGATION) {
+                negated = true;
+                t = negation.getOperand();
+            }
+            long k = 1;
+            if (t instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure) && !hasVariable(product.getLeft())) {
+                OptionalDouble factor = value(product.getLeft());
+                if (factor.isEmpty() || factor.getAsDouble() != Math.rint(factor.getAsDouble()) || Math.abs(factor.getAsDouble()) > MAX_LOGARITHM_FACTOR) {
+                    return Optional.empty();
+                }
+                k = (long) factor.getAsDouble();
+                t = product.getRight();
+            }
+            if (!(t instanceof UnaryOperation<E> ln && ln.getOperator() == LN) || k == 0) {
+                return Optional.empty();
+            }
+            if (negated) {
+                k = -k;
+            }
+            arguments.add(ln.getOperand());
+            Expression<E> power = k == 1 || k == -1 ? ln.getOperand() : new IntPowerOperation<>(ln.getOperand(), number(Math.abs(k)));
+            if (k > 0) {
+                numerator = new BinaryOperation<>(MULTIPLICATION, numerator, power);
+            } else {
+                denominator = new BinaryOperation<>(MULTIPLICATION, denominator, power);
+            }
+        }
+        if (arguments.size() < 2) {
+            return Optional.empty();
+        }
+        Expression<E> value = simplified(new UnaryOperation<>(EXP, new UnaryOperation<>(NEGATION, constant)));
+        List<Expression<E>> candidates;
+        try {
+            candidates = solve(simplified(numerator), simplified(new BinaryOperation<>(MULTIPLICATION, value, denominator)));
+        } catch (UnsupportedOperationException e) {
+            return Optional.empty();
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> candidate : candidates) {
+            boolean valid;
+            if (structure instanceof ScalarField<?, ?>) {
+                valid = arguments.stream().noneMatch(u -> {
+                    OptionalDouble v = value(Simplifier.substitute(u, variable, candidate));
+                    return v.isPresent() && v.getAsDouble() <= 0;
+                });
+            } else {
+                valid = vanishes(Simplifier.substitute(expression, variable, candidate), structure);
+            }
+            if (valid) {
+                result.add(candidate);
+            }
+        }
+        return Optional.of(result);
     }
 
     /**
@@ -1096,6 +1442,23 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (operator == LN) {
                 return isolated(u, new UnaryOperation<>(EXP, value), unsolvable);
             }
+            if (operator == ATAN || operator == ASIN || operator == ACOS) {
+                // the inverse, if the value is in the range of it: atan(u) = c, if |c| < π / 2, is u = tan(c)
+                OptionalDouble c = value(value);
+                if (c.isPresent()) {
+                    double v = c.getAsDouble();
+                    boolean outside = switch ((BasicAlgebraicUnaryOperator) operator) {
+                        case ATAN -> Math.abs(v) >= Math.PI / 2;
+                        case ASIN -> Math.abs(v) > Math.PI / 2;
+                        default -> v < 0 || v > Math.PI;
+                    };
+                    if (outside && structure instanceof ScalarField<?, ?>) {
+                        return List.of();
+                    }
+                }
+                AlgebraicUnaryOperator inverse = operator == ATAN ? TAN : operator == ASIN ? SIN : COS;
+                return isolated(u, new UnaryOperation<>(inverse, value), unsolvable);
+            }
             if (operator == SIN || operator == COS) {
                 if (outsideUnit(value)) {
                     return List.of();
@@ -1113,7 +1476,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 List<Expression<E>> result = new ArrayList<>();
                 for (Expression<E> angle : List.of(principal, other)) {
                     Expression<E> simplified = simplified(angle);
-                    if (result.stream().noneMatch(r -> r.equals(simplified))) {
+                    // the same, also if they differ by a period, like π and -π of cos(x) = -1
+                    if (result.stream().noneMatch(r -> r.equals(simplified) || samePeriod(r, simplified))) {
                         result.add(simplified);
                     }
                 }
@@ -1284,6 +1648,19 @@ public final class Solver<E extends AlgebraicElement<E>> {
         return solution;
     }
 
+    /**
+     * Whether the two angles are numbers that differ by a multiple of {@code 2 π}.
+     */
+    private boolean samePeriod(Expression<E> a, Expression<E> b) {
+        OptionalDouble x = value(a);
+        OptionalDouble y = value(b);
+        if (x.isEmpty() || y.isEmpty()) {
+            return false;
+        }
+        double turns = (x.getAsDouble() - y.getAsDouble()) / (2 * Math.PI);
+        return Math.abs(turns - Math.rint(turns)) < 1e-12;
+    }
+
     private boolean hasVariable(Expression<E> expression) {
         return Simplifier.contains(expression, v -> v.getName().equals(variable));
     }
@@ -1396,7 +1773,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
     }
 
-    private static <F extends AlgebraicElement<F>> void variables(Expression<F> expression, AlgebraicStructure<F> structure, Set<String> result) {
+    static <F extends AlgebraicElement<F>> void variables(Expression<F> expression, AlgebraicStructure<F> structure, Set<String> result) {
         if (expression instanceof Variable<F> variable) {
             if (structure.getConstant(variable.getName()).isEmpty()) {
                 result.add(variable.getName());

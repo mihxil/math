@@ -58,7 +58,7 @@ class NotebookTest {
         "D[RootSum[α^4 + 1, -α * ln(x - α) / 4], x] | 1 / (x⁴ + 1)",
         "Integrate[x * exp(x), x]              | x exp(x) - exp(x)",
         "Integrate[x exp(x^2), x]              | exp(x²) / 2",
-        "Integrate[1 / (x ln(x)), x]           | ln(ln(x))",
+        "Integrate[1 / (x ln(x)), x]           | 'ln(|ln(x)|)'",
         "sin(x)^4 - cos(x)^4                   | -cos(2 x)",
         "D[Integrate[1 / (x^2 - 1), x], x]     | 1 / ((x + 1) (x - 1))",
     })

@@ -29,6 +29,7 @@ import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.operators.*;
 import org.meeuw.math.uncertainnumbers.Uncertain;
@@ -500,7 +501,123 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (g > 1) {
             return zerosOfPower(c, g, x.get(), variable);
         }
+        if (degree == 4) {
+            Optional<List<Expression<E>>> quartic = quartic(c, x.get(), variable);
+            if (quartic.isPresent()) {
+                return quartic.get();
+            }
+        }
         throw new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly");
+    }
+
+    /**
+     * The zeros of {@code x⁴ + a x³ + b x² + c x + d}, by the method of Ferrari: with {@code x = y - a / 4} it is
+     * {@code y⁴ + p y² + q y + r}, which, for a positive zero {@code m} of the resolvent cubic
+     * {@code 8 m³ + 8 p m² + (2 p² - 8 r) m - q²}, is {@code (y² + p / 2 + m)² - 2 m (y - q / (4 m))²}: the product of
+     * {@code y² ± √(2 m) y + p / 2 + m ∓ q / (2 √(2 m))}, of which the zeros are
+     * {@code y = (∓√(2 m) ± √(-2 p - 2 m ± 2 q / √(2 m))) / 2}. Of real numbers only the real ones. Empty if the
+     * resolvent can't be solved exactly, or has no positive zero (then {@code q = 0}, and it is a polynomial in
+     * {@code y²}).
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Quartic_function#Ferrari's_solution">Wikipedia: Quartic function,
+     * Ferrari's solution</a>
+     */
+    private Optional<List<Expression<E>>> quartic(List<E> coefficients, Expression<E> x, String variable) {
+        E leading = coefficients.get(4);
+        E a = DIVISION.apply(coefficients.get(3), leading);
+        E b = DIVISION.apply(coefficients.get(2), leading);
+        E c = DIVISION.apply(coefficients.get(1), leading);
+        E d = DIVISION.apply(coefficients.get(0), leading);
+        E a2 = MULTIPLICATION.apply(a, a);
+        E p = SUBTRACTION.apply(b, MULTIPLICATION.apply(fraction(3, 8), a2));
+        E q = ADDITION.apply(SUBTRACTION.apply(c, MULTIPLICATION.apply(fraction(1, 2), MULTIPLICATION.apply(a, b))),
+            MULTIPLICATION.apply(fraction(1, 8), MULTIPLICATION.apply(a2, a)));
+        E r = ADDITION.apply(SUBTRACTION.apply(ADDITION.apply(d, MULTIPLICATION.apply(fraction(-1, 4), MULTIPLICATION.apply(a, c))),
+                MULTIPLICATION.apply(fraction(3, 256), MULTIPLICATION.apply(a2, a2))),
+            MULTIPLICATION.apply(fraction(1, 16), MULTIPLICATION.apply(a2, b)));
+        if (isZero(q)) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> resolvent = new LinkedHashMap<>();
+        resolvent.put(Monomial.of(x, 3), integer(BigInteger.valueOf(8)));
+        resolvent.put(Monomial.of(x, 2), MULTIPLICATION.apply(integer(BigInteger.valueOf(8)), p));
+        E linear = SUBTRACTION.apply(MULTIPLICATION.apply(integer(BigInteger.TWO), MULTIPLICATION.apply(p, p)), MULTIPLICATION.apply(integer(BigInteger.valueOf(8)), r));
+        if (!isZero(linear)) {
+            resolvent.put(Monomial.of(x, 1), linear);
+        }
+        resolvent.put(Monomial.one(), NEGATION.apply(MULTIPLICATION.apply(q, q)));
+        List<Expression<E>> ms;
+        try {
+            ms = zeros(resolvent, variable);
+        } catch (UnsupportedOperationException e) {
+            return Optional.empty();
+        }
+        Expression<E> m = null;
+        double largest = 0;
+        for (Expression<E> candidate : ms) {
+            OptionalDouble v = realValue(candidate);
+            if (v.isPresent() && v.getAsDouble() > largest) {
+                largest = v.getAsDouble();
+                m = candidate;
+            }
+        }
+        if (m == null) {
+            return Optional.empty();
+        }
+        boolean real = structure instanceof ScalarField<?, ?>;
+        Expression<E> rootTwoM = simplified(new UnaryOperation<>(SQRT, new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.TWO)), m)));
+        Expression<E> shift = new Value<>(DIVISION.apply(a, integer(BigInteger.valueOf(4))));
+        List<Expression<E>> result = new ArrayList<>();
+        for (int sign : new int[]{1, -1}) {
+            // y² + s √(2 m) y + p / 2 + m - s q / (2 √(2 m)) = 0
+            Expression<E> discriminant = simplified(new BinaryOperation<>(ADDITION,
+                new BinaryOperation<>(SUBTRACTION, new Value<>(MULTIPLICATION.apply(integer(BigInteger.valueOf(-2)), p)), new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.TWO)), m)),
+                new BinaryOperation<>(DIVISION, new Value<>(MULTIPLICATION.apply(integer(BigInteger.valueOf(2L * sign)), q)), rootTwoM)));
+            OptionalDouble realValue = realValue(discriminant);
+            if (realValue.isEmpty()) {
+                return Optional.empty();
+            }
+            double value = realValue.getAsDouble();
+            Expression<E> minusB = sign > 0 ? new UnaryOperation<>(NEGATION, rootTwoM) : rootTwoM;
+            if (Math.abs(value) < 1e-12) {
+                result.add(simplified(new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(DIVISION, minusB, new Value<>(integer(BigInteger.TWO))), shift)));
+                continue;
+            }
+            if (value < 0 && real) {
+                continue;
+            }
+            Expression<E> root = new UnaryOperation<>(SQRT, discriminant);
+            for (Expression<E> y : List.of(new BinaryOperation<>(SUBTRACTION, minusB, root), new BinaryOperation<>(ADDITION, minusB, root))) {
+                result.add(simplified(new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(DIVISION, y, new Value<>(integer(BigInteger.TWO))), shift)));
+            }
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * The value of an expression without variables, if it is a real number: also of complex numbers of which the
+     * imaginary part is zero.
+     */
+    private OptionalDouble realValue(Expression<E> expression) {
+        try {
+            E value = simplified(expression).eval();
+            if (value instanceof AbstractComplexNumber<?, ?, ?, ?> complex) {
+                return Math.abs(complex.getImaginary().doubleValue()) < 1e-12 ? OptionalDouble.of(complex.getReal().doubleValue()) : OptionalDouble.empty();
+            }
+            if (value instanceof Number number) {
+                return OptionalDouble.of(number.doubleValue());
+            }
+            if (value instanceof Scalar<?> scalar) {
+                return OptionalDouble.of(scalar.doubleValue());
+            }
+        } catch (RuntimeException e) {
+            // no value
+        }
+        return OptionalDouble.empty();
+    }
+
+    private E fraction(long numerator, long denominator) {
+        return DIVISION.apply(integer(BigInteger.valueOf(numerator)), integer(BigInteger.valueOf(denominator)));
     }
 
     /**
@@ -544,9 +661,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * The zeros of a polynomial in x of which the coefficients are expressions, like {@code a x² - b}, in the same way as
-     * those with numbers: {@code ±√(b / a)}. As it is not known whether what is under a root is positive, there are
-     * always two square roots, also of real numbers, and it is not known either whether the coefficient of the highest
-     * power is zero, which is assumed not to be, like {@code Solve} of Mathematica does.
+     * those with numbers: {@code ±√(b / a)}. If it is not known whether what is under a root is positive, there are
+     * two square roots, also of real numbers. If it is a number, like {@code -√17 / 2 - 1 / 2}, of which the value is
+     * negative, there are none of real numbers. It is not known either whether the coefficient of the highest power is
+     * zero, which is assumed not to be, like {@code Solve} of Mathematica does.
      */
     private List<Expression<E>> zerosWithExpressions(Map<Monomial<E>, E> polynomial, Expression<E> x, String variable) {
         // the coefficients, by the power of x
@@ -569,8 +687,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (byPower.size() == 2 && byPower.containsKey(0L)) {
             // x = ⁿ√(-c₀ / cₙ) times the n-th roots of unity, the zeros of xⁿ - 1 (so of real numbers ±ⁿ√ if n is even)
             Expression<E> exponent = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(degree))));
-            Expression<E> root = simplified(new BinaryOperation<>(POWER,
-                new UnaryOperation<>(NEGATION, new BinaryOperation<>(DIVISION, c.get(0), c.get(degree))), exponent));
+            Expression<E> radicand = new UnaryOperation<>(NEGATION, new BinaryOperation<>(DIVISION, c.get(0), c.get(degree)));
+            if (degree % 2 == 0 && negativeNumber(radicand)) {
+                return List.of();
+            }
+            Expression<E> root = simplified(new BinaryOperation<>(POWER, radicand, exponent));
             Map<Monomial<E>, E> unity = new LinkedHashMap<>();
             unity.put(Monomial.of(x, degree), one);
             unity.put(Monomial.one(), NEGATION.apply(one));
@@ -585,7 +706,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (degree == 2) {
             Expression<E> discriminant = new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(MULTIPLICATION, c.get(1), c.get(1)),
                 new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.valueOf(4))), new BinaryOperation<>(MULTIPLICATION, c.get(0), c.get(2))));
-            Expression<E> root = new UnaryOperation<>(SQRT, discriminant);
+            if (negativeNumber(discriminant)) {
+                return List.of();
+            }
+            // factorized, so that a square factor comes out of the root, like 2 √(a² + b² - c²) of 4 a² + 4 b² - 4 c²
+            Expression<E> root = squareOut(discriminant);
             Expression<E> minusB = new UnaryOperation<>(NEGATION, c.get(1));
             Expression<E> twoA = new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.TWO)), c.get(2));
             return List.of(
@@ -597,6 +722,62 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     private Expression<E> simplified(Expression<E> expression) {
         return simplify(expression, structure);
+    }
+
+    /**
+     * The square root of a polynomial with rational coefficients, with the square factor of their content out of it:
+     * {@code 2 √(a² + b² - c²)} of {@code 4 a² + 4 b² - 4 c²}.
+     */
+    private Expression<E> squareOut(Expression<E> radicand) {
+        Expression<E> root = new UnaryOperation<>(SQRT, radicand);
+        Set<String> names = new TreeSet<>();
+        Solver.variables(radicand, structure, names);
+        Optional<MultivariatePolynomial> polynomial = multivariate(radicand, new ArrayList<>(names), structure);
+        if (polynomial.isEmpty() || polynomial.get().isZero()) {
+            return root;
+        }
+        RationalNumber content = polynomial.get().content().abs();
+        BigInteger numerator = squareRootOfSquarePart(content.getNumerator());
+        BigInteger denominator = squareRootOfSquarePart(content.getDenominator());
+        if (numerator.equals(BigInteger.ONE) && denominator.equals(BigInteger.ONE)) {
+            return root;
+        }
+        Expression<E> factor = new BinaryOperation<>(DIVISION, new Value<>(integer(numerator)), new Value<>(integer(denominator)));
+        Expression<E> rest = expand(new BinaryOperation<>(DIVISION, radicand, new IntPowerOperation<>(factor, new Value<>(integer(BigInteger.TWO)))), structure);
+        return new BinaryOperation<>(MULTIPLICATION, factor, new UnaryOperation<>(SQRT, rest));
+    }
+
+    /**
+     * The largest {@code k} of which {@code k²} divides {@code n}, by its prime factors up to {@code 1000}: our choice,
+     * to keep it cheap.
+     */
+    private static BigInteger squareRootOfSquarePart(BigInteger n) {
+        BigInteger result = BigInteger.ONE;
+        BigInteger rest = n;
+        for (long p = 2; p <= 1000 && rest.compareTo(BigInteger.ONE) > 0; p++) {
+            BigInteger square = BigInteger.valueOf(p * p);
+            while (rest.mod(square).signum() == 0) {
+                rest = rest.divide(square);
+                result = result.multiply(BigInteger.valueOf(p));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Whether the expression has no variables, only numbers and constants like {@code π}, and is negative, if it is of
+     * real numbers. Its value is calculated, and only less than zero beyond its rounding errors is negative: that is
+     * our choice.
+     */
+    private boolean negativeNumber(Expression<E> expression) {
+        if (!(structure instanceof ScalarField<?, ?>) || contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return false;
+        }
+        try {
+            return doubleValue(simplified(expression)) < -1e-12;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     /**
@@ -652,7 +833,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     private double doubleValue(Expression<E> expression) {
-        if (simplified(expression).eval() instanceof org.meeuw.math.numbers.Scalar<?> scalar) {
+        if (simplified(expression).eval() instanceof Scalar<?> scalar) {
             return scalar.doubleValue();
         }
         throw new UnsupportedOperationException("Not a real number: " + ExpressionFormatter.unicode(expression));
@@ -3996,6 +4177,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     /**
      * The zero of the structure, as an expression.
      */
+    /**
+     * The integer in the structure.
+     */
+    static <E extends AlgebraicElement<E>> E integer(long value, AlgebraicStructure<E> structure) {
+        return new Simplifier<>(structure).integer(BigInteger.valueOf(value));
+    }
+
     static <E extends AlgebraicElement<E>> Expression<E> zero(AlgebraicStructure<E> structure) {
         return new Value<>(new Simplifier<>(structure).zero);
     }

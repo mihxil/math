@@ -72,19 +72,23 @@ public class NotebookCli {
      */
     public static void main(String[] arguments) throws IOException {
         PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
+        main(arguments, out, new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)), System.console() != null);
+    }
+
+    static void main(String[] arguments, PrintStream out, BufferedReader in, boolean prompt) throws IOException {
         List<String> inputs = new ArrayList<>();
-        NotebookCli cli = new NotebookCli(out, System.console() != null, Path.of("."));
+        NotebookCli cli = new NotebookCli(out, prompt, Path.of("."));
         for (int i = 0; i < arguments.length; i++) {
             String argument = arguments[i];
             if (argument.equals("--field") && i + 1 < arguments.length && Notebook.FIELDS.containsKey(arguments[i + 1])) {
                 cli.field = arguments[++i];
             } else if (argument.equals("--format") && i + 1 < arguments.length && FORMATS.contains(arguments[i + 1])) {
                 cli.format = arguments[++i];
-            } else if (argument.startsWith("--")) {
-                out.println("Unknown option, or value, " + argument + ", see --help");
-                return;
             } else if (argument.equals("--help") || argument.equals("-h")) {
                 cli.help();
+                return;
+            } else if (argument.startsWith("--")) {
+                out.println("Unknown option, or value, " + argument + ", see --help");
                 return;
             } else {
                 inputs.add(argument);
@@ -102,7 +106,7 @@ public class NotebookCli {
         if (cli.prompt) {
             out.println("mihxil-math notebook, of " + cli.field + " numbers. :help for help, :quit to stop.");
         }
-        cli.run(new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8)));
+        cli.run(in);
     }
 
     /**

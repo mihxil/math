@@ -38,6 +38,29 @@ class NotebookCliTest {
         return bytes.toString(StandardCharsets.UTF_8).replace(System.lineSeparator(), "\n");
     }
 
+    private String main(String... arguments) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+        NotebookCli.main(arguments, out, new BufferedReader(new StringReader("")), false);
+        return bytes.toString(StandardCharsets.UTF_8).replace(System.lineSeparator(), "\n");
+    }
+
+    @Test
+    void help() throws IOException {
+        assertThat(main("--help")).startsWith("Enter expressions");
+        assertThat(main("-h")).startsWith("Enter expressions");
+    }
+
+    @Test
+    void unknownOption() throws IOException {
+        assertThat(main("--fields", "real")).isEqualTo("Unknown option, or value, --fields, see --help\n");
+    }
+
+    @Test
+    void inputsAsArguments() throws IOException {
+        assertThat(main("--field", "algebraic", "Solve[x^2 = -1]")).contains("x = -i");
+    }
+
     @Test
     void outputsCanBeUsedAgain() throws IOException {
         assertThat(run("""
