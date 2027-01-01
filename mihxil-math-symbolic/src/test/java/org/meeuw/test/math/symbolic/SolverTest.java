@@ -250,6 +250,12 @@ class SolverTest {
         "x + y = 1                                     | {{x = 1 - y}}",
         "x^2 + y^2 = 1; x + y = 3                      | {}",
         "x = 1; x = 2                                  | {}",
+        "x^2 + y + z = 1; x + y^2 + z = 1; x + y + z^2 = 1 | {{x = -√2 - 1, y = -√2 - 1, z = -√2 - 1}, {x = 0, y = 0, z = 1}, {x = 0, y = 1, z = 0}, {x = √2 - 1, y = √2 - 1, z = √2 - 1}, {x = 1, y = 0, z = 0}}",
+        "x * y = x; y^2 = 1                            | {{x = 0, y = -1}, {y = 1}}",
+        "x * y = 0                                     | {{x = 0}, {y = 0}}",
+        "x * z = 0; y * z = 0                          | {{x = 0, y = 0}, {z = 0}}",
+        "x * y * z = 0; x + y + z = 1                  | {{x = 1 - z, y = 0}, {x = 1 - y, z = 0}, {x = 0, y = 1 - z}}",
+        "(x - 1) * (y - 2) = 0; x + y = 4              | {{x = 1, y = 3}, {x = 2, y = 2}}",
     })
     void systems(String equations, String expected) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))

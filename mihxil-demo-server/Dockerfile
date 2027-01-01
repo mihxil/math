@@ -6,11 +6,16 @@
 # The page is the one of https://mihxil.github.io/math/DEMO.html, with its resources, as they are checked in.
 FROM eclipse-temurin:25-jre-alpine
 
-RUN addgroup -S demo && adduser -S -G demo demo
-WORKDIR /app
-COPY mihxil-demo-server/target/math-demo.jar demo-server.jar
+RUN addgroup -S demo && adduser -S -G demo demo \
+    && mkdir /work && chown demo:demo /work
+COPY mihxil-demo-server/target/math-demo.jar /app/demo-server.jar
+# where the notebook writes its plots, see below
+WORKDIR /work
 
 USER demo
 EXPOSE 8080
-# all addresses of the container, so that it can be reached from outside it
-ENTRYPOINT ["java", "-jar", "demo-server.jar", "8080", "-", "0.0.0.0"]
+ENTRYPOINT ["java", "-jar", "/app/demo-server.jar"]
+# by default the server, on all addresses of the container, so that it can be reached from outside it; other
+# arguments replace these, like 'notebook' for the notebook on the command line:
+#   docker run -it --rm -v "$PWD:/work" math-demo notebook
+CMD ["8080", "-", "0.0.0.0"]

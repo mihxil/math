@@ -19,6 +19,7 @@ import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
@@ -116,7 +117,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * first variable highest, is triangular: its last polynomials have only the last variable, which are solved for it,
      * like an equation in one variable, and the values found are substituted into those with the variable before it,
      * and so on. A variable that no polynomial of the basis starts with can have any value, and the others are then
-     * expressions of it, like {@code x = 1 - y} of {@code x + y = 1}. Other names in the equations are parameters, which
+     * expressions of it, like {@code x = 1 - y} of {@code x + y = 1}; also if the polynomials that start with it are all
+     * zero for the values of the variables after it, like {@code x} of {@code x y = x} and {@code y² = 1} for
+     * {@code y = 1}. Other names in the equations are parameters, which
      * come after the variables in the order, so that the solutions are expressions of them, like
      * {@code {x = (a + b) / 2, y = (a - b) / 2}} of {@code x + y = a} and {@code x - y = b}: generic solutions, that
      * may not be ones for some values of the parameters (like for which a denominator is zero), and there are none if
@@ -157,27 +160,107 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 throw new IllegalStateException("No value for " + name);
             }))
             .toList();
-        List<MultivariatePolynomial> basis = Groebner.basis(polynomials, names.size());
+        List<Map<String, Expression<F>>> partial = components(polynomials, variables, names.size(), unknowns, structure, 0);
+        List<List<Equation<F>>> result = new ArrayList<>();
+        for (Map<String, Expression<F>> values : partial) {
+            if (!differences.stream().allMatch(d -> vanishes(substitute(d, values), structure))) {
+                continue;
+            }
+            List<Equation<F>> solution = new ArrayList<>();
+            for (int v = 0; v < variables.size(); v++) {
+                if (values.containsKey(variables.get(v))) {
+                    solution.add(new Equation<>(unknowns.get(v), Simplifier.simplify(values.get(variables.get(v)), structure)));
+                }
+            }
+            if (!result.contains(solution)) {
+                result.add(solution);
+            }
+        }
+        // without the special cases of others, like {x = 0, z = 0} of {z = 0}
+        List<List<Equation<F>>> general = result.stream()
+            .filter(solution -> result.stream().noneMatch(other -> other != solution && specialCase(solution, other)))
+            .collect(Collectors.toCollection(ArrayList::new));
+        general.sort(Solver::compare);
+        return new SystemSolutions<>(List.copyOf(general), variables);
+    }
+
+    /**
+     * Whether the solution is a special case of the other: if the other has fewer equations, all of the solution, of
+     * which the values are numbers.
+     */
+    private static <F extends AlgebraicElement<F>> boolean specialCase(List<Equation<F>> solution, List<Equation<F>> other) {
+        return other.size() < solution.size() && solution.containsAll(other)
+            && other.stream().noneMatch(e -> Simplifier.contains(e.right(), v -> true));
+    }
+
+    /**
+     * The largest number of times that a system is split into cases by the factors of its polynomials. Our choice, as
+     * each case has its own Gröbner basis to calculate.
+     */
+    private static final int MAX_SPLITS = 8;
+
+    /**
+     * The values of the variables for which the polynomials are zero, found from their {@link Groebner Gröbner basis},
+     * see {@link #solve(List, List, AlgebraicStructure)}. If one of its polynomials has more than one factor, or a
+     * repeated one, like {@code x y} of {@code x y = 0}, the system is split into the cases of its factors: the basis
+     * with {@code x}, and the basis with {@code y}, of which the solutions are together those of the system. Then each
+     * case has its own variables that can have any value ({@code y} if {@code x = 0}, {@code x} if {@code y = 0}). The
+     * factor is not in the ideal of the basis already (else the polynomial would not be in a reduced basis), so that
+     * each case has a larger one, and it ends.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Primary_decomposition">Wikipedia: Primary decomposition</a>
+     */
+    private static <F extends AlgebraicElement<F>> List<Map<String, Expression<F>>> components(List<MultivariatePolynomial> polynomials, List<String> variables, int names, List<Variable<F>> unknowns, AlgebraicStructure<F> structure, int splits) {
+        List<MultivariatePolynomial> basis = Groebner.basis(polynomials, names);
         if (basis.stream().anyMatch(p -> Groebner.leadingVariable(p) < 0 || Groebner.leadingVariable(p) >= variables.size())) {
             // 1, or a condition on the parameters: no (generic) solutions
-            return new SystemSolutions<>(List.of(), variables);
+            return List.of();
         }
-        // the values found, from the last variable to the first
+        if (splits < MAX_SPLITS) {
+            for (MultivariatePolynomial p : basis) {
+                Map<MultivariatePolynomial, Integer> factors = MultivariatePolynomial.factor(p).factors();
+                if (factors.size() > 1 || factors.values().stream().anyMatch(e -> e > 1)) {
+                    List<Map<String, Expression<F>>> result = new ArrayList<>();
+                    for (MultivariatePolynomial factor : factors.keySet()) {
+                        List<MultivariatePolynomial> with = new ArrayList<>(basis);
+                        with.add(factor);
+                        result.addAll(components(with, variables, names, unknowns, structure, splits + 1));
+                    }
+                    return result;
+                }
+            }
+        }
+        return backSubstituted(basis, variables, unknowns, structure);
+    }
+
+    /**
+     * The values of the variables for which the polynomials of the Gröbner basis are zero: from the last variable to
+     * the first.
+     */
+    private static <F extends AlgebraicElement<F>> List<Map<String, Expression<F>>> backSubstituted(List<MultivariatePolynomial> basis, List<String> variables, List<Variable<F>> unknowns, AlgebraicStructure<F> structure) {
         List<Map<String, Expression<F>>> partial = new ArrayList<>();
         partial.add(new LinkedHashMap<>());
-        Set<String> free = new LinkedHashSet<>();
         for (int v = variables.size() - 1; v >= 0; v--) {
             int k = v;
             List<MultivariatePolynomial> starting = basis.stream().filter(p -> Groebner.leadingVariable(p) == k).toList();
             if (starting.isEmpty()) {
-                free.add(variables.get(v));
+                // it can have any value
                 continue;
             }
             List<Map<String, Expression<F>>> next = new ArrayList<>();
             for (Map<String, Expression<F>> values : partial) {
                 List<Expression<F>> substituted = new ArrayList<>();
                 for (MultivariatePolynomial p : starting) {
-                    substituted.add(Simplifier.simplify(substitute(Simplifier.primitiveExpression(p, unknowns, structure), values), structure));
+                    Expression<F> q = Simplifier.simplify(substitute(Simplifier.primitiveExpression(p, unknowns, structure), values), structure);
+                    // those that are zero for these values say nothing about it
+                    if (!(q instanceof Value<F> value && Simplifier.isZero(value.getValue(), structure))) {
+                        substituted.add(q);
+                    }
+                }
+                if (substituted.isEmpty()) {
+                    // for these values it can have any value
+                    next.add(values);
+                    continue;
                 }
                 // the one of the lowest degree in it is solved, the others checked
                 Expression<F> first = substituted.get(substituted.size() - 1);
@@ -191,23 +274,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             partial = next;
         }
-        List<List<Equation<F>>> result = new ArrayList<>();
-        for (Map<String, Expression<F>> values : partial) {
-            if (!differences.stream().allMatch(d -> vanishes(substitute(d, values), structure))) {
-                continue;
-            }
-            List<Equation<F>> solution = new ArrayList<>();
-            for (int v = 0; v < variables.size(); v++) {
-                if (!free.contains(variables.get(v))) {
-                    solution.add(new Equation<>(unknowns.get(v), Simplifier.simplify(values.get(variables.get(v)), structure)));
-                }
-            }
-            if (!result.contains(solution)) {
-                result.add(solution);
-            }
-        }
-        result.sort(Solver::compare);
-        return new SystemSolutions<>(List.copyOf(result), variables);
+        return partial;
     }
 
     private static <F extends AlgebraicElement<F>> Expression<F> substitute(Expression<F> expression, Map<String, Expression<F>> values) {
