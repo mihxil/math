@@ -38,6 +38,8 @@ import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.DIVISION;
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.MULTIPLICATION;
 
 class SimplifierTest {
 
@@ -377,6 +379,30 @@ class SimplifierTest {
         "(2 * i * x + 2 * i) / (x + 1)                ; 2 i",
     })
     void complexFactors(String formula, String expected) {
+        checkComplex(formula, expected);
+    }
+
+    /**
+     * Of complex numbers, fractions of numbers with rational parts and integers are in lowest terms, like the solutions
+     * of quadratic equations.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "2 - 4i   ; 10 ; (1 - 2i) / 5 ; (1 - 2i) x / 5",
+        "6 + 3i   ; 9  ; (2 + i) / 3  ; (2 + i) x / 3",
+        "3 + 0.5i ; 6  ; (6 + i) / 12 ; (6 + i) x / 12",
+        "2 + 4i   ; 2  ; 1 + 2i       ; (1 + 2i) x",
+        "1 + 2i   ; 5  ; (1 + 2i) / 5 ; (1 + 2i) x / 5",
+    })
+    void complexFractions(String numerator, String denominator, String expected, String expectedTimesX) {
+        ComplexNumbers field = ComplexNumbers.INSTANCE;
+        Expression<ComplexNumber> fraction = new BinaryOperation<>(DIVISION, new Value<>(field.fromString(numerator)), new Value<>(field.fromString(denominator)));
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(fraction, field))).isEqualTo(expected);
+        Expression<ComplexNumber> times = new BinaryOperation<>(MULTIPLICATION, fraction, new Variable<>("x", () -> field.one()));
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(times, field))).isEqualTo(expectedTimesX);
+    }
+
+    private static void checkComplex(String formula, String expected) {
         Expression<ComplexNumber> simplified = Simplifier.simplify(AST.formula(formula, ComplexNumbers.INSTANCE), ComplexNumbers.INSTANCE);
         assertThat(ExpressionFormatter.unicode(simplified)).isEqualTo(expected);
     }

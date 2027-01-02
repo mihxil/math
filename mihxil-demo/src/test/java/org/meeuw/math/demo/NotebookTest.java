@@ -166,7 +166,7 @@ class NotebookTest {
         "Factor[x^2 + 1]              | (x + i) (x - i)",
         "Solve[x^2 + 2 x + 5 = 0]     | {x = -1 - 2 i, x = -1 + 2 i}",
         "Solve[x^4 = 16]              | {x = -2, x = -2 i, x = 2 i, x = 2}",
-        "Solve[x^3 = 1]               | {x = -(i / 2) √3 - 1 / 2, x = (i / 2) √3 - 1 / 2, x = 1}",
+        "Solve[x^3 = 1]               | {x = -i √3 / 2 - 1 / 2, x = i √3 / 2 - 1 / 2, x = 1}",
         "N[Root[α^5 - α - 1, 2]]      | -0.764884433600585 - 0.352471546031726i",
     })
     void complex(String input, String expected) {

@@ -1674,6 +1674,67 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The sum with its terms that are complex numbers with rational parts divided by integers in lowest terms:
+     * {@code (2 - 4i) / 10} is {@code (1 - 2i) / 5}, and {@code (3 + i / 2) / 6} is {@code (6 + i) / 12}. The
+     * numerator has integer parts, of which, with the denominator, the greatest common divisor is 1.
+     */
+    private Map<Monomial<E>, E> complexFractionsReduced(Map<Monomial<E>, E> sum) {
+        Optional<E> i = imaginaryUnit();
+        if (i.isEmpty() || !divisible) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = null;
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Optional<RationalNumber[]> parts = complexParts(term.getValue());
+            if (parts.isEmpty() || parts.get()[1].isZero()) {
+                continue;
+            }
+            BigInteger divisor = BigInteger.ONE;
+            Map<Expression<E>, Long> symbolic = new LinkedHashMap<>();
+            for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
+                Optional<BigInteger[]> r = factor.getKey() instanceof Value<E> value && factor.getValue() < 0 && -factor.getValue() <= MAX_EXPONENT
+                    ? rational(value.getValue()).filter(v -> v[1].equals(BigInteger.ONE) && v[0].signum() > 0)
+                    : Optional.empty();
+                if (r.isPresent()) {
+                    divisor = divisor.multiply(r.get()[0].pow((int) -factor.getValue()));
+                } else {
+                    symbolic.put(factor.getKey(), factor.getValue());
+                }
+            }
+            if (divisor.equals(BigInteger.ONE)) {
+                // not divided by an integer: written as a fraction, see term
+                continue;
+            }
+            RationalNumber re = parts.get()[0].dividedBy(RationalNumber.of(divisor));
+            RationalNumber im = parts.get()[1].dividedBy(RationalNumber.of(divisor));
+            BigInteger lcm = lcm(re.getDenominator(), im.getDenominator());
+            BigInteger a = re.getNumerator().multiply(lcm.divide(re.getDenominator()));
+            BigInteger b = im.getNumerator().multiply(lcm.divide(im.getDenominator()));
+            if (lcm.equals(divisor) && RationalNumber.of(a).equals(parts.get()[0]) && RationalNumber.of(b).equals(parts.get()[1])) {
+                // in lowest terms already
+                continue;
+            }
+            E coefficient = ADDITION.apply(integer(a), MULTIPLICATION.apply(integer(b), i.get()));
+            if (!acceptable(coefficient)) {
+                continue;
+            }
+            if (result == null) {
+                result = new LinkedHashMap<>(sum);
+            }
+            result.remove(term.getKey());
+            Monomial<E> monomial = lcm.equals(BigInteger.ONE)
+                ? new Monomial<>(Collections.unmodifiableMap(symbolic))
+                : new Monomial<>(Collections.unmodifiableMap(symbolic)).times(Monomial.of(new Value<>(integer(lcm)), -1));
+            result.merge(monomial, coefficient, ADDITION::apply);
+        }
+        return result == null ? sum : result;
+    }
+
+    private static BigInteger lcm(BigInteger a, BigInteger b) {
+        return a.divide(a.gcd(b)).multiply(b);
+    }
+
+    /**
      * The sum with its roots of sums together, and, unless {@link #trigExpand expanded}, its squares of sines and cosines
      * reduced, and its multiple angles, see {@link #reducedSquares}, {@link #trigonometricFactors} and
      * {@link #doubleAngles}.
@@ -1688,7 +1749,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * fraction, and else as a sum of terms.
      */
     private Expression<E> written(Map<Monomial<E>, E> terms) {
-        Map<Monomial<E>, E> sum = contracted(terms);
+        Map<Monomial<E>, E> sum = complexFractionsReduced(contracted(terms));
         if (divisible) {
             long fractions = sum.keySet().stream()
                 .filter(monomial -> monomial.factors().values().stream().anyMatch(exponent -> exponent < 0))
@@ -5312,7 +5373,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * A term: its coefficient, unless it is {@code 1}, times the factors with a positive exponent, divided by those with a
      * negative one. Numbers first, then constants, like {@code π}, then the other variables, then the others, each by how
      * they are written. A coefficient that is a fraction of integers, exactly, is written as one, like {@code x² / 2},
-     * and not like {@code 0.5 x²}, also if the term is only a number, if {@code fractions}.
+     * and not like {@code 0.5 x²}, also if the term is only a number, if {@code fractions}. So is a complex number with
+     * parts that are fractions, unless the term is only a number: {@code i √3 / 2}, and not {@code 0.5i √3}.
      */
     private Expression<E> term(Monomial<E> monomial, E coefficient, boolean fractions) {
         List<Map.Entry<Expression<E>, Long>> factors = new ArrayList<>(monomial.factors().entrySet());
@@ -5324,6 +5386,21 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (fraction.isPresent()) {
             coefficient = integer(fraction.get().getNumerator());
             denominator = new Value<>(integer(fraction.get().getDenominator()));
+        } else if (!factors.isEmpty() && imaginaryUnit().isPresent()) {
+            // a complex number with parts that are fractions, like i √3 / 2, and not 0.5i √3
+            Optional<RationalNumber[]> parts = complexParts(coefficient);
+            if (parts.isPresent()) {
+                BigInteger lcm = lcm(parts.get()[0].getDenominator(), parts.get()[1].getDenominator());
+                if (!lcm.equals(BigInteger.ONE)) {
+                    E integral = ADDITION.apply(
+                        integer(parts.get()[0].getNumerator().multiply(lcm.divide(parts.get()[0].getDenominator()))),
+                        MULTIPLICATION.apply(integer(parts.get()[1].getNumerator().multiply(lcm.divide(parts.get()[1].getDenominator()))), imaginaryUnit().get()));
+                    if (acceptable(integral)) {
+                        coefficient = integral;
+                        denominator = new Value<>(integer(lcm));
+                    }
+                }
+            }
         }
         Expression<E> numerator = isOne(coefficient) && factors.stream().anyMatch(f -> f.getValue() > 0) ? null : new Value<>(coefficient);
         for (Map.Entry<Expression<E>, Long> factor : factors) {
