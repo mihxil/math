@@ -2046,51 +2046,8 @@ async findOnServer() {
 <details id="notebook_tips" class="tips">
 <summary class="title">Tips</summary>
 <div class="content">
-<div class="ulist">
-<ul>
-<li>
-<p><code class="try">D[x^2 * sin(x), x]</code> is the derivative to <code>x</code>, and they can be nested: <code class="try">D[D[x^3, x], x]</code></p>
-</li>
-<li>
-<p><code class="try">Integrate[x * exp(x), x]</code> is an integral to <code>x</code> (without a constant), of quotients of polynomials, like <code class="try">Integrate[1 / (x^2 + 1), x]</code>, of elementary functions, also times polynomials, of products of sines, cosines and exponentials, like <code class="try">Integrate[exp(x) * sin(x), x]</code>, and of square roots of quadratics, like <code class="try">Integrate[1 / sqrt(1 - x^2), x]</code></p>
-</li>
-<li>
-<p><code>Expand[&#8230;&#8203;]</code> multiplies it out, like <code class="try">Expand[(x + 1)^3]</code>, and <code>Factor[&#8230;&#8203;]</code> makes a product of factors of it, like <code class="try">Factor[x^3 - x]</code></p>
-</li>
-<li>
-<p><code>Together[&#8230;&#8203;]</code> makes one fraction of it, like <code class="try">Together[1 / x + 1 / (x + 1)]</code></p>
-</li>
-<li>
-<p><code>TrigExpand[&#8230;&#8203;]</code> expands sines and cosines of sums and multiples, like <code class="try">TrigExpand[sin(3 * x)]</code>, and <code>TrigReduce[&#8230;&#8203;]</code> makes products and powers of them into multiple angles, like <code class="try">TrigReduce[sin(x)^2]</code></p>
-</li>
-<li>
-<p><code>Solve[&#8230;&#8203;]</code> gives the solutions of an equation, like <code class="try">Solve[x^2 = 5]</code>: of real numbers the real ones, in ℚ̄ also the complex ones, like those of <code class="try">Solve[x^3 = 2]</code>. With more variables, say for which: <code class="try">Solve[a x^2 + b x + c = 0, x]</code>, and with functions, like <code class="try">Solve[sin(x) = 1/2]</code>, of which there are infinitely many solutions. Systems of polynomial equations are solved too, in braces, like <code class="try">Solve[{x^2 + y^2 = 1, x = y}]</code>, or with the variables to solve it for, like <code class="try">Solve[{x + y = a, x - y = b}, {x, y}]</code></p>
-</li>
-<li>
-<p><code>N[&#8230;&#8203;]</code> gives the value, if there are no variables, like <code class="try">N[sin(pi / 4)]</code></p>
-</li>
-<li>
-<p><code>Plot[&#8230;&#8203;]</code> draws it, like <code class="try">Plot[sin(x)]</code> (from -5 to 5), or more at once, in a range: <code class="try">Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]</code></p>
-</li>
-<li>
-<p>Factors can be multiplied without <code>*</code>, like in <code class="try">2 x (x + 1)</code>, but <code>2 -x</code> is a subtraction.</p>
-</li>
-<li>
-<p><code>%</code> is the last output, <code>%%</code> the one before, and <code>%3</code> is <code>Out[3]</code>. Clicking an output also enters it, and so does clicking an underlined example here.</p>
-</li>
-<li>
-<p>the arrow keys bring back what was entered before</p>
-</li>
-<li>
-<p>the numbers are real, or, if you choose ℚ̄, algebraic: then <code>i</code> is the imaginary unit, numbers and their square roots are exact, like <code class="try algebraic">sqrt(2) * sqrt(8)</code>, which is <code>4</code>, and <code class="try algebraic">sqrt(-4)</code>, which is <code>2 i</code>, and they are written with square roots and <code>i</code>, and other roots, like <code class="try algebraic">2^(1 / 3)</code>, which is <code>∛2</code>. <code>Factor</code> then also splits into factors of degree 1, like <code class="try algebraic">Factor[x^2 + 1]</code>, <code>Solve</code> gives the roots of cubics also with cube roots of complex numbers, like those of <code class="try algebraic">Solve[x^3 - 3 x + 1 = 0]</code>, and <code>N</code> gives their values, like <code class="try algebraic">N[(-1/2 + sqrt(3) i/2)^(1/3) + (-1/2 - sqrt(3) i/2)^(1/3)]</code>. There are no functions like <code>sin</code> then.</p>
-</li>
-<li>
-<p>if you choose 𝔸ᵣ, the numbers are the real algebraic numbers: exact too, but without <code>i</code>, so <code class="try real-algebraic">Solve[x^2 + 1 = 0]</code> has no solutions, and <code class="try real-algebraic">Solve[x^5 = x + 1]</code> has only one, which <code>N</code> calculates: <code class="try real-algebraic">N[Root[α^5 - α - 1, 1]]</code>.</p>
-</li>
-<li>
-<p>if you choose ℂ, the numbers are complex, with <code>i</code>, like <code class="try complex">(1 + 2 i)^2</code>, but not exact, as in ℝ, and there are functions like <code>sin</code> and <code>exp</code>. <code>Solve</code> then gives all roots, like those of <code class="try complex">Solve[x^3 = 2]</code>.</p>
-</li>
-</ul>
+<div class="paragraph">
+<p>The tips are filled in by <code>notebook.js</code>, with <code>Notebook.tips()</code>: the command line shows the same.</p>
 </div>
 </div>
 </details>
@@ -2109,54 +2066,7 @@ async findOnServer() {
   <label for="notebook_input">In[<span class="count">1</span>]:=</label>
   <input type="text" id="notebook_input" list="notebook_input-examples" autocomplete="off" placeholder="e.g. 2 x (x + 1) - x^2" />
   <datalist id="notebook_input-examples">
-    <option value="2 x (x + 1) - x^2">multiplied out and collected</option>
-    <option value="x / 3 + x / 6"></option>
-    <option value="x * x^2 / x"></option>
-    <option class="real" value="x * sin(x)^2 + x * cos(x)^2">sin² + cos² = 1</option>
-    <option value="(x^3 - x) / (x^2 + x)">common factors cancelled</option>
-    <option value="D[x^3 - 2 * x, x]">a derivative</option>
-    <option class="real" value="D[x * sin(x), x]">the product rule</option>
-    <option value="D[x / (x + 1), x]">the quotient rule</option>
-    <option class="real" value="D[exp(-x^2 / 2), x]">the chain rule</option>
-    <option value="D[x^x, x]"></option>
-    <option class="real" value="D[D[sin(x) * cos(x), x], x]">a second derivative</option>
-    <option value="D[a x^2 + b x + c, a]">to another variable</option>
-    <option class="real" value="Integrate[x^2 * sin(x), x]">an integral</option>
-    <option value="Integrate[1 / (x^2 - 1), x]">an integral by partial fractions</option>
-    <option class="real" value="Integrate[x exp(x^2), x]">an integral by substitution</option>
-    <option value="Integrate[x / (x^4 - 2), x]">an integral with algebraic numbers</option>
-    <option value="Integrate[1 / (x^3 + x + 1), x]">an integral as a sum over roots</option>
-    <option value="Expand[(x + 1)^3]">multiplied out</option>
-    <option value="Factor[x^4 - 1]">factors</option>
-    <option value="Factor[x^4 + 4]">irreducible factors</option>
-    <option value="Factor[x^3 - x * y^2]">factors of more variables</option>
-    <option value="Together[1 / x + 1 / (x + 1)]">one fraction</option>
-    <option value="Solve[x^2 - x = 1]">solutions of an equation</option>
-    <option value="Solve[a x^2 + b x + c = 0, x]">the quadratic formula</option>
-    <option class="real" value="Solve[sqrt(x + 1) = x - 1]">an equation with a square root</option>
-    <option class="real" value="Solve[sin(2 x) = 1]">a trigonometric equation</option>
-    <option class="real" value="Solve[x^3 - 3 x + 1 = 0]">a cubic with three real roots</option>
-    <option class="real" value="Solve[exp(2 x) - 3 exp(x) + 2 = 0]">an equation in exp(x)</option>
-    <option value="Solve[{x^2 + y^2 = 4, x^2 - y = 2}]">a system of equations</option>
-    <option class="algebraic" value="Solve[x^4 = 16]">in ℚ̄: complex solutions</option>
-    <option class="complex" value="Solve[x^3 = 1]">in ℂ: the roots of unity</option>
-    <option class="real-algebraic" value="Solve[x^6 = 2]">in 𝔸ᵣ: only real solutions</option>
-    <option class="real" value="N[sqrt(2) * pi]">a value</option>
-    <option value="sqrt(8 * x^2) / (sqrt(2) - 1)">square roots taken out</option>
-    <option value="16^(1 / 3) * 4^(1 / 3) + 2^(-1 / 3)">cube roots</option>
-    <option class="real" value="exp(2 * ln(x) + y)">e to the power of a logarithm</option>
-    <option class="real" value="sin(pi - x) + cos(5 * pi / 12)">exact trigonometric values</option>
-    <option class="real" value="exp(x)^2 * exp(-x) * x^y / x">powers together</option>
-    <option class="real" value="sin(x) / cos(x) + 2 * sin(x) * cos(x) + asin(1 / 2)">trigonometric identities</option>
-    <option class="real" value="Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]">a plot</option>
-    <option class="real" value="Plot[tan(x)]">a plot with asymptotes</option>
-    <option class="algebraic" value="(1 + 2 * i)^2">in ℚ̄: complex numbers</option>
-    <option class="algebraic" value="Factor[x^4 + 1]">in ℚ̄: factored into linear factors</option>
-    <option class="algebraic" value="Factor[x^3 + x + 1]">in ℚ̄: the roots of a cubic, by Cardano's formula</option>
-    <option class="algebraic" value="sqrt(-4) + sqrt(2) * sqrt(8)">in ℚ̄: exact square roots</option>
-    <option class="algebraic" value="1 / (sqrt(2) + sqrt(3))">in ℚ̄: a denominator without roots</option>
-    <option class="algebraic" value="1 / (1 + 2^(1 / 3))">in ℚ̄: a denominator without cube roots</option>
-    <option class="algebraic" value="sqrt(3 + 4 * i)">in ℚ̄: the square root of a complex number</option>
+    <!-- the examples of Notebook.EXAMPLES, filled by notebook.js -->
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
   <br />
@@ -3568,7 +3478,7 @@ BaseClass.service(<span class="string"><span class="delimiter">'</span><span cla
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2027-01-02 16:30:14 UTC
+Last updated 2027-01-02 16:42:47 UTC
 </div>
 </div>
 </body>
