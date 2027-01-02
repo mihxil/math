@@ -11,7 +11,7 @@ this directory (and don't compile again while it is running):
 [source,bash]
 ----
 make -j3 mihxil
-make -j3 sympy PYTHON=/path/to/venv/bin/python   # a virtual environment with sympy
+make -j3 sympy PYTHON=/path/to/venv/bin/python   # a virtual environment with sympy==1.15.0rc3
 make -j3 symja                                   # needs jbang
 make wolfram                                     # needs an activated Wolfram Engine (wolframscript -activate)
 make compare                                     # compares the solutions, when the others are finished
