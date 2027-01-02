@@ -32,6 +32,7 @@ Implemented with link:https://mihxil.github.io/math/[mihxil-math,window=_blank].
 = Calculator
 
 
+
 ++++
 <form id="calculator" class="demo">
   <label for="calculator_field">Field:</label>
@@ -101,6 +102,7 @@ Operators applied to a selection (e.g. the previous result) take that as operand
 </form>
 ++++
 
+// only on the dedicated page
 [%collapsible, title=java]
 ====
 This is the source code for the above.
@@ -602,13 +604,14 @@ public Result calculate(String input) {
 }
 ----
 ====
+// only on the dedicated page
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
 [source,javascript]
 ----
     constructor() {
-        super('#calculator', 'org.meeuw.math.demo.Calculator');
+        super('form#calculator', 'org.meeuw.math.demo.Calculator');
         // the keypad buttons are in the form too, so be explicit about which one submits
         this.button = this.form.querySelector('button[name=submit]');
         this.input = this.form.querySelector('#calculator_toparse');
@@ -1305,10 +1308,12 @@ This is the source code for the above.
 [#demo_expressionfinder]
 = Expression finder
 
+
 The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet,window=_blank]. Solving the '24 flippo game'.
 
 Give the desired outcome number, and a few input numbers, and it will find the possible ways to get it using those input numbers.
 
+// only on the dedicated page
 [NOTE]
 ====
 This combines several aspects of this project:
@@ -1321,6 +1326,7 @@ This combines several aspects of this project:
 - Besides addition, subtraction, multiplication and division it uses powers, with an integer exponent of at most 100, like `2 ^ 3`.
 ====
 
+// only on the dedicated page
 [NOTE]
 ====
 This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.
@@ -1370,6 +1376,7 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
 </form>
 ++++
 
+// only on the dedicated page
 [%collapsible, title=java source code]
 ====
 This is the source code for the above.
@@ -1867,6 +1874,7 @@ public  class ExpressionFinder<E extends RingElement<E>> {
 }
 ----
 ====
+// only on the dedicated page
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -1953,6 +1961,7 @@ async findOnServer() {
 [#demo_notebook]
 = Notebook
 
+
 A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, integrated, multiplied out, factored and put together as one fraction, see link:{site}#_math_symbolic[`mihxil-math-symbolic`,window=_blank]. Enter one, and it is simplified, or ask for something else:
 
 [#notebook_tips.tips%collapsible]
@@ -1980,13 +1989,19 @@ The tips are filled in by `notebook.js`, with `Notebook.tips()`: the command lin
     <!-- the examples of Notebook.EXAMPLES, filled by notebook.js -->
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
+  <button type="button" id="notebook_save" title="download the inputs and outputs as a text file, that can be loaded again">save</button>
+  <button type="button" id="notebook_load" title="replace the cells by those of a saved notebook, evaluated again">load</button>
+  <input type="file" id="notebook_file" accept=".txt,text/plain" hidden />
   <br />
   <output id="notebook_output" for="notebook_input"></output>
 </form>
 ++++
 
+A notebook can be saved, as a text file with the inputs, and the outputs as comments, and loaded again: then the inputs are evaluated again.
+
 It can also be used on the command line, with the jar of the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server#notebook[demo server,window=_blank]. That performs better.
 
+// only on the dedicated page
 [%collapsible, title=java source code]
 ====
 This is the java the demo calls, in the browser, or on the server.
@@ -2052,6 +2067,7 @@ static <E extends AlgebraicElement<E>> Expression<E> expression(String input, Al
 ----
 ====
 
+// only on the dedicated page
 [%collapsible, title=javascript]
 ====
 [source,javascript]
@@ -2063,17 +2079,12 @@ async onSubmit(Notebook) {
     }
     try {
         const result = JSON.parse(await Notebook.evaluate(this.substituted(entered), this.field.value));
-        this.inputs.push(entered);
-        // a plot has no formula: it can't be used in another input
-        this.outputs.push(result.formula ?? null);
-        this.cell(this.outputs.length, entered, result);
+        this.add(entered, this.field.value, result);
         this.input.value = '';
         this.input.classList.remove('invalid');
         this.output.value = '';
     } catch (error) {
-        console.log(error);
-        // a java exception, or, from the server, an Error
-        this.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
+        await this.error(error);
         this.input.classList.add('invalid');
     }
 }
@@ -2103,6 +2114,7 @@ substituted(text) {
 
 [#demo_dynamicdate]
 = Dynamic date parsing
+
 
 The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module contains a 'dynamic' date parser. I dusted this off from old link:https://www.mmbase.org[mmbase,window=_blank] code.
 
@@ -2195,6 +2207,7 @@ The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module c
 </form>
 ++++
 
+// only on the dedicated page
 [%collapsible, title=java source code]
 ====
 This is the java the demo calls, in the browser, or on the server.
@@ -2250,6 +2263,7 @@ public class DateParser {
 ----
 ====
 
+// only on the dedicated page
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -2277,6 +2291,7 @@ async onSubmit(DateParser){
 
 [#demo_unitconverter]
 = Physical value converter
+
 
 Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to the units of all kinds of link:{site}#_systems_of_measurements[systems of measurements,window=_blank].
 
@@ -2421,6 +2436,7 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
 </form>
 ++++
 
+// only on the dedicated page
 [%collapsible, title=java source code]
 ====
 This is the source code for the above.
@@ -3017,6 +3033,7 @@ public class UnitConverter {
 }
 ----
 ====
+// only on the dedicated page
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -3080,6 +3097,7 @@ table(rows) {
 
 [#demo_shapes]
 = Shapes
+
 
 Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_blank] itself, running in your browser. Drag a turning shape to turn it, click it (or press space) to pause it.
 
@@ -3223,6 +3241,7 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
 </form>
 ++++
 
+// only on the dedicated page
 [%collapsible, title=java]
 ====
 The link:https://github.com/mihxil/math/blob/main/mihxil-demo/src/main/java/org/meeuw/math/demo/Shapes.java[java,window=_blank] that draws the shapes is mostly about the settings of the form. This is where it has `mihxil-shapes` draw a solid, after it worked out how large and where, so that it fills the drawing:
@@ -3318,6 +3337,7 @@ document.addFigure(unitFigure.times(s), b -> {
 });
 ----
 ====
+// only on the dedicated page
 [%collapsible, title=javascript]
 ====
 Most of the link:https://github.com/mihxil/math/blob/main/mihxil-demo/resources/js/shapes.js[javascript,window=_blank] is about the form, and about showing the drawing: turning, pausing, colors. This is where it has java draw the shape:
