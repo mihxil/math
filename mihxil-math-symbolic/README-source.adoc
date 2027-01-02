@@ -1,5 +1,6 @@
 [#_math_symbolic]
-= math symbolic <<_math_symbolic,math symbolic>>
+= math symbolic
+<<_math_symbolic,math symbolic>>
 :toc:
 
 
