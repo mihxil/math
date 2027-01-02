@@ -18,6 +18,7 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.symbolic.ModularGcd.Univariate;
@@ -116,7 +117,7 @@ final class ModularHensel {
         BigInteger modulus = BigInteger.ONE;
         long p = FIRST_PRIME;
         int primes = 0;
-        for (int tried = 0; tried < 2 * MAX_PRIMES && primes < MAX_PRIMES; tried++, p = ModularGcd.previousPrime(p)) {
+        for (int tried = 0; tried < 2 * MAX_PRIMES && primes < MAX_PRIMES; tried++, p = IntegerUtils.previousPrime(p)) {
             Optional<Image> image = image(p);
             if (image.isEmpty()) {
                 continue;

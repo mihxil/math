@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigInteger;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongConsumer;
 import java.util.stream.LongStream;
 import java.util.stream.StreamSupport;
@@ -186,7 +187,21 @@ public final class IntegerUtils {
     }
 
     /**
-     * Simple prime test. 6k ± 1 optimization only. Not suitable for (very) large numbers.
+     * Below this, {@link #isPrime(long)} divides by the candidates {@code 6k ± 1}, and above it, it uses the test of
+     * Miller–Rabin. Our choice.
+     */
+    private static final long TRIAL_DIVISION_LIMIT = 1L << 24;
+
+    /**
+     * The bases with which the test of Miller–Rabin is exact for every {@code long}: the primes up to {@code 37}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test#Testing_against_small_sets_of_bases">Wikipedia: Miller–Rabin primality test, Testing against small sets of bases</a>
+     */
+    private static final long[] MILLER_RABIN_BASES = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37};
+
+    /**
+     * Whether the number is prime: of small numbers by trial division by {@code 6k ± 1}, of larger ones by the test of
+     * Miller–Rabin, with bases for which it is exact for every {@code long}, see {@link #MILLER_RABIN_BASES}.
      * @param n an integer to test for primeness
      * @return whether the argument is prime or not
      */
@@ -196,6 +211,9 @@ public final class IntegerUtils {
         } else if (n % 2 == 0 || n % 3 == 0) {
             return false;
         }
+        if (n >= TRIAL_DIVISION_LIMIT) {
+            return millerRabin(n);
+        }
         long i = 5;
         while (i * i <= n) {
             if (n % i == 0 || n % (i + 2) == 0) {
@@ -204,6 +222,65 @@ public final class IntegerUtils {
             i += 6;
         }
         return true;
+    }
+
+    /**
+     * The test of Miller–Rabin of an odd {@code n > 37}, with the bases {@link #MILLER_RABIN_BASES}: {@code n - 1 = d 2ˢ},
+     * with {@code d} odd, and {@code n} is prime if for each base {@code a}, {@code aᵈ ≡ 1}, or {@code a^(d 2ʳ) ≡ -1}
+     * for some {@code r < s}, modulo {@code n}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test">Wikipedia: Miller–Rabin primality test</a>
+     */
+    private static boolean millerRabin(long n) {
+        BigInteger bn = BigInteger.valueOf(n);
+        BigInteger minusOne = bn.subtract(BigInteger.ONE);
+        int s = minusOne.getLowestSetBit();
+        BigInteger d = minusOne.shiftRight(s);
+        for (long a : MILLER_RABIN_BASES) {
+            BigInteger x = BigInteger.valueOf(a).modPow(d, bn);
+            if (x.equals(BigInteger.ONE) || x.equals(minusOne)) {
+                continue;
+            }
+            boolean composite = true;
+            for (int r = 1; r < s; r++) {
+                x = x.multiply(x).mod(bn);
+                if (x.equals(minusOne)) {
+                    composite = false;
+                    break;
+                }
+            }
+            if (composite) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The primes that {@link #previousPrime} found: the same ones are asked for again and again, as by modular
+     * algorithms, which use the primes below {@code 2³¹} one after another.
+     */
+    private static final Map<Long, Long> PREVIOUS_PRIMES = new ConcurrentHashMap<>();
+
+    /**
+     * The largest prime below {@code n}. Remembered, see {@link #PREVIOUS_PRIMES}.
+     *
+     * @param n a number larger than {@code 2}
+     * @return the largest prime smaller than it
+     * @throws IllegalArgumentException if there is none, if {@code n ≤ 2}
+     * @since 1.1
+     */
+    public static long previousPrime(long n) {
+        if (n <= 2) {
+            throw new IllegalArgumentException("There is no prime below " + n);
+        }
+        return PREVIOUS_PRIMES.computeIfAbsent(n, m -> {
+            long candidate = m - 1;
+            while (!isPrime(candidate)) {
+                candidate--;
+            }
+            return candidate;
+        });
     }
 
     public static long nextPrime(long n) {

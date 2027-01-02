@@ -146,6 +146,33 @@ class IntegerUtilsTest {
     }
 
 
+    /**
+     * Above {@code 2²⁴}, by the test of Miller–Rabin: the composites are strong pseudoprimes to the bases up to
+     * {@code 7} and {@code 17}, and a Fermat number.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "16777259, true",
+        "2147483647, true",
+        "2305843009213693951, true",
+        "9223372036854775783, true",
+        "3215031751, false",
+        "341550071728321, false",
+        "4294967297, false",
+    })
+    void isPrimeOfLargeNumbers(long n, boolean prime) {
+        assertThat(IntegerUtils.isPrime(n)).isEqualTo(prime);
+    }
+
+    @Test
+    void previousPrime() {
+        assertThat(IntegerUtils.previousPrime(3)).isEqualTo(2);
+        assertThat(IntegerUtils.previousPrime(100)).isEqualTo(97);
+        assertThat(IntegerUtils.previousPrime(2147483647L)).isEqualTo(2147483629L);
+        assertThat(IntegerUtils.previousPrime(16777259L)).isEqualTo(16777213L);
+        assertThatThrownBy(() -> IntegerUtils.previousPrime(2)).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test
     void nextPrime() {
         assertThat(IntegerUtils.nextPrime(1)).isEqualTo(2);

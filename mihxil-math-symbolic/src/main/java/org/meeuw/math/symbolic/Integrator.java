@@ -66,6 +66,36 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     private final Expression<E> one;
     private int depth = 0;
 
+    /**
+     * The integrals that were found, that are being calculated, and that could not be found, and at what depth, shared
+     * with the integrators of substitutions. Remembered so that an integral that leads back to itself, like
+     * {@code ∫ x² atan(x)²}, which is not elementary, fails, instead of being tried again and again, until
+     * {@link #MAX_DEPTH}. Our choice.
+     */
+    private Memory<E> memory = new Memory<>();
+
+    private record Key<E extends AlgebraicElement<E>>(String variable, Expression<E> expression) {
+    }
+
+    /**
+     * Stands for the variable in the integrals in {@link Memory}, so that {@code ∫ f(u) du} is known as {@code ∫ f(x) dx}:
+     * substitutions that lead back, like {@code u = ln(x² + 1)} and then {@code v = √(exp(u) - 1)}, which is {@code x},
+     * give the same integral of another variable.
+     */
+    private static final String REMEMBERED = "#x";
+
+    private static final class Memory<E extends AlgebraicElement<E>> {
+        private final Map<Key<E>, Expression<E>> found = new HashMap<>();
+        private final Map<Key<E>, Integer> failed = new HashMap<>();
+        private final Set<Key<E>> calculating = new HashSet<>();
+        private final Map<Key<E>, Optional<Expression<E>>> inverses = new HashMap<>();
+        /**
+         * How often an integral was found that was being calculated: failures after that may be because of it, and are
+         * not remembered.
+         */
+        private long cycles = 0;
+    }
+
     @SuppressWarnings("unchecked")
     private Integrator(Variable<E> variable, AlgebraicStructure<E> structure) {
         if (!(structure instanceof AdditiveMonoid<?> additive) || !(structure instanceof MultiplicativeMonoid<?> multiplicative)) {
@@ -317,6 +347,38 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (!depends(expression)) {
             return times(expression, variable);
         }
+        Variable<E> remembered = new Variable<>(REMEMBERED, () -> {
+            throw new IllegalStateException("No value for " + REMEMBERED);
+        });
+        Key<E> key = new Key<>(REMEMBERED, replace(expression, variable, remembered));
+        Expression<E> found = memory.found.get(key);
+        if (found != null) {
+            return replace(found, remembered, variable);
+        }
+        Integer failedAt = memory.failed.get(key);
+        if (failedAt != null && depth >= failedAt) {
+            throw new IllegalArgumentException("Can't integrate " + ExpressionFormatter.unicode(expression));
+        }
+        if (!memory.calculating.add(key)) {
+            memory.cycles++;
+            throw new IllegalArgumentException("Can't integrate " + ExpressionFormatter.unicode(expression) + ", which leads to itself");
+        }
+        long cycles = memory.cycles;
+        try {
+            Expression<E> result = calculated(expression);
+            memory.found.put(key, replace(result, variable, remembered));
+            return result;
+        } catch (IllegalArgumentException e) {
+            if (memory.cycles == cycles) {
+                memory.failed.merge(key, depth, Math::min);
+            }
+            throw e;
+        } finally {
+            memory.calculating.remove(key);
+        }
+    }
+
+    private Expression<E> calculated(Expression<E> expression) {
         Optional<Simplifier.RationalFunction> rational = simplifier.rationalFunction(expression, name);
         if (rational.isPresent()) {
             return rational(rational.get().numerator(), rational.get().denominator());
@@ -491,6 +553,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         Expression<E> rootQ = new UnaryOperation<>(SQRT, inU);
         Integrator<E> inner = new Integrator<>(u, structure);
         inner.depth = depth + 1;
+        inner.memory = memory;
         inner.reciprocalSubstitution = false;
         Expression<E> integral = null;
         // √q = √Q / u, or, with √Q = Q / √Q, so that √Q is only in denominators, √q = Q / (u √Q)
@@ -653,6 +716,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         Integrator<E> inner = new Integrator<>(substitute, structure);
         inner.depth = depth + 1;
+        inner.memory = memory;
         try {
             return Optional.of(Simplifier.simplify(inner.integral(simplified), structure));
         } catch (IllegalArgumentException | UnsupportedOperationException e) {
@@ -768,6 +832,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 Integrator<E> inner = new Integrator<>(substitute, structure);
                 // so that substituting again and again ends
                 inner.depth = depth + 1;
+                inner.memory = memory;
                 Expression<E> raw = inner.integral(inU);
                 Expression<E> integral = Simplifier.simplify(raw, structure);
                 Expression<E> result;
@@ -826,6 +891,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         try {
             Integrator<E> inner = new Integrator<>(substitute, structure);
             inner.depth = depth + 1;
+        inner.memory = memory;
             Expression<E> integral = Simplifier.simplify(inner.integral(Simplifier.simplify(inU, structure)), structure);
             Expression<E> root = new BinaryOperation<>(POWER, variable, divide(one, constant(integer(lcm))));
             Expression<E> result = Simplifier.simplify(Simplifier.substitute(integral, uName, root), structure);
@@ -1052,6 +1118,17 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (!(g instanceof UnaryOperation<E> unary) || (unary.getOperator() != LN && unary.getOperator() != SQRT && unary.getOperator() != EXP)) {
             return Optional.empty();
         }
+        // the same substitutions are tried again and again, and solving them takes long
+        Key<E> key = new Key<>(name + " " + u.getName(), g);
+        Optional<Expression<E>> known = memory.inverses.get(key);
+        if (known == null) {
+            known = solvedInverse(g, u);
+            memory.inverses.put(key, known);
+        }
+        return known;
+    }
+
+    private Optional<Expression<E>> solvedInverse(Expression<E> g, Variable<E> u) {
         try {
             List<Equation<E>> solutions = Solver.solve(new Equation<>(g, u), name, structure).equations();
             if (solutions.isEmpty() || solutions.size() > 2) {

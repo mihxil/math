@@ -139,11 +139,13 @@ public interface AlgebraicStructure<E extends AlgebraicElement<E>> extends Rando
      */
     @SuppressWarnings("unchecked")
     default Optional<E> getConstant(String symbol) {
-        try {
-            Method m = getClass().getMethod(CONSTANT_LETTERS.getOrDefault(symbol, symbol));
-            return Optional.of((E) m.invoke(this));
-        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException ignored) {
+        Optional<Method> method = ConstantMethods.of(getClass(), CONSTANT_LETTERS.getOrDefault(symbol, symbol));
+        if (method.isPresent()) {
+            try {
+                return Optional.of((E) method.get().invoke(this));
+            } catch (InvocationTargetException | IllegalAccessException ignored) {
 
+            }
         }
         try {
             return Optional.of(fromString(symbol));

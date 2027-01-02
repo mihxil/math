@@ -18,6 +18,7 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.symbolic.MultivariatePolynomial.Exponents;
 
@@ -67,7 +68,7 @@ final class ModularGcd {
         BigInteger modulus = null;
         int[] leading = null;
         long p = FIRST_PRIME;
-        for (int tried = 0; tried < MAX_PRIMES; tried++, p = previousPrime(p)) {
+        for (int tried = 0; tried < MAX_PRIMES; tried++, p = IntegerUtils.previousPrime(p)) {
             BigInteger prime = BigInteger.valueOf(p);
             if (la.mod(prime).signum() == 0 || lb.mod(prime).signum() == 0) {
                 continue;
@@ -505,16 +506,6 @@ final class ModularGcd {
         return -1;
     }
 
-    /**
-     * The largest prime below the odd {@code n}.
-     */
-    static long previousPrime(long n) {
-        long candidate = n - 2;
-        while (!BigInteger.valueOf(candidate).isProbablePrime(30)) {
-            candidate -= 2;
-        }
-        return candidate;
-    }
 
     /**
      * Polynomials in one variable modulo a prime, as arrays of their coefficients, of {@code y⁰} first, without zeros

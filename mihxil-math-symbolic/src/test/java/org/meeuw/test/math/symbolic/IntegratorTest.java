@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -383,7 +384,10 @@ class IntegratorTest {
         "(x - 1) * exp(2 * x) / x^2",
         "sqrt(x^3 + 1)",
         "decimal(x)",
+        "atan(x)^2",
+        "x^2 * atan(x)^2",
     })
+    @Timeout(10)
     void unknown(String formula) {
         assertThatThrownBy(() -> Integrator.integral(AST.formula(formula, RealField.INSTANCE), "x", RealField.INSTANCE))
             .isInstanceOf(IllegalArgumentException.class);
