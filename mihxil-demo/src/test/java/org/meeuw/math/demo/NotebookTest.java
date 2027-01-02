@@ -15,6 +15,7 @@
  */
 package org.meeuw.math.demo;
 
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -366,5 +367,55 @@ class NotebookTest {
     void tipsAndExamplesAsJson() {
         assertThat(Notebook.tips()).startsWith("[\"$D[x^2 * sin(x), x]$").endsWith("\"]");
         assertThat(Notebook.examples()).startsWith("[{\"input\":\"2 x (x + 1) - x^2\",\"description\":\"multiplied out and collected\",\"field\":null}");
+    }
+
+    @Test
+    void writeAndRead() {
+        String text = """
+            # mihxil-math notebook
+            :field real
+            x^2 sin(x)
+            # Out[1]= x² sin(x)
+            D[%, x]
+            # Out[2]= x² cos(x) + 2 x sin(x)
+            :field algebraic
+            sqrt(-4)
+            # Out[3]= 2 i
+            """;
+        List<Notebook.Cell> cells = Notebook.read(text);
+        assertThat(cells).extracting(Notebook.Cell::input).containsExactly("x^2 sin(x)", "D[%, x]", "sqrt(-4)");
+        assertThat(cells).extracting(Notebook.Cell::field).containsExactly("real", "real", "algebraic");
+        assertThat(cells.get(1).result().text()).isEqualTo("x² cos(x) + 2 x sin(x)");
+        assertThat(Notebook.write(cells)).isEqualTo(text);
+    }
+
+    @Test
+    void readWithoutComments() {
+        assertThat(Notebook.read("x + x\n\n%1 * 2\n")).extracting(cell -> cell.result().text()).containsExactly("2 x", "4 x");
+    }
+
+    @Test
+    void readErrors() {
+        assertThatThrownBy(() -> Notebook.read("x\n%5\n")).isInstanceOf(IllegalArgumentException.class)
+            .hasMessage("Line 2: There is no Out[5]");
+        assertThatThrownBy(() -> Notebook.read(":format latex\n")).hasMessage("Line 1: Only :field can be in a notebook, not :format latex");
+        assertThatThrownBy(() -> Notebook.read(":field rational\n")).hasMessageStartingWith("Line 1: Unknown field rational");
+    }
+
+    @Test
+    void saveAndLoad() {
+        String saved = Notebook.save("real\tx + x\t2 x\nreal\tPlot[x, {x, 0, 1}]\tx, for x from 0 to 1\n");
+        assertThat(saved).isEqualTo("""
+            # mihxil-math notebook
+            :field real
+            x + x
+            # Out[1]= 2 x
+            Plot[x, {x, 0, 1}]
+            # Out[2]= x, for x from 0 to 1
+            """);
+        String loaded = Notebook.load(saved);
+        assertThat(loaded).startsWith("[{\"input\":\"x + x\",\"field\":\"real\",\"mathml\":")
+            .contains("\"input\":\"Plot[x, {x, 0, 1}]\",\"field\":\"real\",\"svg\":\"<svg");
+        assertThatThrownBy(() -> Notebook.save("x + x\n")).isInstanceOf(IllegalArgumentException.class);
     }
 }

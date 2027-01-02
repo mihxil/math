@@ -167,4 +167,47 @@ class NotebookCliTest {
             .contains("Out[1] is a plot, not an expression");
         assertThat(Files.readString(directory.resolve("plot-1.svg"))).startsWith("<svg");
     }
+
+    @Test
+    void saveAndLoad() throws IOException {
+        assertThat(run("""
+            :field algebraic
+            sqrt(-4)
+            % * i
+            :save notebook.txt
+            """)).endsWith("Saved 2 cells to " + directory.resolve("notebook.txt") + "\n");
+        assertThat(Files.readString(directory.resolve("notebook.txt"))).isEqualTo("""
+            # mihxil-math notebook
+            :field algebraic
+            sqrt(-4)
+            # Out[1]= 2 i
+            % * i
+            # Out[2]= -2
+            """);
+        assertThat(run("""
+            x
+            :load notebook.txt
+            %1
+            """)).isEqualTo("""
+            In[1]:= x
+            Out[1]= x
+            In[1]:= sqrt(-4)
+            Out[1]= 2 i
+            In[2]:= % * i
+            Out[2]= -2
+            The field is algebraic
+            In[3]:= %1
+            Out[3]= 2 i
+            """);
+    }
+
+    @Test
+    void savedNotebookAsInput() throws IOException {
+        Files.writeString(directory.resolve("notebook.txt"), "# a comment\nx + x\n# Out[1]= 2 x\n");
+        assertThat(run(Files.readString(directory.resolve("notebook.txt")))).isEqualTo("""
+            In[1]:= x + x
+            Out[1]= 2 x
+            """);
+        assertThat(run(":load missing.txt\n")).startsWith("Could not load ");
+    }
 }

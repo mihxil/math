@@ -274,18 +274,180 @@ public class Notebook {
     @Path("evaluate")
     @Produces(MediaType.APPLICATION_JSON)
     public static String evaluate(@QueryParam("input") @DefaultValue("") String input, @QueryParam("field") @DefaultValue("real") String field) {
-        Result result = result(input, field);
+        return Json.of(fields(result(input, field)));
+    }
+
+    private static Map<String, Object> fields(Result result) {
         if (result.svg() != null) {
-            return Json.of(Json.fields(
+            return Json.fields(
                 "svg", result.svg(),
                 "text", result.text()
-            ));
+            );
         }
-        return Json.of(Json.fields(
+        return Json.fields(
             "mathml", result.mathml(),
             "text", result.text(),
             "formula", result.formula()
-        ));
+        );
+    }
+
+    /**
+     * An input of a notebook, with the field it was evaluated in, and what came out of it, see {@link #read(String)}
+     * and {@link #write(List)}.
+     *
+     * @param input  as it was entered, possibly with {@code %}, see {@link #substituted(String, List)}
+     * @param field  the field it was evaluated in, see {@link #FIELDS}
+     * @param result what came out of it
+     * @since 1.1
+     */
+    public record Cell(String input, String field, Result result) {
+    }
+
+    private static final Pattern PERCENT = Pattern.compile("%(\\d+|%*)");
+
+    private static final Pattern FIELD_COMMAND = Pattern.compile(":\\s*field\\s+(\\S+)");
+
+    /**
+     * As in Mathematica, {@code %} is the last output, {@code %%} the one before, and {@code %n} {@code Out[n]}: they
+     * are replaced by that output, in parentheses.
+     *
+     * @param text     what was entered
+     * @param formulas the outputs before, as formulas, see {@link Result#formula()}, {@code null} for a plot
+     * @throws IllegalArgumentException if there is no such output, or it is a plot
+     * @since 1.1
+     */
+    public static String substituted(String text, List<String> formulas) {
+        Matcher matcher = PERCENT.matcher(text);
+        StringBuilder result = new StringBuilder();
+        while (matcher.find()) {
+            String after = matcher.group(1);
+            int n = after.matches("\\d+") ? Integer.parseInt(after) : formulas.size() - after.length();
+            if (n < 1 || n > formulas.size()) {
+                throw new IllegalArgumentException("There is no Out[" + n + "]");
+            }
+            String formula = formulas.get(n - 1);
+            if (formula == null) {
+                throw new IllegalArgumentException("Out[" + n + "] is a plot, not an expression");
+            }
+            matcher.appendReplacement(result, Matcher.quoteReplacement("(" + formula + ")"));
+        }
+        matcher.appendTail(result);
+        return result.toString();
+    }
+
+    /**
+     * A notebook as text, that {@link #read(String)} reads again: each input on a line, as it was entered, after
+     * {@code :field ...} if it is of another field than the one before, and followed by what came out of it, in
+     * unicode, in a comment, like {@code # Out[1]= x² + 2 x}. Lines that start with {@code #} are comments. The command
+     * line of the demo server reads the same: the text can be given to it as input, too.
+     *
+     * @since 1.1
+     */
+    public static String write(List<Cell> cells) {
+        StringBuilder builder = new StringBuilder("# mihxil-math notebook\n");
+        String field = null;
+        for (int i = 0; i < cells.size(); i++) {
+            Cell cell = cells.get(i);
+            if (!cell.field().equals(field)) {
+                field = cell.field();
+                builder.append(":field ").append(field).append('\n');
+            }
+            builder.append(oneLine(cell.input())).append('\n');
+            builder.append("# Out[").append(i + 1).append("]= ").append(oneLine(cell.result().text())).append('\n');
+        }
+        return builder.toString();
+    }
+
+    private static String oneLine(String text) {
+        return text.replaceAll("\\s*\\R\\s*", " ");
+    }
+
+    /**
+     * Reads a notebook that {@link #write(List)} wrote, and evaluates its inputs again, in the fields it says, starting
+     * with the real numbers. What came out is not read: it is evaluated again.
+     *
+     * @throws IllegalArgumentException if an input can't be evaluated, or there is a command other than
+     *                                  {@code :field}, with the number of the line
+     * @since 1.1
+     */
+    public static List<Cell> read(String text) {
+        List<Cell> cells = new ArrayList<>();
+        List<String> formulas = new ArrayList<>();
+        String field = "real";
+        List<String> lines = text.lines().toList();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i).strip();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            try {
+                if (line.startsWith(":")) {
+                    Matcher command = FIELD_COMMAND.matcher(line);
+                    if (!command.matches()) {
+                        throw new IllegalArgumentException("Only :field can be in a notebook, not " + line);
+                    }
+                    if (!FIELDS.containsKey(command.group(1))) {
+                        throw new IllegalArgumentException("Unknown field " + command.group(1) + ", known are " + new TreeSet<>(FIELDS.keySet()));
+                    }
+                    field = command.group(1);
+                    continue;
+                }
+                Result result = result(substituted(line, formulas), field);
+                cells.add(new Cell(line, field, result));
+                formulas.add(result.formula());
+            } catch (RuntimeException e) {
+                throw new IllegalArgumentException("Line " + (i + 1) + ": " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()), e);
+            }
+        }
+        return cells;
+    }
+
+    /**
+     * Reads a notebook, see {@link #read(String)}.
+     *
+     * @param text the notebook, as {@link #save(String)} gives it
+     * @return a JSON array of its cells, each an object with the {@code input}, its {@code field}, and what came out, as
+     * {@link #evaluate(String, String)} gives it
+     * @throws IllegalArgumentException if it can't be read, with the reason
+     * @since 1.1
+     */
+    @POST
+    @Path("load")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String load(@FormParam("text") @DefaultValue("") String text) {
+        List<Object> cells = new ArrayList<>();
+        for (Cell cell : read(text)) {
+            Map<String, Object> fields = Json.fields("input", cell.input(), "field", cell.field());
+            fields.putAll(fields(cell.result()));
+            cells.add(fields);
+        }
+        return Json.of(cells);
+    }
+
+    /**
+     * A notebook as text, see {@link #write(List)}, that {@link #load(String)} reads again.
+     *
+     * @param cells a line for each cell: its field, its input, and what came out of it, in unicode, separated by tabs
+     * @since 1.1
+     */
+    @POST
+    @Path("save")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    public static String save(@FormParam("cells") @DefaultValue("") String cells) {
+        List<Cell> list = new ArrayList<>();
+        for (String line : cells.lines().toList()) {
+            if (line.isBlank()) {
+                continue;
+            }
+            String[] parts = line.split("\t", 3);
+            if (parts.length < 3) {
+                throw new IllegalArgumentException("Not a field, an input and an output, separated by tabs: " + line);
+            }
+            list.add(new Cell(parts[1], parts[0], new Result(parts[2], null, null, null, null)));
+        }
+        return write(list);
     }
 
     /**

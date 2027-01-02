@@ -20,8 +20,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.meeuw.math.demo.Notebook;
 
@@ -33,19 +31,19 @@ import org.meeuw.math.demo.Notebook;
  * <p>
  * Lines that start with a colon are commands: {@code :field real}, {@code :field complex},
  * {@code :field real-algebraic} or {@code :field algebraic} chooses the field, {@code :format unicode}, {@code formula}, {@code latex} or {@code mathml} how the outputs are written, {@code :examples}
- * lists examples that fit the field, {@code :example 3} enters the third, {@code :help}
+ * lists examples that fit the field, {@code :example 3} enters the third, {@code :save file} saves the notebook to a file, and {@code :load file}
+ * reads it again, see {@link Notebook#write(List)}, {@code :help}
  * says this, with the tips that the page of the notebook has too, see {@link Notebook#TIPS}, and {@code :quit} stops, like the end of the input.
  * <p>
  * With {@code --field} and {@code --format} the field and format can be chosen at the start, and the other arguments
- * are evaluated as inputs, instead of the lines of the standard input. Line editing and a history are not offered:
+ * are evaluated as inputs, instead of the lines of the standard input. Lines that start with {@code #} are comments, so
+ * that a saved notebook can be the input too. Line editing and a history are not offered:
  * {@code rlwrap} can do that, like {@code rlwrap java -jar math-demo.jar notebook}. The jar of the
  * {@link DemoServer demo server} starts it, with {@code notebook} as first argument.
  *
  * @since 1.1
  */
 public class NotebookCli {
-
-    private static final Pattern PERCENT = Pattern.compile("%(\\d+|%*)");
 
     private static final List<String> FORMATS = List.of("unicode", "formula", "latex", "mathml");
 
@@ -54,7 +52,7 @@ public class NotebookCli {
     private final PrintStream out;
     private final boolean prompt;
     private final Path directory;
-    private final List<String> outputs = new ArrayList<>();
+    private final List<Notebook.Cell> cells = new ArrayList<>();
     private String field = "real";
     private String format = "unicode";
 
@@ -118,7 +116,7 @@ public class NotebookCli {
     void run(BufferedReader in) throws IOException {
         while (true) {
             if (prompt) {
-                out.print("In[" + (outputs.size() + 1) + "]:= ");
+                out.print("In[" + (cells.size() + 1) + "]:= ");
                 out.flush();
             }
             String line = in.readLine();
@@ -129,7 +127,7 @@ public class NotebookCli {
                 return;
             }
             String entered = line.strip();
-            if (entered.isEmpty()) {
+            if (entered.isEmpty() || entered.startsWith("#")) {
                 continue;
             }
             if (entered.startsWith(":")) {
@@ -146,23 +144,30 @@ public class NotebookCli {
      * Evaluates an input, and prints the output, or why it can't be evaluated.
      */
     void enter(String entered) {
-        int n = outputs.size() + 1;
+        int n = cells.size() + 1;
         if (!prompt) {
             out.println("In[" + n + "]:= " + entered);
         }
         try {
-            Notebook.Result result = Notebook.result(substituted(entered), field);
-            if (result.svg() != null) {
-                Path file = directory.resolve("plot-" + n + ".svg");
-                Files.writeString(file, result.svg(), StandardCharsets.UTF_8);
-                outputs.add(null);
-                out.println("Out[" + n + "]= " + result.text() + ", written to " + file);
-            } else {
-                outputs.add(result.formula());
-                out.println("Out[" + n + "]= " + written(result));
-            }
+            Notebook.Cell cell = new Notebook.Cell(entered, field, Notebook.result(substituted(entered), field));
+            cells.add(cell);
+            print(n, cell);
         } catch (IOException | RuntimeException e) {
             out.println(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+        }
+    }
+
+    /**
+     * Prints what came out of cell {@code n}. A plot is written to a file.
+     */
+    private void print(int n, Notebook.Cell cell) throws IOException {
+        Notebook.Result result = cell.result();
+        if (result.svg() != null) {
+            Path file = directory.resolve("plot-" + n + ".svg");
+            Files.writeString(file, result.svg(), StandardCharsets.UTF_8);
+            out.println("Out[" + n + "]= " + result.text() + ", written to " + file);
+        } else {
+            out.println("Out[" + n + "]= " + written(result));
         }
     }
 
@@ -176,28 +181,53 @@ public class NotebookCli {
     }
 
     /**
-     * As in Mathematica, {@code %} is the last output, {@code %%} the one before, and {@code %n} {@code Out[n]}, in
-     * parentheses.
-     *
-     * @throws IllegalArgumentException if there is no such output, or it is a plot
+     * See {@link Notebook#substituted(String, List)}.
      */
     String substituted(String text) {
-        Matcher matcher = PERCENT.matcher(text);
-        StringBuilder result = new StringBuilder();
-        while (matcher.find()) {
-            String after = matcher.group(1);
-            int n = after.matches("\\d+") ? Integer.parseInt(after) : outputs.size() - after.length();
-            if (n < 1 || n > outputs.size()) {
-                throw new IllegalArgumentException("There is no Out[" + n + "]");
-            }
-            String formula = outputs.get(n - 1);
-            if (formula == null) {
-                throw new IllegalArgumentException("Out[" + n + "] is a plot, not an expression");
-            }
-            matcher.appendReplacement(result, Matcher.quoteReplacement("(" + formula + ")"));
+        return Notebook.substituted(text, cells.stream().map(cell -> cell.result().formula()).toList());
+    }
+
+    /**
+     * Writes the notebook to a file, see {@link Notebook#write(List)}.
+     */
+    private void save(String argument) {
+        if (argument.isEmpty()) {
+            out.println("Give the file to save the notebook to, like :save notebook.txt");
+            return;
         }
-        matcher.appendTail(result);
-        return result.toString();
+        Path file = directory.resolve(argument);
+        try {
+            Files.writeString(file, Notebook.write(cells), StandardCharsets.UTF_8);
+            out.println("Saved " + cells.size() + " cells to " + file);
+        } catch (IOException e) {
+            out.println("Could not save to " + file + ": " + e.getMessage());
+        }
+    }
+
+    /**
+     * Replaces the notebook by the one in a file, see {@link Notebook#read(String)}, and prints its cells.
+     */
+    private void load(String argument) {
+        if (argument.isEmpty()) {
+            out.println("Give the file to load the notebook from, like :load notebook.txt");
+            return;
+        }
+        Path file = directory.resolve(argument);
+        try {
+            List<Notebook.Cell> read = Notebook.read(Files.readString(file, StandardCharsets.UTF_8));
+            cells.clear();
+            for (Notebook.Cell cell : read) {
+                cells.add(cell);
+                out.println("In[" + cells.size() + "]:= " + cell.input());
+                print(cells.size(), cell);
+                field = cell.field();
+            }
+            out.println("The field is " + field);
+        } catch (IOException e) {
+            out.println("Could not load " + file + ": " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            out.println("Could not load " + file + ", " + e.getMessage());
+        }
     }
 
     /**
@@ -231,6 +261,8 @@ public class NotebookCli {
             case "help", "h", "?" -> help();
             case "examples" -> listExamples();
             case "example" -> enterExample(argument);
+            case "save" -> save(argument);
+            case "load" -> load(argument);
             default -> out.println("Unknown command :" + parts[0] + ", see :help");
         }
         return true;
@@ -251,6 +283,8 @@ public class NotebookCli {
               :format unicode|formula|latex|mathml
               :examples                   examples of inputs, for the field
               :example n                  enters example n
+              :save file                  saves the inputs (and outputs, as comments) to a file
+              :load file                  replaces the notebook by that of a file, evaluated again
               :help                       this
               :quit                       stop (or the end of the input)
             Arguments (after notebook): --field ..., --format ..., and inputs to evaluate instead of reading them.""");
