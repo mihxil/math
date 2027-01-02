@@ -188,7 +188,8 @@ export class BaseClass {
      * @param path      where the service is, relative to the services of the server
      * @param methods   by the name of each static method of the class: the path of it, relative to that of the
      *                  service, and the names of its parameters, in order, or {@code query: true} if its one
-     *                  argument is the query itself, like {@code type=CUBE&info=true}
+     *                  argument is the query itself, like {@code type=CUBE&info=true}, and {@code post: true} if
+     *                  they are posted as a form
      */
     static service(className, path, methods) {
         BaseClass.services.set(className, {path, methods});
@@ -196,7 +197,7 @@ export class BaseClass {
 
     /**
      * Something like a java class, of which the methods call a service of the server: each a GET, with the arguments as
-     * the parameters of the query. What comes back is text. If it fails, the error has the text of the response.
+     * the parameters of the query, or, with {@code post: true}, a POST of them as a form. What comes back is text. If it fails, the error has the text of the response.
      */
     static remote({path, methods}) {
         const remote = {};
@@ -211,7 +212,10 @@ export class BaseClass {
                         }
                     });
                 }
-                const response = await fetch(`${API}/${path}/${method.path}?${query}`);
+                // a long argument, like a whole notebook, is posted as a form, instead of in the address
+                const response = method.post
+                    ? await fetch(`${API}/${path}/${method.path}`, {method: 'POST', body: query})
+                    : await fetch(`${API}/${path}/${method.path}?${query}`);
                 const text = await response.text();
                 if (!response.ok) {
                     const error = new Error(text);
