@@ -30,6 +30,7 @@ after 10 seconds of CPU time.
 |`problems/equations.txt`, `systems.txt`, `integrals.txt` |What is counted in `PERFORMANCE.adoc`
 |`problems/independent.txt` |A random sample of integrals of others, counted separately, see <<independent>>
 |`problems/independent-earlier.txt` |Earlier samples, which are not counted anymore
+|`problems/improve.txt` |Integrals of the same collection that were not found, grouped by technique, to improve mihxil-math with
 |`problems/other.txt` |Simplifying, factoring and differentiating, and some more integrals and equations. Not counted.
 |`problems/polynomials.txt`, `groebner.txt` |What the speed is measured with
 |`compare.py` |Compares the solutions of equations and systems that they all found, and counts them
@@ -88,7 +89,12 @@ The rules:
 * Don't use `independent.txt` to improve mihxil-math, and don't mention in `PROGRESS.adoc` or to the developer which of
 them are not found, only how many. Otherwise it is not independent anymore. Wrong answers are an exception: report
 those.
-* Problems to improve mihxil-math with can be taken from `independent-earlier.txt`, or from the rest of the collection.
+* Problems to improve mihxil-math with are in `improve.txt` and `independent-earlier.txt`. Look for the technique, not for
+the single integral: that is what improves the score of `independent.txt` too.
+* All other usable integrals of the "independent test suites" were tried for `improve.txt`. So once mihxil-math is improved
+with those, a new sample of them is not really independent anymore, and only `independent.txt` is. Then take a new one
+from the other directories of the collection. Those mostly have parameters, for which numbers must be chosen, and
+`independent.py` must be changed for that.
 * Keep the score separate from that of `integrals.txt`, in `PERFORMANCE.adoc` and in `PROGRESS.adoc`.
 * Use the same sample in every round, so that the scores can be compared, and draw a new one now and then, for example
 if mihxil-math was improved a lot, or if problems of the sample became known. With 200 integrals the score may be about
