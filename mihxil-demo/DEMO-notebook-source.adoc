@@ -93,7 +93,7 @@ A notebook, a bit like Mathematica's, in which expressions can be simplified, di
 </form>
 ++++
 
-It can also be used on the command line, with the jar of the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server#notebook[demo server,window=_blank].
+It can also be used on the command line, with the jar of the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server#notebook[demo server,window=_blank]. That performs better.
 
 [%collapsible, title=java source code]
 ====
