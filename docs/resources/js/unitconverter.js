@@ -36,7 +36,7 @@ BaseClass.service('org.meeuw.math.demo.UnitConverter', 'unitconverter', {
 export class UnitConverter extends BaseClass {
 
     constructor() {
-        super("#unitconverter", 'org.meeuw.math.demo.UnitConverter');
+        super("form#unitconverter", 'org.meeuw.math.demo.UnitConverter');
         this.input = this.form.querySelector("#unitconverter_value");
         this.examples = this.form.querySelector("#unitconverter_value-examples");
         this.system = this.form.querySelector("#unitconverter_system");

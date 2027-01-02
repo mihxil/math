@@ -59,7 +59,7 @@ BaseClass.service('org.meeuw.math.demo.Shapes', 'shapes', {
 export class ShapesClass extends BaseClass {
 
     constructor() {
-        super("#shapes", 'org.meeuw.math.demo.Shapes');
+        super("form#shapes", 'org.meeuw.math.demo.Shapes');
         this.type = this.form.querySelector("#shapes_type");
         this.svg = this.form.querySelector("#shapes_svg");
         this.formulas = this.form.querySelector("#shapes_formulas_list");

@@ -77,28 +77,28 @@ button.cheerpjprogress.loading::after {
     transform: rotate(360deg);
   }
 }
-#demo_section div:is(.sect1, .sect2) form.demo {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo {
   display: flex;
   flex-direction: column;
   gap: 0.5em;
 }
-#demo_section div:is(.sect1, .sect2) form.demo.disabled {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo.disabled {
   pointer-events: none;
 }
-#demo_section div:is(.sect1, .sect2) form.demo.disabled > :not(button.loading, :has(button.loading)),
-#demo_section div:is(.sect1, .sect2) form.demo.disabled > :has(button.loading) > :not(button.loading) {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo.disabled > :not(button.loading, :has(button.loading)),
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo.disabled > :has(button.loading) > :not(button.loading) {
   opacity: 0.5;
 }
-#demo_section div:is(.sect1, .sect2) form.demo label {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo label {
   margin-bottom: 0.2em;
 }
-#demo_section div:is(.sect1, .sect2) form.demo input,
-#demo_section div:is(.sect1, .sect2) form.demo output,
-#demo_section div:is(.sect1, .sect2) form.demo button {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo input,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo output,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo button {
   width: 100%;
   box-sizing: border-box;
 }
-#demo_section div:is(.sect1, .sect2) form.demo output {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo output {
   width: 100%;
   min-height: 3em;
   max-height: 20em;
@@ -110,85 +110,85 @@ button.cheerpjprogress.loading::after {
   white-space: pre-wrap;
   resize: vertical;
 }
-#demo_section div:is(.sect1, .sect2) form.demo .help {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo .help {
   opacity: 0.8;
   font-size: 80%;
   min-height: 0.8em;
   margin-bottom: 0;
 }
-#demo_section div:is(.sect1, .sect2) form.demo span.element {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo span.element {
   color: #009999;
 }
-#demo_section div:is(.sect1, .sect2) form.demo span.element:not(:last-child)::after {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo span.element:not(:last-child)::after {
   content: ", ";
 }
-#demo_section div:is(.sect1, .sect2) form.demo input:focus.invalid,
-#demo_section div:is(.sect1, .sect2) form.demo input.invalid {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo input:focus.invalid,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo input.invalid {
   border-color: red !important;
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist {
   display: block;
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist::before {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist::before {
   content: "examples: ";
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist option {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist option {
   color: #009999;
   display: inline-block;
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist option::before {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist option::before {
   content: attr(value);
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist option:not(:empty)::before {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist option:not(:empty)::before {
   content: attr(value) ": ";
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist option.current {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist option.current {
   color: black;
   font-weight: bold;
   background-color: rgba(255, 220, 80, 0.45);
   border-radius: 0.2em;
 }
-#demo_section div:is(.sect1, .sect2) form.demo datalist option:not(:last-child)::after {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form.demo datalist option:not(:last-child)::after {
   color: black;
   content: ", ";
 }
-#demo_section div:is(.sect1, .sect2).tips-aside details {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside details {
   clear: both;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside form {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside form {
   display: block;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside form input, #demo_section div:is(.sect1, .sect2).tips-aside form button, #demo_section div:is(.sect1, .sect2).tips-aside form output {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside form input, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside form button, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside form output {
   width: 50%;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside .admonitionblock.tip {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside .admonitionblock.tip {
   float: right;
   width: 50%;
   padding-left: 2ex;
   overflow-y: auto;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table {
   border-collapse: collapse;
   width: 100%;
   background: none;
   box-shadow: none;
   border: none;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table td,
-#demo_section div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table th {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table td,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table th {
   border: none;
   padding: 0.5em 0;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table td.icon {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside .admonitionblock.tip table td.icon {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside dl {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside dl {
   position: relative;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside dl dd {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside dl dd {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2).tips-aside dl dt {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2).tips-aside dl dt {
   display: inline-block;
   margin: 0.1em;
   padding: 0.3em 0.6em;
@@ -202,27 +202,27 @@ button.cheerpjprogress.loading::after {
   transition: background 0.1s, box-shadow 0.1s;
 }
 
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo {
   gap: 0.7em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .fields {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 0.4em 1em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields > div {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .fields > div {
   display: flex;
   flex-direction: column;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields label {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .fields label {
   font-size: 0.85em;
   color: #5f6b6b;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields input[type=text] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .fields input[type=text] {
   font-size: 1.15em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo input[type=text],
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo select {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo input[type=text],
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo select {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
@@ -234,22 +234,22 @@ button.cheerpjprogress.loading::after {
   color: inherit;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo input[type=text]:focus,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo select:focus {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo input[type=text]:focus,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo select:focus {
   outline: none;
   border-color: #009999;
   box-shadow: 0 0 0 3px rgba(0, 153, 153, 0.18);
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo select {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo select {
   cursor: pointer;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo #unitconverter_description {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo #unitconverter_description {
   margin: -0.3em 0 0 0;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo #unitconverter_description:empty {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo #unitconverter_description:empty {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo output {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo output {
   max-height: none;
   min-height: 2.5em;
   padding: 0.4em 0.7em;
@@ -260,11 +260,11 @@ button.cheerpjprogress.loading::after {
   resize: none;
   overflow-x: auto;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo output p.error {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo output p.error {
   margin: 0.2em 0;
   color: #a03030;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result {
   width: auto;
   margin: 0;
   border: none;
@@ -273,13 +273,13 @@ button.cheerpjprogress.loading::after {
   box-shadow: none;
   font-variant-numeric: tabular-nums;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tr {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result tr {
   background: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tr:nth-child(even) {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result tr:nth-child(even) {
   background-color: rgba(0, 153, 153, 0.05);
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result th, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td {
   padding: 0.15em 0;
   border: none;
   background: none;
@@ -287,51 +287,51 @@ button.cheerpjprogress.loading::after {
   line-height: 1.5;
   vertical-align: baseline;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
   padding-right: 1.2em;
   font-weight: normal;
   color: #5f6b6b;
   text-align: left;
   white-space: nowrap;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th[data-system] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result th[data-system] {
   cursor: pointer;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th[data-system]:hover {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result th[data-system]:hover {
   color: #009999;
   text-decoration: underline;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.integer {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.integer {
   text-align: right;
   white-space: nowrap;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.fraction {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.fraction {
   text-align: left;
   white-space: nowrap;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.units {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.units {
   padding-left: 0.35em;
   padding-right: 1.2em;
   white-space: nowrap;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals {
   color: #5f6b6b;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
   color: #5f6b6b;
   font-style: italic;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more {
   font-size: 0.85em;
   margin-bottom: 1em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs {
   display: flex;
   flex-wrap: nowrap;
   gap: 0.3em;
   border-bottom: 1px solid #b9c6c6;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button {
   flex: 0 1 auto;
   min-width: 0;
   width: auto;
@@ -347,10 +347,10 @@ button.cheerpjprogress.loading::after {
   color: #5f6b6b;
   cursor: pointer;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button:hover {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button:hover {
   color: #009999;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[aria-selected=true] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[aria-selected=true] {
   flex-shrink: 0;
   position: relative;
   border-color: #b9c6c6;
@@ -358,27 +358,27 @@ button.cheerpjprogress.loading::after {
   background-color: #f5f5f5;
   color: inherit;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[hidden] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more .tabs button[hidden] {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more details {
   margin: 0;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details summary {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more details summary {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details[open] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more details[open] {
   padding: 0.4em 0.8em 0.6em 0.8em;
   background-color: #f5f5f5;
   border: 1px solid #b9c6c6;
   border-top: none;
   border-radius: 0 0 0.4em 0.4em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo .more details p {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .more details p {
   margin: 0.3em 0;
   font-size: inherit;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(22em, 1fr));
   gap: 0.25em 1.5em;
@@ -386,7 +386,7 @@ button.cheerpjprogress.loading::after {
   padding: 0;
   list-style: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul button {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul button {
   width: auto;
   margin: 0;
   padding: 0;
@@ -397,37 +397,37 @@ button.cheerpjprogress.loading::after {
   text-align: left;
   cursor: pointer;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul button:hover {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul button:hover {
   text-decoration: underline;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul span {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.tries ul span {
   display: block;
   font-size: 0.85em;
   color: #5f6b6b;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants datalist {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
   display: grid;
   grid-template-columns: max-content minmax(0, 24em);
   gap: 0.45em 1em;
   align-items: center;
   margin-top: 0.5em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid > div {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid > div {
   display: contents;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid label {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid label {
   margin: 0;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid .help {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid .help {
   grid-column: 2;
   margin: -0.2em 0 0 0;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants table,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units table,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits table {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants table,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units table,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits table {
   width: auto;
   margin: 0.3em 0 0 0;
   border: none;
@@ -435,26 +435,26 @@ button.cheerpjprogress.loading::after {
   background: none;
   box-shadow: none;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants th,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants td,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units th,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units td,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits th,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits td {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants th,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants td,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units th,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units td,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits th,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits td {
   padding: 0.1em 1.5em 0.1em 0;
   border: none;
   background: none;
   font-size: inherit;
   text-align: left;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants .filler,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .filler,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits .filler {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants .filler,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units .filler,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits .filler {
   opacity: 0.5;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants button,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units button,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits button {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants button,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units button,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.baseunits button {
   width: auto;
   padding: 0 0.2em;
   border: none;
@@ -463,66 +463,66 @@ button.cheerpjprogress.loading::after {
   font: inherit;
   cursor: pointer;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details tr.current,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.tries li.current {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details tr.current,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.tries li.current {
   background-color: rgba(255, 220, 80, 0.45);
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants .scroll,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .scroll {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants .scroll,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units .scroll {
   max-height: 20em;
   overflow: auto;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants tbody th,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units tbody th {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants tbody th,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units tbody th {
   padding-top: 0.7em;
 }
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.constants .ambiguous,
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.units .ambiguous {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.constants .ambiguous,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.units .ambiguous {
   opacity: 0.5;
 }
 @media (max-width: 600px) {
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .fields {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .fields {
     grid-template-columns: minmax(0, 1fr);
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result {
     display: block;
     width: 100%;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tbody {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result tbody {
     display: block;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result tr {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result tr {
     display: grid;
     grid-template-columns: auto auto 1fr;
     padding: 0.2em 0;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result th {
     grid-column-start: 1;
     grid-column-end: -1;
     font-size: 0.85em;
     line-height: 1.2;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.integer {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.integer {
     text-align: left;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals, #demo_section div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.numerals, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo table.result td.error {
     grid-column-start: 1;
     grid-column-end: -1;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .tabs {
     gap: 0.15em;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo .tabs button {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo .tabs button {
     padding: 0.3em 0.4em;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.2em;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid label {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid label {
     margin-top: 0.4em;
   }
-  #demo_section div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid .help {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#unitconverter.demo details.settings .grid .help {
     grid-column: 1;
     margin: 0;
   }
@@ -536,12 +536,12 @@ form#unitconverter output.outdated {
   opacity: 0.4;
 }
 
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .fields {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .fields {
   display: flex;
   flex-direction: column;
   gap: 0.5em;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9em, 1fr));
   gap: 0.4em 1em;
@@ -551,68 +551,68 @@ form#unitconverter output.outdated {
   border-radius: 4px;
   min-width: 0;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset[hidden] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset[hidden] {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset legend {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset legend {
   padding: 0 0.3em;
   font-size: 0.85em;
   font-weight: bold;
   color: #5f6b6b;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset > div {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset > div {
   display: flex;
   flex-direction: column;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset > div[hidden] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset > div[hidden] {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset > div:has(.shapes_direction) {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset > div:has(.shapes_direction) {
   grid-column: span 2;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset label {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset label {
   font-size: 0.85em;
   color: #5f6b6b;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset input, #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset select {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset input, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset select {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset span {
   display: flex;
   align-items: center;
   gap: 0.5em;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span input[type=checkbox] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset span input[type=checkbox] {
   width: auto;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span.shapes_fill_color, #demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span.shapes_background_color {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset span.shapes_fill_color, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset span.shapes_background_color {
   flex: 1;
   min-width: 0;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo fieldset span[hidden] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo fieldset span[hidden] {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_action {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_action {
   display: flex;
   align-items: center;
   min-height: 2.4em;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_action > [hidden] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_action > [hidden] {
   display: none !important;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_action > p {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_action > p {
   margin: 0;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_download {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_download {
   text-align: right;
   margin-top: 0.3em;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_download button {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_download button {
   width: auto;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction {
   flex: none;
   width: 4em;
   height: 4em;
@@ -621,18 +621,18 @@ form#unitconverter output.outdated {
   color: #009999;
 }
 @media (pointer: coarse) {
-  #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction {
+  :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction {
     width: 5.5em;
     height: 5.5em;
   }
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction:active {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction:active {
   cursor: grabbing;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction.invalid {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction.invalid {
   opacity: 0.3;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -641,56 +641,56 @@ form#unitconverter output.outdated {
   stroke-width: 0.12;
   stroke-linecap: round;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .frame {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .frame {
   stroke: #b9c6c6;
   stroke-width: 0.06;
   fill: white;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .head {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .head {
   fill: #009999;
   stroke: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .sun {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .sun {
   fill: #f5c542;
   stroke: #d99a00;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .sun.behind {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_direction .sun.behind {
   opacity: 0.35;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_formulas {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_formulas {
   margin-top: 0.5em;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_formulas math {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_formulas math {
   math-style: normal;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_svg {
   background-color: var(--shapes-background, white);
   border: 1px solid #b9c6c6;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg.busy svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_svg.busy svg {
   opacity: 0.4;
   filter: grayscale(1);
   cursor: progress;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg {
   display: block;
   width: 100%;
   height: auto;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg.turnable {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg.turnable {
   cursor: grab;
   touch-action: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg.turnable:active {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_svg svg.turnable:active {
   cursor: grabbing;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_svg:empty {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_svg:empty {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing {
   position: relative;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen {
   position: absolute;
   right: 0.3em;
   bottom: 0.3em;
@@ -704,49 +704,49 @@ form#unitconverter output.outdated {
   opacity: 0.5;
   transition: opacity 0.2s;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen svg {
   fill: none;
   stroke: #333;
   stroke-width: 2;
   stroke-linecap: round;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen .exit {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen .exit {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen:hover, #demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen:focus-visible {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen:hover, :is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen:focus-visible {
   opacity: 1;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen[hidden] {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_fullscreen[hidden] {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:hover .shapes_fullscreen {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:hover .shapes_fullscreen {
   opacity: 0.9;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_svg:empty + .shapes_fullscreen {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing .shapes_svg:empty + .shapes_fullscreen {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen {
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--shapes-background, white);
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg {
   border: none;
   width: 100%;
   height: 100%;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg svg {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_svg svg {
   width: 100%;
   height: 100%;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_fullscreen .enter {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_fullscreen .enter {
   display: none;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_fullscreen .exit {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo .shapes_drawing:fullscreen .shapes_fullscreen .exit {
   display: inline;
 }
-#demo_section div:is(.sect1, .sect2) form#shapes.demo output:empty {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#shapes.demo output:empty {
   display: none;
 }
 
@@ -843,12 +843,12 @@ form#notebook input[type=text] {
   font-family: monospace;
 }
 
-#demo_section div:is(.sect1, .sect2) form#notebook.demo output:empty {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) div:is(.sect1, .sect2) form#notebook.demo output:empty {
   display: none;
 }
 
-#demo_section .admonitionblock.tip > table,
-#demo_section details.tips {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) .admonitionblock.tip > table,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips {
   border: none;
   border-left: 0.25em solid #009999;
   border-radius: 0 0.3em 0.3em 0;
@@ -856,48 +856,65 @@ form#notebook input[type=text] {
   box-shadow: none;
   font-size: 0.9em;
 }
-#demo_section .admonitionblock.tip td.icon {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) .admonitionblock.tip td.icon {
   display: none;
 }
-#demo_section .admonitionblock.tip td.content {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) .admonitionblock.tip td.content {
   border: none;
   padding: 0.5em 1em;
 }
-#demo_section .admonitionblock.tip ul,
-#demo_section details.tips ul {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) .admonitionblock.tip ul,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips ul {
   margin: 0;
   padding-left: 1.2em;
 }
-#demo_section .admonitionblock.tip li p,
-#demo_section details.tips li p {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) .admonitionblock.tip li p,
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips li p {
   margin: 0.15em 0;
 }
-#demo_section details.tips {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips {
   margin: 0 0 1em 0;
   padding: 0.4em 1em;
 }
-#demo_section details.tips > summary {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips > summary {
   margin: 0;
   padding-left: 1em;
   color: #009999;
   font-weight: bold;
   cursor: pointer;
 }
-#demo_section details.tips > summary::before {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips > summary::before {
   left: 0;
 }
-#demo_section details.tips[open] > summary {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips[open] > summary {
   margin-bottom: 0.4em;
 }
-#demo_section details.tips > .content {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) details.tips > .content {
   padding: 0;
 }
-#demo_section code.try {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) code.try {
   cursor: pointer;
   text-decoration: underline dotted #009999;
 }
-#demo_section code.try:hover {
+:is(body#demo_section, div.sect1:has(> h2#demo_section)) code.try:hover {
   background-color: rgba(0, 153, 153, 0.12);
+}
+
+.demo_page {
+  font-size: 0.9em;
+}
+.demo_page a::after {
+  content: " ↗";
+}
+
+div.sect1:has(> h2#demo_section) div.sect2 form.demo datalist:not(details *) {
+  display: none;
+}
+
+div.sect1:has(> h2#demo_section) div.sect2 form#shapes.demo .shapes_svg {
+  max-width: 28em;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /*# sourceMappingURL=demo.css.map */

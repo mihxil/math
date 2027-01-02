@@ -25,7 +25,7 @@ BaseClass.service('org.meeuw.math.demo.ExpressionFinder', 'expressionfinder', {
 export class ExpressionFinderClass extends BaseClass {
 
     constructor() {
-        super("#expressionfinder", 'org.meeuw.math.demo.ExpressionFinder');
+        super("form#expressionfinder", 'org.meeuw.math.demo.ExpressionFinder');
         this.outcome = this.form.querySelector("#expressionfinder_outcome");
         this.input = this.form.querySelector("#expressionfinder_input");
         this.formulas = this.form.querySelector("#expressionfinder_formulas tbody");

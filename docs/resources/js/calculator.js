@@ -125,7 +125,7 @@ export class CalculatorClass extends BaseClass {
 
 // tag::calculator[]
     constructor() {
-        super('#calculator', 'org.meeuw.math.demo.Calculator');
+        super('form#calculator', 'org.meeuw.math.demo.Calculator');
         // the keypad buttons are in the form too, so be explicit about which one submits
         this.button = this.form.querySelector('button[name=submit]');
         this.input = this.form.querySelector('#calculator_toparse');
