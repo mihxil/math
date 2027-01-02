@@ -316,8 +316,9 @@ public final class AlgebraicNumbers {
                 if (radicand.terms().size() > count) {
                     continue;
                 }
-                boolean negative = radicand.signum() < 0;
-                if (negative) {
+                // of an even n, cⁿ rᵏ is positive, and g too, so c gᵏ has the sign of c
+                boolean negative = n % 2 == 0 ? c.signum() < 0 : radicand.signum() < 0;
+                if (radicand.signum() < 0) {
                     radicand = radicand.negation();
                 }
                 // a square root h = √s in all terms out of it, for odd n: ⁿ√(h S) = h ⁿ√(S / s^((n - 1) / 2))
