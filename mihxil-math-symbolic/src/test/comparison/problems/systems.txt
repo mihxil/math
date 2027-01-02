@@ -126,3 +126,14 @@ sys|x / y = 2; x^2 - y^2 = 12#x,y
 sys|2^x = 4*y; x + y = 3#x,y
 sys|cos(x) = y; 2*y^2 - y = 1#x,y
 sys|ln(x) + ln(y) = 2; x = y#x,y
+# new on 2027-01-02, fourth time
+sys|x^2 + y = 7; x + y^2 = 11#x,y
+sys|x^3 = y; y^3 = 16*x#x,y
+sys|x^2 + y^2 = 13; x^3 + y^3 = 35#x,y
+sys|1/x + 1/y = 3/4; x - y = 2#x,y
+sys|x*y + z = 5; x*z + y = 5; x + y + z = 5#x,y,z
+sys|sqrt(x) * y = 6; x + y = 7#x,y
+sys|3^x * 3^y = 27; x*y = 2#x,y
+sys|exp(x + y) = 2; exp(x - y) = 3#x,y
+sys|ln(x) - ln(y) = 1; x + y = 2#x,y
+sys|sin(x) + y = 1; sin(x) - y = 0#x,y

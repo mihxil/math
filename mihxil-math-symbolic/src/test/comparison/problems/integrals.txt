@@ -160,3 +160,20 @@ int|x^4 * ln(x)^2
 int|ln(x^2 + 4)
 int|exp(2*x) / (exp(2*x) + 1)
 int|x^3 * sin(x^2)
+# new on 2027-01-02, fourth time
+int|1 / (x^3 + 8)
+int|(2*x + 3) / (x^2 + 2*x + 5)^2
+int|x^4 / (x^2 - 1)
+int|1 / (x^2 * (x^2 + 9))
+int|x / sqrt(3*x - 1)
+int|1 / (x * sqrt(x^2 + 4))
+int|sqrt(x) / (x + 1)
+int|1 / (x^2 * sqrt(x^2 + 9))
+int|sin(x)^4 * cos(x)^3
+int|tan(x)^5
+int|1 / (sin(x) + cos(x))
+int|exp(-x) * sin(3*x)
+int|x * exp(2*x) * cos(x)
+int|ln(x) / x^4
+int|x * atan(3*x)
+int|1 / (exp(x) - 2)

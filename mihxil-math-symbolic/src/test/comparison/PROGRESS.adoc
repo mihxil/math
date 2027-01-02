@@ -20,6 +20,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`6fca035b` |142 of 155 (14 of 16) |100 of 102 (9 of 10) |115 of 124 (11 of 14)
 |2027-01-02 |`a0405291` |159 of 173 (17 of 18) |109 of 112 (9 of 10) |130 of 140 (15 of 16)
 |2027-01-02 |`9fd9b3cd` |175 of 191 (16 of 18) |117 of 122 (8 of 10) |149 of 156 (16 of 16)
+|2027-01-02 |`54f8919b` |194 of 209 (15 of 18) |126 of 132 (9 of 10) |165 of 172 (16 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -51,6 +52,10 @@ problems of that round, if there were any.
 |2027-01-02 |`9fd9b3cd` |𝔸ᵣ |75 of 78 (7 of 8) |99 of 99 (7 of 7)
 |2027-01-02 |`9fd9b3cd` |ℂ |166 of 182 (16 of 18) |113 of 119 (8 of 10)
 |2027-01-02 |`9fd9b3cd` |ℚ̄ |74 of 78 (6 of 8) |98 of 99 (7 of 7)
+|2027-01-02 |`54f8919b` |ℝ |194 of 209 (15 of 18) |126 of 132 (9 of 10)
+|2027-01-02 |`54f8919b` |𝔸ᵣ |83 of 87 (8 of 9) |105 of 105 (6 of 6)
+|2027-01-02 |`54f8919b` |ℂ |185 of 200 (15 of 18) |123 of 129 (9 of 10)
+|2027-01-02 |`54f8919b` |ℚ̄ |83 of 87 (8 of 9) |104 of 105 (6 of 6)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -98,16 +103,42 @@ The new problems of `9fd9b3cd`, for all systems:
 |Integrals (16), over ℝ |16 |16 |16 |16
 |===
 
-The speed in `PERFORMANCE.adoc` was measured with `a6ec7de3`. `MultivariatePolynomial` and `Groebner` are the
-same in `9fd9b3cd`, and it was not measurably different.
+The new problems of `54f8919b`, for all systems:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (18), over ℝ |15 |14 |18 |18
+|Equations (18), over ℂ |15 |13 |17 |17
+|Systems of equations (10), over ℝ and ℂ |9 |3 |10 |10
+|Integrals (16), over ℝ |16 |16 |15 |16
+|===
+
+The speed, in milliseconds of CPU time, before and after the modular greatest common divisors and the Hensel lifting of
+linear factors:
+
+[cols="3,>1,>1"]
+|===
+| |`a6ec7de3` |`54f8919b`
+
+|Factoring 2 random factors of degree 100 |266 |192
+|Factoring `x^20 - y^20` |16 |0.1
+|Factoring `(x + y + z + t)^6 - 1` |115 |9.1
+|Factoring 2 random factors in `x, y`, of degree 10 |624 |11
+|Factoring 3 random factors in `x, y, z`, of degree 6 |2525 |13
+|gcd, 1 variable, degree 400 |133 |7.3
+|gcd, 3 variables, degree 20 |27 |4.1
+|gcd, 3 variables, degree 30 |911 |20
+|cyclic-5 |340 |163
+|===
 
 == Wrong answers
 
 Open:
 
-* In ℂ `2^x * 2^y = 8; x - y = 1` only gives `x = 2, y = 1`, and not the solutions `2 π i n / ln(2)` further.
-* In ℚ̄ `x^n = c` only gives the real solutions, without saying so, if the roots can't be written exactly: `x^5 = 3` gives
-1 of 5, `x^6 = 3` 2 of 6, and `x^7 = 3*x^2` 2 of 6. They could be a `Root`. `x^3 = 3` and `x^5 = 1` are complete.
+* In ℚ̄ `x^9 = 5` has the right 9 solutions, but 4 of them are written wrong, without the parentheses around the sum:
+`-¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i ∛(-¹⁄₂ - ¹⁄₂·√3i)`.
 
 Solved:
 
@@ -118,19 +149,19 @@ Solved:
 * Over the complex numbers `x^2 + y = 3; y^2 + x = 5` gave 1 of its 4 solutions (`98e18c99`).
 * In ℂ the solution 0 of `x^2 = x` was left out, `ln(x) + ln(x + 3) = ln(10)` gave `x = -5` too, and solutions with
 `2 π i n`, like those of `exp(x) = 2`, were missing (`a0405291`).
+* In ℂ `2^x * 2^y = 8; x - y = 1` only gave `x = 2, y = 1`, and not the solutions `π i n / ln(2)` further (`54f8919b`).
+* In ℚ̄ `x^n = c` only gave the real solutions: of `x^5 = 3` 1 of 5, and of `x^6 = 3` 2 of 6 (`54f8919b`).
 
 == Ideas
 
 * Systems with `2^x` and a polynomial can need Lambert W too: `2^x = 4*y; x + y = 3`.
-* `x^(1/3) + x^(2/3) = 6`: substitute `x^(1/3)`.
-* `SystemSolutions` doesn't tell which variables are integers, as `Solutions` does, so the notebook doesn't show
-`n ∈ ℤ`.
+* `x^(1/3) + x^(2/3) = 6`: substitute `x^(1/3)`, and in `x^(3/2) - 5*x^(3/4) + 4 = 0` `x^(3/4)`.
+* `x^10 = 3` takes 5 seconds in ℚ̄, half of the time limit. `x^7 = 2`, which gives `Root`, takes 20 ms.
 * In ℂ some solutions can be simplified: `2^(x^2) = 16` gives `-2 + 2 - √(4 - 2 i π n / ln(2))`.
 * `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`: multiply by the denominators that are left.
 * `sqrt(x) + x^(1/4) = 6`: substitute the smallest root, `x^(1/4)`, and not `sqrt(x)`.
-* More equations can be rewritten to the Lambert W function: `x * ln(x) = 1`, `x^2 * exp(x) = 1`, `x^3 * exp(x) = 2`,
-`x^2 * ln(x) = 1`, `x * 2^x = 8`, `x * 3^(-x) = 1/9`, `x^x = 4` and `x^2 = 2^x`.
+* More equations can be rewritten to the Lambert W function. With `2^x` as `exp(x * ln(2))`: `x * 2^x = 8`,
+`x * 3^(-x) = 1/9`, `x^2 * 3^x = 1`, `x + 2^x = 5` and `x^2 = 2^x`. And `x^x = 4` is `x * ln(x) = ln(4)`.
 * `1 / (x^2 + 4)^(3/2)` is `x / (4 * sqrt(x^2 + 4))`.
 * `3^x * 2^y = 12; x + y = 3` gives `x = 3 - ln(9/4) / ln(3/2)`, which is 1. `ln(x * y) = 3; ln(x / y) = 1` gives `|e|`.
-* Factoring in more variables is the largest gap in speed. Lifting the factors modulo a power of a prime number, and not
-over the rational numbers, should be much faster.
+* Gröbner bases are the largest gap in speed: katsura-4 doesn't finish, and takes Mathematica 13 ms.
