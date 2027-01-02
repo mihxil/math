@@ -235,7 +235,8 @@ class SolverTest {
      * numerically for a few {@code n}.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"x * exp(x) = 1", "exp(x) = x + 2", "x * exp(2 * x) = 3", "3 * exp(-x) = x", "x^2 * exp(x) = 1", "x^3 * exp(x) = 2"})
+    @ValueSource(strings = {"x * exp(x) = 1", "exp(x) = x + 2", "x * exp(2 * x) = 3", "3 * exp(-x) = x", "x^2 * exp(x) = 1", "x^3 * exp(x) = 2",
+        "x * 2^x = 8", "x + 2^x = 5", "x^2 = 2^x", "x^2 * 3^x = 1"})
     void lambertWBranches(String equation) {
         Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
         Solver.Solutions<ComplexNumber> solutions = Solver.solve(parsed, "x", ComplexNumbers.INSTANCE);
@@ -249,6 +250,46 @@ class SolverTest {
                 assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution + " for " + n + " = " + k).isCloseTo(0, within(1e-9));
             }
         }
+    }
+
+    /**
+     * Of real numbers, equations with powers of other bases than {@code e}, which are solved with the Lambert W function
+     * as exponentials, {@code 2ˣ = exp(x ln(2))}, and {@code x^x = exp(x ln(x))}: how many solutions, checked
+     * numerically.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x * 2^x = 8         | 1 | {x = W(8 ln(2)) / ln(2)}",
+        "x + 2^x = 5         | 1 | {x = 5 - W(32 ln(2)) / ln(2)}",
+        "x^2 * 3^x = 1       | 1 | {x = 2 W(ln(3) / 2) / ln(3)}",
+        "x^2 = 2^x           | 3 |",
+        "x^3 = 3^x           | 2 |",
+        "x * 3^(-x) = 1 / 9  | 2 |",
+        "x^x = 4             | 1 | {x = ln(4) / W(ln(4))}",
+        "x^x = 1 / 2         | 0 | {}",
+    })
+    void lambertWOtherBases(String equation, int count, String expected) {
+        Equation<RealNumber> parsed = AST.equation(equation, RealField.INSTANCE);
+        List<Equation<RealNumber>> solutions = Solver.solve(parsed, "x", RealField.INSTANCE).equations();
+        if (expected != null) {
+            assertThat(ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+        }
+        assertThat(solutions).hasSize(count);
+        for (Equation<RealNumber> solution : solutions) {
+            Expression<RealNumber> difference = Simplifier.substitute(
+                new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", solution.right());
+            assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution.toString()).isCloseTo(0, within(1e-9));
+        }
+    }
+
+    /**
+     * Of complex numbers, {@code x^x = 4} is {@code x ln(x) = ln(4) + 2 π i n}, of which it can't be told which branches
+     * of the Lambert W function are solutions, for every {@code n}: it is not solved, rather than without solutions.
+     */
+    @Test
+    void complexPowerOfItself() {
+        assertThatThrownBy(() -> Solver.solve(AST.equation("x^x = 4", ComplexNumbers.INSTANCE), "x", ComplexNumbers.INSTANCE))
+            .isInstanceOf(RuntimeException.class);
     }
 
     /**

@@ -1174,36 +1174,60 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (lambert.isPresent()) {
                 return lambert.get();
             }
-            if (!hasVariable(right)) {
-                return isolatedOrFactored(left, right, notPolynomial);
-            }
-            if (!hasVariable(left)) {
-                return isolatedOrFactored(right, left, notPolynomial);
-            }
-            // √u = v: u = v², if v isn't negative for it
-            if (left instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
-                return squared(root.getOperand(), right);
-            }
-            if (right instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
-                return squared(root.getOperand(), left);
-            }
-
-            // both sides have it: of a product that is zero, one of its factors is
-            Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
-            Expression<E> factored = Simplifier.factor(difference, structure);
             try {
-                return isolated(factored, zero(), notPolynomial);
+                return isolatedInEither(left, right, notPolynomial);
             } catch (RuntimeException e) {
-                if (!structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS))) {
+                // with powers written as exponentials, only if it can't be solved otherwise, as that gives simpler
+                // solutions, if it can: so that x 2^x = 8 is x exp(x ln(2)) = 8, with the Lambert W function, and
+                // x^x = 4 is exp(x ln(x)) = 4
+                Expression<E> l = exponentials(left, true);
+                Expression<E> r = exponentials(right, true);
+                if (l.equals(left) && r.equals(right)) {
                     throw e;
                 }
-                // with sines and cosines of single angles, like cos(x) - sin(2 x) = cos(x) (1 - 2 sin(x))
-                Expression<E> expanded = Simplifier.factor(Simplifier.trigExpand(difference, structure), structure);
-                if (expanded.equals(factored)) {
+                try {
+                    return solveOtherwise(l, r);
+                } catch (RuntimeException other) {
                     throw e;
                 }
-                return isolated(expanded, zero(), notPolynomial);
             }
+        }
+    }
+
+    /**
+     * The values of the variable for which left is right, if it can't be solved by {@link #solveOtherwise} otherwise: by
+     * isolating the variable, or of a product that is zero, one of its factors.
+     */
+    private List<Expression<E>> isolatedInEither(Expression<E> left, Expression<E> right, Simplifier.NotPolynomialException notPolynomial) {
+        if (!hasVariable(right)) {
+            return isolatedOrFactored(left, right, notPolynomial);
+        }
+        if (!hasVariable(left)) {
+            return isolatedOrFactored(right, left, notPolynomial);
+        }
+        // √u = v: u = v², if v isn't negative for it
+        if (left instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+            return squared(root.getOperand(), right);
+        }
+        if (right instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+            return squared(root.getOperand(), left);
+        }
+
+        // both sides have it: of a product that is zero, one of its factors is
+        Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
+        Expression<E> factored = Simplifier.factor(difference, structure);
+        try {
+            return isolated(factored, zero(), notPolynomial);
+        } catch (RuntimeException e) {
+            if (!structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS))) {
+                throw e;
+            }
+            // with sines and cosines of single angles, like cos(x) - sin(2 x) = cos(x) (1 - 2 sin(x))
+            Expression<E> expanded = Simplifier.factor(Simplifier.trigExpand(difference, structure), structure);
+            if (expanded.equals(factored)) {
+                throw e;
+            }
+            return isolated(expanded, zero(), notPolynomial);
         }
     }
 
@@ -1252,6 +1276,16 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 : linearTimesLogarithm(p, q, argument.get(), simplified);
             if (other.isPresent()) {
                 return other;
+            }
+            if (kernel.getOperator() == EXP && hasVariable(p) && !hasVariable(q)) {
+                // k xᵐ + q e^(c x + d) = 0 is q + k xᵐ e^(-c x - d) = 0, like x² = 2ˣ
+                @SuppressWarnings("unchecked")
+                Expression<E>[] negated = new Expression[] {
+                    simplified(new UnaryOperation<>(NEGATION, argument.get()[0])), simplified(new UnaryOperation<>(NEGATION, argument.get()[1]))};
+                other = powerTimesExponential(q, p, negated);
+                if (other.isPresent()) {
+                    return other;
+                }
             }
             Optional<Expression<E>[]> linearP = linear(p);
             Optional<Expression<E>[]> linearQ = linear(q);
@@ -1365,19 +1399,29 @@ public final class Solver<E extends AlgebraicElement<E>> {
     /**
      * Of the solutions with the branches {@code -max} to {@code max} of the Lambert W function, those for which the
      * expression is zero, see {@link #MAX_BRANCH}.
+     *
+     * @throws UnsupportedOperationException if that can't be calculated of any of them, like if it has another variable,
+     * such as the integer of a period, as then it isn't known which are solutions
      */
     private List<Expression<E>> branches(Expression<E> difference, long max, LongFunction<Expression<E>> solutionOfBranch) {
         List<Expression<E>> result = new ArrayList<>();
+        int calculated = 0;
         for (long branch = -max; branch <= max; branch++) {
             Expression<E> solution = simplified(solutionOfBranch.apply(branch));
             try {
                 Optional<ComplexNumber> value = Simplifier.approximation(Simplifier.substitute(difference, variable, solution));
-                if (value.isPresent() && value.get().abs().doubleValue() < 1e-9) {
-                    result.add(solution);
+                if (value.isPresent()) {
+                    calculated++;
+                    if (value.get().abs().doubleValue() < 1e-9) {
+                        result.add(solution);
+                    }
                 }
             } catch (RuntimeException e) {
                 // no value of this branch
             }
+        }
+        if (calculated == 0) {
+            throw new UnsupportedOperationException("Can't tell which branches of the Lambert W function solve " + ExpressionFormatter.unicode(difference) + " = 0");
         }
         return result;
     }
@@ -1648,17 +1692,6 @@ public final class Solver<E extends AlgebraicElement<E>> {
     private static final int MAX_PRIME = 10_000;
 
     /**
-     * The expression with powers {@code aᵘ} of which the exponent has the variable, and the base not, written as
-     * {@code exp(u ln(a))}, and of a rational base with the logarithms of its prime factors: {@code ln(4)} is
-     * {@code 2 ln(2)}, so that {@code 4ˣ} is {@code exp(2 x ln(2))}, which is {@code exp(x ln(2))²}, see
-     * {@link #power(UnaryOperation, UnaryOperation)}: powers with a common base.
-     *
-     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation#Powers_via_logarithms">Wikipedia: Exponentiation, Powers
-     * via logarithms</a>
-     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm,
-     * Product, quotient, power, and root</a>
-     */
-    /**
      * The expression with its hyperbolic sines and cosines written as {@code sinh(u) = (exp(u) - exp(-u)) / 2} and
      * {@code cosh(u) = (exp(u) + exp(-u)) / 2}, so that {@code sinh(x) / cosh(x) = 1 / 2} is a rational function of
      * {@code exp(x)}, and {@code x = ln(3) / 2}.
@@ -1684,26 +1717,49 @@ public final class Solver<E extends AlgebraicElement<E>> {
         return expression;
     }
 
+    /**
+     * The expression with powers {@code aᵘ} of which the exponent has the variable, and the base not, written as
+     * {@code exp(u ln(a))}, and of a rational base with the logarithms of its prime factors: {@code ln(4)} is
+     * {@code 2 ln(2)}, so that {@code 4ˣ} is {@code exp(2 x ln(2))}, which is {@code exp(x ln(2))²}, see
+     * {@link #power(UnaryOperation, UnaryOperation)}: powers with a common base. If {@code variableBases}, also powers
+     * {@code uᵛ} of which both have the variable, as {@code exp(v ln(u))}, their principal value, which is defined for
+     * {@code u > 0} of real numbers, so that {@code x^x = 4} is {@code x ln(x) = ln(4)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation#Powers_via_logarithms">Wikipedia: Exponentiation, Powers
+     * via logarithms</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm,
+     * Product, quotient, power, and root</a>
+     */
     private Expression<E> exponentials(Expression<E> expression) {
+        return exponentials(expression, false);
+    }
+
+    private Expression<E> exponentials(Expression<E> expression, boolean variableBases) {
         if (!hasVariable(expression)) {
             return expression;
         }
         if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
-            && !hasVariable(power.getLeft()) && hasVariable(power.getRight())) {
-            Optional<Expression<E>> ln = logarithm(power.getLeft());
-            if (ln.isPresent()) {
-                return new UnaryOperation<>(EXP, new BinaryOperation<>(MULTIPLICATION, exponentials(power.getRight()), ln.get()));
+            && hasVariable(power.getRight())) {
+            if (!hasVariable(power.getLeft())) {
+                Optional<Expression<E>> ln = logarithm(power.getLeft());
+                if (ln.isPresent()) {
+                    return new UnaryOperation<>(EXP, new BinaryOperation<>(MULTIPLICATION, exponentials(power.getRight(), variableBases), ln.get()));
+                }
+                return expression;
             }
-            return expression;
+            if (variableBases) {
+                return new UnaryOperation<>(EXP, new BinaryOperation<>(MULTIPLICATION, exponentials(power.getRight(), true),
+                    new UnaryOperation<>(LN, exponentials(power.getLeft(), true))));
+            }
         }
         if (expression instanceof IntPowerOperation<E> power) {
-            return new IntPowerOperation<>(exponentials(power.getLeft()), power.getRight());
+            return new IntPowerOperation<>(exponentials(power.getLeft(), variableBases), power.getRight());
         }
         if (expression instanceof UnaryOperation<E> unary) {
-            return new UnaryOperation<>(unary.getOperator(), exponentials(unary.getOperand()));
+            return new UnaryOperation<>(unary.getOperator(), exponentials(unary.getOperand(), variableBases));
         }
         if (expression instanceof BinaryOperation<E> binary) {
-            return new BinaryOperation<>(binary.getOperator(), exponentials(binary.getLeft()), exponentials(binary.getRight()));
+            return new BinaryOperation<>(binary.getOperator(), exponentials(binary.getLeft(), variableBases), exponentials(binary.getRight(), variableBases));
         }
         return expression;
     }
@@ -2363,9 +2419,23 @@ public final class Solver<E extends AlgebraicElement<E>> {
 
     /**
      * The values of the variable for which {@code expression}, which has it, is {@code value}, which doesn't: by taking
-     * from the expression what can be taken, and doing the inverse of it to the value.
+     * from the expression what can be taken, and doing the inverse of it to the value, and if what is left can't be
+     * solved like that, with the Lambert W function, like {@code x ln(x) = ln(4)}, which is what {@code exp(x ln(x)) = 4}
+     * is, of {@code x^x = 4}.
      */
     private List<Expression<E>> isolated(Expression<E> expression, Expression<E> value, RuntimeException unsolvable) {
+        try {
+            return isolatedDirectly(expression, value, unsolvable);
+        } catch (RuntimeException e) {
+            Optional<List<Expression<E>>> lambert = lambertW(new BinaryOperation<>(SUBTRACTION, expression, value));
+            if (lambert.isPresent()) {
+                return lambert.get();
+            }
+            throw e;
+        }
+    }
+
+    private List<Expression<E>> isolatedDirectly(Expression<E> expression, Expression<E> value, RuntimeException unsolvable) {
         if (expression instanceof Variable<E> v && v.getName().equals(variable)) {
             return List.of(simplified(value));
         }
