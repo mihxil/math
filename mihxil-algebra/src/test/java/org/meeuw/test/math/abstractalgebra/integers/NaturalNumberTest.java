@@ -45,6 +45,7 @@ class NaturalNumberTest implements
         PositiveIntegerTest.setup();
     }
 
+    @SuppressWarnings("DataFlowIssue")
     @Test
     void test() {
         assertThatThrownBy(() -> of(1).times(of(-1))).isInstanceOf(InvalidElementCreationException.class);

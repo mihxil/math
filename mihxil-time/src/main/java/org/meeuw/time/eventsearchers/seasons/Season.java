@@ -39,15 +39,8 @@ public enum Season implements Event, Function<Year, Instant> {
 
     private static final System.Logger log = System.getLogger(Season.class.getName());
 
-    private static final Map<String, Season> lookup;
+    private static final Map<String, Season> lookup = Event.lookup(values());
 
-    static {
-        lookup = new HashMap<>();
-        for (Season h : values()) {
-            lookup.put(h.getDescription().toLowerCase(), h);
-            lookup.put(h.name().toLowerCase(), h);
-        }
-    }
 
 
     @Getter
@@ -59,10 +52,7 @@ public enum Season implements Event, Function<Year, Instant> {
 
 
     public static Optional<Season> fromDescription(String description) {
-        if (description == null || description.trim().isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(lookup.get(description.toLowerCase()));
+        return Event.fromDescription(lookup, description);
     }
 
     @Override

@@ -57,7 +57,9 @@ public class TextUtilsTest  {
         assertThat(TextUtils.controlEach(null, '\u033f')).isNull();
     }
 
-
-
+    @Test
+    void escapeXml() {
+        assertThat(TextUtils.escapeXml("a < b && c > d")).isEqualTo("a &lt; b &amp;&amp; c &gt; d");
+        assertThat(TextUtils.escapeXml("&lt;")).isEqualTo("&amp;lt;");
+    }
 }
-

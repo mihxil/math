@@ -33,6 +33,8 @@ import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.operators.*;
 import org.meeuw.math.text.JavadocLinks;
 
+import static org.meeuw.math.ArrayUtils.next;
+
 /**
  * The field of {@link SquareRootNumber}s: real numbers that are sums of rational multiples of square roots of
  * integers, like {@code (15 + 7√5)/4}. It contains the rational numbers, and is closed under addition,
@@ -155,21 +157,6 @@ public class SquareRootNumbers extends AbstractAlgebraicStructure<SquareRootNumb
                 return result;
             });
     }
-
-    /**
-     * The next array of digits in base {@code base}, or {@code null} after the last one.
-     */
-    private static int[] next(int[] counters, int base) {
-        int[] result = counters.clone();
-        for (int i = 0; i < result.length; i++) {
-            if (++result[i] < base) {
-                return result;
-            }
-            result[i] = 0;
-        }
-        return null;
-    }
-
     /**
      * Sums of up to three terms, with radicands from 1 to 10, and coefficients with small numerators and
      * denominators.

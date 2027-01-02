@@ -186,7 +186,7 @@ final class Circumscribed {
         SVGSolidsDocument<E, C> svgDocument, Element behind, Element front, List<FieldVector3<C, C>> at, List<Boolean> facing, String color, Duration period) {
         Projection<C, C> projection = svgDocument.projection();
         C one = at.get(0).getX().getStructure().one();
-        List<double[]> projected = at.stream().map(p -> Drawing.project(Drawing.doubles(p), projection, one)).toList();
+        List<double[]> projected = at.stream().map(p -> Drawing.project(p.doubleValues(), projection, one)).toList();
         place(() -> {
             Element dot = createElement(behind.getOwnerDocument(), "circle");
             set(dot, "cx", projected, p -> p[0], period);
@@ -215,11 +215,11 @@ final class Circumscribed {
         C one = circle.radius().getStructure().one();
         List<Drawing.Circle> circles = placed.stream().map(p -> {
             CircleInSpace<C> c = circle.place(p.orientation(), p.location().complete());
-            double[] axis = Drawing.doubles(c.axis());
+            double[] axis = c.axis().doubleValues();
             double[][] uv = Drawing.perpendicular(axis);
-            return new Drawing.Circle(Drawing.doubles(c.center()), c.radius().doubleValue(), uv[0], uv[1]);
+            return new Drawing.Circle(c.center().doubleValues(), c.radius().doubleValue(), uv[0], uv[1]);
         }).toList();
-        List<double[]> sphereCenters = centers.stream().map(Drawing::doubles).toList();
+        List<double[]> sphereCenters = centers.stream().map(FieldVector3::doubleValues).toList();
         for (int piece = 0; piece < TOUCHING_CIRCLE_PIECES; piece++) {
             double from = 2 * Math.PI * piece / TOUCHING_CIRCLE_PIECES;
             double to = 2 * Math.PI * (piece + 1) / TOUCHING_CIRCLE_PIECES;
@@ -230,7 +230,7 @@ final class Circumscribed {
                 Drawing.Circle c = circles.get(f);
                 double[] middle = c.at((from + to) / 2);
                 double[] outwards = DoubleUtils.minus(middle, sphereCenters.get(f));
-                double[] towards = Drawing.doubles(projection.towardsViewer(FieldVector3.of(one.times(middle[0]), one.times(middle[1]), one.times(middle[2]))));
+                double[] towards = projection.towardsViewer(FieldVector3.of(one.times(middle[0]), one.times(middle[1]), one.times(middle[2]))).doubleValues();
                 facing.add(DoubleUtils.dot(outwards, towards) > 0);
                 starts.add(Drawing.project(c.at(from), projection, one));
                 ends.add(Drawing.project(c.at(to), projection, one));
@@ -258,8 +258,8 @@ final class Circumscribed {
         Projection<C, C> projection = svgDocument.projection();
         C one = spheres.get(0).shape().radius().getStructure().one();
         List<String> points = spheres.stream().map(s -> {
-            double[] towardsViewer = Drawing.doubles(projection.towardsViewer(s.location()));
-            Drawing.Circle outline = Drawing.outline(Drawing.doubles(s.location()), s.shape().radius().doubleValue(), projection, towardsViewer);
+            double[] towardsViewer = projection.towardsViewer(s.location()).doubleValues();
+            Drawing.Circle outline = Drawing.outline(s.location().doubleValues(), s.shape().radius().doubleValue(), projection, towardsViewer);
             return Drawing.points(outline.points(OUTLINE_POINTS), projection, one);
         }).toList();
         // its outline is around the solid, which never covers it
@@ -316,14 +316,14 @@ final class Circumscribed {
             }
             place(() -> {
                 Element line = createElement(g.getOwnerDocument(), "line");
-                List<double[]> from = corners.stream().map(c -> Drawing.project(Drawing.doubles(c.get(edge[0])), projection, one)).toList();
-                List<double[]> to = corners.stream().map(c -> Drawing.project(Drawing.doubles(c.get(edge[1])), projection, one)).toList();
+                List<double[]> from = corners.stream().map(c -> Drawing.project(c.get(edge[0]).doubleValues(), projection, one)).toList();
+                List<double[]> to = corners.stream().map(c -> Drawing.project(c.get(edge[1]).doubleValues(), projection, one)).toList();
                 set(line, "x1", from, p -> p[0], period);
                 set(line, "y1", from, p -> p[1], period);
                 set(line, "x2", to, p -> p[0], period);
                 set(line, "y2", to, p -> p[1], period);
                 // its dashes measured along it in space, like those of the edges of the solid, see Drawing.pathLength
-                List<String> lengths = corners.stream().map(c -> Drawing.pathLength(List.of(Drawing.doubles(c.get(edge[0])), Drawing.doubles(c.get(edge[1]))))).toList();
+                List<String> lengths = corners.stream().map(c -> Drawing.pathLength(List.of(c.get(edge[0]).doubleValues(), c.get(edge[1]).doubleValues()))).toList();
                 if (lengths.stream().allMatch(Objects::nonNull)) {
                     line.setAttribute("pathLength", lengths.get(0));
                     animate(line, "pathLength", lengths, period);

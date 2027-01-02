@@ -35,6 +35,7 @@ import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
 import static org.meeuw.math.svg.SVG.createElement;
+import static org.meeuw.math.text.TextUtils.escapeXml;
 
 public class SVGInfo<
     E extends ScalarFieldElement<E, C>,
@@ -116,7 +117,7 @@ public class SVGInfo<
      */
     private record Line(String text, String xhtml, boolean formula) {
         static Line of(String text) {
-            return new Line(text, escape(text), false);
+            return new Line(text, escapeXml(text), false);
         }
     }
 
@@ -326,8 +327,8 @@ public class SVGInfo<
                     .map(s -> ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.UNICODE) + " = " + s.getValue())
                     .collect(Collectors.joining(", ")),
                 symbols.entrySet().stream()
-                    .map(s -> math(ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.MATHML)) + escape(" = " + s.getValue()))
-                    .collect(Collectors.joining(escape(", "))),
+                    .map(s -> math(ExpressionFormatter.name(s.getKey(), ExpressionFormatter.Style.MATHML)) + escapeXml(" = " + s.getValue()))
+                    .collect(Collectors.joining(escapeXml(", "))),
                 true);
     }
 
@@ -348,7 +349,7 @@ public class SVGInfo<
         Expression<RealNumber> expression = AST.formula(formula, RealField.INSTANCE);
         return new Line(
             before + ExpressionFormatter.unicode(expression) + after,
-            escape(before) + ExpressionFormatter.mathml(expression) + escape(after),
+            escapeXml(before) + ExpressionFormatter.mathml(expression) + escapeXml(after),
             true);
     }
 
@@ -356,7 +357,7 @@ public class SVGInfo<
      * The lines as XHTML, as large and in the same color as the text.
      */
     private static Node xhtml(Document document, double textSize, String color, List<Line> lines) {
-        String xhtml = "<div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"mihxil-info\" style=\"font-size: " + textSize + "px; line-height: 1.2; color: " + escape(color) + "; white-space: nowrap\">"
+        String xhtml = "<div xmlns=\"http://www.w3.org/1999/xhtml\" class=\"mihxil-info\" style=\"font-size: " + textSize + "px; line-height: 1.2; color: " + escapeXml(color) + "; white-space: nowrap\">"
             // fractions as large as the rest, not as small as is usual in a line of text (only here, if the svg is in a page)
             + "<style>.mihxil-info math { math-style: normal }</style>"
             + lines.stream().map(l -> "<div>" + l.xhtml() + "</div>").collect(Collectors.joining())
@@ -395,11 +396,6 @@ public class SVGInfo<
     private static String math(String mathml) {
         return "<math xmlns=\"" + ExpressionFormatter.MATHML_NAMESPACE + "\">" + mathml + "</math>";
     }
-
-    private static String escape(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
-
     protected  void tspan(SVGDocument<E, C> document, Element info, String text) {
         Element tspan = createElement(info.getOwnerDocument(), "tspan");
         tspan.setAttribute("x", "0");

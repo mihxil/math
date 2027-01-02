@@ -17,7 +17,9 @@ package org.meeuw.extra.numerals;
 
 import java.math.*;
 
+import org.meeuw.math.text.configuration.NumeralsConfiguration;
 import org.meeuw.math.text.numerals.Numerals;
+import org.meeuw.math.text.numerals.RadixNumerals;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
 
 /**
@@ -29,25 +31,14 @@ import org.meeuw.math.uncertainnumbers.UncertainDouble;
  */
 abstract class AbstractNumerals implements Numerals {
 
-    /** However uncertain a value is, something must be written. */
-    private static final BigDecimal MAX_TOLERANCE = new BigDecimal("0.05");
-
     private static final BigDecimal TWO = BigDecimal.valueOf(2);
-
-    /** Relative precision for values that are not integer. Further digits often are just rounding errors. */
-    private static final BigDecimal DEFAULT_PRECISION = new BigDecimal("5e-7");
 
     @Override
     public final String format(UncertainDouble<?> number) {
         BigDecimal value = BigDecimal.valueOf(number.doubleValue());
-        return format(value, tolerance(value, number.isExact() ? 0 : number.doubleUncertainty()));
+        return format(value, RadixNumerals.tolerance(value, number.isExact() ? 0 : number.doubleUncertainty()));
     }
 
-    static BigDecimal tolerance(BigDecimal value, double uncertainty) {
-        BigDecimal half = uncertainty > 0 && Double.isFinite(uncertainty) ?
-            BigDecimal.valueOf(uncertainty).divide(TWO, MathContext.DECIMAL64) : BigDecimal.ZERO;
-        return isInteger(value) ? half : half.max(value.abs().multiply(DEFAULT_PRECISION));
-    }
 
     static boolean isInteger(BigDecimal value) {
         return value.stripTrailingZeros().scale() <= 0;
@@ -64,7 +55,7 @@ abstract class AbstractNumerals implements Numerals {
         if (value.signum() < 0) {
             return negative(format(value.negate(), tolerance));
         }
-        tolerance = tolerance.min(value.multiply(MAX_TOLERANCE));
+        tolerance = tolerance.min(value.multiply(BigDecimal.valueOf(NumeralsConfiguration.get().getMaximalTolerance())));
         BigDecimal rounded = round(value, tolerance);
         if (rounded.compareTo(upperBound()) >= 0 || rounded.compareTo(lowerBound()) < 0) {
             return power(rounded);

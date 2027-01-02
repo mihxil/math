@@ -214,7 +214,7 @@ public final class AlgebraicNumbers {
                 for (Term term : terms) {
                     numerators = numerators.gcd(term.coefficient().getNumerator());
                     BigInteger d = term.coefficient().getDenominator();
-                    denominators = denominators.divide(denominators.gcd(d)).multiply(d);
+                    denominators = IntegerUtils.lcm(denominators, d);
                 }
                 RationalNumber content = RationalNumber.of(numerators, denominators);
                 List<Term> divided = terms.stream().map(t -> new Term(t.coefficient().dividedBy(content), t.product())).toList();
@@ -337,7 +337,7 @@ public final class AlgebraicNumbers {
                 for (RationalNumber coefficient : radicand.terms().values()) {
                     numerators = numerators.gcd(coefficient.getNumerator());
                     BigInteger d = coefficient.getDenominator();
-                    denominators = denominators.divide(denominators.gcd(d)).multiply(d);
+                    denominators = IntegerUtils.lcm(denominators, d);
                 }
                 RationalNumber outside = RationalNumber.of(
                     IntegerUtils.simplifiedRoot(numerators.abs(), n, MAX_PRIME).outside(),
@@ -404,7 +404,7 @@ public final class AlgebraicNumbers {
         if (exponent > 1 && radicand.isPresent() && radicand.get().isRational()
             && radicand.get().toRational().getDenominator().equals(BigInteger.ONE)) {
             int n = generator.getStructure().getRootIndex();
-            int g = BigInteger.valueOf(n).gcd(BigInteger.valueOf(exponent)).intValue();
+            int g = IntegerUtils.gcd(n, exponent);
             return root(new Value<>(ComplexAlgebraicNumber.of(RationalNumber.of(radicand.get().toRational().getNumerator().pow(exponent / g)))), n / g);
         }
         Expression<ComplexAlgebraicNumber> result = generator(generator);

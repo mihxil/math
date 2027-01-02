@@ -305,7 +305,7 @@ public class SVGPolyhedron<
                     projection.project(from), projection.project(to),
                     opacity(depth(from), nearest, farthest), opacity(depth(to), nearest, farthest),
                     hidden(edgeFaces.get(i), facing),
-                    doubles(from), doubles(to), t -> projection.project(from.plus(direction.times(one.times(t))))));
+                    from.doubleValues(), to.doubleValues(), t -> projection.project(from.plus(direction.times(one.times(t))))));
             }
             List<VertexState> vertexStates = new ArrayList<>();
             for (int i = 0; i < placed.size(); i++) {
@@ -313,7 +313,7 @@ public class SVGPolyhedron<
                     projection.project(placed.get(i)),
                     opacity(depth(placed.get(i)), nearest, farthest),
                     hidden(vertexFaces.get(i), facing),
-                    doubles(placed.get(i))));
+                    placed.get(i).doubleValues()));
             }
             List<FaceState> faceStates = new ArrayList<>();
             if (fill != null) {
@@ -322,7 +322,7 @@ public class SVGPolyhedron<
                     faceStates.add(new FaceState(
                         face.vertices().stream().<FieldVector2<?, ?>>map(v -> projection.project(place.apply(v))).toList(),
                         facing[i],
-                        shaded ? Drawing.brightness(doubles(rotate.apply(face.normal())), light) : 1));
+                        shaded ? Drawing.brightness(rotate.apply(face.normal()).doubleValues(), light) : 1));
                 }
             }
             result.add(new Frame(edgeStates, vertexStates, faceStates, facingValues, edgeFaces, vertexFaces));
@@ -420,11 +420,11 @@ public class SVGPolyhedron<
         FieldVector3<C, C> location = polyhedron.location().complete();
         UnaryOperator<FieldVector3<C, C>> rotate = rotation(shape, 0, 1);
         List<double[][]> faces = shape.faces()
-            .map(face -> face.vertices().stream().map(v -> doubles(rotate.apply(v).plus(location))).toArray(double[][]::new))
+            .map(face -> face.vertices().stream().map(v -> rotate.apply(v).plus(location).doubleValues()).toArray(double[][]::new))
             .toList();
         C one = location.getX().getStructure().one();
-        return new ConvexOccluder(faces, p -> doubles(projection.towardsViewer(
-            FieldVector3.of(one.times(p[0]), one.times(p[1]), one.times(p[2])))));
+        return new ConvexOccluder(faces, p -> (projection.towardsViewer(
+            FieldVector3.of(one.times(p[0]), one.times(p[1]), one.times(p[2])))).doubleValues());
     }
 
     /**
@@ -802,10 +802,6 @@ public class SVGPolyhedron<
         return stop;
     }
 
-
-    private static double[] doubles(FieldVector3<?, ?> v) {
-        return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
-    }
 
     /**
      * How far a point is behind the paper. Only differences matter.

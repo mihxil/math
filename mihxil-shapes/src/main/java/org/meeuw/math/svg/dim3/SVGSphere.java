@@ -622,13 +622,13 @@ public class SVGSphere<
      */
     private double[][] basis() {
         FieldVector3<C, C> k = ownPoles();
-        double[][] perpendicular = Drawing.perpendicular(Drawing.doubles(k));
+        double[][] perpendicular = Drawing.perpendicular(k.doubleValues());
         Rotation<C> orientation = sphere.orientation();
         if (orientation.isOne()) {
-            return new double[][]{Drawing.doubles(k), perpendicular[0], perpendicular[1]};
+            return new double[][]{k.doubleValues(), perpendicular[0], perpendicular[1]};
         }
         return new double[][]{
-            Drawing.doubles(poles()),
+            poles().doubleValues(),
             turned(orientation, perpendicular[0]),
             turned(orientation, perpendicular[1])
         };
@@ -638,7 +638,7 @@ public class SVGSphere<
         C one = one();
         FieldVector3<C, C> vector = FieldVector3.of(one.times(v[0]), one.times(v[1]), one.times(v[2]));
         FieldVector3<C, C> turned = orientation.rotate(vector);
-        return Drawing.doubles(turned);
+        return turned.doubleValues();
     }
 
     private double opacity(Arc arc) {
@@ -665,7 +665,7 @@ public class SVGSphere<
     }
 
     private double[] towardsViewer(Projection<C, C> projection) {
-        return Drawing.doubles(projection.towardsViewer(sphere.location().complete()));
+        return projection.towardsViewer(sphere.location().complete()).doubleValues();
     }
 
     /**
@@ -703,7 +703,7 @@ public class SVGSphere<
         if (!orbiting() || angle == 0) {
             return center();
         }
-        return Drawing.doubles(sphere.rotate(rotation(angle), turningPoint).location());
+        return sphere.rotate(rotation(angle), turningPoint).location().doubleValues();
     }
 
     private Rotation<C> rotation(double angle) {
@@ -719,7 +719,7 @@ public class SVGSphere<
         C one = one();
         FieldVector3<C, C> first = FieldVector3.of(one.times(basis[1][0]), one.times(basis[1][1]), one.times(basis[1][2]));
         FieldVector3<C, C> turned = rotation(Math.PI / 2).rotate(first);
-        return DoubleUtils.dot(Drawing.doubles(turned), basis[2]) >= 0 ? 1 : -1;
+        return DoubleUtils.dot(turned.doubleValues(), basis[2]) >= 0 ? 1 : -1;
     }
 
     /**
@@ -732,7 +732,7 @@ public class SVGSphere<
     }
 
     private double[] center() {
-        return Drawing.doubles(sphere.location().complete());
+        return sphere.location().complete().doubleValues();
     }
 
     private double radius() {

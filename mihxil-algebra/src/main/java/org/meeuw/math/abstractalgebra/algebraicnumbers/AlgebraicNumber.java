@@ -20,6 +20,7 @@ import java.util.*;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.NonExact;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
@@ -36,6 +37,8 @@ import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.text.TextUtils;
 
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.denominator;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.integerMultiple;
 import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_POLYNOMIALS;
 
 /**
@@ -142,7 +145,7 @@ public class AlgebraicNumber extends Number implements
                 minimalPolynomial = RATIONAL_POLYNOMIALS.newElement(toRational().negation(), RationalNumber.ONE);
             } else {
                 Polynomial<RationalNumber> m = field.getMinimalPolynomial();
-                Polynomial<RationalNumber> p = RATIONAL_POLYNOMIALS.newElement(coefficients(polynomial));
+                Polynomial<RationalNumber> p = RATIONAL_POLYNOMIALS.newElement(polynomial.getCoefficients());
                 List<RationalNumber> points = new ArrayList<>();
                 List<RationalNumber> values = new ArrayList<>();
                 for (int x = 0; x <= m.degree(); x++) {
@@ -156,15 +159,6 @@ public class AlgebraicNumber extends Number implements
         }
         return minimalPolynomial;
     }
-
-    private static RationalNumber[] coefficients(Polynomial<RationalNumber> polynomial) {
-        RationalNumber[] result = new RationalNumber[Math.max(polynomial.degree() + 1, 0)];
-        for (int i = 0; i < result.length; i++) {
-            result[i] = polynomial.getCoefficient(i);
-        }
-        return result;
-    }
-
     /**
      * The non-negative square root, exactly, see {@link #realRoot(int)}: {@code √8} is {@code 2 √2}.
      *
@@ -455,8 +449,8 @@ public class AlgebraicNumber extends Number implements
         }
         // with integers only, which is faster than with rational numbers, that are reduced after every operation:
         // α in [A / D, B / D], the coefficients cᵢ = Cᵢ / L, and the values of the Horner scheme times L Dⁿ⁻ⁱ
-        BigInteger[] c = AlgebraicNumberField.integerCoefficients(polynomial);
-        BigInteger lcm = AlgebraicNumberField.denominator(polynomial);
+        BigInteger[] c = integerMultiple(polynomial);
+        BigInteger lcm = denominator(polynomial);
         BigInteger d = alpha[0].getDenominator().multiply(alpha[1].getDenominator());
         BigInteger lowAlpha = alpha[0].getNumerator().multiply(alpha[1].getDenominator());
         BigInteger highAlpha = alpha[1].getNumerator().multiply(alpha[0].getDenominator());
@@ -749,7 +743,7 @@ public class AlgebraicNumber extends Number implements
             if (exponent > 1 && radicand.get().isRational() && radicand.get().toRational().getDenominator().equals(BigInteger.ONE)) {
                 // ⁿ√(rᵏ) = ⁿᐟᵍ√(rᵏᐟᵍ), for g the greatest common divisor of n and k
                 int n = field.getRootIndex();
-                int g = BigInteger.valueOf(n).gcd(BigInteger.valueOf(exponent)).intValue();
+                int g = IntegerUtils.gcd(n, exponent);
                 return AlgebraicNumberField.rootSign(n / g) + radicand.get().toRational().getNumerator().pow(exponent / g);
             }
             String r = radicand.get().toString();

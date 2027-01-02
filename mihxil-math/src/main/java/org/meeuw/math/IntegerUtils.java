@@ -403,7 +403,7 @@ public final class IntegerUtils {
 
      * @param n1 the first integer
      * @param n2 the second integer
-     * @return the greatest common divisor of {@code n1} and {@code n2}
+     * @return the greatest common divisor of {@code n1} and {@code n2}, not negative, and {@code 0} only of two zeros
      */
     public static long gcd(long n1, long n2) {
         return gcdByEuclidsAlgorithm(n1, n2);
@@ -569,13 +569,37 @@ public final class IntegerUtils {
         if (value.signum() == -1) {
             throw new InvalidFactorial("Cannot take factorial of negative integer", value.toString());
         }
+        return product(1, value.longValueExact(), 1);
+    }
 
-        BigInteger product = BigInteger.ONE;
-        for (BigInteger i = BigInteger.ONE; i.compareTo(value) <= 0; i = i.add(BigInteger.ONE)) {
-            Utils.checkInterrupted();
-            product = product.multiply(i);
+    /**
+     * Below how many factors {@link #product(long, long, long)} multiplies them one by one. Our choice.
+     */
+    private static final int PRODUCT_TREE_LEAF = 16;
+
+    /**
+     * The product of {@code from}, {@code from + step}, ..., up to {@code to}, of positive numbers, as a product tree:
+     * the products of both halves, multiplied, so that mostly numbers of about the same size are multiplied, which
+     * {@link BigInteger#multiply(BigInteger)} does much faster (by the algorithms of Karatsuba and Toom–Cook) than
+     * multiplying by the factors one by one.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Factorial#Computation">Wikipedia: Factorial, Computation</a>
+     */
+    private static BigInteger product(long from, long to, long step) {
+        if (to < from) {
+            return BigInteger.ONE;
         }
-        return product;
+        long count = (to - from) / step + 1;
+        if (count <= PRODUCT_TREE_LEAF) {
+            Utils.checkInterrupted();
+            BigInteger result = BigInteger.ONE;
+            for (long i = from; i <= to; i += step) {
+                result = result.multiply(BigInteger.valueOf(i));
+            }
+            return result;
+        }
+        long middle = from + (count / 2) * step;
+        return product(from, middle - step, step).multiply(product(middle, to, step));
     }
     /**
      * Using a cache for already calculated sub factorials, will because of the recursive nature of the calculation speed
@@ -624,7 +648,7 @@ public final class IntegerUtils {
    public static long modPow(long base, long exponent, long modulus){
        if (modulus == 1) return 0;
        long result = 1;
-       base = base % modulus;
+       base = Math.floorMod(base, modulus);
        while (exponent > 0) {
            if ((exponent & 1) == 1) {
                result = (result * base) % modulus;
@@ -662,21 +686,185 @@ public final class IntegerUtils {
         if (value.signum() == -1) {
             throw new InvalidFactorial("Cannot take subfactorial of negative integer", value.toString());
         }
-        BigInteger product = BigInteger.ONE;
-        while(value.compareTo(BigInteger.ONE) > 0) {
-            Utils.checkInterrupted();
-            product = product.multiply(value);
-            value = value.add(MINUS_TWO);
-        }
-        return product;
+        long n = value.longValueExact();
+        return product(n % 2 == 0 ? 2 : 1, n, 2);
 
     }
 
     static long gcdByEuclidsAlgorithm(final long n1, final long n2) {
-        if (n2 == 0) {
-            return n1;
+        long a = Math.abs(n1);
+        long b = Math.abs(n2);
+        while (b != 0) {
+            long remainder = a % b;
+            a = b;
+            b = remainder;
         }
-        return gcdByEuclidsAlgorithm(n2, Math.abs(n1 % n2));
+        return a;
+    }
+
+    /**
+     * The least common multiple of two integers, not negative: {@code |a b| / gcd(a, b)}, and {@code 0} if one of them
+     * is {@code 0}.
+     *
+     * @param a the first integer
+     * @param b the second integer
+     * @return the least common multiple of {@code a} and {@code b}
+     * @throws ArithmeticException if it doesn't fit in a {@code long}
+     * @see <a href="https://en.wikipedia.org/wiki/Least_common_multiple">Wikipedia: Least common multiple</a>
+     * @since 1.1
+     */
+    public static long lcm(long a, long b) {
+        if (a == 0 || b == 0) {
+            return 0;
+        }
+        return Math.multiplyExact(Math.abs(a) / gcd(a, b), Math.abs(b));
+    }
+
+    /**
+     * The least common multiple of two integers, not negative, see {@link #lcm(long, long)}.
+     *
+     * @param a the first integer
+     * @param b the second integer
+     * @return the least common multiple of {@code a} and {@code b}
+     * @since 1.1
+     */
+    public static BigInteger lcm(BigInteger a, BigInteger b) {
+        if (a.signum() == 0 || b.signum() == 0) {
+            return BigInteger.ZERO;
+        }
+        return a.divide(a.gcd(b)).multiply(b).abs();
+    }
+
+    /**
+     * The inverse of {@code a} modulo {@code m}: the {@code x} from {@code 0} to {@code m - 1} with
+     * {@code a x ≡ 1 (mod m)}, by the extended Euclidean algorithm.
+     *
+     * @param a the number, which must be coprime to {@code m}
+     * @param m the modulus, positive
+     * @return the inverse of {@code a} modulo {@code m}
+     * @throws ArithmeticException if {@code a} and {@code m} are not coprime
+     * @see <a href="https://en.wikipedia.org/wiki/Modular_multiplicative_inverse#Extended_Euclidean_algorithm">Wikipedia: Modular multiplicative inverse, Extended Euclidean algorithm</a>
+     * @since 1.1
+     */
+    public static long modInverse(long a, long m) {
+        ExtendedGcd extended = extendedGcd(Math.floorMod(a, m), m);
+        if (extended.gcd() != 1) {
+            throw new ArithmeticException(a + " has no inverse modulo " + m);
+        }
+        return Math.floorMod(extended.x(), m);
+    }
+
+    /**
+     * The greatest common divisor of two numbers, with Bézout coefficients for it.
+     *
+     * @param gcd the greatest common divisor, never negative
+     * @param x the coefficient of the first number
+     * @param y the coefficient of the second number
+     * @see #extendedGcd(long, long)
+     * @since 1.1
+     */
+    public record ExtendedGcd(long gcd, long x, long y) {
+    }
+
+    /**
+     * The greatest common divisor {@code g} of {@code a} and {@code b}, and integers {@code x} and {@code y} with
+     * {@code a x + b y = g}, by the extended Euclidean algorithm.
+     *
+     * @param a a number
+     * @param b another number
+     * @return {@code g}, {@code x} and {@code y}, with {@code g} not negative
+     * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm">Wikipedia: Extended Euclidean algorithm</a>
+     * @since 1.1
+     */
+    public static ExtendedGcd extendedGcd(long a, long b) {
+        long oldR = a;
+        long r = b;
+        long oldX = 1;
+        long x = 0;
+        long oldY = 0;
+        long y = 1;
+        while (r != 0) {
+            long q = oldR / r;
+            long next = oldR - q * r;
+            oldR = r;
+            r = next;
+            next = oldX - q * x;
+            oldX = x;
+            x = next;
+            next = oldY - q * y;
+            oldY = y;
+            y = next;
+        }
+        return oldR < 0 ? new ExtendedGcd(-oldR, -oldX, -oldY) : new ExtendedGcd(oldR, oldX, oldY);
+    }
+
+    /**
+     * The symmetric remainder of {@code a} modulo {@code m}: the {@code r ≡ a (mod m)} with {@code -m / 2 < r ≤ m / 2},
+     * so that small negative numbers are recognized as such, e.g. in the coefficients of a polynomial calculated modulo
+     * a number larger than twice their absolute values.
+     *
+     * @param a the number
+     * @param m the modulus, positive
+     * @return {@code a} modulo {@code m}, from {@code -m / 2} (exclusive) to {@code m / 2}
+     * @see <a href="https://en.wikipedia.org/wiki/Modular_arithmetic#Integers_modulo_m">Wikipedia: Modular arithmetic, Integers modulo m</a>
+     * @since 1.1
+     */
+    public static BigInteger symmetricRemainder(BigInteger a, BigInteger m) {
+        // already reduced numbers, which is often so, need no division
+        BigInteger result = a.signum() >= 0 && a.compareTo(m) < 0 ? a : a.mod(m);
+        return result.compareTo(m.shiftRight(1)) > 0 ? result.subtract(m) : result;
+    }
+
+    /**
+     * {@link #symmetricRemainder(BigInteger, BigInteger)} of {@code long}s.
+     *
+     * @param a the number
+     * @param m the modulus, positive
+     * @return {@code a} modulo {@code m}, from {@code -m / 2} (exclusive) to {@code m / 2}
+     * @since 1.1
+     */
+    public static long symmetricRemainder(long a, long m) {
+        long result = Math.floorMod(a, m);
+        return result > m / 2 ? result - m : result;
+    }
+
+    /**
+     * By the Chinese remainder theorem, the number {@code x} from {@code 0} to {@code m p - 1} with {@code x ≡ u (mod m)}
+     * and {@code x ≡ v (mod p)}, for {@code m} and {@code p} coprime: {@code x = u + m ((v - u) m⁻¹ mod p)}, of
+     * {@code u} modulo {@code m}. This is how results calculated modulo several primes are combined, one prime at a time.
+     *
+     * @param u the remainder modulo {@code m}
+     * @param m the modulus (the product of the primes so far), positive
+     * @param v the remainder modulo {@code p}
+     * @param p the (prime) modulus, from {@code 2} to {@code 2³¹}
+     * @param inverse the inverse of {@code m} modulo {@code p}, see {@link #modInverse(long, long)}, which is the same
+     *                for many numbers combined with the same moduli
+     * @return the remainder modulo {@code m p}
+     * @see <a href="https://en.wikipedia.org/wiki/Chinese_remainder_theorem#Using_the_existence_construction">Wikipedia: Chinese remainder theorem, Using the existence construction</a>
+     * @since 1.1
+     */
+    public static BigInteger chineseRemainder(BigInteger u, BigInteger m, long v, long p, long inverse) {
+        BigInteger reduced = u.signum() < 0 || u.compareTo(m) >= 0 ? u.mod(m) : u;
+        long pu = reduced.mod(BigInteger.valueOf(p)).longValue();
+        // both factors are below p ≤ 2³¹, so their product fits in a long
+        long k = Math.floorMod(v - pu, p) * inverse % p;
+        return reduced.add(m.multiply(BigInteger.valueOf(k)));
+    }
+
+    /**
+     * {@link #chineseRemainder(BigInteger, BigInteger, long, long, long)}, of which the inverse of {@code m} modulo {@code p}
+     * is calculated.
+     *
+     * @param u the remainder modulo {@code m}
+     * @param m the modulus, positive
+     * @param v the remainder modulo {@code p}
+     * @param p the (prime) modulus, from {@code 2} to {@code 2³¹}
+     * @return the remainder modulo {@code m p}
+     * @throws ArithmeticException if {@code m} and {@code p} are not coprime
+     * @since 1.1
+     */
+    public static BigInteger chineseRemainder(BigInteger u, BigInteger m, long v, long p) {
+        return chineseRemainder(u, m, v, p, modInverse(m.mod(BigInteger.valueOf(p)).longValue(), p));
     }
 
 

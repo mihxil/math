@@ -19,6 +19,7 @@ import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumberField;
@@ -873,7 +874,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         long l = 1;
         for (long d : denominators) {
-            l = l / BigInteger.valueOf(l).gcd(BigInteger.valueOf(d)).longValueExact() * d;
+            l = IntegerUtils.lcm(l, d);
         }
         if (l > MAX_ROOT_SUBSTITUTION) {
             return Optional.empty();
@@ -2410,9 +2411,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      * {@code n d = s² r}.
      */
     private Expression<E> squareRoot(RationalNumber value) {
-        BigInteger[] square = Simplifier.squareFactor(value.getNumerator().multiply(value.getDenominator()));
-        Expression<E> outside = constant(RationalNumber.of(square[0], value.getDenominator()));
-        return square[1].equals(BigInteger.ONE) ? outside : times(outside, new UnaryOperation<>(SQRT, new Value<>(simplifier.integer(square[1]))));
+        IntegerUtils.SimplifiedRoot square = IntegerUtils.simplifiedRoot(value.getNumerator().multiply(value.getDenominator()), 2, Simplifier.MAX_SQUARE_SEARCH);
+        Expression<E> outside = constant(RationalNumber.of(square.outside(), value.getDenominator()));
+        BigInteger inside = square.radicands().getOrDefault(2, BigInteger.ONE);
+        return inside.equals(BigInteger.ONE) ? outside : times(outside, new UnaryOperation<>(SQRT, new Value<>(simplifier.integer(inside))));
     }
 
     private Expression<E> polynomialIntegral(Polynomial<RationalNumber> polynomial) {

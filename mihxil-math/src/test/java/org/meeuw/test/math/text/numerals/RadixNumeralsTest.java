@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.text.configuration.NumeralsConfiguration;
 import org.meeuw.math.text.numerals.NumeralsService;
 import org.meeuw.math.text.numerals.RadixNumerals;
 
@@ -97,5 +99,16 @@ class RadixNumeralsTest {
         assertThat(RadixNumerals.HEXADECIMAL.getName()).isEqualTo("hexadecimal");
         assertThat(RadixNumerals.of(7).getName()).isEqualTo("base 7");
         assertThat(NumeralsService.get("binary")).containsSame(RadixNumerals.BINARY);
+    }
+
+    @Test
+    void configuredPrecision() {
+        assertThat(HEXADECIMAL.format(exactly(Math.PI))).isEqualTo("3.243F7₁₆");
+        ConfigurationService.withAspect(NumeralsConfiguration.class, c -> c.withRelativePrecision(1e-3), () ->
+            assertThat(HEXADECIMAL.format(exactly(Math.PI))).isEqualTo("3.24₁₆")
+        );
+        // the tolerance is of the absolute value
+        assertThat(RadixNumerals.tolerance(BigDecimal.valueOf(-2), 0.5)).isEqualByComparingTo("0.1");
+        assertThat(RadixNumerals.tolerance(BigDecimal.valueOf(-2.5), 0)).isEqualByComparingTo("0.00000125");
     }
 }

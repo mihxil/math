@@ -113,7 +113,7 @@ public class SVGSolidsDocument<
      * upper left, in front.
      */
     double[] lightDirection() {
-        double[] l = light == null ? Drawing.LIGHT : Drawing.doubles(light);
+        double[] l = light == null ? Drawing.LIGHT : light.doubleValues();
         double length = Math.sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]);
         if (length == 0) {
             throw new IllegalArgumentException("The light has no direction");

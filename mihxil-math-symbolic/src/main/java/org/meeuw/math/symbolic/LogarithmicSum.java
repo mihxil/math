@@ -115,7 +115,7 @@ final class LogarithmicSum<E extends AlgebraicElement<E>> extends RootSum<E> {
             double re = xv - root[0];
             double im = -root[1];
             double[] ln = {Math.log(Math.hypot(re, im)), Math.atan2(im, re)};
-            double[] term = multiply(coefficient, ln);
+            double[] term = Roots.multiply(coefficient, ln);
             sum += term[0];
             size += Math.hypot(term[0], term[1]);
         }
@@ -138,7 +138,7 @@ final class LogarithmicSum<E extends AlgebraicElement<E>> extends RootSum<E> {
         double[] power = {1, 0};
         for (int k = 0; k < n; k++) {
             roots[k] = power;
-            power = multiply(power, start);
+            power = Roots.multiply(power, start);
         }
         for (int iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
             double change = 0;
@@ -146,10 +146,10 @@ final class LogarithmicSum<E extends AlgebraicElement<E>> extends RootSum<E> {
                 double[] denominator = {1, 0};
                 for (int j = 0; j < n; j++) {
                     if (j != k) {
-                        denominator = multiply(denominator, new double[]{roots[k][0] - roots[j][0], roots[k][1] - roots[j][1]});
+                        denominator = Roots.multiply(denominator, new double[]{roots[k][0] - roots[j][0], roots[k][1] - roots[j][1]});
                     }
                 }
-                double[] step = divide(apply(monic, roots[k]), denominator);
+                double[] step = Roots.divide(apply(monic, roots[k]), denominator);
                 roots[k] = new double[]{roots[k][0] - step[0], roots[k][1] - step[1]};
                 change = Math.max(change, Math.hypot(step[0], step[1]));
             }
@@ -171,18 +171,9 @@ final class LogarithmicSum<E extends AlgebraicElement<E>> extends RootSum<E> {
     private static double[] apply(double[] coefficients, double[] z) {
         double[] result = {0, 0};
         for (int i = coefficients.length - 1; i >= 0; i--) {
-            result = multiply(result, z);
+            result = Roots.multiply(result, z);
             result[0] += coefficients[i];
         }
         return result;
-    }
-
-    private static double[] multiply(double[] a, double[] b) {
-        return new double[]{a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]};
-    }
-
-    private static double[] divide(double[] a, double[] b) {
-        double d = b[0] * b[0] + b[1] * b[1];
-        return new double[]{(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d};
     }
 }

@@ -384,25 +384,25 @@ public class SVGTorus<
         C one = one();
         C zero = one.getStructure().zero();
         List<FieldVector3<C, C>> units = List.of(FieldVector3.of(one, zero, zero), FieldVector3.of(zero, one, zero), FieldVector3.of(zero, zero, one));
-        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : doubles(axis));
+        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : axis.doubleValues());
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);
         double[][] oriented = new double[3][];
         double[][] axes = new double[3][];
         for (int i = 0; i < 3; i++) {
             FieldVector3<C, C> turned = orientation.rotate(units.get(i));
-            oriented[i] = doubles(turned);
+            oriented[i] = turned.doubleValues();
             axes[i] = turn(oriented[i], k, cos, sin);
         }
         // so that the turning point stays where it is
-        double[] around = turningPoint == null ? new double[]{0, 0, 0} : doubles(turningPoint);
+        double[] around = turningPoint == null ? new double[]{0, 0, 0} : turningPoint.doubleValues();
         double[] at = new double[3];
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 at[j] += around[i] * oriented[i][j];
             }
         }
-        double[] center = plus(doubles(torus.location().complete()), minus(at, turn(at, k, cos, sin)));
+        double[] center = plus(torus.location().complete().doubleValues(), minus(at, turn(at, k, cos, sin)));
         double major = shape.majorRadius().doubleValue();
         double minor = shape.minorRadius().doubleValue();
         double[] eye = eye(projection);
@@ -410,7 +410,7 @@ public class SVGTorus<
         if (eye != null) {
             return new Seen(center, axes, major, minor, withoutView.fromSpace(eye), null);
         }
-        double[] towards = normalize(doubles(projection.towardsViewer(torus.location().complete())));
+        double[] towards = normalize(projection.towardsViewer(torus.location().complete()).doubleValues());
         return new Seen(center, axes, major, minor, null, new double[]{dot(towards, axes[0]), dot(towards, axes[1]), dot(towards, axes[2])});
     }
 
@@ -948,7 +948,7 @@ public class SVGTorus<
     @Override
     public double distance(Projection<C, C> projection) {
         double[] eye = eye(projection);
-        double[] c = doubles(torus.location().complete());
+        double[] c = torus.location().complete().doubleValues();
         return eye != null ? length(minus(eye, c)) : -c[2];
     }
 

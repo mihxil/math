@@ -19,8 +19,12 @@ import java.math.BigInteger;
 import java.util.*;
 
 import org.meeuw.math.IntegerUtils;
+import org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials;
+import org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.symbolic.MultivariatePolynomial.Exponents;
+
+import static org.meeuw.math.IntegerUtils.symmetricRemainder;
 
 /**
  * The greatest common divisor of two polynomials with integer coefficients in any number of variables, by the modular
@@ -129,7 +133,7 @@ final class ModularGcd {
             }
         }
         if (count == 1) {
-            return dividesDense(dense(divisor, occurring), dense(polynomial, occurring));
+            return IntegerPolynomials.divides(dense(divisor, occurring), dense(polynomial, occurring));
         }
         List<Map.Entry<Exponents, BigInteger>> terms = new ArrayList<>();
         divisor.terms().forEach((e, c) -> terms.add(Map.entry(e, c.getNumerator())));
@@ -171,35 +175,6 @@ final class ModularGcd {
     }
 
     /**
-     * {@link #divides}, of polynomials in one variable, with their coefficients in arrays.
-     */
-    private static boolean dividesDense(BigInteger[] divisor, BigInteger[] polynomial) {
-        int d = divisor.length - 1;
-        BigInteger lc = divisor[d];
-        BigInteger[] remainder = polynomial.clone();
-        for (int i = remainder.length - 1; i >= d; i--) {
-            if (remainder[i].signum() == 0) {
-                continue;
-            }
-            BigInteger[] quotient = remainder[i].divideAndRemainder(lc);
-            if (quotient[1].signum() != 0) {
-                return false;
-            }
-            for (int j = 0; j <= d; j++) {
-                if (divisor[j].signum() != 0) {
-                    remainder[i - d + j] = remainder[i - d + j].subtract(divisor[j].multiply(quotient[0]));
-                }
-            }
-        }
-        for (int i = 0; i < d && i < remainder.length; i++) {
-            if (remainder[i].signum() != 0) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
      * The greatest common divisor of two polynomials modulo {@code p}, with a leading coefficient {@code 1} in the
      * lexicographic order; empty if the values that were tried were unlucky.
      */
@@ -226,7 +201,7 @@ final class ModularGcd {
         Map<Exponents, long[]> sb = split(b, y);
         long[] ca = content(sa, p);
         long[] cb = content(sb, p);
-        long[] c = Univariate.gcd(ca, cb, p);
+        long[] c = ModularPolynomials.gcd(ca, cb, p);
         sa = dividedBy(sa, ca, p);
         sb = dividedBy(sb, cb, p);
         if (sa.size() == 1 && sa.keySet().iterator().next().degree() == 0 || sb.size() == 1 && sb.keySet().iterator().next().degree() == 0) {
@@ -235,14 +210,14 @@ final class ModularGcd {
         }
         long[] lcA = sa.get(lexLeadingExponents(sa.keySet()));
         long[] lcB = sb.get(lexLeadingExponents(sb.keySet()));
-        long[] g = Univariate.gcd(lcA, lcB, p);
-        int bound = Math.min(degree(sa), degree(sb)) + Univariate.degree(g);
+        long[] g = ModularPolynomials.gcd(lcA, lcB, p);
+        int bound = Math.min(degree(sa), degree(sb)) + ModularPolynomials.degree(g);
         Map<Exponents, long[]> interpolated = null;
         long[] product = {1};
         int[] leading = null;
         int points = 0;
         for (long alpha = 1; alpha < p && alpha < 1L + 10L * (bound + 10); alpha++) {
-            if (Univariate.value(lcA, alpha, p) == 0 || Univariate.value(lcB, alpha, p) == 0) {
+            if (ModularPolynomials.value(lcA, alpha, p) == 0 || ModularPolynomials.value(lcB, alpha, p) == 0) {
                 continue;
             }
             Map<Exponents, Long> image = gcd(valued(sa, alpha, p), valued(sb, alpha, p), variables, p);
@@ -254,7 +229,7 @@ final class ModularGcd {
                 // the primitive parts have no common factor
                 return monic(joined(Map.of(new Exponents(new int[variables]), c), y), p);
             }
-            image = times(image, Univariate.value(g, alpha, p), p);
+            image = times(image, ModularPolynomials.value(g, alpha, p), p);
             int compared = leading == null ? -1 : Arrays.compare(exponents, leading);
             if (compared > 0) {
                 continue;
@@ -266,14 +241,14 @@ final class ModularGcd {
                 points = 0;
             }
             // Newton: C + (image - C(α)) q / q(α), with q the product of y - αᵢ of the points so far
-            long inverse = Univariate.inverse(Univariate.value(product, alpha, p), p);
+            long inverse = IntegerUtils.modInverse(ModularPolynomials.value(product, alpha, p), p);
             Set<Exponents> keys = new HashSet<>(interpolated.keySet());
             keys.addAll(image.keySet());
             for (Exponents e : keys) {
                 long[] current = interpolated.getOrDefault(e, new long[0]);
-                long difference = Math.floorMod(image.getOrDefault(e, 0L) - Univariate.value(current, alpha, p), p);
+                long difference = Math.floorMod(image.getOrDefault(e, 0L) - ModularPolynomials.value(current, alpha, p), p);
                 if (difference != 0) {
-                    long[] next = Univariate.plus(current, Univariate.times(product, difference * inverse % p, p), p);
+                    long[] next = ModularPolynomials.plus(current, ModularPolynomials.times(product, difference * inverse % p, p), p);
                     if (next.length == 0) {
                         interpolated.remove(e);
                     } else {
@@ -281,12 +256,12 @@ final class ModularGcd {
                     }
                 }
             }
-            product = Univariate.times(product, new long[] {Math.floorMod(-alpha, p), 1}, p);
+            product = ModularPolynomials.times(product, new long[] {Math.floorMod(-alpha, p), 1}, p);
             points++;
             if (points > bound) {
                 Map<Exponents, long[]> primitive = dividedBy(interpolated, content(interpolated, p), p);
                 Map<Exponents, long[]> result = new HashMap<>();
-                primitive.forEach((e, coefficient) -> result.put(e, Univariate.times(coefficient, c, p)));
+                primitive.forEach((e, coefficient) -> result.put(e, ModularPolynomials.times(coefficient, c, p)));
                 return monic(joined(result, y), p);
             }
         }
@@ -356,7 +331,7 @@ final class ModularGcd {
     private static long[] content(Map<Exponents, long[]> polynomial, long p) {
         long[] result = new long[0];
         for (long[] coefficient : polynomial.values()) {
-            result = Univariate.gcd(result, coefficient, p);
+            result = ModularPolynomials.gcd(result, coefficient, p);
             if (result.length == 1) {
                 break;
             }
@@ -369,7 +344,7 @@ final class ModularGcd {
             return polynomial;
         }
         Map<Exponents, long[]> result = new HashMap<>();
-        polynomial.forEach((e, coefficient) -> result.put(e, Univariate.quotient(coefficient, divisor, p)));
+        polynomial.forEach((e, coefficient) -> result.put(e, ModularPolynomials.quotient(coefficient, divisor, p)));
         return result;
     }
 
@@ -379,7 +354,7 @@ final class ModularGcd {
     private static int degree(Map<Exponents, long[]> polynomial) {
         int result = 0;
         for (long[] coefficient : polynomial.values()) {
-            result = Math.max(result, Univariate.degree(coefficient));
+            result = Math.max(result, ModularPolynomials.degree(coefficient));
         }
         return result;
     }
@@ -390,7 +365,7 @@ final class ModularGcd {
     private static Map<Exponents, Long> valued(Map<Exponents, long[]> polynomial, long alpha, long p) {
         Map<Exponents, Long> result = new HashMap<>();
         polynomial.forEach((rest, coefficient) -> {
-            long value = Univariate.value(coefficient, alpha, p);
+            long value = ModularPolynomials.value(coefficient, alpha, p);
             if (value != 0) {
                 result.put(rest, value);
             }
@@ -411,7 +386,7 @@ final class ModularGcd {
         if (polynomial.isEmpty()) {
             return polynomial;
         }
-        return times(polynomial, Univariate.inverse(polynomial.get(lexLeadingExponentsOf(polynomial.keySet())), p), p);
+        return times(polynomial, IntegerUtils.modInverse(polynomial.get(lexLeadingExponentsOf(polynomial.keySet())), p), p);
     }
 
     private static Map<Exponents, Long> constant(int variables) {
@@ -423,7 +398,7 @@ final class ModularGcd {
      */
     static Map<Exponents, BigInteger> symmetric(Map<Exponents, Long> image, long p) {
         Map<Exponents, BigInteger> result = new HashMap<>();
-        image.forEach((e, c) -> result.put(e, BigInteger.valueOf(c > p / 2 ? c - p : c)));
+        image.forEach((e, c) -> result.put(e, BigInteger.valueOf(symmetricRemainder(c, p))));
         return result;
     }
 
@@ -432,22 +407,16 @@ final class ModularGcd {
      * symmetric representation modulo their product.
      */
     static Map<Exponents, BigInteger> chineseRemainder(Map<Exponents, BigInteger> combined, BigInteger modulus, Map<Exponents, Long> image, long p) {
-        BigInteger prime = BigInteger.valueOf(p);
-        BigInteger product = modulus.multiply(prime);
-        BigInteger half = product.shiftRight(1);
+        BigInteger product = modulus.multiply(BigInteger.valueOf(p));
         // modulus⁻¹ mod p
-        BigInteger inverse = modulus.mod(prime).modInverse(prime);
+        long inverse = IntegerUtils.modInverse(modulus.mod(BigInteger.valueOf(p)).longValue(), p);
         Set<Exponents> keys = new HashSet<>(combined.keySet());
         keys.addAll(image.keySet());
         Map<Exponents, BigInteger> result = new HashMap<>();
         for (Exponents e : keys) {
             BigInteger u = combined.getOrDefault(e, BigInteger.ZERO);
-            BigInteger v = BigInteger.valueOf(image.getOrDefault(e, 0L));
-            // u + modulus ((v - u) modulus⁻¹ mod p)
-            BigInteger value = u.add(modulus.multiply(v.subtract(u).multiply(inverse).mod(prime))).mod(product);
-            if (value.compareTo(half) > 0) {
-                value = value.subtract(product);
-            }
+            BigInteger value = symmetricRemainder(
+                IntegerUtils.chineseRemainder(u, modulus, image.getOrDefault(e, 0L), p, inverse), product);
             if (value.signum() != 0) {
                 result.put(e, value);
             }
@@ -504,174 +473,5 @@ final class ModularGcd {
             }
         }
         return -1;
-    }
-
-
-    /**
-     * Polynomials in one variable modulo a prime, as arrays of their coefficients, of {@code y⁰} first, without zeros
-     * at the end: the zero polynomial is the empty array.
-     */
-    static final class Univariate {
-
-        private Univariate() {
-        }
-
-        static int degree(long[] a) {
-            return a.length - 1;
-        }
-
-        static long[] trimmed(long[] a) {
-            int n = a.length;
-            while (n > 0 && a[n - 1] == 0) {
-                n--;
-            }
-            return n == a.length ? a : Arrays.copyOf(a, n);
-        }
-
-        static long value(long[] a, long x, long p) {
-            long result = 0;
-            for (int i = a.length - 1; i >= 0; i--) {
-                result = (result * x + a[i]) % p;
-            }
-            return result;
-        }
-
-        static long[] plus(long[] a, long[] b, long p) {
-            long[] result = new long[Math.max(a.length, b.length)];
-            for (int i = 0; i < result.length; i++) {
-                result[i] = ((i < a.length ? a[i] : 0) + (i < b.length ? b[i] : 0)) % p;
-            }
-            return trimmed(result);
-        }
-
-        static long[] times(long[] a, long factor, long p) {
-            if (factor == 0) {
-                return new long[0];
-            }
-            long[] result = new long[a.length];
-            for (int i = 0; i < a.length; i++) {
-                result[i] = a[i] * factor % p;
-            }
-            return result;
-        }
-
-        static long[] times(long[] a, long[] b, long p) {
-            if (a.length == 0 || b.length == 0) {
-                return new long[0];
-            }
-            long[] result = new long[a.length + b.length - 1];
-            for (int i = 0; i < a.length; i++) {
-                if (a[i] == 0) {
-                    continue;
-                }
-                for (int j = 0; j < b.length; j++) {
-                    result[i + j] = (result[i + j] + a[i] * b[j]) % p;
-                }
-            }
-            return trimmed(result);
-        }
-
-        /**
-         * The remainder of {@code a} divided by {@code b}, or, if {@code quotient}, the quotient.
-         */
-        private static long[] divided(long[] a, long[] b, long p, boolean quotient) {
-            long[] remainder = a.clone();
-            int db = degree(b);
-            long inverse = inverse(b[db], p);
-            long[] q = new long[Math.max(0, a.length - db)];
-            for (int i = degree(remainder); i >= db; i--) {
-                long c = remainder[i] * inverse % p;
-                if (c == 0) {
-                    continue;
-                }
-                q[i - db] = c;
-                for (int j = 0; j <= db; j++) {
-                    remainder[i - db + j] = Math.floorMod(remainder[i - db + j] - c * b[j] % p, p);
-                }
-            }
-            return quotient ? trimmed(q) : trimmed(remainder);
-        }
-
-        static long[] quotient(long[] a, long[] b, long p) {
-            return divided(a, b, p, true);
-        }
-
-        static long[] remainder(long[] a, long[] b, long p) {
-            return divided(a, b, p, false);
-        }
-
-        static long[] minus(long[] a, long[] b, long p) {
-            return plus(a, times(b, p - 1, p), p);
-        }
-
-        /**
-         * {@code s} and {@code t} with {@code s a + t b = 1}, by the extended Euclidean algorithm, or empty if
-         * {@code a} and {@code b} have a common factor.
-         *
-         * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#B%C3%A9zout's_identity_and_extended_GCD_algorithm">Wikipedia:
-         * Polynomial greatest common divisor, Bézout's identity and extended GCD algorithm</a>
-         */
-        static Optional<long[][]> extendedGcd(long[] a, long[] b, long p) {
-            long[] r0 = trimmed(a);
-            long[] r1 = trimmed(b);
-            long[] s0 = {1};
-            long[] s1 = {};
-            long[] t0 = {};
-            long[] t1 = {1};
-            while (r1.length > 0) {
-                long[] q = quotient(r0, r1, p);
-                long[] r2 = minus(r0, times(q, r1, p), p);
-                long[] s2 = minus(s0, times(q, s1, p), p);
-                long[] t2 = minus(t0, times(q, t1, p), p);
-                r0 = r1;
-                r1 = r2;
-                s0 = s1;
-                s1 = s2;
-                t0 = t1;
-                t1 = t2;
-            }
-            if (r0.length != 1) {
-                return Optional.empty();
-            }
-            long inverse = inverse(r0[0], p);
-            return Optional.of(new long[][] {times(s0, inverse, p), times(t0, inverse, p)});
-        }
-
-        /**
-         * The greatest common divisor, monic, by the Euclidean algorithm; of two zeros the zero polynomial.
-         */
-        static long[] gcd(long[] a, long[] b, long p) {
-            long[] x = trimmed(a);
-            long[] y = trimmed(b);
-            while (y.length > 0) {
-                long[] r = divided(x, y, p, false);
-                x = y;
-                y = r;
-            }
-            return x.length == 0 ? x : times(x, inverse(x[x.length - 1], p), p);
-        }
-
-        /**
-         * The inverse of {@code a} modulo the prime {@code p}, by the extended Euclidean algorithm.
-         */
-        static long inverse(long a, long p) {
-            long t = 0;
-            long newT = 1;
-            long r = p;
-            long newR = Math.floorMod(a, p);
-            while (newR != 0) {
-                long q = r / newR;
-                long swap = t - q * newT;
-                t = newT;
-                newT = swap;
-                swap = r - q * newR;
-                r = newR;
-                newR = swap;
-            }
-            if (r != 1) {
-                throw new ArithmeticException(a + " has no inverse modulo " + p);
-            }
-            return Math.floorMod(t, p);
-        }
     }
 }

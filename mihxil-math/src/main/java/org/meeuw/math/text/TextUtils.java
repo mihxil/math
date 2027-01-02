@@ -147,6 +147,17 @@ public final class TextUtils {
         return s;
     }
 
+    /**
+     * The text with {@code &}, {@code <} and {@code >} escaped, so that it can be put in XML (or HTML, MathML, SVG)
+     * as text.
+     *
+     * @see <a href="https://www.w3.org/TR/xml/#syntax">XML 1.0, Character Data and Markup</a>
+     * @since 1.1
+     */
+    public static String escapeXml(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
     public static boolean isBlank(CharSequence s) {
         if (s == null) {
             return true;

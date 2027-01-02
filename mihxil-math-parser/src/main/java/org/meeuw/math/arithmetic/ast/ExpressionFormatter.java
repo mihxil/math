@@ -29,6 +29,8 @@ import org.meeuw.math.operators.*;
 import org.meeuw.math.text.TextUtils;
 import org.meeuw.math.uncertainnumbers.Uncertain;
 
+import static org.meeuw.math.text.TextUtils.escapeXml;
+
 /**
  * Writes an {@link Expression} as it is usual in mathematics, e.g. a {@link org.meeuw.math.Formula formula}: with as
  * few parentheses as its structure allows, multiplications by writing next to each other, and variables by name.
@@ -301,14 +303,6 @@ public final class ExpressionFormatter {
             return new Written(text, precedence, false, !text.isEmpty() && (Character.isDigit(text.charAt(0)) || text.startsWith("<mn>")));
         }
     }
-
-    /**
-     * Escapes text for XML.
-     */
-    static String escape(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
-
     private static boolean isGreek(char c) {
         return Character.UnicodeBlock.of(c) == Character.UnicodeBlock.GREEK && Character.isLetter(c);
     }
@@ -395,7 +389,7 @@ public final class ExpressionFormatter {
                 if (style == Style.MATHML) {
                     boolean negative = text.startsWith("-");
                     String number = negative ? text.substring(1) : text;
-                    String written = (number.matches("[\\d.]+") ? "<mn>" : "<mi>") + escape(number) + (number.matches("[\\d.]+") ? "</mn>" : "</mi>");
+                    String written = (number.matches("[\\d.]+") ? "<mn>" : "<mi>") + escapeXml(number) + (number.matches("[\\d.]+") ? "</mn>" : "</mi>");
                     return negative ? Written.of(row(mo("−") + written), Math.min(PRODUCT, precedence(text))) : Written.of(written, precedence(text));
                 }
                 return Written.of(text, precedence(text));
@@ -676,7 +670,7 @@ public final class ExpressionFormatter {
                 return Written.of("<msup><mi>e</mi>" + row(operand.text()) + "</msup>", POWER);
             }
             // a function: its name, the invisible function application, and its argument in parentheses
-            return Written.of(row("<mi>" + escape(operator.getSymbol()) + "</mi>" + mo("\u2061") + brackets(operand.text())), ATOM);
+            return Written.of(row("<mi>" + escapeXml(operator.getSymbol()) + "</mi>" + mo("\u2061") + brackets(operand.text())), ATOM);
         }
 
         private Written unary(AlgebraicUnaryOperator operator, Written operand) {
@@ -757,7 +751,7 @@ public final class ExpressionFormatter {
                 return Written.of(row((principal ? "<mi>W</mi>" : "<msub><mi>W</mi>" + row(mo("-") + "<mn>1</mn>") + "</msub>") + mo("\u2061") + brackets(argument.text())), ATOM);
             }
             if (style == Style.MATHML) {
-                return Written.of(row("<mi>" + escape(function.name().toLowerCase()) + "</mi>" + mo("\u2061") + brackets(argument.text())), ATOM);
+                return Written.of(row("<mi>" + escapeXml(function.name().toLowerCase()) + "</mi>" + mo("\u2061") + brackets(argument.text())), ATOM);
             }
             if (style == Style.FORMULA) {
                 return Written.of(function.name().toLowerCase() + "(" + argument.text() + ")", ATOM);
@@ -848,7 +842,7 @@ public final class ExpressionFormatter {
         }
 
         private static String mo(String operator) {
-            return "<mo>" + escape(operator) + "</mo>";
+            return "<mo>" + escapeXml(operator) + "</mo>";
         }
 
         private String name(String name) {
@@ -876,8 +870,8 @@ public final class ExpressionFormatter {
                 };
             }
             if (style == Style.MATHML) {
-                String written = letter == null ? "<mi>" + escape(greek != null ? greek : base) + "</mi>"
-                    : row("<mi>" + letter + "</mi><mi>" + escape(base.substring(1)) + "</mi>");
+                String written = letter == null ? "<mi>" + escapeXml(greek != null ? greek : base) + "</mi>"
+                    : row("<mi>" + letter + "</mi><mi>" + escapeXml(base.substring(1)) + "</mi>");
                 return index == null ? written : "<msub>" + written + "<mn>" + index + "</mn></msub>";
             }
             if (style == Style.LATEX) {

@@ -24,6 +24,7 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.AdditiveMonoidElement;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
@@ -31,6 +32,7 @@ import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
+import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.exceptions.MathException;
 import org.meeuw.math.exceptions.NoSuchOperatorException;
@@ -1612,7 +1614,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         Variable<E> unknown = new Variable<>(u, () -> {
             throw new IllegalStateException("No value for " + u);
         });
-        long m = exponents.stream().reduce(0L, (a, b) -> BigInteger.valueOf(a).gcd(BigInteger.valueOf(b)).longValueExact());
+        long m = exponents.stream().reduce(0L, (a, b) -> IntegerUtils.gcd(a, b));
         Expression<E> inU = null;
         if (m >= 2 && m <= MAX_RAISED) {
             inU = inPower(difference, m, unknown);
@@ -1640,7 +1642,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                     return Optional.empty();
                 }
             }
-            m = inner.stream().reduce(0L, (x, y) -> BigInteger.valueOf(x).gcd(BigInteger.valueOf(y)).longValueExact());
+            m = inner.stream().reduce(0L, (x, y) -> IntegerUtils.gcd(x, y));
             if (m < 2 || m > MAX_RAISED || a == 0) {
                 return Optional.empty();
             }
@@ -2650,7 +2652,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         if (value.isEmpty() || value.getAsDouble() <= 0) {
             return Optional.empty();
         }
-        Optional<BigInteger[]> rational = Optional.empty();
+        Optional<RationalNumber> rational = Optional.empty();
         try {
             rational = simplifier.rational(simplified(number).eval());
         } catch (RuntimeException e) {
@@ -2660,8 +2662,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return Optional.of(new UnaryOperation<>(LN, number));
         }
         Map<BigInteger, Long> exponents = new TreeMap<>();
-        primes(rational.get()[0], 1, exponents);
-        primes(rational.get()[1], -1, exponents);
+        primes(rational.get().getNumerator(), 1, exponents);
+        primes(rational.get().getDenominator(), -1, exponents);
         Expression<E> result = null;
         for (Map.Entry<BigInteger, Long> prime : exponents.entrySet()) {
             if (prime.getValue() == 0) {
@@ -2834,7 +2836,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 q = d.isPresent() && d.getAsDouble() == Math.rint(d.getAsDouble()) && Math.abs(d.getAsDouble()) <= MAX_LOGARITHM_FACTOR ? Math.abs((long) d.getAsDouble()) : 1;
             }
             if (q > 1) {
-                multiple = multiple / BigInteger.valueOf(multiple).gcd(BigInteger.valueOf(q)).longValue() * q;
+                multiple = IntegerUtils.lcm(multiple, q);
             }
         }
         if (multiple > 1) {
@@ -3701,7 +3703,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         long l = 1;
         for (long[] exponent : exponents) {
-            l = l / BigInteger.valueOf(l).gcd(BigInteger.valueOf(exponent[1])).longValue() * exponent[1];
+            l = IntegerUtils.lcm(l, exponent[1]);
         }
         if (l > MAX_DENOMINATOR) {
             return Optional.empty();
@@ -3759,9 +3761,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
         List<Long> cs = new ArrayList<>();
         SortedSet<Long> primes = new TreeSet<>();
         for (BinaryOperation<E> power : powers) {
-            Optional<BigInteger[]> base = power.getLeft() instanceof Value<E> value ? simplifier.rational(value.getValue()) : Optional.empty();
+            Optional<RationalNumber> base = power.getLeft() instanceof Value<E> value ? simplifier.rational(value.getValue()) : Optional.empty();
             Optional<Expression<E>[]> linear = linear(power.getRight());
-            if (base.isEmpty() || base.get()[0].signum() <= 0 || linear.isEmpty()) {
+            if (base.isEmpty() || base.get().signum() <= 0 || linear.isEmpty()) {
                 return Optional.empty();
             }
             OptionalDouble c = realValue(linear.get()[0]);
@@ -3769,7 +3771,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return Optional.empty();
             }
             Map<Long, Long> f = new TreeMap<>();
-            if (!primeFactors(base.get()[0], 1, f) || !primeFactors(base.get()[1], -1, f)) {
+            if (!primeFactors(base.get().getNumerator(), 1, f) || !primeFactors(base.get().getDenominator(), -1, f)) {
                 return Optional.empty();
             }
             primes.addAll(f.keySet());
@@ -3794,14 +3796,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 continue;
             }
             if (d == null) {
-                long g = BigInteger.valueOf(difference[0]).gcd(BigInteger.valueOf(difference[1])).longValue();
+                long g = IntegerUtils.gcd(difference[0], difference[1]);
                 d = new long[] {difference[0] / g, difference[1] / g};
             } else if (d[0] * difference[1] - d[1] * difference[0] != 0) {
                 return Optional.empty();
             }
         }
         if (d == null) {
-            long g = BigInteger.valueOf(w[0][0]).gcd(BigInteger.valueOf(w[0][1])).longValue();
+            long g = IntegerUtils.gcd(w[0][0], w[0][1]);
             d = new long[] {w[0][0] / g, w[0][1] / g};
         }
         // t = (p^d₀ q^d₁)ˣ, with a base larger than 1
@@ -3809,8 +3811,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
             d = new long[] {-d[0], -d[1]};
         }
         // n, with d₀ n₁ - d₁ n₀ = 1, so that each exponent is k d + m n, for integers k and m
-        BigInteger[] bezout = bezout(d[0], d[1]);
-        long[] n = {-bezout[1].longValue(), bezout[0].longValue()};
+        IntegerUtils.ExtendedGcd bezout = IntegerUtils.extendedGcd(d[0], d[1]);
+        long[] n = {-bezout.y(), bezout.x()};
         String t = fresh("t");
         String z = fresh("w");
         Variable<E> unknown = new Variable<>(t, () -> {
@@ -3857,36 +3859,6 @@ public final class Solver<E extends AlgebraicElement<E>> {
         BigInteger power = BigInteger.valueOf(p).pow((int) Math.abs(k));
         Expression<E> value = new Value<>(simplifier.integer(power));
         return k < 0 ? new BinaryOperation<>(DIVISION, number(1), value) : value;
-    }
-
-    /**
-     * Integers {@code a} and {@code b} with {@code a x + b y = gcd(x, y)}.
-     *
-     * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm">Wikipedia: Extended Euclidean algorithm</a>
-     */
-    private static BigInteger[] bezout(long x, long y) {
-        BigInteger oldR = BigInteger.valueOf(x);
-        BigInteger r = BigInteger.valueOf(y);
-        BigInteger oldS = BigInteger.ONE;
-        BigInteger s = BigInteger.ZERO;
-        BigInteger oldT = BigInteger.ZERO;
-        BigInteger t = BigInteger.ONE;
-        while (r.signum() != 0) {
-            BigInteger quotient = oldR.divide(r);
-            BigInteger next = oldR.subtract(quotient.multiply(r));
-            oldR = r;
-            r = next;
-            next = oldS.subtract(quotient.multiply(s));
-            oldS = s;
-            s = next;
-            next = oldT.subtract(quotient.multiply(t));
-            oldT = t;
-            t = next;
-        }
-        if (oldR.signum() < 0) {
-            return new BigInteger[] {oldS.negate(), oldT.negate()};
-        }
-        return new BigInteger[] {oldS, oldT};
     }
 
     private Expression<E> integerPower(Variable<E> v, long k) {

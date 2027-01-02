@@ -248,11 +248,17 @@ final class Roots {
         return result;
     }
 
-    private static double[] multiply(double[] a, double[] b) {
+    /**
+     * The product of two complex numbers, as {@code {re, im}}.
+     */
+    static double[] multiply(double[] a, double[] b) {
         return new double[]{a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]};
     }
 
-    private static double[] divide(double[] a, double[] b) {
+    /**
+     * The quotient of two complex numbers, as {@code {re, im}}.
+     */
+    static double[] divide(double[] a, double[] b) {
         double d = b[0] * b[0] + b[1] * b[1];
         return new double[]{(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d};
     }

@@ -21,6 +21,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.meeuw.math.exceptions.InvalidElementException;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.validation.Square;
@@ -98,6 +99,27 @@ public final class ArrayUtils {
             System.arraycopy(matrix, i * dim, eMatrix[i], 0, dim);
         }
         return eMatrix;
+    }
+
+    /**
+     * The next of all combinations of the digits from {@code 0} to {@code base - 1}, as if they were the digits of a
+     * number in base {@code base}, the lowest first: that number plus one. E.g. to iterate over all of them, from
+     * {@code new int[n]}, with {@code Stream.iterate(new int[n], Objects::nonNull, d -> next(d, base))}.
+     *
+     * @param digits the digits, which are not changed
+     * @param base the base
+     * @return the next digits, or {@code null} after the last one (all {@code base - 1})
+     * @since 1.1
+     */
+    public static int @Nullable [] next(int[] digits, int base) {
+        int[] result = digits.clone();
+        for (int i = 0; i < result.length; i++) {
+            if (++result[i] < base) {
+                return result;
+            }
+            result[i] = 0;
+        }
+        return null;
     }
 
     /**

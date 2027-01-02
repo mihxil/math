@@ -452,7 +452,7 @@ public class SVGEllipsoid<
         if (eye != null) {
             return new double[][]{p.toSphere(eye), null};
         }
-        return new double[][]{null, p.fromSphereDirection(doubles(projection.towardsViewer(ellipsoid.location().complete())))};
+        return new double[][]{null, p.fromSphereDirection(projection.towardsViewer(ellipsoid.location().complete()).doubleValues())};
     }
 
     /**
@@ -556,7 +556,7 @@ public class SVGEllipsoid<
     private Placed placed(double angle) {
         Ellipsoid<E, C> shape = ellipsoid.shape();
         double[] semiAxes = {shape.radiusx().doubleValue(), shape.radiusy().doubleValue(), shape.radiusz().doubleValue()};
-        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : doubles(axis));
+        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : axis.doubleValues());
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);
         Rotation<C> orientation = ellipsoid.orientation();
@@ -566,21 +566,21 @@ public class SVGEllipsoid<
         double[][] oriented = new double[3][];
         for (int i = 0; i < 3; i++) {
             FieldVector3<C, C> turned = orientation.rotate(units.get(i));
-            oriented[i] = doubles(turned);
+            oriented[i] = turned.doubleValues();
         }
         double[][] axes = new double[3][];
         for (int i = 0; i < 3; i++) {
             axes[i] = turn(oriented[i], k, cos, sin);
         }
         // so that the turning point stays where it is
-        double[] around = turningPoint == null ? new double[]{0, 0, 0} : doubles(turningPoint);
+        double[] around = turningPoint == null ? new double[]{0, 0, 0} : turningPoint.doubleValues();
         double[] at = new double[3];
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 at[j] += around[i] * oriented[i][j];
             }
         }
-        double[] center = plus(doubles(ellipsoid.location().complete()), minus(at, turn(at, k, cos, sin)));
+        double[] center = plus(ellipsoid.location().complete().doubleValues(), minus(at, turn(at, k, cos, sin)));
         return new Placed(center, axes, semiAxes);
     }
 
@@ -611,7 +611,7 @@ public class SVGEllipsoid<
     @Override
     public double distance(Projection<C, C> projection) {
         double[] eye = eye(projection);
-        double[] c = doubles(ellipsoid.location().complete());
+        double[] c = ellipsoid.location().complete().doubleValues();
         return eye != null ? length(minus(eye, c)) : -c[2];
     }
 

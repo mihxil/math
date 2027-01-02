@@ -81,6 +81,6 @@ public class SVGCuboidGrid<
         line.setAttribute("stroke-width", "0.2");
         line.setAttribute("stroke-dasharray", "1,1");
         // its dashes measured along it in space, so that they get shorter into the distance, like the line
-        Drawing.pathLength(line, List.of(Drawing.doubles(from), Drawing.doubles(to)));
+        Drawing.pathLength(line, List.of(from.doubleValues(), to.doubleValues()));
     }
 }

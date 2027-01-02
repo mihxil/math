@@ -33,6 +33,7 @@ import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.exceptions.IllegalSqrtException;
 import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.numbers.SignedNumber;
 import org.meeuw.math.operators.*;
@@ -93,8 +94,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     static final int MAX_ROOT_INDEX = 100;
 
     /**
-     * Up to which number square factors are looked for in the integer under a square root, see
-     * {@link #squareFactor(BigInteger)}. Our choice, to keep that from taking too long.
+     * Below which prime factors are looked for in the integer under a root, see
+     * {@link IntegerUtils#simplifiedRoot(BigInteger, int, long)}. Our choice, to keep that from taking too long.
      */
     static final long MAX_SQUARE_SEARCH = 1_000_000;
 
@@ -189,11 +190,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Expression<E> smallestBases(Expression<E> expression) {
         if (expression instanceof UnaryOperation<E> unary) {
             if (unary.getOperator() == LN) {
-                Optional<BigInteger[]> power = rationalLogarithm(unary);
-                if (power.isPresent() && !power.get()[2].abs().equals(BigInteger.ONE)) {
-                    Expression<E> base = power.get()[1].equals(BigInteger.ONE) ? new Value<>(integer(power.get()[0]))
-                        : new BinaryOperation<>(DIVISION, new Value<>(integer(power.get()[0])), new Value<>(integer(power.get()[1])));
-                    return new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(power.get()[2])), new UnaryOperation<>(LN, base));
+                Optional<RationalPower> power = rationalLogarithm(unary);
+                if (power.isPresent() && Math.abs(power.get().exponent()) != 1) {
+                    return new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(BigInteger.valueOf(power.get().exponent()))),
+                        new UnaryOperation<>(LN, fractionExpression(power.get().base())));
                 }
             }
             return new UnaryOperation<>(unary.getOperator(), smallestBases(unary.getOperand()));
@@ -299,9 +299,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return new Expression[]{expression, null};
         }
         boolean isPower = expression instanceof IntPowerOperation<E> || (expression instanceof BinaryOperation<E> p && p.getOperator() == POWER);
-        if (isPower && ((BinaryOperation<E>) expression).getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(r -> r[1].equals(BigInteger.ONE)).isPresent()) {
+        if (isPower && ((BinaryOperation<E>) expression).getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(RationalNumber::isInteger).isPresent()) {
             BinaryOperation<E> power = (BinaryOperation<E>) expression;
-            long n = rational(exponent.getValue()).get()[0].longValueExact();
+            long n = rational(exponent.getValue()).get().getNumerator().longValueExact();
             Expression<E>[] base = numeratorDenominator(power.getLeft());
             Expression<E> numerator = n > 0 ? base[0] : base[1];
             Expression<E> denominator = n > 0 ? base[1] : base[0];
@@ -603,7 +603,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         int g = 0;
         for (int i = 1; i <= degree; i++) {
             if (!isZero(c.get(i))) {
-                g = BigInteger.valueOf(g).gcd(BigInteger.valueOf(i)).intValue();
+                g = IntegerUtils.gcd(g, i);
             }
         }
         if (g > 1) {
@@ -809,7 +809,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         BigInteger multiple = BigInteger.ONE;
         for (RationalNumber coefficient : coefficients) {
             BigInteger denominator = coefficient.getDenominator();
-            multiple = multiple.divide(multiple.gcd(denominator)).multiply(denominator);
+            multiple = IntegerUtils.lcm(multiple, denominator);
         }
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         for (int i = coefficients.size() - 1; i >= 0; i--) {
@@ -1095,13 +1095,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (imaginaryUnit().isEmpty() || !structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS)) || pi().isEmpty()) {
             return Optional.empty();
         }
-        Optional<BigInteger[]> c0 = rational(c.get(0));
-        Optional<BigInteger[]> cn = rational(c.get(n));
+        Optional<RationalNumber> c0 = rational(c.get(0));
+        Optional<RationalNumber> cn = rational(c.get(n));
         if (c0.isEmpty() || cn.isEmpty()) {
             return Optional.empty();
         }
         // xⁿ = r, with r = -c₀ / cₙ
-        boolean negative = (c0.get()[0].signum() * cn.get()[0].signum()) > 0;
+        boolean negative = (c0.get().signum() * cn.get().signum()) > 0;
         Expression<E> r = new BinaryOperation<>(DIVISION, new Value<>(c.get(0)), new Value<>(c.get(n)));
         Expression<E> absolute = negative ? r : new UnaryOperation<>(NEGATION, r);
         Expression<E> root = simplified(new BinaryOperation<>(POWER, absolute,
@@ -1418,11 +1418,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Optional<List<RationalNumber>> rationals(List<E> values) {
         List<RationalNumber> result = new ArrayList<>();
         for (E value : values) {
-            Optional<BigInteger[]> rational = rational(value);
+            Optional<RationalNumber> rational = rational(value);
             if (rational.isEmpty()) {
                 return Optional.empty();
             }
-            result.add(RationalNumber.of(rational.get()[0], rational.get()[1]));
+            result.add(rational.get());
         }
         return Optional.of(result);
     }
@@ -1721,10 +1721,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         // a rational multiple of a logarithm in the argument: W(2 ln(2)) = ln(2), as ln(2) exp(ln(2)) = 2 ln(2)
         for (Expression<E> found : logarithms(argument)) {
             // of the smallest base: W(ln(4)) = ln(2), not ln(4) / 2
-            Optional<BigInteger[]> power = rationalLogarithm(found);
-            Expression<E> logarithm = power.isPresent() && !power.get()[2].abs().equals(BigInteger.ONE)
-                ? new UnaryOperation<>(LN, power.get()[1].equals(BigInteger.ONE) ? new Value<>(integer(power.get()[0]))
-                    : new BinaryOperation<>(DIVISION, new Value<>(integer(power.get()[0])), new Value<>(integer(power.get()[1]))))
+            Optional<RationalPower> power = rationalLogarithm(found);
+            Expression<E> logarithm = power.isPresent() && Math.abs(power.get().exponent()) != 1
+                ? new UnaryOperation<>(LN, fractionExpression(power.get().base()))
                 : found;
             Optional<ComplexNumber> unit = approximation(logarithm);
             if (unit.isEmpty() || unit.get().getImaginary().doubleValue() != 0 || Math.abs(unit.get().getReal().doubleValue()) < 1e-9) {
@@ -1835,11 +1834,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             BigInteger divisor = BigInteger.ONE;
             Map<Expression<E>, Long> symbolic = new LinkedHashMap<>();
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
-                Optional<BigInteger[]> r = factor.getKey() instanceof Value<E> value && factor.getValue() < 0 && -factor.getValue() <= MAX_EXPONENT
-                    ? rational(value.getValue()).filter(v -> v[1].equals(BigInteger.ONE) && v[0].signum() > 0)
+                Optional<RationalNumber> r = factor.getKey() instanceof Value<E> value && factor.getValue() < 0 && -factor.getValue() <= MAX_EXPONENT
+                    ? rational(value.getValue()).filter(v -> v.isInteger() && v.signum() > 0)
                     : Optional.empty();
                 if (r.isPresent()) {
-                    divisor = divisor.multiply(r.get()[0].pow((int) -factor.getValue()));
+                    divisor = divisor.multiply(r.get().getNumerator().pow((int) -factor.getValue()));
                 } else {
                     symbolic.put(factor.getKey(), factor.getValue());
                 }
@@ -1850,7 +1849,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             RationalNumber re = parts.get()[0].dividedBy(RationalNumber.of(divisor));
             RationalNumber im = parts.get()[1].dividedBy(RationalNumber.of(divisor));
-            BigInteger lcm = lcm(re.getDenominator(), im.getDenominator());
+            BigInteger lcm = IntegerUtils.lcm(re.getDenominator(), im.getDenominator());
             BigInteger a = re.getNumerator().multiply(lcm.divide(re.getDenominator()));
             BigInteger b = im.getNumerator().multiply(lcm.divide(im.getDenominator()));
             if (lcm.equals(divisor) && RationalNumber.of(a).equals(parts.get()[0]) && RationalNumber.of(b).equals(parts.get()[1])) {
@@ -1873,9 +1872,6 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         return result == null ? sum : result;
     }
 
-    private static BigInteger lcm(BigInteger a, BigInteger b) {
-        return a.divide(a.gcd(b)).multiply(b);
-    }
 
     /**
      * The sum with its roots of sums together, and, unless {@link #trigExpand expanded}, its squares of sines and cosines
@@ -1999,26 +1995,26 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The number, if it is a positive rational one: a value, or a quotient of them, like {@code 1 / 2}, as numerator
      * and denominator.
      */
-    private Optional<BigInteger[]> positiveRational(Expression<E> number) {
-        Optional<BigInteger[]> result = Optional.empty();
+    private Optional<RationalNumber> positiveRational(Expression<E> number) {
+        Optional<RationalNumber> result = Optional.empty();
         if (number instanceof Value<E> value) {
             result = rational(value.getValue());
         } else if (number instanceof BinaryOperation<E> quotient && quotient.getOperator() == DIVISION
             && quotient.getLeft() instanceof Value<E> a && quotient.getRight() instanceof Value<E> b) {
-            Optional<BigInteger[]> p = rational(a.getValue());
-            Optional<BigInteger[]> q = rational(b.getValue());
-            if (p.isPresent() && q.isPresent() && q.get()[0].signum() != 0) {
-                BigInteger n = p.get()[0].multiply(q.get()[1]);
-                BigInteger d = p.get()[1].multiply(q.get()[0]);
-                if (d.signum() < 0) {
-                    n = n.negate();
-                    d = d.negate();
-                }
-                BigInteger gcd = n.gcd(d);
-                result = Optional.of(new BigInteger[] {n.divide(gcd), d.divide(gcd)});
+            Optional<RationalNumber> p = rational(a.getValue());
+            Optional<RationalNumber> q = rational(b.getValue());
+            if (p.isPresent() && q.isPresent() && !q.get().isZero()) {
+                result = Optional.of(p.get().dividedBy(q.get()));
             }
         }
-        return result.filter(r -> r[0].signum() > 0 && r[1].signum() > 0);
+        return result.filter(r -> r.signum() > 0);
+    }
+
+    /**
+     * A positive rational number, of which a logarithm is in a term, with the coefficient of that term, see
+     * {@link #logarithmsCombined}.
+     */
+    private record Logarithm(RationalNumber number, BigInteger coefficient) {
     }
 
     private Map<Monomial<E>, E> logarithmsCombined(Map<Monomial<E>, E> sum) {
@@ -2026,18 +2022,18 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return sum;
         }
         // the terms with such a logarithm, by the rest of their factors
-        Map<Monomial<E>, Map<Monomial<E>, BigInteger[]>> groups = new LinkedHashMap<>();
+        Map<Monomial<E>, Map<Monomial<E>, Logarithm>> groups = new LinkedHashMap<>();
         for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
             Optional<Long> coefficient = integer(constant(term.getValue()));
             if (coefficient.isEmpty() || Math.abs(coefficient.get()) > MAX_LOGARITHM_COEFFICIENT) {
                 continue;
             }
             Expression<E> logarithm = null;
-            BigInteger[] number = null;
+            RationalNumber number = null;
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
                 if (factor.getValue() == 1 && factor.getKey() instanceof UnaryOperation<E> ln && ln.getOperator() == LN) {
-                    Optional<BigInteger[]> rational = positiveRational(ln.getOperand());
-                    if (rational.isPresent() && rational.get()[0].signum() > 0 && rational.get()[1].signum() > 0) {
+                    Optional<RationalNumber> rational = positiveRational(ln.getOperand());
+                    if (rational.isPresent()) {
                         if (logarithm != null) {
                             // like ln(2) ln(3)
                             logarithm = null;
@@ -2054,40 +2050,32 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             Map<Expression<E>, Long> rest = new LinkedHashMap<>(term.getKey().factors());
             rest.remove(logarithm);
             groups.computeIfAbsent(new Monomial<>(Collections.unmodifiableMap(rest)), k -> new LinkedHashMap<>())
-                .put(term.getKey(), new BigInteger[] {number[0], number[1], BigInteger.valueOf(coefficient.get())});
+                .put(term.getKey(), new Logarithm(number, BigInteger.valueOf(coefficient.get())));
         }
         Map<Monomial<E>, E> result = null;
-        for (Map.Entry<Monomial<E>, Map<Monomial<E>, BigInteger[]>> group : groups.entrySet()) {
+        for (Map.Entry<Monomial<E>, Map<Monomial<E>, Logarithm>> group : groups.entrySet()) {
             if (group.getValue().size() < 2) {
                 continue;
             }
             // the greatest common divisor of the coefficients, g, is taken out
             BigInteger g = BigInteger.ZERO;
-            for (BigInteger[] term : group.getValue().values()) {
-                g = g.gcd(term[2]);
+            for (Logarithm term : group.getValue().values()) {
+                g = g.gcd(term.coefficient());
             }
-            // the product of the numbers to the powers of their coefficients divided by g, as a fraction, and of those
-            // with a positive, and with a negative one apart
-            BigInteger[] positive = {BigInteger.ONE, BigInteger.ONE};
-            BigInteger[] negative = {BigInteger.ONE, BigInteger.ONE};
-            for (BigInteger[] term : group.getValue().values()) {
-                int c = term[2].divide(g).intValue();
-                BigInteger[] target = c > 0 ? positive : negative;
-                target[0] = target[0].multiply(term[0].pow(Math.abs(c)));
-                target[1] = target[1].multiply(term[1].pow(Math.abs(c)));
+            // the product of the numbers to the powers of their coefficients divided by g
+            RationalNumber product = RationalNumber.ONE;
+            for (Logarithm term : group.getValue().values()) {
+                int c = term.coefficient().divide(g).intValue();
+                RationalNumber power = term.number().pow(Math.abs(c));
+                product = c > 0 ? product.times(power) : product.dividedBy(power);
             }
-            BigInteger a = positive[0].multiply(negative[1]);
-            BigInteger b = negative[0].multiply(positive[1]);
-            if (a.compareTo(b) < 0) {
+            if (product.compareTo(RationalNumber.ONE) < 0) {
                 // so that the number is larger than 1: -2 ln(10), not 2 ln(1 / 100)
                 g = g.negate();
-                BigInteger swap = a;
-                a = b;
-                b = swap;
+                product = product.reciprocal();
             }
-            BigInteger gcd = a.gcd(b);
-            BigInteger numerator = a.divide(gcd);
-            BigInteger denominator = b.divide(gcd);
+            BigInteger numerator = product.getNumerator();
+            BigInteger denominator = product.getDenominator();
             if (numerator.bitLength() > MAX_LOGARITHM_BITS || denominator.bitLength() > MAX_LOGARITHM_BITS) {
                 continue;
             }
@@ -2171,24 +2159,24 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (!divisible) {
             return Optional.empty();
         }
-        Optional<BigInteger[]> c = rational(coefficient);
+        Optional<RationalNumber> c = rational(coefficient);
         if (c.isEmpty()) {
             return Optional.empty();
         }
-        BigInteger numerator = c.get()[0];
-        BigInteger denominator = c.get()[1];
+        BigInteger numerator = c.get().getNumerator();
+        BigInteger denominator = c.get().getDenominator();
         Map<Expression<E>, Long> symbolic = new LinkedHashMap<>();
         for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
-            Optional<BigInteger[]> r = factor.getKey() instanceof Value<E> value && Math.abs(factor.getValue()) <= MAX_EXPONENT
-                ? rational(value.getValue()).filter(v -> v[0].signum() != 0)
+            Optional<RationalNumber> r = factor.getKey() instanceof Value<E> value && Math.abs(factor.getValue()) <= MAX_EXPONENT
+                ? rational(value.getValue()).filter(v -> !v.isZero())
                 : Optional.empty();
             if (r.isEmpty()) {
                 symbolic.put(factor.getKey(), factor.getValue());
                 continue;
             }
             int k = (int) Math.abs(factor.getValue());
-            BigInteger n = r.get()[0].pow(k);
-            BigInteger d = r.get()[1].pow(k);
+            BigInteger n = r.get().getNumerator().pow(k);
+            BigInteger d = r.get().getDenominator().pow(k);
             numerator = numerator.multiply(factor.getValue() > 0 ? n : d);
             denominator = denominator.multiply(factor.getValue() > 0 ? d : n);
         }
@@ -2357,15 +2345,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             while (found) {
                 found = false;
                 for (Map.Entry<Expression<E>, Long> numerator : factors.entrySet()) {
-                    Optional<BigInteger[]> p = numerator.getValue() > 0 ? rationalLogarithm(numerator.getKey()) : Optional.empty();
+                    Optional<RationalPower> p = numerator.getValue() > 0 ? rationalLogarithm(numerator.getKey()) : Optional.empty();
                     if (p.isEmpty()) {
                         continue;
                     }
                     for (Map.Entry<Expression<E>, Long> denominator : factors.entrySet()) {
-                        Optional<BigInteger[]> q = denominator.getValue() < 0 ? rationalLogarithm(denominator.getKey()) : Optional.empty();
-                        if (q.isPresent() && q.get()[0].equals(p.get()[0]) && q.get()[1].equals(p.get()[1])) {
-                            ratioNumerator *= p.get()[2].longValueExact();
-                            ratioDenominator *= q.get()[2].longValueExact();
+                        Optional<RationalPower> q = denominator.getValue() < 0 ? rationalLogarithm(denominator.getKey()) : Optional.empty();
+                        if (q.isPresent() && q.get().base().equals(p.get().base())) {
+                            ratioNumerator *= p.get().exponent();
+                            ratioDenominator *= q.get().exponent();
                             Expression<E> n = numerator.getKey();
                             Expression<E> d = denominator.getKey();
                             if (factors.merge(n, -1L, Long::sum) == 0) {
@@ -2413,43 +2401,48 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * Of the logarithm of a positive rational number {@code n ≠ 1}, the rational number {@code r > 1} of which it is a
-     * power {@code rᵐ}, with the largest {@code |m|}, and {@code m}: {@code {2, 1, 3}} of {@code ln(8)}, and
-     * {@code {3, 2, -2}} of {@code ln(4 / 9)}.
+     * power {@code rᵐ}, with the largest {@code |m|}, and {@code m}: {@code 2} and {@code 3} of {@code ln(8)}, and
+     * {@code 3 / 2} and {@code -2} of {@code ln(4 / 9)}.
      */
-    private Optional<BigInteger[]> rationalLogarithm(Expression<E> expression) {
+    private Optional<RationalPower> rationalLogarithm(Expression<E> expression) {
         if (!(expression instanceof UnaryOperation<E> ln) || ln.getOperator() != LN || contains(ln, v -> true)) {
             return Optional.empty();
         }
-        Optional<BigInteger[]> rational;
+        Optional<RationalNumber> rational;
         if (ln.getOperand() instanceof Value<E> value) {
             rational = rational(value.getValue());
         } else if (ln.getOperand() instanceof BinaryOperation<E> quotient && quotient.getOperator() == DIVISION
             && quotient.getLeft() instanceof Value<E> n && quotient.getRight() instanceof Value<E> d) {
             // like 9 / 4
-            Optional<BigInteger[]> rn = rational(n.getValue());
-            Optional<BigInteger[]> rd = rational(d.getValue());
-            rational = rn.isPresent() && rd.isPresent() && rn.get()[1].equals(BigInteger.ONE) && rd.get()[1].equals(BigInteger.ONE)
-                ? Optional.of(new BigInteger[] {rn.get()[0], rd.get()[0]}) : Optional.empty();
+            Optional<RationalNumber> rn = rational(n.getValue()).filter(RationalNumber::isInteger);
+            Optional<RationalNumber> rd = rational(d.getValue()).filter(r -> r.isInteger() && !r.isZero());
+            rational = rn.isPresent() && rd.isPresent() ? Optional.of(rn.get().dividedBy(rd.get())) : Optional.empty();
         } else {
             rational = Optional.empty();
         }
-        if (rational.isEmpty() || rational.get()[0].signum() <= 0 || rational.get()[1].signum() <= 0
-            || rational.get()[0].equals(rational.get()[1])
-            || rational.get()[0].bitLength() > MAX_LOGARITHM_BITS || rational.get()[1].bitLength() > MAX_LOGARITHM_BITS) {
+        if (rational.isEmpty() || rational.get().signum() <= 0 || rational.get().isOne()
+            || rational.get().getNumerator().bitLength() > MAX_LOGARITHM_BITS || rational.get().getDenominator().bitLength() > MAX_LOGARITHM_BITS) {
             return Optional.empty();
         }
-        boolean inverted = rational.get()[0].compareTo(rational.get()[1]) < 0;
-        BigInteger n = inverted ? rational.get()[1] : rational.get()[0];
-        BigInteger d = inverted ? rational.get()[0] : rational.get()[1];
+        boolean inverted = rational.get().compareTo(RationalNumber.ONE) < 0;
+        RationalNumber r = inverted ? rational.get().reciprocal() : rational.get();
+        BigInteger n = r.getNumerator();
+        BigInteger d = r.getDenominator();
         int sign = inverted ? -1 : 1;
         for (int m = n.bitLength(); m >= 2; m--) {
             Optional<BigInteger> rn = integerRoot(n, m);
             Optional<BigInteger> rd = rn.isPresent() ? integerRoot(d, m) : Optional.empty();
             if (rd.isPresent()) {
-                return Optional.of(new BigInteger[] {rn.get(), rd.get(), BigInteger.valueOf((long) sign * m)});
+                return Optional.of(new RationalPower(RationalNumber.of(rn.get(), rd.get()), (long) sign * m));
             }
         }
-        return Optional.of(new BigInteger[] {n, d, BigInteger.valueOf(sign)});
+        return Optional.of(new RationalPower(r, sign));
+    }
+
+    /**
+     * A positive rational number as a power: {@code baseᵉˣᵖᵒⁿᵉⁿᵗ}, see {@link #rationalLogarithm}.
+     */
+    private record RationalPower(RationalNumber base, long exponent) {
     }
 
     /**
@@ -2646,10 +2639,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             Factored<E> factored = split(factored(d.polynomial()));
             E number = BasicAlgebraicIntOperator.POWER.apply(factored.coefficient(), (int) d.exponent());
             E divided = DIVISION.apply(coefficient, number);
-            Optional<BigInteger[]> a = rational(coefficient);
-            Optional<BigInteger[]> b = rational(number);
+            Optional<RationalNumber> a = rational(coefficient);
+            Optional<RationalNumber> b = rational(number);
             if ((!acceptable(divided) || !divisor.equals(BigInteger.ONE)) && a.isPresent() && b.isPresent()) {
-                RationalNumber quotient = RationalNumber.of(a.get()[0].multiply(b.get()[1]), a.get()[1].multiply(b.get()[0]).multiply(divisor));
+                RationalNumber quotient = a.get().dividedBy(b.get().times(divisor));
                 coefficient = integer(quotient.getNumerator());
                 divisor = quotient.getDenominator();
             } else {
@@ -2723,11 +2716,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 }
                 exponents[v] = factor.getValue().intValue();
             }
-            Optional<BigInteger[]> rational = simplifier.rational(term.getValue());
+            Optional<RationalNumber> rational = simplifier.rational(term.getValue());
             if (rational.isEmpty()) {
                 return Optional.empty();
             }
-            terms.merge(new MultivariatePolynomial.Exponents(exponents), RationalNumber.of(rational.get()[0], rational.get()[1]), RationalNumber::plus);
+            terms.merge(new MultivariatePolynomial.Exponents(exponents), rational.get(), RationalNumber::plus);
         }
         return Optional.of(new MultivariatePolynomial(variables.size(), terms));
     }
@@ -3242,19 +3235,18 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Optional<Polynomial<RationalNumber>> univariate(Map<Monomial<E>, E> polynomial, String variable) {
         List<RationalNumber> result = new ArrayList<>();
         for (Map.Entry<Monomial<E>, E> term : polynomial.entrySet()) {
-            Optional<BigInteger[]> coefficient = rational(term.getValue());
+            Optional<RationalNumber> coefficient = rational(term.getValue());
             if (coefficient.isEmpty()) {
                 return Optional.empty();
             }
-            RationalNumber c = RationalNumber.of(coefficient.get()[0], coefficient.get()[1]);
+            RationalNumber c = coefficient.get();
             int degree = 0;
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
                 long exponent = factor.getValue();
                 if (factor.getKey() instanceof Variable<E> v && v.getName().equals(variable) && exponent > 0 && exponent <= MAX_EXPONENT) {
                     degree = (int) exponent;
                 } else if (factor.getKey() instanceof Value<E> value && rational(value.getValue()).isPresent() && Math.abs(exponent) <= MAX_EXPONENT) {
-                    BigInteger[] number = rational(value.getValue()).get();
-                    RationalNumber r = RationalNumber.of(number[0], number[1]);
+                    RationalNumber r = rational(value.getValue()).get();
                     for (long i = 0; i < Math.abs(exponent); i++) {
                         c = exponent > 0 ? c.times(r) : c.dividedBy(r);
                     }
@@ -3319,14 +3311,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         return rational(value)
-            .map(r -> RationalNumber.of(r[0], r[1]))
-            .filter(r -> !r.getDenominator().equals(BigInteger.ONE));
+            .filter(r -> !r.isInteger());
     }
 
     /**
      * A number as a fraction of integers, numerator and denominator, if it is one, exactly.
      */
-    Optional<BigInteger[]> rational(E value) {
+    Optional<RationalNumber> rational(E value) {
         return rationalValue(value);
     }
 
@@ -3335,30 +3326,31 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * {@code 0}.
      */
     private Optional<RationalNumber[]> complexParts(E value) {
-        Optional<BigInteger[]> rational = rational(value);
+        Optional<RationalNumber> rational = rational(value);
         if (rational.isPresent()) {
-            return Optional.of(new RationalNumber[] {RationalNumber.of(rational.get()[0], rational.get()[1]), RationalNumber.ZERO});
+            return Optional.of(new RationalNumber[] {rational.get(), RationalNumber.ZERO});
         }
         if (imaginaryUnit().isPresent() && value instanceof AbstractComplexNumber<?, ?, ?, ?> complex && acceptable(value)) {
-            Optional<BigInteger[]> re = rationalValue(complex.getReal());
-            Optional<BigInteger[]> im = rationalValue(complex.getImaginary());
+            Optional<RationalNumber> re = rationalValue(complex.getReal());
+            Optional<RationalNumber> im = rationalValue(complex.getImaginary());
             if (re.isPresent() && im.isPresent()) {
-                return Optional.of(new RationalNumber[] {RationalNumber.of(re.get()[0], re.get()[1]), RationalNumber.of(im.get()[0], im.get()[1])});
+                return Optional.of(new RationalNumber[] {re.get(), im.get()});
             }
         }
         return Optional.empty();
     }
 
     @SuppressWarnings("unchecked")
-    private Optional<BigInteger[]> rationalValue(Object value) {
+    private Optional<RationalNumber> rationalValue(Object value) {
+        if (value instanceof RationalNumber rational) {
+            return Optional.of(rational);
+        }
         if (value instanceof org.meeuw.math.numbers.Quotient quotient) {
-            return Optional.of(new BigInteger[]{quotient.quotientNumerator(), quotient.quotientDenominator()});
+            return Optional.of(RationalNumber.of(quotient.quotientNumerator(), quotient.quotientDenominator()));
         }
         if (value instanceof AlgebraicNumber algebraic) {
             // a Number, but not one that its double is
-            return algebraic.isRational()
-                ? Optional.of(new BigInteger[]{algebraic.toRational().getNumerator(), algebraic.toRational().getDenominator()})
-                : Optional.empty();
+            return algebraic.isRational() ? Optional.of(algebraic.toRational()) : Optional.empty();
         }
         if (value instanceof AbstractComplexNumber<?, ?, ?, ?> complex) {
             return complex.getImaginary().isZero() ? rationalValue(complex.getReal()) : Optional.empty();
@@ -3366,14 +3358,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (value instanceof Number number && acceptable((E) value) && Double.isFinite(number.doubleValue())) {
             // without trailing zeros, so that 2.0 is 2, and not 20 / 10
             java.math.BigDecimal decimal = new java.math.BigDecimal(Double.toString(number.doubleValue())).stripTrailingZeros();
-            if (decimal.scale() <= 0) {
-                return Optional.of(new BigInteger[]{decimal.toBigIntegerExact(), BigInteger.ONE});
-            }
-            // in lowest terms, so that 0.5 is 1 / 2, and not 5 / 10
-            BigInteger numerator = decimal.unscaledValue();
-            BigInteger denominator = BigInteger.TEN.pow(decimal.scale());
-            BigInteger gcd = numerator.gcd(denominator);
-            return Optional.of(new BigInteger[]{numerator.divide(gcd), denominator.divide(gcd)});
+            return Optional.of(decimal.scale() <= 0 ? RationalNumber.of(decimal.toBigIntegerExact())
+                : RationalNumber.of(decimal.unscaledValue(), BigInteger.TEN.pow(decimal.scale())));
         }
         return Optional.empty();
     }
@@ -3706,7 +3692,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         if (collect) {
             Optional<Map<Monomial<E>, E>> numberRoot = fractionExponent(exponent)
-                .flatMap(f -> numberRoot(sum(power.getLeft()), f[0], f[1]));
+                .flatMap(f -> numberRoot(sum(power.getLeft()), f));
             if (numberRoot.isPresent()) {
                 return numberRoot.get();
             }
@@ -3833,8 +3819,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             Map<Monomial<E>, E> result = rootOfPositive(positive);
             if (positive.size() == 1) {
                 Map.Entry<Monomial<E>, E> term = positive.entrySet().iterator().next();
-                Optional<BigInteger[]> c = rational(term.getValue());
-                if (c.isPresent() && c.get()[0].signum() < 0) {
+                Optional<RationalNumber> c = rational(term.getValue());
+                if (c.isPresent() && c.get().signum() < 0) {
                     // a negative coefficient of a negative product stays in the root: √(-2 W(-2 / e²)) is not i √2 √W(-2 / e²)
                     result = atom(new UnaryOperation<>(SQRT, expression(positive)));
                 }
@@ -3872,8 +3858,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (radicand.size() != 2 || !divisible) {
             return Optional.empty();
         }
-        BigInteger[] a = null;
-        BigInteger[] b = null;
+        RationalNumber a = null;
+        RationalNumber b = null;
         BigInteger c = null;
         for (Map.Entry<Monomial<E>, E> term : radicand.entrySet()) {
             Map<Expression<E>, Long> rest = new LinkedHashMap<>(term.getKey().factors());
@@ -3881,11 +3867,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 .filter(f -> f.getValue() == 1 && f.getKey() instanceof UnaryOperation<E> u && u.getOperator() == SQRT && u.getOperand() instanceof Value<E>)
                 .findFirst();
             if (root.isPresent()) {
-                Optional<BigInteger[]> under = rational(((Value<E>) ((UnaryOperation<E>) root.get().getKey()).getOperand()).getValue());
-                if (c != null || under.isEmpty() || !under.get()[1].equals(BigInteger.ONE) || under.get()[0].signum() <= 0) {
+                Optional<RationalNumber> under = rational(((Value<E>) ((UnaryOperation<E>) root.get().getKey()).getOperand()).getValue());
+                if (c != null || under.isEmpty() || !under.get().isInteger() || under.get().signum() <= 0) {
                     return Optional.empty();
                 }
-                c = under.get()[0];
+                c = under.get().getNumerator();
                 rest.remove(root.get().getKey());
                 b = rational(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue()).orElse(null);
                 if (b == null) {
@@ -3898,32 +3884,27 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 }
             }
         }
-        if (a == null || b == null || c == null || a[0].signum() <= 0) {
+        if (a == null || b == null || c == null || a.signum() <= 0) {
             return Optional.empty();
         }
-        // a² - b² c = (an² bd² - bn² c ad²) / (ad² bd²)
-        BigInteger denominator = a[1].pow(2).multiply(b[1].pow(2));
-        BigInteger numerator = a[0].pow(2).multiply(b[1].pow(2)).subtract(b[0].pow(2).multiply(c).multiply(a[1].pow(2)));
-        if (numerator.signum() < 0) {
+        // s = √(a² - b² c), if it is rational
+        RationalNumber s;
+        try {
+            s = a.sqr().minus(b.sqr().times(c)).exactSqrt();
+        } catch (IllegalSqrtException e) {
             return Optional.empty();
         }
-        BigInteger sn = numerator.sqrt();
-        BigInteger sd = denominator.sqrt();
-        if (!sn.pow(2).equals(numerator) || !sd.pow(2).equals(denominator)) {
-            return Optional.empty();
-        }
-        // (a ± s) / 2 = (an sd ± sn ad) / (2 ad sd)
-        BigInteger d = a[1].multiply(sd).multiply(BigInteger.TWO);
-        Map<Monomial<E>, E> first = root(fraction(a[0].multiply(sd).add(sn.multiply(a[1])), d));
-        Map<Monomial<E>, E> second = root(fraction(a[0].multiply(sd).subtract(sn.multiply(a[1])), d));
-        return Optional.of(b[0].signum() < 0 ? plus(first, negate(second)) : plus(first, second));
+        // (a ± s) / 2
+        Map<Monomial<E>, E> first = root(fraction(a.plus(s).dividedBy(BigInteger.TWO)));
+        Map<Monomial<E>, E> second = root(fraction(a.minus(s).dividedBy(BigInteger.TWO)));
+        return Optional.of(b.signum() < 0 ? plus(first, negate(second)) : plus(first, second));
     }
 
     /**
      * The square root of a term, with the squares in it taken out of the root:
      * <ul>
      *     <li>of a fraction {@code n / d}: {@code √(n / d) = s √r / d}, with {@code n d = s² r}, like {@code √8 = 2 √2}
-     *     and {@code √(1 / 2) = √2 / 2}, see {@link #squareFactor(BigInteger)},</li>
+     *     and {@code √(1 / 2) = √2 / 2}, see {@link IntegerUtils#simplifiedRoot(BigInteger, int, long)},</li>
      *     <li>of real numbers, of a factor to a power: {@code √(x²ᵏ⁺ⁱ) = |x|ᵏ √(xⁱ)}, so {@code √(x²) = |x|} and
      *     {@code √(x³) = |x| √x}; the absolute value is left out if {@code k} is even, or the factor can't be negative,
      *     like {@code √(x⁴) = x²}. That is not so for complex numbers: {@code √((-1)²)} is not {@code -1}.</li>
@@ -3936,16 +3917,19 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Map<Monomial<E>, E> rootOfTerm(Monomial<E> monomial, E coefficient) {
         Map<Monomial<E>, E> outside = constant(one);
         Map<Monomial<E>, E> inside;
-        Optional<BigInteger[]> rational = rational(coefficient);
+        Optional<RationalNumber> rational = rational(coefficient);
+        if (rational.isPresent() && rational.get().isZero()) {
+            return new LinkedHashMap<>();
+        }
         if (rational.isPresent() && divisible) {
-            BigInteger numerator = rational.get()[0];
-            BigInteger denominator = rational.get()[1];
+            BigInteger numerator = rational.get().getNumerator();
+            BigInteger denominator = rational.get().getDenominator();
             // integers that are factors, like the 108 of 31 ⋅ 108⁻¹, as 1 / 108 of real numbers isn't exact, are part of the fraction
             Map<Expression<E>, Long> rest = new LinkedHashMap<>();
             for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
-                Optional<BigInteger[]> integer = factor.getKey() instanceof Value<E> value ? rational(value.getValue()) : Optional.empty();
-                if (integer.isPresent() && integer.get()[1].equals(BigInteger.ONE) && integer.get()[0].signum() > 0 && Math.abs(factor.getValue()) <= MAX_EXPONENT) {
-                    BigInteger power = integer.get()[0].pow((int) Math.abs(factor.getValue()));
+                Optional<RationalNumber> integer = factor.getKey() instanceof Value<E> value ? rational(value.getValue()) : Optional.empty();
+                if (integer.isPresent() && integer.get().isInteger() && integer.get().signum() > 0 && Math.abs(factor.getValue()) <= MAX_EXPONENT) {
+                    BigInteger power = integer.get().getNumerator().pow((int) Math.abs(factor.getValue()));
                     if (factor.getValue() < 0) {
                         denominator = denominator.multiply(power);
                     } else {
@@ -3956,18 +3940,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 }
             }
             monomial = new Monomial<>(Collections.unmodifiableMap(rest));
-            if (denominator.signum() < 0) {
-                numerator = numerator.negate();
-                denominator = denominator.negate();
-            }
-            BigInteger[] square = squareFactor(numerator.abs().multiply(denominator));
-            outside = fraction(square[0], denominator);
+            IntegerUtils.SimplifiedRoot square = IntegerUtils.simplifiedRoot(numerator.abs().multiply(denominator), 2, MAX_SQUARE_SEARCH);
+            BigInteger radicand = square.radicands().getOrDefault(2, BigInteger.ONE);
+            outside = fraction(square.outside(), denominator);
             if (numerator.signum() < 0 && imaginaryUnit().isPresent()) {
                 // √(-r) = i √r, the principal root
                 outside = times(outside, constant(imaginaryUnit().get()));
                 numerator = numerator.negate();
             }
-            inside = constant(integer(numerator.signum() < 0 ? square[1].negate() : square[1]));
+            inside = constant(integer(numerator.signum() < 0 ? radicand.negate() : radicand));
         } else {
             inside = constant(coefficient);
         }
@@ -4015,26 +3996,26 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * If the exponent is a fraction {@code p / q} that is not an integer: {@code {p, q}}, with {@code q} positive, and
-     * at most {@link #MAX_ROOT_INDEX}.
+     * If the exponent is a fraction {@code p / q} that is not an integer, with {@code q} at most
+     * {@link #MAX_ROOT_INDEX}: that fraction.
      */
-    private Optional<BigInteger[]> fractionExponent(Map<Monomial<E>, E> exponent) {
+    private Optional<RationalNumber> fractionExponent(Map<Monomial<E>, E> exponent) {
         return fractionOf(exponent)
-            .filter(r -> !r[1].equals(BigInteger.ONE) && r[1].compareTo(BigInteger.valueOf(MAX_ROOT_INDEX)) <= 0);
+            .filter(r -> !r.isInteger() && r.getDenominator().compareTo(BigInteger.valueOf(MAX_ROOT_INDEX)) <= 0);
     }
 
     /**
      * If the sum is a fraction of integers, exactly, also if it is written with a factor {@code d⁻¹} (see
-     * {@link #fraction(BigInteger, BigInteger)}): its numerator and (positive) denominator.
+     * {@link #fraction(BigInteger, BigInteger)}): that fraction.
      */
-    private Optional<BigInteger[]> fractionOf(Map<Monomial<E>, E> sum) {
+    private Optional<RationalNumber> fractionOf(Map<Monomial<E>, E> sum) {
         if (sum.size() != 1) {
             return Optional.empty();
         }
         Map.Entry<Monomial<E>, E> term = sum.entrySet().iterator().next();
         return exact(term.getKey(), term.getValue())
             .filter(e -> e.symbolic().isOne())
-            .map(e -> new BigInteger[]{e.numerator(), e.denominator()});
+            .map(e -> RationalNumber.of(e.numerator(), e.denominator()));
     }
 
     /**
@@ -4052,10 +4033,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      *
      * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: nth root, Simplified form of a radical expression</a>
      */
-    private Optional<Map<Monomial<E>, E>> numberRoot(Map<Monomial<E>, E> base, BigInteger p, BigInteger q) {
+    private Optional<Map<Monomial<E>, E>> numberRoot(Map<Monomial<E>, E> base, RationalNumber exponent) {
         if (base.size() != 1) {
             return Optional.empty();
         }
+        BigInteger p = exponent.getNumerator();
+        BigInteger q = exponent.getDenominator();
         E c = base.values().iterator().next();
         int n = q.intValueExact();
         if (base.keySet().iterator().next().isOne() && c instanceof ExactRootElement<?>) {
@@ -4066,16 +4049,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 return Optional.empty();
             }
         }
-        Optional<BigInteger[]> rational = fractionOf(base);
+        Optional<RationalNumber> rational = fractionOf(base);
         if (n == 2 || !divisible || !(structure instanceof ScalarField<?, ?> || imaginaryUnit().isPresent()) || rational.isEmpty()) {
             return Optional.empty();
         }
-        BigInteger a = rational.get()[0];
-        BigInteger b = rational.get()[1];
-        if (b.signum() < 0) {
-            a = a.negate();
-            b = b.negate();
-        }
+        BigInteger a = rational.get().getNumerator();
+        BigInteger b = rational.get().getDenominator();
         if (a.signum() < 0) {
             return Optional.empty();
         }
@@ -4115,18 +4094,24 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
 
     /**
      * If the factor is the {@code n}-th root of a positive integer {@code m}, with {@code n} at least {@code 3}, as
-     * {@link #rootOf} makes it: {@code {m, n}}.
+     * {@link #rootOf} makes it.
      */
-    private Optional<BigInteger[]> numberRootFactor(Expression<E> factor) {
+    private Optional<NumberRoot> numberRootFactor(Expression<E> factor) {
         if (factor instanceof BinaryOperation<E> power && power.getOperator() == POWER && !(power instanceof IntPowerOperation<E>)
             && power.getLeft() instanceof Value<E> value) {
             Optional<BigInteger> m = positiveInteger(value);
-            Optional<BigInteger[]> exponent = fractionExponent(sum(power.getRight()));
-            if (m.isPresent() && exponent.isPresent() && exponent.get()[0].equals(BigInteger.ONE)) {
-                return Optional.of(new BigInteger[]{m.get(), exponent.get()[1]});
+            Optional<RationalNumber> exponent = fractionExponent(sum(power.getRight()));
+            if (m.isPresent() && exponent.isPresent() && exponent.get().getNumerator().equals(BigInteger.ONE)) {
+                return Optional.of(new NumberRoot(m.get(), exponent.get().getDenominator().intValueExact()));
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * The {@code index}-th root of a positive integer, see {@link #numberRootFactor}.
+     */
+    private record NumberRoot(BigInteger radicand, int index) {
     }
 
     /**
@@ -4145,22 +4130,21 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 continue;
             }
             Map<Expression<E>, Long> rest = new LinkedHashMap<>();
-            // per index n, the numerator and denominator of what is under the root
-            Map<Integer, BigInteger[]> radicands = new TreeMap<>();
+            // per index n, what is under the root
+            Map<Integer, RationalNumber> radicands = new TreeMap<>();
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
-                Optional<BigInteger[]> root = numberRootFactor(factor.getKey());
+                Optional<NumberRoot> root = numberRootFactor(factor.getKey());
                 if (root.isEmpty()) {
                     rest.put(factor.getKey(), factor.getValue());
                     continue;
                 }
-                BigInteger[] radicand = radicands.computeIfAbsent(root.get()[1].intValueExact(), n -> new BigInteger[]{BigInteger.ONE, BigInteger.ONE});
-                BigInteger power = root.get()[0].pow((int) Math.abs(factor.getValue()));
-                radicand[factor.getValue() > 0 ? 0 : 1] = radicand[factor.getValue() > 0 ? 0 : 1].multiply(power);
+                RationalNumber power = RationalNumber.of(root.get().radicand()).pow(factor.getValue().intValue());
+                radicands.merge(root.get().index(), power, RationalNumber::times);
             }
             Map<Monomial<E>, E> product = new LinkedHashMap<>();
             product.put(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
-            for (Map.Entry<Integer, BigInteger[]> radicand : radicands.entrySet()) {
-                product = times(product, rootOf(radicand.getValue()[0], radicand.getValue()[1], radicand.getKey()));
+            for (Map.Entry<Integer, RationalNumber> radicand : radicands.entrySet()) {
+                product = times(product, rootOf(radicand.getValue().getNumerator(), radicand.getValue().getDenominator(), radicand.getKey()));
             }
             result = plus(result, product);
         }
@@ -4191,9 +4175,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             BinaryOperation<E> first = (BinaryOperation<E>) pair.get()[0];
             BinaryOperation<E> second = (BinaryOperation<E>) pair.get()[1];
             // the exponents of b and b̄, with their powers in the term
-            BigInteger[] r = effectiveExponent(first, term.getKey().factors().get(first));
-            BigInteger[] s = effectiveExponent(second, term.getKey().factors().get(second));
-            BigInteger[] m = r[0].abs().multiply(s[1]).compareTo(s[0].abs().multiply(r[1])) <= 0 ? r : s;
+            RationalNumber r = effectiveExponent(first, term.getKey().factors().get(first));
+            RationalNumber s = effectiveExponent(second, term.getKey().factors().get(second));
+            RationalNumber m = r.abs().compareTo(s.abs()) <= 0 ? r : s;
             E b = ((Value<E>) first.getLeft()).getValue();
             E conjugate = ((Value<E>) second.getLeft()).getValue();
             Map<Expression<E>, Long> rest = new LinkedHashMap<>(term.getKey().factors());
@@ -4201,8 +4185,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             rest.remove(second);
             Map<Monomial<E>, E> product = Map.of(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
             product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(MULTIPLICATION.apply(b, conjugate)), fractionExpression(m)))));
-            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(b), fractionExpression(difference(r, m))))));
-            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(conjugate), fractionExpression(difference(s, m))))));
+            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(b), fractionExpression(r.minus(m))))));
+            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(conjugate), fractionExpression(s.minus(m))))));
             // one of them is gone, so this ends
             result = plus(result, conjugateRoots(product));
         }
@@ -4227,7 +4211,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 BinaryOperation<E> b = (BinaryOperation<E>) powers.get(j).getKey();
                 Object conjugate = ((AbstractComplexNumber<?, ?, ?, ?>) ((Value<E>) a.getLeft()).getValue()).conjugate();
                 if (conjugate.equals(((Value<E>) b.getLeft()).getValue())
-                    && effectiveExponent(a, powers.get(i).getValue())[0].signum() == effectiveExponent(b, powers.get(j).getValue())[0].signum()) {
+                    && effectiveExponent(a, powers.get(i).getValue()).signum() == effectiveExponent(b, powers.get(j).getValue()).signum()) {
                     return Optional.of(new Expression[]{a, b});
                 }
             }
@@ -4239,27 +4223,17 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The exponent of the base of a power with a fractional exponent, with the power of it in a term: {@code 2 / 3} of
      * {@code (b^(1 / 3))²}.
      */
-    private BigInteger[] effectiveExponent(BinaryOperation<E> power, long times) {
-        BigInteger[] exponent = fractionExponent(sum(power.getRight())).orElseThrow();
-        return reducedFraction(exponent[0].multiply(BigInteger.valueOf(times)), exponent[1]);
+    private RationalNumber effectiveExponent(BinaryOperation<E> power, long times) {
+        return fractionExponent(sum(power.getRight())).orElseThrow().times(BigInteger.valueOf(times));
     }
 
-    private static BigInteger[] difference(BigInteger[] a, BigInteger[] b) {
-        return reducedFraction(a[0].multiply(b[1]).subtract(b[0].multiply(a[1])), a[1].multiply(b[1]));
-    }
-
-    private static BigInteger[] reducedFraction(BigInteger numerator, BigInteger denominator) {
-        BigInteger gcd = numerator.gcd(denominator);
-        if (gcd.signum() == 0) {
-            return new BigInteger[]{BigInteger.ZERO, BigInteger.ONE};
-        }
-        return new BigInteger[]{numerator.divide(gcd), denominator.divide(gcd)};
-    }
-
-    private Expression<E> fractionExpression(BigInteger[] fraction) {
-        Expression<E> numerator = new Value<>(integer(fraction[0].abs()));
-        Expression<E> quotient = fraction[1].equals(BigInteger.ONE) ? numerator : new BinaryOperation<>(DIVISION, numerator, new Value<>(integer(fraction[1])));
-        return fraction[0].signum() < 0 ? new UnaryOperation<>(NEGATION, quotient) : quotient;
+    /**
+     * The fraction as an expression: {@code n}, {@code n / d}, or {@code -(n / d)}.
+     */
+    private Expression<E> fractionExpression(RationalNumber fraction) {
+        Expression<E> numerator = new Value<>(integer(fraction.getNumerator().abs()));
+        Expression<E> quotient = fraction.isInteger() ? numerator : new BinaryOperation<>(DIVISION, numerator, new Value<>(integer(fraction.getDenominator())));
+        return fraction.signum() < 0 ? new UnaryOperation<>(NEGATION, quotient) : quotient;
     }
 
     /**
@@ -4267,35 +4241,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * than {@code 1}, or two with the same index.
      */
     private boolean numberRootsReducible(Monomial<E> monomial) {
-        Set<BigInteger> indices = new HashSet<>();
+        Set<Integer> indices = new HashSet<>();
         for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
-            Optional<BigInteger[]> root = numberRootFactor(factor.getKey());
-            if (root.isPresent() && (factor.getValue() != 1 || !indices.add(root.get()[1]))) {
+            Optional<NumberRoot> root = numberRootFactor(factor.getKey());
+            if (root.isPresent() && (factor.getValue() != 1 || !indices.add(root.get().index()))) {
                 return true;
             }
         }
         return false;
-    }
-
-    /**
-     * The positive integer as {@code s² r}, with {@code r} not divisible by a square: {@code {s, r}}, like {@code {2, 2}}
-     * of {@code 8}. Squares of numbers above {@link #MAX_SQUARE_SEARCH} are not looked for.
-     */
-    static BigInteger[] squareFactor(BigInteger n) {
-        BigInteger root = n.sqrt();
-        if (root.multiply(root).equals(n)) {
-            return new BigInteger[]{root, BigInteger.ONE};
-        }
-        BigInteger square = BigInteger.ONE;
-        BigInteger rest = n;
-        for (long p = 2; p <= MAX_SQUARE_SEARCH && BigInteger.valueOf(p * p).compareTo(rest) <= 0; p++) {
-            BigInteger pp = BigInteger.valueOf(p * p);
-            while (rest.mod(pp).signum() == 0) {
-                rest = rest.divide(pp);
-                square = square.multiply(BigInteger.valueOf(p));
-            }
-        }
-        return new BigInteger[]{square, rest};
     }
 
     /**
@@ -4444,8 +4397,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         return rational(value.getValue())
-            .filter(r -> r[1].abs().equals(BigInteger.ONE) && r[0].signum() * r[1].signum() > 0)
-            .map(r -> r[0].abs());
+            .filter(r -> r.isInteger() && r.signum() > 0)
+            .map(RationalNumber::getNumerator);
     }
 
     /**
@@ -4502,6 +4455,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Map<Monomial<E>, E> fraction(BigInteger numerator, BigInteger denominator) {
         Map<Monomial<E>, E> result = constant(integer(numerator));
         return denominator.equals(BigInteger.ONE) ? result : times(result, power(constant(integer(denominator)), -1));
+    }
+
+    private Map<Monomial<E>, E> fraction(RationalNumber fraction) {
+        return fraction(fraction.getNumerator(), fraction.getDenominator());
     }
 
     /**
@@ -4653,13 +4610,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Optional<Map<Monomial<E>, E>> trigonometric(AlgebraicUnaryOperator operator, Map<Monomial<E>, E> argument) {
         boolean odd = operator != COS && operator != COSH;
         Map<Monomial<E>, E> rest = new LinkedHashMap<>(argument);
-        // the multiple of π, as numerator and denominator
-        BigInteger[] multiple = {BigInteger.ZERO, BigInteger.ONE};
+        // the multiple of π
+        RationalNumber multiple = RationalNumber.ZERO;
         Expression<E> pi = null;
         if (PERIODIC.contains(operator)) {
             for (Map.Entry<Monomial<E>, E> term : argument.entrySet()) {
                 Optional<Expression<E>> constant = pi(term.getKey());
-                Optional<BigInteger[]> m = constant.flatMap(c -> rational(term.getKey().times(Monomial.of(c, -1)), term.getValue()));
+                Optional<RationalNumber> m = constant.flatMap(c -> rational(term.getKey().times(Monomial.of(c, -1)), term.getValue()));
                 if (m.isPresent()) {
                     pi = constant.get();
                     multiple = m.get();
@@ -4671,7 +4628,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         boolean minus = false;
         if (negatable && leadingNegative(rest)) {
             rest = negate(rest);
-            multiple = new BigInteger[]{multiple[0].negate(), multiple[1]};
+            multiple = multiple.negation();
             minus = odd;
         }
         if (pi == null && !(rest.isEmpty() && PERIODIC.contains(operator))) {
@@ -4683,8 +4640,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         // reduced to more than minus half a period, and at most half a period
         BigInteger period = BigInteger.valueOf(HALF_PERIOD.contains(operator) ? 1 : 2);
-        BigInteger numerator = multiple[0];
-        BigInteger denominator = multiple[1];
+        BigInteger numerator = multiple.getNumerator();
+        BigInteger denominator = multiple.getDenominator();
         // the number of periods: ⌈(n / d - p / 2) / p⌉ = -⌊-(2 n - p d) / (2 p d)⌋
         BigInteger shifts = IntegerUtils.floorDiv(period.multiply(denominator).subtract(numerator.multiply(BigInteger.TWO)),
             period.multiply(denominator).multiply(BigInteger.TWO)).negate();
@@ -4790,35 +4747,23 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * A term that is a number, as a fraction of integers, if it is one: its coefficient times the numbers that are its
      * factors (like {@code 3⁻¹} of real numbers).
      */
-    private Optional<BigInteger[]> rational(Monomial<E> monomial, E coefficient) {
-        Optional<BigInteger[]> result = rational(coefficient);
+    private Optional<RationalNumber> rational(Monomial<E> monomial, E coefficient) {
+        Optional<RationalNumber> result = rational(coefficient);
         if (result.isEmpty()) {
             return result;
         }
-        BigInteger numerator = result.get()[0];
-        BigInteger denominator = result.get()[1];
+        RationalNumber product = result.get();
         for (Map.Entry<Expression<E>, Long> factor : monomial.factors().entrySet()) {
             if (!(factor.getKey() instanceof Value<E> value) || Math.abs(factor.getValue()) > MAX_EXPONENT) {
                 return Optional.empty();
             }
-            Optional<BigInteger[]> r = rational(value.getValue());
-            if (r.isEmpty() || r.get()[0].signum() == 0) {
+            Optional<RationalNumber> r = rational(value.getValue());
+            if (r.isEmpty() || r.get().isZero()) {
                 return Optional.empty();
             }
-            int n = (int) Math.abs(factor.getValue());
-            BigInteger[] power = {r.get()[0].pow(n), r.get()[1].pow(n)};
-            if (factor.getValue() < 0) {
-                power = new BigInteger[]{power[1], power[0]};
-            }
-            numerator = numerator.multiply(power[0]);
-            denominator = denominator.multiply(power[1]);
+            product = product.times(r.get().pow(factor.getValue().intValue()));
         }
-        if (denominator.signum() < 0) {
-            numerator = numerator.negate();
-            denominator = denominator.negate();
-        }
-        BigInteger gcd = numerator.gcd(denominator);
-        return Optional.of(new BigInteger[]{numerator.divide(gcd), denominator.divide(gcd)});
+        return Optional.of(product);
     }
 
     /**
@@ -5319,10 +5264,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (term.getKey().isOne() && isOne(term.getValue())) {
             return Optional.of(new LinkedHashMap<>());
         }
-        Optional<BigInteger[]> number = rational(term.getKey(), term.getValue());
-        if (number.isPresent() && number.get()[0].equals(BigInteger.ONE) && number.get()[1].compareTo(BigInteger.ONE) > 0) {
+        Optional<RationalNumber> number = rational(term.getKey(), term.getValue());
+        if (number.isPresent() && number.get().getNumerator().equals(BigInteger.ONE) && !number.get().isInteger()) {
             // ln(1 / a) = -ln(a), for a > 0
-            return Optional.of(negate(sum(new UnaryOperation<>(LN, new Value<>(integer(number.get()[1]))))));
+            return Optional.of(negate(sum(new UnaryOperation<>(LN, new Value<>(integer(number.get().getDenominator()))))));
         }
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         Map<Expression<E>, Long> rest = new LinkedHashMap<>();
@@ -5453,9 +5398,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return Optional.of(0L);
         }
         if (sum.size() == 1 && sum.keySet().iterator().next().isOne()) {
-            Optional<BigInteger[]> rational = rational(sum.values().iterator().next());
-            if (rational.isPresent() && rational.get()[0].mod(rational.get()[1].abs()).signum() == 0) {
-                BigInteger n = rational.get()[0].divide(rational.get()[1]);
+            Optional<RationalNumber> rational = rational(sum.values().iterator().next());
+            if (rational.isPresent() && rational.get().isInteger()) {
+                BigInteger n = rational.get().getNumerator();
                 if (n.abs().compareTo(BigInteger.valueOf(MAX_EXPONENT)) <= 0) {
                     return Optional.of(n.longValue());
                 }
@@ -5498,7 +5443,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (slowRoot(binary.getLeft()) || slowRoot(binary.getRight())) {
                 return true;
             }
-            return binary.getOperator() == POWER && !(binary.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(r -> r[1].abs().equals(BigInteger.ONE)).isPresent())
+            return binary.getOperator() == POWER && !(binary.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(RationalNumber::isInteger).isPresent())
                 && largeDegree(binary.getLeft());
         }
         return false;
@@ -5675,7 +5620,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // a complex number with parts that are fractions, like i √3 / 2, and not 0.5i √3
             Optional<RationalNumber[]> parts = complexParts(coefficient);
             if (parts.isPresent()) {
-                BigInteger lcm = lcm(parts.get()[0].getDenominator(), parts.get()[1].getDenominator());
+                BigInteger lcm = IntegerUtils.lcm(parts.get()[0].getDenominator(), parts.get()[1].getDenominator());
                 if (!lcm.equals(BigInteger.ONE)) {
                     E integral = ADDITION.apply(
                         integer(parts.get()[0].getNumerator().multiply(lcm.divide(parts.get()[0].getDenominator()))),

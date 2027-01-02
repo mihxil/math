@@ -7,6 +7,7 @@ import java.time.Year;
 import java.util.*;
 import java.util.function.Function;
 
+import org.meeuw.time.eventsearchers.impl.Event;
 import org.meeuw.time.eventsearchers.impl.YearlyEvent;
 
 
@@ -53,17 +54,8 @@ public enum ChristianHoliday implements YearlyEvent {
     private final String description;
     private final Function<Year, LocalDate> dateFunction;
 
-    private static final Map<String, ChristianHoliday> lookup;
+    private static final Map<String, ChristianHoliday> lookup = Event.lookup(values());
 
-    static {
-        Map<String, ChristianHoliday> map = new HashMap<>();
-        for (ChristianHoliday h : values()) {
-            map.put(h.getDescription().toLowerCase(), h);
-            map.put(h.name().toLowerCase(), h);
-
-        }
-        lookup = Collections.unmodifiableMap(map);
-    }
 
     ChristianHoliday(String description, Function<Year, LocalDate> dateFunction) {
         this.description = description;
@@ -71,10 +63,7 @@ public enum ChristianHoliday implements YearlyEvent {
     }
 
     public static Optional<ChristianHoliday> fromDescription(String description) {
-        if (description == null || description.trim().isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(lookup.get(description.toLowerCase()));
+        return Event.fromDescription(lookup, description);
     }
 
     @Override

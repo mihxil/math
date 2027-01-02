@@ -15,6 +15,14 @@ import org.meeuw.math.exceptions.DivisionByZeroException;
 import org.meeuw.math.exceptions.NotInvertibleException;
 import org.meeuw.math.text.TextUtils;
 
+import static org.meeuw.math.IntegerUtils.chineseRemainder;
+import static org.meeuw.math.IntegerUtils.symmetricRemainder;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.denominator;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.divides;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.integerMultiple;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.primitive;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.pseudoRemainder;
+
 /**
  * @since 0.19
  */
@@ -107,6 +115,20 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
      */
     public E getCoefficient(int i) {
         return i < coefficients.length ? coefficients[i] : ring.getCoefficientRing().zero();
+    }
+
+    /**
+     * The coefficients, of {@code x⁰} first, up to the {@link #degree()}: empty for the polynomial {@code 0}. A copy,
+     * so it can be changed, e.g. to make a polynomial of another {@link PolynomialRing} of the same coefficients.
+     *
+     * @since 1.1
+     */
+    @SuppressWarnings("unchecked")
+    public E[] getCoefficients() {
+        int length = degree() + 1;
+        E[] result = (E[]) Array.newInstance(ring.getCoefficientRing().getElementClass(), length);
+        System.arraycopy(coefficients, 0, result, 0, length);
+        return result;
     }
 
     /**
@@ -204,8 +226,8 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         if (q.degree() < 0) {
             return p.monic();
         }
-        BigInteger[] a = primitive(integers(p));
-        BigInteger[] b = primitive(integers(q));
+        BigInteger[] a = primitive(integerMultiple(p));
+        BigInteger[] b = primitive(integerMultiple(q));
         Optional<BigInteger[]> heuristic = heuristicGcd(a, b);
         if (heuristic.isPresent()) {
             a = heuristic.get();
@@ -254,12 +276,8 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
             }
             BigInteger gamma = value(a, xi).gcd(value(b, xi));
             List<BigInteger> digits = new ArrayList<>();
-            BigInteger half = xi.shiftRight(1);
             while (gamma.signum() != 0 && digits.size() <= maxDegree + 1) {
-                BigInteger digit = gamma.mod(xi);
-                if (digit.compareTo(half) > 0) {
-                    digit = digit.subtract(xi);
-                }
+                BigInteger digit = symmetricRemainder(gamma, xi);
                 digits.add(digit);
                 gamma = gamma.subtract(digit).divide(xi);
             }
@@ -295,102 +313,6 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
             result = result.multiply(x).add(coefficients[i]);
         }
         return result;
-    }
-
-    /**
-     * Whether {@code divisor} divides {@code a} exactly, with an integer quotient, as polynomials with integer
-     * coefficients (lowest first).
-     */
-    private static boolean divides(BigInteger[] divisor, BigInteger[] a) {
-        int m = divisor.length - 1;
-        BigInteger[] r = a.clone();
-        BigInteger leading = divisor[m];
-        for (int i = r.length - 1; i >= m; i--) {
-            if (r[i].signum() == 0) {
-                continue;
-            }
-            BigInteger[] qr = r[i].divideAndRemainder(leading);
-            if (qr[1].signum() != 0) {
-                return false;
-            }
-            for (int j = 0; j <= m; j++) {
-                r[i - m + j] = r[i - m + j].subtract(qr[0].multiply(divisor[j]));
-            }
-        }
-        for (int i = 0; i < Math.min(m, r.length); i++) {
-            if (r[i].signum() != 0) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * The coefficients times the least common multiple of their denominators, as integers.
-     */
-    private static BigInteger[] integers(Polynomial<RationalNumber> p) {
-        BigInteger multiple = denominatorMultiple(p);
-        BigInteger[] result = new BigInteger[p.degree() + 1];
-        for (int i = 0; i < result.length; i++) {
-            RationalNumber c = p.getCoefficient(i);
-            result[i] = c.getNumerator().multiply(multiple.divide(c.getDenominator()));
-        }
-        return result;
-    }
-
-    /**
-     * The least common multiple of the denominators of the coefficients.
-     */
-    private static BigInteger denominatorMultiple(Polynomial<RationalNumber> p) {
-        BigInteger multiple = BigInteger.ONE;
-        for (int i = 0; i <= p.degree(); i++) {
-            BigInteger d = p.getCoefficient(i).getDenominator();
-            multiple = multiple.divide(multiple.gcd(d)).multiply(d);
-        }
-        return multiple;
-    }
-
-    /**
-     * The coefficients divided by their greatest common divisor, without the zeros at the end: the primitive part.
-     */
-    private static BigInteger[] primitive(BigInteger[] coefficients) {
-        int length = coefficients.length;
-        while (length > 0 && coefficients[length - 1].signum() == 0) {
-            length--;
-        }
-        BigInteger content = BigInteger.ZERO;
-        for (int i = 0; i < length; i++) {
-            content = content.gcd(coefficients[i]);
-        }
-        BigInteger[] result = new BigInteger[length];
-        for (int i = 0; i < length; i++) {
-            result[i] = coefficients[i].divide(content);
-        }
-        return result;
-    }
-
-    /**
-     * The pseudo-remainder of {@code a} divided by {@code b}, of integer coefficients (lowest first): the remainder of
-     * {@code lc(b)ᵏ a}, which needs no fractions.
-     */
-    private static BigInteger[] pseudoRemainder(BigInteger[] a, BigInteger[] b) {
-        BigInteger[] r = a.clone();
-        int m = b.length - 1;
-        BigInteger leading = b[m];
-        for (int i = r.length - 1; i >= m; i--) {
-            BigInteger c = r[i];
-            if (c.signum() == 0) {
-                continue;
-            }
-            // r = lc(b) r - c xⁱ⁻ᵐ b, which makes the coefficient of xⁱ zero
-            for (int j = 0; j <= i; j++) {
-                r[j] = r[j].multiply(leading);
-            }
-            for (int j = 0; j <= m; j++) {
-                r[i - m + j] = r[i - m + j].subtract(c.multiply(b[j]));
-            }
-        }
-        return Arrays.copyOf(r, Math.min(r.length, m));
     }
 
     /**
@@ -600,8 +522,8 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         if (m < 0 || n < 0) {
             return RationalNumber.ZERO;
         }
-        BigInteger[] a = integers(p);
-        BigInteger[] b = integers(q);
+        BigInteger[] a = integerMultiple(p);
+        BigInteger[] b = integerMultiple(q);
         BigInteger c = a[m].divide(p.getLeadingCoefficient().getNumerator()).multiply(p.getLeadingCoefficient().getDenominator());
         BigInteger d = b[n].divide(q.getLeadingCoefficient().getNumerator()).multiply(q.getLeadingCoefficient().getDenominator());
         return RationalNumber.of(integerResultant(a, b), c.pow(n).multiply(d.pow(m)));
@@ -639,16 +561,11 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
             if (a[m].mod(bigPrime).signum() == 0 || b[n].mod(bigPrime).signum() == 0) {
                 continue;
             }
-            long r = resultantModulo(reduced(a, prime), reduced(b, prime), prime);
-            // result ≡ r modulo the prime, and stays the same modulo the modulus
-            long current = result.mod(bigPrime).longValue();
-            long inverse = modulus.mod(bigPrime).modInverse(bigPrime).longValue();
-            long k = Math.floorMod(r - current, prime) * inverse % prime;
-            result = result.add(modulus.multiply(BigInteger.valueOf(k)));
+            long r = resultantModulo(ModularPolynomials.reduced(a, prime), ModularPolynomials.reduced(b, prime), prime);
+            result = chineseRemainder(result, modulus, r, prime);
             modulus = modulus.multiply(bigPrime);
         }
-        // the symmetric remainder
-        return result.compareTo(modulus.shiftRight(1)) > 0 ? result.subtract(modulus) : result;
+        return symmetricRemainder(result, modulus);
     }
 
     /**
@@ -686,10 +603,10 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         if (reduced.degree() == 0) {
             return ring.newElement(RationalNumber.ONE.dividedBy(reduced.getCoefficient(0)));
         }
-        BigInteger[] integerA = integers(reduced);
-        BigInteger[] integerM = integers(modulus);
+        BigInteger[] integerA = integerMultiple(reduced);
+        BigInteger[] integerM = integerMultiple(modulus);
         // A = d a, for d the least common multiple of the denominators, so 1 / a = d / A
-        BigInteger d = denominatorMultiple(reduced);
+        BigInteger d = denominator(reduced);
         BigInteger modulo = BigInteger.ONE;
         BigInteger[] combined = new BigInteger[n];
         Arrays.fill(combined, BigInteger.ZERO);
@@ -702,15 +619,14 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
             if (integerM[n].mod(bigPrime).signum() == 0) {
                 continue;
             }
-            long[] inverse = inverseModulo(reduced(integerA, prime), reduced(integerM, prime), prime);
-            if (inverse == null) {
+            Optional<long[]> found = ModularPolynomials.inverse(ModularPolynomials.reduced(integerA, prime), ModularPolynomials.reduced(integerM, prime), prime);
+            if (found.isEmpty()) {
                 continue;
             }
-            long modInverse = modulo.mod(bigPrime).modInverse(bigPrime).longValue();
+            long[] inverse = found.get();
+            long modInverse = IntegerUtils.modInverse(modulo.mod(bigPrime).longValue(), prime);
             for (int i = 0; i < n; i++) {
-                long current = combined[i].mod(bigPrime).longValue();
-                long k = Math.floorMod((i < inverse.length ? inverse[i] : 0) - current, prime) * modInverse % prime;
-                combined[i] = combined[i].add(modulo.multiply(BigInteger.valueOf(k)));
+                combined[i] = chineseRemainder(combined[i], modulo, i < inverse.length ? inverse[i] : 0, prime, modInverse);
             }
             modulo = modulo.multiply(bigPrime);
             if (++primes == next) {
@@ -758,94 +674,6 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         return Optional.of(ring.newElement(result));
     }
 
-    /**
-     * The inverse of {@code a} modulo {@code m} (of which the leading coefficient is not zero) modulo a prime, by the
-     * extended Euclidean algorithm, or {@code null} if they have a common factor modulo it.
-     */
-    private static long[] inverseModulo(long[] a, long[] m, long p) {
-        long[] r0 = trimmed(m);
-        long[] r1 = trimmed(remainderModulo(a, r0, p));
-        long[] s0 = new long[0];
-        long[] s1 = {1};
-        while (r1.length > 1) {
-            long[][] division = divideModulo(r0, r1, p);
-            long[] remainder = trimmed(division[1]);
-            long[] s = subtractModulo(s0, multiplyModulo(division[0], s1, p), p);
-            r0 = r1;
-            r1 = remainder;
-            s0 = s1;
-            s1 = s;
-        }
-        if (r1.length == 0) {
-            return null;
-        }
-        long inverse = powerModulo(r1[0], p - 2, p);
-        long[] result = trimmed(remainderModulo(s1, trimmed(m), p));
-        for (int i = 0; i < result.length; i++) {
-            result[i] = result[i] * inverse % p;
-        }
-        return result;
-    }
-
-    private static long[] trimmed(long[] a) {
-        int length = a.length;
-        while (length > 0 && a[length - 1] == 0) {
-            length--;
-        }
-        return length == a.length ? a : Arrays.copyOf(a, length);
-    }
-
-    private static long[] remainderModulo(long[] a, long[] b, long p) {
-        return divideModulo(a, b, p)[1];
-    }
-
-    /**
-     * The quotient and the remainder of {@code a} divided by {@code b} (which is trimmed, and not zero), modulo a prime.
-     */
-    private static long[][] divideModulo(long[] a, long[] b, long p) {
-        int n = b.length - 1;
-        long[] r = a.clone();
-        if (r.length <= n) {
-            return new long[][]{new long[0], r};
-        }
-        long[] q = new long[r.length - n];
-        long inverse = powerModulo(b[n], p - 2, p);
-        for (int i = r.length - 1; i >= n; i--) {
-            long c = r[i] * inverse % p;
-            q[i - n] = c;
-            if (c != 0) {
-                for (int j = 0; j <= n; j++) {
-                    r[i - n + j] = Math.floorMod(r[i - n + j] - c * b[j] % p, p);
-                }
-            }
-        }
-        return new long[][]{q, Arrays.copyOf(r, n)};
-    }
-
-    private static long[] multiplyModulo(long[] a, long[] b, long p) {
-        if (a.length == 0 || b.length == 0) {
-            return new long[0];
-        }
-        long[] result = new long[a.length + b.length - 1];
-        for (int i = 0; i < a.length; i++) {
-            if (a[i] == 0) {
-                continue;
-            }
-            for (int j = 0; j < b.length; j++) {
-                result[i + j] = (result[i + j] + a[i] * b[j]) % p;
-            }
-        }
-        return trimmed(result);
-    }
-
-    private static long[] subtractModulo(long[] a, long[] b, long p) {
-        long[] result = new long[Math.max(a.length, b.length)];
-        for (int i = 0; i < result.length; i++) {
-            result[i] = Math.floorMod((i < a.length ? a[i] : 0) - (i < b.length ? b[i] : 0), p);
-        }
-        return trimmed(result);
-    }
-
     private static double log2Norm(BigInteger[] coefficients) {
         BigInteger sum = BigInteger.ZERO;
         for (BigInteger c : coefficients) {
@@ -855,15 +683,6 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         return (sum.bitLength() + 1) / 2.0;
     }
 
-
-    private static long[] reduced(BigInteger[] coefficients, long prime) {
-        BigInteger p = BigInteger.valueOf(prime);
-        long[] result = new long[coefficients.length];
-        for (int i = 0; i < result.length; i++) {
-            result[i] = coefficients[i].mod(p).longValue();
-        }
-        return result;
-    }
 
     /**
      * The resultant modulo a prime of polynomials of which the leading coefficients are not zero modulo it, by the
@@ -877,10 +696,10 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         long[] g = b.clone();
         while (true) {
             if (m == 0) {
-                return result * powerModulo(f[0], n, p) % p;
+                return result * IntegerUtils.modPow(f[0], n, p) % p;
             }
             if (n == 0) {
-                return result * powerModulo(g[0], m, p) % p;
+                return result * IntegerUtils.modPow(g[0], m, p) % p;
             }
             if (m < n) {
                 // res(A, B) = (-1)^(deg(A) deg(B)) res(B, A)
@@ -895,7 +714,7 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
                 n = d;
             }
             // f modulo g
-            long inverse = powerModulo(g[n], p - 2, p);
+            long inverse = IntegerUtils.modPow(g[n], p - 2, p);
             for (int i = m; i >= n; i--) {
                 long c = f[i] * inverse % p;
                 if (c != 0) {
@@ -911,7 +730,7 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
             if (k < 0) {
                 return 0;
             }
-            result = result * powerModulo(g[n], m - k, p) % p;
+            result = result * IntegerUtils.modPow(g[n], m - k, p) % p;
             if ((m & 1) == 1 && (n & 1) == 1) {
                 result = (p - result) % p;
             }
@@ -921,20 +740,6 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
             m = n;
             n = k;
         }
-    }
-
-    private static long powerModulo(long base, long exponent, long p) {
-        long result = 1;
-        long b = Math.floorMod(base, p);
-        long e = exponent;
-        while (e > 0) {
-            if ((e & 1) == 1) {
-                result = result * b % p;
-            }
-            b = b * b % p;
-            e >>= 1;
-        }
-        return result;
     }
 
     private E power(E base, int exponent) {

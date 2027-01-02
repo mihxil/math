@@ -18,9 +18,12 @@ package org.meeuw.math.symbolic;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
+
+import static org.meeuw.math.IntegerUtils.symmetricRemainder;
 
 /**
  * A polynomial in a number of variables (numbered from {@code 0}) with rational coefficients, calculated exactly, to
@@ -343,7 +346,7 @@ final class MultivariatePolynomial {
         BigInteger denominators = BigInteger.ONE;
         for (RationalNumber coefficient : terms.values()) {
             numerators = numerators.gcd(coefficient.getNumerator());
-            denominators = denominators.divide(denominators.gcd(coefficient.getDenominator())).multiply(coefficient.getDenominator());
+            denominators = IntegerUtils.lcm(denominators, coefficient.getDenominator());
         }
         RationalNumber content = RationalNumber.of(numerators, denominators);
         return leading().getValue().signum() < 0 ? content.negation() : content;
@@ -713,7 +716,6 @@ final class MultivariatePolynomial {
         Map<Exponents, RationalNumber> result = new HashMap<>();
         Map<Exponents, BigInteger> rest = new HashMap<>();
         terms.forEach((exponents, coefficient) -> rest.put(exponents, coefficient.getNumerator()));
-        BigInteger half = base.shiftRight(1);
         int power = 0;
         while (!rest.isEmpty()) {
             if (power > maxDegree) {
@@ -722,10 +724,7 @@ final class MultivariatePolynomial {
             Iterator<Map.Entry<Exponents, BigInteger>> iterator = rest.entrySet().iterator();
             while (iterator.hasNext()) {
                 Map.Entry<Exponents, BigInteger> entry = iterator.next();
-                BigInteger digit = entry.getValue().mod(base);
-                if (digit.compareTo(half) > 0) {
-                    digit = digit.subtract(base);
-                }
+                BigInteger digit = symmetricRemainder(entry.getValue(), base);
                 if (digit.signum() != 0) {
                     int[] exponents = entry.getKey().exponents().clone();
                     exponents[variable] = power;

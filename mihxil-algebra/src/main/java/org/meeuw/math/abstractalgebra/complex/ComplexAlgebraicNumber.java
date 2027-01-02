@@ -202,11 +202,7 @@ public class ComplexAlgebraicNumber extends AbstractComplexNumber<ComplexAlgebra
     }
 
     private static Polynomial<RationalNumber> rational(Polynomial<RationalNumber> polynomial) {
-        RationalNumber[] coefficients = new RationalNumber[Math.max(polynomial.degree() + 1, 1)];
-        for (int i = 0; i < coefficients.length; i++) {
-            coefficients[i] = polynomial.degree() < 0 ? RationalNumber.ZERO : polynomial.getCoefficient(i);
-        }
-        return RATIONAL_POLYNOMIALS.newElement(coefficients);
+        return RATIONAL_POLYNOMIALS.newElement(polynomial.getCoefficients());
     }
 
     /**

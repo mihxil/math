@@ -97,19 +97,6 @@ public abstract class AbstractFigure<
         return points.stream().map(p -> FieldVector2.of(p.getX().minus(cx), p.getY().minus(cy))).toList();
     }
 
-    /**
-     * Whether {@code a} is less than {@code b}, or may be, if they are uncertain and equal within their uncertainty. To
-     * reject only figures that certainly cannot exist.
-     */
-    protected static <E extends ScalarFieldElement<E, ?>> boolean mayBeLess(E a, E b) {
-        int compare = a.compareTo(b);
-        return compare < 0 || (compare == 0 && !(isExact(a) && isExact(b)));
-    }
-
-    private static boolean isExact(Object value) {
-        return !(value instanceof Uncertain uncertain) || uncertain.isExact();
-    }
-
     protected static <C extends CompleteScalarFieldElement<C>> C min(C a, C b) {
         return a.compareTo(b) <= 0 ? a : b;
     }

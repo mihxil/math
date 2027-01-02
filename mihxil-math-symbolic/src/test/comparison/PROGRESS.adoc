@@ -289,8 +289,9 @@ be checked.
 * `∫ x^2 atan(x)^2` and `∫ atan(x)^2`, which are not elementary, now fail in about 1 s (they took more than 120 s and
 33 s), since the `Integrator` remembers the integrals it found, could not find, or is calculating, also those of
 substitutions that lead back to the same integral. Most of what is left is trying substitutions that don't help.
-* `ModularGcd.Univariate` (symbolic) and `Zassenhaus` (algebra) both have the arithmetic of polynomials modulo a prime, and
-`GaloisField` has its own with `int[]`. And `Fraction`, `Fractions` and `StarPolygon` have their own `gcd` of integers.
+* The copies of helpers (the arithmetic of polynomials modulo a prime, of polynomials with integer coefficients,
+`gcd`, Chinese remaindering, ...) are in `IntegerUtils`, `ModularPolynomials` and `IntegerPolynomials` now, also those of
+`GaloisField`, and the fractions of `Simplifier` are `RationalNumber`s, instead of `BigInteger[]{numerator, denominator}`.
 * `∫ exp(x) ln(2 + exp(x))` has a superfluous constant, `- 2`.
 * `x^2 + x + y = 5; y^2 + x + y = 7` takes 2 s in ℝ, 7 s in ℂ, and is not finished in ℚ̄. A `Root` would be shorter.
 * `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 4 s.

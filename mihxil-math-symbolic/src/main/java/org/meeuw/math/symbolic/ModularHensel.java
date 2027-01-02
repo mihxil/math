@@ -19,9 +19,9 @@ import java.math.BigInteger;
 import java.util.*;
 
 import org.meeuw.math.IntegerUtils;
+import org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials;
 import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
-import org.meeuw.math.symbolic.ModularGcd.Univariate;
 import org.meeuw.math.symbolic.MultivariatePolynomial.Exponents;
 
 /**
@@ -241,9 +241,9 @@ final class ModularHensel {
                 return Optional.empty();
             }
             // both with leading coefficient l(0), so that their product is that of l f at the point
-            ug = Univariate.times(rg.get(), l0 * Univariate.inverse(rg.get()[g.degree()], p) % p, p);
-            uh = Univariate.times(rh.get(), l0 * Univariate.inverse(rh.get()[h.degree()], p) % p, p);
-            Optional<long[][]> bezout = Univariate.extendedGcd(ug, uh, p);
+            ug = ModularPolynomials.times(rg.get(), l0 * IntegerUtils.modInverse(rg.get()[g.degree()], p) % p, p);
+            uh = ModularPolynomials.times(rh.get(), l0 * IntegerUtils.modInverse(rh.get()[h.degree()], p) % p, p);
+            Optional<long[][]> bezout = ModularPolynomials.extendedGcd(ug, uh, p);
             if (bezout.isEmpty()) {
                 return Optional.empty();
             }
@@ -310,8 +310,8 @@ final class ModularHensel {
             if (lower == 0) {
                 // t h = 1 modulo g, so σ = t c mod g
                 long[] uc = arithmetic.univariate(c);
-                long[] sigma = Univariate.remainder(Univariate.times(t, uc, p), ug, p);
-                long[] tau = Univariate.quotient(Univariate.minus(uc, Univariate.times(sigma, uh, p), p), ug, p);
+                long[] sigma = ModularPolynomials.remainder(ModularPolynomials.times(t, uc, p), ug, p);
+                long[] tau = ModularPolynomials.quotient(ModularPolynomials.minus(uc, ModularPolynomials.times(sigma, uh, p), p), ug, p);
                 return new Sparse[] {arithmetic.of(sigma), arithmetic.of(tau)};
             }
             int y = lower;
@@ -349,7 +349,7 @@ final class ModularHensel {
                 if (denominator == 0) {
                     return Optional.empty();
                 }
-                result[i] = coefficient.getNumerator().mod(modulus).longValue() * Univariate.inverse(denominator, p) % p;
+                result[i] = coefficient.getNumerator().mod(modulus).longValue() * IntegerUtils.modInverse(denominator, p) % p;
             }
             return result[result.length - 1] == 0 ? Optional.empty() : Optional.of(result);
         }

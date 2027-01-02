@@ -23,6 +23,7 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.meeuw.math.Formula;
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
@@ -69,7 +70,7 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
      */
     public StarPolygon(int n, int m, E radius) {
         super(radius.getStructure());
-        if (n < 3 || m < 1 || 2 * m >= n || gcd(n, m) != 1) {
+        if (n < 3 || m < 1 || 2 * m >= n || IntegerUtils.gcd(n, m) != 1) {
             throw new IllegalArgumentException("There is no regular star polygon {" + n + "/" + m + "}");
         }
         if (!radius.isPositive()) {
@@ -78,10 +79,6 @@ public class StarPolygon<E extends ScalarFieldElement<E, C>, C extends CompleteS
         this.n = n;
         this.m = m;
         this.radius = radius;
-    }
-
-    private static int gcd(int a, int b) {
-        return b == 0 ? a : gcd(b, a % b);
     }
 
     @Override

@@ -61,25 +61,12 @@ public class Torus<F extends ScalarFieldElement<F, C>, C extends CompleteScalarF
      * @throws IllegalArgumentException if the minor radius is not positive, or not smaller than the major radius
      */
     public Torus(F majorRadius, F minorRadius) {
-        if (!minorRadius.isPositive() || !mayBeLess(minorRadius, majorRadius)) {
+        if (!minorRadius.isPositive() || !Shape.mayBeLess(minorRadius, majorRadius)) {
             throw new IllegalArgumentException("The minor radius " + minorRadius + " must be positive, and smaller than the major radius " + majorRadius);
         }
         this.majorRadius = majorRadius;
         this.minorRadius = minorRadius;
         this.field = majorRadius.getStructure();
-    }
-
-    /**
-     * Whether {@code a} is less than {@code b}, or may be, if they are uncertain and equal within their uncertainty. To
-     * reject only tori that certainly are not ring tori.
-     */
-    private static <E extends ScalarFieldElement<E, ?>> boolean mayBeLess(E a, E b) {
-        int compare = a.compareTo(b);
-        return compare < 0 || (compare == 0 && !(exact(a) && exact(b)));
-    }
-
-    private static boolean exact(Object value) {
-        return !(value instanceof Uncertain uncertain) || uncertain.isExact();
     }
 
     /**

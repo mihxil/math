@@ -208,6 +208,6 @@ public interface BasicObjectTheory<E> {
     }
 
     default void log(Level level, Supplier<String> message, Object... args) {
-        log().log(level, () -> safeForLog(message.get().formatted(args)));
+        log().log(level, () -> safeForLog(args.length == 0 ? message.get() : message.get().formatted(args)));
     }
 }

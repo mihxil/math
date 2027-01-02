@@ -130,4 +130,20 @@ public interface Shape<
 
     String parametersString();
 
+    /**
+     * Whether {@code a} is less than {@code b}, or may be, if they are uncertain and equal within their uncertainty. To
+     * reject only shapes that certainly cannot exist, e.g. a torus of which the minor radius is not smaller than the
+     * major one.
+     *
+     * @since 1.1
+     */
+    static <E extends ScalarFieldElement<E, ?>> boolean mayBeLess(E a, E b) {
+        int compare = a.compareTo(b);
+        return compare < 0 || (compare == 0 && !(exact(a) && exact(b)));
+    }
+
+    private static boolean exact(Object value) {
+        return !(value instanceof Uncertain uncertain) || uncertain.isExact();
+    }
+
 }

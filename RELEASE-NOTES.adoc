@@ -328,6 +328,21 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
   of it is `π`, not `-π`.
 * `getSupportedFunctions().contains(...)` of a function of another kind than those of the structure, like
   `SpecialFunction.LAMBERTW` of the rational numbers, is `false`, where it threw a `ClassCastException`.
+* `IntegerUtils.gcd` is never negative: `gcd(4, -2)` was `-2`, and `gcd(-4, 0)` was `-4`; they are `2` and `4`.
+  `IntegerUtils.modPow` of a negative base is not negative either: `modPow(-2, 3, 7)` was `-1`, and is `6`.
+* The numerals of `mihxil-extra` (like the Roman ones) and `PointNumerals` use `RadixNumerals#tolerance`, so they
+  write integers larger than `2⁵³`, which a `double` does not hold exactly, only as precisely as a `double` holds them,
+  like `RadixNumerals` already did. How precisely numerals write a number (about six digits, and at least something
+  however uncertain it is) can now be configured, with `NumeralsConfiguration`.
+* The uncertainty of a `StatisticalInstantImpl` as a `Duration` is rounded to whole nanoseconds like that of a
+  `BasicUncertainInstant`, with `TimeUtils#durationOfMillis`, which is exact for whole milliseconds.
+* `WellknownHoliday.fromDescription` and `WellknownIrregularHoliday.fromDescription` also find a holiday by the name of
+  its constant, like `ChristianHoliday` and `Season` already did, and ignore whitespace around it.
+* The maximal arguments of the factorials of integers (`Factoriable.Configuration`) also hold for numbers above
+  `2³¹`: those were compared by their `intValue()`, so that `2³² + 5` passed as `5`, and its factorial practically
+  never ended. It throws an `InvalidFactorial` now.
+* The tests set the root level of logging to the level of what is shown (`log4j2.stdout.level`), so that messages that
+  are not shown are not made either. Set `log4j2.root.level` to get more for another appender.
   `AlgebraicStructure.FUNCTIONS`, and the sets made from it, are sorted with `OperatorInterface.COMPARATOR`.
 * `BigDecimalElement#strictlyEquals`, which is its `equals` by default, compares the values as numbers, so `1.50` and
   `1.5` are equal, where they were not. `times` of a negative number no longer makes the uncertainty negative.

@@ -472,7 +472,7 @@ public class SVGSolidOfRevolution<
      */
     private Frame frame(Placed placed, Projection<C, C> projection, double[] light) {
         double[] eye = eye(projection);
-        double[] w = eye != null ? minus(eye, placed.bottom()) : doubles(projection.towardsViewer(solid.location().complete()));
+        double[] w = eye != null ? minus(eye, placed.bottom()) : projection.towardsViewer(solid.location().complete()).doubleValues();
         // where the side turns to the viewer: h (radial·w) + (rb - rt)(up·w) [- h rb, if central] > 0
         double h = placed.height();
         double a = h * dot(placed.u(), w);
@@ -626,7 +626,7 @@ public class SVGSolidOfRevolution<
         } else {
             throw new IllegalArgumentException("Only cylinders, cones and their frusta can be drawn, not " + solid.shape());
         }
-        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : doubles(axis));
+        double[] k = normalize(axis == null ? new double[]{0, 1, 0} : axis.doubleValues());
         double cos = Math.cos(angle);
         double sin = Math.sin(angle);
         // where the orientation turns the axes to
@@ -637,7 +637,7 @@ public class SVGSolidOfRevolution<
         double[][] axes = new double[3][];
         for (int i = 0; i < 3; i++) {
             FieldVector3<C, C> turned = orientation.rotate(units.get(i));
-            axes[i] = doubles(turned);
+            axes[i] = turned.doubleValues();
         }
         UnaryOperator<double[]> rotate = q -> {
             double[] p = new double[3];
@@ -652,12 +652,12 @@ public class SVGSolidOfRevolution<
                 p[2] * cos + kxp[2] * sin + k[2] * kp};
         };
         // so that the turning point stays where it is: where the orientation alone puts it, minus where it is turned
-        double[] around = doubles(turningPoint == null ? solid.shape().centroid() : turningPoint);
+        double[] around = (turningPoint == null ? solid.shape().centroid() : turningPoint).doubleValues();
         double[] oriented = new double[3];
         for (int i = 0; i < 3; i++) {
             oriented[i] = around[0] * axes[0][i] + around[1] * axes[1][i] + around[2] * axes[2][i];
         }
-        double[] location = plus(doubles(solid.location().complete()), minus(oriented, rotate.apply(around)));
+        double[] location = plus(solid.location().complete().doubleValues(), minus(oriented, rotate.apply(around)));
         return new Placed(
             plus(location, rotate.apply(new double[]{0, height / 2, 0})),
             plus(location, rotate.apply(new double[]{0, -height / 2, 0})),
@@ -673,7 +673,7 @@ public class SVGSolidOfRevolution<
      */
     private double opacity(List<double[]> points3) {
         Placed placed = placed(0);
-        double[] center = doubles(solid.location().complete());
+        double[] center = solid.location().complete().doubleValues();
         double radius = Math.max(placed.bottomRadius(), placed.topRadius());
         double reach = Math.sqrt(radius * radius + placed.height() * placed.height() / 4);
         double sum = 0;
@@ -691,7 +691,7 @@ public class SVGSolidOfRevolution<
     @Override
     public double distance(Projection<C, C> projection) {
         double[] eye = eye(projection);
-        double[] c = doubles(solid.location().complete());
+        double[] c = solid.location().complete().doubleValues();
         return eye != null ? length(minus(eye, c)) : -c[2];
     }
 
@@ -704,7 +704,7 @@ public class SVGSolidOfRevolution<
             return null;
         }
         Placed placed = placed(0);
-        double[] center = doubles(solid.location().complete());
+        double[] center = solid.location().complete().doubleValues();
         List<double[][]> faces = new ArrayList<>();
         double[][] bottom = new double[OCCLUDER_SIDES][];
         double[][] top = new double[OCCLUDER_SIDES][];
@@ -734,7 +734,7 @@ public class SVGSolidOfRevolution<
             return face;
         }).toList();
         double[] eye = eye(projection);
-        double[] towards = eye == null ? doubles(projection.towardsViewer(solid.location().complete())) : null;
+        double[] towards = eye == null ? projection.towardsViewer(solid.location().complete()).doubleValues() : null;
         return new ConvexOccluder(outward, p -> eye != null ? minus(eye, p) : towards);
     }
 }

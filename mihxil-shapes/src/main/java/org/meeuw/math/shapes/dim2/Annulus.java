@@ -26,6 +26,7 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.shapes.Shape;
 import org.meeuw.math.shapes.dim2.Outline.*;
 
 /**
@@ -52,7 +53,7 @@ public class Annulus<E extends ScalarFieldElement<E, C>, C extends CompleteScala
 
     public Annulus(E outerRadius, E innerRadius) {
         super(outerRadius.getStructure());
-        if (!innerRadius.isPositive() || !mayBeLess(innerRadius, outerRadius)) {
+        if (!innerRadius.isPositive() || !Shape.mayBeLess(innerRadius, outerRadius)) {
             throw new IllegalArgumentException("The inner radius " + innerRadius + " must be positive, and smaller than the outer radius " + outerRadius);
         }
         this.outerRadius = outerRadius;

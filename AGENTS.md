@@ -24,6 +24,21 @@
   `approximation = true` if it is one. The formula is then shown with the shape (or other thing), and `FormulaTheory`
   checks it against the method, so it must be the same calculation: if it is not, fix the formula or the method.
   Give its source as an `@see <a href="...">` link, like any other fact.
+- Reuse code, don't write it again. Before writing a helper (a gcd, a prime search, arithmetic of polynomials modulo a
+  prime, a symmetric remainder, ...), look whether it exists already, in `IntegerUtils`, `BigDecimalUtils`,
+  `ModularPolynomials`, the structures of `mihxil-algebra` (like `RationalNumber` and `Polynomial`), or elsewhere, and
+  use it. If it almost fits, extend or generalize it. If a private helper is needed in a second place, move it to where
+  both can use it, rather than copying it.
+- Settings that a user might want to change (a precision, a tolerance, a maximum, a notation, ...) are not constants in
+  the code, but fields of a `ConfigurationAspect` (like `NumberConfiguration`, `MathContextConfiguration` or
+  `NumeralsConfiguration`), managed by `ConfigurationService`, with the current value as the default. Add a field to an
+  existing aspect if it fits, and register a new aspect in `module-info.java` and
+  `META-INF/services/org.meeuw.configuration.ConfigurationAspect`. Facts (like the largest integer a `double` holds
+  exactly) stay constants.
+- Import static methods of utility classes (`IntegerUtils`, `TextUtils`, `ArrayUtils`, `IntegerPolynomials`, ...)
+  statically, and call them by their name alone, like `escapeXml(text)` instead of `TextUtils.escapeXml(text)`: that is
+  more compact, and the name is normally clear enough. Keep the class name where the name alone is ambiguous, like a
+  `gcd` that exists for numbers and for polynomials, or where it clashes with a method of the class itself.
 - Use Lombok (`@Getter`, `@RequiredArgsConstructor`, `@With`, ...) to avoid boilerplate such as
   plain getters and field-assigning constructors, as is already done in much of the code base.
 - Note every incompatible change, deprecation or change in behaviour of the public API in `RELEASE-NOTES.adoc`, under

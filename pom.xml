@@ -61,6 +61,9 @@
     <javadoc.sourcepath>${delombok.output}</javadoc.sourcepath>
     <argLine />
     <log4j2.stdout.level>info</log4j2.stdout.level>
+    <!-- what is not shown is not made either: isLoggable(FINE) is false then, and log messages of suppliers are not
+    evaluated. setup-log4j2 1.8 has TRACE as default, which made tests that log large results very slow -->
+    <log4j2.root.level>${log4j2.stdout.level}</log4j2.root.level>
   </properties>
 
 
@@ -292,6 +295,7 @@
             <argLine>@{argLine} -Dfile.encoding=UTF-8 -ea</argLine> <!-- argline required by jacoco -->
             <systemPropertyVariables>
               <log4j2.stdout.level>${log4j2.stdout.level}</log4j2.stdout.level>
+              <log4j2.root.level>${log4j2.root.level}</log4j2.root.level>
               <log4j2.pattern>%d{HH:mm:ss.SS} %highlight{%5.5p}  %c{1}.%M	%m%n</log4j2.pattern>
               <log4j2.jqwik.configuration>WARN</log4j2.jqwik.configuration>
               <log4j2.jqwik.discovery>ERROR</log4j2.jqwik.discovery>

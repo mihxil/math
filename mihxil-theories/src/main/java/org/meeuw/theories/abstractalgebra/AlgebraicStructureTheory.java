@@ -151,14 +151,15 @@ public interface AlgebraicStructureTheory<E extends AlgebraicElement<E>>  extend
                 assertThat(result)
                     .withFailMessage("operator " + o + "(" + e1 + ", " + e2 + ") resulted null").isNotNull();
                 assertThat(result.getStructure()).isSameAs(s);
+                // only made into a string if it is logged: results can be very large numbers
                 log(count.incrementAndGet() < (size * 3L) ? Level.INFO : Level.FINE,
-                    o.stringify(e1, e2) + " = " + result + " (" + o.name() + ")"
+                    () -> o.stringify(e1, e2) + " = " + result + " (" + o.name() + ")"
                 );
 
             } catch (IllegalLogarithmException ile) {
                 Assumptions.assumeThat(ile.getReason()).isEqualTo(IllegalLogarithmException.Reason.ZERO);
             } catch (OperationException ae) {
-                log(error.incrementAndGet() < 3L ? Level.INFO : Level.FINE, o.stringify(e1, e2) + " -> " + ae.getMessage());
+                log(error.incrementAndGet() < 3L ? Level.INFO : Level.FINE, () -> o.stringify(e1, e2) + " -> " + ae.getMessage());
                 if (! (ae instanceof OverflowException)) {
                     assertThat(o.isAlgebraicFor(e1))
                         .withFailMessage(ae.getClass().getName() + ":" + ae.getMessage() + " but %s is algebraic for %s %s", o, e1.getClass().getSimpleName(), e1).isFalse();
@@ -194,10 +195,11 @@ public interface AlgebraicStructureTheory<E extends AlgebraicElement<E>>  extend
                 assertThat(result)
                     .withFailMessage("operator " + o + "(" + e1 + ") resulted null").isNotNull();
                 assertThat(result.getStructure()).withFailMessage("Result of operator " + o + " (" + e1 + ") has structure " + result.getClass() + " " + result.getStructure() + " which is not " + s).isSameAs(s);
-                log(count.incrementAndGet() < (size * 3L) ? Level.INFO : Level.FINE, o.stringify(e1) + " = " + result);
+                // only made into a string if it is logged: results can be very large numbers, like factorials
+                log(count.incrementAndGet() < (size * 3L) ? Level.INFO : Level.FINE, () -> o.stringify(e1) + " = " + result);
             } catch (OperationException ae) {
                 //Assume.that(! o.isAlgebraicFor(e1));
-                log(countError.incrementAndGet() < 3L ? Level.INFO : Level.FINE, o.stringify(e1) + " -> " + ae.getMessage());
+                log(countError.incrementAndGet() < 3L ? Level.INFO : Level.FINE, () -> o.stringify(e1) + " -> " + ae.getMessage());
             } catch (Throwable ae) {
                 info(o.stringify(e1) + " -> " + ae.getMessage());
                 if (ae.getCause() != null) {

@@ -200,4 +200,16 @@ public class ArrayUtilsTest {
         assertThat(target[1]).containsExactly(4,5,6);
         assertThat(target[2]).containsExactly(7,8,9);
     }
+
+    @Test
+    void next() {
+        List<String> all = new ArrayList<>();
+        for (int[] digits = new int[2]; digits != null; digits = ArrayUtils.next(digits, 3)) {
+            all.add(Arrays.toString(digits));
+        }
+        assertThat(all).containsExactly("[0, 0]", "[1, 0]", "[2, 0]", "[0, 1]", "[1, 1]", "[2, 1]", "[0, 2]", "[1, 2]", "[2, 2]");
+        int[] digits = {2, 0};
+        assertThat(ArrayUtils.next(digits, 3)).containsExactly(0, 1);
+        assertThat(digits).containsExactly(2, 0);
+    }
 }

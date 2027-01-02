@@ -1029,6 +1029,8 @@ form#notebook {
   }
   .out {
     cursor: pointer;
+    // wider than the screen, it scrolls itself, and not the page
+    overflow-x: auto;
     math {
       font-size: 130%;
       math-style: normal;

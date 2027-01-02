@@ -107,7 +107,7 @@ public class Fractions extends AbstractAlgebraicStructure<Fraction>
             Stream.of(zero()),
             Stream.iterate(2, s -> s + 1)
                 .flatMap(sum -> IntStream.range(1, sum)
-                    .filter(a -> gcd(a, sum - a) == 1)
+                    .filter(a -> IntegerUtils.gcd(a, sum - a) == 1)
                     .boxed()
                     .flatMap(a -> Stream.of(Fraction.of(a, sum - a), Fraction.of(-a, sum - a)))));
     }
@@ -144,15 +144,6 @@ public class Fractions extends AbstractAlgebraicStructure<Fraction>
         return Optional.of(Description.of(
             "The field of rational numbers, with elements stored as two ints. Exact, but limited in size: operations overflowing an int throw an exception.",
             JavadocLinks.of(Fractions.class)));
-    }
-
-    private static int gcd(int a, int b) {
-        while (b != 0) {
-            int t = a % b;
-            a = b;
-            b = t;
-        }
-        return a;
     }
 
     @Override

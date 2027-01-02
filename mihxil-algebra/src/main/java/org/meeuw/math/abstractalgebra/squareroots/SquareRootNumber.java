@@ -21,6 +21,7 @@ import java.util.*;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.BigDecimalUtils;
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.NonExact;
 import org.meeuw.math.abstractalgebra.*;
@@ -572,7 +573,7 @@ public class SquareRootNumber extends Number implements
         BigInteger denominator = BigInteger.ONE;
         for (RationalNumber coefficient : terms.values()) {
             BigInteger d = coefficient.getDenominator();
-            denominator = denominator.divide(denominator.gcd(d)).multiply(d);
+            denominator = IntegerUtils.lcm(denominator, d);
         }
         StringBuilder numerator = new StringBuilder();
         for (Map.Entry<BigInteger, RationalNumber> term : terms.entrySet()) {

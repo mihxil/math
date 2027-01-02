@@ -45,7 +45,7 @@ final class Polyhedra {
      * @see <a href="https://en.wikipedia.org/wiki/Convex_hull">Wikipedia: Convex hull</a>
      */
     static <C extends CompleteScalarFieldElement<C>> List<Face<C, C>> faces(List<FieldVector3<C, C>> points, Iterable<int[]> triples) {
-        double[][] p = points.stream().map(Polyhedra::doubles).toArray(double[][]::new);
+        double[][] p = points.stream().map(FieldVector3::doubleValues).toArray(double[][]::new);
         double size = size(p);
         List<Face<C, C>> faces = new ArrayList<>();
         Set<Set<Integer>> found = new HashSet<>();
@@ -105,13 +105,13 @@ final class Polyhedra {
      * them than of all triples.
      */
     static <C extends CompleteScalarFieldElement<C>> Iterable<int[]> pathsOfTwoEdges(List<FieldVector3<C, C>> vertices, List<Edge<C, C>> edges) {
-        double[][] p = vertices.stream().map(Polyhedra::doubles).toArray(double[][]::new);
+        double[][] p = vertices.stream().map(FieldVector3::doubleValues).toArray(double[][]::new);
         double size = size(p);
         List<List<Integer>> neighbours = new ArrayList<>();
         vertices.forEach(v -> neighbours.add(new ArrayList<>()));
         for (Edge<C, C> edge : edges) {
-            int from = indexOf(p, doubles(edge.from()), size);
-            int to = indexOf(p, doubles(edge.to()), size);
+            int from = indexOf(p, edge.from().doubleValues(), size);
+            int to = indexOf(p, edge.to().doubleValues(), size);
             neighbours.get(from).add(to);
             neighbours.get(to).add(from);
         }
@@ -154,7 +154,7 @@ final class Polyhedra {
      * length, these are all edges.
      */
     static <C extends CompleteScalarFieldElement<C>> List<Edge<C, C>> shortestEdges(List<FieldVector3<C, C>> vertices) {
-        double[][] p = vertices.stream().map(Polyhedra::doubles).toArray(double[][]::new);
+        double[][] p = vertices.stream().map(FieldVector3::doubleValues).toArray(double[][]::new);
         double shortest = shortestDistance(p);
         List<Edge<C, C>> edges = new ArrayList<>();
         for (int i = 0; i < p.length; i++) {
@@ -171,7 +171,7 @@ final class Polyhedra {
      * The (exact) distance between the two vertices that are closest to each other.
      */
     static <C extends CompleteScalarFieldElement<C>> C shortestDistance(List<FieldVector3<C, C>> vertices) {
-        double[][] p = vertices.stream().map(Polyhedra::doubles).toArray(double[][]::new);
+        double[][] p = vertices.stream().map(FieldVector3::doubleValues).toArray(double[][]::new);
         int bestI = 0;
         int bestJ = 1;
         double best = Double.MAX_VALUE;
@@ -316,9 +316,9 @@ final class Polyhedra {
     static <C extends CompleteScalarFieldElement<C>> List<FieldVector3<C, C>> distinct(List<FieldVector3<C, C>> points) {
         List<FieldVector3<C, C>> result = new ArrayList<>();
         List<double[]> seen = new ArrayList<>();
-        double size = size(points.stream().map(Polyhedra::doubles).toArray(double[][]::new));
+        double size = size(points.stream().map(FieldVector3::doubleValues).toArray(double[][]::new));
         for (FieldVector3<C, C> point : points) {
-            double[] d = doubles(point);
+            double[] d = point.doubleValues();
             if (seen.stream().noneMatch(s -> distance(s, d) <= TOLERANCE * size)) {
                 seen.add(d);
                 result.add(point);
@@ -373,10 +373,6 @@ final class Polyhedra {
             }
         }
         throw new IllegalArgumentException("Not a vertex: " + Arrays.toString(v));
-    }
-
-    static double[] doubles(FieldVector3<?, ?> v) {
-        return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
     }
 
     private static double size(double[][] p) {

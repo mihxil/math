@@ -47,6 +47,37 @@ class IntegerUtilsTest {
         assertThat(IntegerUtils.gcd(-8, 12)).isEqualTo(4);
         assertThat(IntegerUtils.gcd(-8, -12)).isEqualTo(4);
         assertThat(IntegerUtils.gcd(8, -12)).isEqualTo(4);
+        // never negative, also if the last remainder is of a negative number, and 0 only of two zeros
+        assertThat(IntegerUtils.gcd(4L, -2L)).isEqualTo(2L);
+        assertThat(IntegerUtils.gcd(-4L, 0L)).isEqualTo(4L);
+        assertThat(IntegerUtils.gcd(0, 0)).isEqualTo(0);
+    }
+
+    @Test
+    void lcm() {
+        assertThat(IntegerUtils.lcm(4L, 6L)).isEqualTo(12L);
+        assertThat(IntegerUtils.lcm(-4L, 6L)).isEqualTo(12L);
+        assertThat(IntegerUtils.lcm(0L, 6L)).isEqualTo(0L);
+        assertThat(IntegerUtils.lcm(BigInteger.valueOf(4), BigInteger.valueOf(-6))).isEqualTo(BigInteger.valueOf(12));
+        assertThatThrownBy(() -> IntegerUtils.lcm(Long.MAX_VALUE, Long.MAX_VALUE - 1)).isInstanceOf(ArithmeticException.class);
+    }
+
+    @Test
+    void extendedGcd() {
+        assertThat(IntegerUtils.extendedGcd(240, 46)).isEqualTo(new IntegerUtils.ExtendedGcd(2, -9, 47));
+        assertThat(IntegerUtils.extendedGcd(-4, 6)).isEqualTo(new IntegerUtils.ExtendedGcd(2, 1, 1));
+        assertThat(IntegerUtils.extendedGcd(0, -5)).isEqualTo(new IntegerUtils.ExtendedGcd(5, 0, -1));
+        assertThat(IntegerUtils.extendedGcd(0, 0)).isEqualTo(new IntegerUtils.ExtendedGcd(0, 1, 0));
+    }
+
+    @Test
+    void modInverseAndModPow() {
+        assertThat(IntegerUtils.modInverse(3, 7)).isEqualTo(5);
+        assertThat(IntegerUtils.modInverse(-3, 7)).isEqualTo(2);
+        assertThat(IntegerUtils.modInverse(2147483628L, 2147483629L)).isEqualTo(2147483628L);
+        assertThatThrownBy(() -> IntegerUtils.modInverse(4, 8)).isInstanceOf(ArithmeticException.class);
+        // of a negative base, not negative
+        assertThat(IntegerUtils.modPow(-2, 3, 7)).isEqualTo(6);
     }
 
     @Test
@@ -291,6 +322,19 @@ class IntegerUtilsTest {
     }
 
     @Test
+    void factorialsAsProductTree() {
+        BigInteger factorial = BigInteger.ONE;
+        BigInteger[] doubleFactorials = {BigInteger.ONE, BigInteger.ONE};
+        for (int n = 1; n <= 200; n++) {
+            factorial = factorial.multiply(BigInteger.valueOf(n));
+            doubleFactorials[n % 2] = doubleFactorials[n % 2].multiply(BigInteger.valueOf(n));
+            assertThat(IntegerUtils.bigIntegerFactorial(BigInteger.valueOf(n))).isEqualTo(factorial);
+            assertThat(IntegerUtils.bigIntegerDoubleFactorial(BigInteger.valueOf(n))).isEqualTo(doubleFactorials[n % 2]);
+        }
+        assertThat(IntegerUtils.bigIntegerDoubleFactorial(BigInteger.ZERO)).isEqualTo(1);
+    }
+
+    @Test
     void subfactorial() {
         assertThat(IntegerUtils.bigIntegerSubfactorial(BigInteger.valueOf(4L))).isEqualTo(9);
         assertThat(IntegerUtils.bigIntegerSubfactorial(BigInteger.valueOf(9L))).isEqualTo(133_496L);
@@ -348,6 +392,32 @@ class IntegerUtilsTest {
         return Arbitraries.randomValue(random -> (long) random.nextInt(1_000_000_000));
     }
 
+    @Test
+    void symmetricRemainder() {
+        assertThat(IntegerUtils.symmetricRemainder(6, 7)).isEqualTo(-1);
+        assertThat(IntegerUtils.symmetricRemainder(3, 7)).isEqualTo(3);
+        assertThat(IntegerUtils.symmetricRemainder(-4, 7)).isEqualTo(3);
+        // of an even modulus, m / 2 itself, and not -m / 2
+        assertThat(IntegerUtils.symmetricRemainder(5, 10)).isEqualTo(5);
+        assertThat(IntegerUtils.symmetricRemainder(-5, 10)).isEqualTo(5);
+        assertThat(IntegerUtils.symmetricRemainder(BigInteger.valueOf(16), BigInteger.TEN)).isEqualTo(BigInteger.valueOf(-4));
+        assertThat(IntegerUtils.symmetricRemainder(BigInteger.valueOf(-16), BigInteger.TEN)).isEqualTo(BigInteger.valueOf(4));
+    }
 
-
+    @Test
+    void chineseRemainder() {
+        // x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7): x = 23, one prime at a time
+        BigInteger x = IntegerUtils.chineseRemainder(BigInteger.TWO, BigInteger.valueOf(3), 3, 5);
+        assertThat(x).isEqualTo(BigInteger.valueOf(8));
+        x = IntegerUtils.chineseRemainder(x, BigInteger.valueOf(15), 2, 7);
+        assertThat(x).isEqualTo(BigInteger.valueOf(23));
+        // also of a remainder that is negative, or not reduced, and of primes near 2³¹
+        long p = 2147483647L;
+        long q = 2147483629L;
+        BigInteger value = BigInteger.valueOf(-123456789012345L);
+        BigInteger combined = IntegerUtils.chineseRemainder(value, BigInteger.valueOf(p), value.mod(BigInteger.valueOf(q)).longValue(), q);
+        BigInteger pq = BigInteger.valueOf(p).multiply(BigInteger.valueOf(q));
+        assertThat(combined).isEqualTo(value.mod(pq));
+        assertThat(IntegerUtils.symmetricRemainder(combined, pq)).isEqualTo(value);
+    }
 }

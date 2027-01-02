@@ -447,7 +447,7 @@ final class Drawing {
      * The eye of a {@link CentralProjection}, or {@code null}.
      */
     static double[] eye(Projection<?, ?> projection) {
-        return projection instanceof CentralProjection<?, ?> central ? doubles(central.eye()) : null;
+        return projection instanceof CentralProjection<?, ?> central ? central.eye().doubleValues() : null;
     }
 
     /**
@@ -495,10 +495,6 @@ final class Drawing {
         double[] other = Math.abs(k[2]) < 0.9 ? new double[]{0, 0, 1} : new double[]{1, 0, 0};
         double[] u = normalize(cross(k, other));
         return new double[][]{u, cross(k, u)};
-    }
-
-    static double[] doubles(FieldVector3<?, ?> v) {
-        return new double[]{v.getX().doubleValue(), v.getY().doubleValue(), v.getZ().doubleValue()};
     }
 
     /**

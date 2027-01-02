@@ -68,6 +68,15 @@ public abstract class AbstractFieldVector3<E extends ScalarFieldElement<E,C>, C 
         return of(x.times(multiplier), y.times(multiplier), z.times(multiplier));
     }*/
 
+    /**
+     * The coordinates as {@code double}s, {@code {x, y, z}}, e.g. to draw the vector.
+     *
+     * @since 1.1
+     */
+    public double[] doubleValues() {
+        return new double[]{x.doubleValue(), y.doubleValue(), z.doubleValue()};
+    }
+
     @Override
     @NonAlgebraic
     /**

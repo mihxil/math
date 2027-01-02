@@ -35,12 +35,6 @@ import org.meeuw.math.uncertainnumbers.UncertainDouble;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 abstract class PointNumerals implements Numerals {
 
-    /** However uncertain a value is, something must be written. */
-    private static final BigDecimal MAX_TOLERANCE = new BigDecimal("0.05");
-
-    /** Larger integers are not exact in a double, so further digits have no meaning. */
-    private static final BigDecimal MAX_EXACT = BigDecimal.valueOf(2).pow(53);
-
     /** Smaller values than this power of the base are not written as a plain fraction. */
     private static final int MIN_EXPONENT = -4;
 
@@ -75,7 +69,7 @@ abstract class PointNumerals implements Numerals {
         if (value.signum() == 0) {
             return mark(digit(0), false);
         }
-        BigDecimal tolerance = tolerance(value, number.isExact() ? 0 : number.doubleUncertainty());
+        BigDecimal tolerance = RadixNumerals.tolerance(value, number.isExact() ? 0 : number.doubleUncertainty());
         // the number of digits after (or if negative, before) the point to round to
         int scale = tolerance.signum() == 0 ? 0 : -exponent(value.abs());
         while (scale(round(value, scale), -scale).subtract(value).abs().compareTo(tolerance) > 0) {
@@ -95,14 +89,6 @@ abstract class PointNumerals implements Numerals {
         return mark(write(digits, 1) + TextUtils.TIMES + digit(1) + digit(0) + exponent(integer(exponent)), true);
     }
 
-    private static BigDecimal tolerance(BigDecimal value, double uncertainty) {
-        BigDecimal absolute = value.abs();
-        BigDecimal tolerance = AbstractNumerals.tolerance(value, uncertainty);
-        if (absolute.compareTo(MAX_EXACT) > 0) {
-            tolerance = tolerance.max(absolute.divide(MAX_EXACT, MathContext.DECIMAL64));
-        }
-        return tolerance.min(absolute.multiply(MAX_TOLERANCE));
-    }
 
     private String integer(int value) {
         if (value < 0 && smallestDigit == 0) {

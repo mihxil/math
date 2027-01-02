@@ -484,6 +484,15 @@ public class RationalNumber extends Number
         return this.equals(ONE);
     }
 
+    /**
+     * Whether this is an integer: whether its denominator, in lowest terms, is {@code 1}.
+     *
+     * @since 1.1
+     */
+    public boolean isInteger() {
+        return denominator.equals(BigInteger.ONE);
+    }
+
     @Override
     public int signum() {
         return numerator.signum();

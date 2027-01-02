@@ -17,7 +17,6 @@ package org.meeuw.math.demo;
 
 import java.io.StringWriter;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -26,6 +25,7 @@ import java.util.*;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.stream.StreamResult;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
 import org.meeuw.math.abstractalgebra.dim3.*;
@@ -757,7 +757,7 @@ public class Shapes {
      */
     static int starStep(int n) {
         for (int m = (n - 1) / 2; m > 1; m--) {
-            if (BigInteger.valueOf(n).gcd(BigInteger.valueOf(m)).intValue() == 1) {
+            if (IntegerUtils.gcd(n, m) == 1) {
                 return m;
             }
         }

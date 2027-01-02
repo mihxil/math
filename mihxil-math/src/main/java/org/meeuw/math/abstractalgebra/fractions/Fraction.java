@@ -83,7 +83,7 @@ public final class Fraction extends Number
         if (denominator == 0) {
             throw new InvalidElementCreationException("Denominator cannot be zero");
         }
-        long gcd = gcd(Math.abs(numerator), Math.abs(denominator));
+        long gcd = IntegerUtils.gcd(numerator, denominator);
         if (denominator < 0) {
             gcd = -gcd;
         }
@@ -392,12 +392,4 @@ public final class Fraction extends Number
         return TextUtils.superscript(numerator) + TextUtils.FRACTION_SLASH + TextUtils.subscript(denominator);
     }
 
-    private static long gcd(long a, long b) {
-        while (b != 0) {
-            long remainder = a % b;
-            a = b;
-            b = remainder;
-        }
-        return a == 0 ? 1 : a;
-    }
 }

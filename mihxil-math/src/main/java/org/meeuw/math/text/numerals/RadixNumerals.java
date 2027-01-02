@@ -23,6 +23,7 @@ import java.util.Locale;
 import org.meeuw.math.abstractalgebra.Description;
 import org.meeuw.math.text.Link;
 import org.meeuw.math.text.TextUtils;
+import org.meeuw.math.text.configuration.NumeralsConfiguration;
 import org.meeuw.math.uncertainnumbers.UncertainDouble;
 
 /**
@@ -47,12 +48,6 @@ public final class RadixNumerals implements Numerals {
     public static final RadixNumerals HEXADECIMAL = new RadixNumerals(16);
 
     private static final BigDecimal TWO = BigDecimal.valueOf(2);
-
-    /** However uncertain a value is, something must be written. */
-    private static final BigDecimal MAX_TOLERANCE = new BigDecimal("0.05");
-
-    /** Relative precision for values that are not integer. Further digits often are just rounding errors. */
-    private static final BigDecimal DEFAULT_PRECISION = new BigDecimal("5e-7");
 
     /** Larger integers are not exact in a double, so further digits have no meaning. */
     private static final BigDecimal MAX_EXACT = TWO.pow(53);
@@ -120,16 +115,31 @@ public final class RadixNumerals implements Numerals {
         return "(" + withPoint(stripped, stripped.length() - 1) + TextUtils.TIMES + "10" + superscript(exponent) + ")" + TextUtils.subscript(radix);
     }
 
-    private static BigDecimal tolerance(BigDecimal value, double uncertainty) {
+    /**
+     * How much a numeral written for {@code value} may differ from it: half its uncertainty, but for a value that is
+     * not an integer at least {@link NumeralsConfiguration#getRelativePrecision() a part} of it, as further digits
+     * often are just rounding errors, for an integer larger than {@code 2⁵³} (which is not exact in a {@code double})
+     * at least {@code 2⁻⁵³} of it, and at most {@link NumeralsConfiguration#getMaximalTolerance() a part} of it, as
+     * however uncertain a value is, something must be written. Of the absolute value.
+     *
+     * @param value the value to write
+     * @param uncertainty its uncertainty, {@code 0} if it is exact
+     * @return the tolerance, not negative
+     * @see <a href="https://en.wikipedia.org/wiki/Double-precision_floating-point_format#Precision_limitations_on_integer_values">Wikipedia: Double-precision floating-point format, Precision limitations on integer values</a>
+     * @since 1.1
+     */
+    public static BigDecimal tolerance(BigDecimal value, double uncertainty) {
+        NumeralsConfiguration configuration = NumeralsConfiguration.get();
+        BigDecimal absolute = value.abs();
         BigDecimal half = uncertainty > 0 && Double.isFinite(uncertainty) ?
             BigDecimal.valueOf(uncertainty).divide(TWO, MathContext.DECIMAL64) : BigDecimal.ZERO;
-        boolean integer = value.stripTrailingZeros().scale() <= 0;
+        boolean integer = absolute.stripTrailingZeros().scale() <= 0;
         if (!integer) {
-            half = half.max(value.multiply(DEFAULT_PRECISION));
-        } else if (value.compareTo(MAX_EXACT) > 0) {
-            half = half.max(value.divide(MAX_EXACT, MathContext.DECIMAL64));
+            half = half.max(absolute.multiply(BigDecimal.valueOf(configuration.getRelativePrecision())));
+        } else if (absolute.compareTo(MAX_EXACT) > 0) {
+            half = half.max(absolute.divide(MAX_EXACT, MathContext.DECIMAL64));
         }
-        return half.min(value.multiply(MAX_TOLERANCE));
+        return half.min(absolute.multiply(BigDecimal.valueOf(configuration.getMaximalTolerance())));
     }
 
     private static String withPoint(String digits, int fractionDigits) {

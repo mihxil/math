@@ -29,8 +29,8 @@ public record BasicUncertainInstant(Instant instantValue, Duration instantUncert
      */
     public static BasicUncertainInstant ofEpochMillis(double value, double uncertainty) {
         return new BasicUncertainInstant(
-            Instant.EPOCH.plus(BasicUncertainDuration.durationOfMillis(value)),
-            BasicUncertainDuration.durationOfMillis(uncertainty)
+            Instant.EPOCH.plus(TimeUtils.durationOfMillis(value)),
+            TimeUtils.durationOfMillis(uncertainty)
         );
     }
 

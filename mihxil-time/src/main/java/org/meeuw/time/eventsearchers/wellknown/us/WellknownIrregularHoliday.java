@@ -53,15 +53,8 @@ public enum WellknownIrregularHoliday implements Function<Year, List<LocalDate>>
     private final String description;
     private final Function<Year, List<LocalDate>> dateFunction;
 
-    private static final Map<String, WellknownIrregularHoliday> lookup;
+    private static final Map<String, WellknownIrregularHoliday> lookup = Event.lookup(values());
 
-    static {
-        Map<String, WellknownIrregularHoliday> map = new HashMap<>();
-        for (WellknownIrregularHoliday h : values()) {
-            map.put(h.getDescription().toLowerCase(), h);
-        }
-        lookup = Collections.unmodifiableMap(map);
-    }
 
     WellknownIrregularHoliday(String description, Function<Year, List<LocalDate>> dateFunction) {
         this.description = description;
@@ -69,10 +62,7 @@ public enum WellknownIrregularHoliday implements Function<Year, List<LocalDate>>
     }
 
     public static Optional<WellknownIrregularHoliday> fromDescription(String description) {
-        if (description == null || description.trim().isEmpty()) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(lookup.get(description.toLowerCase()));
+        return Event.fromDescription(lookup, description);
     }
 
 

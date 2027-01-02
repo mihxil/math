@@ -25,6 +25,7 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.statistics.AbstractStatisticalLong;
 import org.meeuw.time.BasicUncertainDuration;
 import org.meeuw.time.BasicUncertainInstant;
+import org.meeuw.time.TimeUtils;
 
 /**
  * Keeps track of the mean and standard deviation of a number of {@link Instant}s. Internally, they are kept as
@@ -79,7 +80,7 @@ public class StatisticalInstantImpl extends AbstractStatisticalLong<StatisticalI
      */
     @Override
     public Duration instantUncertainty() {
-        return durationOfMillis(getUncertainty());
+        return TimeUtils.durationOfMillis(getUncertainty());
     }
 
     /**
@@ -114,9 +115,5 @@ public class StatisticalInstantImpl extends AbstractStatisticalLong<StatisticalI
     @Override
     public StatisticalInstantImpl plus(TemporalAmount amount) {
         return copy()._add(StatisticalDurationImpl.amountIn(amount, ChronoUnit.MILLIS));
-    }
-
-    static Duration durationOfMillis(double millis) {
-        return Duration.ofNanos(Math.round(millis * 1_000_000d));
     }
 }

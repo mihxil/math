@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import org.meeuw.time.eventsearchers.wellknown.us.WellknownHoliday;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
@@ -77,4 +78,13 @@ public class WellknownHolidaysTest {
         ), strings);
     }
 
+    @Test
+    void fromDescription() {
+        for (WellknownHoliday holiday : WellknownHoliday.values()) {
+            assertThat(WellknownHoliday.fromDescription(holiday.name())).contains(holiday);
+            assertThat(WellknownHoliday.fromDescription(" " + holiday.getDescription().toUpperCase() + " ")).contains(holiday);
+        }
+        assertThat(WellknownHoliday.fromDescription(null)).isEmpty();
+        assertThat(WellknownHoliday.fromDescription("no holiday")).isEmpty();
+    }
 }

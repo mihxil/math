@@ -25,6 +25,8 @@ import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.symbolic.Simplifier;
 
+import static org.meeuw.math.text.TextUtils.escapeXml;
+
 /**
  * A plot of functions of one variable, as SVG, for {@code Plot[...]} in the {@link Notebook}: their values at
  * {@link #SAMPLES} points, connected. Where a function is not defined, like {@code ln(x)} for negative {@code x}, there is
@@ -99,7 +101,7 @@ final class Plot {
         StringBuilder svg = new StringBuilder()
             .append("<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"plot\" viewBox=\"0 0 ")
             .append(format(WIDTH)).append(' ').append(format(HEIGHT)).append("\" role=\"img\">")
-            .append("<title>").append(escape(title(functions, range))).append("</title>");
+            .append("<title>").append(escapeXml(title(functions, range))).append("</title>");
         grid(svg, range.from(), range.to(), low, high, px, py);
         // the area of the plot, as an svg of its own, which cuts off what is outside it, in the same coordinates
         String area = format(LEFT) + " " + format(TOP) + " " + format(WIDTH - LEFT - RIGHT) + " " + format(HEIGHT - TOP - BOTTOM);
@@ -117,7 +119,7 @@ final class Plot {
             for (int f = 0; f < functions.size(); f++) {
                 svg.append("<text x=\"").append(format(WIDTH - RIGHT - 4)).append("\" y=\"").append(format(TOP + 12 + 13 * f))
                     .append("\" text-anchor=\"end\" font-size=\"11\" fill=\"").append(COLORS[f % COLORS.length]).append("\">")
-                    .append(escape(ExpressionFormatter.unicode(functions.get(f)))).append("</text>");
+                    .append(escapeXml(ExpressionFormatter.unicode(functions.get(f)))).append("</text>");
             }
         }
         return svg.append("</svg>").toString();
@@ -279,9 +281,5 @@ final class Plot {
 
     private static String format(double value) {
         return DoubleUtils.format(value, 1, true);
-    }
-
-    private static String escape(String text) {
-        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

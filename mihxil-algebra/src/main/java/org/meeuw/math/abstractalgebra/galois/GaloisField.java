@@ -19,6 +19,7 @@ import lombok.Getter;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigInteger;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.LongStream;
@@ -29,10 +30,17 @@ import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.Randomizable;
 import org.meeuw.math.Synonym;
 import org.meeuw.math.abstractalgebra.*;
+import org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials;
 import org.meeuw.math.exceptions.InvalidStructureCreationException;
 import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
+
+import static org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials.degree;
+import static org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials.minus;
+import static org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials.powMod;
+import static org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials.remainder;
+import static org.meeuw.math.abstractalgebra.polynomial.ModularPolynomials.trimmed;
 
 /**
  * The finite ('Galois') field GF(pⁿ), with {@code q = pⁿ} elements, for a prime {@code p} and {@code n ≥ 1}.
@@ -100,6 +108,8 @@ public class GaloisField extends AbstractAlgebraicStructure<GaloisElement>
 
     final int[] modulus;
 
+    private final long[] longModulus;
+
     @Getter
     final Cardinality cardinality;
 
@@ -157,6 +167,7 @@ public class GaloisField extends AbstractAlgebraicStructure<GaloisElement>
         this.p = p;
         this.n = modulus.length - 1;
         this.modulus = modulus;
+        this.longModulus = longs(modulus);
         this.q = power(p, n);
         this.cardinality = Cardinality.of(q);
         this.zero = new GaloisElement(this, new int[n]);
@@ -353,116 +364,72 @@ public class GaloisField extends AbstractAlgebraicStructure<GaloisElement>
         return of(p, modulus);
     }
 
-    // polynomials modulo p, as arrays of their coefficients, the constant term first
+    // polynomials modulo p, as arrays of their coefficients, the constant term first: of the elements int[]s of n
+    // coefficients, calculated with as the long[]s of ModularPolynomials
 
     /**
      * Reduces a polynomial by the modulus.
      */
     int[] reduce(int[] c) {
-        for (int k = c.length - 1; k >= n; k--) {
-            int t = c[k];
-            if (t != 0) {
-                for (int i = 0; i <= n; i++) {
-                    c[k - n + i] = (int) Math.floorMod(c[k - n + i] - (long) t * modulus[i], (long) p);
-                }
-            }
-        }
-        return c.length == n ? c : Arrays.copyOf(c, n);
+        return ints(remainder(longs(c), longModulus, p), n);
     }
 
     int[] multiply(int[] a, int[] b) {
-        return reduce(product(p, a, b));
-    }
-
-    private static int[] product(int p, int[] a, int[] b) {
-        int[] result = new int[Math.max(1, a.length + b.length - 1)];
-        for (int i = 0; i < a.length; i++) {
-            if (a[i] == 0) {
-                continue;
-            }
-            for (int j = 0; j < b.length; j++) {
-                result[i + j] = (int) ((result[i + j] + (long) a[i] * b[j]) % p);
-            }
-        }
-        return result;
+        return ints(remainder(ModularPolynomials.times(longs(a), longs(b), p), longModulus, p), n);
     }
 
     /**
-     * The remainder of {@code a} after division by {@code b} (which is not zero), modulo {@code p}.
+     * The inverse of a polynomial that is not zero modulo the modulus, by the extended Euclidean algorithm.
      */
-    private static int[] remainder(int p, int[] a, int[] b) {
-        int db = degree(b);
-        long inverse = IntegerUtils.modPow(b[db], p - 2, p);
-        int[] r = a.clone();
-        for (int k = degree(r); k >= db; k = degree(r)) {
-            long t = r[k] * inverse % p;
-            for (int i = 0; i <= db; i++) {
-                r[k - db + i] = (int) Math.floorMod(r[k - db + i] - t * b[i], (long) p);
-            }
-        }
-        return r;
+    int[] inverse(int[] a) {
+        return ints(ModularPolynomials.inverse(longs(a), longModulus, p).orElseThrow(), n);
     }
 
-    private static int degree(int[] a) {
-        for (int i = a.length - 1; i >= 0; i--) {
-            if (a[i] != 0) {
-                return i;
-            }
+    private static long[] longs(int[] a) {
+        long[] result = new long[a.length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = a[i];
         }
-        return -1;
+        return trimmed(result);
     }
 
-    private static int[] gcd(int p, int[] a, int[] b) {
-        while (degree(b) >= 0) {
-            int[] r = remainder(p, a, b);
-            a = b;
-            b = r;
+    private static int[] ints(long[] a, int length) {
+        int[] result = new int[length];
+        for (int i = 0; i < a.length; i++) {
+            result[i] = (int) a[i];
         }
-        return a;
+        return result;
     }
 
     /**
      * {@code x^(p^k)} modulo {@code m}.
      */
-    private static int[] xToThePowerOfPToThe(int p, int k, int[] m) {
-        int[] result = remainder(p, new int[]{0, 1}, m);
+    private static long[] xToThePowerOfPToThe(int p, int k, long[] m) {
+        long[] result = remainder(new long[]{0, 1}, m, p);
+        BigInteger exponent = BigInteger.valueOf(p);
         for (int i = 0; i < k; i++) {
-            result = powMod(p, result, p, m);
+            result = powMod(result, exponent, m, p);
         }
-        return result;
-    }
-
-    private static int[] powMod(int p, int[] base, long exponent, int[] m) {
-        int[] result = remainder(p, new int[]{1}, m);
-        int[] b = base;
-        while (exponent > 0) {
-            if ((exponent & 1) == 1) {
-                result = remainder(p, product(p, result, b), m);
-            }
-            b = remainder(p, product(p, b, b), m);
-            exponent >>= 1;
-        }
-        return result;
-    }
-
-    private static int[] minusX(int p, int[] a) {
-        int[] result = Arrays.copyOf(a, Math.max(a.length, 2));
-        result[1] = Math.floorMod(result[1] - 1, p);
         return result;
     }
 
     /**
      * Rabin's test: a monic polynomial {@code m} of degree {@code n} is irreducible modulo {@code p} if and only if
      * {@code x^(p^n) ≡ x (mod m)}, and {@code gcd(x^(p^(n/r)) - x, m) = 1} for every prime {@code r} dividing {@code n}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields#Rabin's_test_of_irreducibility">Wikipedia:
+     * Factorization of polynomials over finite fields, Rabin's test of irreducibility</a>
      */
-    static boolean irreducible(int p, int[] m) {
+    static boolean irreducible(int p, int[] modulus) {
+        long[] m = longs(modulus);
+        long[] x = {0, 1};
         int n = degree(m);
-        if (degree(remainder(p, minusX(p, xToThePowerOfPToThe(p, n, m)), m)) >= 0) {
+        if (remainder(minus(xToThePowerOfPToThe(p, n, m), x, p), m, p).length > 0) {
             return false;
         }
         for (int r = 2; r <= n; r++) {
             if (n % r == 0 && IntegerUtils.isPrime(r)) {
-                int[] g = gcd(p, m, remainder(p, minusX(p, xToThePowerOfPToThe(p, n / r, m)), m));
+                long[] g = ModularPolynomials.gcd(m, remainder(minus(xToThePowerOfPToThe(p, n / r, m), x, p), m, p), p);
                 if (degree(g) > 0) {
                     return false;
                 }

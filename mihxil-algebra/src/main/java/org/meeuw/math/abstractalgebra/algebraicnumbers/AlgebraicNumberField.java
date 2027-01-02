@@ -41,6 +41,12 @@ import org.meeuw.math.exceptions.NotParsable;
 import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
+import static org.meeuw.math.ArrayUtils.next;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.denominator;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.integerMultiple;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.primitive;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.pseudoRemainder;
+
 /**
  * The field {@code ℚ(α)} of the rational numbers extended with a real root {@code α} of an irreducible polynomial
  * {@code m} with rational coefficients, its minimal polynomial: the numbers {@code c₀ + c₁ α + ... + cₙ₋₁ αⁿ⁻¹}, with
@@ -130,7 +136,7 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
      * @throws InvalidStructureCreationException if it is not irreducible, or has no such root
      */
     public static AlgebraicNumberField of(Polynomial<RationalNumber> polynomial, int index) {
-        Polynomial<RationalNumber> monic = PolynomialRing.RATIONAL_POLYNOMIALS.newElement(coefficients(polynomial)).monic();
+        Polynomial<RationalNumber> monic = PolynomialRing.RATIONAL_POLYNOMIALS.newElement(polynomial.getCoefficients()).monic();
         return INSTANCES.computeIfAbsent(List.of(monic, index), k -> new AlgebraicNumberField(monic, index));
     }
 
@@ -430,10 +436,8 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         if (m == null || a.degree() < 0 || b.degree() < 0) {
             return reduce(a.times(b));
         }
-        BigInteger[] da = new BigInteger[1];
-        BigInteger[] db = new BigInteger[1];
-        BigInteger[] x = scaled(a, da);
-        BigInteger[] y = scaled(b, db);
+        BigInteger[] x = integerMultiple(a);
+        BigInteger[] y = integerMultiple(b);
         BigInteger[] c = new BigInteger[x.length + y.length - 1];
         Arrays.fill(c, BigInteger.ZERO);
         for (int i = 0; i < x.length; i++) {
@@ -457,7 +461,7 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
             }
             c[k] = BigInteger.ZERO;
         }
-        BigInteger denominator = da[0].multiply(db[0]);
+        BigInteger denominator = denominator(a).multiply(denominator(b));
         RationalNumber[] result = new RationalNumber[Math.min(d, c.length)];
         for (int i = 0; i < result.length; i++) {
             result[i] = RationalNumber.of(c[i], denominator);
@@ -480,38 +484,9 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         }
         return integralMinimal;
     }
-
-    /**
-     * The coefficients of the polynomial times the least common multiple of their denominators, which is put in
-     * {@code denominator[0]}.
-     */
-    private static BigInteger[] scaled(Polynomial<RationalNumber> polynomial, BigInteger[] denominator) {
-        BigInteger lcm = BigInteger.ONE;
-        for (int i = 0; i <= polynomial.degree(); i++) {
-            BigInteger q = polynomial.getCoefficient(i).getDenominator();
-            lcm = lcm.divide(lcm.gcd(q)).multiply(q);
-        }
-        BigInteger[] result = new BigInteger[polynomial.degree() + 1];
-        for (int i = 0; i < result.length; i++) {
-            RationalNumber c = polynomial.getCoefficient(i);
-            result[i] = c.getNumerator().multiply(lcm.divide(c.getDenominator()));
-        }
-        denominator[0] = lcm;
-        return result;
-    }
-
     Polynomial<RationalNumber> ring(Polynomial<RationalNumber> polynomial) {
-        return polynomial.getStructure().equals(ring) ? polynomial : ring.newElement(coefficients(polynomial));
+        return polynomial.getStructure().equals(ring) ? polynomial : ring.newElement(polynomial.getCoefficients());
     }
-
-    private static RationalNumber[] coefficients(Polynomial<RationalNumber> polynomial) {
-        RationalNumber[] result = new RationalNumber[Math.max(polynomial.degree() + 1, 0)];
-        for (int i = 0; i < result.length; i++) {
-            result[i] = polynomial.getCoefficient(i);
-        }
-        return result;
-    }
-
     PolynomialRing<RationalNumber> getRing() {
         return ring;
     }
@@ -587,21 +562,6 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
                 return new AlgebraicNumber(this, ring.newElement(c));
             });
     }
-
-    /**
-     * The next array of digits in base {@code base}, or {@code null} after the last one.
-     */
-    private static int[] next(int[] counters, int base) {
-        int[] result = counters.clone();
-        for (int i = 0; i < result.length; i++) {
-            if (++result[i] < base) {
-                return result;
-            }
-            result[i] = 0;
-        }
-        return null;
-    }
-
     /**
      * Polynomials in {@code α} of up to the degree of the field, with coefficients with small numerators and
      * denominators.
@@ -657,41 +617,14 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         }
         return new RationalNumber[]{lower, upper};
     }
-
     /**
      * The sign of the minimal polynomial at {@code a / b}, for {@code b > 0}, see {@link #sign(BigInteger[], BigInteger, BigInteger)}.
      */
     private int sign(BigInteger a, BigInteger b) {
         if (integerMinimal == null) {
-            integerMinimal = integerCoefficients(minimal);
+            integerMinimal = integerMultiple(minimal);
         }
         return sign(integerMinimal, a, b);
-    }
-
-    /**
-     * The coefficients of a polynomial ({@code x⁰} first) times the least common multiple of their denominators: those of
-     * a positive multiple of it, with integer coefficients.
-     */
-    static BigInteger[] integerCoefficients(Polynomial<RationalNumber> polynomial) {
-        BigInteger lcm = denominator(polynomial);
-        BigInteger[] result = new BigInteger[polynomial.degree() + 1];
-        for (int i = 0; i <= polynomial.degree(); i++) {
-            RationalNumber c = polynomial.getCoefficient(i);
-            result[i] = c.getNumerator().multiply(lcm.divide(c.getDenominator()));
-        }
-        return result;
-    }
-
-    /**
-     * The least common multiple of the denominators of the coefficients of a polynomial.
-     */
-    static BigInteger denominator(Polynomial<RationalNumber> polynomial) {
-        BigInteger lcm = BigInteger.ONE;
-        for (int i = 0; i <= polynomial.degree(); i++) {
-            BigInteger d = polynomial.getCoefficient(i).getDenominator();
-            lcm = lcm.divide(lcm.gcd(d)).multiply(d);
-        }
-        return lcm;
     }
 
     /**
@@ -731,8 +664,8 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     static List<Polynomial<RationalNumber>> sturm(Polynomial<RationalNumber> polynomial) {
         List<Polynomial<RationalNumber>> result = new ArrayList<>();
         result.add(polynomial);
-        BigInteger[] previous = primitive(integerCoefficients(polynomial));
-        BigInteger[] next = primitive(integerCoefficients(polynomial.derivative()));
+        BigInteger[] previous = primitive(integerMultiple(polynomial));
+        BigInteger[] next = primitive(integerMultiple(polynomial.derivative()));
         while (next.length > 0) {
             result.add(polynomial(next));
             BigInteger[] divisor = next;
@@ -751,55 +684,13 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
     }
 
     /**
-     * The coefficients divided by the (positive) greatest common divisor of them, without the zeros at the end.
-     */
-    private static BigInteger[] primitive(BigInteger[] coefficients) {
-        int length = coefficients.length;
-        while (length > 0 && coefficients[length - 1].signum() == 0) {
-            length--;
-        }
-        BigInteger content = BigInteger.ZERO;
-        for (int i = 0; i < length; i++) {
-            content = content.gcd(coefficients[i]);
-        }
-        BigInteger[] result = new BigInteger[length];
-        for (int i = 0; i < length; i++) {
-            result[i] = coefficients[i].divide(content);
-        }
-        return result;
-    }
-
-    /**
-     * The remainder of {@code lc(b)ᵏ a} divided by {@code b}, for some {@code k}, of integer coefficients (lowest first),
-     * which needs no fractions.
-     */
-    private static BigInteger[] pseudoRemainder(BigInteger[] a, BigInteger[] b) {
-        BigInteger[] r = a.clone();
-        int m = b.length - 1;
-        BigInteger leading = b[m];
-        for (int i = r.length - 1; i >= m; i--) {
-            BigInteger c = r[i];
-            if (c.signum() == 0) {
-                continue;
-            }
-            for (int j = 0; j <= i; j++) {
-                r[j] = r[j].multiply(leading);
-            }
-            for (int j = 0; j <= m; j++) {
-                r[i - m + j] = r[i - m + j].subtract(c.multiply(b[j]));
-            }
-        }
-        return Arrays.copyOf(r, Math.min(r.length, m));
-    }
-
-    /**
      * The number of sign changes in the values of a Sturm sequence at {@code x}, of which zeros are skipped.
      */
     private static int variations(List<Polynomial<RationalNumber>> sturm, RationalNumber x) {
         int result = 0;
         int previous = 0;
         for (Polynomial<RationalNumber> p : sturm) {
-            int sign = sign(integerCoefficients(p), x.getNumerator(), x.getDenominator());
+            int sign = sign(integerMultiple(p), x.getNumerator(), x.getDenominator());
             if (sign != 0) {
                 if (previous != 0 && sign != previous) {
                     result++;

@@ -18,6 +18,7 @@ package org.meeuw.math.abstractalgebra.polynomial;
 import java.math.BigInteger;
 import java.util.*;
 
+import org.meeuw.math.IntegerUtils;
 import org.meeuw.math.abstractalgebra.integers.IntegerElement;
 import org.meeuw.math.abstractalgebra.integers.Integers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
@@ -137,7 +138,7 @@ public record Factorization(RationalNumber constant, Map<Polynomial<RationalNumb
         BigInteger denominators = BigInteger.ONE;
         for (int i = 0; i <= polynomial.degree(); i++) {
             BigInteger d = polynomial.getCoefficient(i).getDenominator();
-            denominators = denominators.divide(denominators.gcd(d)).multiply(d);
+            denominators = IntegerUtils.lcm(denominators, d);
         }
         BigInteger multiplier = denominators;
         return Zassenhaus.primitive(polynomial.map(Integers.INSTANCE, c ->

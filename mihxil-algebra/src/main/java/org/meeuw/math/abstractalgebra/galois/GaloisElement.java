@@ -107,14 +107,17 @@ public class GaloisElement
     }
 
     /**
-     * The reciprocal, which is {@code this^(q - 2)}, since {@code a^(q - 1) = 1} for every {@code a ≠ 0}.
+     * The reciprocal: the inverse of the polynomial in α modulo the modulus, by the extended Euclidean algorithm.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#Simple_algebraic_field_extensions">Wikipedia:
+     * Extended Euclidean algorithm, Simple algebraic field extensions</a>
      */
     @Override
     public GaloisElement reciprocal() {
         if (isZero()) {
             throw new DivisionByZeroException("reciprocal of 0", "reciprocal(0)");
         }
-        return pow(structure.q - 2);
+        return new GaloisElement(structure, structure.inverse(coefficients));
     }
 
     /**

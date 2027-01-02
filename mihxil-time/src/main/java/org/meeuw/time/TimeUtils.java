@@ -124,6 +124,19 @@ public final class TimeUtils {
     }
 
 
+    /**
+     * The duration of a number of milliseconds, rounded to whole nanoseconds. Whole milliseconds are exact in a
+     * {@code double} (up to {@code 2⁵³}), so only the fraction is rounded: also of the large numbers of milliseconds
+     * since the epoch, of which the number of nanoseconds would not be exact in a {@code double}.
+     *
+     * @param millis the number of milliseconds
+     * @since 1.1
+     */
+    public static Duration durationOfMillis(double millis) {
+        long wholeMillis = (long) Math.floor(millis);
+        return Duration.ofMillis(wholeMillis).plusNanos(Math.round((millis - wholeMillis) * 1_000_000d));
+    }
+
     public static final Duration MAX_DURATION = Duration.ofSeconds(Long.MAX_VALUE, 999_999_999);
 
 

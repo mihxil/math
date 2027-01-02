@@ -82,7 +82,8 @@ module org.meeuw.math {
         RandomConfiguration,
         GenericGroupConfiguration,
         CompareConfiguration,
-        AngleConfiguration
+        AngleConfiguration,
+        NumeralsConfiguration
         ;
     provides ToStringProvider with
         DecimalFormatToString,

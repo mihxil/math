@@ -25,6 +25,7 @@ import org.meeuw.math.Formula;
 import org.meeuw.math.Symbol;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.dim2.FieldVector2;
+import org.meeuw.math.shapes.Shape;
 
 
 /**
@@ -55,7 +56,7 @@ public class Triangle<E extends ScalarFieldElement<E, C>, C extends CompleteScal
     public Triangle(E a, E b, E c) {
         super(a.getStructure());
         if (!a.isPositive() || !b.isPositive() || !c.isPositive()
-            || !mayBeLess(c, a.plus(b)) || !mayBeLess(a, b.plus(c)) || !mayBeLess(b, a.plus(c))) {
+            || !Shape.mayBeLess(c, a.plus(b)) || !Shape.mayBeLess(a, b.plus(c)) || !Shape.mayBeLess(b, a.plus(c))) {
             throw new IllegalArgumentException("There is no triangle with sides " + a + ", " + b + " and " + c);
         }
         this.a = a;

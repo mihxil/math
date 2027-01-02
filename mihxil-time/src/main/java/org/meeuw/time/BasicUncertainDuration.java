@@ -25,7 +25,7 @@ public record BasicUncertainDuration(Duration durationValue, Duration durationUn
      * @since 1.1
      */
     public static BasicUncertainDuration ofMillis(double value, double uncertainty) {
-        return new BasicUncertainDuration(durationOfMillis(value), durationOfMillis(uncertainty));
+        return new BasicUncertainDuration(TimeUtils.durationOfMillis(value), TimeUtils.durationOfMillis(uncertainty));
     }
 
     /**
@@ -97,12 +97,6 @@ public record BasicUncertainDuration(Duration durationValue, Duration durationUn
 
     private static double seconds(Duration duration) {
         return duration.getSeconds() + duration.getNano() / 1_000_000_000d;
-    }
-
-    static Duration durationOfMillis(double millis) {
-        // whole milliseconds are exact in a double, so only the fraction can introduce rounding errors
-        long wholeMillis = (long) Math.floor(millis);
-        return Duration.ofMillis(wholeMillis).plusNanos(Math.round((millis - wholeMillis) * 1_000_000d));
     }
 
     private static Duration durationOfSeconds(double seconds) {

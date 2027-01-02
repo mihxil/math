@@ -20,6 +20,10 @@ import java.util.*;
 
 import org.meeuw.math.abstractalgebra.integers.*;
 
+import static org.meeuw.math.IntegerUtils.symmetricRemainder;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.divideExactly;
+import static org.meeuw.math.abstractalgebra.polynomial.IntegerPolynomials.normalized;
+
 /**
  * Factors square-free polynomials in one variable with integer coefficients into irreducible ones, by the algorithm of
  * Zassenhaus: it is factored modulo a small prime (by distinct-degree factorization, and the algorithm of
@@ -82,8 +86,6 @@ final class Zassenhaus {
     private static final int MAX_COMBINATIONS = 100_000;
 
     private static final PolynomialRing<IntegerElement> INTEGERS = PolynomialRing.INTEGER_POLYNOMIALS;
-
-    private static final long[] ZERO = new long[0];
 
     private Zassenhaus() {
     }
@@ -183,8 +185,8 @@ final class Zassenhaus {
             if (lc.mod(BigInteger.valueOf(p)).signum() == 0) {
                 continue;
             }
-            long[] fp = monic(reduce(f, p), p);
-            if (gcd(fp, derivative(fp, p), p).length > 1) {
+            long[] fp = ModularPolynomials.monic(ModularPolynomials.reduced(f, p), p);
+            if (ModularPolynomials.gcd(fp, ModularPolynomials.derivative(fp, p), p).length > 1) {
                 continue;
             }
             good++;
@@ -230,16 +232,16 @@ final class Zassenhaus {
         Random random = new Random(f.length * 31L + p);
         for (int d = 1; 2 * d <= rest.length - 1; d++) {
             // h = x^(p^d) mod rest
-            h = powMod(h, bigP, rest, p);
-            long[] g = gcd(rest, minus(h, x, p), p);
+            h = ModularPolynomials.powMod(h, bigP, rest, p);
+            long[] g = ModularPolynomials.gcd(rest, ModularPolynomials.minus(h, x, p), p);
             if (g.length > 1) {
                 equalDegree(g, d, p, random, result);
-                rest = divide(rest, g, p)[0];
-                h = divide(h, rest, p)[1];
+                rest = ModularPolynomials.quotient(rest, g, p);
+                h = ModularPolynomials.remainder(h, rest, p);
             }
         }
         if (rest.length > 1) {
-            result.add(monic(rest, p));
+            result.add(ModularPolynomials.monic(rest, p));
         }
         return result;
     }
@@ -260,14 +262,14 @@ final class Zassenhaus {
             for (int i = 0; i < degree; i++) {
                 a[i] = Math.floorMod(random.nextLong(), p);
             }
-            a = trim(a);
+            a = ModularPolynomials.trimmed(a);
             if (a.length < 2) {
                 continue;
             }
-            long[] g = gcd(f, minus(powMod(a, exponent, f, p), new long[]{1}, p), p);
+            long[] g = ModularPolynomials.gcd(f, ModularPolynomials.minus(ModularPolynomials.powMod(a, exponent, f, p), new long[]{1}, p), p);
             if (g.length > 1 && g.length < f.length) {
                 equalDegree(g, d, p, random, result);
-                equalDegree(monic(divide(f, g, p)[0], p), d, p, random, result);
+                equalDegree(ModularPolynomials.monic(ModularPolynomials.quotient(f, g, p), p), d, p, random, result);
                 return;
             }
         }
@@ -285,11 +287,11 @@ final class Zassenhaus {
         List<long[]> b = factors.subList(factors.size() / 2, factors.size());
         long[] g = new long[]{1};
         for (long[] factor : a) {
-            g = times(g, factor, p);
+            g = ModularPolynomials.times(g, factor, p);
         }
         long[] h = new long[]{1};
         for (long[] factor : b) {
-            h = times(h, factor, p);
+            h = ModularPolynomials.times(h, factor, p);
         }
         BigInteger[][] pair = liftPair(f, g, h, p, k);
         List<BigInteger[]> result = new ArrayList<>(lift(pair[0], a, p, k, modulus));
@@ -303,7 +305,7 @@ final class Zassenhaus {
      */
     private static BigInteger[][] liftPair(BigInteger[] f, long[] g, long[] h, long p, int k) {
         // s g + t h = 1
-        long[] t = extendedGcdT(g, h, p);
+        long[] t = ModularPolynomials.extendedGcd(g, h, p).orElseThrow()[1];
         BigInteger bigP = BigInteger.valueOf(p);
         BigInteger[] bigG = integers(g);
         BigInteger[] bigH = integers(h);
@@ -315,10 +317,10 @@ final class Zassenhaus {
                 BigInteger c = i < product.length ? f[i].subtract(product[i]) : f[i];
                 e[i] = c.divide(modulus).mod(bigP).longValue();
             }
-            e = trim(e);
+            e = ModularPolynomials.trimmed(e);
             // a h + b g ≡ e (mod p), with deg a < deg g and deg b < deg h, so that (G + m a) (H + m b) ≡ f (mod m p)
-            long[] a = divide(times(e, t, p), g, p)[1];
-            long[] b = divide(minus(e, times(a, h, p), p), g, p)[0];
+            long[] a = ModularPolynomials.remainder(ModularPolynomials.times(e, t, p), g, p);
+            long[] b = ModularPolynomials.quotient(ModularPolynomials.minus(e, ModularPolynomials.times(a, h, p), p), g, p);
             bigG = plus(bigG, a, modulus);
             bigH = plus(bigH, b, modulus);
             modulus = modulus.multiply(bigP);
@@ -334,7 +336,6 @@ final class Zassenhaus {
         List<BigInteger[]> result = new ArrayList<>();
         List<BigInteger[]> remaining = new ArrayList<>(lifted);
         BigInteger[] rest = f;
-        BigInteger half = modulus.shiftRight(1);
         int combinations = 0;
         int size = 1;
         search:
@@ -353,7 +354,7 @@ final class Zassenhaus {
                 for (int i : indices) {
                     constant = constant.multiply(remaining.get(i)[0]).mod(modulus);
                 }
-                constant = symmetric(constant, modulus, half);
+                constant = symmetricRemainder(constant, modulus);
                 Optional<BigInteger[]> quotient = Optional.empty();
                 BigInteger[] product = null;
                 // the product is lc / lc(g) times a factor g, which divides lc times rest
@@ -363,9 +364,9 @@ final class Zassenhaus {
                         product = times(product, remaining.get(i), modulus);
                     }
                     for (int i = 0; i < product.length; i++) {
-                        product[i] = symmetric(product[i], modulus, half);
+                        product[i] = symmetricRemainder(product[i], modulus);
                     }
-                    product = primitive(product);
+                    product = normalized(product);
                     quotient = divideExactly(rest, product);
                 }
                 if (quotient.isPresent()) {
@@ -392,13 +393,9 @@ final class Zassenhaus {
             size++;
         }
         if (rest.length > 1) {
-            result.add(primitive(rest));
+            result.add(normalized(rest));
         }
         return result;
-    }
-
-    private static BigInteger symmetric(BigInteger c, BigInteger modulus, BigInteger half) {
-        return c.compareTo(half) > 0 ? c.subtract(modulus) : c;
     }
 
     // integer polynomials
@@ -410,25 +407,6 @@ final class Zassenhaus {
         }
         return INTEGERS.newElement(elements);
     }
-
-    private static BigInteger[] primitive(BigInteger[] f) {
-        BigInteger content = BigInteger.ZERO;
-        for (BigInteger c : f) {
-            content = content.gcd(c);
-        }
-        if (f[f.length - 1].signum() < 0) {
-            content = content.negate();
-        }
-        if (content.equals(BigInteger.ONE)) {
-            return f;
-        }
-        BigInteger[] result = new BigInteger[f.length];
-        for (int i = 0; i < f.length; i++) {
-            result[i] = f[i].divide(content);
-        }
-        return result;
-    }
-
     private static BigInteger[] times(BigInteger[] a, BigInteger[] b) {
         BigInteger[] result = new BigInteger[a.length + b.length - 1];
         Arrays.fill(result, BigInteger.ZERO);
@@ -475,182 +453,6 @@ final class Zassenhaus {
         BigInteger[] result = new BigInteger[a.length];
         for (int i = 0; i < a.length; i++) {
             result[i] = BigInteger.valueOf(a[i]);
-        }
-        return result;
-    }
-
-    /**
-     * {@code a} divided by {@code b}, if that leaves no remainder: every leading coefficient on the way must be
-     * divisible by that of {@code b}.
-     */
-    private static Optional<BigInteger[]> divideExactly(BigInteger[] a, BigInteger[] b) {
-        int m = a.length - 1;
-        int n = b.length - 1;
-        if (n > m) {
-            return Optional.empty();
-        }
-        BigInteger[] rest = a.clone();
-        BigInteger[] quotient = new BigInteger[m - n + 1];
-        BigInteger lc = b[n];
-        for (int i = m - n; i >= 0; i--) {
-            BigInteger[] division = rest[i + n].divideAndRemainder(lc);
-            if (division[1].signum() != 0) {
-                return Optional.empty();
-            }
-            BigInteger q = division[0];
-            quotient[i] = q;
-            if (q.signum() != 0) {
-                for (int j = 0; j <= n; j++) {
-                    rest[i + j] = rest[i + j].subtract(q.multiply(b[j]));
-                }
-            }
-        }
-        for (int i = 0; i < n; i++) {
-            if (rest[i].signum() != 0) {
-                return Optional.empty();
-            }
-        }
-        return Optional.of(quotient);
-    }
-
-    // polynomials modulo p, of which the coefficients are from 0 to p - 1, without zeros at the end (so that of 0 is
-    // empty)
-
-    private static long[] reduce(BigInteger[] f, long p) {
-        BigInteger bigP = BigInteger.valueOf(p);
-        long[] result = new long[f.length];
-        for (int i = 0; i < f.length; i++) {
-            result[i] = f[i].mod(bigP).longValue();
-        }
-        return trim(result);
-    }
-
-    private static long[] trim(long[] a) {
-        int length = a.length;
-        while (length > 0 && a[length - 1] == 0) {
-            length--;
-        }
-        return length == a.length ? a : Arrays.copyOf(a, length);
-    }
-
-    private static long[] minus(long[] a, long[] b, long p) {
-        long[] result = Arrays.copyOf(a, Math.max(a.length, b.length));
-        for (int i = 0; i < b.length; i++) {
-            result[i] = Math.floorMod(result[i] - b[i], p);
-        }
-        return trim(result);
-    }
-
-    private static long[] times(long[] a, long[] b, long p) {
-        if (a.length == 0 || b.length == 0) {
-            return ZERO;
-        }
-        long[] result = new long[a.length + b.length - 1];
-        for (int i = 0; i < a.length; i++) {
-            long c = a[i];
-            if (c != 0) {
-                for (int j = 0; j < b.length; j++) {
-                    result[i + j] = (result[i + j] + c * b[j]) % p;
-                }
-            }
-        }
-        return trim(result);
-    }
-
-    private static long[] derivative(long[] a, long p) {
-        if (a.length <= 1) {
-            return ZERO;
-        }
-        long[] result = new long[a.length - 1];
-        for (int i = 1; i < a.length; i++) {
-            result[i - 1] = a[i] * (i % p) % p;
-        }
-        return trim(result);
-    }
-
-    private static long inverse(long a, long p) {
-        return BigInteger.valueOf(a).modInverse(BigInteger.valueOf(p)).longValue();
-    }
-
-    private static long[] monic(long[] a, long p) {
-        long inverse = inverse(a[a.length - 1], p);
-        if (inverse == 1) {
-            return a;
-        }
-        long[] result = new long[a.length];
-        for (int i = 0; i < a.length; i++) {
-            result[i] = a[i] * inverse % p;
-        }
-        return result;
-    }
-
-    /**
-     * The quotient and the remainder of {@code a} divided by {@code b}, which is not {@code 0}.
-     */
-    private static long[][] divide(long[] a, long[] b, long p) {
-        int n = b.length - 1;
-        if (a.length - 1 < n) {
-            return new long[][]{ZERO, a};
-        }
-        long[] rest = a.clone();
-        long[] quotient = new long[a.length - n];
-        long inverse = inverse(b[n], p);
-        for (int i = a.length - 1 - n; i >= 0; i--) {
-            long q = rest[i + n] * inverse % p;
-            quotient[i] = q;
-            if (q != 0) {
-                for (int j = 0; j <= n; j++) {
-                    rest[i + j] = Math.floorMod(rest[i + j] - q * b[j], p);
-                }
-            }
-        }
-        return new long[][]{trim(quotient), trim(Arrays.copyOf(rest, n))};
-    }
-
-    /**
-     * The greatest common divisor, monic (or {@code 0}).
-     */
-    private static long[] gcd(long[] a, long[] b, long p) {
-        while (b.length > 0) {
-            long[] r = divide(a, b, p)[1];
-            a = b;
-            b = r;
-        }
-        return a.length == 0 ? a : monic(a, p);
-    }
-
-    /**
-     * The {@code t} of {@code s g + t h = 1}, of coprime {@code g} and {@code h}, by the extended Euclidean algorithm.
-     */
-    private static long[] extendedGcdT(long[] g, long[] h, long p) {
-        long[] r0 = g;
-        long[] r1 = h;
-        long[] t0 = ZERO;
-        long[] t1 = {1};
-        while (r1.length > 0) {
-            long[][] division = divide(r0, r1, p);
-            long[] t2 = minus(t0, times(division[0], t1, p), p);
-            r0 = r1;
-            r1 = division[1];
-            t0 = t1;
-            t1 = t2;
-        }
-        // r0 is a constant, not 0
-        long inverse = inverse(r0[0], p);
-        return times(t0, new long[]{inverse}, p);
-    }
-
-    /**
-     * {@code a^e} modulo {@code m}, by repeated squaring.
-     */
-    private static long[] powMod(long[] a, BigInteger e, long[] m, long p) {
-        long[] result = {1};
-        long[] base = divide(a, m, p)[1];
-        for (int i = e.bitLength() - 1; i >= 0; i--) {
-            result = divide(times(result, result, p), m, p)[1];
-            if (e.testBit(i)) {
-                result = divide(times(result, base, p), m, p)[1];
-            }
         }
         return result;
     }
