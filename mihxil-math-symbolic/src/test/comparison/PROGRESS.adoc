@@ -173,17 +173,16 @@ found by Hensel lifting. In `5809d09e` that is done modulo primes.
 
 == Wrong answers
 
-Open:
-
-* In ℂ systems silently miss solutions that are complex fractions with a denominator that is not a power of 2, also
-before `a0de14f9`. Of `x^2 + y*z = 7; x + y + z = 6; y = z` and `x^2 + y^2 = 1; x + 2*y = 3` it gives `{}`, and not
-`y = (12 ± i) / 5` and `y = (6 ± 2 i) / 5`. The smallest one is `5*y^2 - 2*y + 1 = 0; x = y`. In ℚ̄ they are right, and
-single equations too. The solutions are found by `Simplifier.zeros`, but `Solver.backSubstituted` rejects them, as in
-`vanishes` `Simplifier.simplify` of `5 ((2 - 4i) / 10)^2 - 2 (2 - 4i) / 10 + 1` gives `0.6 + 0.8i`, and not 0: that is
-what it is without the square. With a `2 - 4i` made by `ComplexNumber.of(2, -4)` it is right, so it seems to depend on
-the number that the solver makes.
+None are known.
 
 Solved:
+
+* In ℂ systems silently missed solutions that are complex fractions with a denominator that is not a power of 2, also
+before `a0de14f9`: `x^2 + y*z = 7; x + y + z = 6; y = z`, `x^2 + y^2 = 1; x + 2*y = 3` and `5*y^2 - 2*y + 1 = 0; x = y`
+gave `{}`. `Simplifier.add` put the term `100` of `1 · 10²` in the sum, when the numerator of `5 ((2 - 4i) / 10)^2 - 2 (2 -
+4i) / 10 + 1` was calculated, instead of adding it to the term that was already there, `-60 - 80i`, which was lost. The
+fractions of a power of 2 are exact doubles, so those were added without that. (`x^2 + y^2 = 1; x + 2*y = 3` is a new
+problem, but found as a bug, so not chosen before looking.)
 
 * In ℚ̄ `x^9 = 5` had the right 9 solutions, but 4 of them were written wrong, without the parentheses around the sum:
 `-¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i ∛(-¹⁄₂ - ¹⁄₂·√3i)`, where it is `-(¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i) ∛(-¹⁄₂ - ¹⁄₂·√3i)`. So were those of
@@ -206,10 +205,8 @@ notation, like `6.000001·10⁶`.
 == Ideas
 
 * `ln(x) * ln(x^2) = 8`: for real numbers `ln(x^2)` is `2 ln(x)` here, as `ln(x)` needs `x > 0`.
-* `4^x + 6^x = 2*9^x`, and `9^x + 12^x = 2*16^x`: divide by `9^x`, and substitute `(2/3)^x`. Or write the powers with those of primes,
-`(2^x)^2 + 2^x 3^x - 2 (3^x)^2`, which is homogeneous in `2^x` and `3^x`.
-* `ln(x) = 4 - x^2`: with `u = x^2` it is `u + ln(u)/2 = 4`, like `x + ln(x) = 2`. Then also `x^2 * y = 4; ln(x) + y = 1`,
-where it stops at `ln(-2 √(1 / y))`.
+* In ℂ `ln(x) = 4 - x^2` is not solved: `ln(x^2)` is not always `2 ln(x)`, so with `u = x^2` solutions could be missing.
+* In ℂ the solutions of systems can be written simpler: `y = (2 - 4i) / 10` is `(1 - 2i) / 5`.
 * `x * ln(x) = 2*x + 1`: with `u = ln(x) - 2` it is `u e^u = e^(-2)`, so `x = exp(W(e^(-2)) + 2)`.
 * `cos(x) = 0; y = sin(x)` gives `y = cos(2 π n)`, which is 1 for every integer `n`.
 * `x / (x^4 + 9)` is integrated as a `RootSum`, and is `atan(x^2 / 3) / 6`.

@@ -1120,6 +1120,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
         Set<String> names = new HashSet<>();
         variables(equation.left(), structure, names);
         variables(equation.right(), structure, names);
+        if (structure instanceof ScalarField<?, ?> && (logarithmOfNonPositive(equation.left(), structure) || logarithmOfNonPositive(equation.right(), structure))) {
+            // like ln(-2 √(1 / y)), which no real number has
+            return new Solutions<>(List.of(), List.of());
+        }
         Solver<F> solver = new Solver<>(structure, variable, names);
         List<Expression<F>> zeros = new ArrayList<>();
         for (Expression<F> found : solver.solve(equation.left(), equation.right())) {
@@ -1141,6 +1145,78 @@ public final class Solver<E extends AlgebraicElement<E>> {
             .filter(n -> zeros.stream().anyMatch(zero -> Simplifier.contains(zero, v -> v.getName().equals(n))))
             .toList();
         return new Solutions<>(List.copyOf(result), integers);
+    }
+
+    /**
+     * Whether the expression has a logarithm of something that is not positive for any value of its variables, like
+     * {@code ln(-2 √(1 / y))}, so that, of real numbers, it has no value at all.
+     */
+    private static <F extends AlgebraicElement<F>> boolean logarithmOfNonPositive(Expression<F> expression, AlgebraicStructure<F> structure) {
+        if (expression instanceof UnaryOperation<F> unary) {
+            if (unary.getOperator() == LN && sign(unary.getOperand(), structure) < 0) {
+                return true;
+            }
+            return logarithmOfNonPositive(unary.getOperand(), structure);
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            return logarithmOfNonPositive(binary.getLeft(), structure) || logarithmOfNonPositive(binary.getRight(), structure);
+        }
+        if (expression instanceof FunctionApplication<F> application) {
+            return logarithmOfNonPositive(application.getArgument(), structure);
+        }
+        return false;
+    }
+
+    /**
+     * Of real numbers, {@code 1} if the expression is not negative for any values of its variables for which it has a
+     * value, {@code -1} if it is not positive, and {@code 0} if that is not known: from the signs of numbers, and of
+     * square roots, exponentials, absolute values and even powers, which are not negative, and how those are combined.
+     */
+    private static <F extends AlgebraicElement<F>> int sign(Expression<F> expression, AlgebraicStructure<F> structure) {
+        if (!Simplifier.contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+            try {
+                Optional<ComplexNumber> value = Simplifier.approximation(expression);
+                if (value.isPresent() && Math.abs(value.get().getImaginary().doubleValue()) < 1e-12) {
+                    double re = value.get().getReal().doubleValue();
+                    return re > 0 ? 1 : re < 0 ? -1 : 0;
+                }
+            } catch (RuntimeException e) {
+                // no value
+            }
+            return 0;
+        }
+        if (expression instanceof UnaryOperation<F> unary) {
+            AlgebraicUnaryOperator operator = unary.getOperator();
+            if (operator == SQRT || operator == EXP || operator == SQR || operator == COSH) {
+                return 1;
+            }
+            if (operator == NEGATION) {
+                return -sign(unary.getOperand(), structure);
+            }
+            return operator == RECIPROCAL ? sign(unary.getOperand(), structure) : 0;
+        }
+        if (expression instanceof FunctionApplication<F> application && application.getFunction() == BasicFunction.ABS) {
+            return 1;
+        }
+        if (expression instanceof IntPowerOperation<F> power) {
+            OptionalDouble k = Simplifier.approximation(power.getRight()).map(c -> OptionalDouble.of(c.getReal().doubleValue())).orElse(OptionalDouble.empty());
+            if (k.isPresent() && k.getAsDouble() % 2 == 0) {
+                return 1;
+            }
+            return k.isPresent() ? sign(power.getLeft(), structure) : 0;
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            int left = sign(binary.getLeft(), structure);
+            int right = sign(binary.getRight(), structure);
+            if (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION) {
+                return left * right;
+            }
+            if (binary.getOperator() == ADDITION) {
+                return left == right ? left : 0;
+            }
+            return binary.getOperator() == SUBTRACTION && left == -right ? left : 0;
+        }
+        return 0;
     }
 
     /**
@@ -1250,13 +1326,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (absolute.isPresent()) {
                 return absolute.get();
             }
-            Optional<List<Expression<E>>> roots = rootsSquared(left, right);
-            if (roots.isPresent()) {
-                return roots.get();
-            }
+            // before squaring roots, which may be in a logarithm, like ln(2 √(1 / y)) + y = 1
             Optional<List<Expression<E>>> lambert = lambertW(new BinaryOperation<>(SUBTRACTION, left, right));
             if (lambert.isPresent()) {
                 return lambert.get();
+            }
+            Optional<List<Expression<E>>> roots = rootsSquared(left, right);
+            if (roots.isPresent()) {
+                return roots.get();
             }
             try {
                 return isolatedInEither(left, right, notPolynomial);
@@ -1333,7 +1410,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         try {
-            Expression<E> simplified = simplified(difference);
+            // expanded after simplifying, which would contract the logarithms again
+            Expression<E> simplified = real ? expandedLogarithms(simplified(difference)) : simplified(difference);
             Set<Expression<E>> kernels = new LinkedHashSet<>();
             lambertKernels(simplified, kernels);
             if (kernels.size() != 1) {
@@ -1373,6 +1451,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             Optional<Expression<E>[]> linearP = linear(p);
             Optional<Expression<E>[]> linearQ = linear(q);
+            if (real && kernel.getOperator() == LN && linearP.isEmpty() && !hasVariable(q)
+                && isZero(simplified(new BinaryOperation<>(SUBTRACTION, argument.get()[0], number(1)))) && isZero(argument.get()[1])) {
+                Optional<List<Expression<E>>> power = powerPlusLogarithm(p, q);
+                if (power.isPresent()) {
+                    return power;
+                }
+            }
             if (linearP.isEmpty() || linearQ.isEmpty()) {
                 return Optional.empty();
             }
@@ -1508,6 +1593,98 @@ public final class Solver<E extends AlgebraicElement<E>> {
             throw new UnsupportedOperationException("Can't tell which branches of the Lambert W function solve " + ExpressionFormatter.unicode(difference) + " = 0");
         }
         return result;
+    }
+
+    /**
+     * Of real numbers, the expression with its logarithms written out where that has a value for the same values of the
+     * variable: {@code ln(c u) = ln(c) + ln(u)} and {@code ln(u / c) = ln(u) - ln(c)} for a positive {@code c},
+     * {@code ln(c / u) = ln(c) - ln(u)}, {@code ln(√u) = ln(u) / 2}, and {@code ln(uᵏ) = k ln(u)} for an odd
+     * {@code k}; not {@code ln(u v)}, nor even powers, of which both may be negative. So {@code ln(2 √(1 / y))} is
+     * {@code ln(2) - ln(y) / 2}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Logarithmic_identities">Wikipedia: Logarithm, Logarithmic identities</a>
+     */
+    private Expression<E> expandedLogarithms(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == LN && hasVariable(unary.getOperand())) {
+            Expression<E> u = unary.getOperand();
+            if (u instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+                return new BinaryOperation<>(DIVISION, expandedLogarithms(new UnaryOperation<>(LN, root.getOperand())), number(2));
+            }
+            if (u instanceof UnaryOperation<E> reciprocal && reciprocal.getOperator() == RECIPROCAL) {
+                return new UnaryOperation<>(NEGATION, expandedLogarithms(new UnaryOperation<>(LN, reciprocal.getOperand())));
+            }
+            if (u instanceof IntPowerOperation<E> power) {
+                OptionalDouble k = realValue(power.getRight());
+                if (k.isPresent() && Math.abs(k.getAsDouble() % 2) == 1) {
+                    return new BinaryOperation<>(MULTIPLICATION, power.getRight(), expandedLogarithms(new UnaryOperation<>(LN, power.getLeft())));
+                }
+            }
+            if (u instanceof BinaryOperation<E> binary && (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION)) {
+                Expression<E> a = binary.getLeft();
+                Expression<E> b = binary.getRight();
+                boolean division = binary.getOperator() == DIVISION;
+                if (!hasVariable(a) && positive(a)) {
+                    Expression<E> rest = expandedLogarithms(new UnaryOperation<>(LN, b));
+                    return new BinaryOperation<>(division ? SUBTRACTION : ADDITION, new UnaryOperation<>(LN, a), rest);
+                }
+                if (!hasVariable(b) && positive(b)) {
+                    return new BinaryOperation<>(division ? SUBTRACTION : ADDITION, expandedLogarithms(new UnaryOperation<>(LN, a)), new UnaryOperation<>(LN, b));
+                }
+            }
+            return unary;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), expandedLogarithms(unary.getOperand()));
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(expandedLogarithms(power.getLeft()), power.getRight());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), expandedLogarithms(binary.getLeft()), expandedLogarithms(binary.getRight()));
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return new FunctionApplication<>(application.getFunction(), expandedLogarithms(application.getArgument()));
+        }
+        return expression;
+    }
+
+    private boolean positive(Expression<E> expression) {
+        OptionalDouble value = value(expression);
+        return value.isPresent() && value.getAsDouble() > 0;
+    }
+
+    /**
+     * Of real numbers, the solutions of {@code k xᵐ + c + q ln(x) = 0}, for {@code m > 1}, with {@code p = k xᵐ + c}:
+     * with {@code u = xᵐ}, which is positive, as {@code x} is, {@code ln(x) = ln(u) / m}, so
+     * {@code k u + c + (q / m) ln(u) = 0}, which is solved with the Lambert W function, and {@code x} is the positive
+     * {@code m}-th root of {@code u}. So {@code ln(x) = 4 - x²} has {@code x = √(W(2 e⁸) / 2)}. Of complex numbers
+     * {@code ln(xᵐ)} is not always {@code m ln(x)}, so solutions would be missing.
+     */
+    private Optional<List<Expression<E>>> powerPlusLogarithm(Expression<E> p, Expression<E> q) {
+        Variable<E> x = new Variable<>(variable, () -> {
+            throw new IllegalStateException("No value for " + variable);
+        });
+        Expression<E> c = simplified(Simplifier.substitute(p, variable, zero()));
+        for (int m = 2; m <= MAX_POWER; m++) {
+            Expression<E> k = simplified(new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, p, c), new IntPowerOperation<>(x, number(m))));
+            if (hasVariable(k) || isZero(k)) {
+                continue;
+            }
+            String u = fresh("u");
+            Variable<E> unknown = new Variable<>(u, () -> {
+                throw new IllegalStateException("No value for " + u);
+            });
+            Expression<E> inU = new BinaryOperation<>(ADDITION, new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, k, unknown), c),
+                new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(DIVISION, q, number(m)), new UnaryOperation<>(LN, unknown)));
+            List<Expression<E>> result = new ArrayList<>();
+            for (Equation<E> solution : solve(new Equation<>(inU, zero()), u, structure).equations()) {
+                if (!negative(solution.right())) {
+                    result.add(simplified(new BinaryOperation<>(POWER, solution.right(), new BinaryOperation<>(DIVISION, number(1), number(m)))));
+                }
+            }
+            return Optional.of(result);
+        }
+        return Optional.empty();
     }
 
     /**
@@ -1716,6 +1893,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (result.isPresent()) {
                 return result;
             }
+        }
+        Optional<List<Expression<E>>> primes = primeBases(expression, unsolvable);
+        if (primes.isPresent()) {
+            return primes;
         }
         if (failed != null) {
             throw failed;
@@ -2845,6 +3026,238 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         return Optional.of(result);
+    }
+
+    /**
+     * The largest base of which {@link #primeBases} looks for the prime factors, by trial division: our choice.
+     */
+    private static final long MAX_PRIME_BASE = 1L << 31;
+
+    /**
+     * The values of the variable for which the expression is zero, if it has the variable only in powers
+     * {@code a^(c x + d)} of positive rational numbers {@code a}, with integers {@code c}, of which the bases together
+     * have one or two primes {@code p} and {@code q}. Each base is a product of powers of those, so each power is
+     * {@code a^d (p^i q^j)ˣ}. If the exponents {@code (i, j)} of the powers are on one line, in the direction of
+     * {@code d}, each is {@code k d + m n}, for integers {@code k} and {@code m}, with {@code n} of which the determinant
+     * with {@code d} is 1, so each power is {@code a^d tᵏ wᵐ}, with {@code t = (p^d₀ q^d₁)ˣ} and {@code w = (p^n₀ q^n₁)ˣ}.
+     * If every term has the same {@code m}, it is {@code wᵐ} times a rational function of {@code t}, of which the zeros
+     * are solved for {@code t}, and then {@code (p^d₀ q^d₁)ˣ = t} for {@code x}, with a base larger than 1:
+     * {@code 4ˣ + 6ˣ = 2 · 9ˣ} is {@code 1 + t - 2 t² = 0}, with {@code t = (3 / 2)ˣ}, so {@code t = 1}, as
+     * {@code t = -1 / 2} has no {@code x}, and {@code x = 0}, and {@code 9ˣ + 12ˣ = 2 · 16ˣ} is in {@code t = (4 / 3)ˣ}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Homogeneous_polynomial">Wikipedia: Homogeneous polynomial</a>
+     */
+    private Optional<List<Expression<E>>> primeBases(Expression<E> expression, RuntimeException unsolvable) {
+        List<BinaryOperation<E>> powers = new ArrayList<>();
+        if (!exponentialPowers(expression, powers) || powers.isEmpty()) {
+            return Optional.empty();
+        }
+        // of each power, the base as powers of primes, and c
+        List<Map<Long, Long>> factors = new ArrayList<>();
+        List<Long> cs = new ArrayList<>();
+        SortedSet<Long> primes = new TreeSet<>();
+        for (BinaryOperation<E> power : powers) {
+            Optional<BigInteger[]> base = power.getLeft() instanceof Value<E> value ? simplifier.rational(value.getValue()) : Optional.empty();
+            Optional<Expression<E>[]> linear = linear(power.getRight());
+            if (base.isEmpty() || base.get()[0].signum() <= 0 || linear.isEmpty()) {
+                return Optional.empty();
+            }
+            OptionalDouble c = realValue(linear.get()[0]);
+            if (c.isEmpty() || c.getAsDouble() != Math.rint(c.getAsDouble()) || c.getAsDouble() == 0 || Math.abs(c.getAsDouble()) > MAX_POWER * MAX_POWER) {
+                return Optional.empty();
+            }
+            Map<Long, Long> f = new TreeMap<>();
+            if (!primeFactors(base.get()[0], 1, f) || !primeFactors(base.get()[1], -1, f)) {
+                return Optional.empty();
+            }
+            primes.addAll(f.keySet());
+            factors.add(f);
+            cs.add((long) c.getAsDouble());
+        }
+        if (primes.isEmpty() || primes.size() > 2) {
+            return Optional.empty();
+        }
+        long p = primes.last();
+        long q = primes.first();
+        // the exponents of each power, of p and q, times c
+        long[][] w = new long[powers.size()][];
+        for (int k = 0; k < powers.size(); k++) {
+            w[k] = new long[] {cs.get(k) * factors.get(k).getOrDefault(p, 0L), primes.size() == 1 ? 0 : cs.get(k) * factors.get(k).getOrDefault(q, 0L)};
+        }
+        // the direction d of their differences, if they are all on one line, primitive
+        long[] d = null;
+        for (long[] v : w) {
+            long[] difference = {v[0] - w[0][0], v[1] - w[0][1]};
+            if (difference[0] == 0 && difference[1] == 0) {
+                continue;
+            }
+            if (d == null) {
+                long g = BigInteger.valueOf(difference[0]).gcd(BigInteger.valueOf(difference[1])).longValue();
+                d = new long[] {difference[0] / g, difference[1] / g};
+            } else if (d[0] * difference[1] - d[1] * difference[0] != 0) {
+                return Optional.empty();
+            }
+        }
+        if (d == null) {
+            long g = BigInteger.valueOf(w[0][0]).gcd(BigInteger.valueOf(w[0][1])).longValue();
+            d = new long[] {w[0][0] / g, w[0][1] / g};
+        }
+        // t = (p^d₀ q^d₁)ˣ, with a base larger than 1
+        if (d[0] * Math.log(p) + d[1] * Math.log(q) < 0) {
+            d = new long[] {-d[0], -d[1]};
+        }
+        // n, with d₀ n₁ - d₁ n₀ = 1, so that each exponent is k d + m n, for integers k and m
+        BigInteger[] bezout = bezout(d[0], d[1]);
+        long[] n = {-bezout[1].longValue(), bezout[0].longValue()};
+        String t = fresh("t");
+        String z = fresh("w");
+        Variable<E> unknown = new Variable<>(t, () -> {
+            throw new IllegalStateException("No value for " + t);
+        });
+        Variable<E> other = new Variable<>(z, () -> {
+            throw new IllegalStateException("No value for " + z);
+        });
+        Map<Expression<E>, Expression<E>> replacements = new IdentityHashMap<>();
+        long degree = 0;
+        for (int k = 0; k < powers.size(); k++) {
+            long kk = w[k][0] * n[1] - w[k][1] * n[0];
+            degree = d[0] * w[k][1] - d[1] * w[k][0];
+            Expression<E> offset = linear(powers.get(k).getRight()).get()[1];
+            Expression<E> replacement = new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(POWER, powers.get(k).getLeft(), offset),
+                new BinaryOperation<>(MULTIPLICATION, integerPower(unknown, kk), integerPower(other, degree)));
+            replacements.put(powers.get(k), replacement);
+        }
+        Expression<E> replaced = replacedPowers(expression, replacements);
+        // homogeneous: without w, if divided by wᵐ
+        Expression<E> divided = Simplifier.together(new BinaryOperation<>(DIVISION, replaced, integerPower(other, degree)), structure);
+        if (Simplifier.contains(divided, v -> v.getName().equals(z))) {
+            return Optional.empty();
+        }
+        Expression<E> base = new BinaryOperation<>(MULTIPLICATION, rationalPower(p, d[0]), rationalPower(q, primes.size() == 1 ? 0 : d[1]));
+        Expression<E> x = new Variable<>(variable, () -> {
+            throw new IllegalStateException("No value for " + variable);
+        });
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> root : Simplifier.zeros(divided, t, structure)) {
+            for (Expression<E> solution : isolated(new BinaryOperation<>(POWER, base, x), root, unsolvable)) {
+                if (!result.contains(solution)) {
+                    result.add(solution);
+                }
+            }
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * {@code pᵏ}, as a number, or a fraction if {@code k} is negative.
+     */
+    private Expression<E> rationalPower(long p, long k) {
+        BigInteger power = BigInteger.valueOf(p).pow((int) Math.abs(k));
+        Expression<E> value = new Value<>(simplifier.integer(power));
+        return k < 0 ? new BinaryOperation<>(DIVISION, number(1), value) : value;
+    }
+
+    /**
+     * Integers {@code a} and {@code b} with {@code a x + b y = gcd(x, y)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm">Wikipedia: Extended Euclidean algorithm</a>
+     */
+    private static BigInteger[] bezout(long x, long y) {
+        BigInteger oldR = BigInteger.valueOf(x);
+        BigInteger r = BigInteger.valueOf(y);
+        BigInteger oldS = BigInteger.ONE;
+        BigInteger s = BigInteger.ZERO;
+        BigInteger oldT = BigInteger.ZERO;
+        BigInteger t = BigInteger.ONE;
+        while (r.signum() != 0) {
+            BigInteger quotient = oldR.divide(r);
+            BigInteger next = oldR.subtract(quotient.multiply(r));
+            oldR = r;
+            r = next;
+            next = oldS.subtract(quotient.multiply(s));
+            oldS = s;
+            s = next;
+            next = oldT.subtract(quotient.multiply(t));
+            oldT = t;
+            t = next;
+        }
+        if (oldR.signum() < 0) {
+            return new BigInteger[] {oldS.negate(), oldT.negate()};
+        }
+        return new BigInteger[] {oldS, oldT};
+    }
+
+    private Expression<E> integerPower(Variable<E> v, long k) {
+        if (k == 0) {
+            return number(1);
+        }
+        return k < 0 ? new BinaryOperation<>(DIVISION, number(1), new IntPowerOperation<>(v, number(-k))) : new IntPowerOperation<>(v, number(k));
+    }
+
+    /**
+     * The powers {@code aᵘ} in the expression with the variable in {@code u} and not in {@code a}: false if it has the
+     * variable in something else.
+     */
+    private boolean exponentialPowers(Expression<E> expression, List<BinaryOperation<E>> powers) {
+        if (!hasVariable(expression)) {
+            return true;
+        }
+        if (expression instanceof BinaryOperation<E> power && !(power instanceof IntPowerOperation<E>) && power.getOperator() == POWER) {
+            if (hasVariable(power.getLeft())) {
+                return false;
+            }
+            powers.add(power);
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == NEGATION) {
+            return exponentialPowers(unary.getOperand(), powers);
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return exponentialPowers(power.getLeft(), powers);
+        }
+        if (expression instanceof BinaryOperation<E> binary && binary.getOperator() != POWER) {
+            return exponentialPowers(binary.getLeft(), powers) && exponentialPowers(binary.getRight(), powers);
+        }
+        return false;
+    }
+
+    private Expression<E> replacedPowers(Expression<E> expression, Map<Expression<E>, Expression<E>> replacements) {
+        Expression<E> replacement = replacements.get(expression);
+        if (replacement != null) {
+            return replacement;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), replacedPowers(unary.getOperand(), replacements));
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(replacedPowers(power.getLeft(), replacements), power.getRight());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), replacedPowers(binary.getLeft(), replacements), replacedPowers(binary.getRight(), replacements));
+        }
+        return expression;
+    }
+
+    /**
+     * The prime factors of {@code n}, by trial division, with their exponents times {@code sign} added to the factors:
+     * false if {@code n} is larger than {@link #MAX_PRIME_BASE}.
+     */
+    private static boolean primeFactors(BigInteger n, long sign, Map<Long, Long> factors) {
+        if (n.bitLength() > 62 || n.longValue() > MAX_PRIME_BASE) {
+            return false;
+        }
+        long m = n.longValue();
+        for (long d = 2; d * d <= m; d++) {
+            while (m % d == 0) {
+                factors.merge(d, sign, Long::sum);
+                m /= d;
+            }
+        }
+        if (m > 1) {
+            factors.merge(m, sign, Long::sum);
+        }
+        factors.values().removeIf(e -> e == 0);
+        return true;
     }
 
     /**

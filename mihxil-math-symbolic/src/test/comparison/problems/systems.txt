@@ -159,3 +159,5 @@ sys|5^x = y; 5^(2*x) - 3*y = 10#x,y
 sys|y*exp(x) = 2; y = x + 1#x,y
 sys|cos(x) = 0; y = sin(x)#x,y
 sys|sin(x) = 1/2; cos(y) = 1/2#x,y
+# new on 2027-01-02, found as a bug: in ℂ the solutions with fractions that are not exact as doubles were lost, so not chosen before looking
+sys|x^2 + y^2 = 1; x + 2*y = 3#x,y

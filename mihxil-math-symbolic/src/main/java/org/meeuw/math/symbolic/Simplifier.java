@@ -2039,7 +2039,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 Optional<Exact<E>> other = exact(term.getKey(), term.getValue());
                 if (other.isPresent() && other.get().symbolic().equals(exact.get().symbolic())) {
                     result.remove(term.getKey());
-                    result.putAll(exactTerm(exact.get().symbolic(),
+                    merged(result, exactTerm(exact.get().symbolic(),
                         exact.get()
                             .numerator()
                             .multiply(other.get().denominator())
@@ -2049,11 +2049,19 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 }
             }
             if (existing == null) {
-                result.putAll(exactTerm(exact.get().symbolic(), exact.get().numerator(), exact.get().denominator()));
+                merged(result, exactTerm(exact.get().symbolic(), exact.get().numerator(), exact.get().denominator()));
                 return;
             }
         }
         result.merge(monomial, coefficient, ADDITION::apply);
+    }
+
+    /**
+     * The terms added to the sum: not put in it, as it may have a term with the same monomial already, with a coefficient
+     * that is not a fraction, like {@code -60 - 80 i}, to which {@code 100} of {@code 1 · 10²} must be added.
+     */
+    private void merged(Map<Monomial<E>, E> result, Map<Monomial<E>, E> terms) {
+        terms.forEach((m, c) -> result.merge(m, c, ADDITION::apply));
     }
 
     /**
