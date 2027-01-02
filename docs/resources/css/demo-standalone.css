@@ -20,6 +20,12 @@ body #content {
   margin-left: 270px;
   width: auto;
 }
+body #content:has(h2#demo_notebook:target) {
+  max-width: none;
+}
+body #content:has(h2#demo_notebook:target) .sectionbody > :not(form#notebook) {
+  max-width: 80em;
+}
 body #toctitle {
   display: none;
 }
