@@ -87,6 +87,34 @@ class MultivariatePolynomialTest {
     }
 
     /**
+     * Of random polynomials {@code f} and {@code g} in three variables, the factorization of {@code f g} is a product
+     * that is {@code f g}, of at least as many factors.
+     */
+    @Test
+    void factorOfRandomProducts() {
+        Random random = new Random(2);
+        for (int i = 0; i < 100; i++) {
+            MultivariatePolynomial f = random(random, 1 + random.nextInt(3));
+            MultivariatePolynomial g = random(random, 1 + random.nextInt(3));
+            if (f.isZero() || g.isZero()) {
+                continue;
+            }
+            MultivariatePolynomial polynomial = f.times(g);
+            MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(polynomial);
+            MultivariatePolynomial product = MultivariatePolynomial.constant(3, factorization.content());
+            int count = 0;
+            for (Map.Entry<MultivariatePolynomial, Integer> factor : factorization.factors().entrySet()) {
+                for (int j = 0; j < factor.getValue(); j++) {
+                    product = product.times(factor.getKey());
+                    count++;
+                }
+            }
+            assertThat(product).as(polynomial.toString()).isEqualTo(polynomial);
+            assertThat(count).as(polynomial.toString()).isGreaterThanOrEqualTo((f.isConstant() ? 0 : 1) + (g.isConstant() ? 0 : 1));
+        }
+    }
+
+    /**
      * A random polynomial in three variables, of at most this degree in each, with a few terms with coefficients from
      * {@code -9} to {@code 9}.
      */
@@ -101,7 +129,8 @@ class MultivariatePolynomialTest {
     }
 
     /**
-     * Factors of degree at least 2 in every variable, which are found by Hensel lifting.
+     * Factors of degree at least 2 in every variable, and linear ones, which are found by Hensel lifting, and of
+     * homogeneous polynomials, which are factored with a variable less.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -112,6 +141,13 @@ class MultivariatePolynomialTest {
         "(x^2 + y^2 + 1)^2 * (x^2 - y^2 * z + 2)                                          | 2",
         "x^2 + y^2 * z^2 + 1                                                              | 1",
         "x^4 + y^4 + z^4                                                                  | 1",
+        "(x + y + z - 1) * (x + y + z + 1) * (x^2 + y^2 - z)                              | 3",
+        "(x + y + z)^6 - 1                                                                | 4",
+        "(2 * x * y - 3) * (x * z + y + 1)                                                | 2",
+        "x^6 - y^6                                                                        | 4",
+        "x^4 * y^2 - z^6                                                                  | 2",
+        "(x^2 + x * y + y^2)^2 * (x - 2 * y) * (3 * x + y)                                | 3",
+        "x^3 + y^3 + z^3                                                                  | 1",
     })
     void factor(String formula, int count) {
         MultivariatePolynomial polynomial = polynomial(formula);

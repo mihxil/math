@@ -352,14 +352,15 @@ final class MultivariatePolynomial {
     /**
      * The polynomial as a product of irreducible factors: its content, the powers of variables it can be divided by, its
      * {@link #squareFree(MultivariatePolynomial) square-free parts}, which give the repeated factors, and of those the
-     * content as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables), and
-     * factors {@code a v + b}, of which {@code a} divides its highest coefficient, and {@code b} its lowest, as
-     * polynomials in {@code v}, like in the rational root theorem. What remains, and is not linear in any of its
-     * variables, is factored by the algorithm of Zassenhaus, see
+     * content as a polynomial in one of its variables, by factoring its coefficients (which have fewer variables). What
+     * remains is factored by the algorithm of Zassenhaus, see
      * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}, like {@code x⁴ + 4 = (x² + 2 x + 2) (x² - 2 x + 2)},
      * and, if it has more variables, by {@link #henselFactor() Hensel lifting} from the factors for integer values of all
-     * but one of them, like {@code x⁴ - y⁴ z⁴ = (x² + y² z²) (x + y z) (x - y z)}. Only that is not done for polynomials
-     * of which the value has too many factors (more than 20, our choice), so some of their factors may be not found.
+     * but one of them, like {@code x⁴ - y⁴ z⁴ = (x² + y² z²) (x + y z) (x - y z)}. Only if that is not known, because
+     * the value has too many factors (more than 20, our choice), factors {@code a v + b} are looked for, of which
+     * {@code a} divides its highest coefficient, and {@code b} its lowest, as polynomials in {@code v}, like in the
+     * rational root theorem, and otherwise some of their factors may be not found. Those need the factorizations of
+     * those coefficients, and so of theirs, which takes longer than Hensel lifting mostly does.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Rational_root_theorem">Wikipedia: RationalNumber root theorem</a>
      * @see <a href="https://en.wikipedia.org/wiki/Gauss%27s_lemma_(polynomials)">Wikipedia: Gauss's lemma (polynomials)</a>
@@ -422,9 +423,31 @@ final class MultivariatePolynomial {
                     }
                     continue;
                 }
-                Optional<MultivariatePolynomial> factor = next.factor();
+                Optional<Map<MultivariatePolynomial, Integer>> homogeneous = next.homogeneousFactors();
+                if (homogeneous.isPresent()) {
+                    MultivariatePolynomial irreducibles = constant(polynomial.variables, RationalNumber.ONE);
+                    for (Map.Entry<MultivariatePolynomial, Integer> p : homogeneous.get().entrySet()) {
+                        for (int i = 0; i < p.getValue(); i++) {
+                            irreducibles = irreducibles.times(p.getKey());
+                        }
+                        factors.merge(p.getKey(), multiplicity * p.getValue(), Integer::sum);
+                    }
+                    RationalNumber c = next.dividedBy(irreducibles).orElseThrow().leading().getValue();
+                    for (int i = 0; i < multiplicity; i++) {
+                        content = content.times(c);
+                    }
+                    continue;
+                }
+                // first the cheap factors of all coefficients, then by Hensel lifting, which also finds linear factors,
+                // and only if that doesn't know, the factors a v + b, of which the candidates need factorizations of
+                // coefficients, and those of theirs
+                Optional<MultivariatePolynomial> factor = next.contentFactor();
                 if (factor.isEmpty()) {
-                    factor = next.henselFactor();
+                    Hensel hensel = next.henselFactor();
+                    factor = hensel.factor();
+                    if (factor.isEmpty() && !hensel.irreducible()) {
+                        factor = next.linearFactor();
+                    }
                 }
                 if (factor.isEmpty()) {
                     factors.merge(next, multiplicity, Integer::sum);
@@ -793,15 +816,63 @@ final class MultivariatePolynomial {
     }
 
     /**
-     * A factor of this primitive polynomial, that is not a number or the polynomial itself, if one is found.
+     * If this polynomial, which is not divisible by any of its variables, is homogeneous in two or more of them, its
+     * irreducible factors, with how often they occur: those of it with the last of them {@code 1}, which has one
+     * variable less, homogenized, as {@code f(x, y) = yᵈ f(x / y, 1)}, and homogenizing preserves irreducibility. So
+     * {@code x²⁰ - y²⁰} is factored like {@code x²⁰ - 1}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Homogeneous_polynomial#Homogenization">Wikipedia: Homogeneous polynomial, Homogenization</a>
      */
-    private Optional<MultivariatePolynomial> factor() {
+    private Optional<Map<MultivariatePolynomial, Integer>> homogeneousFactors() {
+        List<Integer> occurring = occurring();
+        if (occurring.size() < 2) {
+            return Optional.empty();
+        }
+        int degree = totalDegree();
+        for (Exponents exponents : terms.keySet()) {
+            if (exponents.degree() != degree) {
+                return Optional.empty();
+            }
+        }
+        int v = occurring.get(occurring.size() - 1);
+        Map<Exponents, RationalNumber> dehomogenized = new HashMap<>();
+        terms.forEach((exponents, coefficient) -> {
+            int[] e = exponents.exponents().clone();
+            e[v] = 0;
+            dehomogenized.put(new Exponents(e), coefficient);
+        });
+        Map<MultivariatePolynomial, Integer> result = new LinkedHashMap<>();
+        factor(new MultivariatePolynomial(variables, dehomogenized)).factors().forEach((factor, multiplicity) -> {
+            int d = factor.totalDegree();
+            Map<Exponents, RationalNumber> homogenized = new HashMap<>();
+            factor.terms.forEach((exponents, coefficient) -> {
+                int[] e = exponents.exponents().clone();
+                e[v] = d - exponents.degree();
+                homogenized.put(new Exponents(e), coefficient);
+            });
+            result.merge(new MultivariatePolynomial(variables, homogenized).normalized(), multiplicity, Integer::sum);
+        });
+        return Optional.of(result);
+    }
+
+    /**
+     * The variables it depends on.
+     */
+    private List<Integer> occurring() {
         List<Integer> occurring = new ArrayList<>();
         for (int v = 0; v < variables; v++) {
             if (degree(v) > 0) {
                 occurring.add(v);
             }
         }
+        return occurring;
+    }
+
+    /**
+     * A factor of all coefficients of this primitive polynomial, as polynomial in one of its variables, if it has one.
+     */
+    private Optional<MultivariatePolynomial> contentFactor() {
+        List<Integer> occurring = occurring();
         if (occurring.size() > 1) {
             // a factor of all coefficients as polynomial in one variable
             for (int v : occurring) {
@@ -816,8 +887,15 @@ final class MultivariatePolynomial {
                 }
             }
         }
-        // a factor a v + b
-        for (int v : occurring) {
+        return Optional.empty();
+    }
+
+    /**
+     * A factor {@code a v + b} of this primitive polynomial, of which {@code a} divides its highest coefficient, and
+     * {@code b} its lowest, as polynomials in {@code v}, if it has one.
+     */
+    private Optional<MultivariatePolynomial> linearFactor() {
+        for (int v : occurring()) {
             List<MultivariatePolynomial> coefficients = coefficients(v);
             if (coefficients.size() < 3) {
                 continue;
@@ -855,26 +933,6 @@ final class MultivariatePolynomial {
     }
 
     /**
-     * A factor of this primitive, square-free polynomial, of which no factor is linear in one of its variables, if it has
-     * one. In one variable by the algorithm of Zassenhaus (see
-     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}), and in more by Hensel lifting, like the algorithm
-     * of Wang (EEZ) does: the other variables than one, {@code x}, get integer values {@code a}, for which its leading
-     * coefficient in {@code x} is not zero, and it stays square-free, and of {@link #HENSEL_POINTS} of those the one of
-     * which the polynomial in {@code x} then has the fewest factors is taken. If it has one, the polynomial is
-     * irreducible. Else the factors are split into two groups, and the products {@code g} and {@code h} of those are
-     * lifted, variable by variable, to {@code G} and {@code H} with {@code G H = l f}, if they can: both are given the
-     * leading coefficient {@code l} of {@code f} (in {@code x}), and their coefficients of {@code (y - a)ᵏ} are found by
-     * solving {@code σ h + τ g = c} (by the extended Euclidean algorithm, in one variable, and for more variables in the
-     * same way, variable by variable). The primitive part of {@code G} is then a factor. Unlike Wang's algorithm, this is
-     * done with rational numbers, not modulo a power of a prime, and the leading coefficient is given to both, rather
-     * than distributed over the factors, which is simpler (our choice).
-     *
-     * @see <a href="https://doi.org/10.1090/S0025-5718-1978-0568284-3">Wang: An improved multivariate polynomial factoring algorithm (1978)</a>
-     * @see <a href="https://en.wikipedia.org/wiki/Hensel%27s_lemma">Wikipedia: Hensel's lemma</a>
-     * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials">Wikipedia: Factorization of
-     * polynomials</a>
-     */
-    /**
      * If only one variable occurs in this square-free polynomial, its irreducible factors, of
      * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization#ofSquareFree}, with content {@code 1}.
      */
@@ -900,26 +958,48 @@ final class MultivariatePolynomial {
             .toList());
     }
 
-    private Optional<MultivariatePolynomial> henselFactor() {
+    /**
+     * A factor of this primitive, square-free polynomial, without factors of all its coefficients, if it has one, or
+     * whether it is irreducible. In one variable by the algorithm of Zassenhaus (see
+     * {@link org.meeuw.math.abstractalgebra.polynomial.Factorization}), and in more by Hensel lifting, like the algorithm
+     * of Wang (EEZ) does: the other variables than one, {@code x}, get integer values {@code a}, for which its leading
+     * coefficient in {@code x} is not zero, and it stays square-free, and of {@link #HENSEL_POINTS} of those the one of
+     * which the polynomial in {@code x} then has the fewest factors is taken. If it has one, the polynomial is
+     * irreducible, and it is too if none of the splits below can be lifted, as every factorization is, from a point
+     * at which its degree stays the same and it stays square-free. Else the factors are split into two groups, and the products {@code g} and {@code h} of those are
+     * lifted, variable by variable, to {@code G} and {@code H} with {@code G H = l f}, if they can: both are given the
+     * leading coefficient {@code l} of {@code f} (in {@code x}), and their coefficients of {@code (y - a)ᵏ} are found by
+     * solving {@code σ h + τ g = c} (by the extended Euclidean algorithm, in one variable, and for more variables in the
+     * same way, variable by variable). The primitive part of {@code G} is then a factor. Unlike Wang's algorithm, this is
+     * done with rational numbers, not modulo a power of a prime, and the leading coefficient is given to both, rather
+     * than distributed over the factors, which is simpler (our choice). If the polynomial in {@code x} has more than 20
+     * factors, or there are more than {@link #MAX_CANDIDATES} splits, or no point is found, it is not known.
+     *
+     * @see <a href="https://doi.org/10.1090/S0025-5718-1978-0568284-3">Wang: An improved multivariate polynomial factoring algorithm (1978)</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Hensel%27s_lemma">Wikipedia: Hensel's lemma</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Factorization_of_polynomials">Wikipedia: Factorization of
+     * polynomials</a>
+     */
+    private Hensel henselFactor() {
         List<Integer> occurring = new ArrayList<>();
         for (int v = 0; v < variables; v++) {
             int degree = degree(v);
             if (degree == 1) {
                 // linear in v, and without factors not depending on it: irreducible
-                return Optional.empty();
+                return Hensel.IRREDUCIBLE;
             }
             if (degree > 0) {
                 occurring.add(v);
             }
         }
         if (occurring.isEmpty()) {
-            return Optional.empty();
+            return Hensel.IRREDUCIBLE;
         }
         if (occurring.size() == 1) {
             int v = occurring.get(0);
             List<Polynomial<RationalNumber>> factors = new ArrayList<>(
                 org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(univariate(v)).factors().keySet());
-            return factors.size() > 1 ? Optional.of(of(factors.get(0), variables, v).normalized()) : Optional.empty();
+            return factors.size() > 1 ? new Hensel(Optional.of(of(factors.get(0), variables, v).normalized()), false) : Hensel.IRREDUCIBLE;
         }
         // the main variable, in which it has the highest degree
         int x = occurring.get(0);
@@ -958,16 +1038,16 @@ final class MultivariatePolynomial {
                 point = candidate;
             }
             if (factors.size() == 1) {
-                return Optional.empty();
+                return Hensel.IRREDUCIBLE;
             }
         }
         if (factors == null) {
-            return Optional.empty();
+            return Hensel.UNKNOWN;
         }
         // the splits into two groups, with the first factor in the first, so each split once
         int r = factors.size();
         if (r > 20) {
-            return Optional.empty();
+            return Hensel.UNKNOWN;
         }
         int tried = 0;
         for (int size = 1; size <= r / 2; size++) {
@@ -976,7 +1056,7 @@ final class MultivariatePolynomial {
                     continue;
                 }
                 if (++tried > MAX_CANDIDATES) {
-                    return Optional.empty();
+                    return Hensel.UNKNOWN;
                 }
                 Polynomial<RationalNumber> g = PolynomialRing.RATIONAL_POLYNOMIALS.one();
                 Polynomial<RationalNumber> h = PolynomialRing.RATIONAL_POLYNOMIALS.one();
@@ -995,13 +1075,23 @@ final class MultivariatePolynomial {
                     }
                     factor = factor.normalized();
                     if (!factor.isConstant() && dividedBy(factor).isPresent() && !factor.equals(normalized())) {
-                        return Optional.of(factor);
+                        return new Hensel(Optional.of(factor), false);
                     }
                 }
             }
         }
-        return Optional.empty();
+        return Hensel.IRREDUCIBLE;
     }
+
+    /**
+     * What {@link #henselFactor()} found: a factor, or whether the polynomial is irreducible, or neither, if it is not
+     * known.
+     */
+    private record Hensel(Optional<MultivariatePolynomial> factor, boolean irreducible) {
+        static final Hensel IRREDUCIBLE = new Hensel(Optional.empty(), true);
+        static final Hensel UNKNOWN = new Hensel(Optional.empty(), false);
+    }
+
 
     /**
      * The how manieth point to try: first {@code 0}, then small integers, from {@code -k} to {@code k} for growing
