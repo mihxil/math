@@ -36,7 +36,11 @@ def read(path):
         elif problem is not None:
             kind, _, numbers = line.strip().partition(': ')
             if kind in ('numbers', 'families'):
-                problem[kind] = parse(numbers)
+                try:
+                    problem[kind] = parse(numbers)
+                except json.JSONDecodeError:
+                    # not a number, like $InverseFunction(Sin,1) of Symja: counted as not solved
+                    print(path, problem['answer'].strip(), file=sys.stderr)
             else:
                 problem['answer'] += line
     return result
@@ -131,7 +135,10 @@ def verdicts(problem, answers, is_real, numeric):
             yield f'WRONG {len(bad[system])}: {bad[system][0]}'
         else:
             missing = [s for s in good if not covers(found[system], s, variables)]
-            one_period = missing and not [s for s in missing if not contains(periodic(found[system], right), s)]
+            one_period = False
+            if missing:
+                further = periodic(found[system], right)
+                one_period = all(contains(further, s) for s in missing)
             if missing and not one_period:
                 yield f'MISSING {len(missing)} of {len(good)}: {missing[0]}'
             elif system in numeric and re.search(r'\d\.\d{3}', answer['answer']):  # not 0.5

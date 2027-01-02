@@ -228,3 +228,20 @@ int|(x^2 + 1) * exp(-3*x)
 int|x * cos(ln(x))
 int|x * atan(x)^2
 int|tanh(2*x)
+# new on 2027-01-02, eighth time
+int|(x^3 + x + 1) / (x^2 + 1)^2
+int|1 / (x^4 - 81)
+int|x^3 / (x^2 - 2*x - 3)
+int|1 / (x * (x + 1)^2)
+int|1 / (x^2 + 4)^(5/2)
+int|sqrt(4*x - x^2)
+int|1 / (x + sqrt(x))
+int|1 / (sqrt(x) + x^(1/3))
+int|x / sin(x)^2
+int|x^2 * sin(x)^2
+int|1 / sin(x)^3
+int|1 / sinh(x)
+int|x * asin(x)^2
+int|x^2 * atan(2*x)
+int|x * ln(x)^3
+int|x * exp(x) / (x + 1)^2

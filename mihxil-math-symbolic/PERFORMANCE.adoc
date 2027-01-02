@@ -4,7 +4,7 @@ How `mihxil-math-symbolic` compares with other computer algebra systems, in what
 
 Measured on 2027-01-02, on an Apple M1 Pro:
 
-* mihxil-math `1.1-SNAPSHOT` (commit `07df3389c`), java 25
+* mihxil-math `1.1-SNAPSHOT` (commit `ae7420b04`), java 25
 * https://github.com/axkr/symja_android_library[Symja] 3.2.0
 * https://www.sympy.org[SymPy] 1.15.0rc3, a release candidate
 * Mathematica, as Wolfram Engine 15.0
@@ -24,19 +24,19 @@ of the symbols in SymPy), and Symja always gives the complex ones.
 | |mihxil-math |Symja |SymPy |Mathematica
 
 5+h|Real solutions
-|ℝ, `RealField`: equations (264) |258 |183 |255 |264
-|ℝ, `RealField`: systems (163) |163 |116 |160 |163
-|𝔸ᵣ, `RealAlgebraicNumbers`: equations (117) |116 |104 |117 |117
-|𝔸ᵣ, `RealAlgebraicNumbers`: systems (124) |124 |100 |122 |124
+|ℝ, `RealField`: equations (282) |277 |193 |273 |282
+|ℝ, `RealField`: systems (173) |172 |123 |169 |173
+|𝔸ᵣ, `RealAlgebraicNumbers`: equations (126) |126 |110 |126 |126
+|𝔸ᵣ, `RealAlgebraicNumbers`: systems (130) |130 |106 |128 |130
 
 5+h|Complex solutions
-|ℂ, `ComplexNumbers`: equations (255) |245 |171 |225 |238
-|ℂ, `ComplexNumbers`: systems (160) |159 |114 |156 |157
-|ℚ̄, `ComplexAlgebraicNumbers`: equations (117) |116 |104 |117 |117
-|ℚ̄, `ComplexAlgebraicNumbers`: systems (124) |123 |100 |122 |124
+|ℂ, `ComplexNumbers`: equations (273) |267 |179 |239 |253
+|ℂ, `ComplexNumbers`: systems (170) |168 |121 |165 |167
+|ℚ̄, `ComplexAlgebraicNumbers`: equations (126) |126 |110 |126 |126
+|ℚ̄, `ComplexAlgebraicNumbers`: systems (130) |129 |106 |128 |130
 
 5+h|Integrals
-|ℝ (220) |210 |219 |214 |220
+|ℝ (236) |228 |234 |230 |236
 |===
 
 * The problems were written for this comparison, and are not a standard benchmark. They are in
@@ -58,16 +58,16 @@ has more right answers there than Mathematica. If no system gives the other solu
 === Not solved by mihxil-math
 
 * Equations
-** `sqrt(2*x + 3) * sqrt(x - 1) = 5`, a product of different roots
-** over ℂ `x^x = 4`, and some with `ln(x)` and a power of `x`, like `ln(x) = 4 - x^2` and `ln(x) * ln(x^2) = 8`, because
-`ln(x^2)` is not always `2 * ln(x)` there
-** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
+** that mix a variable with a function of it, like `cos(x) = x`, or different powers, like `2^x + 3^x = 5`
+** some that need the Lambert W function: `ln(x) / x = 1/5` and `x^2 * ln(x) = 2*x^2 - 1`, and over ℂ `x^x = 4`
 * Over ℂ the system `x^2 * y = 4; ln(x) + y = 1`
-* In ℚ̄ the system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
+* In ℚ̄ the system `x^2 + x + y = 5; y^2 + x + y = 7` (not within 10 seconds)
 * Integrals
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
-** `x / cos(x)^2`, `x * tan(x)^2`, `1 / cosh(x)`, `1 / (x^2 + 4)^(3/2)`, `sqrt(x) / (1 + x^(1/3))`, `x / (1 + cos(x))`,
-`x * atan(x)^2`
+** `sqrt(x) / (1 + x^(1/3))`, `1 / (sqrt(x) + x^(1/3))`, `1 / (x^2 + 4)^(5/2)`, `x * asin(x)^2`, `x * exp(x) / (x + 1)^2`
+
+Known error: in some systems with a power and a logarithm, the solution is expressed in the variable itself:
+`2^x * y = 12; x + ln(y) = 2 + ln(3)` gives `y` as a formula with `y`, and not `x = 2, y = 3`.
 
 === Where mihxil-math does well
 
@@ -104,15 +104,18 @@ Milliseconds of CPU time, the median of repeated runs after warming up. `>10 s` 
 |4 variables, degree 16 |16 |>10 s |15 |2.8
 
 5+h|Gröbner basis (lexicographic)
-|cyclic-4 |0.2 |0.6 |2.0 |0.8
-|cyclic-5 |154 |598 |7561 |32
-|katsura-3 |2.4 |14 |9.5 |2.0
-|katsura-4 |>10 s |>10 s |>10 s |13
+|cyclic-4 |0.4 |0.6 |2.0 |0.8
+|cyclic-5 |14 |598 |7561 |32
+|katsura-3 |0.9 |14 |9.5 |2.0
+|cyclic-6 |>10 s |>10 s |>10 s |582
+|katsura-4 |15 |>10 s |>10 s |13
+|katsura-5 |677 |>10 s |>10 s |100
 |===
 
 mihxil-math is faster than Symja on all of these, and as fast as SymPy or faster: 6 to 20 times for factoring random
 polynomials in more variables. Mathematica is mostly still faster: 1.5 to 3 times for those, and up to 14 times for
-others. The largest gap is in Gröbner bases: katsura-4 takes Mathematica 13 ms, and none of the others finishes it.
+others. Gröbner bases are far faster than those of SymPy and Symja, and up to cyclic-5 and katsura-4 about as fast as
+those of Mathematica, or faster. For larger ones Mathematica is faster.
 
 Symja is measured in elapsed time, because it calculates in threads of its own.
 

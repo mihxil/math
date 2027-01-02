@@ -172,3 +172,14 @@ sys|ln(x) + 2*ln(y) = 3; 2*ln(x) - ln(y) = 1#x,y
 sys|3^x + 3^y = 12; x + y = 3#x,y
 sys|x*exp(y) = 3; x = 2*y#x,y
 sys|sin(x)^2 = y; cos(x)^2 = 3*y#x,y
+# new on 2027-01-02, eighth time
+sys|x^2 + y^2 = 20; x^2 - y^2 = 12#x,y
+sys|x^2 + x + y = 5; y^2 + x + y = 7#x,y
+sys|x*y + x + y = 14; x^2*y + x*y^2 = 48#x,y
+sys|x + y = z; x*y = 2; z^2 = 9#x,y,z
+sys|1/x + 1/y = 1; x^2 + y^2 = 8#x,y
+sys|sqrt(x) * sqrt(y) = 4; x + y = 10#x,y
+sys|2^x * y = 12; x + ln(y) = 2 + ln(3)#x,y
+sys|ln(x) * ln(y) = 2; ln(x) + ln(y) = 3#x,y
+sys|sin(x + y) = 1; x - y = 1#x,y
+sys|cos(x) + cos(y) = 1; cos(x) - cos(y) = 1#x,y

@@ -24,6 +24,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`5809d09e` |215 of 228 (14 of 18) |134 of 142 (7 of 10) |181 of 188 (16 of 16)
 |2027-01-02 |`a0de14f9` |236 of 246 (16 of 18) |151 of 152 (10 of 10) |197 of 204 (16 of 16)
 |2027-01-02 |`07df3389c` |258 of 264 (17 of 18) |163 of 163 (10 of 10) |210 of 220 (13 of 16)
+|2027-01-02 |`ae7420b04` |277 of 282 (16 of 18) |172 of 173 (9 of 10) |228 of 236 (12 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -71,6 +72,10 @@ problems of that round, if there were any.
 |2027-01-02 |`07df3389c` |𝔸ᵣ |116 of 117 (9 of 10) |124 of 124 (6 of 6)
 |2027-01-02 |`07df3389c` |ℂ |245 of 255 (16 of 18) |159 of 160 (10 of 10)
 |2027-01-02 |`07df3389c` |ℚ̄ |116 of 117 (9 of 10) |123 of 124 (6 of 6)
+|2027-01-02 |`ae7420b04` |ℝ |277 of 282 (16 of 18) |172 of 173 (9 of 10)
+|2027-01-02 |`ae7420b04` |𝔸ᵣ |126 of 126 (9 of 9) |130 of 130 (6 of 6)
+|2027-01-02 |`ae7420b04` |ℂ |267 of 273 (16 of 18) |168 of 170 (9 of 10)
+|2027-01-02 |`ae7420b04` |ℚ̄ |126 of 126 (9 of 9) |129 of 130 (5 of 6)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -169,6 +174,21 @@ bug.
 |Integrals (16), over ℝ |13 |16 |15 |16
 |===
 
+The new problems of `ae7420b04`, for all systems:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (18), over ℝ |16 |10 |18 |18
+|Equations (18), over ℂ |16 |9 |16 |17
+|Systems of equations (10), over ℝ and ℂ |9 |7 |9 |10
+|Integrals (16), over ℝ |12 |15 |16 |16
+|===
+
+In `ae7420b04` Gröbner bases are calculated in the graded reverse lexicographic order, and converted by FGLM: cyclic-5
+from 154 to 14 ms, katsura-3 from 2.4 to 0.9 ms, and katsura-4, which was not finished in 10 s, in 15 ms.
+
 The speed of `a0de14f9` and `07df3389c` is the same as that of `5809d09e`. Only cyclic-5 takes 250 to 280 ms instead of 150 ms when it
 runs after the other problems. Alone it takes 154 ms in both, so that is how the JVM compiles it, and not the code.
 
@@ -192,7 +212,11 @@ found by Hensel lifting. In `5809d09e` that is done modulo primes.
 
 == Wrong answers
 
-None are known.
+Open:
+
+* `2^x * y = 12; x + ln(y) = 2 + ln(3)` gives `x = ln(3) - ln(12 · 2^(ln(y) - ln(3) - 2)) + 2` and a `y` with `y` in it, and
+not `x = 2, y = 3`. So does `exp(x) * y = 2; x + ln(y) = 1`, `{x = 2 - ln(2 y), y = 4 y / e²}`, which has no solutions, and
+`2^x = y; x + ln(y) = 2`. If `x` is replaced in the other equation, `y` must be solved from it.
 
 Solved:
 
@@ -229,10 +253,18 @@ notation, like `6.000001·10⁶`.
 
 == Ideas
 
+* `∫ x exp(x^2)` became slower in `2d73f990a`, from 95 to 1200 ms, `∫ x^2 exp(x^3)` from 13 to 1900 ms, and `∫ x ln(x)^3`
+from 40 to 400 ms. `∫ x asin(x)^2` is not finished in 10 s. In `Integrator.power` a power of a function is now integrated by
+parts, which makes an integral that is integrated by parts again, and so on, until `MAX_DEPTH`, with more ways to do that
+at every step. Remembering integrals that could not be found, or are being calculated, would prevent it.
+* `ln(x) / x = 1/5` is not solved, but `ln(x) = x/5` is. The former becomes `x - 5 ln(x) = 0`.
+* `x^2 * ln(x) = 2*x^2 - 1`: with `u = x^2` it is `u ln(u) = 4 u - 2`, like `x * ln(x) = 2*x + 1`.
+* `x^2 + x + y = 5; y^2 + x + y = 7` takes 2 s in ℝ, 7 s in ℂ, and is not finished in ℚ̄. A `Root` would be shorter.
+* `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 4 s.
+* `∫ x exp(x) / (x + 1)^2` is `exp(x) / (x + 1)`: by parts, with `1 / (x + 1)^2`. `∫ 1 / (x^2 + 4)^(5/2)` is like the one with `3/2`.
+* cyclic-6 is not finished in 10 s, and takes Mathematica 0.6 s. katsura-5 takes 0.7 s, and Mathematica 0.1 s.
 * `sin(x)^2 = y; cos(x)^2 = 3*y` gives every solution twice, with `n` and with `m`. And `y` is not simplified: it is
 `cos(2 π n + π / 6)² / 3`, which is `1/4`.
-* `x * atan(x)^2` and `x / (1 + cos(x))` by parts: the latter with `tan(x / 2)` as the integral of `1 / (1 + cos(x))`.
-`x / cos(x)^2` and `x * tan(x)^2` go like that now.
 * In the real algebraic numbers, the solutions of `x^3 + y = 1; y^3 + x = 1` of degree 4 are written as decimals, where
 they can be written with roots, as in ℂ.
 * In ℂ `x^2 - ln(x) = 1` gives `-i √(2 W₀(-2 / e²)) / 2`, which is the real `√(-2 W(-2 / e²)) / 2` of ℝ.
