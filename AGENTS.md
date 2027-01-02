@@ -100,6 +100,9 @@
   `mihxil-math-symbolic/src/test/comparison/PROGRESS.adoc`, which must not be included in the documentation.
 - Compile first, and state the commit (and whether there were uncommitted changes) and the versions of the other systems in
   `PERFORMANCE.adoc`.
+- `problems/independent.txt` is a random sample of integrals of others, to get an honest score. Never improve
+  mihxil-math with it, and don't tell which of its integrals are not found, only how many. The `README.adoc` tells how
+  to draw a new one.
 - Every time, add new problems that mihxil-math was not improved with, check that they are not in the files already, and
   report their score separately, in `PROGRESS.adoc`.
 - Compare all four fields (`real`, `real-algebraic`, `complex`, `algebraic`) with `make compare`, but read the answers

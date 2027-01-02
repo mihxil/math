@@ -28,9 +28,13 @@ after 10 seconds of CPU time.
 |===
 |`PROGRESS.adoc` |How mihxil-math itself did in every round, its wrong answers, and ideas. Not in the documentation.
 |`problems/equations.txt`, `systems.txt`, `integrals.txt` |What is counted in `PERFORMANCE.adoc`
+|`problems/independent.txt` |A random sample of integrals of others, counted separately, see <<independent>>
+|`problems/independent-earlier.txt` |Earlier samples, which are not counted anymore
 |`problems/other.txt` |Simplifying, factoring and differentiating, and some more integrals and equations. Not counted.
 |`problems/polynomials.txt`, `groebner.txt` |What the speed is measured with
 |`compare.py` |Compares the solutions of equations and systems that they all found, and counts them
+|`count_integrals.py` |Counts the integrals, and lists those that were not found, or have to be checked by hand
+|`independent.py` |Draws a new random sample of integrals of others
 |`MihxilComparison.java` |Solves them with mihxil-math
 |`sympy_comparison.py` |Solves them with SymPy
 |`SymjaComparison.java` |Solves them with Symja
@@ -61,11 +65,54 @@ detects missing solutions, unless they are missing in all systems. Look at what 
 * Parameters, and variables that are left free, get a fixed value. Solutions that are only for certain values of the
 parameters are ignored, and solutions that are not real are ignored for the real numbers.
 
-The integrals have to be counted by hand:
+The integrals are counted with `python3 count_integrals.py ../../../target/comparison integrals` (or `independent`), by
+the numerical checks in the answers. It lists those that were not found, and answers with `CHECK` have to be checked by
+hand, for example by differentiating them with many digits (`mpmath`). Most of them are right:
 
 * `WRONG` only counts at points where the function itself is real. `1 / sqrt(1 - x^2)` has no real value for `x = 2`, and
 systems may choose another branch there.
 * Symja shows the differences at a few points.
+
+[[independent]]
+== The independent sample
+
+The problems in `integrals.txt` were written for this comparison, and mihxil-math was improved with the ones it couldn't
+do. So its score there is flattering: 99%, where it was 64% for integrals of others, on the same day. Therefore there is
+also a sample that nobody chose: integrals from textbooks and articles (of Timofeev, Stewart, Hearn, Charlwood, and
+others), which the https://github.com/RuleBasedIntegration/MathematicaSyntaxTestSuite[Rubi] project collected in its
+"independent test suites", with the MIT license. `independent.py` takes random ones, without parameters, and only with
+the functions that `integrals.txt` has too. About 1300 are usable.
+
+The rules:
+
+* Don't use `independent.txt` to improve mihxil-math, and don't mention in `PROGRESS.adoc` or to the developer which of
+them are not found, only how many. Otherwise it is not independent anymore. Wrong answers are an exception: report
+those.
+* Problems to improve mihxil-math with can be taken from `independent-earlier.txt`, or from the rest of the collection.
+* Keep the score separate from that of `integrals.txt`, in `PERFORMANCE.adoc` and in `PROGRESS.adoc`.
+* Use the same sample in every round, so that the scores can be compared, and draw a new one now and then, for example
+if mihxil-math was improved a lot, or if problems of the sample became known. With 200 integrals the score may be about
+7 percentage points off.
+* Symja has an advantage, because its integration is based on the rules of Rubi.
+
+To draw a new sample:
+
+[source,bash]
+----
+git clone --depth 1 https://github.com/RuleBasedIntegration/MathematicaSyntaxTestSuite.git /tmp/rubi
+# the size, a seed that was not used before, and the files with problems that must not be in it
+python3 independent.py /tmp/rubi 200 2029 problems/integrals.txt problems/independent*.txt > /tmp/new.txt
+----
+
+Don't try other seeds because of the result. Then:
+
+. Move the problems of `independent.txt` to the end of `independent-earlier.txt`, below a comment with the date and
+seed.
+. Put the new ones in `independent.txt`, and update the date, seed and commit in its comment.
+. Run all systems again, and measure the old and the new sample with the same commit, to see the difference between
+them.
+
+It takes mihxil-math about 5 minutes, and SymPy and Symja 5 to 10 minutes if they are not split.
 
 == Adding problems
 

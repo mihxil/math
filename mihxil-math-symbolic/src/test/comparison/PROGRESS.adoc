@@ -88,6 +88,20 @@ problems of that round, if there were any.
 |2027-01-02 |`a1801fc3d` |ℚ̄ |143 of 144 (8 of 9) |141 of 142 (6 of 6)
 |===
 
+The independent sample of integrals, see link:README.adoc#independent[README.adoc]. Which ones are not found is not
+mentioned here, so that mihxil-math is not improved with them:
+
+[cols="1,1,2,>1,>1,>1,>1"]
+|===
+|Date |Commit |Sample |mihxil-math |Symja |SymPy |Mathematica
+
+|2027-01-02 |`a1801fc3d` |Trial, 60, now in `independent-earlier.txt` |38 |50 |44 |58
+|2027-01-02 |`a1801fc3d` |200, seed 2028 |128 |178 |149 |197
+|===
+
+Wrong answers in the sample of 200: none of mihxil-math and Mathematica, 2 of Symja, and 3 of SymPy, which are on
+another branch for some real `x`.
+
 The new problems of `a6ec7de3`, for all systems:
 
 [cols="3,>1,>1,>1,>1"]

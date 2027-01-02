@@ -1,7 +1,7 @@
 # Runs the problems of the comparison, see README.adoc. The results are written to target/comparison of the module.
 MODULE   = ../../..
 OUT      = $(MODULE)/target/comparison
-PROBLEMS = integrals other polynomials groebner
+PROBLEMS = integrals independent other polynomials groebner
 # the fields of mihxil-math. The others only distinguish real and complex, and Symja not even that
 FIELDS   = real complex real-algebraic algebraic
 PYTHON   ?= python3
