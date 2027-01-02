@@ -171,6 +171,45 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * @param structure the structure of its elements, which says what may be simplified
      * @return an expression of the same value, for any values of its variables (that it has a value for)
      */
+    /**
+     * The simplified expression with the logarithms of powers of rational numbers written as multiples of the
+     * logarithm of the smallest base, {@code ln(4) = 2 ln(2)}, if that is shorter: {@code (ln(4) - 2) / (ln(2) - 1)}
+     * is {@code 2}.
+     */
+    static <E extends AlgebraicElement<E>> Expression<E> withSmallestBases(Expression<E> expression, AlgebraicStructure<E> structure) {
+        Simplifier<E> simplifier = new Simplifier<>(structure);
+        Expression<E> replaced = simplifier.smallestBases(expression);
+        if (replaced.equals(expression)) {
+            return expression;
+        }
+        Expression<E> simplified = simplify(replaced, structure);
+        return ExpressionFormatter.unicode(simplified).length() < ExpressionFormatter.unicode(expression).length() ? simplified : expression;
+    }
+
+    private Expression<E> smallestBases(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN) {
+                Optional<BigInteger[]> power = rationalLogarithm(unary);
+                if (power.isPresent() && !power.get()[2].abs().equals(BigInteger.ONE)) {
+                    Expression<E> base = power.get()[1].equals(BigInteger.ONE) ? new Value<>(integer(power.get()[0]))
+                        : new BinaryOperation<>(DIVISION, new Value<>(integer(power.get()[0])), new Value<>(integer(power.get()[1])));
+                    return new BinaryOperation<>(MULTIPLICATION, new Value<>(integer(power.get()[2])), new UnaryOperation<>(LN, base));
+                }
+            }
+            return new UnaryOperation<>(unary.getOperator(), smallestBases(unary.getOperand()));
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(smallestBases(power.getLeft()), power.getRight());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), smallestBases(binary.getLeft()), smallestBases(binary.getRight()));
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return new FunctionApplication<>(application.getFunction(), smallestBases(application.getArgument()));
+        }
+        return expression;
+    }
+
     public static <E extends AlgebraicElement<E>> Expression<E> simplify(Expression<E> expression, AlgebraicStructure<E> structure) {
         Simplifier<E> simplifier = new Simplifier<>(structure);
         if (!simplifier.collect) {
@@ -1603,6 +1642,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 if (leadingNegative(argument)) {
                     argument = negate(argument);
                 }
+                Optional<Integer> sign = realSign(expression(argument));
+                if (sign.isPresent()) {
+                    // |u| = u, if u > 0, like |e| = e, and |u| = -u, if u < 0
+                    return sign.get() > 0 ? argument : negate(argument);
+                }
                 return atom(new FunctionApplication<>(BasicFunction.ABS, expression(argument)));
             }
             Expression<E> argument = simplify(application.getArgument());
@@ -1674,7 +1718,58 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 new BinaryOperation<>(MULTIPLICATION, value, new UnaryOperation<>(EXP, value))));
             return isZero(difference) ? Optional.of(simplified(value)) : Optional.empty();
         }
+        // a rational multiple of a logarithm in the argument: W(2 ln(2)) = ln(2), as ln(2) exp(ln(2)) = 2 ln(2)
+        for (Expression<E> found : logarithms(argument)) {
+            // of the smallest base: W(ln(4)) = ln(2), not ln(4) / 2
+            Optional<BigInteger[]> power = rationalLogarithm(found);
+            Expression<E> logarithm = power.isPresent() && !power.get()[2].abs().equals(BigInteger.ONE)
+                ? new UnaryOperation<>(LN, power.get()[1].equals(BigInteger.ONE) ? new Value<>(integer(power.get()[0]))
+                    : new BinaryOperation<>(DIVISION, new Value<>(integer(power.get()[0])), new Value<>(integer(power.get()[1]))))
+                : found;
+            Optional<ComplexNumber> unit = approximation(logarithm);
+            if (unit.isEmpty() || unit.get().getImaginary().doubleValue() != 0 || Math.abs(unit.get().getReal().doubleValue()) < 1e-9) {
+                continue;
+            }
+            double m = w / unit.get().getReal().doubleValue();
+            for (long d = 1; d <= MAX_LAMBERT_DENOMINATOR; d++) {
+                long n = Math.round(m * d);
+                if (n == 0 || Math.abs(m - (double) n / d) > 1e-9) {
+                    continue;
+                }
+                if (d > 1 && !divisible) {
+                    break;
+                }
+                Expression<E> factor = new Value<>(integer(BigInteger.valueOf(n)));
+                Expression<E> multiple = new BinaryOperation<>(MULTIPLICATION, d == 1 ? factor : new BinaryOperation<>(DIVISION, factor, new Value<>(integer(BigInteger.valueOf(d)))), logarithm);
+                Expression<E> difference = simplified(new BinaryOperation<>(SUBTRACTION, argument,
+                    new BinaryOperation<>(MULTIPLICATION, multiple, new UnaryOperation<>(EXP, multiple))));
+                if (isZero(difference)) {
+                    return Optional.of(simplified(multiple));
+                }
+                break;
+            }
+        }
         return Optional.empty();
+    }
+
+    /**
+     * The logarithms of numbers in the expression, like {@code ln(2)} in {@code 2 ln(2)}.
+     */
+    private Set<Expression<E>> logarithms(Expression<E> expression) {
+        Set<Expression<E>> result = new LinkedHashSet<>();
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN && !contains(unary, v -> true)) {
+                result.add(unary);
+            } else {
+                result.addAll(logarithms(unary.getOperand()));
+            }
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            result.addAll(logarithms(binary.getLeft()));
+            result.addAll(logarithms(binary.getRight()));
+        } else if (expression instanceof FunctionApplication<E> application) {
+            result.addAll(logarithms(application.getArgument()));
+        }
+        return result;
     }
 
     /**
@@ -2245,9 +2340,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The terms with the quotient of the logarithms of two integers that are powers of the same integer, as the quotient
-     * of those powers: {@code ln(8) / ln(2)} is {@code 3}, and {@code ln(4) / ln(8)} is {@code 2 / 3}, like
-     * {@code Simplify} of Mathematica does.
+     * The terms with the quotient of the logarithms of two positive rational numbers that are powers of the same one, as
+     * the quotient of those powers: {@code ln(8) / ln(2)} is {@code 3}, {@code ln(4) / ln(8)} is {@code 2 / 3}, and
+     * {@code ln(9 / 4) / ln(3 / 2)} is {@code 2}, like {@code Simplify} of Mathematica does.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Change_of_base">Wikipedia: Logarithm, Change of base</a>
      */
@@ -2262,15 +2357,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             while (found) {
                 found = false;
                 for (Map.Entry<Expression<E>, Long> numerator : factors.entrySet()) {
-                    Optional<BigInteger[]> p = numerator.getValue() > 0 ? integerLogarithm(numerator.getKey()) : Optional.empty();
+                    Optional<BigInteger[]> p = numerator.getValue() > 0 ? rationalLogarithm(numerator.getKey()) : Optional.empty();
                     if (p.isEmpty()) {
                         continue;
                     }
                     for (Map.Entry<Expression<E>, Long> denominator : factors.entrySet()) {
-                        Optional<BigInteger[]> q = denominator.getValue() < 0 ? integerLogarithm(denominator.getKey()) : Optional.empty();
-                        if (q.isPresent() && q.get()[0].equals(p.get()[0])) {
-                            ratioNumerator *= p.get()[1].longValueExact();
-                            ratioDenominator *= q.get()[1].longValueExact();
+                        Optional<BigInteger[]> q = denominator.getValue() < 0 ? rationalLogarithm(denominator.getKey()) : Optional.empty();
+                        if (q.isPresent() && q.get()[0].equals(p.get()[0]) && q.get()[1].equals(p.get()[1])) {
+                            ratioNumerator *= p.get()[2].longValueExact();
+                            ratioDenominator *= q.get()[2].longValueExact();
                             Expression<E> n = numerator.getKey();
                             Expression<E> d = denominator.getKey();
                             if (factors.merge(n, -1L, Long::sum) == 0) {
@@ -2317,28 +2412,60 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * Of the logarithm of an integer {@code n > 1}, the smallest integer {@code r} of which it is a power, and which power:
-     * {@code {2, 3}} of {@code ln(8)}.
+     * Of the logarithm of a positive rational number {@code n ≠ 1}, the rational number {@code r > 1} of which it is a
+     * power {@code rᵐ}, with the largest {@code |m|}, and {@code m}: {@code {2, 1, 3}} of {@code ln(8)}, and
+     * {@code {3, 2, -2}} of {@code ln(4 / 9)}.
      */
-    private Optional<BigInteger[]> integerLogarithm(Expression<E> expression) {
-        if (!(expression instanceof UnaryOperation<E> ln) || ln.getOperator() != LN || !(ln.getOperand() instanceof Value<E> value)) {
+    private Optional<BigInteger[]> rationalLogarithm(Expression<E> expression) {
+        if (!(expression instanceof UnaryOperation<E> ln) || ln.getOperator() != LN || contains(ln, v -> true)) {
             return Optional.empty();
         }
-        Optional<BigInteger[]> rational = rational(value.getValue());
-        if (rational.isEmpty() || !rational.get()[1].equals(BigInteger.ONE) || rational.get()[0].compareTo(BigInteger.ONE) <= 0
-            || rational.get()[0].bitLength() > MAX_LOGARITHM_BITS) {
+        Optional<BigInteger[]> rational;
+        if (ln.getOperand() instanceof Value<E> value) {
+            rational = rational(value.getValue());
+        } else if (ln.getOperand() instanceof BinaryOperation<E> quotient && quotient.getOperator() == DIVISION
+            && quotient.getLeft() instanceof Value<E> n && quotient.getRight() instanceof Value<E> d) {
+            // like 9 / 4
+            Optional<BigInteger[]> rn = rational(n.getValue());
+            Optional<BigInteger[]> rd = rational(d.getValue());
+            rational = rn.isPresent() && rd.isPresent() && rn.get()[1].equals(BigInteger.ONE) && rd.get()[1].equals(BigInteger.ONE)
+                ? Optional.of(new BigInteger[] {rn.get()[0], rd.get()[0]}) : Optional.empty();
+        } else {
+            rational = Optional.empty();
+        }
+        if (rational.isEmpty() || rational.get()[0].signum() <= 0 || rational.get()[1].signum() <= 0
+            || rational.get()[0].equals(rational.get()[1])
+            || rational.get()[0].bitLength() > MAX_LOGARITHM_BITS || rational.get()[1].bitLength() > MAX_LOGARITHM_BITS) {
             return Optional.empty();
         }
-        BigInteger n = rational.get()[0];
+        boolean inverted = rational.get()[0].compareTo(rational.get()[1]) < 0;
+        BigInteger n = inverted ? rational.get()[1] : rational.get()[0];
+        BigInteger d = inverted ? rational.get()[0] : rational.get()[1];
+        int sign = inverted ? -1 : 1;
         for (int m = n.bitLength(); m >= 2; m--) {
-            BigInteger r = BigInteger.valueOf(Math.round(Math.pow(n.doubleValue(), 1.0 / m)));
-            for (BigInteger candidate : List.of(r.subtract(BigInteger.ONE), r, r.add(BigInteger.ONE))) {
-                if (candidate.compareTo(BigInteger.ONE) > 0 && candidate.pow(m).equals(n)) {
-                    return Optional.of(new BigInteger[] {candidate, BigInteger.valueOf(m)});
-                }
+            Optional<BigInteger> rn = integerRoot(n, m);
+            Optional<BigInteger> rd = rn.isPresent() ? integerRoot(d, m) : Optional.empty();
+            if (rd.isPresent()) {
+                return Optional.of(new BigInteger[] {rn.get(), rd.get(), BigInteger.valueOf((long) sign * m)});
             }
         }
-        return Optional.of(new BigInteger[] {n, BigInteger.ONE});
+        return Optional.of(new BigInteger[] {n, d, BigInteger.valueOf(sign)});
+    }
+
+    /**
+     * The positive integer {@code r} with {@code rᵐ = n}, if there is one.
+     */
+    private static Optional<BigInteger> integerRoot(BigInteger n, int m) {
+        if (n.equals(BigInteger.ONE)) {
+            return Optional.of(BigInteger.ONE);
+        }
+        BigInteger r = BigInteger.valueOf(Math.round(Math.pow(n.doubleValue(), 1.0 / m)));
+        for (BigInteger candidate : List.of(r.subtract(BigInteger.ONE), r, r.add(BigInteger.ONE))) {
+            if (candidate.signum() > 0 && candidate.pow(m).equals(n)) {
+                return Optional.of(candidate);
+            }
+        }
+        return Optional.empty();
     }
 
     /**
@@ -3663,6 +3790,29 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (radicand.isEmpty()) {
             return radicand;
         }
+        Optional<E> i = imaginaryUnit();
+        Optional<Integer> sign = i.isPresent() && !isNumber(radicand) ? realSign(expression(radicand)) : Optional.empty();
+        if (sign.isPresent()) {
+            // of complex numbers, the principal value: √(-c) = i √c, for c > 0, like √(W(-2 / e²)) = i √(-W(-2 / e²))
+            Map<Monomial<E>, E> positive = sign.get() < 0 ? negate(radicand) : radicand;
+            Map<Monomial<E>, E> result = rootOfPositive(positive);
+            if (positive.size() == 1) {
+                Map.Entry<Monomial<E>, E> term = positive.entrySet().iterator().next();
+                Optional<BigInteger[]> c = rational(term.getValue());
+                if (c.isPresent() && c.get()[0].signum() < 0) {
+                    // a negative coefficient of a negative product stays in the root: √(-2 W(-2 / e²)) is not i √2 √W(-2 / e²)
+                    result = atom(new UnaryOperation<>(SQRT, expression(positive)));
+                }
+            }
+            return sign.get() < 0 ? times(constant(i.get()), result) : result;
+        }
+        return rootOfPositive(radicand);
+    }
+
+    /**
+     * The square root of a sum, see {@link #root}, if it is not known to be negative.
+     */
+    private Map<Monomial<E>, E> rootOfPositive(Map<Monomial<E>, E> radicand) {
         if (radicand.size() == 1) {
             Map.Entry<Monomial<E>, E> term = radicand.entrySet().iterator().next();
             return rootOfTerm(term.getKey(), term.getValue());
@@ -3799,8 +3949,14 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 long i = exponent % 2;
                 if (k != 0) {
                     boolean absolute = k % 2 != 0 && !nonNegative(factor.getKey());
-                    Expression<E> base = absolute ? new FunctionApplication<>(BasicFunction.ABS, factor.getKey()) : factor.getKey();
-                    outside = times(outside, power(atom(base), k));
+                    Optional<Integer> sign = absolute ? realSign(factor.getKey()) : Optional.empty();
+                    if (sign.isPresent()) {
+                        // |u| = u, if u > 0, and -u, if u < 0
+                        outside = times(outside, power(sign.get() > 0 ? sum(factor.getKey()) : negate(sum(factor.getKey())), k));
+                    } else {
+                        Expression<E> base = absolute ? new FunctionApplication<>(BasicFunction.ABS, factor.getKey()) : factor.getKey();
+                        outside = times(outside, power(atom(base), k));
+                    }
                 }
                 if (i != 0) {
                     inside = times(inside, power(atom(factor.getKey()), i));
@@ -4361,6 +4517,22 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * Whether the expression is a number without variables, of which the approximation is a negative real number, like
      * {@code 1 - √2}.
      */
+    /**
+     * The sign of the expression, if it has no variables, and its approximation is a real number that is not close to
+     * zero: how close is our choice.
+     */
+    private Optional<Integer> realSign(Expression<E> expression) {
+        if (contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return Optional.empty();
+        }
+        Optional<ComplexNumber> approximation = approximation(expression);
+        if (approximation.isEmpty() || approximation.get().getImaginary().doubleValue() != 0) {
+            return Optional.empty();
+        }
+        double value = approximation.get().getReal().doubleValue();
+        return Math.abs(value) > 1e-9 && Double.isFinite(value) ? Optional.of(value > 0 ? 1 : -1) : Optional.empty();
+    }
+
     private boolean negativeReal(Expression<E> expression) {
         if (contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
             return false;

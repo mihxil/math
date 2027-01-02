@@ -85,6 +85,12 @@ A `Variable` is now equal to another with the same name, whatever supplies its v
 by another parse. `UnaryOperation` and `FunctionApplication` are equal if their operator or function and their operand
 are, and their `compareTo` orders them by how they are written, instead of always being `0`.
 
+==== Square roots of negative complex numbers are written with `i`
+
+`Simplifier.simplify` of complex numbers writes the square root of a negative real number that is not rational with
+`i` too, as it did of rational ones: `√(1 - π)` is `i √(π - 1)`, and `√(-2 W(-2 / e²))` is real. So roots of
+polynomials of degree 4 can be written differently, with the same value.
+
 ==== The arccosine of complex numbers is the principal value
 
 `acos()` of complex numbers is `π / 2 - asin()` now, of which the real part is in `[0, π]`. Below the real axis, and on

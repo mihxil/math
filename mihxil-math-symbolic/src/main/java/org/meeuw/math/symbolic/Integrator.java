@@ -335,6 +335,11 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 depth--;
             }
         }
+        if (result.isEmpty() && expression instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)
+            && depends(product.getLeft()) && depends(product.getRight())) {
+            // like x tan²x
+            result = byParts(product.getLeft(), product.getRight(), true).or(() -> byParts(product.getRight(), product.getLeft(), true));
+        }
         if (result.isEmpty() && depth < MAX_DEPTH) {
             Expression<E> expanded = Simplifier.expand(expression, structure);
             if (!expanded.equals(expression)) {
@@ -888,7 +893,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (operator == DIVISION && simplifier.rationalFunction(u, name).filter(r -> r.denominator().degree() == 0 && r.numerator().degree() > 0).isPresent()
             && transcendental(v)) {
             // like x / cos²x, as x times 1 / cos²x
-            Optional<Expression<E>> parts = byParts(u, divide(one, v));
+            Optional<Expression<E>> parts = byParts(u, divide(one, v), true);
             if (parts.isPresent()) {
                 return parts;
             }
@@ -1208,6 +1213,15 @@ public final class Integrator<E extends AlgebraicElement<E>> {
      * {@code acos(u)} ({@code P g - ∫ P g'}, with {@code P} the integral of {@code p}), for {@code u} linear.
      */
     private Optional<Expression<E>> byParts(Expression<E> p, Expression<E> g) {
+        return byParts(p, g, false);
+    }
+
+    /**
+     * See {@link #byParts(Expression, Expression)}, and if {@code general}, also for every {@code g} that can be
+     * integrated, see {@link #integrableByParts}. That is only tried after substitution, as finding out that {@code g}
+     * can't be integrated, like {@code exp(x²)} of {@code x exp(x²)}, can take long.
+     */
+    private Optional<Expression<E>> byParts(Expression<E> p, Expression<E> g, boolean general) {
         if (depth >= MAX_DEPTH) {
             return Optional.empty();
         }
@@ -1232,7 +1246,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             && (exponentialTrigonometric(product.getLeft(), product.getRight()).isPresent()
             || exponentialTrigonometric(product.getRight(), product.getLeft()).isPresent());
         if (!repeatable && (!(g instanceof UnaryOperation<E> unary) || slope(unary.getOperand()).isEmpty())) {
-            return integrableByParts(p, g);
+            return general ? integrableByParts(p, g) : Optional.empty();
         }
         AlgebraicUnaryOperator operator = g instanceof UnaryOperation<E> unary ? unary.getOperator() : null;
         depth++;

@@ -167,7 +167,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 .map(solution -> solution.stream()
                     .map(e -> {
                         Expression<F> removed = periodsRemoved(e.right(), integers, structure);
-                        return removed.equals(e.right()) ? e : new Equation<>(e.left(), Simplifier.simplify(removed, structure));
+                        Expression<F> value = removed.equals(e.right()) ? e.right() : Simplifier.simplify(removed, structure);
+                        value = Simplifier.withSmallestBases(value, structure);
+                        return value.equals(e.right()) ? e : new Equation<>(e.left(), value);
                     })
                     .toList())
                 .toList();
@@ -337,9 +339,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
         if (depth > MAX_TRANSCENDENTAL_DEPTH) {
             throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
         }
-        List<Equation<F>> relevant = equations.stream()
+        List<Equation<F>> relevant = logarithmsOfProducts(equations.stream()
             .filter(e -> !vanishesIdentically(e, structure))
-            .toList();
+            .toList(), variables, structure);
         List<List<Equation<F>>> result = new ArrayList<>();
         if (variables.size() == 1) {
             result.addAll(inOneVariable(relevant, variables.get(0), structure, integers));
@@ -353,6 +355,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         // checked in the equations themselves
         List<List<Equation<F>>> checked = new ArrayList<>();
+        boolean unsolved = false;
         for (List<Equation<F>> solution : result) {
             Map<String, Expression<F>> values = new LinkedHashMap<>();
             for (Equation<F> e : solution) {
@@ -360,14 +363,134 @@ public final class Solver<E extends AlgebraicElement<E>> {
                     values.put(v.getName(), e.right());
                 }
             }
+            if (values.values().stream().anyMatch(value -> Simplifier.contains(value, w -> variables.contains(w.getName())))) {
+                // like y = 4 y / e²: not solved
+                unsolved = true;
+                continue;
+            }
             if (equations.stream().allMatch(e -> vanishes(substitute(new BinaryOperation<>(SUBTRACTION, e.left(), e.right()), values), structure))
                 && values.values().stream().allMatch(v -> real(v, structure))
                 && !checked.contains(solution)) {
                 checked.add(solution);
             }
         }
+        if (unsolved && checked.isEmpty()) {
+            throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
+        }
         checked.sort(Solver::compare);
         return checked;
+    }
+
+    /**
+     * Of real numbers, if the equations have the logarithm of a variable {@code y}, of the equations that are products of
+     * {@code y}, powers, exponentials and positive numbers on both sides, the logarithms of both sides, as then
+     * {@code y} is positive in every solution: {@code 2^x y = 12} is {@code x ln(2) + ln(y) = ln(12)}, which, with
+     * {@code x + ln(y) = 2 + ln(3)}, are linear equations in {@code x} and {@code ln(y)}. Our choice.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Product,_quotient,_power,_and_root">Wikipedia: Logarithm, Product, quotient, power, and root</a>
+     */
+    private static <F extends AlgebraicElement<F>> List<Equation<F>> logarithmsOfProducts(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure) {
+        if (!(structure instanceof ScalarField<?, ?>) || !structure.getSupportedUnaryOperators().contains(LN)) {
+            return equations;
+        }
+        Set<String> logarithms = new HashSet<>();
+        for (Equation<F> e : equations) {
+            logarithmsOfVariables(e.left(), variables, logarithms);
+            logarithmsOfVariables(e.right(), variables, logarithms);
+        }
+        if (logarithms.isEmpty()) {
+            return equations;
+        }
+        List<Equation<F>> result = new ArrayList<>();
+        for (Equation<F> e : equations) {
+            List<Expression<F>> left = new ArrayList<>();
+            List<Expression<F>> right = new ArrayList<>();
+            boolean[] withVariable = {false};
+            if (logarithmOfProduct(e.left(), variables, logarithms, structure, left, withVariable)
+                && logarithmOfProduct(e.right(), variables, logarithms, structure, right, withVariable) && withVariable[0]
+                && (Simplifier.contains(e.left(), v -> variables.contains(v.getName())) || Simplifier.contains(e.right(), v -> variables.contains(v.getName())))) {
+                result.add(new Equation<>(sum(left, structure), sum(right, structure)));
+            } else {
+                result.add(e);
+            }
+        }
+        return result;
+    }
+
+    private static <F extends AlgebraicElement<F>> Expression<F> sum(List<Expression<F>> terms, AlgebraicStructure<F> structure) {
+        Expression<F> result = Simplifier.zero(structure);
+        for (Expression<F> term : terms) {
+            result = new BinaryOperation<>(ADDITION, result, term);
+        }
+        return Simplifier.simplify(result, structure);
+    }
+
+    private static <F extends AlgebraicElement<F>> void logarithmsOfVariables(Expression<F> expression, List<String> variables, Set<String> result) {
+        if (expression instanceof UnaryOperation<F> unary) {
+            if (unary.getOperator() == LN && unary.getOperand() instanceof Variable<F> v && variables.contains(v.getName())) {
+                result.add(v.getName());
+            }
+            logarithmsOfVariables(unary.getOperand(), variables, result);
+        } else if (expression instanceof BinaryOperation<F> binary) {
+            logarithmsOfVariables(binary.getLeft(), variables, result);
+            logarithmsOfVariables(binary.getRight(), variables, result);
+        } else if (expression instanceof FunctionApplication<F> application) {
+            logarithmsOfVariables(application.getArgument(), variables, result);
+        }
+    }
+
+    /**
+     * The logarithms of the factors of a product of positive factors, see {@link #logarithmsOfProducts}, or
+     * {@code false} if it is not one.
+     */
+    private static <F extends AlgebraicElement<F>> boolean logarithmOfProduct(Expression<F> expression, List<String> variables, Set<String> logarithms, AlgebraicStructure<F> structure, List<Expression<F>> terms, boolean[] withVariable) {
+        Predicate<Variable<?>> isVariable = v -> variables.contains(v.getName());
+        if (expression instanceof BinaryOperation<F> product && Simplifier.isMultiplication(product.getOperator(), structure)) {
+            return logarithmOfProduct(product.getLeft(), variables, logarithms, structure, terms, withVariable)
+                && logarithmOfProduct(product.getRight(), variables, logarithms, structure, terms, withVariable);
+        }
+        if (expression instanceof BinaryOperation<F> quotient && quotient.getOperator() == DIVISION) {
+            List<Expression<F>> denominator = new ArrayList<>();
+            if (!logarithmOfProduct(quotient.getLeft(), variables, logarithms, structure, terms, withVariable)
+                || !logarithmOfProduct(quotient.getRight(), variables, logarithms, structure, denominator, withVariable)) {
+                return false;
+            }
+            denominator.forEach(d -> terms.add(new UnaryOperation<>(NEGATION, d)));
+            return true;
+        }
+        if (expression instanceof UnaryOperation<F> exp && exp.getOperator() == EXP) {
+            terms.add(exp.getOperand());
+            return true;
+        }
+        if (expression instanceof Variable<F> v && logarithms.contains(v.getName())) {
+            withVariable[0] = true;
+            terms.add(new UnaryOperation<>(LN, v));
+            return true;
+        }
+        if (expression instanceof BinaryOperation<F> power && power.getOperator() == POWER) {
+            if (power.getLeft() instanceof Variable<F> v && logarithms.contains(v.getName()) && !Simplifier.contains(power.getRight(), isVariable)) {
+                // yᵏ
+                withVariable[0] = true;
+                terms.add(new BinaryOperation<>(MULTIPLICATION, power.getRight(), new UnaryOperation<>(LN, v)));
+                return true;
+            }
+            if (!Simplifier.contains(power.getLeft(), isVariable) && positiveNumber(power.getLeft())) {
+                // aᵘ, for a > 0
+                terms.add(new BinaryOperation<>(MULTIPLICATION, power.getRight(), new UnaryOperation<>(LN, power.getLeft())));
+                return true;
+            }
+            return false;
+        }
+        if (!Simplifier.contains(expression, isVariable) && positiveNumber(expression)) {
+            terms.add(new UnaryOperation<>(LN, expression));
+            return true;
+        }
+        return false;
+    }
+
+    private static <F extends AlgebraicElement<F>> boolean positiveNumber(Expression<F> expression) {
+        Optional<ComplexNumber> approximation = Simplifier.approximation(expression);
+        return approximation.isPresent() && approximation.get().getImaginary().doubleValue() == 0 && approximation.get().getReal().doubleValue() > 1e-9;
     }
 
     /**

@@ -267,13 +267,14 @@ class SolverTest {
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "x * 2^x = 8         | 1 | {x = W(8 ln(2)) / ln(2)}",
+        "x * 2^x = 8         | 1 | {x = 2}",
         "x + 2^x = 5         | 1 | {x = 5 - W(32 ln(2)) / ln(2)}",
         "x^2 * 3^x = 1       | 1 | {x = 2 W(ln(3) / 2) / ln(3)}",
         "x^2 = 2^x           | 3 |",
         "x^3 = 3^x           | 2 |",
         "x * 3^(-x) = 1 / 9  | 2 |",
-        "x^x = 4             | 1 | {x = ln(4) / W(ln(4))}",
+        "x^x = 4             | 1 | {x = 2}",
+        "x^x = 27            | 1 | {x = 3}",
         "x^x = 1 / 2         | 0 | {}",
     })
     void lambertWOtherBases(String equation, int count, String expected) {
@@ -606,6 +607,9 @@ class SolverTest {
         "exp(x + y) = 1; x - y = 2                     | {{x = 1, y = -1}}",
         "sin(x) + y = 1; sin(x) - y = 0                | {{x = π / 6 + 2 π n, y = 1 / 2}, {x = 5 π / 6 + 2 π n, y = 1 / 2}}",
         "x^2 * y = 4; ln(x) + y = 1                    | {}",
+        "2^x * y = 12; x + ln(y) = 2 + ln(3)           | {{x = 2, y = 3}}",
+        "2^x = y; x + ln(y) = 2                        | {{x = 2 / (ln(2) + 1), y = exp(2 ln(2) / (ln(2) + 1))}}",
+        "exp(x) * y = 2; x + ln(y) = 1                 | {}",
     })
     void systems(String equations, String expected) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))

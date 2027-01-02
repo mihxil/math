@@ -146,6 +146,14 @@ class SimplifierTest {
         "ln(1 / 2) + ln(4)              ; ln(2)",
         "ln(4) / ln(2) - ln(8) / ln(2)  ; -1",
         "ln(8) / ln(2)                  ; 3",
+        "ln(9/4) / ln(3/2)              ; 2",
+        "ln(4/9) / ln(3/2)              ; -2",
+        "3 - ln(9/4) / ln(3/2)          ; 1",
+        "abs(e)                         ; e",
+        "abs(pi - 4)                    ; 4 - π",
+        "sqrt((1 - pi)^2)               ; π - 1",
+        "lambertw(2 * ln(2))            ; ln(2)",
+        "lambertw(ln(4))                ; ln(2)",
         "x * ln(4) / ln(8)              ; 2 x / 3",
         "ln(6) / ln(2)                  ; ln(6) / ln(2)",
         "lambertw(2 * exp(2))           ; 2",
@@ -382,6 +390,21 @@ class SimplifierTest {
         "(2 * i * x + 2 * i) / (x + 1)                ; 2 i",
     })
     void complexFactors(String formula, String expected) {
+        checkComplex(formula, expected);
+    }
+
+    /**
+     * Of complex numbers, the square root of a negative real number is the principal one, {@code √(-c) = i √c}, also
+     * if it is not rational.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "sqrt(-8)          ; 2i √2",
+        "sqrt(1 - pi)      ; i √(π - 1)",
+        "sqrt(-2 * e)      ; i √(2 e)",
+        "sqrt(2 * e)       ; √(2 e)",
+    })
+    void complexRootsOfNegativeNumbers(String formula, String expected) {
         checkComplex(formula, expected);
     }
 
