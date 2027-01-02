@@ -15,9 +15,9 @@
  */
 package org.meeuw.math.symbolic;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -36,7 +36,7 @@ class MultivariatePolynomialTest {
     }
 
     /**
-     * The greatest common divisor, primitive, by the heuristic algorithm, which finds these, and so by
+     * The greatest common divisor, primitive, by the modular and the heuristic algorithm, which find these, and so by
      * {@link MultivariatePolynomial#gcd} too.
      */
     @ParameterizedTest
@@ -52,9 +52,52 @@ class MultivariatePolynomialTest {
         MultivariatePolynomial pa = polynomial(a);
         MultivariatePolynomial pb = polynomial(b);
         MultivariatePolynomial gcd = polynomial(expected).normalized();
+        assertThat(ModularGcd.gcd(pa.normalized(), pb.normalized())).contains(gcd);
         assertThat(MultivariatePolynomial.heuristicGcd(pa.normalized(), pb.normalized())).contains(gcd);
         assertThat(MultivariatePolynomial.gcd(pa, pb)).isEqualTo(gcd);
         assertThat(MultivariatePolynomial.gcd(pb, pa)).isEqualTo(gcd);
+    }
+
+    /**
+     * Of random polynomials {@code f}, {@code g} and {@code h} in three variables, the greatest common divisor of
+     * {@code f g} and {@code f h} by the modular algorithm is divisible by {@code f}, divides both, and is the same as
+     * by the heuristic algorithm, if that finds it.
+     */
+    @Test
+    void modularGcdOfRandomPolynomials() {
+        Random random = new Random(1);
+        for (int i = 0; i < 200; i++) {
+            MultivariatePolynomial f = random(random, 1 + random.nextInt(4));
+            MultivariatePolynomial g = random(random, 1 + random.nextInt(4));
+            MultivariatePolynomial h = random(random, 1 + random.nextInt(4));
+            if (f.isZero() || g.isZero() || h.isZero()) {
+                continue;
+            }
+            MultivariatePolynomial a = f.times(g).normalized();
+            MultivariatePolynomial b = f.times(h).normalized();
+            Optional<MultivariatePolynomial> gcd = ModularGcd.gcd(a, b);
+            assertThat(gcd).as(a + ", " + b).isPresent();
+            assertThat(ModularGcd.divides(gcd.get(), a)).as(gcd.get() + " | " + a).isTrue();
+            assertThat(ModularGcd.divides(gcd.get(), b)).as(gcd.get() + " | " + b).isTrue();
+            if (!f.isConstant()) {
+                assertThat(ModularGcd.divides(f.normalized(), gcd.get())).as(f + " | " + gcd.get()).isTrue();
+            }
+            MultivariatePolynomial.heuristicGcd(a, b).ifPresent(heuristic -> assertThat(gcd.get()).isEqualTo(heuristic.normalized()));
+        }
+    }
+
+    /**
+     * A random polynomial in three variables, of at most this degree in each, with a few terms with coefficients from
+     * {@code -9} to {@code 9}.
+     */
+    private static MultivariatePolynomial random(Random random, int degree) {
+        Map<MultivariatePolynomial.Exponents, RationalNumber> terms = new HashMap<>();
+        int count = 1 + random.nextInt(5);
+        for (int t = 0; t < count; t++) {
+            int[] exponents = {random.nextInt(degree + 1), random.nextInt(degree + 1), random.nextInt(degree + 1)};
+            terms.put(new MultivariatePolynomial.Exponents(exponents), RationalNumber.of(random.nextInt(19) - 9));
+        }
+        return new MultivariatePolynomial(3, terms);
     }
 
     /**

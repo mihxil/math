@@ -198,6 +198,10 @@ final class MultivariatePolynomial {
         return terms;
     }
 
+    int variables() {
+        return variables;
+    }
+
     boolean isZero() {
         return terms.isEmpty();
     }
@@ -496,7 +500,8 @@ final class MultivariatePolynomial {
 
     /**
      * The greatest common divisor of two polynomials, primitive, with a positive leading coefficient: by the
-     * {@link #heuristicGcd heuristic algorithm}, or, if that doesn't find it, as polynomials in one of their variables,
+     * {@link ModularGcd modular algorithm}, or, if that doesn't find it, by the {@link #heuristicGcd heuristic
+     * algorithm}, or, if that doesn't find it either, as polynomials in one of their variables,
      * the greatest common divisor of their contents (with fewer variables), times that of their primitive parts, by the
      * Euclidean algorithm with pseudo-remainders, keeping only the primitive parts of those.
      *
@@ -512,6 +517,10 @@ final class MultivariatePolynomial {
         }
         if (a.isConstant() || b.isConstant()) {
             return constant(a.variables, RationalNumber.ONE);
+        }
+        Optional<MultivariatePolynomial> modular = ModularGcd.gcd(a.normalized(), b.normalized());
+        if (modular.isPresent()) {
+            return modular.get();
         }
         Optional<MultivariatePolynomial> heuristic = heuristicGcd(a.normalized(), b.normalized());
         if (heuristic.isPresent()) {
