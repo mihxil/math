@@ -340,7 +340,8 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
   its constant, like `ChristianHoliday` and `Season` already did, and ignore whitespace around it.
 * The maximal arguments of the factorials of integers (`Factoriable.Configuration`) also hold for numbers above
   `2³¹`: those were compared by their `intValue()`, so that `2³² + 5` passed as `5`, and its factorial practically
-  never ended. It throws an `InvalidFactorial` now.
+  never ended. It throws an `InvalidFactorial` now, of which the message names the number itself, like
+  `Factorial too big (4294967301 > 500000)`, where it named its `intValue()`.
 * The tests set the root level of logging to the level of what is shown (`log4j2.stdout.level`), so that messages that
   are not shown are not made either. Set `log4j2.root.level` to get more for another appender.
   `AlgebraicStructure.FUNCTIONS`, and the sets made from it, are sorted with `OperatorInterface.COMPARATOR`.

@@ -29,7 +29,9 @@ public final class DoubleUtils {
      * @return 2<sup>e</sup>
      */
     public static double pow2(int e) {
-        return pow(2, e);
+        // exactly what multiplying or dividing by 2 e times gives, also of overflow and subnormal numbers, but in one step:
+        // this is calculated for the uncertainty of every operation on doubles, with e up to -1074
+        return Math.scalb(1.0, e);
     }
 
     /**

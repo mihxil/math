@@ -47,6 +47,28 @@ public final class AlgebraicNumbers {
      */
     private static final long MAX_PRIME = 10_000;
 
+    /**
+     * How many of the {@link #exactRoot roots} that were calculated last are kept. Our choice.
+     */
+    private static final int CACHED_ROOTS = 64;
+
+    /**
+     * The roots that were calculated last, also those that are not written with roots: while solving, the same ones
+     * are asked for again and again (thousands of times, in a system like {@code x² + x + y = 5, y² + x + y = 7}), and
+     * their calculation is slow. In the order in which they were asked for, so that the one that was not asked for the
+     * longest is removed.
+     */
+    private static final Map<Root, Optional<ComplexAlgebraicNumber>> ROOTS = Collections.synchronizedMap(
+        new LinkedHashMap<>(CACHED_ROOTS, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<Root, Optional<ComplexAlgebraicNumber>> eldest) {
+                return size() > CACHED_ROOTS;
+            }
+        });
+
+    private record Root(ComplexAlgebraicNumber number, int n) {
+    }
+
     private AlgebraicNumbers() {
     }
 
@@ -55,7 +77,7 @@ public final class AlgebraicNumbers {
      * calculated quickly: always of non-negative real numbers, and else only of those of which the real and imaginary
      * parts are rational, or square roots of rational numbers, or sums of those, in fields of a degree of at most
      * {@code 2} (our choice: the {@link ComplexAlgebraicNumber#exactRoot(int) calculation} of the roots of others needs a
-     * field of a high degree, and is slow).
+     * field of a high degree, and is slow). The last ones are kept, see {@link #CACHED_ROOTS}.
      * <p>
      * So {@code ∛-8} is {@code 1 + √3 i}, and {@code ∛(2 + 11 i)} is {@code 2 + i}, but the cube roots of
      * {@code ω = (-1 + √3 i) / 2} are not written with roots: their real parts are the roots of the irreducible
@@ -69,8 +91,15 @@ public final class AlgebraicNumbers {
         if (!nonNegative && (number.getReal().getStructure().getDegree() > 2 || number.getImaginary().getStructure().getDegree() > 2)) {
             return Optional.empty();
         }
-        ComplexAlgebraicNumber root = number.exactRoot(n);
-        return withRoots(root) ? Optional.of(root) : Optional.empty();
+        Root key = new Root(number, n);
+        Optional<ComplexAlgebraicNumber> cached = ROOTS.get(key);
+        if (cached == null) {
+            // not calculated while the map is locked, as that may take long
+            ComplexAlgebraicNumber root = number.exactRoot(n);
+            cached = withRoots(root) ? Optional.of(root) : Optional.empty();
+            ROOTS.put(key, cached);
+        }
+        return cached;
     }
 
     /**

@@ -2234,7 +2234,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         E existing = result.get(monomial);
         if (existing != null) {
             E sum = ADDITION.apply(existing, coefficient);
-            if (acceptable(sum) || !acceptable(existing) || !acceptable(coefficient)) {
+            // with factors that are numbers, the sum is made a fraction in lowest terms below: 12 / 5 + 13 / 5 = 5
+            if ((acceptable(sum) && !numeric(monomial)) || !acceptable(existing) || !acceptable(coefficient)) {
                 result.put(monomial, sum);
                 return;
             }

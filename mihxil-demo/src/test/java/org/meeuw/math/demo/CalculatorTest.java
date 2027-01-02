@@ -212,7 +212,7 @@ class CalculatorTest {
         // a factorial that is too large is refused at once
         assertThat(calculator.calculate("(100!)!").error()).startsWith("Factorial too big (933262154439441526816992388562667004907");
 
-        assertThatThrownBy(() -> new Calculator<>(integers).withMaximalDurationText("1.5s").eval("(100!)!!"))
+        assertThatThrownBy(() -> new Calculator<>(integers).withMaximalDurationText("1.5s").eval("500000! + 499999! + 499998! + 499997! + 499996! + 499995!"))
             .isInstanceOf(CancellationException.class)
             .hasMessage("Calculation took longer than 1.5s");
         assertThat(new Calculator<>(integers).getMaximalDuration()).isEqualTo(Calculator.DEFAULT_MAXIMAL_DURATION);

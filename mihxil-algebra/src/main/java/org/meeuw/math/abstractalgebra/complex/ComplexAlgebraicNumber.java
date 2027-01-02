@@ -113,7 +113,8 @@ public class ComplexAlgebraicNumber extends AbstractComplexNumber<ComplexAlgebra
      * is the common root of the real part of {@code (p + q i)ⁿ} minus {@code a}, and its imaginary part minus {@code b},
      * as polynomials in {@code q}: the root of their greatest common divisor, of degree {@code 1}, or, of a negative
      * real number, of degree {@code 2}, with the roots {@code ±q}, of which it is the positive one. So it is in the field
-     * of {@code p}, {@code a} and {@code b}.
+     * of {@code p}, {@code a} and {@code b}. Of a cube root it follows directly from {@code p}, if {@code 8 p³ + a ≠ 0}:
+     * {@code q = 3 p b / (8 p³ + a)}, as {@code 8 p³ + a = 3 p (3 p² - q²)} and {@code b = q (3 p² - q²)}.
      *
      * @param n the index of the root, at least {@code 1}
      * @throws IllegalArgumentException if {@code n} is smaller than {@code 1}
@@ -153,6 +154,16 @@ public class ComplexAlgebraicNumber extends AbstractComplexNumber<ComplexAlgebra
         BigDecimal[] approximation = approximateRoot(n, context);
         AlgebraicNumber p = nearestRoot(norm, approximation[0], context);
         AlgebraicNumberField common = field(p, field(real, imaginary).generator());
+        if (n == 3) {
+            // (p + q i)³ = p³ - 3 p q² + (3 p² q - q³) i, so 8 p³ + a = 3 p (3 p² - q²), and b = q (3 p² - q²): without
+            // the greatest common divisor below, which is slow, as its coefficients are of a number field
+            AlgebraicNumber pc = p.in(common);
+            AlgebraicNumber pCubed = pc.times(pc).times(pc);
+            AlgebraicNumber denominator = pCubed.times(8).plus(real.in(common));
+            if (!denominator.isZero()) {
+                return _of(p, pc.times(3).times(imaginary.in(common)).dividedBy(denominator));
+            }
+        }
         PolynomialRing<AlgebraicNumber> ring = PolynomialRing.of(common, "q");
         Polynomial<AlgebraicNumber> re = powerPart(ring, p.in(common), n, 0).minus(ring.newElement(real.in(common)));
         Polynomial<AlgebraicNumber> im = powerPart(ring, p.in(common), n, 1).minus(ring.newElement(imaginary.in(common)));

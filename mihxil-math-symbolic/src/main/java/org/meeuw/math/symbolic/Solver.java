@@ -597,8 +597,11 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 assigned.replaceAll((k, v) -> Simplifier.substitute(v, a.getKey(), a.getValue()));
             }
             List<String> remaining = variables.stream().filter(v -> !assigned.containsKey(v)).toList();
+            // without the periods of the integers, which the values of the variables may have brought in: exp(2 π i n - y)
+            // is exp(-y)
             List<Equation<F>> remainingEquations = rest.stream()
-                .map(e -> new Equation<>(Simplifier.simplify(e.left(), structure), Simplifier.simplify(e.right(), structure)))
+                .map(e -> new Equation<>(Simplifier.simplify(periodsRemoved(e.left(), integers, structure), structure),
+                    Simplifier.simplify(periodsRemoved(e.right(), integers, structure), structure)))
                 .filter(e -> !vanishesIdentically(e, structure))
                 .toList();
             List<List<Equation<F>>> further;
@@ -1546,27 +1549,104 @@ public final class Solver<E extends AlgebraicElement<E>> {
     /**
      * Of a root {@code u^(1 / n)} on one side, the solutions of {@code u = vⁿ}, of the other side {@code v}, that are
      * solutions: {@code (x + 7)^(1/3) = x + 1} is {@code x + 7 = (x + 1)³}, of which only {@code x = 1} is one, as is done
-     * with square roots.
+     * with square roots. If the root is one term of a sum, with a constant factor or not, and the other terms have no
+     * such root, it is isolated first: {@code (2 x + 1)^(1/3) + 1 = x} is {@code (2 x + 1)^(1/3) = x - 1}.
      */
     private Optional<List<Expression<E>>> rootRaised(Expression<E> left, Expression<E> right) {
+        Equation<E> equation = new Equation<>(left, right);
         for (Expression<E>[] sides : List.of(new Expression[] {left, right}, new Expression[] {right, left})) {
-            if (!(sides[0] instanceof BinaryOperation<E> power) || power.getOperator() != POWER || hasVariable(power.getRight())) {
-                continue;
+            Optional<Long> n = rootIndex(sides[0]);
+            if (n.isPresent()) {
+                return raised((BinaryOperation<E>) sides[0], n.get(), sides[1], equation);
             }
-            Optional<Long> n = reciprocalInteger(power.getRight());
-            if (n.isEmpty() || n.get() < 2 || n.get() > MAX_RAISED) {
-                continue;
+        }
+        // the root isolated: c u^(1 / n) + r = 0 is u^(1 / n) = -r / c
+        List<Expression<E>> terms = new ArrayList<>();
+        terms(simplified(new BinaryOperation<>(SUBTRACTION, left, right)), false, terms);
+        List<Expression<E>> withRoot = terms.stream().filter(this::hasRootPower).toList();
+        if (terms.size() < 2 || withRoot.size() != 1) {
+            return Optional.empty();
+        }
+        Expression<E> term = withRoot.get(0);
+        Optional<BinaryOperation<E>> root = rootFactor(term);
+        if (root.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> rest = zero();
+        for (Expression<E> other : terms) {
+            if (other != term) {
+                rest = new BinaryOperation<>(SUBTRACTION, rest, other);
             }
-            Equation<E> equation = new Equation<>(left, right);
-            try {
-                return Optional.of(solve(power.getLeft(), new IntPowerOperation<>(sides[1], number(n.get()))).stream()
-                    .filter(solution -> satisfies(equation, variable, solution))
-                    .toList());
-            } catch (RuntimeException e) {
-                return Optional.empty();
+        }
+        Expression<E> factor = simplified(new BinaryOperation<>(DIVISION, term, root.get()));
+        if (hasVariable(factor) || isZero(factor)) {
+            return Optional.empty();
+        }
+        return raised(root.get(), rootIndex(root.get()).orElseThrow(), simplified(new BinaryOperation<>(DIVISION, rest, factor)), equation);
+    }
+
+    /**
+     * The solutions of {@code u^(1 / n) = v}, as far as they are solutions of the equation: those of {@code u = vⁿ} that
+     * are.
+     */
+    private Optional<List<Expression<E>>> raised(BinaryOperation<E> root, long n, Expression<E> value, Equation<E> equation) {
+        try {
+            return Optional.of(solve(root.getLeft(), new IntPowerOperation<>(value, number(n))).stream()
+                .filter(solution -> satisfies(equation, variable, solution))
+                .toList());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * The {@code n} of a root {@code u^(1 / n)}, with {@code n} from {@code 2} to {@link #MAX_RAISED}. Also if it is an
+     * {@link IntPowerOperation}, as the parser makes every power of fields without other powers, like the algebraic
+     * numbers.
+     */
+    private Optional<Long> rootIndex(Expression<E> expression) {
+        if (!(expression instanceof BinaryOperation<E> power) || power.getOperator() != POWER || hasVariable(power.getRight())) {
+            return Optional.empty();
+        }
+        return reciprocalInteger(power.getRight()).filter(n -> n >= 2 && n <= MAX_RAISED);
+    }
+
+    /**
+     * The root {@code u^(1 / n)} of the variable in a term that is it, or its negation, or a product of it and factors
+     * without the variable.
+     */
+    private Optional<BinaryOperation<E>> rootFactor(Expression<E> term) {
+        if (rootIndex(term).isPresent() && hasVariable(term)) {
+            return Optional.of((BinaryOperation<E>) term);
+        }
+        if (term instanceof UnaryOperation<E> unary && unary.getOperator() == NEGATION) {
+            return rootFactor(unary.getOperand());
+        }
+        if (term instanceof BinaryOperation<E> product && product.getOperator() == MULTIPLICATION) {
+            if (!hasVariable(product.getLeft())) {
+                return rootFactor(product.getRight());
+            }
+            if (!hasVariable(product.getRight())) {
+                return rootFactor(product.getLeft());
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Whether the expression has a root {@code u^(1 / n)} of the variable in it.
+     */
+    private boolean hasRootPower(Expression<E> expression) {
+        if (rootIndex(expression).isPresent() && hasVariable(expression)) {
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return hasRootPower(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return hasRootPower(binary.getLeft()) || hasRootPower(binary.getRight());
+        }
+        return false;
     }
 
     /**

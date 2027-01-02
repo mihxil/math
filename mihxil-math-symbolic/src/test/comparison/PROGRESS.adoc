@@ -303,10 +303,12 @@ notation, like `6.000001·10⁶`.
 
 * `∫ exp(3 x) / (c + exp(x))` is not finished in 10 s, while `exp(2 x) / (c + exp(x))` takes 20 ms: substitute
 `u = exp(x)` first, which gives `u^2 / (c + u)`.
-* `(2*x + 1)^(1/3) + 1 = x` is not solved, but `(2*x + 1)^(1/3) = x - 1` is: isolate the root before raising to a power.
-* In ℂ `exp(x) * exp(y) = 6; exp(x) + exp(y) = 5` is not solved: `6 exp(2 π i n - y) + exp(y) = 5` is left, where
-`exp(2 π i n - y)` is `exp(-y)`.
-* In ℝ `sinh(x) = 12/5` gives `ln(25 / 5)`, which is `ln(5)`, as it is in ℂ.
+* `(2*x + 1)^(1/3) + 1 = x` is solved now, as the root is isolated before raising to a power. In ℚ̄ the equations with
+cube roots are solved too, which weren't: the parser makes `(x + 7)^(1/3)` an `IntPowerOperation` there. Its `eval`
+fails for the exponent `1/3`, though the field has exact roots.
+* In ℂ `exp(x) * exp(y) = 6; exp(x) + exp(y) = 5` is solved now, as the periods are taken out of the equations in which
+values are substituted. It gives `x = 2i π n - 2i π k + ln(2)`, where one integer would do.
+* In ℝ `sinh(x) = 12/5` gives `ln(5)` now: sums of fractions are reduced.
 * `5^(x^2 - 3*x) = 1/25` in ℂ has `ln(25)` next to `ln(5)`: `ln(25)` could be `2 ln(5)`.
 * In ℂ `x^2 * ln(x) = 2*x^2 - 1` and `x * exp(x^2) = 2` are not solved: with `u = x²`, `ln(x)` is `ln(u) / 2` only for
 some `x`, and `u exp(2 u) = 4` has a solution for every branch of the Lambert W function, of which the square roots must
@@ -320,7 +322,13 @@ substitutions that lead back to the same integral. Most of what is left is tryin
 `gcd`, Chinese remaindering, ...) are in `IntegerUtils`, `ModularPolynomials` and `IntegerPolynomials` now, also those of
 `GaloisField`, and the fractions of `Simplifier` are `RationalNumber`s, instead of `BigInteger[]{numerator, denominator}`.
 * `∫ exp(x) ln(2 + exp(x))` has a superfluous constant, `- 2`.
-* `x^2 + x + y = 5; y^2 + x + y = 7` takes 2 s in ℝ, 7 s in ℂ, and is not finished in ℚ̄. A `Root` would be shorter.
+* `x^2 + x + y = 5; y^2 + x + y = 7` takes 1.1 s in ℝ, 2.4 s in ℂ (was 7 s), and 1.7 s in ℚ̄ (was not finished). In
+ℚ̄, 3535 cube roots of `6649/54 ± √16563 i / 18` were calculated, completely, and thrown away, as they can't be written
+with roots (casus irreducibilis): those are kept now, and cube roots are calculated from their real part directly,
+without a greatest common divisor of polynomials over the number field. In ℂ and ℝ 72% of the time was in
+`DoubleUtils.pow2`, of the uncertainty of every operation on doubles, which multiplied by 2 up to 1074 times: all of
+`complex.txt` takes half the time now (10.7 s instead of 21.3 s), and `real.txt` 5.3 s instead of 7.3 s. A `Root`
+would be shorter.
 * `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 3 s.
 * cyclic-6 is not finished in 10 s, and takes Mathematica 0.6 s. katsura-5 takes 0.7 s, and Mathematica 0.1 s.
 * `sin(x)^2 = y; cos(x)^2 = 3*y` gives every solution twice, with `n` and with `m`. And `y` is not simplified: it is

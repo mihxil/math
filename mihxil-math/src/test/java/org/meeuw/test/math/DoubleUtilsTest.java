@@ -77,6 +77,12 @@ public class DoubleUtilsTest {
         assertThat(DoubleUtils.pow2(10)).isEqualTo(1024.0);
         assertThat(DoubleUtils.pow2(-1)).isEqualTo(0.5);
         assertThat(DoubleUtils.pow2(-10)).isEqualTo(1.0 / 1024.0);
+        // the same as multiplying or dividing by 2, also for subnormal numbers and overflow
+        for (int e = -1100; e <= 1100; e++) {
+            assertThat(DoubleUtils.pow2(e)).as("2^" + e).isEqualTo(DoubleUtils.pow(2, e));
+        }
+        assertThat(DoubleUtils.pow2(-1074)).isEqualTo(Double.MIN_VALUE);
+        assertThat(DoubleUtils.pow2(1024)).isEqualTo(Double.POSITIVE_INFINITY);
     }
 
     @Test
