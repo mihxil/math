@@ -292,8 +292,9 @@ public class MihxilComparison {
             .map(e -> AST.equation(e.strip(), structure))
             .toList();
         List<List<Equation<E>>> solutions = Solver.solve(equations, variables, structure).solutions();
+        // SystemSolutions doesn't have the integers, but it is this one
         return ExpressionFormatter.formatSolutions(solutions, ExpressionFormatter.Style.UNICODE)
-            + numbers(solutions, variables, List.of());
+            + numbers(solutions, variables, List.of("n"));
     }
 
     /**

@@ -126,3 +126,20 @@ int|x^3 * ln(x)
 int|ln(x + sqrt(x^2 + 1))
 int|sqrt(x) * exp(sqrt(x))
 int|asin(x)^2
+# new on 2027-01-02, second time
+int|(2*x + 1) / (x^2 * (x - 1))
+int|1 / (x^2 + 2*x + 5)^2
+int|x^2 / (x^3 + 8)
+int|x / sqrt(x + 3)
+int|sqrt(9 - x^2)
+int|1 / sqrt(x^2 + 4*x + 5)
+int|sin(x)^2 * cos(x)^3
+int|cos(x)^5
+int|tan(x)^4
+int|exp(3*x) * sin(2*x)
+int|ln(x) / x^3
+int|1 / (2*exp(x) + exp(-x))
+int|x * acos(x)
+int|x * cos(3*x)^2
+int|x^3 * atan(x)
+int|x^5 * exp(-x^2)

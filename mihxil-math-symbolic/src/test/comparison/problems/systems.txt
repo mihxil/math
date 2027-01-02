@@ -104,3 +104,14 @@ sys|a*x + y = 2; x - a*y = 0#x,y
 sys|3^x * 2^y = 12; x + y = 3#x,y
 sys|ln(x * y) = 3; ln(x / y) = 1#x,y
 sys|cos(x) = 1/2; x + y = 0#x,y
+# new on 2027-01-02, second time
+sys|x^2 + y^2 = 13; x*y = 6#x,y
+sys|1/x + 1/y = 3/2; x + y = 3#x,y
+sys|x*y = 2; y*z = 6; x*z = 3#x,y,z
+sys|x^2 + y^2 = 0; x + y = 2#x,y
+sys|exp(x) + y = 3; exp(x) - y = 1#x,y
+sys|sqrt(x) + sqrt(y) = 5; x - y = 5#x,y
+sys|a*x + b*y = 1; x - y = 0#x,y
+sys|sin(x) = y; y^2 = 1/4#x,y
+sys|x^2 + 2*x*y = 5; y^2 + x*y = 3#x,y
+sys|x^3 - y^3 = 26; x - y = 2#x,y
