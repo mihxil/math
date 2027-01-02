@@ -24,7 +24,8 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`5809d09e` |215 of 228 (14 of 18) |134 of 142 (7 of 10) |181 of 188 (16 of 16)
 |2027-01-02 |`a0de14f9` |236 of 246 (16 of 18) |151 of 152 (10 of 10) |197 of 204 (16 of 16)
 |2027-01-02 |`07df3389c` |258 of 264 (17 of 18) |163 of 163 (10 of 10) |210 of 220 (13 of 16)
-|2027-01-02 |`ae7420b04` |277 of 282 (16 of 18) |172 of 173 (9 of 10) |228 of 236 (12 of 16)
+|2027-01-02 |`ae7420b04` |277 of 282 (16 of 18) |172 of 173 (9 of 10) |226 of 236 (12 of 16)
+|2027-01-02 |`1252ac12b` |293 of 300 (16 of 18) |185 of 185 (10 of 10) |242 of 252 (15 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -76,6 +77,10 @@ problems of that round, if there were any.
 |2027-01-02 |`ae7420b04` |𝔸ᵣ |126 of 126 (9 of 9) |130 of 130 (6 of 6)
 |2027-01-02 |`ae7420b04` |ℂ |267 of 273 (16 of 18) |168 of 170 (9 of 10)
 |2027-01-02 |`ae7420b04` |ℚ̄ |126 of 126 (9 of 9) |129 of 130 (5 of 6)
+|2027-01-02 |`1252ac12b` |ℝ |293 of 300 (16 of 18) |185 of 185 (10 of 10)
+|2027-01-02 |`1252ac12b` |𝔸ᵣ |134 of 135 (8 of 9) |136 of 136 (6 of 6)
+|2027-01-02 |`1252ac12b` |ℂ |283 of 291 (16 of 18) |178 of 182 (10 of 10)
+|2027-01-02 |`1252ac12b` |ℚ̄ |134 of 135 (8 of 9) |135 of 136 (6 of 6)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -186,6 +191,27 @@ The new problems of `ae7420b04`, for all systems:
 |Integrals (16), over ℝ |12 |15 |16 |16
 |===
 
+The new problems of `1252ac12b`, for all systems. The two systems that were found as a bug are not among them, but are in
+the totals:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (18), over ℝ |16 |16 |15 |18
+|Equations (18), over ℂ |16 |16 |14 |17
+|Systems of equations (10), over ℝ |10 |5 |10 |10
+|Systems of equations (10), over ℂ |10 |5 |9 |8
+|Integrals (16), over ℝ |15 |16 |15 |16
+|===
+
+Over ℂ Mathematica gives `y = 1 - x` for `sin(x) = cos(y); x + y = 1`, which is wrong, with a warning that solutions may be
+missing.
+
+`∫ x exp(x^2)` became slower in `2d73f990a`, from 95 to 1200 ms, `∫ x^2 exp(x^3)` from 13 to 1900 ms, and `∫ x ln(x)^3` from
+40 to 400 ms, and `∫ x cos(ln(x))` was not found in time in `ae7420b04`. In `1252ac12b` they are as fast as before. Other
+speeds are the same.
+
 In `ae7420b04` Gröbner bases are calculated in the graded reverse lexicographic order, and converted by FGLM: cyclic-5
 from 154 to 14 ms, katsura-3 from 2.4 to 0.9 ms, and katsura-4, which was not finished in 10 s, in 15 ms.
 
@@ -212,9 +238,7 @@ found by Hensel lifting. In `5809d09e` that is done modulo primes.
 
 == Wrong answers
 
-Open:
-
-Solved:
+None are known. Solved:
 
 * `2^x * y = 12; x + ln(y) = 2 + ln(3)` gave `x = ln(3) - ln(12 · 2^(ln(y) - ln(3) - 2)) + 2` and a `y` with `y` in it, and
 not `x = 2, y = 3`. So did `exp(x) * y = 2; x + ln(y) = 1`, `{x = 2 - ln(2 y), y = 4 y / e²}`, which has no solutions, and
@@ -258,14 +282,17 @@ notation, like `6.000001·10⁶`.
 
 * In ℂ, `2^x * y = 12; x + ln(y) = 2 + ln(3)` and `2^x = y; x + ln(y) = 2` are not solved: `ln(2ˣ y)` is
 `x ln(2) + ln(y) + 2 π i k`, for an integer `k`.
-* `ln(x) / x = 1/5` is `x = -5 W(-1/5)`, with two real solutions, of `W` and `W₋₁`, and `x^2 * ln(x) = 2*x^2 - 1` is not
-solved either.
-* `∫ x exp(x^2)` became slower in `2d73f990a`, from 95 to 1200 ms, `∫ x^2 exp(x^3)` from 13 to 1900 ms, and `∫ x ln(x)^3`
-from 40 to 400 ms. `∫ x asin(x)^2` is not finished in 10 s. In `Integrator.power` a power of a function is now integrated by
-parts, which makes an integral that is integrated by parts again, and so on, until `MAX_DEPTH`, with more ways to do that
-at every step. Remembering integrals that could not be found, or are being calculated, would prevent it.
 * `ln(x) / x = 1/5` is not solved, but `ln(x) = x/5` is. The former becomes `x - 5 ln(x) = 0`.
 * `x^2 * ln(x) = 2*x^2 - 1`: with `u = x^2` it is `u ln(u) = 4 u - 2`, like `x * ln(x) = 2*x + 1`.
+* `x * exp(x^2) = 2`: squared it is `2 x^2 exp(2 x^2) = 8`, so `x = √(W(8) / 2)`. In ℂ the sign must be checked.
+* `(x + 7)^(1/3) = x + 1`: raise to the third power, as is done with square roots, and check the solutions.
+* `1 / (1 + x^(1/3))`: substitute `x^(1/3)`. `1 / (sqrt(x) + x^(1/3))` is the same with `x^(1/6)`.
+* `∫ x asin(x)^2` and `∫ x atan(x)^2` are not finished in 10 s. In `Integrator.power` a power of a function is integrated
+by parts, which makes an integral that is integrated by parts again, and so on, until `MAX_DEPTH`. Remembering integrals
+that could not be found, or are being calculated, would prevent it.
+* In ℂ `2^x + y = 10; y = 2^(x + 1) - 2` gives `y = 2^(2 i π n / ln(2) + 3) - 2`, which is 6, and `cosh(x) = 5/3` gives
+`-ln(1/3)`, which is `ln(3)`.
+* `∫ exp(x) ln(2 + exp(x))` has a superfluous constant, `- 2`.
 * `x^2 + x + y = 5; y^2 + x + y = 7` takes 2 s in ℝ, 7 s in ℂ, and is not finished in ℚ̄. A `Root` would be shorter.
 * `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 4 s.
 * `∫ x exp(x) / (x + 1)^2` is `exp(x) / (x + 1)`: by parts, with `1 / (x + 1)^2`. `∫ 1 / (x^2 + 4)^(5/2)` is like the one with `3/2`.
