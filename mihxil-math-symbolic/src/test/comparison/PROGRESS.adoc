@@ -316,7 +316,14 @@ smallest bases too, where that is shorter, like those of systems, so it is `√(
 some `x`, and `u exp(2 u) = 4` has a solution for every branch of the Lambert W function, of which the square roots must
 be checked.
 * In ℂ, `2^x * y = 12; x + ln(y) = 2 + ln(3)` and `2^x = y; x + ln(y) = 2` are not solved: `ln(2ˣ y)` is
-`x ln(2) + ln(y) + 2 π i k`, for an integer `k`.
+`x ln(2) + ln(y) + 2 π i k`, for an integer `k`. Solved: `bySubstitution` took `2ˣ` and `ln(y)` as independent
+unknowns; now, if that fails, `y = 12 / 2ˣ` is substituted (a variable only in sums, products, quotients and integer
+powers), and `ln(c eᵘ) = ln(c) + u + 2 π i m` is solved for each `m`. Only `m = 0` gives solutions, as worked out by
+hand: `{{x = 2, y = 3}}` and `{{x = 2 / (ln(2) + 1), y = 2^(2 / (ln(2) + 1))}}`. On the way: `positive` of the `Solver`
+was always false of complex numbers, and the multiplication of complex numbers is `OPERATION`.
+* `y = x^2; x + ln(y) = 1`, that is `x + ln(x²) = 1`, was not solved in ℝ nor ℂ. Solved with `ln(x²) = 2 ln|x|` in ℝ
+(`x = 1`), and `ln(x²) = 2 ln(x) + 2 π i m` in ℂ, also without `ln(x)` in the equation (`x = 1` and
+`x = 2 W₀,₋₁(-√e / 2)`, checked to be all, by the branches and by Newton's method from a grid).
 * `∫ x^2 atan(x)^2` and `∫ atan(x)^2`, which are not elementary, now fail in about 1 s (they took more than 120 s and
 33 s), since the `Integrator` remembers the integrals it found, could not find, or is calculating, also those of
 substitutions that lead back to the same integral. Most of what is left is trying substitutions that don't help.

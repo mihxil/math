@@ -238,6 +238,7 @@ class SolverTest {
         "asin(x) = acos(x)               | {x = √2 / 2}",
         "asin(x) + acos(x) = x           | {x = π / 2}",
         "ln(x) * ln(x^2) = 8             | {x = -i exp(√(16 - π²) / 2), x = -i exp(-√(16 - π²) / 2), x = 1 / e², x = e²}",
+        "x + ln(x^2) = 1                 | {x = 2 W₋₁(-exp(1 / 2) / 2), x = 2 W₀(-exp(1 / 2) / 2), x = 1}",
         "ln(x) = 4 - x^2                 | {x = -√(2 W₁(2 e⁸)) / 2, x = -√(2 W₋₁(2 e⁸)) / 2, x = √(2 W₀(2 e⁸)) / 2}",
         "ln(x) / x = 1/5                 | {x = -5 W₀(-1 / 5), x = -5 W₋₁(-1 / 5)}",
         "(x + 7)^(1/3) = x + 1           | {x = 1}",
@@ -315,6 +316,8 @@ class SolverTest {
         "x^x = 4               | {x = (2i π n + ln(4)) / W₀(2i π n + ln(4))}",
         "x^x = 4/5             | {x = ln(4 / 5) / W₋₁(ln(4 / 5)), x = (2i π n + ln(4 / 5)) / W₀(2i π n + ln(4 / 5))}",
         "x + ln(exp(x)) = 2    | {x = 1 - i π, x = 1}",
+        "x + ln(12 / 2^x) = 2 + ln(3) | {x = 2}",
+        "x + ln(3 * 2^x) = 2   | {x = (2 - ln(3)) / (ln(2) + 1)}",
     })
     void complexPowerOfItself(String equation, String expected) {
         Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
@@ -561,6 +564,8 @@ class SolverTest {
         "(x + 1) * ln(x + 1) = 2       | {x = 2 / W(2) - 1}",
         "x * ln(x) = 2*x + 1           | {x = 1 / W(1 / e²)}",
         "ln(x) * ln(x^2) = 8           | {x = 1 / e², x = e²}",
+        "x + ln(x^2) = 1               | {x = 1}",
+        "x^2 + ln(x^2) = 1             | {x = -1, x = 1}",
         "ln(x) * ln(x^3) = 12          | {x = 1 / e², x = e²}",
         "ln(x^2) * ln(x^4) = 8         | {x = -e, x = -1 / e, x = 1 / e, x = e}",
         "ln(x^2) * ln(x^3) = 6         | {x = 1 / e, x = e}",
@@ -653,6 +658,7 @@ class SolverTest {
         "sin(x) + y = 1; sin(x) - y = 0                | {{x = π / 6 + 2 π n, y = 1 / 2}, {x = 5 π / 6 + 2 π n, y = 1 / 2}}",
         "x^2 * y = 4; ln(x) + y = 1                    | {}",
         "2^x * y = 12; x + ln(y) = 2 + ln(3)           | {{x = 2, y = 3}}",
+        "y = x^2; x + ln(y) = 1                        | {{x = 1, y = 1}}",
         "2^x = y; x + ln(y) = 2                        | {{x = 2 / (ln(2) + 1), y = exp(2 ln(2) / (ln(2) + 1))}}",
         "exp(x) * y = 2; x + ln(y) = 1                 | {}",
     })
@@ -683,6 +689,10 @@ class SolverTest {
         "2^x + y = 10; y = 2^(x + 1) - 2      | {{x = 2 + 2i π n / ln(2), y = 6}}, n ∈ ℤ",
         "2^x = y; 4^x = y + 12                | {{x = (ln(3) + i π) / ln(2) + 2i π n / ln(2), y = -3}, {x = 2 + 2i π n / ln(2), y = 4}}, n ∈ ℤ",
         "y*exp(x) = 2; y = x + 1              | {{x = Wₙ(2 e) - 1, y = 2 exp(1 - Wₙ(2 e))}}, n ∈ ℤ",
+        "2^x = y; x + ln(y) = 2               | {{x = 2 / (ln(2) + 1), y = 2^(2 / (ln(2) + 1))}}",
+        "2^x * y = 12; x + ln(y) = 2 + ln(3)  | {{x = 2, y = 3}}",
+        "exp(x) * y = 2; x + ln(y) = 1        | {}",
+        "y = x^2; x + ln(y) = 1               | {{x = 2 W₋₁(-exp(1 / 2) / 2), y = 4 W₋₁(-exp(1 / 2) / 2)²}, {x = 2 W₀(-exp(1 / 2) / 2), y = 4 W₀(-exp(1 / 2) / 2)²}, {x = 1, y = 1}}",
         "5*y^2 - 2*y + 1 = 0; x = y          | {{x = (1 - 2i) / 5, y = (1 - 2i) / 5}, {x = (1 + 2i) / 5, y = (1 + 2i) / 5}}",
         "x^2 + y^2 = 1; x + 2*y = 3           | {{x = (3 - 4i) / 5, y = (6 + 2i) / 5}, {x = (3 + 4i) / 5, y = (6 - 2i) / 5}}",
         "tan(x) = 1; x + y = 3                | {{x = π / 4 + π n, y = 3 - π n - π / 4}}, n ∈ ℤ",

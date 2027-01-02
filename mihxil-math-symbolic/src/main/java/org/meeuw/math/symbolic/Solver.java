@@ -345,18 +345,39 @@ public final class Solver<E extends AlgebraicElement<E>> {
         List<Equation<F>> relevant = logarithmsOfProducts(equations.stream()
             .filter(e -> !vanishesIdentically(e, structure))
             .toList(), variables, structure);
-        List<List<Equation<F>>> result = new ArrayList<>();
         if (variables.size() == 1) {
-            result.addAll(inOneVariable(relevant, variables.get(0), structure, integers));
-        } else {
-            Optional<List<List<Equation<F>>>> separately = oneVariableFirst(relevant, variables, structure, depth, integers);
-            if (separately.isPresent()) {
-                result.addAll(separately.get());
-            } else {
-                result.addAll(bySubstitution(relevant, variables, structure, depth, integers));
+            return checked(inOneVariable(relevant, variables.get(0), structure, integers), equations, variables, structure)
+                .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + equations + " exactly"));
+        }
+        Optional<List<List<Equation<F>>>> separately = oneVariableFirst(relevant, variables, structure, depth, integers);
+        if (separately.isPresent()) {
+            return checked(separately.get(), equations, variables, structure)
+                .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + equations + " exactly"));
+        }
+        UnsupportedOperationException unsolved = new UnsupportedOperationException("Can't solve " + equations + " exactly");
+        try {
+            Optional<List<List<Equation<F>>>> checked = checked(bySubstitution(relevant, variables, structure, depth, integers), equations, variables, structure);
+            if (checked.isPresent()) {
+                return checked.get();
+            }
+        } catch (UnsupportedOperationException e) {
+            unsolved = e;
+        }
+        Optional<List<List<Equation<F>>>> eliminated = eliminated(relevant, variables, structure, depth, integers);
+        if (eliminated.isPresent()) {
+            Optional<List<List<Equation<F>>>> checked = checked(eliminated.get(), equations, variables, structure);
+            if (checked.isPresent()) {
+                return checked.get();
             }
         }
-        // checked in the equations themselves
+        throw unsolved;
+    }
+
+    /**
+     * The solutions that are solutions of the equations themselves, see {@link #transcendental}, or empty if there
+     * are none, but some that are not solved, like {@code y = 4 y / e²}.
+     */
+    private static <F extends AlgebraicElement<F>> Optional<List<List<Equation<F>>>> checked(List<List<Equation<F>>> result, List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure) {
         List<List<Equation<F>>> checked = new ArrayList<>();
         boolean unsolved = false;
         for (List<Equation<F>> solution : result) {
@@ -378,10 +399,89 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         if (unsolved && checked.isEmpty()) {
-            throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
+            return Optional.empty();
         }
         checked.sort(Solver::compare);
-        return checked;
+        return Optional.of(checked);
+    }
+
+    /**
+     * If {@link #bySubstitution} can't solve them: the solutions with a variable that is in one of the equations only in
+     * sums, products, quotients and integer powers, like {@code y} of {@code 2^x y = 12}, solved from it, without
+     * integers, and substituted in the others, which are then solved for the other variables. As the unknowns of
+     * {@link #bySubstitution} are independent, they don't have that {@code ln(y)} is the logarithm of {@code y}, while
+     * with {@code y = 12 / 2ˣ}, {@code x + ln(y) = 2 + ln(3)} is an equation in {@code x} alone. Empty if there is no
+     * such variable, or it can't be solved like that. Our choice.
+     */
+    private static <F extends AlgebraicElement<F>> Optional<List<List<Equation<F>>>> eliminated(List<Equation<F>> equations, List<String> variables,
+                                                                                              AlgebraicStructure<F> structure, int depth, List<String> integers) {
+        for (Equation<F> equation : equations) {
+            for (String variable : variables) {
+                if (!Simplifier.contains(new BinaryOperation<>(SUBTRACTION, equation.left(), equation.right()), v -> v.getName().equals(variable))
+                    || !algebraicIn(equation.left(), variable, structure) || !algebraicIn(equation.right(), variable, structure)) {
+                    continue;
+                }
+                try {
+                    Solutions<F> values = solve(equation, variable, structure);
+                    if (!values.integers().isEmpty() || values.equations().isEmpty()) {
+                        continue;
+                    }
+                    List<String> others = variables.stream().filter(v -> !v.equals(variable)).toList();
+                    List<List<Equation<F>>> result = new ArrayList<>();
+                    for (Equation<F> value : values.equations()) {
+                        List<Equation<F>> rest = equations.stream()
+                            .filter(e -> e != equation)
+                            .map(e -> new Equation<>(Simplifier.substitute(e.left(), variable, value.right()), Simplifier.substitute(e.right(), variable, value.right())))
+                            .toList();
+                        for (List<Equation<F>> solution : transcendental(rest, others, structure, depth + 1, integers)) {
+                            Map<String, Expression<F>> known = new LinkedHashMap<>();
+                            solution.forEach(e -> known.put(((Variable<F>) e.left()).getName(), e.right()));
+                            known.put(variable, Simplifier.simplify(substitute(value.right(), known), structure));
+                            List<Equation<F>> complete = new ArrayList<>();
+                            for (String v : variables) {
+                                complete.add(new Equation<>(new Variable<>(v, () -> {
+                                    throw new IllegalStateException("No value for " + v);
+                                }), known.get(v)));
+                            }
+                            result.add(complete);
+                        }
+                    }
+                    return Optional.of(result);
+                } catch (RuntimeException e) {
+                    // not like this
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Whether the variable is in the expression only in sums, products, quotients and integer powers, and not in a
+     * function, or an exponent, see {@link #eliminated}.
+     */
+    private static <F extends AlgebraicElement<F>> boolean algebraicIn(Expression<F> expression, String variable, AlgebraicStructure<F> structure) {
+        if (expression instanceof BinaryOperation<F> binary) {
+            AlgebraicBinaryOperator operator = binary.getOperator();
+            if (operator == ADDITION || operator == SUBTRACTION || Simplifier.isMultiplication(operator, structure) || operator == DIVISION) {
+                return algebraicIn(binary.getLeft(), variable, structure) && algebraicIn(binary.getRight(), variable, structure);
+            }
+            if (binary instanceof IntPowerOperation<F> || operator == POWER) {
+                OptionalDouble exponent = Simplifier.contains(binary.getRight(), v -> true) ? OptionalDouble.empty() : doubleValue(binary.getRight());
+                if (exponent.isPresent() && exponent.getAsDouble() == Math.rint(exponent.getAsDouble())) {
+                    return algebraicIn(binary.getLeft(), variable, structure);
+                }
+            }
+        }
+        if (expression instanceof UnaryOperation<F> unary && unary.getOperator() == NEGATION) {
+            return algebraicIn(unary.getOperand(), variable, structure);
+        }
+        return expression instanceof Variable<F> || !Simplifier.contains(expression, v -> v.getName().equals(variable));
+    }
+
+    private static <F extends AlgebraicElement<F>> OptionalDouble doubleValue(Expression<F> expression) {
+        Optional<ComplexNumber> approximation = Simplifier.approximation(expression);
+        return approximation.isPresent() && approximation.get().getImaginary().doubleValue() == 0
+            ? OptionalDouble.of(approximation.get().getReal().doubleValue()) : OptionalDouble.empty();
     }
 
     /**
@@ -2212,7 +2312,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * {@code k}; not {@code ln(u v)}, nor even powers, of which both may be negative, unless {@code ln(u)} is in the
      * expression too, so that {@code u} must be positive: {@code ln(x) ln(x²)} is {@code 2 ln(x)²}. Likewise
      * {@code ln(uᵏ) = (k / m) ln(uᵐ)}, if {@code ln(uᵐ)} is in it, and {@code m} is odd, or both are even:
-     * {@code ln(x²) ln(x⁴)} is {@code 2 ln(x²)²}. So
+     * {@code ln(x²) ln(x⁴)} is {@code 2 ln(x²)²}. Else {@code ln(uᵏ) = k ln|u|} for an even {@code k}, so that
+     * {@code x + ln(x²) = 1} is {@code x + 2 ln|x| = 1}. So
      * {@code ln(2 √(1 / y))} is {@code ln(2) - ln(y) / 2}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Logarithmic_identities">Wikipedia: Logarithm, Logarithmic identities</a>
@@ -2275,6 +2376,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
                             return new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(DIVISION, power.getRight(), p.getRight()), new UnaryOperation<>(LN, other));
                         }
                     }
+                    boolean otherPowers = positive.stream().anyMatch(other -> !other.equals(simplified(u))
+                        && other instanceof BinaryOperation<E> p && (p instanceof IntPowerOperation<E> || p.getOperator() == POWER)
+                        && simplified(p.getLeft()).equals(base));
+                    if (!otherPowers && k.getAsDouble() != 0 && k.getAsDouble() % 2 == 0) {
+                        // ln(uᵏ) = k ln|u|, for an even k, for every u ≠ 0
+                        return new BinaryOperation<>(MULTIPLICATION, power.getRight(), new UnaryOperation<>(LN, new FunctionApplication<>(BasicFunction.ABS, power.getLeft())));
+                    }
                 }
             }
             if (u instanceof BinaryOperation<E> binary && (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION)) {
@@ -2307,11 +2415,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * Of complex numbers, the solutions if the expression has the logarithm of {@code u} and of a power {@code uᵏ} of
-     * it: {@code ln(uᵏ) = k ln(u) + 2 π i m}, for the integer {@code m} of which the imaginary part is in
+     * Of complex numbers, the solutions if the expression has the logarithm of a power {@code uᵏ}:
+     * {@code ln(uᵏ) = k ln(u) + 2 π i m}, for the integer {@code m} of which the imaginary part is in
      * {@code (-π, π]}, which is one with {@code |m| ≤ k / 2}. The equation is solved for each of those, and its
      * solutions are those that are solutions of the equation itself. So {@code ln(x) ln(x²) = 8} has {@code x = e²},
-     * {@code x = 1 / e²}, and, with {@code m = ±1}, two more.
+     * {@code x = 1 / e²}, and, with {@code m = ±1}, two more, and {@code x + ln(x²) = 1} is {@code x + 2 ln(x) = 1},
+     * or {@code x + 2 ln(x) ± 2 π i = 1}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm#Logarithms_of_powers">Wikipedia: Complex logarithm</a>
      */
@@ -2324,8 +2433,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         Set<Expression<E>> arguments = new HashSet<>();
         logarithmArguments(difference, arguments);
         for (Expression<E> argument : arguments) {
-            if (!(argument instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER))
-                || !arguments.contains(simplified(power.getLeft()))) {
+            if (!(argument instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER))) {
                 continue;
             }
             OptionalDouble k = realValue(power.getRight());
@@ -2356,7 +2464,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
 
     /**
      * Of complex numbers, the solutions if the expression has the logarithm of an exponential {@code ln(eᵘ)}, which is
-     * {@code u + 2 π i m}, for the integer {@code m} with which its imaginary part is in {@code (-π, π]}. The equation is
+     * {@code u + 2 π i m}, for the integer {@code m} with which its imaginary part is in {@code (-π, π]}, or of an
+     * exponential times or divided by a positive number {@code c}, like {@code ln(c eᵘ) = ln(c) + u + 2 π i m}. The equation is
      * solved for each {@code m} from {@code -MAX_PERIOD} to {@code MAX_PERIOD}, and its solutions are those that are
      * solutions of the equation itself. So {@code x + ln(eˣ) = 2} has {@code x = 1} and, with {@code m = 1},
      * {@code x = 1 - π i}, as {@code ln(e^(1 - π i)) = ln(-e) = 1 + π i}. If {@code m = ±MAX_PERIOD} still gives a
@@ -2375,7 +2484,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         if (kernel.isEmpty()) {
             return Optional.empty();
         }
-        Expression<E> u = ((UnaryOperation<E>) kernel.get().getOperand()).getOperand();
+        Expression<E> u = exponent(kernel.get().getOperand()).orElseThrow();
         List<Expression<E>> result = new ArrayList<>();
         try {
             for (long m = -MAX_PERIOD; m <= MAX_PERIOD; m++) {
@@ -2405,11 +2514,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * A logarithm {@code ln(eᵘ)} in the expression, of which {@code u} has the variable.
+     * A logarithm {@code ln(eᵘ)} in the expression, of which {@code u} has the variable, or of {@code c eᵘ},
+     * {@code eᵘ / c} or {@code c / eᵘ}, for a positive {@code c}, see {@link #exponent}.
      */
     private Optional<UnaryOperation<E>> logarithmOfExponential(Expression<E> expression) {
         if (expression instanceof UnaryOperation<E> unary) {
-            if (unary.getOperator() == LN && unary.getOperand() instanceof UnaryOperation<E> exp && exp.getOperator() == EXP && hasVariable(exp.getOperand())) {
+            if (unary.getOperator() == LN && exponent(unary.getOperand()).isPresent()) {
                 return Optional.of(unary);
             }
             return logarithmOfExponential(unary.getOperand());
@@ -2423,14 +2533,45 @@ public final class Solver<E extends AlgebraicElement<E>> {
         return Optional.empty();
     }
 
+    /**
+     * Of {@code eᵘ}, {@code c eᵘ}, {@code eᵘ / c} or {@code c / eᵘ}, for a positive number {@code c} and a {@code u} with
+     * the variable, the logarithm but for the multiple of {@code 2 π i}: {@code u}, {@code ln(c) + u},
+     * {@code u - ln(c)} or {@code ln(c) - u}, as the logarithm of a positive number is real.
+     */
+    private Optional<Expression<E>> exponent(Expression<E> argument) {
+        if (argument instanceof UnaryOperation<E> exp && exp.getOperator() == EXP && hasVariable(exp.getOperand())) {
+            return Optional.of(exp.getOperand());
+        }
+        if (argument instanceof BinaryOperation<E> binary && (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION)) {
+            Expression<E> left = binary.getLeft();
+            Expression<E> right = binary.getRight();
+            if (!hasVariable(left) && positive(left)) {
+                Expression<E> lnC = new UnaryOperation<>(LN, left);
+                return exponent(right)
+                    .filter(u -> right instanceof UnaryOperation<E>)
+                    .map(u -> binary.getOperator() == MULTIPLICATION ? new BinaryOperation<>(ADDITION, lnC, u) : new BinaryOperation<>(SUBTRACTION, lnC, u));
+            }
+            if (!hasVariable(right) && positive(right)) {
+                Expression<E> lnC = new UnaryOperation<>(LN, right);
+                return exponent(left)
+                    .filter(u -> left instanceof UnaryOperation<E>)
+                    .map(u -> binary.getOperator() == MULTIPLICATION ? new BinaryOperation<>(ADDITION, u, lnC) : new BinaryOperation<>(SUBTRACTION, u, lnC));
+            }
+        }
+        return Optional.empty();
+    }
+
     @SuppressWarnings("unchecked")
     private Optional<Expression<E>> imaginaryUnit() {
         return structure instanceof AbstractComplexNumbers<?, ?, ?, ?> complexNumbers && !(structure instanceof ScalarField<?, ?>)
             ? Optional.of(new Value<>((E) complexNumbers.i())) : Optional.empty();
     }
 
+    /**
+     * Whether the expression is a positive real number, also as a complex number.
+     */
     private boolean positive(Expression<E> expression) {
-        OptionalDouble value = value(expression);
+        OptionalDouble value = realValue(expression);
         return value.isPresent() && value.getAsDouble() > 0;
     }
 
