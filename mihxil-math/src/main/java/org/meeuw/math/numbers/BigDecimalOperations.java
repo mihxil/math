@@ -543,6 +543,26 @@ public class BigDecimalOperations implements UncertaintyNumberOperations<BigDeci
         return MathContextConfiguration.get().getContext();
     }
 
+    /**
+     * The values may have thousands of digits, as the operations on them are exact. Squares of those are far more
+     * than an uncertainty needs, and make {@link BigDecimal#sqrt(MathContext)} very slow (before java 21 at least): they are rounded first.
+     */
+    @Override
+    public BigDecimal productUncertainty(BigDecimal a, BigDecimal da, BigDecimal b, BigDecimal db) {
+        int precision = uncertaintyContext().getPrecision();
+        if (precision == 0) {
+            return UncertaintyNumberOperations.super.productUncertainty(a, da, b, db);
+        }
+        MathContext rounding = new MathContext(precision + 10, RoundingMode.HALF_EVEN);
+        return UncertaintyNumberOperations.super.productUncertainty(
+            rounded(a, rounding), rounded(da, rounding), rounded(b, rounding), rounded(db, rounding));
+    }
+
+    private static BigDecimal rounded(BigDecimal value, MathContext context) {
+        // the bit length is cheap, the precision is not
+        return value.unscaledValue().bitLength() > 4L * context.getPrecision() ? value.round(context) : value;
+    }
+
     public MathContext uncertaintyContext() {
         return MathContextConfiguration.get().getUncertaintyContext();
     }

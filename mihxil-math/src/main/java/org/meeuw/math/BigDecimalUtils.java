@@ -26,7 +26,8 @@ public final class BigDecimalUtils {
         if (scale <= 0) { // whole number
             return ZERO;
         }
-        if (bigDecimal.remainder(ONE).compareTo(ZERO) == 0) {
+        // an integer is divisible by 2^scale, which is cheap to rule out, unlike the remainder of a huge number
+        if (bigDecimal.signum() == 0 || bigDecimal.unscaledValue().getLowestSetBit() >= scale && bigDecimal.remainder(ONE).signum() == 0) {
             // an integer too
             return ZERO;
         }

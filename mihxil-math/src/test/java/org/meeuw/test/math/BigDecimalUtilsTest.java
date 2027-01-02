@@ -44,7 +44,10 @@ public class BigDecimalUtilsTest {
 
         assertThat(BigDecimalUtils.uncertaintyForBigDecimal(new BigDecimal("0.123456"), new MathContext(2))).isEqualTo(new BigDecimal("0.01"));
 
-
+        // integers with a fractional scale have no rounding uncertainty
+        assertThat(BigDecimalUtils.uncertaintyForBigDecimal(new BigDecimal("0.00"), MathContext.DECIMAL128)).isEqualTo(BigDecimal.ZERO);
+        assertThat(BigDecimalUtils.uncertaintyForBigDecimal(new BigDecimal("2.50"), MathContext.DECIMAL128)).isNotEqualTo(BigDecimal.ZERO);
+        assertThat(BigDecimalUtils.uncertaintyForBigDecimal(new BigDecimal("4.00"), MathContext.DECIMAL128)).isEqualTo(BigDecimal.ZERO);
     }
 
 }
