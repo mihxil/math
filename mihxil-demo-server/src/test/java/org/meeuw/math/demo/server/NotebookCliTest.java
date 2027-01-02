@@ -52,6 +52,45 @@ class NotebookCliTest {
     }
 
     @Test
+    void helpHasTheTips() throws IOException {
+        String help = main("--help");
+        assertThat(help)
+            .contains("  - D[x^2 * sin(x), x] is the derivative to x, and they can be nested: D[D[x^3, x], x]\n")
+            .contains("Expand[...] multiplies it out")
+            .doesNotContain("Clicking an output")
+            .doesNotContain("$")
+            .doesNotContain("`");
+        assertThat(help.substring(0, help.indexOf("Commands:")).lines()).allMatch(line -> line.length() <= 100);
+    }
+
+    @Test
+    void examples() throws IOException {
+        assertThat(run("""
+            :examples
+            """)).contains("  1  2 x (x + 1) - x^2")
+            .contains("multiplied out and collected")
+            .doesNotContain("in ℚ̄");
+        assertThat(run("""
+            :field algebraic
+            :examples
+            """)).contains("in ℚ̄: exact square roots").doesNotContain("sin² + cos² = 1");
+    }
+
+    @Test
+    void enterExample() throws IOException {
+        assertThat(run("""
+            :example 2
+            :example 999
+            :example x
+            """)).isEqualTo("""
+            In[1]:= x / 3 + x / 6
+            Out[1]= x / 2
+            There is no example 999, see :examples
+            There is no example x, see :examples
+            """);
+    }
+
+    @Test
     void unknownOption() throws IOException {
         assertThat(main("--fields", "real")).isEqualTo("Unknown option, or value, --fields, see --help\n");
     }

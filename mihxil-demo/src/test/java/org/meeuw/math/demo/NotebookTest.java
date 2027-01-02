@@ -15,6 +15,9 @@
  */
 package org.meeuw.math.demo;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -308,5 +311,60 @@ class NotebookTest {
     @Test
     void arguments() {
         assertThat(Notebook.arguments("f[a, b], (c, d), e")).containsExactly("f[a, b]", " (c, d)", " e");
+    }
+
+    @Test
+    void examplesCanBeEntered() {
+        for (Notebook.Example example : Notebook.EXAMPLES) {
+            for (String field : Notebook.FIELDS.keySet()) {
+                if (example.applies(field)) {
+                    assertThatCode(() -> Notebook.evaluate(example.input(), field))
+                        .as(example.input() + " in " + field)
+                        .doesNotThrowAnyException();
+                }
+            }
+        }
+    }
+
+    @Test
+    void examplesOfFields() {
+        Notebook.Example realOnly = new Notebook.Example("sin(x)", "", "real");
+        assertThat(realOnly.applies("real")).isTrue();
+        assertThat(realOnly.applies("complex")).isTrue();
+        assertThat(realOnly.applies("algebraic")).isFalse();
+        assertThat(realOnly.applies("real-algebraic")).isFalse();
+        Notebook.Example algebraic = new Notebook.Example("i", "", "algebraic");
+        assertThat(algebraic.applies("algebraic")).isTrue();
+        assertThat(algebraic.applies("real")).isFalse();
+    }
+
+    @Test
+    void tipsCanBeTried() {
+        Matcher tries = Pattern.compile("\\$(?:([a-z-]+)\\|)?([^$]+)\\$").matcher("");
+        int count = 0;
+        for (Notebook.Tip tip : Notebook.TIPS) {
+            tries.reset(tip.text());
+            while (tries.find()) {
+                String field = tries.group(1) == null ? "real" : tries.group(1);
+                assertThat(Notebook.FIELDS).containsKey(field);
+                assertThatCode(() -> Notebook.evaluate(tries.group(2), field))
+                    .as(tries.group(2) + " in " + field)
+                    .doesNotThrowAnyException();
+                count++;
+            }
+        }
+        assertThat(count).isGreaterThan(20);
+    }
+
+    @Test
+    void plainTip() {
+        assertThat(Notebook.plain("`D[...]` is like $D[x^2, x]$, and $algebraic|sqrt(-4)$ is `2 i`"))
+            .isEqualTo("D[...] is like D[x^2, x], and sqrt(-4) is 2 i");
+    }
+
+    @Test
+    void tipsAndExamplesAsJson() {
+        assertThat(Notebook.tips()).startsWith("[\"$D[x^2 * sin(x), x]$").endsWith("\"]");
+        assertThat(Notebook.examples()).startsWith("[{\"input\":\"2 x (x + 1) - x^2\",\"description\":\"multiplied out and collected\",\"field\":null}");
     }
 }

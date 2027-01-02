@@ -89,6 +89,170 @@ public class Notebook {
         "algebraic", ComplexAlgebraicNumbers.INSTANCE
     );
 
+    /**
+     * A tip for the user. Its text has code between backticks, and examples that can be tried between dollars, like
+     * {@code $D[x^2, x]$}: that are entered when clicked on the page. An example about another field than the real
+     * numbers starts with its name and a bar, like {@code $algebraic|sqrt(2) * sqrt(8)$}.
+     *
+     * @param text     the text, with that markup, see {@link #plain(String)}
+     * @param pageOnly whether it is only of use in the page, not on the command line
+     * @since 1.1
+     */
+    public record Tip(String text, boolean pageOnly) {
+    }
+
+    /**
+     * An example input, to be chosen from a list.
+     *
+     * @param input       what is entered
+     * @param description what it shows, possibly empty
+     * @param field       {@code null} if it is for any field. {@code real} if it needs functions like {@code sin}, so
+     *                    that it is not for the algebraic numbers. Otherwise, the name of the only field it is
+     *                    about, see {@link #FIELDS}
+     * @since 1.1
+     */
+    public record Example(String input, String description, String field) {
+
+        /**
+         * Whether it makes sense when the numbers are of the given field.
+         */
+        public boolean applies(String to) {
+            if ("real".equals(field)) {
+                return !to.contains("algebraic");
+            }
+            return field == null || field.equals(to);
+        }
+    }
+
+    /**
+     * The tips about what can be entered. They are shown in the page, and by the command line, see {@link #tips()}.
+     */
+    public static final List<Tip> TIPS = List.of(
+        tip("$D[x^2 * sin(x), x]$ is the derivative to `x`, and they can be nested: $D[D[x^3, x], x]$"),
+        tip("$Integrate[x * exp(x), x]$ is an integral to `x` (without a constant), of quotients of polynomials, like $Integrate[1 / (x^2 + 1), x]$, of elementary functions, also times polynomials, of products of sines, cosines and exponentials, like $Integrate[exp(x) * sin(x), x]$, and of square roots of quadratics, like $Integrate[1 / sqrt(1 - x^2), x]$"),
+        tip("`Expand[...]` multiplies it out, like $Expand[(x + 1)^3]$, and `Factor[...]` makes a product of factors of it, like $Factor[x^3 - x]$"),
+        tip("`Together[...]` makes one fraction of it, like $Together[1 / x + 1 / (x + 1)]$"),
+        tip("`TrigExpand[...]` expands sines and cosines of sums and multiples, like $TrigExpand[sin(3 * x)]$, and `TrigReduce[...]` makes products and powers of them into multiple angles, like $TrigReduce[sin(x)^2]$"),
+        tip("`Solve[...]` gives the solutions of an equation, like $Solve[x^2 = 5]$: of real numbers the real ones, in ℚ̄ also the complex ones, like those of $Solve[x^3 = 2]$. With more variables, say for which: $Solve[a x^2 + b x + c = 0, x]$, and with functions, like $Solve[sin(x) = 1/2]$, of which there are infinitely many solutions. Systems of polynomial equations are solved too, in braces, like $Solve[{x^2 + y^2 = 1, x = y}]$, or with the variables to solve it for, like $Solve[{x + y = a, x - y = b}, {x, y}]$"),
+        tip("`N[...]` gives the value, if there are no variables, like $N[sin(pi / 4)]$"),
+        tip("`Plot[...]` draws it, like $Plot[sin(x)]$ (from -5 to 5), or more at once, in a range: $Plot[{sin(x), cos(x)}, {x, 0, 2 * pi}]$. On the command line it is written to a file"),
+        tip("Factors can be multiplied without `*`, like in $2 x (x + 1)$, but `2 -x` is a subtraction."),
+        tip("`%` is the last output, `%%` the one before, and `%3` is `Out[3]`."),
+        new Tip("Clicking an output also enters it, and so does clicking an underlined example here.", true),
+        new Tip("The arrow keys bring back what was entered before.", true),
+        tip("The numbers are real, or, if you choose ℚ̄ (`algebraic`), algebraic: then `i` is the imaginary unit, numbers and their square roots are exact, like $algebraic|sqrt(2) * sqrt(8)$, which is `4`, and $algebraic|sqrt(-4)$, which is `2 i`, and they are written with square roots and `i`, and other roots, like $algebraic|2^(1 / 3)$, which is `∛2`. `Factor` then also splits into factors of degree 1, like $algebraic|Factor[x^2 + 1]$, `Solve` gives the roots of cubics also with cube roots of complex numbers, like those of $algebraic|Solve[x^3 - 3 x + 1 = 0]$, and `N` gives their values, like $algebraic|N[(-1/2 + sqrt(3) i/2)^(1/3) + (-1/2 - sqrt(3) i/2)^(1/3)]$. There are no functions like `sin` then."),
+        tip("If you choose 𝔸ᵣ (`real-algebraic`), the numbers are the real algebraic numbers: exact too, but without `i`, so $real-algebraic|Solve[x^2 + 1 = 0]$ has no solutions, and $real-algebraic|Solve[x^5 = x + 1]$ has only one, which `N` calculates: $real-algebraic|N[Root[α^5 - α - 1, 1]]$."),
+        tip("If you choose ℂ (`complex`), the numbers are complex, with `i`, like $complex|(1 + 2 i)^2$, but not exact, as in ℝ, and there are functions like `sin` and `exp`. `Solve` then gives all roots, like those of $complex|Solve[x^3 = 2]$.")
+    );
+
+    /**
+     * Examples of what can be entered, to choose from.
+     */
+    public static final List<Example> EXAMPLES = List.of(
+        example("2 x (x + 1) - x^2", "multiplied out and collected"),
+        example("x / 3 + x / 6", ""),
+        example("x * x^2 / x", ""),
+        real("x * sin(x)^2 + x * cos(x)^2", "sin² + cos² = 1"),
+        example("(x^3 - x) / (x^2 + x)", "common factors cancelled"),
+        example("D[x^3 - 2 * x, x]", "a derivative"),
+        real("D[x * sin(x), x]", "the product rule"),
+        example("D[x / (x + 1), x]", "the quotient rule"),
+        real("D[exp(-x^2 / 2), x]", "the chain rule"),
+        example("D[x^x, x]", ""),
+        real("D[D[sin(x) * cos(x), x], x]", "a second derivative"),
+        example("D[a x^2 + b x + c, a]", "to another variable"),
+        real("Integrate[x^2 * sin(x), x]", "an integral"),
+        example("Integrate[1 / (x^2 - 1), x]", "an integral by partial fractions"),
+        real("Integrate[x exp(x^2), x]", "an integral by substitution"),
+        example("Integrate[x / (x^4 - 2), x]", "an integral with algebraic numbers"),
+        example("Integrate[1 / (x^3 + x + 1), x]", "an integral as a sum over roots"),
+        example("Expand[(x + 1)^3]", "multiplied out"),
+        example("Factor[x^4 - 1]", "factors"),
+        example("Factor[x^4 + 4]", "irreducible factors"),
+        example("Factor[x^3 - x * y^2]", "factors of more variables"),
+        example("Together[1 / x + 1 / (x + 1)]", "one fraction"),
+        example("Solve[x^2 - x = 1]", "solutions of an equation"),
+        example("Solve[a x^2 + b x + c = 0, x]", "the quadratic formula"),
+        real("Solve[sqrt(x + 1) = x - 1]", "an equation with a square root"),
+        real("Solve[sin(2 x) = 1]", "a trigonometric equation"),
+        real("Solve[x^3 - 3 x + 1 = 0]", "a cubic with three real roots"),
+        real("Solve[exp(2 x) - 3 exp(x) + 2 = 0]", "an equation in exp(x)"),
+        example("Solve[{x^2 + y^2 = 4, x^2 - y = 2}]", "a system of equations"),
+        new Example("Solve[x^4 = 16]", "in ℚ̄: complex solutions", "algebraic"),
+        new Example("Solve[x^3 = 1]", "in ℂ: the roots of unity", "complex"),
+        new Example("Solve[x^6 = 2]", "in 𝔸ᵣ: only real solutions", "real-algebraic"),
+        real("N[sqrt(2) * pi]", "a value"),
+        example("sqrt(8 * x^2) / (sqrt(2) - 1)", "square roots taken out"),
+        example("16^(1 / 3) * 4^(1 / 3) + 2^(-1 / 3)", "cube roots"),
+        real("exp(2 * ln(x) + y)", "e to the power of a logarithm"),
+        real("sin(pi - x) + cos(5 * pi / 12)", "exact trigonometric values"),
+        real("exp(x)^2 * exp(-x) * x^y / x", "powers together"),
+        real("sin(x) / cos(x) + 2 * sin(x) * cos(x) + asin(1 / 2)", "trigonometric identities"),
+        real("Plot[{sin(x), x - x^3 / 6}, {x, -pi, pi}]", "a plot"),
+        real("Plot[tan(x)]", "a plot with asymptotes"),
+        new Example("(1 + 2 * i)^2", "in ℚ̄: complex numbers", "algebraic"),
+        new Example("Factor[x^4 + 1]", "in ℚ̄: factored into linear factors", "algebraic"),
+        new Example("Factor[x^3 + x + 1]", "in ℚ̄: the roots of a cubic, by Cardano's formula", "algebraic"),
+        new Example("sqrt(-4) + sqrt(2) * sqrt(8)", "in ℚ̄: exact square roots", "algebraic"),
+        new Example("1 / (sqrt(2) + sqrt(3))", "in ℚ̄: a denominator without roots", "algebraic"),
+        new Example("1 / (1 + 2^(1 / 3))", "in ℚ̄: a denominator without cube roots", "algebraic"),
+        new Example("sqrt(3 + 4 * i)", "in ℚ̄: the square root of a complex number", "algebraic")
+    );
+
+    private static final Pattern TRY = Pattern.compile("\\$(?:(" + String.join("|", new TreeSet<>(FIELDS.keySet())) + ")\\|)?([^$]+)\\$");
+
+    private static Tip tip(String text) {
+        return new Tip(text, false);
+    }
+
+    private static Example example(String input, String description) {
+        return new Example(input, description, null);
+    }
+
+    private static Example real(String input, String description) {
+        return new Example(input, description, "real");
+    }
+
+    /**
+     * The tips, as an array of texts with markup, see {@link Tip}, of which {@link #plain(String)} removes the markup.
+     *
+     * @return JSON
+     */
+    @GET
+    @Path("tips")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String tips() {
+        List<String> texts = new ArrayList<>();
+        for (Tip tip : TIPS) {
+            texts.add(tip.text());
+        }
+        return Json.of(texts);
+    }
+
+    /**
+     * The {@link #EXAMPLES}, as an array of objects with {@code input}, {@code description}, and {@code field}, which
+     * is {@code null}, {@code real} or the name of a field.
+     *
+     * @return JSON
+     */
+    @GET
+    @Path("examples")
+    @Produces(MediaType.APPLICATION_JSON)
+    public static String examples() {
+        List<Object> objects = new ArrayList<>();
+        for (Example example : EXAMPLES) {
+            objects.add(Json.fields("input", example.input(), "description", example.description(), "field", example.field()));
+        }
+        return Json.of(objects);
+    }
+
+    /**
+     * The text of a tip, without its markup: the code and the examples are just text.
+     */
+    public static String plain(String tip) {
+        return TRY.matcher(tip).replaceAll(match -> Matcher.quoteReplacement(match.group(2))).replace("`", "");
+    }
+
     private static final Pattern FUNCTION = Pattern.compile("(\\p{Alpha}+)\\s*\\[(.*)]", Pattern.DOTALL);
 
     /**

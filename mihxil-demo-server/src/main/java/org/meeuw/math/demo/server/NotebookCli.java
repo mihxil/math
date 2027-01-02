@@ -32,8 +32,9 @@ import org.meeuw.math.demo.Notebook;
  * {@code plot-n.svg}.
  * <p>
  * Lines that start with a colon are commands: {@code :field real}, {@code :field complex},
- * {@code :field real-algebraic} or {@code :field algebraic} chooses the field, {@code :format unicode}, {@code formula}, {@code latex} or {@code mathml} how the outputs are written, {@code :help}
- * says this, and {@code :quit} stops, like the end of the input.
+ * {@code :field real-algebraic} or {@code :field algebraic} chooses the field, {@code :format unicode}, {@code formula}, {@code latex} or {@code mathml} how the outputs are written, {@code :examples}
+ * lists examples that fit the field, {@code :example 3} enters the third, {@code :help}
+ * says this, with the tips that the page of the notebook has too, see {@link Notebook#TIPS}, and {@code :quit} stops, like the end of the input.
  * <p>
  * With {@code --field} and {@code --format} the field and format can be chosen at the start, and the other arguments
  * are evaluated as inputs, instead of the lines of the standard input. Line editing and a history are not offered:
@@ -47,6 +48,8 @@ public class NotebookCli {
     private static final Pattern PERCENT = Pattern.compile("%(\\d+|%*)");
 
     private static final List<String> FORMATS = List.of("unicode", "formula", "latex", "mathml");
+
+    private static final int WIDTH = 100;
 
     private final PrintStream out;
     private final boolean prompt;
@@ -226,27 +229,72 @@ public class NotebookCli {
                 out.println("The format is " + format);
             }
             case "help", "h", "?" -> help();
+            case "examples" -> listExamples();
+            case "example" -> enterExample(argument);
             default -> out.println("Unknown command :" + parts[0] + ", see :help");
         }
         return true;
     }
 
     private void help() {
+        out.println("Enter expressions, like sin(x)^2 + cos(x)^2, equations, like x^2 = 5, or functions of them. Tips:");
+        for (Notebook.Tip tip : Notebook.TIPS) {
+            if (!tip.pageOnly()) {
+                out.println(wrapped("  - ", "    ", Notebook.plain(tip.text())));
+            }
+        }
         out.println("""
-            Enter expressions, like sin(x)^2 + cos(x)^2, equations, like x^2 = 5, or functions of them:
-              D[x^2 sin(x), x]            the derivative
-              Integrate[x exp(x^2), x]    the integral
-              Solve[x^2 = 5]              the solutions
-              Simplify, Expand, Factor, Together, TrigExpand, TrigReduce, N
-              Plot[sin(x), {x, 0, 2 pi}]  a plot, written to plot-n.svg
-            % is the last output, %% the one before, %n Out[n].
             Commands:
               :field real|complex|real-algebraic|algebraic
                                           the numbers: ℝ, ℂ, the real algebraic numbers, or ℚ̄,
                                           with i; those algebraic ones with exact roots
               :format unicode|formula|latex|mathml
+              :examples                   examples of inputs, for the field
+              :example n                  enters example n
               :help                       this
               :quit                       stop (or the end of the input)
             Arguments (after notebook): --field ..., --format ..., and inputs to evaluate instead of reading them.""");
+    }
+
+    private List<Notebook.Example> examples() {
+        return Notebook.EXAMPLES.stream().filter(example -> example.applies(field)).toList();
+    }
+
+    private void listExamples() {
+        List<Notebook.Example> examples = examples();
+        for (int i = 0; i < examples.size(); i++) {
+            Notebook.Example example = examples.get(i);
+            out.println(String.format("%3d  %-55s %s", i + 1, example.input(), example.description()).stripTrailing());
+        }
+    }
+
+    private void enterExample(String argument) {
+        List<Notebook.Example> examples = examples();
+        try {
+            enter(examples.get(Integer.parseInt(argument) - 1).input());
+        } catch (NumberFormatException | IndexOutOfBoundsException e) {
+            out.println("There is no example " + argument + ", see :examples");
+        }
+    }
+
+    private static String wrapped(String first, String indent, String text) {
+        StringBuilder result = new StringBuilder(first);
+        int column = first.length();
+        boolean atStart = true;
+        for (String word : text.split(" ")) {
+            if (!atStart) {
+                if (column + 1 + word.length() > WIDTH) {
+                    result.append('\n').append(indent);
+                    column = indent.length();
+                } else {
+                    result.append(' ');
+                    column++;
+                }
+            }
+            result.append(word);
+            column += word.length();
+            atStart = false;
+        }
+        return result.toString();
     }
 }
