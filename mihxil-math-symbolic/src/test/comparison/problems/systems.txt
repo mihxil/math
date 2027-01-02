@@ -148,3 +148,14 @@ sys|2^x + 3^y = 17; 2^x - 3^y = -1#x,y
 sys|x^2 * y = 4; ln(x) + y = 1#x,y
 sys|tan(x) = 1; x + y = 3#x,y
 sys|sin(x) + cos(y) = 1; sin(x) - cos(y) = 0#x,y
+# new on 2027-01-02, sixth time
+sys|x^2 + y^2 = 25; x^2 - y = 5#x,y
+sys|x + 1/y = 3; y + 1/x = 3/2#x,y
+sys|x^2 + y*z = 7; x + y + z = 6; y = z#x,y,z
+sys|x^3 + y^3 = 9; x^2 - x*y + y^2 = 3#x,y
+sys|(x + y)^2 = 9; x - 2*y = 0#x,y
+sys|sqrt(x) - sqrt(y) = 1; x*y = 36#x,y
+sys|5^x = y; 5^(2*x) - 3*y = 10#x,y
+sys|y*exp(x) = 2; y = x + 1#x,y
+sys|cos(x) = 0; y = sin(x)#x,y
+sys|sin(x) = 1/2; cos(y) = 1/2#x,y

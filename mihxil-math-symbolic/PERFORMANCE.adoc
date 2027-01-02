@@ -4,7 +4,7 @@ How `mihxil-math-symbolic` compares with other computer algebra systems, in what
 
 Measured on 2027-01-02, on an Apple M1 Pro:
 
-* mihxil-math `1.1-SNAPSHOT` (commit `5809d09e`), java 25
+* mihxil-math `1.1-SNAPSHOT` (commit `a0de14f9`), java 25
 * https://github.com/axkr/symja_android_library[Symja] 3.2.0
 * https://www.sympy.org[SymPy] 1.15.0rc3, a release candidate
 * Mathematica, as Wolfram Engine 15.0
@@ -24,19 +24,19 @@ of the symbols in SymPy), and Symja always gives the complex ones.
 | |mihxil-math |Symja |SymPy |Mathematica
 
 5+h|Real solutions
-|ℝ, `RealField`: equations (228) |215 |159 |221 |228
-|ℝ, `RealField`: systems (142) |134 |100 |140 |142
-|𝔸ᵣ, `RealAlgebraicNumbers`: equations (97) |92 |86 |97 |97
-|𝔸ᵣ, `RealAlgebraicNumbers`: systems (111) |111 |88 |109 |111
+|ℝ, `RealField`: equations (246) |236 |171 |238 |246
+|ℝ, `RealField`: systems (152) |151 |108 |150 |152
+|𝔸ᵣ, `RealAlgebraicNumbers`: equations (107) |107 |96 |107 |107
+|𝔸ᵣ, `RealAlgebraicNumbers`: systems (117) |117 |94 |115 |117
 
 5+h|Complex solutions
-|ℂ, `ComplexNumbers`: equations (219) |205 |148 |194 |205
-|ℂ, `ComplexNumbers`: systems (139) |131 |99 |137 |138
-|ℚ̄, `ComplexAlgebraicNumbers`: equations (97) |92 |86 |97 |97
-|ℚ̄, `ComplexAlgebraicNumbers`: systems (111) |110 |88 |109 |111
+|ℂ, `ComplexNumbers`: equations (237) |226 |160 |209 |222
+|ℂ, `ComplexNumbers`: systems (149) |147 |106 |146 |147
+|ℚ̄, `ComplexAlgebraicNumbers`: equations (107) |107 |96 |107 |107
+|ℚ̄, `ComplexAlgebraicNumbers`: systems (117) |116 |94 |115 |117
 
 5+h|Integrals
-|ℝ (188) |181 |187 |183 |188
+|ℝ (204) |197 |203 |199 |204
 |===
 
 * The problems were written for this comparison, and are not a standard benchmark. They are in
@@ -50,24 +50,25 @@ the others mostly have an integer `n` in their solutions.
 * Exact objects for the roots of a polynomial (`Root` in mihxil-math and Mathematica, `CRootOf` in SymPy) count as a
 solution, numeric solutions (Symja) don't.
 * Over ℂ `Solve` of Mathematica and `solve` of SymPy mostly only give the principal branch of the Lambert W function, so
-not all solutions of `x * exp(x) = 1`. `Reduce` of Mathematica does, but was not used here. If no system gives the other
-solutions, like those of `x * 2^x = 8`, the answer counts as complete.
+not all solutions of `x * exp(x) = 1`. `Reduce` of Mathematica does, but was not used here. This is why mihxil-math
+has more right answers there than Mathematica. If no system gives the other solutions, an answer counts as complete.
 * Extra complex solutions of Symja are not counted as errors for the real numbers.
 * Problems with `abs` are left out for the complex numbers, because their solutions are then curves.
 
 === Not solved by mihxil-math
 
 * Equations
-** `ln(x) = 4 - x^2`, which needs the Lambert W function, and over ℂ `x^x = 4`
+** `ln(x) = 4 - x^2` and `x * ln(x) = 2*x + 1`, which need the Lambert W function, and over ℂ `x^x = 4`
 ** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
-** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6`, `x^(1/3) + x^(2/3) = 6`,
-`x^(3/2) - 5*x^(3/4) + 4 = 0`, `x^(2/5) - 3*x^(1/5) + 2 = 0`, `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`, `4^x + 6^x = 2*9^x`
-and `ln(x) * ln(x^2) = 8`
-* Systems with `sin`, `cos` or `tan`, and `x^2 * y = 4; ln(x) + y = 1`, which needs the Lambert W function
+** that only need a better substitution: `4^x + 6^x = 2*9^x` and `ln(x) * ln(x^2) = 8`
+* The system `x^2 * y = 4; ln(x) + y = 1`, which needs the Lambert W function
 * In ℚ̄ the system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
 * Integrals
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
 ** `x / cos(x)^2`, `x * tan(x)^2`, `1 / cosh(x)`, `1 / (x^2 + 4)^(3/2)`
+
+Known error: over ℂ solutions of systems are missing if they are complex fractions like `(1 + 2i) / 5`, as in
+`x^2 + y^2 = 1; x + 2*y = 3`. Over ℚ̄ they are found.
 
 === Where mihxil-math does well
 
@@ -90,23 +91,23 @@ Milliseconds of CPU time, the median of repeated runs after warming up. `>10 s` 
 | |mihxil-math |Symja |SymPy |Mathematica
 
 5+h|Factoring
-|`x^105 - 1` |0.7 |0.8 |2.6 |0.1
-|2 random factors of degree 100 |189 |>10 s |3516 |14
+|`x^105 - 1` |0.5 |0.8 |2.6 |0.1
+|2 random factors of degree 100 |188 |>10 s |3516 |14
 |`x^20 - y^20` |0.1 |669 |108 |0.8
-|`(x + y + z + t)^6 - 1` |2.9 |76 |20 |0.8
-|2 random factors in `x, y`, of degree 10 |3.4 |>10 s |42 |2.3
-|3 random factors in `x, y, z`, of degree 6 |5.7 |not factored |78 |3.1
+|`(x + y + z + t)^6 - 1` |3.0 |76 |20 |0.8
+|2 random factors in `x, y`, of degree 10 |3.7 |>10 s |42 |2.3
+|3 random factors in `x, y, z`, of degree 6 |6.0 |not factored |78 |3.1
 
 5+h|Greatest common divisor
 |1 variable, degree 400 |7.3 |>10 s |7.5 |0.8
-|3 variables, degree 20 |4.3 |>10 s |11 |3.4
-|3 variables, degree 30 |20 |>10 s |109 |8.1
+|3 variables, degree 20 |3.7 |>10 s |11 |3.4
+|3 variables, degree 30 |22 |>10 s |109 |8.1
 |4 variables, degree 16 |16 |>10 s |15 |2.8
 
 5+h|Gröbner basis (lexicographic)
 |cyclic-4 |0.2 |0.6 |2.0 |0.8
-|cyclic-5 |147 |598 |7561 |32
-|katsura-3 |1.7 |14 |9.5 |2.0
+|cyclic-5 |154 |598 |7561 |32
+|katsura-3 |2.4 |14 |9.5 |2.0
 |katsura-4 |>10 s |>10 s |>10 s |13
 |===
 

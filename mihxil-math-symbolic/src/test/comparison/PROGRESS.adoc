@@ -22,6 +22,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`9fd9b3cd` |175 of 191 (16 of 18) |117 of 122 (8 of 10) |149 of 156 (16 of 16)
 |2027-01-02 |`54f8919b` |194 of 209 (15 of 18) |126 of 132 (9 of 10) |165 of 172 (16 of 16)
 |2027-01-02 |`5809d09e` |215 of 228 (14 of 18) |134 of 142 (7 of 10) |181 of 188 (16 of 16)
+|2027-01-02 |`a0de14f9` |236 of 246 (16 of 18) |151 of 152 (10 of 10) |197 of 204 (16 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -61,6 +62,10 @@ problems of that round, if there were any.
 |2027-01-02 |`5809d09e` |𝔸ᵣ |92 of 97 (8 of 9) |111 of 111 (6 of 6)
 |2027-01-02 |`5809d09e` |ℂ |205 of 219 (14 of 18) |131 of 139 (7 of 10)
 |2027-01-02 |`5809d09e` |ℚ̄ |92 of 97 (8 of 9) |110 of 111 (6 of 6)
+|2027-01-02 |`a0de14f9` |ℝ |236 of 246 (16 of 18) |151 of 152 (10 of 10)
+|2027-01-02 |`a0de14f9` |𝔸ᵣ |107 of 107 (10 of 10) |117 of 117 (6 of 6)
+|2027-01-02 |`a0de14f9` |ℂ |226 of 237 (16 of 18) |147 of 149 (9 of 10)
+|2027-01-02 |`a0de14f9` |ℚ̄ |107 of 107 (10 of 10) |116 of 117 (6 of 6)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -132,6 +137,22 @@ The new problems of `5809d09e`, for all systems. `x^4 - 20*x^3 = 56/3` is not on
 |Integrals (16), over ℝ |16 |16 |16 |16
 |===
 
+The new problems of `a0de14f9`, for all systems:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (18), over ℝ |16 |12 |17 |18
+|Equations (18), over ℂ |16 |12 |15 |17
+|Systems of equations (10), over ℝ |10 |8 |10 |10
+|Systems of equations (10), over ℂ |9 |7 |9 |9
+|Integrals (16), over ℝ |16 |16 |16 |16
+|===
+
+The speed of `a0de14f9` is the same as that of `5809d09e`. Only cyclic-5 takes 250 to 280 ms instead of 150 ms when it
+runs after the other problems. Alone it takes 154 ms in both, so that is how the JVM compiles it, and not the code.
+
 The speed, in milliseconds of CPU time. In `54f8919b` greatest common divisors became modular, and linear factors were
 found by Hensel lifting. In `5809d09e` that is done modulo primes.
 
@@ -152,7 +173,15 @@ found by Hensel lifting. In `5809d09e` that is done modulo primes.
 
 == Wrong answers
 
-None are known at `5809d09e`.
+Open:
+
+* In ℂ systems silently miss solutions that are complex fractions with a denominator that is not a power of 2, also
+before `a0de14f9`. Of `x^2 + y*z = 7; x + y + z = 6; y = z` and `x^2 + y^2 = 1; x + 2*y = 3` it gives `{}`, and not
+`y = (12 ± i) / 5` and `y = (6 ± 2 i) / 5`. The smallest one is `5*y^2 - 2*y + 1 = 0; x = y`. In ℚ̄ they are right, and
+single equations too. The solutions are found by `Simplifier.zeros`, but `Solver.backSubstituted` rejects them, as in
+`vanishes` `Simplifier.simplify` of `5 ((2 - 4i) / 10)^2 - 2 (2 - 4i) / 10 + 1` gives `0.6 + 0.8i`, and not 0: that is
+what it is without the square. With a `2 - 4i` made by `ComplexNumber.of(2, -4)` it is right, so it seems to depend on
+the number that the solver makes.
 
 Solved:
 
@@ -177,10 +206,13 @@ notation, like `6.000001·10⁶`.
 == Ideas
 
 * `ln(x) * ln(x^2) = 8`: for real numbers `ln(x^2)` is `2 ln(x)` here, as `ln(x)` needs `x > 0`.
-* `4^x + 6^x = 2*9^x`: divide by `9^x`, and substitute `(2/3)^x`. Or write the powers with those of primes,
+* `4^x + 6^x = 2*9^x`, and `9^x + 12^x = 2*16^x`: divide by `9^x`, and substitute `(2/3)^x`. Or write the powers with those of primes,
 `(2^x)^2 + 2^x 3^x - 2 (3^x)^2`, which is homogeneous in `2^x` and `3^x`.
 * `ln(x) = 4 - x^2`: with `u = x^2` it is `u + ln(u)/2 = 4`, like `x + ln(x) = 2`. Then also `x^2 * y = 4; ln(x) + y = 1`,
 where it stops at `ln(-2 √(1 / y))`.
+* `x * ln(x) = 2*x + 1`: with `u = ln(x) - 2` it is `u e^u = e^(-2)`, so `x = exp(W(e^(-2)) + 2)`.
+* `cos(x) = 0; y = sin(x)` gives `y = cos(2 π n)`, which is 1 for every integer `n`.
+* `x / (x^4 + 9)` is integrated as a `RootSum`, and is `atan(x^2 / 3) / 6`.
 * `sin(x) = y; y^2 = 1/4` uses another integer for each value of `y`, `n` and `m`, where one would do.
 * `x^10 = 3` in ℚ̄ took 6.4 s, and now 1.1 s: the hash codes of algebraic numbers, with their minimal polynomials,
 were calculated to sort the solutions, products were calculated with fractions, and decimal values to tell whether a
