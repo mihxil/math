@@ -3215,9 +3215,61 @@ public final class Solver<E extends AlgebraicElement<E>> {
         if (expression instanceof BinaryOperation<F> binary) {
             Expression<F> left = periodsRemoved(binary.getLeft(), integers, structure);
             Expression<F> right = periodsRemoved(binary.getRight(), integers, structure);
+            if (binary.getOperator() == POWER && !(binary instanceof IntPowerOperation<F>) && !(structure instanceof ScalarField<?, ?>)) {
+                right = powerPeriodsRemoved(left, right, integers, structure);
+            }
             return binary instanceof IntPowerOperation<F> power ? new IntPowerOperation<>(left, right, power.getMaxExponent()) : new BinaryOperation<>(binary.getOperator(), left, right);
         }
         return expression;
+    }
+
+    /**
+     * Of complex numbers, the exponent of {@code bᶻ}, of a number {@code b}, with the integers taken out of which it has
+     * multiples of the period {@code 2 π i / ln(b)}, as {@code bᶻ = e^(z ln(b))}: {@code 2^(2 π i n / ln(2) + 3)} is
+     * {@code 2³}, for every integer {@code n}.
+     */
+    private static <F extends AlgebraicElement<F>> Expression<F> powerPeriodsRemoved(Expression<F> base, Expression<F> exponent, List<String> integers, AlgebraicStructure<F> structure) {
+        if (Simplifier.contains(base, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return exponent;
+        }
+        Optional<ComplexNumber> b = Simplifier.approximation(base);
+        if (b.isEmpty()) {
+            return exponent;
+        }
+        double br = b.get().getReal().doubleValue();
+        double bi = b.get().getImaginary().doubleValue();
+        // ln(b), the principal value
+        double lr = Math.log(Math.hypot(br, bi));
+        double li = Math.atan2(bi, br);
+        if (!Double.isFinite(lr) || (lr == 0 && li == 0)) {
+            return exponent;
+        }
+        for (String n : integers) {
+            if (!Simplifier.contains(exponent, v -> v.getName().equals(n))) {
+                continue;
+            }
+            Optional<ComplexNumber> value;
+            try {
+                Expression<F> slope = Differentiator.derivative(exponent, n, structure);
+                value = Simplifier.contains(slope, v -> structure.getConstant(v.getName()).isEmpty())
+                    ? Optional.empty() : Simplifier.approximation(slope);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            if (value.isEmpty()) {
+                continue;
+            }
+            double sr = value.get().getReal().doubleValue();
+            double si = value.get().getImaginary().doubleValue();
+            // slope ln(b) / (2 π i), which must be an integer
+            double pr = sr * lr - si * li;
+            double pi = sr * li + si * lr;
+            double k = pi / (2 * Math.PI);
+            if (Math.abs(pr) < 1e-12 && Math.abs(k - Math.rint(k)) < 1e-12 && Math.rint(k) != 0) {
+                exponent = Simplifier.substitute(exponent, n, new Value<>(Simplifier.integer(0, structure)));
+            }
+        }
+        return exponent;
     }
 
     /**

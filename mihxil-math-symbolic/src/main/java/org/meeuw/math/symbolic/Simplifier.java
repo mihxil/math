@@ -3721,12 +3721,47 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 // x^(n / 2) = √x^n
                 return power(root(sum(power.getLeft())), halves.get());
             }
+            Optional<Map<Monomial<E>, E>> overLogarithm = overLogarithmOfBase(simplify(power.getLeft()), exponent);
+            if (overLogarithm.isPresent()) {
+                return overLogarithm.get();
+            }
         }
         Expression<E> base = simplify(power.getLeft());
         Expression<E> simplifiedExponent = expression(exponent);
         return atom(power instanceof IntPowerOperation<E> intPower ?
             new IntPowerOperation<>(base, simplifiedExponent, intPower.getMaxExponent()) :
             new BinaryOperation<>(POWER, base, simplifiedExponent));
+    }
+
+    /**
+     * {@code b^(r + p / ln(b)) = b^r exp(p)}, of a number {@code b}, as {@code bᶻ = exp(z ln(b))}: {@code 3^(ln(2) / ln(3)) = 2},
+     * and, of complex numbers, {@code 2^((ln(3) + i π) / ln(2)) = -3}. Empty if no term of the exponent is divided by
+     * {@code ln(b)}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation#Powers_via_logarithms">Wikipedia: Exponentiation, Powers via logarithms</a>
+     */
+    private Optional<Map<Monomial<E>, E>> overLogarithmOfBase(Expression<E> base, Map<Monomial<E>, E> exponent) {
+        if (contains(base, v -> true) || !structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+            return Optional.empty();
+        }
+        Expression<E> logarithm = new UnaryOperation<>(LN, base);
+        Map<Monomial<E>, E> divided = new LinkedHashMap<>();
+        Map<Monomial<E>, E> rest = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : exponent.entrySet()) {
+            if (term.getKey().factors().getOrDefault(logarithm, 0L) == -1L) {
+                divided.put(term.getKey(), term.getValue());
+            } else {
+                rest.put(term.getKey(), term.getValue());
+            }
+        }
+        if (divided.isEmpty()) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> result = sum(new UnaryOperation<>(EXP, expression(times(divided, sum(logarithm)))));
+        if (!rest.isEmpty()) {
+            result = times(result, power(new BinaryOperation<>(POWER, base, expression(rest))));
+        }
+        return Optional.of(result);
     }
 
     private Map<Monomial<E>, E> power(Map<Monomial<E>, E> base, long n) {
@@ -4503,7 +4538,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         if (!rest.isEmpty()) {
-            result = times(result, atom(new UnaryOperation<>(EXP, expression(rest))));
+            // simplified itself, like exp(ln(3) + i π) = 3 exp(i π) = -3
+            result = times(result, sum(new UnaryOperation<>(EXP, expression(rest))));
         }
         return Optional.of(result);
     }
@@ -5268,7 +5304,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The logarithm of a sum, if more can be said about it: {@code ln(1) = 0}, {@code ln(eᵏ u) = k + ln(u)} (as
+     * The logarithm of a sum, if more can be said about it: {@code ln(1) = 0}, {@code ln(1 / a) = -ln(a)} of an integer
+     * {@code a > 1}, {@code ln(eᵏ u) = k + ln(u)} (as
      * {@code eᵏ} is positive), and {@code ln(√u) = ln(u) / 2}. Not {@code ln(x y) = ln(x) + ln(y)}, which is not so if
      * {@code x} and {@code y} are both negative.
      *
@@ -5281,6 +5318,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Map.Entry<Monomial<E>, E> term = argument.entrySet().iterator().next();
         if (term.getKey().isOne() && isOne(term.getValue())) {
             return Optional.of(new LinkedHashMap<>());
+        }
+        Optional<BigInteger[]> number = rational(term.getKey(), term.getValue());
+        if (number.isPresent() && number.get()[0].equals(BigInteger.ONE) && number.get()[1].compareTo(BigInteger.ONE) > 0) {
+            // ln(1 / a) = -ln(a), for a > 0
+            return Optional.of(negate(sum(new UnaryOperation<>(LN, new Value<>(integer(number.get()[1]))))));
         }
         Map<Monomial<E>, E> result = new LinkedHashMap<>();
         Map<Expression<E>, Long> rest = new LinkedHashMap<>();
