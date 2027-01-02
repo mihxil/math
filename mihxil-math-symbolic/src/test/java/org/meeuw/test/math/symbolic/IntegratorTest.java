@@ -167,6 +167,14 @@ class IntegratorTest {
         "1 / cosh(x)",
         "1 / sinh(2 * x + 2)",
         "1 / (x^2 * sqrt(x^2 - 9))",
+        "x^(1/2) / (1 + x^(1/3))",
+        "1 / (sqrt(x) + x^(1/3))",
+        "x * atan(x)^2",
+        "x * asin(x)^2",
+        "1 / (x^2 + 4)^(5/2)",
+        "(x + 1) / (x^2 - 2*x + 5)^(5/2)",
+        "x * exp(x) / (x + 1)^2",
+        "x^2 * exp(x) / (x + 2)^2",
     };
 
     static Stream<String> integrands() {
@@ -259,6 +267,10 @@ class IntegratorTest {
         "x^2 * sqrt(1 - x^2)              | x³ √(1 - x²) / 4 - x √(1 - x²) / 8 + asin(x) / 8",
         "x^3 / sqrt(1 + x^2)              | (x² - 2) √(x² + 1) / 3",
         "1 / (x^2 + 4)^(3/2)              | x / (4 √(x² + 4))",
+        "1 / (x^2 + 4)^(5/2)              | x (x² + 6) / (24 (x² + 4) √(x² + 4))",
+        "x^(1/2) / (1 + x^(1/3))          | 2 (105 atan(⁶√x) - 21 x^(5 / 6) + 15 x^(7 / 6) - 105 ⁶√x + 35 √x) / 35",
+        "x * atan(x)^2                    | x² atan(x)² / 2 - x atan(x) + atan(x)² / 2 + ln(x² + 1) / 2",
+        "x * exp(x) / (x + 1)^2           | exp(x) / (x + 1)",
         "1 / (1 + x^2)^(3/2)              | x / √(x² + 1)",
         "x^2 / (1 - x^2)^(3/2)            | x / √(1 - x²) - asin(x)",
         "x / cos(x)^2                     | 'x tan(x) + ln(|cos(x)|)'",
@@ -367,6 +379,8 @@ class IntegratorTest {
         "sin(x) / x",
         "x * tan(x)",
         "x^2 / cos(x)^2",
+        "x * atan(2 * x + 1)^2",
+        "(x - 1) * exp(2 * x) / x^2",
         "sqrt(x^3 + 1)",
         "decimal(x)",
     })

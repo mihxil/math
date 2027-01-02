@@ -331,6 +331,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             depth++;
             try {
                 result = substituted(expression);
+                if (result.isEmpty()) {
+                    result = rootsSubstituted(expression);
+                }
+                if (result.isEmpty()) {
+                    result = exponentialTimesRational(expression);
+                }
             } finally {
                 depth--;
             }
@@ -762,13 +768,19 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 Integrator<E> inner = new Integrator<>(substitute, structure);
                 // so that substituting again and again ends
                 inner.depth = depth + 1;
-                Expression<E> integral = Simplifier.simplify(inner.integral(inU), structure);
+                Expression<E> raw = inner.integral(inU);
+                Expression<E> integral = Simplifier.simplify(raw, structure);
+                Expression<E> result;
                 if (inverse.isPresent()) {
                     // g⁻¹(u) is x again, also for the x for which it is not the inverse, like √(u² + 9) of
                     // u = √(x² - 9), which is not √(x²) = |x|, but x, also if x is negative
-                    integral = replace(integral, Simplifier.simplify(inverse.get(), structure), variable);
+                    Expression<E> x = Simplifier.simplify(inverse.get(), structure);
+                    result = replace(replace(integral, x, variable), substitute, g);
+                    // also before simplifying, as that may factor what is in the root, like u² - 1 = (u + 1) (u - 1)
+                    result = shortest(result, Simplifier.simplify(replace(replace(raw, x, variable), substitute, g), structure));
+                } else {
+                    result = replace(integral, substitute, g);
                 }
-                Expression<E> result = replace(integral, substitute, g);
                 // x = g⁻¹(u) may be so for some x only, like √(1 - u²) of √(1 - x²) for positive x
                 if (inverted && !verified(result, expression)) {
                     continue;
@@ -779,6 +791,256 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * By the substitution {@code x = uᴸ}, with {@code L} the least common multiple of the denominators of the
+     * exponents of the roots of {@code x} in the integrand, of which it is then a rational function of {@code u}:
+     * {@code ∫ f(x) dx = ∫ f(uᴸ) L uᴸ⁻¹ du}. So {@code ∫ √x / (1 + ∛x)}, with {@code x = u⁶}, is
+     * {@code ∫ 6 u⁸ / (1 + u²)}. Only if {@code x} is in nothing else than roots and rational functions.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>
+     */
+    private Optional<Expression<E>> rootsSubstituted(Expression<E> expression) {
+        Set<Long> denominators = new HashSet<>();
+        if (!rootsOfVariable(expression, denominators) || denominators.isEmpty()) {
+            return Optional.empty();
+        }
+        long l = 1;
+        for (long d : denominators) {
+            l = l / BigInteger.valueOf(l).gcd(BigInteger.valueOf(d)).longValueExact() * d;
+        }
+        if (l > MAX_ROOT_SUBSTITUTION) {
+            return Optional.empty();
+        }
+        String u = "u";
+        for (int i = 1; uses(expression, u); i++) {
+            u = "u" + i;
+        }
+        final String uName = u;
+        Variable<E> substitute = new Variable<>(uName, () -> {
+            throw new IllegalStateException("No value for " + uName);
+        });
+        final long lcm = l;
+        Expression<E> inU = times(times(constant(integer(lcm)), intPower(substitute, lcm - 1)), withRootsReplaced(expression, substitute, lcm));
+        try {
+            Integrator<E> inner = new Integrator<>(substitute, structure);
+            inner.depth = depth + 1;
+            Expression<E> integral = Simplifier.simplify(inner.integral(Simplifier.simplify(inU, structure)), structure);
+            Expression<E> root = new BinaryOperation<>(POWER, variable, divide(one, constant(integer(lcm))));
+            Expression<E> result = Simplifier.simplify(Simplifier.substitute(integral, uName, root), structure);
+            return verified(result, expression) ? Optional.of(result) : Optional.empty();
+        } catch (IllegalArgumentException | UnsupportedOperationException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * {@code ∫ exp(a x + b) R(x) = exp(a x + b) S(x)}, for rational functions {@code R = N / D} and {@code S}, with
+     * {@code S' + a S = R}, if there is one: with {@code S = T / E}, for {@code E = gcd(D, D')}, that is
+     * {@code (T' E - T E' + a T E) D = N E²}, of which the polynomial {@code T} is found by solving the linear equations
+     * of its coefficients. So {@code ∫ x exp(x) / (x + 1)² = exp(x) / (x + 1)}. Calculated by us.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Risch_algorithm">Wikipedia: Risch algorithm</a>, of which this is the
+     * simplest case
+     */
+    private Optional<Expression<E>> exponentialTimesRational(Expression<E> expression) {
+        Set<UnaryOperation<E>> exponentials = new LinkedHashSet<>();
+        exponentials(expression, exponentials);
+        if (exponentials.size() != 1) {
+            return Optional.empty();
+        }
+        UnaryOperation<E> exp = exponentials.iterator().next();
+        Optional<RationalNumber> a = slope(exp.getOperand()).flatMap(this::rationalConstant);
+        if (a.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> rest = Simplifier.simplify(divide(expression, exp), structure);
+        Optional<Simplifier.RationalFunction> r = simplifier.rationalFunction(rest, name);
+        if (r.isEmpty() || r.get().denominator().degree() == 0) {
+            return Optional.empty();
+        }
+        Polynomial<RationalNumber> n = r.get().numerator();
+        Polynomial<RationalNumber> d = r.get().denominator();
+        Polynomial<RationalNumber> e = d.gcd(d.derivative());
+        int degree = n.degree() + e.degree() - d.degree();
+        if (degree < 0) {
+            return Optional.empty();
+        }
+        // the columns (T' E - T E' + a T E) D of T = xʲ, and N E²
+        List<Polynomial<RationalNumber>> columns = new ArrayList<>();
+        Polynomial<RationalNumber> x = RATIONAL_POLYNOMIALS.newElement(RationalNumber.ZERO, RationalNumber.ONE);
+        Polynomial<RationalNumber> power = constantPolynomial(RationalNumber.ONE);
+        for (int j = 0; j <= degree; j++) {
+            Polynomial<RationalNumber> column = power.derivative().times(e).minus(power.times(e.derivative())).plus(power.times(e).times(constantPolynomial(a.get())));
+            columns.add(column.times(d));
+            power = power.times(x);
+        }
+        Optional<RationalNumber[]> t = solved(columns, n.times(e).times(e));
+        if (t.isEmpty()) {
+            return Optional.empty();
+        }
+        Polynomial<RationalNumber> bigT = RATIONAL_POLYNOMIALS.newElement(t.get());
+        return Optional.of(times(exp, divide(polynomial(bigT), polynomial(e))));
+    }
+
+    private void exponentials(Expression<E> expression, Set<UnaryOperation<E>> result) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == EXP && depends(unary)) {
+                result.add(unary);
+            } else {
+                exponentials(unary.getOperand(), result);
+            }
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            exponentials(binary.getLeft(), result);
+            exponentials(binary.getRight(), result);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            exponentials(application.getArgument(), result);
+        }
+    }
+
+    /**
+     * The coefficients {@code tⱼ} with {@code Σ tⱼ cⱼ = r}, of the polynomials {@code cⱼ}, if there are, by Gaussian
+     * elimination of the equations of their coefficients.
+     */
+    private static Optional<RationalNumber[]> solved(List<Polynomial<RationalNumber>> columns, Polynomial<RationalNumber> right) {
+        int rows = right.degree() + 1;
+        for (Polynomial<RationalNumber> c : columns) {
+            rows = Math.max(rows, c.degree() + 1);
+        }
+        int unknowns = columns.size();
+        RationalNumber[][] matrix = new RationalNumber[rows][unknowns + 1];
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < unknowns; j++) {
+                matrix[i][j] = columns.get(j).getCoefficient(i);
+            }
+            matrix[i][unknowns] = right.getCoefficient(i);
+        }
+        int[] pivots = new int[unknowns];
+        Arrays.fill(pivots, -1);
+        int row = 0;
+        for (int j = 0; j < unknowns && row < rows; j++) {
+            int pivot = -1;
+            for (int i = row; i < rows; i++) {
+                if (!matrix[i][j].isZero()) {
+                    pivot = i;
+                    break;
+                }
+            }
+            if (pivot < 0) {
+                continue;
+            }
+            RationalNumber[] swap = matrix[row];
+            matrix[row] = matrix[pivot];
+            matrix[pivot] = swap;
+            for (int i = 0; i < rows; i++) {
+                if (i != row && !matrix[i][j].isZero()) {
+                    RationalNumber factor = matrix[i][j].dividedBy(matrix[row][j]);
+                    for (int k = j; k <= unknowns; k++) {
+                        matrix[i][k] = matrix[i][k].minus(factor.times(matrix[row][k]));
+                    }
+                }
+            }
+            pivots[j] = row++;
+        }
+        for (int i = row; i < rows; i++) {
+            if (!matrix[i][unknowns].isZero()) {
+                // inconsistent
+                return Optional.empty();
+            }
+        }
+        RationalNumber[] result = new RationalNumber[unknowns];
+        for (int j = 0; j < unknowns; j++) {
+            result[j] = pivots[j] < 0 ? RationalNumber.ZERO : matrix[pivots[j]][unknowns].dividedBy(matrix[pivots[j]][j]);
+        }
+        return Optional.of(result);
+    }
+
+    private Expression<E> shortest(Expression<E> a, Expression<E> b) {
+        return ExpressionFormatter.unicode(b).length() < ExpressionFormatter.unicode(a).length() ? b : a;
+    }
+
+    /**
+     * The largest {@code L} of {@link #rootsSubstituted}: our choice.
+     */
+    private static final long MAX_ROOT_SUBSTITUTION = 60;
+
+    private Expression<E> intPower(Expression<E> base, long exponent) {
+        return exponent == 1 ? base : new IntPowerOperation<>(base, constant(integer(exponent)));
+    }
+
+    /**
+     * Whether the variable is in the expression only in roots of it, {@code x^(p / q)} or {@code √x}, and in rational
+     * functions, of which the denominators {@code q} are collected.
+     */
+    private boolean rootsOfVariable(Expression<E> expression, Set<Long> denominators) {
+        if (!depends(expression) || expression.equals(variable)) {
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == SQRT && unary.getOperand().equals(variable)) {
+                denominators.add(2L);
+                return true;
+            }
+            return unary.getOperator() == NEGATION && rootsOfVariable(unary.getOperand(), denominators);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if (binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) {
+                if (depends(binary.getRight())) {
+                    return false;
+                }
+                if (binary.getLeft().equals(variable)) {
+                    Optional<RationalNumber> exponent = rationalConstant(binary.getRight());
+                    if (exponent.isEmpty()) {
+                        return false;
+                    }
+                    if (!exponent.get().getDenominator().equals(BigInteger.ONE)) {
+                        denominators.add(exponent.get().getDenominator().longValueExact());
+                    }
+                    return true;
+                }
+                return (binary instanceof IntPowerOperation<E> || rationalConstant(binary.getRight()).filter(r -> r.getDenominator().equals(BigInteger.ONE)).isPresent())
+                    && rootsOfVariable(binary.getLeft(), denominators);
+            }
+            AlgebraicBinaryOperator operator = binary.getOperator();
+            return (operator == ADDITION || operator == SUBTRACTION || operator == DIVISION || Simplifier.isMultiplication(operator, structure))
+                && rootsOfVariable(binary.getLeft(), denominators) && rootsOfVariable(binary.getRight(), denominators);
+        }
+        return false;
+    }
+
+    private Optional<RationalNumber> rationalConstant(Expression<E> expression) {
+        return polynomial(expression).filter(p -> p.degree() <= 0).map(p -> p.getCoefficient(0));
+    }
+
+    /**
+     * The expression with {@code x^(p / q)} replaced by {@code u^(p L / q)}, and {@code x} by {@code uᴸ}, see
+     * {@link #rootsSubstituted}.
+     */
+    private Expression<E> withRootsReplaced(Expression<E> expression, Variable<E> u, long l) {
+        if (!depends(expression)) {
+            return expression;
+        }
+        if (expression.equals(variable)) {
+            return intPower(u, l);
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == SQRT && unary.getOperand().equals(variable)) {
+                return intPower(u, l / 2);
+            }
+            return new UnaryOperation<>(unary.getOperator(), withRootsReplaced(unary.getOperand(), u, l));
+        }
+        BinaryOperation<E> binary = (BinaryOperation<E>) expression;
+        if ((binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) && binary.getLeft().equals(variable)) {
+            RationalNumber exponent = rationalConstant(binary.getRight()).orElseThrow();
+            RationalNumber times = exponent.times(integer(l));
+            long k = times.getNumerator().longValueExact();
+            return k >= 0 ? intPower(u, k) : divide(one, intPower(u, -k));
+        }
+        if (binary instanceof IntPowerOperation<E>) {
+            return new IntPowerOperation<>(withRootsReplaced(binary.getLeft(), u, l), binary.getRight());
+        }
+        return new BinaryOperation<>(binary.getOperator(), withRootsReplaced(binary.getLeft(), u, l), withRootsReplaced(binary.getRight(), u, l));
     }
 
     /**
@@ -1242,6 +1504,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             }
             return Optional.empty();
         }
+        Optional<Expression<E>> ofPower = byPartsOfPower(polynomial.get().numerator().times(constantPolynomial(RationalNumber.ONE.dividedBy(polynomial.get().denominator().getCoefficient(0)))), g);
+        if (ofPower.isPresent()) {
+            return ofPower;
+        }
         boolean repeatable = g instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)
             && (exponentialTrigonometric(product.getLeft(), product.getRight()).isPresent()
             || exponentialTrigonometric(product.getRight(), product.getLeft()).isPresent());
@@ -1269,6 +1535,44 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 Expression<E> integral = Simplifier.simplify(integral(p), structure);
                 return Optional.of(minus(times(integral, g), integral(Simplifier.simplify(times(integral, Differentiator.derivative(g, name, structure)), structure))));
             }
+            return Optional.empty();
+        } finally {
+            depth--;
+        }
+    }
+
+    /**
+     * {@code ∫ p fⁿ = P fⁿ - ∫ P n fⁿ⁻¹ f'}, for a polynomial {@code p}, with {@code P} its integral, and {@code f} one of
+     * the functions of which the derivative is algebraic, see {@link #once}, of a linear argument: so
+     * {@code ∫ x asin(x)² = x² asin(x)² / 2 - ∫ x² asin(x) / √(1 - x²)}. Of {@code atan(u)}, the constant of {@code P}
+     * is chosen so that it is a multiple of {@code 1 + u²}, if there is one, so that {@code P f'} is a polynomial:
+     * {@code ∫ x atan(x)² = (x² + 1) atan(x)² / 2 - ∫ atan(x)}. Our choice.
+     */
+    private Optional<Expression<E>> byPartsOfPower(Polynomial<RationalNumber> p, Expression<E> g) {
+        if (!(g instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
+            && power.getLeft() instanceof UnaryOperation<E> f && once(f.getOperator()) && slope(f.getOperand()).isPresent())) {
+            return Optional.empty();
+        }
+        Optional<RationalNumber> n = rationalConstant(power.getRight());
+        if (n.isEmpty() || !n.get().getDenominator().equals(BigInteger.ONE) || n.get().signum() <= 0) {
+            return Optional.empty();
+        }
+        Polynomial<RationalNumber> integral = polynomial(polynomialIntegral(p)).orElseThrow();
+        if (f.getOperator() == ATAN) {
+            Optional<Polynomial<RationalNumber>> q = polynomial(plus(one, times(f.getOperand(), f.getOperand())));
+            if (q.isPresent()) {
+                Polynomial<RationalNumber> remainder = integral.dividedWithRemainder(q.get()).remainder();
+                if (remainder.degree() <= 0) {
+                    integral = integral.minus(remainder);
+                }
+            }
+        }
+        Expression<E> bigP = polynomial(integral);
+        depth++;
+        try {
+            Expression<E> rest = Simplifier.simplify(times(bigP, Differentiator.derivative(g, name, structure)), structure);
+            return Optional.of(minus(times(bigP, g), integral(rest)));
+        } catch (IllegalArgumentException e) {
             return Optional.empty();
         } finally {
             depth--;
@@ -1425,11 +1729,13 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * {@code ∫ p / (q √q)}, for polynomials {@code p} and {@code q}, of degree 2 (so also {@code p / q^(3/2)}): with
-     * {@code p = P q + A x + B}, it is {@code ∫ P / √q}, see {@link #rootOfQuadratic}, plus {@code (a x + b) / √q}, of
-     * which the derivative is {@code ((a β / 2 - b α) x + a γ - b β / 2) / (q √q)}, for {@code q = α x² + β x + γ}, so
-     * {@code a β / 2 - b α = A} and {@code a γ - b β / 2 = B}, which have one solution if {@code q} has no double root,
-     * as its determinant is {@code α γ - β² / 4}. So {@code ∫ 1 / (x² + 4)^(3/2)} is {@code x / (4 √(x² + 4))}.
+     * {@code ∫ p / (qᵐ √q)}, for polynomials {@code p} and {@code q}, of degree 2, and {@code m ≥ 1} (so also
+     * {@code p / q^(3/2)} and {@code p / q^(5/2)}): with {@code p = P q + A x + B}, it is {@code ∫ P / (qᵐ⁻¹ √q)}, plus
+     * {@code (a x + b) / (qᵐ⁻¹ √q) + c ∫ 1 / (qᵐ⁻¹ √q)}, with {@code k = m - 1/2}, {@code c = (2 m - 2) a},
+     * {@code a β - 2 α b = A / k} and {@code 2 γ a - β b = B / k}, for {@code q = α x² + β x + γ}, as the derivative
+     * of {@code (a x + b) / q^k} is {@code (a q - k (a x + b) q') / q^(k + 1)}. Those have one solution if {@code q}
+     * has no double root, as their determinant is {@code 4 α γ - β²}. Until {@code m = 0}, see
+     * {@link #rootOfQuadratic}. So {@code ∫ 1 / (x² + 4)^(3/2)} is {@code x / (4 √(x² + 4))}. Calculated by us.
      *
      * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_irrational_functions">Wikipedia: List of integrals of irrational functions</a>
      */
@@ -1441,31 +1747,62 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         Optional<Polynomial<RationalNumber>> q = polynomial(root.get().getOperand()).filter(polynomial -> polynomial.degree() == 2);
         Optional<Polynomial<RationalNumber>> rest = polynomial(Simplifier.simplify(divide(v, root.get()), structure));
-        if (q.isEmpty() || rest.isEmpty() || rest.get().degree() != 2) {
+        if (q.isEmpty() || rest.isEmpty() || rest.get().degree() < 2 || rest.get().degree() % 2 != 0) {
             return Optional.empty();
         }
-        RationalNumber c = rest.get().getCoefficient(2).dividedBy(q.get().getCoefficient(2));
-        if (!rest.get().equals(q.get().times(c))) {
+        int m = rest.get().degree() / 2;
+        Polynomial<RationalNumber> qm = q.get();
+        for (int i = 1; i < m; i++) {
+            qm = qm.times(q.get());
+        }
+        RationalNumber c = rest.get().getCoefficient(2 * m).dividedBy(qm.getCoefficient(2 * m));
+        if (!rest.get().equals(qm.times(c))) {
             return Optional.empty();
         }
         RationalNumber alpha = q.get().getCoefficient(2);
         RationalNumber beta = q.get().getCoefficient(1);
         RationalNumber gamma = q.get().getCoefficient(0);
-        RationalNumber determinant = alpha.times(gamma).minus(beta.times(beta).dividedBy(integer(4)));
-        if (determinant.isZero()) {
+        if (alpha.times(gamma).times(integer(4)).minus(beta.times(beta)).isZero()) {
             return Optional.empty();
         }
-        Polynomial.Division<RationalNumber> division = p.get().times(RationalNumber.ONE.dividedBy(c)).dividedWithRemainder(q.get());
+        return reducedRoot(p.get().times(RationalNumber.ONE.dividedBy(c)), q.get(), root.get(), m);
+    }
+
+    /**
+     * {@code ∫ p / (qᵐ √q)}, see {@link #rootCubed}.
+     */
+    private Optional<Expression<E>> reducedRoot(Polynomial<RationalNumber> p, Polynomial<RationalNumber> q, UnaryOperation<E> root, int m) {
+        if (p.isZero()) {
+            return Optional.of(zero);
+        }
+        if (m == 0) {
+            return rootOfQuadratic(p, q);
+        }
+        RationalNumber alpha = q.getCoefficient(2);
+        RationalNumber beta = q.getCoefficient(1);
+        RationalNumber gamma = q.getCoefficient(0);
+        RationalNumber determinant = alpha.times(gamma).times(integer(4)).minus(beta.times(beta));
+        Polynomial.Division<RationalNumber> division = p.dividedWithRemainder(q);
         Polynomial<RationalNumber> r = division.remainder();
-        RationalNumber bigA = r.degree() >= 1 ? r.getCoefficient(1) : RationalNumber.ZERO;
-        RationalNumber bigB = r.isZero() ? RationalNumber.ZERO : r.getCoefficient(0);
-        // a β / 2 - b α = A, a γ - b β / 2 = B, by Cramer's rule
-        RationalNumber halfBeta = beta.dividedBy(integer(2));
-        RationalNumber a = bigA.times(halfBeta.negation()).plus(alpha.times(bigB)).dividedBy(determinant);
-        RationalNumber b = halfBeta.times(bigB).minus(gamma.times(bigA)).dividedBy(determinant);
-        Expression<E> result = divide(polynomial(RATIONAL_POLYNOMIALS.newElement(b, a)), root.get());
+        RationalNumber k = RationalNumber.of(BigInteger.valueOf(2L * m - 1), BigInteger.TWO);
+        RationalNumber bigA = (r.degree() >= 1 ? r.getCoefficient(1) : RationalNumber.ZERO).dividedBy(k);
+        RationalNumber bigB = (r.isZero() ? RationalNumber.ZERO : r.getCoefficient(0)).dividedBy(k);
+        // a β - 2 α b = A / k, 2 γ a - β b = B / k, by Cramer's rule
+        RationalNumber a = alpha.times(bigB).times(integer(2)).minus(beta.times(bigA)).dividedBy(determinant);
+        RationalNumber b = beta.times(bigB).minus(gamma.times(bigA).times(integer(2))).dividedBy(determinant);
+        // (√q)^(2m - 1), so that it is x^(2m - 1) again, if √q is x after a substitution
+        Expression<E> denominator = m == 1 ? root : intPower(root, 2L * m - 1);
+        Expression<E> result = divide(polynomial(RATIONAL_POLYNOMIALS.newElement(b, a)), denominator);
+        RationalNumber c = a.times(integer(2L * m - 2));
+        if (!c.isZero()) {
+            Optional<Expression<E>> lower = reducedRoot(constantPolynomial(c), q, root, m - 1);
+            if (lower.isEmpty()) {
+                return Optional.empty();
+            }
+            result = plus(result, lower.get());
+        }
         if (!division.quotient().isZero()) {
-            Optional<Expression<E>> quotient = rootOfQuadratic(division.quotient(), q.get());
+            Optional<Expression<E>> quotient = reducedRoot(division.quotient(), q, root, m - 1);
             if (quotient.isEmpty()) {
                 return Optional.empty();
             }

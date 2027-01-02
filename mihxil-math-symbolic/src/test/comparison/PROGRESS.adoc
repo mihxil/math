@@ -286,22 +286,20 @@ notation, like `6.000001·10⁶`.
 * `x^2 * ln(x) = 2*x^2 - 1`: with `u = x^2` it is `u ln(u) = 4 u - 2`, like `x * ln(x) = 2*x + 1`.
 * `x * exp(x^2) = 2`: squared it is `2 x^2 exp(2 x^2) = 8`, so `x = √(W(8) / 2)`. In ℂ the sign must be checked.
 * `(x + 7)^(1/3) = x + 1`: raise to the third power, as is done with square roots, and check the solutions.
-* `1 / (1 + x^(1/3))`: substitute `x^(1/3)`. `1 / (sqrt(x) + x^(1/3))` is the same with `x^(1/6)`.
-* `∫ x asin(x)^2` and `∫ x atan(x)^2` are not finished in 10 s. In `Integrator.power` a power of a function is integrated
-by parts, which makes an integral that is integrated by parts again, and so on, until `MAX_DEPTH`. Remembering integrals
-that could not be found, or are being calculated, would prevent it.
+* `∫ x^2 atan(x)^2`, which is not elementary, is not finished in 10 s, where it should fail. In `Integrator.power` a power
+of a function is integrated by parts, which makes an integral that is integrated by parts again, and so on, until
+`MAX_DEPTH`. Remembering integrals that could not be found, or are being calculated, would prevent it. (`∫ x asin(x)^2`
+and `∫ x atan(x)^2` are solved now, by parts with the whole power.)
 * In ℂ `2^x + y = 10; y = 2^(x + 1) - 2` gives `y = 2^(2 i π n / ln(2) + 3) - 2`, which is 6, and `cosh(x) = 5/3` gives
 `-ln(1/3)`, which is `ln(3)`.
 * `∫ exp(x) ln(2 + exp(x))` has a superfluous constant, `- 2`.
 * `x^2 + x + y = 5; y^2 + x + y = 7` takes 2 s in ℝ, 7 s in ℂ, and is not finished in ℚ̄. A `Root` would be shorter.
 * `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 4 s.
-* `∫ x exp(x) / (x + 1)^2` is `exp(x) / (x + 1)`: by parts, with `1 / (x + 1)^2`. `∫ 1 / (x^2 + 4)^(5/2)` is like the one with `3/2`.
 * cyclic-6 is not finished in 10 s, and takes Mathematica 0.6 s. katsura-5 takes 0.7 s, and Mathematica 0.1 s.
 * `sin(x)^2 = y; cos(x)^2 = 3*y` gives every solution twice, with `n` and with `m`. And `y` is not simplified: it is
 `cos(2 π n + π / 6)² / 3`, which is `1/4`.
 * In the real algebraic numbers, the solutions of `x^3 + y = 1; y^3 + x = 1` of degree 4 are written as decimals, where
 they can be written with roots, as in ℂ.
-* `sqrt(x) / (1 + x^(1/3))`: substitute `x^(1/6)`.
 * `sqrt((x + 1) / (x - 1))` is right, but could be simplified: `√(x / (x - 1) + 1 / (x - 1))`.
 * `x / (x^4 + 9)` is integrated as a `RootSum`, and is `atan(x^2 / 3) / 6`.
 * `sin(x) = y; y^2 = 1/4` uses another integer for each value of `y`, `n` and `m`, where one would do.
