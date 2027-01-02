@@ -37,7 +37,10 @@ public final class BigDecimalUtils {
     /**
      * The square root, like {@link BigDecimalMath#sqrt(BigDecimal, MathContext)}, but also of numbers too small or too
      * large for a {@code double}, like {@code 10⁻⁴⁰⁰}, of which that gives zero. See {@link #root(BigDecimal, int, MathContext)}.
+     * It is calculated with {@link BigDecimal#sqrt(MathContext)}, so it doesn't need big-math, which is an optional
+     * dependency.
      *
+     * @throws ArithmeticException if the radicand is negative
      * @since 1.1
      */
     public static BigDecimal sqrt(BigDecimal radicand, MathContext context) {
@@ -50,6 +53,7 @@ public final class BigDecimalUtils {
      * a division by zero. It is taken of the number shifted by a multiple of {@code n} powers of ten, so it falls within
      * the range of a {@code double}, and then shifted back by that multiple.
      *
+     * @throws ArithmeticException if the radicand is negative
      * @since 1.1
      */
     public static BigDecimal root(BigDecimal radicand, int n, MathContext context) {
@@ -57,15 +61,14 @@ public final class BigDecimalUtils {
             return ZERO;
         }
         if (radicand.signum() < 0) {
-            // fails as it should
-            return BigDecimalMath.root(radicand, BigDecimal.valueOf(n), context);
+            throw new ArithmeticException("The root of a negative number " + radicand);
         }
         // the power of ten of the radicand, made a multiple of n
         long magnitude = (long) radicand.precision() - radicand.scale() - 1;
         long shift = magnitude - Math.floorMod(magnitude, n);
         BigDecimal shifted = radicand.scaleByPowerOfTen((int) -shift);
         BigDecimal root = n == 2
-            ? BigDecimalMath.sqrt(shifted, context)
+            ? shifted.sqrt(context)
             : BigDecimalMath.root(shifted, BigDecimal.valueOf(n), context);
         return root.scaleByPowerOfTen((int) (shift / n));
     }

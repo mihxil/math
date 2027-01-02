@@ -173,6 +173,46 @@ class SolverTest {
             .isEqualTo(expected);
     }
 
+    /**
+     * Of complex numbers, all solutions, also those that are not real, and no others: of exponentials with the periods
+     * {@code 2 π i n}, and of logarithms only those for which the principal values agree.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 = x                         | {x = 0, x = 1}",
+        "x^3 = x                         | {x = -1, x = 0, x = 1}",
+        "ln(x) + ln(x + 3) = ln(10)      | {x = 2}",
+        "ln(x) * ln(x - 1) = 0           | {x = 2}",
+        "exp(x) = 2                      | {x = ln(2) + 2i π n}",
+        "exp(x) = -1                     | {x = i π + 2i π n}",
+        "exp(x) = 0                      | {}",
+        "exp(2 * x) - 3 * exp(x) + 2 = 0 | {x = ln(2) + 2i π n, x = 2i π n}",
+        "x^2 * exp(x) = exp(x)           | {x = -1, x = 1}",
+        "2^x = 8                         | {x = 3 + 2i π n / ln(2)}",
+        "4^x - 2^x = 2                   | {x = 1 + 2i π n / ln(2), x = i π / ln(2) + 2i π n / ln(2)}",
+        "2^x = 3^(x - 1)                 | {x = ln(3) / ln(3 / 2) + 2i π n / ln(3 / 2)}",
+        "cosh(x) = 2                     | {x = -ln(2 - √3) + 2i π n, x = -ln(√3 + 2) + 2i π n}",
+        "cos(x) = -1                     | {x = π + 2 π n}",
+        "x^6 - 2 * x^3 - 1 = 0           | {x = -∛(√2 - 1), x = -0.5i √3 ∛(√2 + 1) - ∛(√2 + 1) / 2, x = 0.5i √3 ∛(√2 + 1) - ∛(√2 + 1) / 2, x = ∛(√2 - 1) / 2 - 0.5i √3 ∛(√2 - 1), x = 0.5i √3 ∛(√2 - 1) + ∛(√2 - 1) / 2, x = ∛(√2 + 1)}",
+        "x^(2 / 3) = 4                   | {x = 8}",
+    })
+    void complex(String equation, String expected) {
+        assertThat(written(equation, ComplexNumbers.INSTANCE)).isEqualTo(expected);
+    }
+
+    /**
+     * Of real algebraic numbers, also with fractional powers, and square roots, which don't need big-math.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^(2 / 3) = 4 | {x = 8}",
+        "x^(3 / 2) = 8 | {x = 4}",
+        "x^2 = 9 / 4   | {x = -3 / 2, x = 3 / 2}",
+    })
+    void realAlgebraic(String equation, String expected) {
+        assertThat(written(equation, RealAlgebraicNumbers.INSTANCE)).isEqualTo(expected);
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <E extends AlgebraicElement<E>> String written(String equation, AlgebraicStructure<E> field) {
         Equation<E> parsed = AST.equation(equation, field);
@@ -204,7 +244,7 @@ class SolverTest {
         "sin(2 x) = 1             | {x = π / 4 + π n}, n ∈ ℤ",
         "x sin(x) = 0             | {x = 0, x = 2 π n, x = π + 2 π n}, n ∈ ℤ",
         "sin(x)^2 = 1 / 4         | {x = π / 6 + 2 π n, x = 5 π / 6 + 2 π n, x = -π / 6 + 2 π n, x = 7 π / 6 + 2 π n}, n ∈ ℤ",
-        "sin(x + n) = 0           | {x = -n + 2 π m, x = π + 2 π m - n}, m ∈ ℤ",
+        "sin(x + n) = 0           | {x = -n + 2 π m, x = π - n + 2 π m}, m ∈ ℤ",
         "exp(x) = 2               | {x = ln(2)}",
         "exp(x) = -1              | {}",
         "exp(2 x + 1) = 3         | {x = ln(3) / 2 - 1 / 2}",

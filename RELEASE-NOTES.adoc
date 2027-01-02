@@ -303,3 +303,15 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
 * `DynamicDateTime#applyWithException` throws `DateTimeNotParsable` for text it cannot even split into words, like
   `blabla`, instead of the `TokenMgrException` of the parser, which is an `Error`. Its `getParseException()` is then
   `null`.
+* Complex numbers of `ComplexNumbers` and `BigComplexNumbers`: `0^z` is `0` if the real part of `z` is positive, and `1`
+  if `z` is `0`; it threw an exception, as it was calculated as `exp(z ln(0))`, which it still throws otherwise. The
+  logarithm of a negative real number is the principal value, with an imaginary part `π`, also if its imaginary part
+  is a negative zero, like that of `-(5 + 0 i)`, of which it was `-π`.
+* `DoubleElement` has no negative zero: `-0.0` is stored as `0.0`, so it is no longer written as `-0`, and `atan2`
+  of it is `π`, not `-π`.
+* `getSupportedFunctions().contains(...)` of a function of another kind than those of the structure, like
+  `SpecialFunction.LAMBERTW` of the rational numbers, is `false`, where it threw a `ClassCastException`.
+  `AlgebraicStructure.FUNCTIONS`, and the sets made from it, are sorted with `OperatorInterface.COMPARATOR`.
+* `BigDecimalElement#strictlyEquals`, which is its `equals` by default, compares the values as numbers, so `1.50` and
+  `1.5` are equal, where they were not. `times` of a negative number no longer makes the uncertainty negative.
+* `BigDecimalUtils.sqrt` uses `BigDecimal#sqrt`, of which the value may be written without trailing zeros.

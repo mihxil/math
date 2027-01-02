@@ -19,6 +19,7 @@ import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 import org.meeuw.math.abstractalgebra.AdditiveMonoidElement;
@@ -26,6 +27,7 @@ import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.abstractalgebra.ScalarField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.exceptions.MathException;
@@ -963,7 +965,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         List<Expression<F>> zeros = new ArrayList<>();
         for (Expression<F> found : solver.solve(equation.left(), equation.right())) {
             Expression<F> zero = solver.periodLast(found);
-            if (!zeros.contains(zero) && defined(equation, variable, zero, structure)) {
+            if (!zeros.contains(zero) && defined(equation, variable, zero, structure) && satisfies(equation, variable, zero)) {
                 zeros.add(zero);
             }
         }
@@ -976,6 +978,34 @@ public final class Solver<E extends AlgebraicElement<E>> {
             result.add(new Equation<>(x, zero));
         }
         return new Solutions<>(List.copyOf(result), List.copyOf(solver.integers));
+    }
+
+    /**
+     * Whether the equation holds for this value of the variable, as far as is seen from the
+     * {@link Simplifier#approximation approximations} of its sides, if they have them: not for a value that is a solution
+     * only of an equation that it was rewritten into, but not of itself, like {@code x = -5} of
+     * {@code ln(x) + ln(x + 3) = ln(10)}, from {@code ln(x (x + 3)) = ln(10)}, of complex numbers, of which the left side
+     * is then {@code ln(10) + 2 π i}. That they differ less than {@code 10⁻⁷} of their size is our choice.
+     */
+    private static <F extends AlgebraicElement<F>> boolean satisfies(Equation<F> equation, String variable, Expression<F> value) {
+        Optional<ComplexNumber> left;
+        Optional<ComplexNumber> right;
+        try {
+            left = Simplifier.approximation(Simplifier.substitute(equation.left(), variable, value));
+            right = Simplifier.approximation(Simplifier.substitute(equation.right(), variable, value));
+        } catch (RuntimeException e) {
+            return true;
+        }
+        if (left.isEmpty() || right.isEmpty()) {
+            return true;
+        }
+        double[] l = {left.get().getReal().doubleValue(), left.get().getImaginary().doubleValue()};
+        double[] r = {right.get().getReal().doubleValue(), right.get().getImaginary().doubleValue()};
+        if (!Double.isFinite(l[0] + l[1] + r[0] + r[1])) {
+            return true;
+        }
+        double size = Math.max(1, Math.max(Math.hypot(l[0], l[1]), Math.hypot(r[0], r[1])));
+        return Math.hypot(l[0] - r[0], l[1] - r[1]) <= 1e-7 * size;
     }
 
     /**
@@ -1450,7 +1480,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * {@code 2 ln(2) - ln(3)} of {@code 4 / 3}.
      */
     private Optional<Expression<E>> logarithm(Expression<E> number) {
-        OptionalDouble value = value(number);
+        // also of complex numbers, of which the principal logarithm of a positive real number is the real one
+        OptionalDouble value = realValue(number);
         if (value.isEmpty() || value.getAsDouble() <= 0) {
             return Optional.empty();
         }
@@ -1494,7 +1525,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
     /**
      * The values of the variable for which {@code left = right}, if both are products of powers with the variable in
      * their exponents, and of positive numbers: then so are their logarithms, which are sums, like
-     * {@code x ln(2) = (x - 1) ln(3)} of {@code 2ˣ = 3ˣ⁻¹}, that may be solved as polynomials.
+     * {@code x ln(2) = (x - 1) ln(3)} of {@code 2ˣ = 3ˣ⁻¹}, that may be solved as polynomials. Of complex numbers, they
+     * may differ by {@code 2 π i n}.
      */
     private Optional<List<Expression<E>>> logarithms(Expression<E> left, Expression<E> right) {
         if (!structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
@@ -1509,8 +1541,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
         if (l.isEmpty() || r.isEmpty()) {
             return Optional.empty();
         }
+        // of complex numbers, they are equal if their logarithms differ by 2 π i n
+        Expression<E> difference = new BinaryOperation<>(SUBTRACTION, l.get(), r.get());
+        Optional<Expression<E>> period = imaginaryPeriod();
+        if (period.isPresent()) {
+            difference = new BinaryOperation<>(SUBTRACTION, difference, period.get());
+        }
         try {
-            return Optional.of(Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, l.get(), r.get()), variable, structure));
+            return Optional.of(Simplifier.zeros(difference, variable, structure));
         } catch (UnsupportedOperationException e) {
             return Optional.empty();
         }
@@ -1627,7 +1665,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (hasVariable(t) && t instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure) && !hasVariable(product.getLeft())) {
                 q = fraction(product.getLeft()).map(f -> f[1]).orElse(1L);
             } else if (hasVariable(t) && t instanceof BinaryOperation<E> quotient && quotient.getOperator() == DIVISION && !hasVariable(quotient.getRight())) {
-                OptionalDouble d = value(quotient.getRight());
+                OptionalDouble d = realValue(quotient.getRight());
                 q = d.isPresent() && d.getAsDouble() == Math.rint(d.getAsDouble()) && Math.abs(d.getAsDouble()) <= MAX_LOGARITHM_FACTOR ? Math.abs((long) d.getAsDouble()) : 1;
             }
             if (q > 1) {
@@ -1655,7 +1693,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             long k = 1;
             if (t instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure) && !hasVariable(product.getLeft())) {
-                OptionalDouble factor = value(product.getLeft());
+                OptionalDouble factor = realValue(product.getLeft());
                 if (factor.isEmpty() || factor.getAsDouble() != Math.rint(factor.getAsDouble()) || Math.abs(factor.getAsDouble()) > MAX_LOGARITHM_FACTOR) {
                     return Optional.empty();
                 }
@@ -1840,7 +1878,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
     private Expression<E> squares(Expression<E> expression, AlgebraicUnaryOperator f, AlgebraicUnaryOperator g) {
         if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
             && power.getLeft() instanceof UnaryOperation<E> base && base.getOperator() == f) {
-            OptionalDouble k = value(power.getRight());
+            OptionalDouble k = realValue(power.getRight());
             if (k.isPresent() && k.getAsDouble() == Math.rint(k.getAsDouble()) && k.getAsDouble() > 0 && k.getAsDouble() % 2 == 0 && k.getAsDouble() <= 100) {
                 Expression<E> oneMinus = new BinaryOperation<>(SUBTRACTION, number(1),
                     new IntPowerOperation<>(new UnaryOperation<>(g, base.getOperand()), two()));
@@ -1919,7 +1957,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return Optional.empty();
         }
         Expression<E> quotient = simplified(new BinaryOperation<>(DIVISION, other.getOperand(), kernel.getOperand()));
-        OptionalDouble k = value(quotient);
+        OptionalDouble k = realValue(quotient);
         if (k.isEmpty() || k.getAsDouble() != Math.rint(k.getAsDouble()) || k.getAsDouble() == 0 || Math.abs(k.getAsDouble()) > 100) {
             return Optional.empty();
         }
@@ -2108,15 +2146,18 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return negative(value) ? List.of() : squared(u, value);
             }
             if (operator == EXP) {
-                if (negative(value) || isZero(value)) {
+                if (negative(value) || isZero(value) || zeroNumber(value)) {
                     return List.of();
                 }
+                // of complex numbers, exp has the period 2 π i: u = ln(c) + 2 π i n
+                Optional<Expression<E>> period = imaginaryPeriod();
+                UnaryOperator<Expression<E>> periodic = ln -> period.isPresent() ? new BinaryOperation<>(ADDITION, ln, period.get()) : ln;
                 return simplest(
-                    () -> isolated(u, new UnaryOperation<>(LN, value), unsolvable),
-                    () -> isolated(u, logarithm(value).orElseGet(() -> new UnaryOperation<>(LN, value)), unsolvable));
+                    () -> isolated(u, periodic.apply(new UnaryOperation<>(LN, value)), unsolvable),
+                    () -> isolated(u, periodic.apply(logarithm(value).orElseGet(() -> new UnaryOperation<>(LN, value))), unsolvable));
             }
-            if (operator == SINH && structure.getSupportedUnaryOperators().containsAll(List.of(LN, SQRT))) {
-                // asinh(c) = ln(c + √(c² + 1))
+            if (operator == SINH && imaginaryPeriod().isEmpty() && structure.getSupportedUnaryOperators().containsAll(List.of(LN, SQRT))) {
+                // asinh(c) = ln(c + √(c² + 1)); of complex numbers there are more, which are found with exponentials
                 return isolated(u, new UnaryOperation<>(LN, new BinaryOperation<>(ADDITION, value,
                     new UnaryOperation<>(SQRT, new BinaryOperation<>(ADDITION, new IntPowerOperation<>(value, number(2)), number(1))))), unsolvable);
             }
@@ -2238,23 +2279,28 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (binary instanceof IntPowerOperation<E> || operator == POWER) {
                 if (!inA) {
                     // aᵘ = c: u = ln(c) / ln(a), or the integer k for which aᵏ is c
-                    if (negative(value) || isZero(value)) {
+                    if (negative(value) || isZero(value) || zeroNumber(value)) {
                         return List.of();
                     }
-                    OptionalDouble base = value(a);
-                    OptionalDouble power = value(value);
-                    if (base.isPresent() && power.isPresent()) {
+                    // of complex numbers, aᵘ = exp(u ln(a)) has the periods 2 π i n / ln(a)
+                    Optional<Expression<E>> period = imaginaryPeriod();
+                    Expression<E> lnValue = logarithm(value).orElseGet(() -> new UnaryOperation<>(LN, value));
+                    Expression<E> lnBase = logarithm(a).orElseGet(() -> new UnaryOperation<>(LN, a));
+                    OptionalDouble base = realValue(a);
+                    OptionalDouble power = realValue(value);
+                    if (base.isPresent() && power.isPresent() && base.getAsDouble() > 0 && power.getAsDouble() > 0) {
                         long k = Math.round(Math.log(power.getAsDouble()) / Math.log(base.getAsDouble()));
                         Expression<E> exponent = simplified(number(k));
                         if (simplified(new BinaryOperation<>(POWER, a, exponent)).equals(simplified(value))) {
-                            return isolated(b, exponent, unsolvable);
+                            return isolated(b, period.isPresent()
+                                ? new BinaryOperation<>(ADDITION, exponent, new BinaryOperation<>(DIVISION, period.get(), lnBase))
+                                : exponent, unsolvable);
                         }
                     }
-                    Expression<E> lnValue = logarithm(value).orElseGet(() -> new UnaryOperation<>(LN, value));
-                    Expression<E> lnBase = logarithm(a).orElseGet(() -> new UnaryOperation<>(LN, a));
+                    UnaryOperator<Expression<E>> periodic = ln -> period.isPresent() ? new BinaryOperation<>(ADDITION, ln, period.get()) : ln;
                     return simplest(
-                        () -> isolated(b, new BinaryOperation<>(DIVISION, new UnaryOperation<>(LN, value), new UnaryOperation<>(LN, a)), unsolvable),
-                        () -> isolated(b, new BinaryOperation<>(DIVISION, lnValue, lnBase), unsolvable));
+                        () -> isolated(b, new BinaryOperation<>(DIVISION, periodic.apply(new UnaryOperation<>(LN, value)), new UnaryOperation<>(LN, a)), unsolvable),
+                        () -> isolated(b, new BinaryOperation<>(DIVISION, periodic.apply(lnValue), lnBase), unsolvable));
                 }
                 if (!inB) {
                     Optional<long[]> fraction = fraction(b);
@@ -2390,31 +2436,67 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The term with the integer variable last, as is usual: {@code π / 6 + 2 π n}, not {@code 2 π n + π / 6}.
+     * The term with the integer variable last, as is usual: {@code π / 6 + 2 π n}, not {@code 2 π n + π / 6}. And with
+     * a positive period, as {@code n} is any integer: {@code ln(2) + 2 π i n}, not {@code ln(2) - 2 π i n}.
      */
-    private Expression<E> periodLast(Expression<E> solution) {
-        if (integers.isEmpty() || !(solution instanceof BinaryOperation<E> sum) || sum instanceof IntPowerOperation<E>) {
+    private Expression<E> periodLast(Expression<E> found) {
+        if (integers.isEmpty()) {
+            return found;
+        }
+        Expression<E> solution = positivePeriod(found);
+        String n = integers.get(0);
+        if (!Simplifier.contains(solution, v -> v.getName().equals(n))) {
             return solution;
         }
-        Predicate<Variable<?>> isInteger = v -> integers.contains(v.getName());
-        if (!Simplifier.contains(sum.getLeft(), isInteger) || Simplifier.contains(sum.getRight(), isInteger)) {
+        try {
+            // the value for n = 0, and then the rest, which has n
+            Expression<E> constant = simplified(Simplifier.substitute(solution, n, zero()));
+            Expression<E> period = simplified(new BinaryOperation<>(SUBTRACTION, solution, constant));
+            if (Simplifier.contains(constant, v -> v.getName().equals(n)) || !Simplifier.contains(period, v -> v.getName().equals(n))) {
+                return solution;
+            }
+            if (constant instanceof Value<E> c && Simplifier.isZero(c.getValue(), structure)) {
+                return period;
+            }
+            return period instanceof UnaryOperation<E> negation && negation.getOperator() == NEGATION
+                ? new BinaryOperation<>(SUBTRACTION, constant, negation.getOperand())
+                : new BinaryOperation<>(ADDITION, constant, period);
+        } catch (RuntimeException e) {
             return solution;
         }
-        if (sum.getOperator() == ADDITION) {
-            return new BinaryOperation<>(ADDITION, sum.getRight(), sum.getLeft());
+    }
+
+    /**
+     * The solution with {@code -n} for the integer {@code n}, if its period, the difference of its values for
+     * {@code n = 1} and {@code n = 0}, is negative: of which the imaginary part is negative, or, if that is zero, the
+     * real part.
+     */
+    private Expression<E> positivePeriod(Expression<E> solution) {
+        String n = integers.get(0);
+        if (!Simplifier.contains(solution, v -> v.getName().equals(n))) {
+            return solution;
         }
-        if (sum.getOperator() == SUBTRACTION) {
-            return new BinaryOperation<>(ADDITION, new UnaryOperation<>(NEGATION, sum.getRight()), sum.getLeft());
+        try {
+            Optional<ComplexNumber> one = Simplifier.approximation(Simplifier.substitute(solution, n, number(1)));
+            Optional<ComplexNumber> zero = Simplifier.approximation(Simplifier.substitute(solution, n, zero()));
+            if (one.isEmpty() || zero.isEmpty()) {
+                return solution;
+            }
+            double re = one.get().getReal().doubleValue() - zero.get().getReal().doubleValue();
+            double im = one.get().getImaginary().doubleValue() - zero.get().getImaginary().doubleValue();
+            boolean negative = Math.abs(im) > 1e-12 ? im < 0 : re < -1e-12;
+            return negative ? simplified(Simplifier.substitute(solution, n, new UnaryOperation<>(NEGATION, integer()))) : solution;
+        } catch (RuntimeException e) {
+            return solution;
         }
-        return solution;
     }
 
     /**
      * Whether the two angles are numbers that differ by a multiple of {@code 2 π}.
      */
     private boolean samePeriod(Expression<E> a, Expression<E> b) {
-        OptionalDouble x = value(a);
-        OptionalDouble y = value(b);
+        OptionalDouble x = realValue(a);
+        OptionalDouble y = realValue(b);
         if (x.isEmpty() || y.isEmpty()) {
             return false;
         }
@@ -2450,6 +2532,22 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return name;
             }
         }
+    }
+
+    /**
+     * Of complex numbers (that are not real ones), {@code 2 π i n}, the periods of {@code exp}, for any integer
+     * {@code n}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Exponential_function#Complex_plane">Wikipedia: Exponential function, complex plane</a>
+     */
+    @SuppressWarnings("unchecked")
+    private Optional<Expression<E>> imaginaryPeriod() {
+        if (structure instanceof ScalarField<?, ?> || !(structure instanceof AbstractComplexNumbers<?, ?, ?, ?> complexNumbers) || pi().isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> i = new Value<>((E) complexNumbers.i());
+        return Optional.of(new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, two(), pi().get()),
+            new BinaryOperation<>(MULTIPLICATION, i, integer())));
     }
 
     private Optional<Expression<E>> pi() {
@@ -2490,14 +2588,43 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
     }
 
+    /**
+     * The value of the expression as a double, if it is a real number: also if it is a complex number of which the
+     * imaginary part is zero, unlike {@link #value}, which is for the real numbers of a {@link ScalarField}, of which
+     * the signs matter.
+     */
+    private OptionalDouble realValue(Expression<E> expression) {
+        OptionalDouble value = value(expression);
+        if (value.isPresent() || Simplifier.contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return value;
+        }
+        try {
+            return simplified(expression).eval() instanceof AbstractComplexNumber<?, ?, ?, ?> complex && complex.getImaginary().isZero()
+                ? OptionalDouble.of(complex.getReal().doubleValue()) : OptionalDouble.empty();
+        } catch (RuntimeException e) {
+            return OptionalDouble.empty();
+        }
+    }
+
     private boolean negative(Expression<E> expression) {
         OptionalDouble value = value(expression);
         return value.isPresent() && value.getAsDouble() < 0;
     }
 
     private boolean isZero(Expression<E> expression) {
-        OptionalDouble value = value(expression);
+        OptionalDouble value = realValue(expression);
         return value.isPresent() && value.getAsDouble() == 0;
+    }
+
+    /**
+     * Whether the expression is a number that is zero, also if it is a complex number: from its approximation.
+     */
+    private boolean zeroNumber(Expression<E> expression) {
+        if (Simplifier.contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return false;
+        }
+        Optional<ComplexNumber> approximation = Simplifier.approximation(simplified(expression));
+        return approximation.isPresent() && approximation.get().abs().doubleValue() < 1e-12;
     }
 
     private boolean outsideUnit(Expression<E> expression) {

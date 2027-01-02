@@ -49,6 +49,14 @@ class ComplexAlgebraicNumbersTest implements FieldTheory<ComplexAlgebraicNumber>
     }
 
     @Test
+    void conjugate() {
+        ComplexAlgebraicNumber z = ComplexAlgebraicNumber.of(sqrt(2), reals.of(RationalNumber.of(3)));
+        assertThat(z.conjugate().toString()).isEqualTo("√2 - 3i");
+        assertThat(z.times(z.conjugate())).isEqualTo(structure.one().times(11));
+        assertThat(structure.i().conjugate()).isEqualTo(structure.i().negation());
+    }
+
+    @Test
     void exact() {
         ComplexAlgebraicNumber z = ComplexAlgebraicNumber.of(reals.one(), reals.of(RationalNumber.of(2)));
         assertThat(z.sqr().toString()).isEqualTo("-3 + 4i");

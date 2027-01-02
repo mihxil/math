@@ -24,6 +24,8 @@ import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.RealAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.exceptions.IllegalSqrtException;
+import org.meeuw.math.operators.BasicFunction;
+import org.meeuw.math.operators.SpecialFunction;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -137,5 +139,15 @@ class RealAlgebraicNumbersTest {
         assertThat(sqrt2.negation()).isNotEqualTo(sqrt2);
         assertThat(sqrt2.negation().hashCode()).isEqualTo(sqrt2.hashCode());
         assertThat(sqrt2.plus(structure.fromString("√3")).minus(structure.fromString("√3"))).isEqualTo(sqrt2);
+    }
+
+    /**
+     * Whether a function of another kind is supported, like {@link SpecialFunction#LAMBERTW}, of which the set of
+     * {@link BasicFunction}s used to throw a {@code ClassCastException}.
+     */
+    @Test
+    void supportedFunctions() {
+        assertThat(structure.getSupportedFunctions()).contains(BasicFunction.ABS);
+        assertThat(structure.getSupportedFunctions().contains(SpecialFunction.LAMBERTW)).isFalse();
     }
 }

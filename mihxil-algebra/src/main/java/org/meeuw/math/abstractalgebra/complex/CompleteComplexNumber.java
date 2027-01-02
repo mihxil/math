@@ -87,6 +87,35 @@ public abstract class CompleteComplexNumber<
     }
 
     /**
+     * The principal value of the power, {@code exp(w ln(z))}, and of zero, of which there is no logarithm, {@code 0} if
+     * the real part of the exponent is positive, and {@code 1} if the exponent is zero.
+     *
+     * @throws IllegalPowerException if this is zero, and the real part of the exponent is not positive, but the
+     *         exponent is not zero either
+     * @see <a href="https://en.wikipedia.org/wiki/Exponentiation#Complex_exponents_with_a_positive_real_base">Wikipedia: Exponentiation, complex exponents</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Zero_to_the_power_of_zero">Wikipedia: Zero to the power of zero</a>
+     * @since 1.1
+     */
+    @Override
+    @NonAlgebraic(reason = NonAlgebraic.Reason.NON_ALL_ELEMENTS, value = "Can't be taken of 0 for exponents of which the real part is not positive")
+    public S pow(S exponent) throws IllegalPowerException, OverflowException {
+        if (isZero()) {
+            if (exponent.isZero()) {
+                return getStructure().one();
+            }
+            if (exponent.getReal().isPositive()) {
+                return getStructure().zero();
+            }
+            throw new IllegalPowerException("Zero to a power with a real part that is not positive", this + "^" + exponent);
+        }
+        try {
+            return ln().times(exponent).exp();
+        } catch (IllegalLogarithmException illegalLogarithmException) {
+            throw new IllegalPowerException(illegalLogarithmException, String.format("(ln().times(%s)).exp()", exponent));
+        }
+    }
+
+    /**
      * @see <a href="https://en.wikipedia.org/wiki/Sine_and_cosine#Complex_exponential_function_definitions">Wikipedia: Sine and cosine, complex exponential function definitions</a>
      */
     @Override
@@ -181,7 +210,8 @@ public abstract class CompleteComplexNumber<
 
     /**
      * Principal value logarithm. Its imaginary part is the argument, {@code atan2(y, x)}, for which the formulas have
-     * no function.
+     * no function, in {@code (-π, π]}: of a negative real number it is {@code π}, also if its imaginary part is a
+     * negative zero, like that of {@code -(5 + 0 i)}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm#Definition">Wikipedia: Complex logarithm, definition</a>
      */
@@ -192,7 +222,7 @@ public abstract class CompleteComplexNumber<
         E abs = abs();
         return _of(
             LN(abs),
-            getStructure().atan2(imaginary, real)
+            imaginary.isZero() && real.isNegative() ? getStructure().getElementStructure().pi() : getStructure().atan2(imaginary, real)
         );
     }
 

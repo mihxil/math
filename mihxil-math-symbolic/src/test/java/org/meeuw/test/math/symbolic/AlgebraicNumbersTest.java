@@ -57,6 +57,10 @@ class AlgebraicNumbersTest {
         "(2 + 11 * i)^(1 / 3)       | 2 + i               | 2 + \"i\"",
         "i^(1 / 3)                  | √3 / 2 + i / 2      | sqrt(3) / 2 + \"i\" / 2",
         "(1 + i)^(1 / 3)            | ∛(1 + i)            | (1 + \"i\")^(1 / 3)",
+        "(1 + i)^(1 / 3) * (1 - i)^(1 / 3)   | ∛2         | 2^(1 / 3)",
+        "(1 + 2 * i)^(2 / 3) * (1 - 2 * i)^(1 / 3) | ∛5 ∛(1 + 2 i) | 5^(1 / 3) ⋅ (1 + 2 ⋅ \"i\")^(1 / 3)",
+        "1 / ((1 + i)^(1 / 3) * (1 - i)^(1 / 3)) | ∛4 / 2 | 4^(1 / 3) / 2",
+        "(1 + i)^(1 / 3) / (1 - i)^(1 / 3) | ∛(1 + i) / ∛(1 - i) | (1 + \"i\")^(1 / 3) / (1 - \"i\")^(1 / 3)",
     })
     void written(String formula, String unicode, String written) {
         Expression<ComplexAlgebraicNumber> expression = simplified(formula);

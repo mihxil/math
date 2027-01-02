@@ -339,7 +339,7 @@ public class BigDecimalElement implements
     public BigDecimalElement times(long multiplier) {
          return new BigDecimalElement(
             value.multiply(BigDecimal.valueOf(multiplier)),
-            uncertainty.multiply(BigDecimal.valueOf(multiplier))
+            uncertainty.multiply(BigDecimal.valueOf(multiplier)).abs()
         );
     }
 
@@ -348,7 +348,7 @@ public class BigDecimalElement implements
         BigDecimal bd = new BigDecimal(multiplier);
         return new BigDecimalElement(
             value.multiply(bd),
-            uncertainty.multiply(bd)
+            uncertainty.multiply(bd).abs()
         );
     }
 
@@ -357,7 +357,7 @@ public class BigDecimalElement implements
         BigDecimal bigMultiplier = BigDecimal.valueOf(multiplier);
         return new BigDecimalElement(
             value.multiply(bigMultiplier),
-            uncertainty.multiply(bigMultiplier)
+            uncertainty.multiply(bigMultiplier).abs()
         );
 
     }
@@ -422,11 +422,14 @@ public class BigDecimalElement implements
         return eq(that, Math.round( getConfigurationAspect(UncertaintyConfiguration.class).getWidthOfConfidenceInterval() + 0.5f));
     }
 
+    /**
+     * Whether the values are the same number, also if they have a different scale, like {@code 1.50} and {@code 1.5}.
+     */
     @Override
     public boolean strictlyEquals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        return getValue().equals(((BigDecimalElement) o).getValue());
+        return getValue().compareTo(((BigDecimalElement) o).getValue()) == 0;
     }
 
     @Override

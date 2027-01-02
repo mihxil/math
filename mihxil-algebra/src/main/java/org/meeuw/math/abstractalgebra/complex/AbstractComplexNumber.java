@@ -67,6 +67,16 @@ public abstract class AbstractComplexNumber<
 
     abstract S _of(E real, E imaginary);
 
+    /**
+     * The complex conjugate: {@code x - y i}, of {@code x + y i}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Complex_conjugate">Wikipedia: Complex conjugate</a>
+     * @since 1.1
+     */
+    public S conjugate() {
+        return _of(real, imaginary.negation());
+    }
+
     @Override
     public S times(S multiplier) {
         return _of(

@@ -26,6 +26,17 @@ public class BigDecimalUtilsTest {
     }
 
 
+    /**
+     * Also of very small numbers, and without big-math, which is an optional dependency.
+     */
+    @Test
+    void sqrt() {
+        assertThat(BigDecimalUtils.sqrt(new BigDecimal("2.25"), MathContext.DECIMAL128)).isEqualByComparingTo("1.5");
+        assertThat(BigDecimalUtils.sqrt(new BigDecimal("4E-400"), MathContext.DECIMAL128)).isEqualByComparingTo("2E-200");
+        Assertions.assertThatThrownBy(() -> BigDecimalUtils.sqrt(BigDecimal.ONE.negate(), MathContext.DECIMAL128))
+            .isInstanceOf(ArithmeticException.class);
+    }
+
     @Test
     void uncertaintyForBigDecimal() {
         assertThat(BigDecimalUtils.uncertaintyForBigDecimal(BigDecimal.TEN, MathContext.DECIMAL128)).isEqualTo(BigDecimal.ZERO);

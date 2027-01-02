@@ -30,12 +30,14 @@ import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.IllegalLogarithmException;
+import org.meeuw.math.exceptions.IllegalPowerException;
 import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
 import static org.assertj.core.api.Assumptions.assumeThat;
 import static org.meeuw.assertj.Assertions.assertThat;
+import static org.meeuw.assertj.Assertions.assertThatThrownBy;
 import static org.meeuw.configuration.ConfigurationService.setConfiguration;
 import static org.meeuw.math.abstractalgebra.complex.ComplexNumber.imaginary;
 import static org.meeuw.math.abstractalgebra.reals.RealNumber.real;
@@ -111,6 +113,27 @@ class ComplexNumberTest implements
         assertThat(result1.eq(result2)).isTrue();
 
         log.info("" +  result1);
+    }
+
+    @Test
+    void powOfZero() {
+        ComplexNumber zero = ComplexNumbers.INSTANCE.zero();
+        assertThat(zero.pow(ComplexNumber.real(2))).isEqTo(zero);
+        assertThat(zero.pow(ComplexNumber.of(2, 3))).isEqTo(zero);
+        assertThat(zero.pow(zero)).isEqTo(ComplexNumbers.INSTANCE.one());
+        assertThatThrownBy(() -> zero.pow(ComplexNumber.real(-1))).isInstanceOf(IllegalPowerException.class);
+        assertThatThrownBy(() -> zero.pow(ComplexNumbers.INSTANCE.i())).isInstanceOf(IllegalPowerException.class);
+    }
+
+    /**
+     * The principal value, with an imaginary part {@code π}, not {@code -π}, also of a negated positive number, of which
+     * the imaginary part would be a negative zero.
+     */
+    @Test
+    void lnOfNegative() {
+        assertThat(ComplexNumber.real(-5).ln().getImaginary().doubleValue()).isEqualTo(Math.PI);
+        assertThat(ComplexNumber.real(5).negation().ln().getImaginary().doubleValue()).isEqualTo(Math.PI);
+        assertThat(ComplexNumber.real(5).negation().toString()).isEqualTo("-5");
     }
 
     @Test

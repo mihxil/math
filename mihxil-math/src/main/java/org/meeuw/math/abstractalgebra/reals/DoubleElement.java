@@ -136,7 +136,9 @@ public class DoubleElement
     }
 
     public DoubleElement(double value, double uncertainty) {
-        this.value = value;
+        // a negative zero is zero: it would be written as -0, and would be the other side of a branch cut, like π or -π
+        // of the argument of a negative number
+        this.value = value == 0 ? 0.0 : value;
         if (uncertainty < 0) {
             throw new InvalidUncertaintyException("Uncertainty cannot be negative");
         }

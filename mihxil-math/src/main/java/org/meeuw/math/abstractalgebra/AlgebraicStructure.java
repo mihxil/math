@@ -47,7 +47,12 @@ public interface AlgebraicStructure<E extends AlgebraicElement<E>> extends Rando
 
     NavigableSet<AlgebraicUnaryOperator> UNARY_OPERATORS = navigableSet(IDENTIFY);
 
-    NavigableSet<GenericFunction> FUNCTIONS = Collections.emptyNavigableSet();
+    /**
+     * No functions, but with the {@link OperatorInterface#COMPARATOR}, like {@link #OPERATORS}, which the sets that are
+     * made from it keep, so that they can have functions of different kinds, like {@link BasicFunction#ABS} and
+     * {@link SpecialFunction#LAMBERTW}.
+     */
+    NavigableSet<GenericFunction> FUNCTIONS = unmodifiableNavigableSet(new TreeSet<>(COMPARATOR));
 
     /**
      * Returns the {@link AlgebraicBinaryOperator}s that elements of this structure support.

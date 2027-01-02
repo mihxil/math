@@ -744,7 +744,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The zeros of a polynomial in {@code x} that is one in {@code y = xᵍ}, like {@code x⁴ - 10 x² + 1}: the
      * {@code g}-th roots of its zeros in {@code y}, both of them if {@code g} is even, and only of those that are not
      * negative, if it is of real numbers. So {@code x⁴ - 10 x² + 1} has the zeros {@code ±√(5 ± 2 √6)}, which are
-     * {@code ±√3 ± √2}. Empty if its zeros in {@code y} can only be written as {@link Root}s, like those of
+     * {@code ±√3 ± √2}. Of complex numbers, they are the roots times the {@code g}-th roots of unity. Empty if its zeros
+     * in {@code y} can only be written as {@link Root}s, like those of
      * {@code y³ + y - 1} for {@code x⁶ + x² - 1}: those of {@code x} are then {@code Root}s of their own, of the
      * polynomial in {@code x}.
      */
@@ -768,13 +769,23 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 continue;
             }
             if (g % 2 == 0 || !real) {
-                Expression<E> root = simplified(new BinaryOperation<>(POWER, zero, exponent));
+                // of an odd power of a negative real number, the real root, -ᵍ√(-c), which is one of them
+                Expression<E> root = g % 2 == 1 && negativeReal(zero)
+                    ? simplified(new UnaryOperation<>(NEGATION, new BinaryOperation<>(POWER, new UnaryOperation<>(NEGATION, zero), exponent)))
+                    : simplified(new BinaryOperation<>(POWER, zero, exponent));
                 if (g == 2 || real) {
                     result.add(simplified(new UnaryOperation<>(NEGATION, root)));
                     result.add(root);
                 } else {
-                    // of complex numbers, there are g of them
-                    throw new UnsupportedOperationException("Can't solve x^" + g + " = " + ExpressionFormatter.unicode(zero) + " for " + variable + " exactly");
+                    // of complex numbers, there are g of them: the root times the g-th roots of unity, the zeros of xᵍ - 1
+                    Map<Monomial<E>, E> unity = new LinkedHashMap<>();
+                    unity.put(Monomial.of(x, g), one);
+                    unity.put(Monomial.one(), NEGATION.apply(one));
+                    List<Expression<E>> roots = new ArrayList<>(zeros(unity, variable));
+                    Solver.sort(roots);
+                    for (Expression<E> zeta : roots) {
+                        result.add(simplified(new BinaryOperation<>(MULTIPLICATION, zeta, root)));
+                    }
                 }
             } else {
                 // the real root of an odd power, also of a negative number
@@ -1324,6 +1335,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 // ln(e) = 1
                 return constant(one);
             }
+            if (operator == LN && collect && imaginaryUnit().isPresent() && pi().isPresent() && negativeReal(argument)) {
+                // of complex numbers, the principal value: ln(-c) = ln(c) + π i, for c > 0
+                return plus(sum(new UnaryOperation<>(LN, expression(negate(sum(argument))))),
+                    times(sum(pi().get()), constant(imaginaryUnit().get())));
+            }
             if (operator == LN && collect) {
                 Optional<Map<Monomial<E>, E>> logarithm = logarithm(sum(argument));
                 if (logarithm.isPresent()) {
@@ -1848,7 +1864,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         result.values().removeIf(this::isZero);
-        return trigonometricFactors(numberRoots(powers(roots(absolutes(logarithmQuotients(result))))), false);
+        return trigonometricFactors(numberRoots(conjugateRoots(powers(roots(absolutes(logarithmQuotients(result)))))), false);
     }
 
     /**
@@ -3197,7 +3213,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // like 3⁻¹ of real numbers: the number stays a factor
             result.put(term.getKey().power(n).times(Monomial.of(new Value<>(term.getValue()), n)), one);
         }
-        return trigonometricFactors(numberRoots(powers(roots(absolutes(result)))), false);
+        return trigonometricFactors(numberRoots(conjugateRoots(powers(roots(absolutes(result))))), false);
     }
 
     /**
@@ -3522,6 +3538,101 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The sum, with in each term powers with fractional exponents of complex conjugates, {@code b^r} and {@code b̄^s},
+     * of which {@code r} and {@code s} have the same sign, taken together: {@code b^r b̄^s = (b b̄)^m b^(r - m) b̄^(s - m)},
+     * with {@code m} the one of {@code r} and {@code s} that is nearest to zero. {@code b b̄ = |b|²} is a positive real
+     * number, so {@code ∛a ∛ā = ∛(|a|²)}, which is a number again if it can be calculated, like the {@code 22 / 9} of
+     * {@code a = 173 / 54 + √1407 i / 18}. As these are principal values, {@code e^(r Log b)}, that is so because
+     * {@code Log b̄} is the conjugate of {@code Log b}, if {@code b} is not real.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm#Principal_value">Wikipedia: Complex logarithm, Principal value</a>
+     */
+    private Map<Monomial<E>, E> conjugateRoots(Map<Monomial<E>, E> sum) {
+        if (!collect || !divisible || sum.keySet().stream().noneMatch(m -> conjugatePair(m).isPresent())) {
+            return sum;
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (Map.Entry<Monomial<E>, E> term : sum.entrySet()) {
+            Optional<Expression<E>[]> pair = conjugatePair(term.getKey());
+            if (pair.isEmpty()) {
+                result = plus(result, Map.of(term.getKey(), term.getValue()));
+                continue;
+            }
+            BinaryOperation<E> first = (BinaryOperation<E>) pair.get()[0];
+            BinaryOperation<E> second = (BinaryOperation<E>) pair.get()[1];
+            // the exponents of b and b̄, with their powers in the term
+            BigInteger[] r = effectiveExponent(first, term.getKey().factors().get(first));
+            BigInteger[] s = effectiveExponent(second, term.getKey().factors().get(second));
+            BigInteger[] m = r[0].abs().multiply(s[1]).compareTo(s[0].abs().multiply(r[1])) <= 0 ? r : s;
+            E b = ((Value<E>) first.getLeft()).getValue();
+            E conjugate = ((Value<E>) second.getLeft()).getValue();
+            Map<Expression<E>, Long> rest = new LinkedHashMap<>(term.getKey().factors());
+            rest.remove(first);
+            rest.remove(second);
+            Map<Monomial<E>, E> product = Map.of(new Monomial<>(Collections.unmodifiableMap(rest)), term.getValue());
+            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(MULTIPLICATION.apply(b, conjugate)), fractionExpression(m)))));
+            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(b), fractionExpression(difference(r, m))))));
+            product = times(product, sum(simplified(new BinaryOperation<>(POWER, new Value<>(conjugate), fractionExpression(difference(s, m))))));
+            // one of them is gone, so this ends
+            result = plus(result, conjugateRoots(product));
+        }
+        return result;
+    }
+
+    /**
+     * Two factors of a term that {@link #conjugateRoots} takes together: powers with fractional exponents of complex
+     * conjugate numbers that are not real, of which the exponents, with their powers in the term, have the same sign.
+     */
+    @SuppressWarnings("unchecked")
+    private Optional<Expression<E>[]> conjugatePair(Monomial<E> monomial) {
+        List<Map.Entry<Expression<E>, Long>> powers = monomial.factors().entrySet().stream()
+            .filter(f -> f.getKey() instanceof BinaryOperation<E> power && power.getOperator() == POWER
+                && power.getLeft() instanceof Value<E> value && value.getValue() instanceof AbstractComplexNumber<?, ?, ?, ?> complex
+                && !complex.getImaginary().isZero() && acceptable(value.getValue())
+                && fractionExponent(sum(power.getRight())).isPresent())
+            .toList();
+        for (int i = 0; i < powers.size(); i++) {
+            for (int j = i + 1; j < powers.size(); j++) {
+                BinaryOperation<E> a = (BinaryOperation<E>) powers.get(i).getKey();
+                BinaryOperation<E> b = (BinaryOperation<E>) powers.get(j).getKey();
+                Object conjugate = ((AbstractComplexNumber<?, ?, ?, ?>) ((Value<E>) a.getLeft()).getValue()).conjugate();
+                if (conjugate.equals(((Value<E>) b.getLeft()).getValue())
+                    && effectiveExponent(a, powers.get(i).getValue())[0].signum() == effectiveExponent(b, powers.get(j).getValue())[0].signum()) {
+                    return Optional.of(new Expression[]{a, b});
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The exponent of the base of a power with a fractional exponent, with the power of it in a term: {@code 2 / 3} of
+     * {@code (b^(1 / 3))²}.
+     */
+    private BigInteger[] effectiveExponent(BinaryOperation<E> power, long times) {
+        BigInteger[] exponent = fractionExponent(sum(power.getRight())).orElseThrow();
+        return reducedFraction(exponent[0].multiply(BigInteger.valueOf(times)), exponent[1]);
+    }
+
+    private static BigInteger[] difference(BigInteger[] a, BigInteger[] b) {
+        return reducedFraction(a[0].multiply(b[1]).subtract(b[0].multiply(a[1])), a[1].multiply(b[1]));
+    }
+
+    private static BigInteger[] reducedFraction(BigInteger numerator, BigInteger denominator) {
+        BigInteger gcd = numerator.gcd(denominator);
+        if (gcd.signum() == 0) {
+            return new BigInteger[]{BigInteger.ZERO, BigInteger.ONE};
+        }
+        return new BigInteger[]{numerator.divide(gcd), denominator.divide(gcd)};
+    }
+
+    private Expression<E> fractionExpression(BigInteger[] fraction) {
+        Expression<E> numerator = new Value<>(integer(fraction[0].abs()));
+        Expression<E> quotient = fraction[1].equals(BigInteger.ONE) ? numerator : new BinaryOperation<>(DIVISION, numerator, new Value<>(integer(fraction[1])));
+        return fraction[0].signum() < 0 ? new UnaryOperation<>(NEGATION, quotient) : quotient;
+    }
+
+    /**
      * Whether a term has {@code n}-th roots of numbers that {@link #numberRoots} takes together: one to another power
      * than {@code 1}, or two with the same index.
      */
@@ -3807,6 +3918,18 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     /**
      * The constant {@code π} of the structure, if it has one.
      */
+    /**
+     * Whether the expression is a number without variables, of which the approximation is a negative real number, like
+     * {@code 1 - √2}.
+     */
+    private boolean negativeReal(Expression<E> expression) {
+        if (contains(expression, v -> structure.getConstant(v.getName()).isEmpty())) {
+            return false;
+        }
+        Optional<ComplexNumber> approximation = approximation(expression);
+        return approximation.isPresent() && approximation.get().getImaginary().doubleValue() == 0 && approximation.get().getReal().doubleValue() < -1e-12;
+    }
+
     /**
      * The imaginary unit {@code i}, if the structure is one of complex numbers (that are not real ones).
      */
