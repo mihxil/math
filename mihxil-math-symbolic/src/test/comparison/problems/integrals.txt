@@ -143,3 +143,20 @@ int|x * acos(x)
 int|x * cos(3*x)^2
 int|x^3 * atan(x)
 int|x^5 * exp(-x^2)
+# new on 2027-01-02, third time
+int|(x^2 + 1) / (x^3 - x)
+int|1 / (x^4 + 4)
+int|x^3 / (x^2 + 1)^2
+int|1 / (x * (x^3 + 1))
+int|x * sqrt(2*x + 3)
+int|1 / (sqrt(x) + 2)
+int|x^2 / sqrt(x^2 + 1)
+int|sqrt(x^2 - 4)
+int|cos(x)^4 * sin(x)
+int|1 / (4 + sin(x))
+int|sin(2*x) * cos(5*x)
+int|x^2 * cos(2*x)
+int|x^4 * ln(x)^2
+int|ln(x^2 + 4)
+int|exp(2*x) / (exp(2*x) + 1)
+int|x^3 * sin(x^2)

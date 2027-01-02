@@ -19,6 +19,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`b7ce8894` |117 of 139 |90 of 92 |104 of 110
 |2027-01-02 |`6fca035b` |142 of 155 (14 of 16) |100 of 102 (9 of 10) |115 of 124 (11 of 14)
 |2027-01-02 |`a0405291` |159 of 173 (17 of 18) |109 of 112 (9 of 10) |130 of 140 (15 of 16)
+|2027-01-02 |`9fd9b3cd` |175 of 191 (16 of 18) |117 of 122 (8 of 10) |149 of 156 (16 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -46,6 +47,10 @@ problems of that round, if there were any.
 |2027-01-02 |`a0405291` |𝔸ᵣ |68 of 70 (9 of 9) |92 of 92 (8 of 8)
 |2027-01-02 |`a0405291` |ℂ |144 of 164 (17 of 18) |105 of 109 (9 of 10)
 |2027-01-02 |`a0405291` |ℚ̄ |68 of 70 (9 of 9) |91 of 92 (8 of 8)
+|2027-01-02 |`9fd9b3cd` |ℝ |175 of 191 (16 of 18) |117 of 122 (8 of 10)
+|2027-01-02 |`9fd9b3cd` |𝔸ᵣ |75 of 78 (7 of 8) |99 of 99 (7 of 7)
+|2027-01-02 |`9fd9b3cd` |ℂ |166 of 182 (16 of 18) |113 of 119 (8 of 10)
+|2027-01-02 |`9fd9b3cd` |ℚ̄ |74 of 78 (6 of 8) |98 of 99 (7 of 7)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -81,14 +86,28 @@ The new problems of `a0405291`, for all systems. The scores are the same over �
 |Integrals (16), over ℝ |15 |16 |16 |16
 |===
 
+The new problems of `9fd9b3cd`, for all systems:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (18), over ℝ |16 |13 |18 |18
+|Equations (18), over ℂ |16 |12 |15 |16
+|Systems of equations (10), over ℝ and ℂ |8 |9 |10 |10
+|Integrals (16), over ℝ |16 |16 |16 |16
+|===
+
 The speed in `PERFORMANCE.adoc` was measured with `a6ec7de3`. `MultivariatePolynomial` and `Groebner` are the
-same in `a0405291`, and it was not measurably different.
+same in `9fd9b3cd`, and it was not measurably different.
 
 == Wrong answers
 
 Open:
 
 * In ℂ `2^x * 2^y = 8; x - y = 1` only gives `x = 2, y = 1`, and not the solutions `2 π i n / ln(2)` further.
+* In ℚ̄ `x^n = c` only gives the real solutions, without saying so, if the roots can't be written exactly: `x^5 = 3` gives
+1 of 5, `x^6 = 3` 2 of 6, and `x^7 = 3*x^2` 2 of 6. They could be a `Root`. `x^3 = 3` and `x^5 = 1` are complete.
 
 Solved:
 
@@ -102,15 +121,16 @@ Solved:
 
 == Ideas
 
-* In ℂ nothing is solved with the Lambert W function, also not `x * exp(x) = 1`. That has a branch for every integer.
+* Systems with `2^x` and a polynomial can need Lambert W too: `2^x = 4*y; x + y = 3`.
+* `x^(1/3) + x^(2/3) = 6`: substitute `x^(1/3)`.
 * `SystemSolutions` doesn't tell which variables are integers, as `Solutions` does, so the notebook doesn't show
 `n ∈ ℤ`.
 * In ℂ some solutions can be simplified: `2^(x^2) = 16` gives `-2 + 2 - √(4 - 2 i π n / ln(2))`.
 * `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`: multiply by the denominators that are left.
 * `sqrt(x) + x^(1/4) = 6`: substitute the smallest root, `x^(1/4)`, and not `sqrt(x)`.
 * More equations can be rewritten to the Lambert W function: `x * ln(x) = 1`, `x^2 * exp(x) = 1`, `x^3 * exp(x) = 2`,
-`x^2 * ln(x) = 1`, `x * 2^x = 8`, `x^x = 4` and `x^2 = 2^x`.
-* `1 / (x^2 + 4)^(3/2)` is `x / (4 * sqrt(x^2 + 4))`. `asin(x)^2`, `x * asin(x)` and `x * acos(x)` need integration by parts.
+`x^2 * ln(x) = 1`, `x * 2^x = 8`, `x * 3^(-x) = 1/9`, `x^x = 4` and `x^2 = 2^x`.
+* `1 / (x^2 + 4)^(3/2)` is `x / (4 * sqrt(x^2 + 4))`.
 * `3^x * 2^y = 12; x + y = 3` gives `x = 3 - ln(9/4) / ln(3/2)`, which is 1. `ln(x * y) = 3; ln(x / y) = 1` gives `|e|`.
 * Factoring in more variables is the largest gap in speed. Lifting the factors modulo a power of a prime number, and not
 over the rational numbers, should be much faster.
