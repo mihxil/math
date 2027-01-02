@@ -81,6 +81,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     static final int MAX_EXPONENT = 1000;
 
     /**
+     * The largest denominator of a fraction that is recognized as the value of the Lambert W function, see
+     * {@link #lambertW(SpecialFunction, Expression)}.
+     */
+    static final int MAX_LAMBERT_DENOMINATOR = 12;
+
+    /**
      * Up to which index {@code n} {@code n}-th roots of numbers are calculated with, see {@link #numberRoot}. Our
      * choice.
      */
@@ -1629,9 +1635,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The value of a branch of the Lambert W function if it is an integer {@code c}: if its argument is
-     * {@code c eᶜ}, like {@code W(e) = 1}, {@code W(-1/e) = -1}, or {@code W(2 e²) = 2}. Which integer is found from
-     * the approximation, and whether it is checked exactly.
+     * The value of a branch of the Lambert W function if it is an integer or a fraction {@code c} with a denominator of
+     * at most {@value #MAX_LAMBERT_DENOMINATOR}: if its argument is {@code c eᶜ}, like {@code W(e) = 1},
+     * {@code W(-1/e) = -1}, {@code W(2 e²) = 2}, or {@code W₋₁(-exp(-1/2) / 2) = -1/2}. Which number is found from
+     * the approximation, and whether it is checked exactly. The largest denominator is our choice.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Lambert_W_function#Special_values">Wikipedia: Lambert W function, Special values</a>
      */
@@ -1646,14 +1653,24 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         } catch (RuntimeException e) {
             return Optional.empty();
         }
-        long c = Math.round(w);
-        if (Math.abs(w - c) > 1e-9 || Math.abs(c) > 100) {
+        if (Math.abs(w) > 100) {
             return Optional.empty();
         }
-        Expression<E> value = new Value<>(integer(BigInteger.valueOf(c)));
-        Expression<E> difference = simplified(new BinaryOperation<>(SUBTRACTION, argument,
-            new BinaryOperation<>(MULTIPLICATION, value, new UnaryOperation<>(EXP, value))));
-        return isZero(difference) ? Optional.of(value) : Optional.empty();
+        for (long d = 1; d <= MAX_LAMBERT_DENOMINATOR; d++) {
+            long n = Math.round(w * d);
+            if (Math.abs(w - (double) n / d) > 1e-9) {
+                continue;
+            }
+            if (d > 1 && !divisible) {
+                return Optional.empty();
+            }
+            Expression<E> numerator = new Value<>(integer(BigInteger.valueOf(n)));
+            Expression<E> value = d == 1 ? numerator : new BinaryOperation<>(DIVISION, numerator, new Value<>(integer(BigInteger.valueOf(d))));
+            Expression<E> difference = simplified(new BinaryOperation<>(SUBTRACTION, argument,
+                new BinaryOperation<>(MULTIPLICATION, value, new UnaryOperation<>(EXP, value))));
+            return isZero(difference) ? Optional.of(simplified(value)) : Optional.empty();
+        }
+        return Optional.empty();
     }
 
     /**

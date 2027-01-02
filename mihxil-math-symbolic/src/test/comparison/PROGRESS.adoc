@@ -207,7 +207,6 @@ notation, like `6.000001·10⁶`.
 * `ln(x) * ln(x^2) = 8`: for real numbers `ln(x^2)` is `2 ln(x)` here, as `ln(x)` needs `x > 0`.
 * In ℂ `ln(x) = 4 - x^2` is not solved: `ln(x^2)` is not always `2 ln(x)`, so with `u = x^2` solutions could be missing.
 * In ℂ the solutions of systems can be written simpler: `y = (2 - 4i) / 10` is `(1 - 2i) / 5`.
-* `x * ln(x) = 2*x + 1`: with `u = ln(x) - 2` it is `u e^u = e^(-2)`, so `x = exp(W(e^(-2)) + 2)`.
 * `cos(x) = 0; y = sin(x)` gives `y = cos(2 π n)`, which is 1 for every integer `n`.
 * `x / (x^4 + 9)` is integrated as a `RootSum`, and is `atan(x^2 / 3) / 6`.
 * `sin(x) = y; y^2 = 1/4` uses another integer for each value of `y`, `n` and `m`, where one would do.

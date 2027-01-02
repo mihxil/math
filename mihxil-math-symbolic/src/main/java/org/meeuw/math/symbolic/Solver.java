@@ -1734,11 +1734,31 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * {@code x ln(x) = 1} has {@code x = 1 / W(1)}, and {@code x² ln(x) = 1} has {@code x = e^(W(2) / 2)}. Of real
      * numbers with both real branches, if {@code -1/e < m K < 0}, and of complex numbers with the branches of which
      * {@code W(m K) / m} is the principal value of the logarithm, of which there are more if {@code m} is larger, see
-     * {@link #branches}.
+     * {@link #branches}. If {@code p = μ u + ν} is linear, and {@code m = 1}, it is
+     * {@code λ u ln(u e^(μ / λ)) + ν = 0}, which is this with {@code v = u e^(μ / λ)} for {@code u}: so
+     * {@code x ln(x) = 2 x + 1} has {@code x = 1 / W(e⁻²)}.
      */
     private Optional<List<Expression<E>>> linearTimesLogarithm(Expression<E> p, Expression<E> q, Expression<E>[] argument, Expression<E> difference) {
         if (hasVariable(p)) {
-            return Optional.empty();
+            Optional<Expression<E>[]> linearP = linear(p);
+            Expression<E> u = new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, argument[0], new Variable<E>(variable, () -> {
+                throw new IllegalStateException("No value for " + variable);
+            })), argument[1]);
+            Expression<E> lambda = simplified(new BinaryOperation<>(DIVISION, q, u));
+            if (linearP.isEmpty() || hasVariable(lambda) || isZero(lambda)) {
+                return Optional.empty();
+            }
+            // p = μ u + ν
+            Expression<E> mu = simplified(new BinaryOperation<>(DIVISION, linearP.get()[0], argument[0]));
+            Expression<E> nu = simplified(new BinaryOperation<>(SUBTRACTION, linearP.get()[1], new BinaryOperation<>(MULTIPLICATION, mu, argument[1])));
+            if (isZero(nu)) {
+                // λ ln(u) + μ = 0, or u = 0, which is solved otherwise
+                return Optional.empty();
+            }
+            Expression<E> factor = new UnaryOperation<>(EXP, new BinaryOperation<>(DIVISION, mu, lambda));
+            return Optional.of(logarithmSolutions(nu, simplified(new BinaryOperation<>(DIVISION, lambda, factor)), 1,
+                simplified(new BinaryOperation<>(MULTIPLICATION, argument[0], factor)),
+                simplified(new BinaryOperation<>(MULTIPLICATION, argument[1], factor)), difference));
         }
         Expression<E> a = argument[0];
         Expression<E> b = argument[1];
@@ -1750,37 +1770,44 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (hasVariable(lambda) || isZero(lambda)) {
                 continue;
             }
-            Expression<E> k = simplified(new BinaryOperation<>(DIVISION, new UnaryOperation<>(NEGATION, p), lambda));
-            Expression<E> mk = simplified(new BinaryOperation<>(MULTIPLICATION, number(m), k));
-            UnaryOperator<Expression<E>> x = v -> new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, v, b), a);
-            Expression<E> power = number(m);
-            Function<Expression<E>, Expression<E>> ofW = m == 1
-                ? w -> x.apply(new BinaryOperation<>(DIVISION, k, w))
-                : w -> x.apply(new UnaryOperation<>(EXP, new BinaryOperation<>(DIVISION, w, power)));
-            if (isZero(k)) {
-                return Optional.of(List.of(simplified(x.apply(number(1)))));
-            }
-            if (imaginaryPeriod().isPresent()) {
-                return Optional.of(branches(difference, MAX_BRANCH + m / 2, branch -> ofW.apply(new ProductLog<>(number(branch), mk))));
-            }
-            OptionalDouble value = value(mk);
-            List<SpecialFunction> functions = new ArrayList<>();
-            if (value.isEmpty() || value.getAsDouble() >= 0) {
-                functions.add(SpecialFunction.LAMBERTW);
-            } else if (value.getAsDouble() >= -1 / Math.E - 1e-15) {
-                functions.add(SpecialFunction.LAMBERTWM1);
-                functions.add(SpecialFunction.LAMBERTW);
-            }
-            List<Expression<E>> result = new ArrayList<>();
-            for (SpecialFunction function : functions) {
-                Expression<E> solution = simplified(ofW.apply(new FunctionApplication<>(function, mk)));
-                if (!result.contains(solution)) {
-                    result.add(solution);
-                }
-            }
-            return Optional.of(result);
+            return Optional.of(logarithmSolutions(p, lambda, m, a, b, difference));
         }
         return Optional.empty();
+    }
+
+    /**
+     * The solutions of {@code λ uᵐ ln(u) + p = 0}, with {@code u = a x + b}, see {@link #linearTimesLogarithm}.
+     */
+    private List<Expression<E>> logarithmSolutions(Expression<E> p, Expression<E> lambda, int m, Expression<E> a, Expression<E> b, Expression<E> difference) {
+        Expression<E> k = simplified(new BinaryOperation<>(DIVISION, new UnaryOperation<>(NEGATION, p), lambda));
+        Expression<E> mk = simplified(new BinaryOperation<>(MULTIPLICATION, number(m), k));
+        UnaryOperator<Expression<E>> x = v -> new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, v, b), a);
+        Expression<E> power = number(m);
+        Function<Expression<E>, Expression<E>> ofW = m == 1
+            ? w -> x.apply(new BinaryOperation<>(DIVISION, k, w))
+            : w -> x.apply(new UnaryOperation<>(EXP, new BinaryOperation<>(DIVISION, w, power)));
+        if (isZero(k)) {
+            return List.of(simplified(x.apply(number(1))));
+        }
+        if (imaginaryPeriod().isPresent()) {
+            return branches(difference, MAX_BRANCH + m / 2, branch -> ofW.apply(new ProductLog<>(number(branch), mk)));
+        }
+        OptionalDouble value = value(mk);
+        List<SpecialFunction> functions = new ArrayList<>();
+        if (value.isEmpty() || value.getAsDouble() >= 0) {
+            functions.add(SpecialFunction.LAMBERTW);
+        } else if (value.getAsDouble() >= -1 / Math.E - 1e-15) {
+            functions.add(SpecialFunction.LAMBERTWM1);
+            functions.add(SpecialFunction.LAMBERTW);
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (SpecialFunction function : functions) {
+            Expression<E> solution = simplified(ofW.apply(new FunctionApplication<>(function, mk)));
+            if (!result.contains(solution)) {
+                result.add(solution);
+            }
+        }
+        return result;
     }
 
     /**

@@ -227,6 +227,7 @@ class SolverTest {
         "x - ln(x) = 3                   | {x = -W₀(-1 / e³), x = -W₋₁(-1 / e³)}",
         "x^2 * exp(x) = 1                | {x = 2 Wₙ(1 / 2), x = 2 Wₙ(-1 / 2)}",
         "x * ln(x) = 1                   | {x = 1 / W₀(1)}",
+        "x * ln(x) = 2*x + 1             | {x = 1 / W₀(1 / e²)}",
         "x^2 * ln(x) = 1                 | {x = exp(W₋₁(2) / 2), x = exp(W₁(2) / 2), x = exp(W₀(2) / 2)}",
     })
     void complex(String equation, String expected) {
@@ -300,7 +301,7 @@ class SolverTest {
      * which the logarithm is the principal value, checked numerically.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"x * ln(x) = 1", "x^2 * ln(x) = 1", "x^6 * ln(x) = 1", "x^2 * ln(x) = -1 / 10", "(x + 1) * ln(x + 1) = 2"})
+    @ValueSource(strings = {"x * ln(x) = 1", "x^2 * ln(x) = 1", "x^6 * ln(x) = 1", "x^2 * ln(x) = -1 / 10", "(x + 1) * ln(x + 1) = 2", "x * ln(x) = 2*x + 1", "2*x*ln(x) = x - 1"})
     void lambertWLogarithms(String equation) {
         Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
         Solver.Solutions<ComplexNumber> solutions = Solver.solve(parsed, "x", ComplexNumbers.INSTANCE);
@@ -518,6 +519,10 @@ class SolverTest {
         "x * ln(x) = 1                 | {x = 1 / W(1)}",
         "x * ln(x) = -1 / 4            | {x = -1 / (4 W₋₁(-1 / 4)), x = -1 / (4 W(-1 / 4))}",
         "(x + 1) * ln(x + 1) = 2       | {x = 2 / W(2) - 1}",
+        "x * ln(x) = 2*x + 1           | {x = 1 / W(1 / e²)}",
+        "x*ln(x) = x + 3               | {x = 3 / W(3 / e)}",
+        "(x + 1)*ln(x + 1) = 3*x       | {x = 0, x = -1 - 3 / W(-3 / e³)}",
+        "2*x*ln(x) = x - 1             | {x = -1 / (2 W₋₁(-exp(-1 / 2) / 2)), x = 1}",
         "x^2 * ln(x) = 1               | {x = exp(W(2) / 2)}",
         "x^2 * ln(x) = -1 / 10         | {x = exp(W₋₁(-1 / 5) / 2), x = exp(W(-1 / 5) / 2)}",
         "x^2 * exp(x) = 1              | {x = 2 W(1 / 2)}",
