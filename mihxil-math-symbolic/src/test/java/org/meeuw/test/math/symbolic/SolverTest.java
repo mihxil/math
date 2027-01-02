@@ -108,7 +108,8 @@ class SolverTest {
      * which the resolvent cubic is such a cubic, with cube roots of complex numbers, checked numerically. And a power
      * with a fractional exponent, of which only the principal value counts. And square roots of complex numbers in a
      * field of a large degree, which are not calculated exactly, like those of the roots of {@code t³ + t - 1} for
-     * {@code x⁶ + x² - 1}.
+     * {@code x⁶ + x² - 1}. And all {@code n} zeros of {@code xⁿ = c}, as {@link Root}s if the {@code n}-th roots of unity
+     * can't be written with roots.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
@@ -119,6 +120,12 @@ class SolverTest {
         "x^4 - 4 * x + 2 = 0           | 4 |",
         "x^(2/3) = 4                   | 1 | {x = 8}",
         "x^6 + x^2 - 1 = 0             | 6 |",
+        "x^5 = 3                       | 5 |",
+        "x^5 = -3                      | 5 |",
+        "x^6 = 3                       | 6 | {x = -⁶√3, x = -⁶√3 / 2 - ∛9 i / 2, x = -⁶√3 / 2 + ∛9 i / 2, x = ⁶√3 / 2 - ∛9 i / 2, x = ⁶√3 / 2 + ∛9 i / 2, x = ⁶√3}",
+        "x^6 = -3                      | 6 |",
+        "x^7 = 3                       | 7 |",
+        "x^7 = 3 * x^2                 | 6 |",
     })
     void algebraicWithComplexCubeRoots(String equation, int count, String expected) {
         ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;

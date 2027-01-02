@@ -448,8 +448,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     /**
      * The zeros of a polynomial that is a factor: of one of degree 1 {@code -c₀ / c₁}, of one of degree 2 by the quadratic
      * formula, with the square root as an expression, so {@code ±√5}, if it is not of a negative number (which, if it had
-     * an exact square root, would have been split), and of {@code a xⁿ + c} the (real) {@code n}-th roots of
-     * {@code -c / a}, as powers {@code 1 / n}, so {@code ∛2}.
+     * an exact square root, would have been split), and of {@code a xⁿ + c} the {@code n}-th roots of
+     * {@code -c / a}, as powers {@code 1 / n}, so {@code ∛2}: of real numbers only the real ones, and of complex numbers
+     * all {@code n}, with the {@code n}-th roots of unity, or as {@link Root}s, if those can't be calculated.
      */
     private List<Expression<E>> zerosOfFactor(Map<Monomial<E>, E> polynomial, String variable) {
         Optional<Expression<E>> x = polynomial.keySet().stream()
@@ -504,12 +505,24 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             // x = ⁿ√(-c₀ / cₙ)
             boolean negative = isNegative(c.get(0)) == isNegative(c.get(degree));
-            if (negative && degree % 2 == 0) {
+            if (negative && degree % 2 == 0 && structure instanceof ScalarField<?, ?>) {
                 return List.of();
             }
             Expression<E> r = new BinaryOperation<>(DIVISION, new Value<>(negative ? c.get(0) : NEGATION.apply(c.get(0))), new Value<>(c.get(degree)));
             Expression<E> exponent = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(degree))));
             Expression<E> root = simplified(new BinaryOperation<>(POWER, r, exponent));
+            if (!(structure instanceof ScalarField<?, ?>) && (!real(c.get(0)) || !real(c.get(degree)))) {
+                // coefficients that are not real: their zeros are Roots
+                return rootObjects(polynomial, variable)
+                    .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly"));
+            }
+            if (!(structure instanceof ScalarField<?, ?>)) {
+                // of complex numbers, there are n of them: ⁿ√|c₀ / cₙ| times the zeros of xⁿ - 1, or, of xⁿ = -|c₀ / cₙ|,
+                // of xⁿ + 1. If those can't be calculated exactly, they are Roots, and not only the real ones
+                return unityTimes(root, degree, negative, x.get(), variable)
+                    .or(() -> rootObjects(polynomial, variable))
+                    .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly"));
+            }
             if (negative) {
                 return List.of(simplified(new UnaryOperation<>(NEGATION, root)));
             }
@@ -876,6 +889,34 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         return rootObjects(polynomial, variable)
             .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly"));
+    }
+
+    /**
+     * The root times the zeros of {@code xⁿ - 1}, the {@code n}-th roots of unity, or, if {@code negative}, of
+     * {@code xⁿ + 1}, the {@code n}-th roots of {@code -1}: the {@code n} zeros of {@code xⁿ = ±rootⁿ}. Empty if those
+     * can't be calculated exactly, or there are not {@code n} of them.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Root_of_unity">Wikipedia: Root of unity</a>
+     */
+    private Optional<List<Expression<E>>> unityTimes(Expression<E> root, int n, boolean negative, Expression<E> x, String variable) {
+        Map<Monomial<E>, E> unity = new LinkedHashMap<>();
+        unity.put(Monomial.of(x, n), one);
+        unity.put(Monomial.one(), negative ? one : NEGATION.apply(one));
+        List<Expression<E>> roots;
+        try {
+            roots = new ArrayList<>(zeros(unity, variable));
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        if (roots.size() != n || roots.stream().anyMatch(zeta -> zeta instanceof Root<E>)) {
+            return Optional.empty();
+        }
+        Solver.sort(roots);
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> zeta : roots) {
+            result.add(simplified(new BinaryOperation<>(MULTIPLICATION, zeta, root)));
+        }
+        return Optional.of(result);
     }
 
     /**
