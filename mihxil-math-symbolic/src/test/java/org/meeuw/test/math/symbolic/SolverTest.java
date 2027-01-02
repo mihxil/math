@@ -577,6 +577,7 @@ class SolverTest {
         "abs(x) + abs(y) = 1; x = 2 * y                | {{x = -2 / 3, y = -1 / 3}, {x = 2 / 3, y = 1 / 3}}",
         "exp(x) = y; y^2 = 4                           | {{x = ln(2), y = 2}}",
         "exp(x + y) = 1; x - y = 2                     | {{x = 1, y = -1}}",
+        "sin(x) + y = 1; sin(x) - y = 0                | {{x = π / 6 + 2 π n, y = 1 / 2}, {x = 5 π / 6 + 2 π n, y = 1 / 2}}",
     })
     void systems(String equations, String expected) {
         List<Equation<RealNumber>> parsed = Arrays.stream(equations.split(";"))
@@ -587,16 +588,21 @@ class SolverTest {
     }
 
     /**
-     * Of complex numbers, systems with exponentials have the period {@code 2 π i n} in their solutions, with an integer of
-     * their own for each independent one, checked numerically for a few values of them.
+     * Of complex numbers, systems with exponentials have the period {@code 2 π i n} in their solutions, and those with
+     * sines, cosines and tangents theirs, with an integer of their own for each independent one, checked numerically for
+     * a few values of them.
      */
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "2^x * 2^y = 8; x - y = 1             | {{x = i π n / ln(2) + 2, y = i π n / ln(2) + 1}}, n ∈ ℤ",
         "exp(x) * exp(y) = 8; x - y = 1       | {{x = i π n + ln(8) / 2 + 1 / 2, y = i π n + ln(8) / 2 - 1 / 2}}, n ∈ ℤ",
-        "exp(x) = 2; exp(y) = 3               | {{x = 2i π n + ln(2), y = 2i π m + ln(3)}}, n, m ∈ ℤ",
+        "exp(x) = 2; exp(y) = 3               | {{x = ln(2) + 2i π n, y = ln(3) + 2i π m}}, n, m ∈ ℤ",
         "exp(x) + exp(y) = 3; exp(x) - exp(y) = 1 | {{x = 2i π n + ln(2), y = 2i π m}}, n, m ∈ ℤ",
         "ln(x) + ln(y) = 1; x = y             | {{x = exp(1 / 2), y = exp(1 / 2)}}",
+        "sin(x) = 1/2; y = 2*x                | {{x = π / 6 + 2 π n, y = 4 π n + π / 3}, {x = 5 π / 6 + 2 π n, y = 4 π n + 5 π / 3}}, n ∈ ℤ",
+        "tan(x) = 1; x + y = 3                | {{x = π / 4 + π n, y = 3 - π n - π / 4}}, n ∈ ℤ",
+        "cos(x) = y; 2*y^2 - y = 1            | {{x = 2 π / 3 + 2 π n, y = -1 / 2}, {x = -2 π / 3 + 2 π n, y = -1 / 2}, {x = 2 π m, y = 1}}, n, m ∈ ℤ",
+        "sin(x) + cos(y) = 1; sin(x) - cos(y) = 0 | {{x = π / 6 + 2 π m, y = π / 3 + 2 π n}, {x = 5 π / 6 + 2 π m, y = π / 3 + 2 π n}, {x = π / 6 + 2 π m, y = -π / 3 + 2 π n}, {x = 5 π / 6 + 2 π m, y = -π / 3 + 2 π n}}, n, m ∈ ℤ",
     })
     void complexPeriodicSystems(String equations, String expected) {
         List<Equation<ComplexNumber>> parsed = Arrays.stream(equations.split(";"))

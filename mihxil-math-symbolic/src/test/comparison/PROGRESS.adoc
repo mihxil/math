@@ -181,8 +181,7 @@ notation, like `6.000001·10⁶`.
 `(2^x)^2 + 2^x 3^x - 2 (3^x)^2`, which is homogeneous in `2^x` and `3^x`.
 * `ln(x) = 4 - x^2`: with `u = x^2` it is `u + ln(u)/2 = 4`, like `x + ln(x) = 2`. Then also `x^2 * y = 4; ln(x) + y = 1`,
 where it stops at `ln(-2 √(1 / y))`.
-* Systems with `sin`, `cos` and `tan` stop at the first equation that is not a polynomial. In `tan(x) = 1; x + y = 3` and
-`sin(x) = 1/2; y = 2*x` it has only one variable, so it could be solved first.
+* `sin(x) = y; y^2 = 1/4` uses another integer for each value of `y`, `n` and `m`, where one would do.
 * `x^10 = 3` takes 5 seconds in ℚ̄, half of the time limit. `x^7 = 2`, which gives `Root`, takes 20 ms.
 * In ℂ some solutions can be simplified: `2^(x^2) = 16` gives `-2 + 2 - √(4 - 2 i π n / ln(2))`.
 * `1 / (x^2 + 4)^(3/2)` is `x / (4 * sqrt(x^2 + 4))`.

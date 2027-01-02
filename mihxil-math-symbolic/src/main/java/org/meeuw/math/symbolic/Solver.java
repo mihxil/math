@@ -267,9 +267,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
     private static final int MAX_TRANSCENDENTAL_DEPTH = 4;
 
     /**
+     * The functions of the variables that {@link #transcendental} replaces by unknowns, see {@link #hasKernel}.
+     */
+    private static final Set<AlgebraicUnaryOperator> TRANSCENDENTAL_KERNELS = Set.of(EXP, LN, SIN, COS, TAN);
+
+    /**
      * Whether the expression has a function of the variables that {@link #transcendental} replaces by an unknown: an
-     * exponential {@code exp(u)}, a power {@code aᵘ} of a base without them, a logarithm {@code ln(u)}, or, of real
-     * numbers, an absolute value {@code |u|}.
+     * exponential {@code exp(u)}, a power {@code aᵘ} of a base without them, a logarithm {@code ln(u)}, a sine, cosine
+     * or tangent, or, of real numbers, an absolute value {@code |u|}.
      */
     private static <F extends AlgebraicElement<F>> boolean hasKernel(Expression<F> expression, List<String> variables, AlgebraicStructure<F> structure) {
         if (isKernel(expression, variables, structure)) {
@@ -289,7 +294,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
 
     private static <F extends AlgebraicElement<F>> boolean isKernel(Expression<F> expression, List<String> variables, AlgebraicStructure<F> structure) {
         Predicate<Variable<?>> isVariable = v -> variables.contains(v.getName());
-        if (expression instanceof UnaryOperation<F> unary && (unary.getOperator() == EXP || unary.getOperator() == LN)) {
+        if (expression instanceof UnaryOperation<F> unary && TRANSCENDENTAL_KERNELS.contains(unary.getOperator())) {
             return Simplifier.contains(unary.getOperand(), isVariable);
         }
         if (expression instanceof BinaryOperation<F> power && (power instanceof IntPowerOperation<F> || power.getOperator() == POWER)) {
@@ -332,7 +337,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
         if (variables.size() == 1) {
             result.addAll(inOneVariable(relevant, variables.get(0), structure, integers));
         } else {
-            result.addAll(bySubstitution(relevant, variables, structure, depth, integers));
+            Optional<List<List<Equation<F>>>> separately = oneVariableFirst(relevant, variables, structure, depth, integers);
+            if (separately.isPresent()) {
+                result.addAll(separately.get());
+            } else {
+                result.addAll(bySubstitution(relevant, variables, structure, depth, integers));
+            }
         }
         // checked in the equations themselves
         List<List<Equation<F>>> checked = new ArrayList<>();
@@ -489,6 +499,80 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         return result;
+    }
+
+    /**
+     * If one of the equations has only one of the variables, and isn't a polynomial, like {@code sin(x) = 1 / 2} of
+     * {@code sin(x) = 1 / 2} and {@code y = 2 x}: the solutions of it, each substituted in the other equations, which are
+     * solved for the other variables. Empty if there is no such equation, or it can't be solved.
+     */
+    private static <F extends AlgebraicElement<F>> Optional<List<List<Equation<F>>>> oneVariableFirst(List<Equation<F>> equations, List<String> variables,
+                                                                                                    AlgebraicStructure<F> structure, int depth, List<String> integers) {
+        for (Equation<F> equation : equations) {
+            Set<String> names = new HashSet<>();
+            variables(equation.left(), structure, names);
+            variables(equation.right(), structure, names);
+            List<String> in = variables.stream().filter(names::contains).toList();
+            if (in.size() != 1 || !(hasKernel(equation.left(), in, structure) || hasKernel(equation.right(), in, structure))) {
+                continue;
+            }
+            String variable = in.get(0);
+            List<List<Equation<F>>> first;
+            try {
+                first = inOneVariable(List.of(equation), variable, structure, integers);
+            } catch (RuntimeException e) {
+                continue;
+            }
+            List<String> others = variables.stream().filter(v -> !v.equals(variable)).toList();
+            List<List<Equation<F>>> result = new ArrayList<>();
+            // the integers of the others are the same names for each solution of this one, as they are independent
+            List<String> before = List.copyOf(integers);
+            Set<String> added = new LinkedHashSet<>();
+            for (List<Equation<F>> solution : first) {
+                if (solution.isEmpty()) {
+                    // any value
+                    return Optional.empty();
+                }
+                Expression<F> value = solution.get(0).right();
+                List<Equation<F>> rest = equations.stream()
+                    .filter(e -> e != equation)
+                    .map(e -> new Equation<>(Simplifier.simplify(Simplifier.substitute(e.left(), variable, value), structure),
+                        Simplifier.simplify(Simplifier.substitute(e.right(), variable, value), structure)))
+                    .filter(e -> !vanishesIdentically(e, structure))
+                    .toList();
+                List<List<Equation<F>>> further = rest.isEmpty() ? List.of(List.of()) : othersSolved(rest, others, structure, depth, integers);
+                integers.stream().filter(n -> !before.contains(n)).forEach(added::add);
+                integers.retainAll(before);
+                for (List<Equation<F>> f : further) {
+                    List<Equation<F>> complete = new ArrayList<>();
+                    for (String v : variables) {
+                        if (v.equals(variable)) {
+                            complete.add(solution.get(0));
+                        } else {
+                            f.stream().filter(e -> e.left() instanceof Variable<F> w && w.getName().equals(v)).findFirst().ifPresent(complete::add);
+                        }
+                    }
+                    result.add(complete);
+                }
+            }
+            added.stream().filter(n -> !integers.contains(n)).forEach(integers::add);
+            return Optional.of(result);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The solutions of equations in the variables, which may be polynomials.
+     */
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> othersSolved(List<Equation<F>> equations, List<String> variables,
+                                                                                      AlgebraicStructure<F> structure, int depth, List<String> integers) {
+        if (equations.stream().anyMatch(e -> hasKernel(e.left(), variables, structure) || hasKernel(e.right(), variables, structure))) {
+            return transcendental(equations, variables, structure, depth + 1, integers);
+        }
+        if (variables.size() == 1) {
+            return inOneVariable(equations, variables.get(0), structure, integers);
+        }
+        return solve(equations, variables, structure).solutions();
     }
 
     private static <F extends AlgebraicElement<F>> boolean same(Equation<F> a, Equation<F> b, AlgebraicStructure<F> structure) {
