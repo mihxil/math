@@ -1550,6 +1550,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 if (logarithms.isPresent()) {
                     return logarithms.get();
                 }
+                Optional<Map<Monomial<E>, E>> periodic = imaginaryPeriod(sum(argument));
+                if (periodic.isPresent()) {
+                    return periodic.get();
+                }
             }
             if ((operator == SINH || operator == COSH) && collect && sum(argument).isEmpty()) {
                 // sinh(0) = 0, cosh(0) = 1
@@ -1671,6 +1675,50 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             return isZero(difference) ? Optional.of(simplified(value)) : Optional.empty();
         }
         return Optional.empty();
+    }
+
+    /**
+     * Of complex numbers, {@code exp(u + b π i)}, for a rational {@code b}, with {@code b} in {@code (-1, 1]}, as the
+     * exponential has the period {@code 2 π i}, and, if {@code b} is a multiple of {@code 1 / 2}, as {@code exp(u)}
+     * times {@code 1}, {@code i}, {@code -1} or {@code -i}: {@code exp(8 + 2 π i) = e⁸}, and {@code exp(π i) = -1}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Euler%27s_formula">Wikipedia: Euler's formula</a>
+     */
+    private Optional<Map<Monomial<E>, E>> imaginaryPeriod(Map<Monomial<E>, E> argument) {
+        Optional<E> i = imaginaryUnit();
+        Optional<Expression<E>> pi = pi();
+        if (i.isEmpty() || pi.isEmpty()) {
+            return Optional.empty();
+        }
+        Monomial<E> piMonomial = Monomial.of(pi.get(), 1);
+        E coefficient = argument.get(piMonomial);
+        if (coefficient == null) {
+            return Optional.empty();
+        }
+        Optional<RationalNumber[]> parts = complexParts(coefficient);
+        if (parts.isEmpty() || !parts.get()[0].isZero()) {
+            return Optional.empty();
+        }
+        RationalNumber b = parts.get()[1];
+        // b - 2 k in (-1, 1]
+        RationalNumber two = RationalNumber.of(2);
+        // the smallest integer k with b - 2 k ≤ 1
+        RationalNumber k = RationalNumber.ONE.minus(b).dividedBy(two).floor().negation();
+        RationalNumber reduced = b.minus(two.times(k));
+        if (reduced.isZero() || reduced.equals(RationalNumber.ONE) || reduced.equals(RationalNumber.of(1, 2)) || reduced.equals(RationalNumber.of(-1, 2))) {
+            Map<Monomial<E>, E> rest = new LinkedHashMap<>(argument);
+            rest.remove(piMonomial);
+            E factor = reduced.isZero() ? one
+                : reduced.equals(RationalNumber.ONE) ? NEGATION.apply(one)
+                : reduced.signum() > 0 ? i.get() : NEGATION.apply(i.get());
+            return Optional.of(times(constant(factor), sum(new UnaryOperation<>(EXP, expression(rest)))));
+        }
+        if (reduced.equals(b)) {
+            return Optional.empty();
+        }
+        Map<Monomial<E>, E> rest = new LinkedHashMap<>(argument);
+        rest.put(piMonomial, MULTIPLICATION.apply(element(reduced), i.get()));
+        return Optional.of(atom(new UnaryOperation<>(EXP, expression(rest))));
     }
 
     /**
@@ -2383,7 +2431,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         Monomial<E> common = new Monomial<>(Collections.unmodifiableMap(lcm));
         Map<Monomial<E>, E> multiplied = new LinkedHashMap<>();
-        sum.forEach((monomial, coefficient) -> multiplied.merge(monomial.times(common), coefficient, ADDITION::apply));
+        sum.forEach((monomial, coefficient) -> multiplied.merge(rootsSquared(monomial.times(common)), coefficient, ADDITION::apply));
         multiplied.values().removeIf(this::isZero);
         Map<Monomial<E>, E> numerator = expanded(multiplied);
 
@@ -2421,6 +2469,29 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return new Fraction<>(numerator, result);
+    }
+
+    /**
+     * The monomial with its square roots to powers of at least 2 written out: {@code (√u)ᵏ = u^(k / 2)}, times
+     * {@code √u} if {@code k} is odd, as the product with a common denominator may make them, like {@code √q √q}.
+     */
+    private Monomial<E> rootsSquared(Monomial<E> monomial) {
+        if (monomial.factors().entrySet().stream().noneMatch(f -> f.getValue() >= 2 && f.getKey() instanceof UnaryOperation<E> root && root.getOperator() == SQRT)) {
+            return monomial;
+        }
+        Map<Expression<E>, Long> factors = new LinkedHashMap<>();
+        monomial.factors().forEach((factor, exponent) -> {
+            if (exponent >= 2 && factor instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
+                factors.merge(root.getOperand(), exponent / 2, Long::sum);
+                if (exponent % 2 != 0) {
+                    factors.merge(factor, 1L, Long::sum);
+                }
+            } else {
+                factors.merge(factor, exponent, Long::sum);
+            }
+        });
+        factors.values().removeIf(exponent -> exponent == 0);
+        return new Monomial<>(Collections.unmodifiableMap(factors));
     }
 
     /**

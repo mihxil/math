@@ -177,18 +177,15 @@ public abstract class CompleteComplexNumber<
         return LN(one.minus(iz)).minus(LN(one.plus(iz))).times(i).dividedBy(2);
     }
 
+    /**
+     * The principal value of the arccosine, {@code acos(z) = π / 2 - asin(z)}, of which the real part is in
+     * {@code [0, π]}, so that {@code asin(z) + acos(z) = π / 2} for every {@code z}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Relationships_among_the_inverse_trigonometric_functions">Wikipedia: Inverse trigonometric functions, Relationships</a>
+     */
     @Override
     public S acos() {
-        var i = getStructure().i();
-        var o = getStructure().one();
-        S squareRoot = SQRT(this.sqr().minus(o));
-        S plus = this.plus(squareRoot);
-        S minus = this.minus(squareRoot);
-        if (plus.abs().doubleValue() < minus.abs().doubleValue()) {
-            // (z + sqrt(z² - 1))(z - sqrt(z² - 1)) = 1
-            return LN(minus).times(i);
-        }
-        return LN(plus).times(i.negation());
+        return getStructure().pi().dividedBy(2).minus(asin());
     }
 
     /**

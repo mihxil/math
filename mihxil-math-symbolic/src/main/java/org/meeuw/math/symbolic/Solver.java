@@ -163,7 +163,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
     public static <F extends AlgebraicElement<F>> SystemSolutions<F> solve(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure) {
         if (equations.stream().anyMatch(e -> hasKernel(e.left(), variables, structure) || hasKernel(e.right(), variables, structure))) {
             List<String> integers = new ArrayList<>();
-            List<List<Equation<F>>> solutions = transcendental(equations, variables, structure, 0, integers);
+            List<List<Equation<F>>> solutions = transcendental(equations, variables, structure, 0, integers).stream()
+                .map(solution -> solution.stream()
+                    .map(e -> {
+                        Expression<F> removed = periodsRemoved(e.right(), integers, structure);
+                        return removed.equals(e.right()) ? e : new Equation<>(e.left(), Simplifier.simplify(removed, structure));
+                    })
+                    .toList())
+                .toList();
             // only the integers that are in the solutions
             List<String> used = integers.stream()
                 .filter(n -> solutions.stream().flatMap(List::stream).anyMatch(e -> Simplifier.contains(e.right(), v -> v.getName().equals(n))))
@@ -846,6 +853,16 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return false;
             }
             try {
+                // not, if they are numbers that are not close: fast, while comparing them exactly, like algebraic numbers
+                // of different fields, can take long
+                Expression<F> difference = new BinaryOperation<>(SUBTRACTION, values.get(variable.getName()), substitute(e.right(), values));
+                if (!Simplifier.contains(difference, v -> structure.getConstant(v.getName()).isEmpty())) {
+                    Optional<ComplexNumber> approximation = Simplifier.approximation(difference);
+                    if (approximation.isPresent()
+                        && Math.hypot(approximation.get().getReal().doubleValue(), approximation.get().getImaginary().doubleValue()) > 1e-6) {
+                        return false;
+                    }
+                }
                 Expression<F> together = Simplifier.together(e.right(), structure);
                 if (together instanceof BinaryOperation<F> fraction && fraction.getOperator() == DIVISION
                     && identicallyZero(substitute(fraction.getRight(), values), structure)) {
@@ -1322,6 +1339,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (combined.isPresent()) {
                 return combined.get();
             }
+            Optional<List<Expression<E>>> inverse = inverseCosines(new BinaryOperation<>(SUBTRACTION, left, right));
+            if (inverse.isPresent()) {
+                return inverse.get();
+            }
+            Optional<List<Expression<E>>> branches = logarithmBranches(new BinaryOperation<>(SUBTRACTION, left, right));
+            if (branches.isPresent()) {
+                return branches.get();
+            }
             if (structure instanceof ScalarField<?, ?>) {
                 // of real numbers the logarithms written out, like ln(x) ln(x²) = 2 ln(x)²
                 Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
@@ -1463,7 +1488,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             Optional<Expression<E>[]> linearP = linear(p);
             Optional<Expression<E>[]> linearQ = linear(q);
-            if (real && kernel.getOperator() == LN && linearP.isEmpty() && !hasVariable(q)
+            if (kernel.getOperator() == LN && linearP.isEmpty() && !hasVariable(q)
                 && isZero(simplified(new BinaryOperation<>(SUBTRACTION, argument.get()[0], number(1)))) && isZero(argument.get()[1])) {
                 Optional<List<Expression<E>>> power = powerPlusLogarithm(p, q);
                 if (power.isPresent()) {
@@ -1612,7 +1637,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * variable: {@code ln(c u) = ln(c) + ln(u)} and {@code ln(u / c) = ln(u) - ln(c)} for a positive {@code c},
      * {@code ln(c / u) = ln(c) - ln(u)}, {@code ln(√u) = ln(u) / 2}, and {@code ln(uᵏ) = k ln(u)} for an odd
      * {@code k}; not {@code ln(u v)}, nor even powers, of which both may be negative, unless {@code ln(u)} is in the
-     * expression too, so that {@code u} must be positive: {@code ln(x) ln(x²)} is {@code 2 ln(x)²}. So
+     * expression too, so that {@code u} must be positive: {@code ln(x) ln(x²)} is {@code 2 ln(x)²}. Likewise
+     * {@code ln(uᵏ) = (k / m) ln(uᵐ)}, if {@code ln(uᵐ)} is in it, and {@code m} is odd, or both are even:
+     * {@code ln(x²) ln(x⁴)} is {@code 2 ln(x²)²}. So
      * {@code ln(2 √(1 / y))} is {@code ln(2) - ln(y) / 2}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Logarithmic_identities">Wikipedia: Logarithm, Logarithmic identities</a>
@@ -1659,6 +1686,23 @@ public final class Solver<E extends AlgebraicElement<E>> {
                     && (Math.abs(k.getAsDouble() % 2) == 1 || positive.contains(simplified(power.getLeft())))) {
                     return new BinaryOperation<>(MULTIPLICATION, power.getRight(), expandedLogarithms(new UnaryOperation<>(LN, power.getLeft()), positive));
                 }
+                if (k.isPresent() && k.getAsDouble() == Math.rint(k.getAsDouble())) {
+                    // ln(uᵏ) = (k / m) ln(uᵐ), if ln(uᵐ) is in it too, so that uᵐ is positive, and m is odd, or both are even
+                    Expression<E> base = simplified(power.getLeft());
+                    for (Expression<E> other : positive) {
+                        if (other.equals(simplified(u)) || !(other instanceof BinaryOperation<E> p && (p instanceof IntPowerOperation<E> || p.getOperator() == POWER))
+                            || !simplified(p.getLeft()).equals(base)) {
+                            continue;
+                        }
+                        OptionalDouble m = realValue(p.getRight());
+                        // only to a smaller power, else they would be written as each other
+                        if (m.isPresent() && m.getAsDouble() == Math.rint(m.getAsDouble()) && m.getAsDouble() != 0
+                            && Math.abs(m.getAsDouble()) < Math.abs(k.getAsDouble())
+                            && (Math.abs(m.getAsDouble() % 2) == 1 || k.getAsDouble() % 2 == 0)) {
+                            return new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(DIVISION, power.getRight(), p.getRight()), new UnaryOperation<>(LN, other));
+                        }
+                    }
+                }
             }
             if (u instanceof BinaryOperation<E> binary && (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION)) {
                 Expression<E> a = binary.getLeft();
@@ -1689,6 +1733,60 @@ public final class Solver<E extends AlgebraicElement<E>> {
         return expression;
     }
 
+    /**
+     * Of complex numbers, the solutions if the expression has the logarithm of {@code u} and of a power {@code uᵏ} of
+     * it: {@code ln(uᵏ) = k ln(u) + 2 π i m}, for the integer {@code m} of which the imaginary part is in
+     * {@code (-π, π]}, which is one with {@code |m| ≤ k / 2}. The equation is solved for each of those, and its
+     * solutions are those that are solutions of the equation itself. So {@code ln(x) ln(x²) = 8} has {@code x = e²},
+     * {@code x = 1 / e²}, and, with {@code m = ±1}, two more.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm#Logarithms_of_powers">Wikipedia: Complex logarithm</a>
+     */
+    private Optional<List<Expression<E>>> logarithmBranches(Expression<E> difference) {
+        Optional<Expression<E>> i = imaginaryUnit();
+        Optional<Expression<E>> pi = pi();
+        if (structure instanceof ScalarField<?, ?> || i.isEmpty() || pi.isEmpty()) {
+            return Optional.empty();
+        }
+        Set<Expression<E>> arguments = new HashSet<>();
+        logarithmArguments(difference, arguments);
+        for (Expression<E> argument : arguments) {
+            if (!(argument instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER))
+                || !arguments.contains(simplified(power.getLeft()))) {
+                continue;
+            }
+            OptionalDouble k = realValue(power.getRight());
+            if (k.isEmpty() || k.getAsDouble() != Math.rint(k.getAsDouble()) || k.getAsDouble() < 2 || k.getAsDouble() > MAX_POWER) {
+                continue;
+            }
+            Expression<E> lnU = new UnaryOperation<>(LN, simplified(power.getLeft()));
+            List<Expression<E>> result = new ArrayList<>();
+            try {
+                for (long m = -(long) k.getAsDouble() / 2; m <= (long) k.getAsDouble() / 2; m++) {
+                    Expression<E> branch = new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, power.getRight(), lnU),
+                        new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, number(2 * m), pi.get()), i.get()));
+                    Expression<E> replaced = simplified(Integrator.replace(simplified(difference), new UnaryOperation<>(LN, argument), branch));
+                    for (Expression<E> candidate : solveOtherwise(replaced, zero())) {
+                        // numerically, as simplifying may take ln(uᵏ) as k ln(u) again
+                        if (satisfies(new Equation<>(difference, zero()), variable, candidate) && !result.contains(candidate)) {
+                            result.add(candidate);
+                        }
+                    }
+                }
+            } catch (RuntimeException e) {
+                return Optional.empty();
+            }
+            return Optional.of(result);
+        }
+        return Optional.empty();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Optional<Expression<E>> imaginaryUnit() {
+        return structure instanceof AbstractComplexNumbers<?, ?, ?, ?> complexNumbers && !(structure instanceof ScalarField<?, ?>)
+            ? Optional.of(new Value<>((E) complexNumbers.i())) : Optional.empty();
+    }
+
     private boolean positive(Expression<E> expression) {
         OptionalDouble value = value(expression);
         return value.isPresent() && value.getAsDouble() > 0;
@@ -1715,17 +1813,66 @@ public final class Solver<E extends AlgebraicElement<E>> {
             Variable<E> unknown = new Variable<>(u, () -> {
                 throw new IllegalStateException("No value for " + u);
             });
-            Expression<E> inU = new BinaryOperation<>(ADDITION, new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, k, unknown), c),
-                new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(DIVISION, q, number(m)), new UnaryOperation<>(LN, unknown)));
-            List<Expression<E>> result = new ArrayList<>();
-            for (Equation<E> solution : solve(new Equation<>(inU, zero()), u, structure).equations()) {
-                if (!negative(solution.right())) {
-                    result.add(simplified(new BinaryOperation<>(POWER, solution.right(), new BinaryOperation<>(DIVISION, number(1), number(m)))));
+            if (structure instanceof ScalarField<?, ?>) {
+                Expression<E> inU = new BinaryOperation<>(ADDITION, new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, k, unknown), c),
+                    new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(DIVISION, q, number(m)), new UnaryOperation<>(LN, unknown)));
+                List<Expression<E>> result = new ArrayList<>();
+                for (Equation<E> solution : solve(new Equation<>(inU, zero()), u, structure).equations()) {
+                    if (!negative(solution.right())) {
+                        result.add(simplified(new BinaryOperation<>(POWER, solution.right(), new BinaryOperation<>(DIVISION, number(1), number(m)))));
+                    }
                 }
+                return Optional.of(result);
             }
-            return Optional.of(result);
+            return complexPowerPlusLogarithm(p, q, k, c, m, unknown);
         }
         return Optional.empty();
+    }
+
+    /**
+     * Of complex numbers, the solutions of {@code k xᵐ + c + q ln(x) = 0}: with {@code u = xᵐ}, {@code ln(x)} is
+     * {@code (ln(u) + 2 π i j) / m} for an integer {@code j} with {@code |j| ≤ m / 2}, so, for each of those,
+     * {@code k u + c + q (ln(u) + 2 π i j) / m = 0} is solved, and of each solution the {@code m}-th roots that are
+     * solutions of the equation itself, checked numerically, are.
+     */
+    private Optional<List<Expression<E>>> complexPowerPlusLogarithm(Expression<E> p, Expression<E> q, Expression<E> k, Expression<E> c, int m, Variable<E> unknown) {
+        Optional<Expression<E>> i = imaginaryUnit();
+        Optional<Expression<E>> pi = pi();
+        if (i.isEmpty() || pi.isEmpty()) {
+            return Optional.empty();
+        }
+        Variable<E> x = new Variable<>(variable, () -> {
+            throw new IllegalStateException("No value for " + variable);
+        });
+        Equation<E> equation = new Equation<>(new BinaryOperation<>(ADDITION, p, new BinaryOperation<>(MULTIPLICATION, q, new UnaryOperation<>(LN, x))), zero());
+        List<Expression<E>> result = new ArrayList<>();
+        try {
+            for (int j = -m / 2; j <= m / 2; j++) {
+                Expression<E> logarithm = new BinaryOperation<>(ADDITION, new UnaryOperation<>(LN, unknown),
+                    new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, number(2L * j), pi.get()), i.get()));
+                Expression<E> inU = new BinaryOperation<>(ADDITION, new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, k, unknown), c),
+                    new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(DIVISION, q, number(m)), logarithm));
+                Solutions<E> solutions = solve(new Equation<>(inU, zero()), unknown.getName(), structure);
+                if (!solutions.integers().isEmpty()) {
+                    return Optional.empty();
+                }
+                for (Equation<E> solution : solutions.equations()) {
+                    String y = fresh("y");
+                    Variable<E> root = new Variable<>(y, () -> {
+                        throw new IllegalStateException("No value for " + y);
+                    });
+                    for (Expression<E> candidate : Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, new IntPowerOperation<>(root, number(m)), solution.right()), y, structure)) {
+                        Expression<E> simplified = simplified(candidate);
+                        if (satisfies(equation, variable, simplified) && !result.contains(simplified)) {
+                            result.add(simplified);
+                        }
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        return Optional.of(result);
     }
 
     /**
@@ -2642,11 +2789,63 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The expression with the multiples of their periods of the integers taken out of the arguments of sines, cosines
+     * (period {@code 2 π}), tangents and cotangents ({@code π}), and, of complex numbers, exponentials
+     * ({@code 2 π i}): {@code sin(π / 2 + 2 π n)} is {@code sin(π / 2)}, which is {@code 1}, for every integer {@code n}.
+     */
+    private static <F extends AlgebraicElement<F>> Expression<F> periodsRemoved(Expression<F> expression, List<String> integers, AlgebraicStructure<F> structure) {
+        if (integers.isEmpty()) {
+            return expression;
+        }
+        if (expression instanceof UnaryOperation<F> unary) {
+            Expression<F> operand = periodsRemoved(unary.getOperand(), integers, structure);
+            AlgebraicUnaryOperator operator = unary.getOperator();
+            double[] period = operator == SIN || operator == COS ? new double[] {2 * Math.PI, 0}
+                : operator == TAN || operator == COT ? new double[] {Math.PI, 0}
+                : operator == EXP && !(structure instanceof ScalarField<?, ?>) ? new double[] {0, 2 * Math.PI} : null;
+            if (period != null) {
+                for (String n : integers) {
+                    if (!Simplifier.contains(operand, v -> v.getName().equals(n))) {
+                        continue;
+                    }
+                    Expression<F> slope;
+                    try {
+                        slope = Differentiator.derivative(operand, n, structure);
+                    } catch (RuntimeException e) {
+                        // like the branch of Wₙ(2 e), which is not a multiple of n
+                        continue;
+                    }
+                    Optional<ComplexNumber> value = Simplifier.contains(slope, v -> structure.getConstant(v.getName()).isEmpty())
+                        ? Optional.empty() : Simplifier.approximation(slope);
+                    if (value.isEmpty()) {
+                        continue;
+                    }
+                    // slope / period, which must be an integer
+                    double re = value.get().getReal().doubleValue();
+                    double im = value.get().getImaginary().doubleValue();
+                    double k = period[0] != 0 ? re / period[0] : im / period[1];
+                    double other = period[0] != 0 ? im : re;
+                    if (Math.abs(other) < 1e-12 && Math.abs(k - Math.rint(k)) < 1e-12 && Math.rint(k) != 0) {
+                        operand = Simplifier.substitute(operand, n, new Value<>(Simplifier.integer(0, structure)));
+                    }
+                }
+            }
+            return new UnaryOperation<>(operator, operand);
+        }
+        if (expression instanceof BinaryOperation<F> binary) {
+            Expression<F> left = periodsRemoved(binary.getLeft(), integers, structure);
+            Expression<F> right = periodsRemoved(binary.getRight(), integers, structure);
+            return binary instanceof IntPowerOperation<F> power ? new IntPowerOperation<>(left, right, power.getMaxExponent()) : new BinaryOperation<>(binary.getOperator(), left, right);
+        }
+        return expression;
+    }
+
+    /**
      * The values of the variable for which {@code left = right}, of which the terms have square roots of it, like
      * {@code √(x + 5) + √x = 5}: one such term {@code t} is taken to one side, {@code t = r}, and both sides are
      * squared, {@code t² = r²}, in which that root is gone, and which is solved in the same way, until there are no
      * roots left. This is done if more than one term has a root, or the other terms have the variable too, and there are no
-     * more than two roots: of three, squaring makes products of them, which don't go. Its solutions are those of the equation, and maybe others, of {@code t = -r}, so each is checked in
+     * more than two roots: of three, squaring makes products of them, which don't go. Or if a term is a product of two roots. Its solutions are those of the equation, and maybe others, of {@code t = -r}, so each is checked in
      * the equation itself: {@code √(x + 5) + √x = 5} gives {@code x = 4}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Equation_solving#Radical_equations">Wikipedia: Equation solving,
@@ -2663,9 +2862,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
             // squaring makes products of them, and the roots don't go: √a + √b + √c = d
             return Optional.empty();
         }
-        // one root, of which the other terms don't have the variable, is isolated, and squared, by isolated
+        // one root, of which the other terms don't have the variable, is isolated, and squared, by isolated; but not a
+        // product of roots, like √(2 x + 3) √(x - 1) = 5
+        Set<Expression<E>> inTerm = new HashSet<>();
+        withRoot.ifPresent(term -> roots(term, inTerm));
         if (withRoots == 0 || roots > MAX_ROOTS
-            || (withRoots == 1 && terms.stream().filter(term -> term != withRoot.get()).noneMatch(this::hasVariable))) {
+            || (withRoots == 1 && inTerm.size() < 2 && terms.stream().filter(term -> term != withRoot.get()).noneMatch(this::hasVariable))) {
             return Optional.empty();
         }
         // t = r, of the other terms
@@ -3572,6 +3774,71 @@ public final class Solver<E extends AlgebraicElement<E>> {
         Expression<E> i = new Value<>((E) complexNumbers.i());
         return Optional.of(new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, two(), pi().get()),
             new BinaryOperation<>(MULTIPLICATION, i, integer())));
+    }
+
+    /**
+     * The solutions if the expression has the arcsine and the arccosine of the same argument, with
+     * {@code acos(u) = π / 2 - asin(u)}, which is true for all {@code u} of which they have a value, also of complex
+     * numbers, with their principal values. So {@code asin(x) = acos(x)} is {@code asin(x) = π / 4}, and
+     * {@code asin(x) + acos(x) = x} is {@code π / 2 = x}, which is not a solution of real numbers, as
+     * {@code asin(π / 2)} has no real value.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions#Relationships_among_the_inverse_trigonometric_functions">Wikipedia: Inverse trigonometric functions, Relationships</a>
+     */
+    private Optional<List<Expression<E>>> inverseCosines(Expression<E> difference) {
+        Optional<Expression<E>> pi = pi();
+        if (pi.isEmpty()) {
+            return Optional.empty();
+        }
+        Set<Expression<E>> sines = new HashSet<>();
+        Set<Expression<E>> cosines = new HashSet<>();
+        inverseSinesAndCosines(difference, sines, cosines);
+        cosines.retainAll(sines);
+        if (cosines.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> replaced = difference;
+        for (Expression<E> u : cosines) {
+            replaced = Integrator.replace(replaced, new UnaryOperation<>(ACOS, u),
+                new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(DIVISION, pi.get(), two()), new UnaryOperation<>(ASIN, u)));
+        }
+        Expression<E> simplified = simplified(replaced);
+        if (!hasVariable(simplified)) {
+            // like asin(x) - acos(x) + π / 2 - 2 asin(x)
+            return isZero(simplified) ? Optional.empty() : Optional.of(List.of());
+        }
+        try {
+            List<Expression<E>> result = new ArrayList<>();
+            for (Expression<E> solution : solveOtherwise(simplified, zero())) {
+                // of real numbers, only if the arcsine of it has a value
+                if (!(structure instanceof ScalarField<?, ?>) || cosines.stream().allMatch(u -> {
+                    OptionalDouble value = value(Simplifier.substitute(u, variable, solution));
+                    return value.isEmpty() || Math.abs(value.getAsDouble()) <= 1 + 1e-12;
+                })) {
+                    result.add(solution);
+                }
+            }
+            return Optional.of(result);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    private void inverseSinesAndCosines(Expression<E> expression, Set<Expression<E>> sines, Set<Expression<E>> cosines) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (hasVariable(unary.getOperand()) && unary.getOperator() == ASIN) {
+                sines.add(unary.getOperand());
+            }
+            if (hasVariable(unary.getOperand()) && unary.getOperator() == ACOS) {
+                cosines.add(unary.getOperand());
+            }
+            inverseSinesAndCosines(unary.getOperand(), sines, cosines);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            inverseSinesAndCosines(binary.getLeft(), sines, cosines);
+            inverseSinesAndCosines(binary.getRight(), sines, cosines);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            inverseSinesAndCosines(application.getArgument(), sines, cosines);
+        }
     }
 
     private Optional<Expression<E>> pi() {

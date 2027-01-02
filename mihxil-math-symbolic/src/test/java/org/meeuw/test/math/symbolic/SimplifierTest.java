@@ -38,8 +38,10 @@ import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.ADDITION;
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.DIVISION;
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.MULTIPLICATION;
+import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.EXP;
 
 class SimplifierTest {
 
@@ -159,6 +161,7 @@ class SimplifierTest {
         "sqrt(1 + sqrt(2))              ; √(√2 + 1)",
         "sqrt(12) / 2                   ; √3",
         "sqrt(1 / 2)                    ; √2 / 2",
+        "sqrt(x^2 + 1) + (3 * x + 4) / sqrt(x^2 + 1) + 1 / sqrt(x^2 + 1) ; (x² + 3 x + 6) / √(x² + 1)",
         "1 / sqrt(2)                    ; √2 / 2",
         "sqrt(2) * sqrt(2)              ; 2",
         "sqrt(2) * sqrt(6)              ; 2 √3",
@@ -400,6 +403,26 @@ class SimplifierTest {
         assertThat(ExpressionFormatter.unicode(Simplifier.simplify(fraction, field))).isEqualTo(expected);
         Expression<ComplexNumber> times = new BinaryOperation<>(MULTIPLICATION, fraction, new Variable<>("x", () -> field.one()));
         assertThat(ExpressionFormatter.unicode(Simplifier.simplify(times, field))).isEqualTo(expectedTimesX);
+    }
+
+    /**
+     * Of complex numbers, the exponential has the period {@code 2 π i}: {@code exp(a + b π i)}.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "1  ; 2     ; e",
+        "8  ; 2     ; e⁸",
+        "0  ; 1     ; -1",
+        "1  ; -1/2  ; -i e",
+        "0  ; 5/2   ; i",
+        "0  ; 7/4   ; exp(-i π / 4)",
+    })
+    void imaginaryPeriod(String a, String b, String expected) {
+        ComplexNumbers field = ComplexNumbers.INSTANCE;
+        Expression<ComplexNumber> bPiI = new BinaryOperation<>(MULTIPLICATION,
+            new BinaryOperation<>(MULTIPLICATION, AST.formula(b, field), new Variable<>("pi", field::pi)), new Value<>(field.i()));
+        Expression<ComplexNumber> exp = new UnaryOperation<>(EXP, new BinaryOperation<>(ADDITION, AST.formula(a, field), bPiI));
+        assertThat(ExpressionFormatter.unicode(Simplifier.simplify(exp, field))).isEqualTo(expected);
     }
 
     private static void checkComplex(String formula, String expected) {

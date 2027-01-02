@@ -741,9 +741,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             Expression<E> quotient = Simplifier.simplify(divide(expression, derivative), structure);
             Expression<E> inU = replace(quotient, Simplifier.simplify(g, structure), substitute);
             boolean inverted = depends(inU);
+            Optional<Expression<E>> inverse = Optional.empty();
             if (inverted) {
                 // with x = g⁻¹(u) for what is left of x, like x sin(u) for ∫ sin(ln(x)), which is exp(u) sin(u)
-                Optional<Expression<E>> inverse = inverse(g, substitute);
+                inverse = inverse(g, substitute);
                 if (inverse.isEmpty()) {
                     continue;
                 }
@@ -757,6 +758,11 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 // so that substituting again and again ends
                 inner.depth = depth + 1;
                 Expression<E> integral = Simplifier.simplify(inner.integral(inU), structure);
+                if (inverse.isPresent()) {
+                    // g⁻¹(u) is x again, also for the x for which it is not the inverse, like √(u² + 9) of
+                    // u = √(x² - 9), which is not √(x²) = |x|, but x, also if x is negative
+                    integral = replace(integral, Simplifier.simplify(inverse.get(), structure), variable);
+                }
                 Expression<E> result = replace(integral, substitute, g);
                 // x = g⁻¹(u) may be so for some x only, like √(1 - u²) of √(1 - x²) for positive x
                 if (inverted && !verified(result, expression)) {
@@ -867,6 +873,10 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             if (reciprocalPower.isPresent()) {
                 return Optional.of(times(u, reciprocalPower.get()));
             }
+            Optional<Expression<E>> hyperbolic = reciprocalHyperbolic(v);
+            if (hyperbolic.isPresent()) {
+                return Optional.of(times(u, hyperbolic.get()));
+            }
         }
         if (operator == DIVISION && v instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)
             && (!depends(product.getLeft()) || !depends(product.getRight()))) {
@@ -874,6 +884,14 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             Expression<E> c = depends(product.getLeft()) ? product.getRight() : product.getLeft();
             Expression<E> w = depends(product.getLeft()) ? product.getLeft() : product.getRight();
             return Optional.of(divide(integral(divide(u, w)), c));
+        }
+        if (operator == DIVISION && simplifier.rationalFunction(u, name).filter(r -> r.denominator().degree() == 0 && r.numerator().degree() > 0).isPresent()
+            && transcendental(v)) {
+            // like x / cos²x, as x times 1 / cos²x
+            Optional<Expression<E>> parts = byParts(u, divide(one, v));
+            if (parts.isPresent()) {
+                return parts;
+            }
         }
         if (operator == DIVISION && u instanceof UnaryOperation<E> f && once(f.getOperator())) {
             // like ln(x) / x², as ln(x) times 1 / x²
@@ -896,6 +914,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         if (operator == DIVISION && v instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
             return polynomial(u).flatMap(p -> polynomial(root.getOperand()).flatMap(q -> rootOfQuadratic(p, q)));
+        }
+        if (operator == DIVISION) {
+            Optional<Expression<E>> cubed = rootCubed(u, v);
+            if (cubed.isPresent()) {
+                return cubed;
+            }
         }
         if (operator == POWER || binary instanceof IntPowerOperation<E>) {
             return power(u, v);
@@ -1020,6 +1044,26 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         Expression<E> lower = k == 3 ? trigonometric : new IntPowerOperation<>(trigonometric, constant(integer(k - 2)));
         Expression<E> rest = times(divide(constant(integer(k - 2)), constant(integer(k - 1))), integral(divide(one, lower)));
         return Optional.of(plus(first, rest));
+    }
+
+    /**
+     * {@code ∫ 1 / cosh(u) = atan(sinh(u)) / a}, and {@code ∫ 1 / sinh(u) = (ln|e^u - 1| - ln(e^u + 1)) / a}, which is
+     * {@code ln|tanh(u / 2)| / a}, for {@code u} linear, with slope {@code a}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_hyperbolic_functions">Wikipedia: List of integrals of hyperbolic functions</a>
+     */
+    private Optional<Expression<E>> reciprocalHyperbolic(Expression<E> denominator) {
+        if (!(denominator instanceof UnaryOperation<E> hyperbolic) || (hyperbolic.getOperator() != COSH && hyperbolic.getOperator() != SINH)) {
+            return Optional.empty();
+        }
+        Expression<E> u = hyperbolic.getOperand();
+        return slope(u).map(a -> {
+            if (hyperbolic.getOperator() == COSH) {
+                return divide(new UnaryOperation<>(ATAN, new UnaryOperation<>(SINH, u)), a);
+            }
+            Expression<E> exp = new UnaryOperation<>(EXP, u);
+            return divide(minus(ln(minus(exp, one)), ln(plus(exp, one))), a);
+        });
     }
 
     /**
@@ -1188,7 +1232,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             && (exponentialTrigonometric(product.getLeft(), product.getRight()).isPresent()
             || exponentialTrigonometric(product.getRight(), product.getLeft()).isPresent());
         if (!repeatable && (!(g instanceof UnaryOperation<E> unary) || slope(unary.getOperand()).isEmpty())) {
-            return Optional.empty();
+            return integrableByParts(p, g);
         }
         AlgebraicUnaryOperator operator = g instanceof UnaryOperation<E> unary ? unary.getOperator() : null;
         depth++;
@@ -1211,6 +1255,27 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 Expression<E> integral = Simplifier.simplify(integral(p), structure);
                 return Optional.of(minus(times(integral, g), integral(Simplifier.simplify(times(integral, Differentiator.derivative(g, name, structure)), structure))));
             }
+            return Optional.empty();
+        } finally {
+            depth--;
+        }
+    }
+
+    /**
+     * {@code ∫ p g = p G - ∫ p' G}, for a polynomial {@code p}, if the integral {@code G} of {@code g} can be calculated,
+     * and then that of {@code p' G}, of which the polynomial has a lower degree. So {@code ∫ x / cos²x} is
+     * {@code x tan(x) + ln|cos(x)|}, and {@code ∫ x tan²x} is {@code x tan(x) + ln|cos(x)| - x² / 2}.
+     */
+    private Optional<Expression<E>> integrableByParts(Expression<E> p, Expression<E> g) {
+        if (isZero(Differentiator.derivative(p, name, structure)) || !Simplifier.contains(g, v -> v.getName().equals(name))) {
+            return Optional.empty();
+        }
+        depth++;
+        try {
+            Expression<E> integral = Simplifier.simplify(integral(g), structure);
+            Expression<E> rest = Simplifier.simplify(times(Differentiator.derivative(p, name, structure), integral), structure);
+            return Optional.of(minus(times(p, integral), integral(rest)));
+        } catch (RuntimeException e) {
             return Optional.empty();
         } finally {
             depth--;
@@ -1343,6 +1408,90 @@ public final class Integrator<E extends AlgebraicElement<E>> {
             result = plus(result, reciprocal.get());
         }
         return Optional.of(result);
+    }
+
+    /**
+     * {@code ∫ p / (q √q)}, for polynomials {@code p} and {@code q}, of degree 2 (so also {@code p / q^(3/2)}): with
+     * {@code p = P q + A x + B}, it is {@code ∫ P / √q}, see {@link #rootOfQuadratic}, plus {@code (a x + b) / √q}, of
+     * which the derivative is {@code ((a β / 2 - b α) x + a γ - b β / 2) / (q √q)}, for {@code q = α x² + β x + γ}, so
+     * {@code a β / 2 - b α = A} and {@code a γ - b β / 2 = B}, which have one solution if {@code q} has no double root,
+     * as its determinant is {@code α γ - β² / 4}. So {@code ∫ 1 / (x² + 4)^(3/2)} is {@code x / (4 √(x² + 4))}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/List_of_integrals_of_irrational_functions">Wikipedia: List of integrals of irrational functions</a>
+     */
+    private Optional<Expression<E>> rootCubed(Expression<E> u, Expression<E> v) {
+        Optional<Polynomial<RationalNumber>> p = polynomial(u);
+        Optional<UnaryOperation<E>> root = squareRoot(v);
+        if (p.isEmpty() || root.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<Polynomial<RationalNumber>> q = polynomial(root.get().getOperand()).filter(polynomial -> polynomial.degree() == 2);
+        Optional<Polynomial<RationalNumber>> rest = polynomial(Simplifier.simplify(divide(v, root.get()), structure));
+        if (q.isEmpty() || rest.isEmpty() || rest.get().degree() != 2) {
+            return Optional.empty();
+        }
+        RationalNumber c = rest.get().getCoefficient(2).dividedBy(q.get().getCoefficient(2));
+        if (!rest.get().equals(q.get().times(c))) {
+            return Optional.empty();
+        }
+        RationalNumber alpha = q.get().getCoefficient(2);
+        RationalNumber beta = q.get().getCoefficient(1);
+        RationalNumber gamma = q.get().getCoefficient(0);
+        RationalNumber determinant = alpha.times(gamma).minus(beta.times(beta).dividedBy(integer(4)));
+        if (determinant.isZero()) {
+            return Optional.empty();
+        }
+        Polynomial.Division<RationalNumber> division = p.get().times(RationalNumber.ONE.dividedBy(c)).dividedWithRemainder(q.get());
+        Polynomial<RationalNumber> r = division.remainder();
+        RationalNumber bigA = r.degree() >= 1 ? r.getCoefficient(1) : RationalNumber.ZERO;
+        RationalNumber bigB = r.isZero() ? RationalNumber.ZERO : r.getCoefficient(0);
+        // a β / 2 - b α = A, a γ - b β / 2 = B, by Cramer's rule
+        RationalNumber halfBeta = beta.dividedBy(integer(2));
+        RationalNumber a = bigA.times(halfBeta.negation()).plus(alpha.times(bigB)).dividedBy(determinant);
+        RationalNumber b = halfBeta.times(bigB).minus(gamma.times(bigA)).dividedBy(determinant);
+        Expression<E> result = divide(polynomial(RATIONAL_POLYNOMIALS.newElement(b, a)), root.get());
+        if (!division.quotient().isZero()) {
+            Optional<Expression<E>> quotient = rootOfQuadratic(division.quotient(), q.get());
+            if (quotient.isEmpty()) {
+                return Optional.empty();
+            }
+            result = plus(quotient.get(), result);
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * Whether the expression has a trigonometric or hyperbolic function, or an exponential, of the variable.
+     */
+    private boolean transcendental(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            AlgebraicUnaryOperator operator = unary.getOperator();
+            if (depends(unary.getOperand()) && (operator == SIN || operator == COS || operator == TAN || operator == COT
+                || operator == SINH || operator == COSH || operator == EXP)) {
+                return true;
+            }
+            return transcendental(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return transcendental(binary.getLeft()) || transcendental(binary.getRight());
+        }
+        return false;
+    }
+
+    /**
+     * A square root in the expression, of which the operand depends on the variable.
+     */
+    private Optional<UnaryOperation<E>> squareRoot(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == SQRT && depends(unary.getOperand())) {
+                return Optional.of(unary);
+            }
+            return squareRoot(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return squareRoot(binary.getLeft()).or(() -> squareRoot(binary.getRight()));
+        }
+        return Optional.empty();
     }
 
     /**

@@ -21,6 +21,8 @@ import java.math.MathContext;
 
 import net.jqwik.api.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.jupiter.WithNumberConfiguration;
@@ -35,6 +37,7 @@ import org.meeuw.math.numbers.MathContextConfiguration;
 import org.meeuw.theories.FormulaTheory;
 import org.meeuw.theories.abstractalgebra.*;
 
+import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.Assumptions.assumeThat;
 import static org.meeuw.assertj.Assertions.assertThat;
 import static org.meeuw.assertj.Assertions.assertThatThrownBy;
@@ -166,6 +169,29 @@ class ComplexNumberTest implements
 
         ).isEqTo(cos);
 
+    }
+
+    /**
+     * The real part of the principal value of the arccosine is in {@code [0, π]}, also on and below the branch cuts, so
+     * that {@code asin(z) + acos(z) = π / 2}. {@code ArcCos[2.]} of Mathematica is {@code 1.31696 I}, and
+     * {@code ArcCos[-2.]} is {@code 3.14159 - 1.31696 I}.
+     */
+    @ParameterizedTest
+    @CsvSource({
+        "2,     0,      0,                  1.3169578969248166",
+        "-2,    0,      3.141592653589793,  -1.3169578969248166",
+        "2,     -0.001, 0.0005773501730,    1.31695808937485",
+        "0,     2,      1.5707963267948966, -1.4436354751788103",
+        "0.5,   0,      1.0471975511965979, 0",
+    })
+    void principalAcos(double re, double im, double expectedRe, double expectedIm) {
+        ComplexNumber z = ComplexNumber.of(re, im);
+        ComplexNumber acos = z.acos();
+        assertThat(acos.getReal().doubleValue()).isCloseTo(expectedRe, within(1e-9));
+        assertThat(acos.getImaginary().doubleValue()).isCloseTo(expectedIm, within(1e-9));
+        ComplexNumber sum = z.asin().plus(acos);
+        assertThat(sum.getReal().doubleValue()).isCloseTo(Math.PI / 2, within(1e-9));
+        assertThat(sum.getImaginary().doubleValue()).isCloseTo(0, within(1e-9));
     }
 
     @Test

@@ -196,6 +196,12 @@ None are known.
 
 Solved:
 
+* The arccosine of complex numbers had the wrong sign below the real axis, and on it outside `[-1, 1]`: `acos(2)` was
+`-1.317 i`, where it is `1.317 i`, so that `asin(z) + acos(z)` was not `π / 2`. Found with `asin(x) + acos(x) = x`, of
+which `x = π / 2` was then not a solution in ℂ.
+* `∫ 1 / (x^2 * sqrt(x^2 - 9))` would have become `√(x² - 9) / (9 |x|)`, which is wrong for `x < -3`, once
+`1 / (u² + 9)^(3/2)` could be integrated: of `u = √(x² - 9)`, `√(u² + 9)` is `x` again, not `√(x²)`.
+
 * In ℂ systems silently missed solutions that are complex fractions with a denominator that is not a power of 2, also
 before `a0de14f9`: `x^2 + y*z = 7; x + y + z = 6; y = z`, `x^2 + y^2 = 1; x + 2*y = 3` and `5*y^2 - 2*y + 1 = 0; x = y`
 gave `{}`. `Simplifier.add` put the term `100` of `1 · 10²` in the sum, when the numerator of `5 ((2 - 4i) / 10)^2 - 2 (2 -
@@ -225,15 +231,17 @@ notation, like `6.000001·10⁶`.
 
 * `sin(x)^2 = y; cos(x)^2 = 3*y` gives every solution twice, with `n` and with `m`. And `y` is not simplified: it is
 `cos(2 π n + π / 6)² / 3`, which is `1/4`.
-* `sqrt(2*x + 3) * sqrt(x - 1) = 5`: square it, and check the solutions, as is done for sums of roots.
 * `x * atan(x)^2` and `x / (1 + cos(x))` by parts: the latter with `tan(x / 2)` as the integral of `1 / (1 + cos(x))`.
-That is also how `x / cos(x)^2` and `x * tan(x)^2` go, with `tan(x)`.
+`x / cos(x)^2` and `x * tan(x)^2` go like that now.
+* `katsura-4` runs out of time: a Gröbner basis in the lexicographic order directly is slow. Calculate it in the graded
+reverse lexicographic order, and convert it with the FGLM algorithm.
+* In ℂ `x^x = 4` is not solved on purpose: `x ln(x) = ln(4) + 2 π i n` has a solution for each `n`, on its own branch
+of the Lambert W function, and only that of `n = 0` would be incomplete.
+* In the real algebraic numbers, the solutions of `x^3 + y = 1; y^3 + x = 1` of degree 4 are written as decimals, where
+they can be written with roots, as in ℂ.
+* In ℂ `x^2 - ln(x) = 1` gives `-i √(2 W₀(-2 / e²)) / 2`, which is the real `√(-2 W(-2 / e²)) / 2` of ℝ.
 * `sqrt(x) / (1 + x^(1/3))`: substitute `x^(1/6)`.
 * `sqrt((x + 1) / (x - 1))` is right, but could be simplified: `√(x / (x - 1) + 1 / (x - 1))`.
-* In ℂ `ln(x) * ln(x^2) = 8` is not solved: `ln(x²)` is `2 ln(x)` only if the argument of `x` is between `-π / 2` and `π / 2`.
-* `ln(x^2) * ln(x^4) = 8`: of real numbers `ln(x⁴)` is `2 ln(x²)`, with the solutions `±e` and `±1 / e`.
-* In ℂ `ln(x) = 4 - x^2` is not solved: `ln(x^2)` is not always `2 ln(x)`, so with `u = x^2` solutions could be missing.
-* `cos(x) = 0; y = sin(x)` gives `y = cos(2 π n)`, which is 1 for every integer `n`.
 * `x / (x^4 + 9)` is integrated as a `RootSum`, and is `atan(x^2 / 3) / 6`.
 * `sin(x) = y; y^2 = 1/4` uses another integer for each value of `y`, `n` and `m`, where one would do.
 * `x^10 = 3` in ℚ̄ took 6.4 s, and now 1.1 s: the hash codes of algebraic numbers, with their minimal polynomials,

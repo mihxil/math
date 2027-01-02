@@ -85,6 +85,12 @@ A `Variable` is now equal to another with the same name, whatever supplies its v
 by another parse. `UnaryOperation` and `FunctionApplication` are equal if their operator or function and their operand
 are, and their `compareTo` orders them by how they are written, instead of always being `0`.
 
+==== The arccosine of complex numbers is the principal value
+
+`acos()` of complex numbers is `π / 2 - asin()` now, of which the real part is in `[0, π]`. Below the real axis, and on
+it outside `[-1, 1]`, it had the wrong sign, or was outside `[0, π]`: `acos(2)` was `-1.317 i`, and is `1.317 i` now, and
+`acos(-2)` was `-π + 1.317 i`, and is `π - 1.317 i`. So `asin(z) + acos(z) = π / 2` for every `z`.
+
 ==== Complex numbers with integer parts are written as integers
 
 `toString` of complex numbers (`AbstractComplexNumber`) writes a part that is exactly an integer as one, like
