@@ -819,6 +819,7 @@ form#notebook .in code {
 }
 form#notebook .out {
   cursor: pointer;
+  overflow-x: auto;
 }
 form#notebook .out math {
   font-size: 130%;

@@ -27,6 +27,15 @@ body {
     width: auto;
   }
 
+  // the notebook, of which what comes out may be wide, may use the whole width of the screen; its text not, so that
+  // its lines don't get too long to read
+  #content:has(h2#demo_notebook:target) {
+    max-width: none;
+    .sectionbody > :not(form#notebook) {
+      max-width: 80em;
+    }
+  }
+
   #toctitle {
     display: none;
   }
