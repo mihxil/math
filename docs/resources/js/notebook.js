@@ -5,7 +5,9 @@ import { BaseClass } from './base.js';
 BaseClass.service('org.meeuw.math.demo.Notebook', 'notebook', {
     evaluate: {path: 'evaluate', parameters: ['input', 'field']},
     tips: {path: 'tips', parameters: []},
-    examples: {path: 'examples', parameters: []}
+    examples: {path: 'examples', parameters: []},
+    load: {path: 'load', parameters: ['text'], post: true},
+    save: {path: 'save', parameters: ['cells'], post: true}
 });
 
 /**
@@ -14,17 +16,24 @@ BaseClass.service('org.meeuw.math.demo.Notebook', 'notebook', {
 export class Notebook extends BaseClass {
 
     constructor() {
-        super("#notebook", 'org.meeuw.math.demo.Notebook');
+        super("form#notebook", 'org.meeuw.math.demo.Notebook');
         this.input = this.form.querySelector("#notebook_input");
         this.field = this.form.querySelector("#notebook_field");
         this.cells = this.form.querySelector("ol.cells");
         this.count = this.form.querySelector("label[for=notebook_input] .count");
-        // the inputs, and the outputs as formulas, of the cells, the first being In[1] and Out[1]
+        // the inputs, the fields they were evaluated in, and the outputs as formulas and in unicode, of the cells, the
+        // first being In[1] and Out[1]
         this.inputs = [];
+        this.fields = [];
         this.outputs = [];
+        this.texts = [];
         // how far back the arrow keys went in the inputs
         this.back = 0;
         this.input.addEventListener('keydown', event => this.recall(event));
+        this.file = this.form.querySelector("#notebook_file");
+        this.form.querySelector("#notebook_save").addEventListener('click', () => this.save());
+        this.form.querySelector("#notebook_load").addEventListener('click', () => this.file.click());
+        this.file.addEventListener('change', () => this.load());
     }
 
     /**
@@ -147,17 +156,12 @@ export class Notebook extends BaseClass {
         }
         try {
             const result = JSON.parse(await Notebook.evaluate(this.substituted(entered), this.field.value));
-            this.inputs.push(entered);
-            // a plot has no formula: it can't be used in another input
-            this.outputs.push(result.formula ?? null);
-            this.cell(this.outputs.length, entered, result);
+            this.add(entered, this.field.value, result);
             this.input.value = '';
             this.input.classList.remove('invalid');
             this.output.value = '';
         } catch (error) {
-            console.log(error);
-            // a java exception, or, from the server, an Error
-            this.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
+            await this.error(error);
             this.input.classList.add('invalid');
         }
     }
@@ -179,6 +183,85 @@ export class Notebook extends BaseClass {
         });
     }
 // end::notebook[]
+
+    add(entered, field, result) {
+        this.inputs.push(entered);
+        this.fields.push(field);
+        // a plot has no formula: it can't be used in another input
+        this.outputs.push(result.formula ?? null);
+        this.texts.push(result.text);
+        this.cell(this.outputs.length, entered, result);
+    }
+
+    /**
+     * Downloads the notebook as text, as Notebook.save makes it: it can be loaded again, also by the command line.
+     */
+    async save() {
+        if (this.inputs.length === 0) {
+            this.output.value = 'There is nothing to save yet';
+            return;
+        }
+        try {
+            const Notebook = this.notebook();
+            const cells = this.inputs.map((input, i) => [this.fields[i], input, this.texts[i]]
+                .map(part => part.replace(/\s+/g, ' ')).join('\t')).join('\n');
+            const text = String(await Notebook.save(cells));
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
+            link.download = 'notebook.txt';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        } catch (error) {
+            await this.error(error);
+        }
+    }
+
+    /**
+     * Replaces the cells by those of a file that {@link save} made, evaluated again by Notebook.load.
+     */
+    async load() {
+        const file = this.file.files[0];
+        if (!file) {
+            return;
+        }
+        this.file.value = '';
+        try {
+            const Notebook = this.notebook();
+            const cells = JSON.parse(await Notebook.load(await file.text()));
+            this.inputs = [];
+            this.fields = [];
+            this.outputs = [];
+            this.texts = [];
+            this.cells.replaceChildren();
+            this.count.textContent = 1;
+            for (const cell of cells) {
+                this.add(cell.input, cell.field, cell);
+            }
+            if (cells.length > 0) {
+                this.field.value = cells[cells.length - 1].field;
+                this.field.dispatchEvent(new Event('change'));
+            }
+            this.output.value = '';
+        } catch (error) {
+            await this.error(error);
+        }
+    }
+
+    /**
+     * The java class, or what calls the server instead, once it is loaded.
+     */
+    notebook() {
+        if (!this.ready) {
+            throw new Error('The notebook is still loading');
+        }
+        return this.Class;
+    }
+
+    async error(error) {
+        console.log(error);
+        // a java exception, or, from the server, an Error
+        this.output.value = error.getMessage ? await (await error.getMessage()).toString() : error.message;
+    }
 
     cell(n, entered, result) {
         const li = document.createElement('li');
