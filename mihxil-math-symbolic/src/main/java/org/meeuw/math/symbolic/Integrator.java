@@ -868,11 +868,30 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 return Optional.of(times(u, reciprocalPower.get()));
             }
         }
-        if (operator == DIVISION && u instanceof UnaryOperation<E> f && (f.getOperator() == LN || f.getOperator() == ATAN)) {
+        if (operator == DIVISION && v instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)
+            && (!depends(product.getLeft()) || !depends(product.getRight()))) {
+            // u / (c w) = (u / w) / c
+            Expression<E> c = depends(product.getLeft()) ? product.getRight() : product.getLeft();
+            Expression<E> w = depends(product.getLeft()) ? product.getLeft() : product.getRight();
+            return Optional.of(divide(integral(divide(u, w)), c));
+        }
+        if (operator == DIVISION && u instanceof UnaryOperation<E> f && once(f.getOperator())) {
             // like ln(x) / x², as ln(x) times 1 / x²
             Optional<Expression<E>> parts = byParts(divide(one, v), u);
             if (parts.isPresent()) {
                 return parts;
+            }
+        }
+        if (operator == DIVISION && u instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)) {
+            // like x asin(x) / √(1 - x²), as asin(x) times x / √(1 - x²)
+            for (Expression<E> f : List.of(product.getLeft(), product.getRight())) {
+                if (f instanceof UnaryOperation<E> g && once(g.getOperator())) {
+                    Expression<E> other = f == product.getLeft() ? product.getRight() : product.getLeft();
+                    Optional<Expression<E>> parts = byParts(Simplifier.simplify(divide(other, v), structure), f);
+                    if (parts.isPresent()) {
+                        return parts;
+                    }
+                }
             }
         }
         if (operator == DIVISION && v instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
@@ -912,6 +931,18 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 Optional<Expression<E>> square = square(unary.getOperator(), unary.getOperand());
                 if (square.isPresent()) {
                     return square;
+                }
+            }
+            if (base instanceof UnaryOperation<E> g && once(g.getOperator()) && slope(g.getOperand()).isPresent() && depth < MAX_DEPTH) {
+                // by parts: ∫ gⁿ = x gⁿ - ∫ x n gⁿ⁻¹ g', like ∫ asin(x)² = x asin(x)² - ∫ 2 x asin(x) / √(1 - x²)
+                Expression<E> power = new IntPowerOperation<>(base, n);
+                depth++;
+                try {
+                    return Optional.of(minus(times(variable, power), integral(Simplifier.simplify(times(variable, Differentiator.derivative(power, name, structure)), structure))));
+                } catch (IllegalArgumentException e) {
+                    return Optional.empty();
+                } finally {
+                    depth--;
                 }
             }
             Expression<E> u = base;
@@ -1129,8 +1160,8 @@ public final class Integrator<E extends AlgebraicElement<E>> {
     /**
      * {@code ∫ p g}, for a polynomial {@code p}, by parts: repeatedly, if {@code g} is {@code e^u}, {@code sin(u)},
      * {@code cos(u)}, {@code sinh(u)} or {@code cosh(u)} ({@code p G₁ - p' G₂ + p'' G₃ - ...}, with {@code Gₖ} the
-     * {@code k}-th integral of {@code g}), and once, if {@code g} is {@code ln(u)} or {@code atan(u)}
-     * ({@code P g - ∫ P g'}, with {@code P} the integral of {@code p}), for {@code u} linear.
+     * {@code k}-th integral of {@code g}), and once, if {@code g} is {@code ln(u)}, {@code atan(u)}, {@code asin(u)} or
+     * {@code acos(u)} ({@code P g - ∫ P g'}, with {@code P} the integral of {@code p}), for {@code u} linear.
      */
     private Optional<Expression<E>> byParts(Expression<E> p, Expression<E> g) {
         if (depth >= MAX_DEPTH) {
@@ -1139,7 +1170,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         Optional<Simplifier.RationalFunction> polynomial = simplifier.rationalFunction(p, name);
         if (polynomial.isEmpty() || polynomial.get().denominator().degree() != 0) {
             // like √x ln(x): P g - ∫ P g', with P = ∫ p, if that is one
-            if (g instanceof UnaryOperation<E> unary && (unary.getOperator() == LN || unary.getOperator() == ATAN) && slope(unary.getOperand()).isPresent()
+            if (g instanceof UnaryOperation<E> unary && once(unary.getOperator()) && slope(unary.getOperand()).isPresent()
                 && !Simplifier.contains(p, v -> false) && !hasLogarithm(p)) {
                 depth++;
                 try {
@@ -1176,14 +1207,21 @@ public final class Integrator<E extends AlgebraicElement<E>> {
                 }
                 return Optional.of(result);
             }
-            if (operator == LN || operator == ATAN) {
-                Expression<E> integral = integral(p);
-                return Optional.of(minus(times(integral, g), integral(times(integral, Differentiator.derivative(g, name, structure)))));
+            if (once(operator)) {
+                Expression<E> integral = Simplifier.simplify(integral(p), structure);
+                return Optional.of(minus(times(integral, g), integral(Simplifier.simplify(times(integral, Differentiator.derivative(g, name, structure)), structure))));
             }
             return Optional.empty();
         } finally {
             depth--;
         }
+    }
+
+    /**
+     * Whether {@link #byParts} integrates by parts once with it: of functions of which the derivative is algebraic.
+     */
+    private static boolean once(AlgebraicUnaryOperator operator) {
+        return operator == LN || operator == ATAN || operator == ASIN || operator == ACOS;
     }
 
     private static <E extends AlgebraicElement<E>> boolean hasLogarithm(Expression<E> expression) {
@@ -1691,6 +1729,9 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         }
         if (expression instanceof FunctionApplication<E> application) {
             return new FunctionApplication<>(application.getFunction(), replace(application.getArgument(), target, replacement));
+        }
+        if (expression instanceof ProductLog<E> productLog) {
+            return new ProductLog<>(replace(productLog.getBranch(), target, replacement), replace(productLog.getArgument(), target, replacement));
         }
         if (expression instanceof RootSum<E> sum) {
             return replaceInRootSum(sum, target, replacement);

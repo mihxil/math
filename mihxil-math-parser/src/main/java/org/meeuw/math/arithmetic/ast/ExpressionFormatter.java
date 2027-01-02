@@ -381,6 +381,9 @@ public final class ExpressionFormatter {
             if (expression instanceof Root<?> root) {
                 return root(write(root.getPolynomial()), root.getIndex());
             }
+            if (expression instanceof ProductLog<?> productLog) {
+                return productLog(write(productLog.getBranch()), write(productLog.getArgument()));
+            }
             return Written.of(String.valueOf(expression), ATOM);
         }
 
@@ -748,6 +751,47 @@ public final class ExpressionFormatter {
                 default -> Written.of("Root[" + polynomial.text() + ", " + index + "]", ATOM);
             };
         }
+
+        /**
+         * Like {@code Wₙ(z)}, with the branch as a subscript, like {@code W₋₁(x)} of {@link SpecialFunction#LAMBERTWM1},
+         * and, if it can't be written as one, like {@code ProductLog[k, z]}, as in Mathematica.
+         */
+        private Written productLog(Written branch, Written argument) {
+            return switch (style) {
+                case JAVA, JAVA_DOUBLE -> throw new IllegalArgumentException("Can't write a branch of the Lambert W function in Java");
+                case LATEX -> Written.of("W_{" + branch.text() + "}" + brackets(argument.text()), ATOM);
+                case MATHML -> Written.of(row("<msub><mi>W</mi>" + row(branch.text()) + "</msub>" + mo("\u2061") + brackets(argument.text())), ATOM);
+                case FORMULA -> Written.of("productlog(" + branch.text() + ", " + argument.text() + ")", ATOM);
+                default -> Written.of(subscript(branch.text())
+                    .map(subscript -> "W" + subscript + brackets(argument.text()))
+                    .orElseGet(() -> "ProductLog[" + branch.text() + ", " + argument.text() + "]"), ATOM);
+            };
+        }
+
+        /**
+         * The text as a subscript, without spaces, if there are subscripts of all its characters.
+         */
+        private static Optional<String> subscript(String text) {
+            StringBuilder result = new StringBuilder();
+            for (char c : text.replace(" ", "").toCharArray()) {
+                int letter = SUBSCRIPT_LETTERS.indexOf(c);
+                if (c >= '0' && c <= '9') {
+                    result.append(TextUtils.subscript(c - '0'));
+                } else if (c == '-') {
+                    result.append('₋');
+                } else if (c == '+') {
+                    result.append('₊');
+                } else if (letter >= 0) {
+                    result.append(SUBSCRIPTS.charAt(letter));
+                } else {
+                    return Optional.empty();
+                }
+            }
+            return Optional.of(result.toString());
+        }
+
+        private static final String SUBSCRIPT_LETTERS = "aehijklmnoprstuvx";
+        private static final String SUBSCRIPTS = "ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ";
 
         private String bracketed(Written written, int precedence) {
             return written.precedence() < precedence ? brackets(written.text()) : written.text();

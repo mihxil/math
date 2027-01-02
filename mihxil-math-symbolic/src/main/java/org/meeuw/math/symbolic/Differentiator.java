@@ -110,6 +110,11 @@ public final class Differentiator<E extends AlgebraicElement<E>> {
             Expression<E> u = application.getArgument();
             return times(divide(application, times(u, plus(one, application))), derivative(u));
         }
+        if (expression instanceof ProductLog<E> productLog && !depends(productLog.getBranch())) {
+            // the same of every branch
+            Expression<E> u = productLog.getArgument();
+            return times(divide(productLog, times(u, plus(one, productLog))), derivative(u));
+        }
         throw new IllegalArgumentException("Can't differentiate " + ExpressionFormatter.unicode(expression));
     }
 

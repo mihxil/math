@@ -438,6 +438,9 @@ public class Notebook {
         if (expression instanceof FunctionApplication application) {
             return new FunctionApplication(application.getFunction(), valuesWritten(application.getArgument(), written));
         }
+        if (expression instanceof ProductLog productLog) {
+            return new ProductLog(valuesWritten(productLog.getBranch(), written), valuesWritten(productLog.getArgument(), written));
+        }
         return expression;
     }
 

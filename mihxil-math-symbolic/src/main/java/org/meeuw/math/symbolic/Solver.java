@@ -977,7 +977,11 @@ public final class Solver<E extends AlgebraicElement<E>> {
         for (Expression<F> zero : zeros) {
             result.add(new Equation<>(x, zero));
         }
-        return new Solutions<>(List.copyOf(result), List.copyOf(solver.integers));
+        // only the integers that are in the solutions, not those of ways of solving that didn't work
+        List<String> integers = solver.integers.stream()
+            .filter(n -> zeros.stream().anyMatch(zero -> Simplifier.contains(zero, v -> v.getName().equals(n))))
+            .toList();
+        return new Solutions<>(List.copyOf(result), integers);
     }
 
     /**
@@ -1141,8 +1145,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * @see <a href="https://en.wikipedia.org/wiki/Lambert_W_function#Solving_equations">Wikipedia: Lambert W function, Solving equations</a>
      */
     private Optional<List<Expression<E>>> lambertW(Expression<E> difference) {
-        if (!(structure instanceof ScalarField<?, ?>) || !structure.getSupportedFunctions().contains(SpecialFunction.LAMBERTW)
-            || !structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
+        boolean real = structure instanceof ScalarField<?, ?> && structure.getSupportedFunctions().contains(SpecialFunction.LAMBERTW);
+        if ((!real && imaginaryPeriod().isEmpty()) || !structure.getSupportedUnaryOperators().containsAll(List.of(EXP, LN))) {
             return Optional.empty();
         }
         try {
@@ -1209,16 +1213,19 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 d = new BinaryOperation<>(DIVISION, linearP.get()[1], q);
                 value = number(1);
             }
-            return Optional.of(productLog(simplified(a), simplified(b), simplified(c), simplified(d), simplified(value)));
+            List<Expression<E>> solutions = productLog(simplified(a), simplified(b), simplified(c), simplified(d), simplified(value),
+                kernel.getOperator() == LN ? simplified : null);
+            return Optional.of(solutions);
         } catch (RuntimeException e) {
             return Optional.empty();
         }
     }
 
     /**
-     * The solutions of {@code (a x + b) e^(c x + d) = k}, see {@link #lambertW(Expression)}.
+     * The solutions of {@code (a x + b) e^(c x + d) = k}, see {@link #lambertW(Expression)}. Of complex numbers, with
+     * every branch {@code n} of the Lambert W function: {@code t = Wₙ(K)}, or only {@code t = 0} if {@code K = 0}.
      */
-    private List<Expression<E>> productLog(Expression<E> a, Expression<E> b, Expression<E> c, Expression<E> d, Expression<E> k) {
+    private List<Expression<E>> productLog(Expression<E> a, Expression<E> b, Expression<E> c, Expression<E> d, Expression<E> k, Expression<E> logarithm) {
         if (isZero(c)) {
             return List.of();
         }
@@ -1226,6 +1233,16 @@ public final class Solver<E extends AlgebraicElement<E>> {
         Expression<E> argument = simplified(new BinaryOperation<>(DIVISION,
             new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, k, c),
                 new UnaryOperation<>(EXP, new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(MULTIPLICATION, c, bOverA), d))), a));
+        if (imaginaryPeriod().isPresent()) {
+            if (isZero(argument)) {
+                return List.of(simplified(new UnaryOperation<>(NEGATION, bOverA)));
+            }
+            if (logarithm != null) {
+                return logarithmBranches(logarithm, argument, c, bOverA);
+            }
+            return List.of(simplified(new BinaryOperation<>(SUBTRACTION,
+                new BinaryOperation<>(DIVISION, new ProductLog<>(integer(), argument), c), bOverA)));
+        }
         OptionalDouble value = value(argument);
         List<SpecialFunction> branches = new ArrayList<>();
         if (value.isEmpty() || value.getAsDouble() >= 0) {
@@ -1241,6 +1258,37 @@ public final class Solver<E extends AlgebraicElement<E>> {
             // x = t / c - b / a
             result.add(simplified(new BinaryOperation<>(SUBTRACTION,
                 new BinaryOperation<>(DIVISION, new FunctionApplication<>(branch, argument), c), bOverA)));
+        }
+        return result;
+    }
+
+    /**
+     * The largest branch, and minus the smallest, of the Lambert W function that {@link #logarithmBranches} tries: our
+     * choice. With {@code t = Wₖ(K)}, {@code t + ln(t) = ln(K) + 2 π i k}, so the principal logarithm in the equation
+     * is that of only one or a few branches, which differ from {@code 0} by the turns with which the logarithms of the
+     * products in it differ from the sums of their logarithms, of which there are a few, if the coefficients are real.
+     */
+    private static final int MAX_BRANCH = 3;
+
+    /**
+     * Of complex numbers, the solutions {@code x = Wₖ(K) / c - b / a} of an equation with a logarithm, which has the
+     * principal value, of only those branches {@code k} of which they are: the equation with an exponential instead,
+     * {@code (a x + b) e^(c x + d) = k}, has more, like {@code x + ln(x) = 2}, of which only {@code W₀(e²)} is a
+     * solution, of {@code x eˣ = e²}.
+     */
+    private List<Expression<E>> logarithmBranches(Expression<E> difference, Expression<E> argument, Expression<E> c, Expression<E> bOverA) {
+        List<Expression<E>> result = new ArrayList<>();
+        for (long branch = -MAX_BRANCH; branch <= MAX_BRANCH; branch++) {
+            Expression<E> solution = simplified(new BinaryOperation<>(SUBTRACTION,
+                new BinaryOperation<>(DIVISION, new ProductLog<>(number(branch), argument), c), bOverA));
+            try {
+                Optional<ComplexNumber> value = Simplifier.approximation(Simplifier.substitute(difference, variable, solution));
+                if (value.isPresent() && value.get().abs().doubleValue() < 1e-9) {
+                    result.add(solution);
+                }
+            } catch (RuntimeException e) {
+                // no value of this branch
+            }
         }
         return result;
     }
@@ -2445,7 +2493,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         Expression<E> solution = positivePeriod(found);
         String n = integers.get(0);
-        if (!Simplifier.contains(solution, v -> v.getName().equals(n))) {
+        if (!linear(solution, n)) {
             return solution;
         }
         try {
@@ -2473,7 +2521,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
      */
     private Expression<E> positivePeriod(Expression<E> solution) {
         String n = integers.get(0);
-        if (!Simplifier.contains(solution, v -> v.getName().equals(n))) {
+        if (!linear(solution, n)) {
             return solution;
         }
         try {
@@ -2488,6 +2536,22 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return negative ? simplified(Simplifier.substitute(solution, n, new UnaryOperation<>(NEGATION, integer()))) : solution;
         } catch (RuntimeException e) {
             return solution;
+        }
+    }
+
+    /**
+     * Whether the expression has the integer {@code n}, and is linear in it, like {@code ln(2) + 2 π i n}, and not like
+     * {@code Wₙ(1)}.
+     */
+    private boolean linear(Expression<E> expression, String n) {
+        Predicate<Variable<?>> isN = v -> v.getName().equals(n);
+        if (!Simplifier.contains(expression, isN)) {
+            return false;
+        }
+        try {
+            return !Simplifier.contains(Differentiator.derivative(expression, n, structure), isN);
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 

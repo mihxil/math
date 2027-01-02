@@ -712,6 +712,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (expression instanceof Root<F> root) {
                 return Roots.approximation(root);
             }
+            if (expression instanceof ProductLog<F> productLog) {
+                return productLogApproximation(productLog);
+            }
             if (expression instanceof Variable<F> constant) {
                 // a constant, like e, or a variable, of which there is no value
                 return approximation(new Value<>(constant.eval()));
@@ -734,6 +737,23 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             // no value
         }
         return Optional.empty();
+    }
+
+    /**
+     * The value of a branch of the Lambert W function, if the branch is an integer.
+     */
+    private static <F extends AlgebraicElement<F>> Optional<ComplexNumber> productLogApproximation(ProductLog<F> productLog) {
+        Optional<ComplexNumber> branch = approximation(productLog.getBranch());
+        Optional<ComplexNumber> argument = approximation(productLog.getArgument());
+        if (branch.isEmpty() || argument.isEmpty()) {
+            return Optional.empty();
+        }
+        double k = branch.get().getReal().doubleValue();
+        if (Math.abs(branch.get().getImaginary().doubleValue()) > 1e-9 || Math.abs(k - Math.rint(k)) > 1e-9) {
+            return Optional.empty();
+        }
+        double[] w = SpecialFunction.lambertW(Math.round(k), argument.get().getReal().doubleValue(), argument.get().getImaginary().doubleValue());
+        return Optional.of(ComplexNumber.of(w[0], w[1]));
     }
 
     private E fraction(long numerator, long denominator) {
@@ -1202,6 +1222,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (expression instanceof FunctionApplication<?> application) {
             return contains(application.getArgument(), predicate);
         }
+        if (expression instanceof ProductLog<?> productLog) {
+            return contains(productLog.getBranch(), predicate) || contains(productLog.getArgument(), predicate);
+        }
         if (expression instanceof RootSum<?> sum) {
             // not the root itself, which is bound by the sum
             Predicate<Variable<?>> free = v -> !v.getName().equals(sum.getRoot().getName()) && predicate.test(v);
@@ -1373,6 +1396,19 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 }
             }
             return atom(new FunctionApplication<>(application.getFunction(), argument));
+        }
+        if (expression instanceof ProductLog<E> productLog) {
+            Expression<E> branch = simplify(productLog.getBranch());
+            Expression<E> argument = simplify(productLog.getArgument());
+            // the real branches, of which the value may be an integer, like W₀(e) = 1
+            Optional<ComplexNumber> k = contains(branch, v -> true) ? Optional.empty() : approximation(branch);
+            if (k.isPresent() && (k.get().getReal().doubleValue() == 0 || k.get().getReal().doubleValue() == -1) && k.get().getImaginary().doubleValue() == 0) {
+                Optional<Expression<E>> value = lambertW(k.get().getReal().doubleValue() == 0 ? SpecialFunction.LAMBERTW : SpecialFunction.LAMBERTWM1, argument);
+                if (value.isPresent()) {
+                    return sum(value.get());
+                }
+            }
+            return atom(new ProductLog<>(branch, argument));
         }
         if (expression instanceof RootSum<E> rootSum) {
             return atom(Integrator.logarithmicSum(rootSum, structure)
@@ -5132,6 +5168,9 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         if (expression instanceof FunctionApplication<E> application) {
             return new FunctionApplication<>(application.getFunction(), local(application.getArgument()));
+        }
+        if (expression instanceof ProductLog<E> productLog) {
+            return new ProductLog<>(local(productLog.getBranch()), local(productLog.getArgument()));
         }
         return expression;
     }

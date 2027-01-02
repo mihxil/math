@@ -195,9 +195,36 @@ class SolverTest {
         "cos(x) = -1                     | {x = π + 2 π n}",
         "x^6 - 2 * x^3 - 1 = 0           | {x = -∛(√2 - 1), x = -0.5i √3 ∛(√2 + 1) - ∛(√2 + 1) / 2, x = 0.5i √3 ∛(√2 + 1) - ∛(√2 + 1) / 2, x = ∛(√2 - 1) / 2 - 0.5i √3 ∛(√2 - 1), x = 0.5i √3 ∛(√2 - 1) + ∛(√2 - 1) / 2, x = ∛(√2 + 1)}",
         "x^(2 / 3) = 4                   | {x = 8}",
+        "x * exp(x) = 1                  | {x = Wₙ(1)}",
+        "exp(x) = x + 2                  | {x = -Wₙ(-1 / e²) - 2}",
+        "x * exp(x) = 0                  | {x = 0}",
+        "x + ln(x) = 2                   | {x = W₀(e²)}",
+        "x + ln(x) = 1                   | {x = 1}",
+        "x - ln(x) = 3                   | {x = -W₀(-1 / e³), x = -W₋₁(-1 / e³)}",
     })
     void complex(String equation, String expected) {
         assertThat(written(equation, ComplexNumbers.INSTANCE)).isEqualTo(expected);
+    }
+
+    /**
+     * Of complex numbers, the solutions with every branch {@code n} of the Lambert W function are solutions, checked
+     * numerically for a few {@code n}.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"x * exp(x) = 1", "exp(x) = x + 2", "x * exp(2 * x) = 3", "3 * exp(-x) = x"})
+    void lambertWBranches(String equation) {
+        Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
+        Solver.Solutions<ComplexNumber> solutions = Solver.solve(parsed, "x", ComplexNumbers.INSTANCE);
+        assertThat(solutions.integers()).hasSize(1);
+        String n = solutions.integers().get(0);
+        for (Equation<ComplexNumber> solution : solutions.equations()) {
+            for (long k = -2; k <= 2; k++) {
+                Expression<ComplexNumber> x = Simplifier.substitute(solution.right(), n, new Value<>(ComplexNumber.real(k)));
+                Expression<ComplexNumber> difference = Simplifier.substitute(
+                    new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", x);
+                assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution + " for " + n + " = " + k).isCloseTo(0, within(1e-9));
+            }
+        }
     }
 
     /**

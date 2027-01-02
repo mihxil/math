@@ -21,6 +21,7 @@ import org.meeuw.math.DoubleUtils;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.exceptions.OperationException;
+import org.meeuw.math.text.TextUtils;
 
 /**
  * Functions of real numbers that are not elementary: they can't be written with exponentials, logarithms and roots.
@@ -165,5 +166,190 @@ public enum SpecialFunction implements GenericFunction {
     private static double nearBranchPoint(double x, int sign) {
         double p = sign * Math.sqrt(Math.max(0, 2 * (Math.E * x + 1)));
         return -1 + p - p * p / 3 + 11 * p * p * p / 72;
+    }
+
+    /**
+     * The branch {@code k} of the Lambert W function of a complex number {@code z = re + im i}: the {@code w} of that
+     * branch with {@code w eʷ = z}. {@code W₀} and {@code W₋₁} are {@link #LAMBERTW} and {@link #LAMBERTWM1}, where
+     * those are real. The branch cuts are along the negative real numbers, and on them it is the limit from above, as
+     * usual, also if the imaginary part is a negative zero.
+     * <p>
+     * It is calculated with Halley's method, like the real branches, from an estimate, which is our choice: near
+     * {@code -1/e}, of {@code W₀}, and of {@code W₋₁} and {@code W₁} on the side of their cuts, the same series as of the
+     * real branches, with {@code p = ±√(2 (e z + 1))}, of {@code W₀} of small {@code z} {@code ln(1 + z)}, and else
+     * {@code L - ln(L)}, with {@code L = ln(z) + 2 π i k}. Then it is checked to be of the branch, with
+     * {@code w + ln(w) = ln(z) + 2 π i k}, the logarithm of {@code w eʷ = z}, which is our calculation, and in which
+     * {@code ln(w)} may also be taken with {@code -π} as the argument of a negative {@code w}, like the real values
+     * of {@code W₋₁}, which are on the boundary of the branch. If it isn't, that equation is solved with Newton's
+     * method, from {@code L - ln(L)}.
+     *
+     * @param k  the branch, {@code 0} of the principal one
+     * @param re the real part of {@code z}
+     * @param im the imaginary part of {@code z}
+     * @return the real and the imaginary part of {@code Wₖ(z)}
+     * @throws OperationException if {@code z} is {@code 0}, and {@code k} isn't, of which it is {@code -∞}, or if no
+     *         value of the branch was found
+     * @see <a href="https://en.wikipedia.org/wiki/Lambert_W_function#Elementary_properties,_branches_and_range">Wikipedia: Lambert W function, branches</a>
+     * @see <a href="https://en.wikipedia.org/wiki/Lambert_W_function#Numerical_evaluation">Wikipedia: Lambert W function, Numerical evaluation</a>
+     * @since 1.1
+     */
+    public static double[] lambertW(long k, double re, double im) {
+        String written = "W" + (k == 0 ? "" : TextUtils.subscript(k)) + "(" + re + (im < 0 ? " - " : " + ") + Math.abs(im) + " i)";
+        if (Double.isNaN(re) || Double.isNaN(im)) {
+            throw new OperationException("No value of " + written, written);
+        }
+        // the limit from above, of the negative real numbers
+        double imaginary = im == 0 ? 0.0 : im;
+        if (re == 0 && imaginary == 0) {
+            if (k == 0) {
+                return new double[] {0, 0};
+            }
+            throw new OperationException(written + " is -∞", written);
+        }
+        if (imaginary == 0 && k == 0 && LAMBERTW.inDomain(re)) {
+            return new double[] {LAMBERTW.applyAsDouble(re), 0};
+        }
+        if (imaginary == 0 && k == -1 && LAMBERTWM1.inDomain(re)) {
+            return new double[] {LAMBERTWM1.applyAsDouble(re), 0};
+        }
+        Complex z = new Complex(re, imaginary);
+        Complex logarithm = z.log().plus(new Complex(0, 2 * Math.PI * k));
+        Complex w = halley(z, estimate(k, z, logarithm));
+        if (w == null || !ofBranch(w, logarithm)) {
+            w = newton(logarithm, logarithm.minus(logarithm.log()));
+        }
+        if (w == null || !ofBranch(w, logarithm)) {
+            throw new OperationException("No value of " + written + " found", written);
+        }
+        return new double[] {w.re(), w.im()};
+    }
+
+    private static Complex estimate(long k, Complex z, Complex logarithm) {
+        boolean nearBranchPoint = z.plus(new Complex(1 / Math.E, 0)).abs() < 0.3;
+        if (nearBranchPoint && (k == 0 || (k == -1 && z.im() >= 0) || (k == 1 && z.im() < 0))) {
+            Complex p = z.times(new Complex(2 * Math.E, 0)).plus(new Complex(2, 0)).sqrt();
+            if (k != 0) {
+                p = p.times(new Complex(-1, 0));
+            }
+            Complex p2 = p.times(p);
+            return new Complex(-1, 0).plus(p).minus(p2.times(new Complex(1d / 3, 0))).plus(p2.times(p).times(new Complex(11d / 72, 0)));
+        }
+        if (k == 0 && z.abs() < 1 && z.re() > -0.5) {
+            return z.plus(new Complex(1, 0)).log();
+        }
+        return logarithm.minus(logarithm.log());
+    }
+
+    /**
+     * Halley's method for {@code w eʷ - z = 0}, or {@code null} if it doesn't converge.
+     */
+    private static Complex halley(Complex z, Complex initial) {
+        Complex w = initial;
+        for (int i = 0; i < MAX_ITERATIONS; i++) {
+            Complex ew = w.exp();
+            Complex f = w.times(ew).minus(z);
+            Complex w1 = w.plus(new Complex(1, 0));
+            Complex next = w.minus(f.divide(ew.times(w1).minus(w.plus(new Complex(2, 0)).times(f).divide(w1.times(new Complex(2, 0))))));
+            if (!next.isFinite()) {
+                return null;
+            }
+            boolean converged = next.minus(w).abs() <= 1e-15 * Math.max(1, next.abs());
+            w = next;
+            if (converged) {
+                return w;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Newton's method for {@code w + ln(w) - L = 0}, of which the steps are {@code w (1 + L - ln(w)) / (1 + w)}, or
+     * {@code null} if it doesn't converge.
+     */
+    private static Complex newton(Complex logarithm, Complex initial) {
+        Complex w = initial;
+        for (int i = 0; i < MAX_ITERATIONS; i++) {
+            Complex next = w.times(new Complex(1, 0).plus(logarithm).minus(w.log())).divide(w.plus(new Complex(1, 0)));
+            if (!next.isFinite()) {
+                return null;
+            }
+            boolean converged = next.minus(w).abs() <= 1e-15 * Math.max(1, next.abs());
+            w = next;
+            if (converged) {
+                return w;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether {@code w + ln(w) = L}, also with {@code -π} as the argument of {@code w}, if it is a negative real number.
+     */
+    private static boolean ofBranch(Complex w, Complex logarithm) {
+        Complex difference = w.plus(w.log()).minus(logarithm);
+        double tolerance = 1e-9 * Math.max(1, logarithm.abs());
+        if (Math.abs(difference.re()) > tolerance) {
+            return false;
+        }
+        if (Math.abs(difference.im()) <= tolerance) {
+            return true;
+        }
+        boolean negativeReal = w.re() < 0 && Math.abs(w.im()) <= 1e-12 * w.abs();
+        return negativeReal && Math.abs(difference.im() - 2 * Math.PI) <= tolerance;
+    }
+
+    /**
+     * A complex number of doubles, for {@link #lambertW(long, double, double)}: the complex numbers themselves are not
+     * in this module.
+     */
+    private record Complex(double re, double im) {
+
+        Complex plus(Complex other) {
+            return new Complex(re + other.re, im + other.im);
+        }
+
+        Complex minus(Complex other) {
+            return new Complex(re - other.re, im - other.im);
+        }
+
+        Complex times(Complex other) {
+            return new Complex(re * other.re - im * other.im, re * other.im + im * other.re);
+        }
+
+        Complex divide(Complex other) {
+            double denominator = other.re * other.re + other.im * other.im;
+            return new Complex((re * other.re + im * other.im) / denominator, (im * other.re - re * other.im) / denominator);
+        }
+
+        double abs() {
+            return Math.hypot(re, im);
+        }
+
+        Complex exp() {
+            double e = Math.exp(re);
+            return new Complex(e * Math.cos(im), e * Math.sin(im));
+        }
+
+        /**
+         * The principal value, of which the argument is in {@code (-π, π]}, also of a negative zero imaginary part.
+         */
+        Complex log() {
+            return new Complex(Math.log(abs()), Math.atan2(im == 0 ? 0.0 : im, re));
+        }
+
+        /**
+         * The principal value.
+         */
+        Complex sqrt() {
+            double r = Math.sqrt((abs() + Math.abs(re)) / 2);
+            if (r == 0) {
+                return new Complex(0, 0);
+            }
+            return re >= 0 ? new Complex(r, im / (2 * r)) : new Complex(Math.abs(im) / (2 * r), Math.copySign(r, im == 0 ? 0.0 : im));
+        }
+
+        boolean isFinite() {
+            return Double.isFinite(re) && Double.isFinite(im);
+        }
     }
 }

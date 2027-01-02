@@ -241,6 +241,22 @@ class ExpressionFormatterTest {
     }
 
     /**
+     * A branch of the Lambert W function, with the branch as a subscript, if it can be written as one.
+     */
+    @Test
+    void productLog() {
+        Expression<RealNumber> x = AST.formula("x", RealField.INSTANCE);
+        ProductLog<RealNumber> w = new ProductLog<>(AST.formula("n", RealField.INSTANCE), x);
+        assertThat(ExpressionFormatter.unicode(w)).isEqualTo("Wₙ(x)");
+        assertThat(ExpressionFormatter.unicode(new ProductLog<>(AST.formula("n - 1", RealField.INSTANCE), x))).isEqualTo("Wₙ₋₁(x)");
+        assertThat(ExpressionFormatter.unicode(new ProductLog<>(AST.formula("α", RealField.INSTANCE), x))).isEqualTo("ProductLog[α, x]");
+        assertThat(ExpressionFormatter.latex(w)).isEqualTo("W_{n}\\left(x\\right)");
+        assertThat(ExpressionFormatter.mathml(w)).contains("<msub><mi>W</mi>");
+        assertThatThrownBy(w::eval).isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> ExpressionFormatter.java(w)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    /**
      * The constants π and φ can be written as their letters too, also as the mathematical italic ones.
      */
     @ParameterizedTest

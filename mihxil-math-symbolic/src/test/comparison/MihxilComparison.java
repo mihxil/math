@@ -357,6 +357,11 @@ public class MihxilComparison {
             } else if (application.getFunction() == BasicFunction.ABS) {
                 return new Complex(argument.modulus(), 0);
             }
+        }  else if (expression instanceof ProductLog<E> productLog) {
+            Complex branch = complex(productLog.getBranch(), values);
+            Complex argument = complex(productLog.getArgument(), values);
+            double[] w = SpecialFunction.lambertW(Math.round(branch.real), argument.real, argument.imaginary);
+            return new Complex(w[0], w[1]);
         }
         return Simplifier.approximation(expression)
             .map(c -> new Complex(c.getReal().doubleValue(), c.getImaginary().doubleValue()))
