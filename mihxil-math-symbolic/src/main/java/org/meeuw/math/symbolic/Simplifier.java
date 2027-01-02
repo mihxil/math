@@ -2281,40 +2281,60 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             .distinct()
             .sorted(Comparator.comparingInt((Expression<E> f) -> kind(f, structure)).thenComparing(ExpressionFormatter::unicode))
             .toList();
+        // of complex numbers, a coefficient a + b i with a and b rational is written with an extra variable for i: the
+        // factors of the polynomial with it are factors with i too, as i is put in again into a product of them
+        int iIndex = variables.size();
+        Optional<E> i = imaginaryUnit();
         Map<MultivariatePolynomial.Exponents, RationalNumber> terms = new HashMap<>();
         for (Map.Entry<Monomial<E>, E> term : polynomial.entrySet()) {
-            int[] exponents = new int[variables.size()];
+            int[] exponents = new int[variables.size() + 1];
             for (Map.Entry<Expression<E>, Long> factor : term.getKey().factors().entrySet()) {
                 if (factor.getKey() instanceof Value<E> || factor.getValue() < 0 || factor.getValue() > Integer.MAX_VALUE) {
                     return itself;
                 }
                 exponents[variables.indexOf(factor.getKey())] = factor.getValue().intValue();
             }
-            Optional<BigInteger[]> rational = rational(term.getValue());
-            if (rational.isEmpty()) {
+            Optional<RationalNumber[]> parts = complexParts(term.getValue());
+            if (parts.isEmpty()) {
                 return itself;
             }
-            terms.put(new MultivariatePolynomial.Exponents(exponents), RationalNumber.of(rational.get()[0], rational.get()[1]));
+            if (parts.get()[0].signum() != 0) {
+                terms.merge(new MultivariatePolynomial.Exponents(exponents.clone()), parts.get()[0], RationalNumber::plus);
+            }
+            if (parts.get()[1].signum() != 0) {
+                int[] withI = exponents.clone();
+                withI[iIndex] = 1;
+                terms.merge(new MultivariatePolynomial.Exponents(withI), parts.get()[1], RationalNumber::plus);
+            }
         }
-        MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(new MultivariatePolynomial(variables.size(), terms));
+        MultivariatePolynomial.Factorization factorization = MultivariatePolynomial.factor(new MultivariatePolynomial(variables.size() + 1, terms));
         E coefficient = element(factorization.content());
         if (!acceptable(coefficient)) {
             return itself;
         }
         List<Denominator<E>> factors = new ArrayList<>();
-        factorization.factors().forEach((factor, exponent) -> {
+        for (Map.Entry<MultivariatePolynomial, Integer> entry : factorization.factors().entrySet()) {
             Map<Monomial<E>, E> sum = new LinkedHashMap<>();
-            factor.terms().forEach((exponents, c) -> {
+            entry.getKey().terms().forEach((exponents, c) -> {
                 Map<Expression<E>, Long> monomial = new LinkedHashMap<>();
                 for (int v = 0; v < variables.size(); v++) {
                     if (exponents.exponents()[v] != 0) {
                         monomial.put(variables.get(v), (long) exponents.exponents()[v]);
                     }
                 }
-                sum.put(new Monomial<>(Collections.unmodifiableMap(monomial)), element(c));
+                E value = element(c);
+                if (exponents.exponents()[iIndex] != 0) {
+                    value = MULTIPLICATION.apply(value, BasicAlgebraicIntOperator.POWER.apply(i.orElseThrow(), exponents.exponents()[iIndex]));
+                }
+                sum.merge(new Monomial<>(Collections.unmodifiableMap(monomial)), value, ADDITION::apply);
             });
-            factors.add(new Denominator<>(sum, exponent));
-        });
+            if (sum.size() == 1 && sum.keySet().iterator().next().isOne()) {
+                // a number, like i
+                coefficient = MULTIPLICATION.apply(coefficient, BasicAlgebraicIntOperator.POWER.apply(sum.values().iterator().next(), entry.getValue()));
+            } else {
+                factors.add(new Denominator<>(sum, entry.getValue()));
+            }
+        }
         return new Factored<>(coefficient, factors);
     }
 
@@ -2817,6 +2837,25 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      */
     Optional<BigInteger[]> rational(E value) {
         return rationalValue(value);
+    }
+
+    /**
+     * The rational real and imaginary parts of the number, if it has those: of a real number its imaginary part is
+     * {@code 0}.
+     */
+    private Optional<RationalNumber[]> complexParts(E value) {
+        Optional<BigInteger[]> rational = rational(value);
+        if (rational.isPresent()) {
+            return Optional.of(new RationalNumber[] {RationalNumber.of(rational.get()[0], rational.get()[1]), RationalNumber.ZERO});
+        }
+        if (imaginaryUnit().isPresent() && value instanceof AbstractComplexNumber<?, ?, ?, ?> complex && acceptable(value)) {
+            Optional<BigInteger[]> re = rationalValue(complex.getReal());
+            Optional<BigInteger[]> im = rationalValue(complex.getImaginary());
+            if (re.isPresent() && im.isPresent()) {
+                return Optional.of(new RationalNumber[] {RationalNumber.of(re.get()[0], re.get()[1]), RationalNumber.of(im.get()[0], im.get()[1])});
+            }
+        }
+        return Optional.empty();
     }
 
     @SuppressWarnings("unchecked")

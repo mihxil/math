@@ -201,6 +201,9 @@ class SolverTest {
         "x + ln(x) = 2                   | {x = W₀(e²)}",
         "x + ln(x) = 1                   | {x = 1}",
         "x - ln(x) = 3                   | {x = -W₀(-1 / e³), x = -W₋₁(-1 / e³)}",
+        "x^2 * exp(x) = 1                | {x = 2 Wₙ(1 / 2), x = 2 Wₙ(-1 / 2)}",
+        "x * ln(x) = 1                   | {x = 1 / W₀(1)}",
+        "x^2 * ln(x) = 1                 | {x = exp(W₋₁(2) / 2), x = exp(W₁(2) / 2), x = exp(W₀(2) / 2)}",
     })
     void complex(String equation, String expected) {
         assertThat(written(equation, ComplexNumbers.INSTANCE)).isEqualTo(expected);
@@ -211,7 +214,7 @@ class SolverTest {
      * numerically for a few {@code n}.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"x * exp(x) = 1", "exp(x) = x + 2", "x * exp(2 * x) = 3", "3 * exp(-x) = x"})
+    @ValueSource(strings = {"x * exp(x) = 1", "exp(x) = x + 2", "x * exp(2 * x) = 3", "3 * exp(-x) = x", "x^2 * exp(x) = 1", "x^3 * exp(x) = 2"})
     void lambertWBranches(String equation) {
         Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
         Solver.Solutions<ComplexNumber> solutions = Solver.solve(parsed, "x", ComplexNumbers.INSTANCE);
@@ -224,6 +227,24 @@ class SolverTest {
                     new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", x);
                 assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution + " for " + n + " = " + k).isCloseTo(0, within(1e-9));
             }
+        }
+    }
+
+    /**
+     * Of complex numbers, the solutions of equations with a logarithm are those branches of the Lambert W function of
+     * which the logarithm is the principal value, checked numerically.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"x * ln(x) = 1", "x^2 * ln(x) = 1", "x^6 * ln(x) = 1", "x^2 * ln(x) = -1 / 10", "(x + 1) * ln(x + 1) = 2"})
+    void lambertWLogarithms(String equation) {
+        Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
+        Solver.Solutions<ComplexNumber> solutions = Solver.solve(parsed, "x", ComplexNumbers.INSTANCE);
+        assertThat(solutions.integers()).isEmpty();
+        assertThat(solutions.equations()).isNotEmpty();
+        for (Equation<ComplexNumber> solution : solutions.equations()) {
+            Expression<ComplexNumber> difference = Simplifier.substitute(
+                new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", solution.right());
+            assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution.toString()).isCloseTo(0, within(1e-9));
         }
     }
 
@@ -383,6 +404,14 @@ class SolverTest {
         "ln(x) * ln(x - 1) = 0         | {x = 2}",
         "x * ln(x) = 0                 | {x = 1}",
         "x * ln(x) - 2 * ln(x) = 0     | {x = 1, x = 2}",
+        "x * ln(x) = 1                 | {x = 1 / W(1)}",
+        "x * ln(x) = -1 / 4            | {x = -1 / (4 W₋₁(-1 / 4)), x = -1 / (4 W(-1 / 4))}",
+        "(x + 1) * ln(x + 1) = 2       | {x = 2 / W(2) - 1}",
+        "x^2 * ln(x) = 1               | {x = exp(W(2) / 2)}",
+        "x^2 * ln(x) = -1 / 10         | {x = exp(W₋₁(-1 / 5) / 2), x = exp(W(-1 / 5) / 2)}",
+        "x^2 * exp(x) = 1              | {x = 2 W(1 / 2)}",
+        "x^2 * exp(-x) = 1             | {x = -2 W(1 / 2)}",
+        "x^3 * exp(x) = 2              | {x = 3 W(∛2 / 3)}",
         "x / x = 1 + x                 | {}",
     })
     void special(String equation, String expected) {

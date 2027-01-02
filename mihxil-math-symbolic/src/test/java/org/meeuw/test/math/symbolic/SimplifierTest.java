@@ -26,6 +26,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.configuration.ConfigurationService;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
 import org.meeuw.math.abstractalgebra.fractions.Fraction;
 import org.meeuw.math.abstractalgebra.fractions.Fractions;
 import org.meeuw.math.abstractalgebra.reals.RealField;
@@ -360,6 +362,20 @@ class SimplifierTest {
     })
     void exactFractions(String formula, String expected) {
         check(formula, Simplifier.simplify(AST.formula(formula, RealField.INSTANCE), RealField.INSTANCE), expected);
+    }
+
+    /**
+     * Of complex numbers, sums with coefficients {@code a + b i} are factored too, with {@code i} in the factors.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+        "(-(i/2) * sqrt(3) * 2^(1/3) - 2^(1/3)/2) / 3 ; -(i √3 + 1) ∛2 / 6",
+        "(i * sqrt(3) * a + a) / 6                    ; a (i √3 + 1) / 6",
+        "(2 * i * x + 2 * i) / (x + 1)                ; 2 i",
+    })
+    void complexFactors(String formula, String expected) {
+        Expression<ComplexNumber> simplified = Simplifier.simplify(AST.formula(formula, ComplexNumbers.INSTANCE), ComplexNumbers.INSTANCE);
+        assertThat(ExpressionFormatter.unicode(simplified)).isEqualTo(expected);
     }
 
     /**

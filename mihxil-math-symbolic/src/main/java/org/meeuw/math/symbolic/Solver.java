@@ -17,6 +17,8 @@ package org.meeuw.math.symbolic;
 
 import java.math.BigInteger;
 import java.util.*;
+import java.util.function.Function;
+import java.util.function.LongFunction;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -1172,6 +1174,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return Optional.empty();
             }
             Expression<E> p = simplified(Simplifier.substitute(replaced, k, zero()));
+            Optional<List<Expression<E>>> other = kernel.getOperator() == EXP
+                ? powerTimesExponential(p, q, argument.get())
+                : linearTimesLogarithm(p, q, argument.get(), simplified);
+            if (other.isPresent()) {
+                return other;
+            }
             Optional<Expression<E>[]> linearP = linear(p);
             Optional<Expression<E>[]> linearQ = linear(q);
             if (linearP.isEmpty() || linearQ.isEmpty()) {
@@ -1277,10 +1285,18 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * solution, of {@code x eˣ = e²}.
      */
     private List<Expression<E>> logarithmBranches(Expression<E> difference, Expression<E> argument, Expression<E> c, Expression<E> bOverA) {
+        return branches(difference, MAX_BRANCH, branch -> new BinaryOperation<>(SUBTRACTION,
+            new BinaryOperation<>(DIVISION, new ProductLog<>(number(branch), argument), c), bOverA));
+    }
+
+    /**
+     * Of the solutions with the branches {@code -max} to {@code max} of the Lambert W function, those for which the
+     * expression is zero, see {@link #MAX_BRANCH}.
+     */
+    private List<Expression<E>> branches(Expression<E> difference, long max, LongFunction<Expression<E>> solutionOfBranch) {
         List<Expression<E>> result = new ArrayList<>();
-        for (long branch = -MAX_BRANCH; branch <= MAX_BRANCH; branch++) {
-            Expression<E> solution = simplified(new BinaryOperation<>(SUBTRACTION,
-                new BinaryOperation<>(DIVISION, new ProductLog<>(number(branch), argument), c), bOverA));
+        for (long branch = -max; branch <= max; branch++) {
+            Expression<E> solution = simplified(solutionOfBranch.apply(branch));
             try {
                 Optional<ComplexNumber> value = Simplifier.approximation(Simplifier.substitute(difference, variable, solution));
                 if (value.isPresent() && value.get().abs().doubleValue() < 1e-9) {
@@ -1291,6 +1307,102 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
         }
         return result;
+    }
+
+    /**
+     * The largest power {@code m} of {@code xᵐ e^(c x + d)} that {@link #powerTimesExponential} looks for: our choice.
+     */
+    private static final int MAX_POWER = 8;
+
+    /**
+     * The solutions of {@code q xᵐ e^(c x + d) + p = 0}, for {@code m > 1}: that is {@code (x e^((c x + d) / m))ᵐ = K},
+     * with {@code K = -p / q}, so {@code x e^((c x + d) / m) = r}, for each {@code m}-th root {@code r} of {@code K}, of
+     * which the solutions are those of {@link #productLog}. So {@code x² eˣ = 1} has {@code x e^(x / 2) = ±1}, and
+     * {@code x = 2 W(±1 / 2)}, of which {@code 2 W(-1 / 2)} isn't real.
+     */
+    private Optional<List<Expression<E>>> powerTimesExponential(Expression<E> p, Expression<E> q, Expression<E>[] argument) {
+        if (hasVariable(p)) {
+            return Optional.empty();
+        }
+        Variable<E> x = new Variable<>(variable, () -> {
+            throw new IllegalStateException("No value for " + variable);
+        });
+        for (int m = 2; m <= MAX_POWER; m++) {
+            Expression<E> coefficient = simplified(new BinaryOperation<>(DIVISION, q, new IntPowerOperation<>(x, number(m))));
+            if (hasVariable(coefficient) || isZero(coefficient)) {
+                continue;
+            }
+            Expression<E> value = simplified(new BinaryOperation<>(DIVISION, new UnaryOperation<>(NEGATION, p), coefficient));
+            String y = fresh("y");
+            Variable<E> unknown = new Variable<>(y, () -> {
+                throw new IllegalStateException("No value for " + y);
+            });
+            List<Expression<E>> roots = Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, new IntPowerOperation<>(unknown, number(m)), value), y, structure);
+            Expression<E> c = simplified(new BinaryOperation<>(DIVISION, argument[0], number(m)));
+            Expression<E> d = simplified(new BinaryOperation<>(DIVISION, argument[1], number(m)));
+            List<Expression<E>> result = new ArrayList<>();
+            for (Expression<E> root : roots) {
+                result.addAll(productLog(number(1), zero(), c, d, root, null));
+            }
+            return Optional.of(result);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The solutions of {@code λ uᵐ ln(u) + p = 0}, with {@code u = a x + b}, the argument of the logarithm: that is
+     * {@code m ln(u) e^(m ln(u)) = m K}, with {@code K = -p / λ}, so {@code m ln(u) = W(m K)}, and
+     * {@code u = e^(W(m K) / m)}, which is {@code K / W(K)} if {@code m = 1}, or {@code u = 1} if {@code K = 0}. So
+     * {@code x ln(x) = 1} has {@code x = 1 / W(1)}, and {@code x² ln(x) = 1} has {@code x = e^(W(2) / 2)}. Of real
+     * numbers with both real branches, if {@code -1/e < m K < 0}, and of complex numbers with the branches of which
+     * {@code W(m K) / m} is the principal value of the logarithm, of which there are more if {@code m} is larger, see
+     * {@link #branches}.
+     */
+    private Optional<List<Expression<E>>> linearTimesLogarithm(Expression<E> p, Expression<E> q, Expression<E>[] argument, Expression<E> difference) {
+        if (hasVariable(p)) {
+            return Optional.empty();
+        }
+        Expression<E> a = argument[0];
+        Expression<E> b = argument[1];
+        Expression<E> u = new BinaryOperation<>(ADDITION, new BinaryOperation<>(MULTIPLICATION, a, new Variable<E>(variable, () -> {
+            throw new IllegalStateException("No value for " + variable);
+        })), b);
+        for (int m = 1; m <= MAX_POWER; m++) {
+            Expression<E> lambda = simplified(new BinaryOperation<>(DIVISION, q, new IntPowerOperation<>(u, number(m))));
+            if (hasVariable(lambda) || isZero(lambda)) {
+                continue;
+            }
+            Expression<E> k = simplified(new BinaryOperation<>(DIVISION, new UnaryOperation<>(NEGATION, p), lambda));
+            Expression<E> mk = simplified(new BinaryOperation<>(MULTIPLICATION, number(m), k));
+            UnaryOperator<Expression<E>> x = v -> new BinaryOperation<>(DIVISION, new BinaryOperation<>(SUBTRACTION, v, b), a);
+            Expression<E> power = number(m);
+            Function<Expression<E>, Expression<E>> ofW = m == 1
+                ? w -> x.apply(new BinaryOperation<>(DIVISION, k, w))
+                : w -> x.apply(new UnaryOperation<>(EXP, new BinaryOperation<>(DIVISION, w, power)));
+            if (isZero(k)) {
+                return Optional.of(List.of(simplified(x.apply(number(1)))));
+            }
+            if (imaginaryPeriod().isPresent()) {
+                return Optional.of(branches(difference, MAX_BRANCH + m / 2, branch -> ofW.apply(new ProductLog<>(number(branch), mk))));
+            }
+            OptionalDouble value = value(mk);
+            List<SpecialFunction> functions = new ArrayList<>();
+            if (value.isEmpty() || value.getAsDouble() >= 0) {
+                functions.add(SpecialFunction.LAMBERTW);
+            } else if (value.getAsDouble() >= -1 / Math.E - 1e-15) {
+                functions.add(SpecialFunction.LAMBERTWM1);
+                functions.add(SpecialFunction.LAMBERTW);
+            }
+            List<Expression<E>> result = new ArrayList<>();
+            for (SpecialFunction function : functions) {
+                Expression<E> solution = simplified(ofW.apply(new FunctionApplication<>(function, mk)));
+                if (!result.contains(solution)) {
+                    result.add(solution);
+                }
+            }
+            return Optional.of(result);
+        }
+        return Optional.empty();
     }
 
     /**
