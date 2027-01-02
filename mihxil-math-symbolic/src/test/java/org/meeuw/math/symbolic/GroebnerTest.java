@@ -72,6 +72,30 @@ class GroebnerTest {
             "z⁶ - 4 z⁴ + 4 z³ - z²");
     }
 
+    /**
+     * Of finitely many zeros, the basis is calculated in the graded reverse lexicographic order, and converted by the
+     * FGLM algorithm: the last one is in {@code z} only, of the degree of the number of zeros.
+     *
+     * @see <a href="https://www-sop.inria.fr/coprin/logiciels/ALIAS/Benches/node1.html#SECTION000129000000000000000">ALIAS benchmarks:
+     * Katsura n</a>
+     */
+    @Test
+    void katsura2() {
+        assertThat(basis("x + 2*y + 2*z - 1", "x^2 + 2*y^2 + 2*z^2 - x", "2*x*y + 2*y*z - y")).containsExactly(
+            "420 z³ - 158 z² - 7 x - 8 z + 7",
+            "210 z³ - 79 z² + 7 y + 3 z",
+            "84 z⁴ - 40 z³ + z² + z");
+    }
+
+    /**
+     * Of infinitely many zeros, like those of the twisted cubic, the basis is calculated in the lexicographic order
+     * directly. Checked by us: each of them is zero at {@code (t, t², t³)}, and they are a reduced basis.
+     */
+    @Test
+    void twistedCubic() {
+        assertThat(basis("y - x^2", "z - x^3")).containsExactly("x² - y", "x y - z", "x z - y²", "y³ - z²");
+    }
+
     @Test
     void zero() {
         assertThat(basis("x - x", "0")).isEmpty();

@@ -233,10 +233,6 @@ notation, like `6.000001·10⁶`.
 `cos(2 π n + π / 6)² / 3`, which is `1/4`.
 * `x * atan(x)^2` and `x / (1 + cos(x))` by parts: the latter with `tan(x / 2)` as the integral of `1 / (1 + cos(x))`.
 `x / cos(x)^2` and `x * tan(x)^2` go like that now.
-* `katsura-4` runs out of time: a Gröbner basis in the lexicographic order directly is slow. Calculate it in the graded
-reverse lexicographic order, and convert it with the FGLM algorithm.
-* In ℂ `x^x = 4` is not solved on purpose: `x ln(x) = ln(4) + 2 π i n` has a solution for each `n`, on its own branch
-of the Lambert W function, and only that of `n = 0` would be incomplete.
 * In the real algebraic numbers, the solutions of `x^3 + y = 1; y^3 + x = 1` of degree 4 are written as decimals, where
 they can be written with roots, as in ℂ.
 * In ℂ `x^2 - ln(x) = 1` gives `-i √(2 W₀(-2 / e²)) / 2`, which is the real `√(-2 W(-2 / e²)) / 2` of ℝ.
@@ -254,4 +250,3 @@ part of a complex number is an integer. What's left is mostly the basis of the f
 * In ℂ `x^x = 4` is `x ln(x) = ln(4) + 2 π i n`: which branch of the Lambert W function is a solution depends on
 `n`, so it is not solved.
 * `x^x = 4` gives `x = ln(4) / W(ln(4))`, which is 2: `W(2 ln(2))` is `ln(2)`, as `ln(2) e^ln(2) = 2 ln(2)`.
-* Gröbner bases are the largest gap in speed: katsura-4 doesn't finish, and takes Mathematica 13 ms.
