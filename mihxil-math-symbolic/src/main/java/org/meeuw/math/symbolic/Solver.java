@@ -1322,6 +1322,18 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (combined.isPresent()) {
                 return combined.get();
             }
+            if (structure instanceof ScalarField<?, ?>) {
+                // of real numbers the logarithms written out, like ln(x) ln(x²) = 2 ln(x)²
+                Expression<E> difference = new BinaryOperation<>(SUBTRACTION, left, right);
+                Expression<E> expanded = expandedLogarithms(difference);
+                if (!expanded.equals(difference)) {
+                    try {
+                        return solveOtherwise(expanded, zero());
+                    } catch (RuntimeException e) {
+                        // not like this
+                    }
+                }
+            }
             Optional<List<Expression<E>>> absolute = absoluteValues(new BinaryOperation<>(SUBTRACTION, left, right));
             if (absolute.isPresent()) {
                 return absolute.get();
@@ -1599,24 +1611,53 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * Of real numbers, the expression with its logarithms written out where that has a value for the same values of the
      * variable: {@code ln(c u) = ln(c) + ln(u)} and {@code ln(u / c) = ln(u) - ln(c)} for a positive {@code c},
      * {@code ln(c / u) = ln(c) - ln(u)}, {@code ln(√u) = ln(u) / 2}, and {@code ln(uᵏ) = k ln(u)} for an odd
-     * {@code k}; not {@code ln(u v)}, nor even powers, of which both may be negative. So {@code ln(2 √(1 / y))} is
-     * {@code ln(2) - ln(y) / 2}.
+     * {@code k}; not {@code ln(u v)}, nor even powers, of which both may be negative, unless {@code ln(u)} is in the
+     * expression too, so that {@code u} must be positive: {@code ln(x) ln(x²)} is {@code 2 ln(x)²}. So
+     * {@code ln(2 √(1 / y))} is {@code ln(2) - ln(y) / 2}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Logarithm#Logarithmic_identities">Wikipedia: Logarithm, Logarithmic identities</a>
      */
     private Expression<E> expandedLogarithms(Expression<E> expression) {
+        Set<Expression<E>> positive = new HashSet<>();
+        logarithmArguments(expression, positive);
+        return expandedLogarithms(expression, positive);
+    }
+
+    /**
+     * The arguments with the variable of the logarithms in the expression, which must be positive for it to have a real
+     * value.
+     */
+    private void logarithmArguments(Expression<E> expression, Set<Expression<E>> arguments) {
+        if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == LN && hasVariable(unary.getOperand())) {
+            arguments.add(simplified(unary.getOperand()));
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            logarithmArguments(unary.getOperand(), arguments);
+        } else if (expression instanceof BinaryOperation<E> binary) {
+            logarithmArguments(binary.getLeft(), arguments);
+            logarithmArguments(binary.getRight(), arguments);
+        } else if (expression instanceof IntPowerOperation<E> power) {
+            logarithmArguments(power.getLeft(), arguments);
+        } else if (expression instanceof FunctionApplication<E> application) {
+            logarithmArguments(application.getArgument(), arguments);
+        }
+    }
+
+    private Expression<E> expandedLogarithms(Expression<E> expression, Set<Expression<E>> positive) {
         if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == LN && hasVariable(unary.getOperand())) {
             Expression<E> u = unary.getOperand();
             if (u instanceof UnaryOperation<E> root && root.getOperator() == SQRT) {
-                return new BinaryOperation<>(DIVISION, expandedLogarithms(new UnaryOperation<>(LN, root.getOperand())), number(2));
+                return new BinaryOperation<>(DIVISION, expandedLogarithms(new UnaryOperation<>(LN, root.getOperand()), positive), number(2));
             }
             if (u instanceof UnaryOperation<E> reciprocal && reciprocal.getOperator() == RECIPROCAL) {
-                return new UnaryOperation<>(NEGATION, expandedLogarithms(new UnaryOperation<>(LN, reciprocal.getOperand())));
+                return new UnaryOperation<>(NEGATION, expandedLogarithms(new UnaryOperation<>(LN, reciprocal.getOperand()), positive));
             }
-            if (u instanceof IntPowerOperation<E> power) {
+            if (u instanceof IntPowerOperation<E> || (u instanceof BinaryOperation<E> p && p.getOperator() == POWER && !hasVariable(p.getRight()))) {
+                BinaryOperation<E> power = (BinaryOperation<E>) u;
                 OptionalDouble k = realValue(power.getRight());
-                if (k.isPresent() && Math.abs(k.getAsDouble() % 2) == 1) {
-                    return new BinaryOperation<>(MULTIPLICATION, power.getRight(), expandedLogarithms(new UnaryOperation<>(LN, power.getLeft())));
+                if (k.isPresent() && k.getAsDouble() == Math.rint(k.getAsDouble())
+                    && (Math.abs(k.getAsDouble() % 2) == 1 || positive.contains(simplified(power.getLeft())))) {
+                    return new BinaryOperation<>(MULTIPLICATION, power.getRight(), expandedLogarithms(new UnaryOperation<>(LN, power.getLeft()), positive));
                 }
             }
             if (u instanceof BinaryOperation<E> binary && (binary.getOperator() == MULTIPLICATION || binary.getOperator() == DIVISION)) {
@@ -1624,26 +1665,26 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 Expression<E> b = binary.getRight();
                 boolean division = binary.getOperator() == DIVISION;
                 if (!hasVariable(a) && positive(a)) {
-                    Expression<E> rest = expandedLogarithms(new UnaryOperation<>(LN, b));
+                    Expression<E> rest = expandedLogarithms(new UnaryOperation<>(LN, b), positive);
                     return new BinaryOperation<>(division ? SUBTRACTION : ADDITION, new UnaryOperation<>(LN, a), rest);
                 }
                 if (!hasVariable(b) && positive(b)) {
-                    return new BinaryOperation<>(division ? SUBTRACTION : ADDITION, expandedLogarithms(new UnaryOperation<>(LN, a)), new UnaryOperation<>(LN, b));
+                    return new BinaryOperation<>(division ? SUBTRACTION : ADDITION, expandedLogarithms(new UnaryOperation<>(LN, a), positive), new UnaryOperation<>(LN, b));
                 }
             }
             return unary;
         }
         if (expression instanceof UnaryOperation<E> unary) {
-            return new UnaryOperation<>(unary.getOperator(), expandedLogarithms(unary.getOperand()));
+            return new UnaryOperation<>(unary.getOperator(), expandedLogarithms(unary.getOperand(), positive));
         }
         if (expression instanceof IntPowerOperation<E> power) {
-            return new IntPowerOperation<>(expandedLogarithms(power.getLeft()), power.getRight());
+            return new IntPowerOperation<>(expandedLogarithms(power.getLeft(), positive), power.getRight());
         }
         if (expression instanceof BinaryOperation<E> binary) {
-            return new BinaryOperation<>(binary.getOperator(), expandedLogarithms(binary.getLeft()), expandedLogarithms(binary.getRight()));
+            return new BinaryOperation<>(binary.getOperator(), expandedLogarithms(binary.getLeft(), positive), expandedLogarithms(binary.getRight(), positive));
         }
         if (expression instanceof FunctionApplication<E> application) {
-            return new FunctionApplication<>(application.getFunction(), expandedLogarithms(application.getArgument()));
+            return new FunctionApplication<>(application.getFunction(), expandedLogarithms(application.getArgument(), positive));
         }
         return expression;
     }
