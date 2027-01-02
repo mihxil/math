@@ -3,7 +3,9 @@ import { BaseClass } from './base.js';
 
 // if the page is served by the demo server, it evaluates instead: the JAX-RS annotations of Notebook
 BaseClass.service('org.meeuw.math.demo.Notebook', 'notebook', {
-    evaluate: {path: 'evaluate', parameters: ['input', 'field']}
+    evaluate: {path: 'evaluate', parameters: ['input', 'field']},
+    tips: {path: 'tips', parameters: []},
+    examples: {path: 'examples', parameters: []}
 });
 
 /**
@@ -23,8 +25,66 @@ export class Notebook extends BaseClass {
         // how far back the arrow keys went in the inputs
         this.back = 0;
         this.input.addEventListener('keydown', event => this.recall(event));
-        this.examples();
-        this.fieldExamples();
+    }
+
+    /**
+     * The tips and the examples are not in the page, but come from the same java that the command line uses: see
+     * Notebook.TIPS and Notebook.EXAMPLES.
+     */
+    async setupForm() {
+        await super.setupForm();
+        if (!this.filled) {
+            this.filled = true;
+            try {
+                this.tips(JSON.parse(await this.Class.tips()));
+                this.datalist(JSON.parse(await this.Class.examples()));
+            } catch (error) {
+                console.log("Could not get the tips and examples", error);
+            }
+            this.examples();
+            this.fieldExamples();
+        }
+    }
+
+    /**
+     * The tips have code between backticks, and examples to try between dollars, possibly with the name of a field
+     * before a bar, see Notebook.Tip.
+     */
+    tips(texts) {
+        const list = document.createElement('ul');
+        for (const text of texts) {
+            const p = document.createElement('p');
+            let last = 0;
+            for (const match of text.matchAll(/`([^`]+)`|\$(?:([a-z-]+)\|)?([^$]+)\$/g)) {
+                p.append(text.substring(last, match.index));
+                const code = document.createElement('code');
+                if (match[1] === undefined) {
+                    code.className = ['try', match[2]].filter(Boolean).join(' ');
+                    code.textContent = match[3];
+                } else {
+                    code.textContent = match[1];
+                }
+                p.append(code);
+                last = match.index + match[0].length;
+            }
+            p.append(text.substring(last));
+            const li = document.createElement('li');
+            li.append(p);
+            list.append(li);
+        }
+        document.querySelector('#notebook_tips .content').replaceChildren(list);
+    }
+
+    datalist(examples) {
+        this.form.querySelector('#notebook_input-examples').replaceChildren(...examples.map(example => {
+            const option = document.createElement('option');
+            option.value = example.input;
+            option.textContent = example.description;
+            if (example.field) {
+                option.className = example.field;
+            }
+            return option;
+        }));
     }
 
     /**
