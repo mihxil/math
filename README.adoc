@@ -951,7 +951,7 @@ How `mihxil-math-symbolic` compares with other computer algebra systems, in what
 
 Measured on 2027-01-02, on an Apple M1 Pro:
 
-* mihxil-math `1.1-SNAPSHOT` (commit `98e18c99`), java 25
+* mihxil-math `1.1-SNAPSHOT` (commit `a0405291`), java 25
 * https://github.com/axkr/symja_android_library[Symja] 3.2.0
 * https://www.sympy.org[SymPy] 1.15.0rc3, a release candidate
 * Mathematica, as Wolfram Engine 15.0
@@ -971,19 +971,19 @@ of the symbols in SymPy), and Symja always gives the complex ones.
 | |mihxil-math |Symja |SymPy |Mathematica
 
 5+h|Real solutions
-|ℝ, `RealField`: equations (155) |142 |103 |150 |155
-|ℝ, `RealField`: systems (102) |100 |71 |100 |102
-|𝔸ᵣ, `RealAlgebraicNumbers`: equations (61) |54 |53 |61 |61
-|𝔸ᵣ, `RealAlgebraicNumbers`: systems (84) |84 |66 |82 |84
+|ℝ, `RealField`: equations (173) |159 |119 |168 |173
+|ℝ, `RealField`: systems (112) |109 |80 |110 |112
+|𝔸ᵣ, `RealAlgebraicNumbers`: equations (70) |68 |62 |70 |70
+|𝔸ᵣ, `RealAlgebraicNumbers`: systems (92) |92 |74 |90 |92
 
 5+h|Complex solutions
-|ℂ, `ComplexNumbers`: equations (146) |94 |100 |136 |143
-|ℂ, `ComplexNumbers`: systems (99) |94 |70 |97 |98
-|ℚ̄, `ComplexAlgebraicNumbers`: equations (61) |56 |53 |61 |61
-|ℚ̄, `ComplexAlgebraicNumbers`: systems (84) |83 |66 |82 |84
+|ℂ, `ComplexNumbers`: equations (164) |144 |116 |154 |161
+|ℂ, `ComplexNumbers`: systems (109) |105 |79 |107 |108
+|ℚ̄, `ComplexAlgebraicNumbers`: equations (70) |68 |62 |70 |70
+|ℚ̄, `ComplexAlgebraicNumbers`: systems (92) |91 |74 |90 |92
 
 5+h|Integrals
-|ℝ (124) |115 |123 |120 |124
+|ℝ (140) |130 |139 |136 |140
 |===
 
 * The problems were written for this comparison, and are not a standard benchmark. They are in
@@ -1002,24 +1002,21 @@ solution, numeric solutions (Symja) don't.
 === Not solved by mihxil-math
 
 * Equations
-** that need the Lambert W function after rewriting them, like `x * ln(x) = 1`, `x^2 * exp(x) = 1` and `x^x = 4`
+** that need the Lambert W function after rewriting them, like `x * ln(x) = 1`, `x^2 * exp(x) = 1`, `x * 2^x = 8` and
+`x^x = 4`
 ** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
 ** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6` and `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`
 * Systems with `sin` or `cos`
-* In ℂ also most equations with `exp`, `cosh`, or the variable in an exponent, like `exp(2*x) - 3*exp(x) + 2 = 0` and
-`2^x = 3^(x - 1)`
-* In 𝔸ᵣ and ℚ̄ also equations with two square roots, like `sqrt(x + 4) - sqrt(x - 1) = 1`, in 𝔸ᵣ powers that are
-fractions, like `x^(2/3) = 4`, and in ℚ̄ the system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
+* In ℂ also all equations that need the Lambert W function, like `x * exp(x) = 1`
+* In ℚ̄ the system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
 * Integrals
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
-** `x / cos(x)^2`, `x * tan(x)^2`, `1 / cosh(x)`, `x * asin(x)`, `asin(x)^2`, `1 / (x^2 + 4)^(3/2)`
+** `x / cos(x)^2`, `x * tan(x)^2`, `1 / cosh(x)`, `x * asin(x)`, `x * acos(x)`, `asin(x)^2`,
+`1 / (x^2 + 4)^(3/2)`
 
-Known errors, all in ℂ:
+Known error:
 
-* The solution `0` is left out: `x^2 = x` only gives `x = 1`, and `ln(x)^3 = ln(x)` not `x = 1`.
-* `ln(x) + ln(x + 3) = ln(10)` gives `x = -5` besides `x = 2`, but then the left side is `ln(10) + 2 π i`.
-* Without an integer `n`, solutions are missing: `exp(x^2 - 1) = 1` only gives `x = -1` and `x = 1`, and `exp(x) = 2`
-only `x = ln(2)`.
+* In ℂ `2^x * 2^y = 8; x - y = 1` only gives `x = 2, y = 1`, and not the other solutions, `2 π i n / ln(2)` further.
 
 === Where mihxil-math does well
 
