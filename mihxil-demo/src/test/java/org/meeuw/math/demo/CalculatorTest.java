@@ -198,7 +198,9 @@ class CalculatorTest {
     void maximalDuration() {
         var calculator = new Calculator<>(integers).withMaximalDuration(Duration.ofMillis(500));
         long start = System.nanoTime();
-        var result = calculator.calculate("(100!)!");
+        // the largest factorials that are allowed (see Factoriable.Configuration), each taking most of a second; they can
+        // be interrupted, as they check for that, unlike one large multiplication
+        var result = calculator.calculate("500000! + 499999! + 499998! + 499997!");
         Duration took = Duration.ofNanos(System.nanoTime() - start);
         log.info(() -> "Took " + took + ": " + result);
         assertThat(result.result()).isNull();
@@ -207,6 +209,8 @@ class CalculatorTest {
 
         // the calculator is still usable
         assertThat(calculator.evalToString("5!")).isEqualTo("120");
+        // a factorial that is too large is refused at once
+        assertThat(calculator.calculate("(100!)!").error()).startsWith("Factorial too big (933262154439441526816992388562667004907");
 
         assertThatThrownBy(() -> new Calculator<>(integers).withMaximalDurationText("1.5s").eval("(100!)!!"))
             .isInstanceOf(CancellationException.class)

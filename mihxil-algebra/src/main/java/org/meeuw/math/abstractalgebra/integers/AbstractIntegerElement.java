@@ -185,7 +185,7 @@ public abstract class AbstractIntegerElement<
     protected BigInteger bigIntegerFactorial()  {
         Long maxArgument = ConfigurationService.getConfigurationAspect(Factoriable.Configuration.class).getMaxArgument();
         if (maxArgument != null && value.compareTo(BigInteger.valueOf(maxArgument)) > 0) {
-            throw new InvalidFactorial("Factorial too big (" + value.intValue() + ">" + maxArgument + ")", value.toString());
+            throw new InvalidFactorial("Factorial too big (" + value + " > " + maxArgument + ")", value.toString());
         }
         return IntegerUtils.bigIntegerFactorial(value);
     }
@@ -193,7 +193,7 @@ public abstract class AbstractIntegerElement<
     protected BigInteger bigIntegerSubfactorial()  {
         Long maxArgument = ConfigurationService.getConfigurationAspect(Factoriable.Configuration.class).getMaxSubArgument();
         if (maxArgument != null && value.compareTo(BigInteger.valueOf(maxArgument)) > 0) {
-            throw new InvalidFactorial("Factorial too big (" + value.intValue() + ">" + maxArgument + ")", value.toString());
+            throw new InvalidFactorial("Factorial too big (" + value + " > " + maxArgument + ")", value.toString());
         }
         return IntegerUtils.bigIntegerSubfactorial(value);
     }
@@ -201,7 +201,7 @@ public abstract class AbstractIntegerElement<
      protected BigInteger bigIntegerDoubleFactorial()  {
         Long maxArgument = ConfigurationService.getConfigurationAspect(Factoriable.Configuration.class).getMaxDoubleArgument();
         if (maxArgument != null && value.compareTo(BigInteger.valueOf(maxArgument)) > 0) {
-            throw new InvalidFactorial("Factorial too big (" + value.intValue() + ">" + maxArgument + ")", value.toString());
+            throw new InvalidFactorial("Factorial too big (" + value + " > " + maxArgument + ")", value.toString());
         }
         return IntegerUtils.bigIntegerDoubleFactorial(value);
     }
