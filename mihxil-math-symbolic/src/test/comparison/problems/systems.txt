@@ -137,3 +137,14 @@ sys|3^x * 3^y = 27; x*y = 2#x,y
 sys|exp(x + y) = 2; exp(x - y) = 3#x,y
 sys|ln(x) - ln(y) = 1; x + y = 2#x,y
 sys|sin(x) + y = 1; sin(x) - y = 0#x,y
+# new on 2027-01-02, fifth time
+sys|x^2 + x*y = 12; y^2 + x*y = 4#x,y
+sys|x^2 + y^2 = 10; 1/x + 1/y = 4/3#x,y
+sys|x*y = 6; y*z = 12; x*z = 8#x,y,z
+sys|x^4 + y^4 = 82; x + y = 4#x,y
+sys|x^2 + y^2 + z^2 = 14; x + y + z = 6; x = y - 1#x,y,z
+sys|sqrt(x + y) = 3; x*y = 20#x,y
+sys|2^x + 3^y = 17; 2^x - 3^y = -1#x,y
+sys|x^2 * y = 4; ln(x) + y = 1#x,y
+sys|tan(x) = 1; x + y = 3#x,y
+sys|sin(x) + cos(y) = 1; sin(x) - cos(y) = 0#x,y

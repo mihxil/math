@@ -216,3 +216,22 @@ solve|sin(x) * cos(x) = 1/5
 solve|3*sin(x) + 4*cos(x) = 2
 # new on 2027-01-02, found as a bug: inexact numbers in the quartic formula, so not chosen before looking
 solve|x^4 - 20*x^3 = 56/3
+# new on 2027-01-02, fifth time
+solve|x^4 + x^3 + x^2 + x + 1 = 0
+solve|x^6 + 9*x^3 + 8 = 0
+solve|2*x^5 - 3*x^2 + 1 = 0
+solve|x^4 - 14*x^2 + 9 = 0
+solve|x / (x^2 + 4) = 1/5
+solve|sqrt(3*x + 4) + sqrt(x - 1) = 5
+solve|2*x - 7*sqrt(x) + 3 = 0
+solve|(x^2 - 2*x)^2 - 11*(x^2 - 2*x) + 24 = 0
+solve|x^(2/5) - 3*x^(1/5) + 2 = 0
+solve|x * 5^x = 10
+solve|3^x = 2*x + 3
+solve|ln(x) = 4 - x^2
+solve|x^2 * exp(-x) = 1/4
+solve|4^x + 6^x = 2*9^x
+solve|ln(x) * ln(x^2) = 8
+solve|cosh(x) = 2*sinh(x)
+solve|cos(x) + sin(2*x) = 0
+solve|3*tan(x) = 4*sin(x)

@@ -21,6 +21,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`a0405291` |159 of 173 (17 of 18) |109 of 112 (9 of 10) |130 of 140 (15 of 16)
 |2027-01-02 |`9fd9b3cd` |175 of 191 (16 of 18) |117 of 122 (8 of 10) |149 of 156 (16 of 16)
 |2027-01-02 |`54f8919b` |194 of 209 (15 of 18) |126 of 132 (9 of 10) |165 of 172 (16 of 16)
+|2027-01-02 |`5809d09e` |215 of 228 (14 of 18) |134 of 142 (7 of 10) |181 of 188 (16 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -56,6 +57,10 @@ problems of that round, if there were any.
 |2027-01-02 |`54f8919b` |𝔸ᵣ |83 of 87 (8 of 9) |105 of 105 (6 of 6)
 |2027-01-02 |`54f8919b` |ℂ |185 of 200 (15 of 18) |123 of 129 (9 of 10)
 |2027-01-02 |`54f8919b` |ℚ̄ |83 of 87 (8 of 9) |104 of 105 (6 of 6)
+|2027-01-02 |`5809d09e` |ℝ |215 of 228 (14 of 18) |134 of 142 (7 of 10)
+|2027-01-02 |`5809d09e` |𝔸ᵣ |92 of 97 (8 of 9) |111 of 111 (6 of 6)
+|2027-01-02 |`5809d09e` |ℂ |205 of 219 (14 of 18) |131 of 139 (7 of 10)
+|2027-01-02 |`5809d09e` |ℚ̄ |92 of 97 (8 of 9) |110 of 111 (6 of 6)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -115,25 +120,39 @@ The new problems of `54f8919b`, for all systems:
 |Integrals (16), over ℝ |16 |16 |15 |16
 |===
 
-The speed, in milliseconds of CPU time, before and after the modular greatest common divisors and the Hensel lifting of
-linear factors:
+The new problems of `5809d09e`, for all systems. `x^4 - 20*x^3 = 56/3` is not one of them, as it was found as a bug.
 
-[cols="3,>1,>1"]
+[cols="3,>1,>1,>1,>1"]
 |===
-| |`a6ec7de3` |`54f8919b`
+| |mihxil-math |Symja |SymPy |Mathematica
 
-|Factoring 2 random factors of degree 100 |266 |192
-|Factoring `x^20 - y^20` |16 |0.1
-|Factoring `(x + y + z + t)^6 - 1` |115 |9.1
-|Factoring 2 random factors in `x, y`, of degree 10 |624 |11
-|Factoring 3 random factors in `x, y, z`, of degree 6 |2525 |13
-|gcd, 1 variable, degree 400 |133 |7.3
-|gcd, 3 variables, degree 20 |27 |4.1
-|gcd, 3 variables, degree 30 |911 |20
-|cyclic-5 |340 |163
+|Equations (18), over ℝ |14 |13 |16 |18
+|Equations (18), over ℂ |14 |12 |14 |17
+|Systems of equations (10), over ℝ and ℂ |7 |8 |10 |10
+|Integrals (16), over ℝ |16 |16 |16 |16
+|===
+
+The speed, in milliseconds of CPU time. In `54f8919b` greatest common divisors became modular, and linear factors were
+found by Hensel lifting. In `5809d09e` that is done modulo primes.
+
+[cols="3,>1,>1,>1"]
+|===
+| |`a6ec7de3` |`54f8919b` |`5809d09e`
+
+|Factoring 2 random factors of degree 100 |266 |192 |189
+|Factoring `x^20 - y^20` |16 |0.1 |0.1
+|Factoring `(x + y + z + t)^6 - 1` |115 |9.1 |2.9
+|Factoring 2 random factors in `x, y`, of degree 10 |624 |11 |3.4
+|Factoring 3 random factors in `x, y, z`, of degree 6 |2525 |13 |5.7
+|gcd, 1 variable, degree 400 |133 |7.3 |7.3
+|gcd, 3 variables, degree 20 |27 |4.1 |4.3
+|gcd, 3 variables, degree 30 |911 |20 |20
+|cyclic-5 |340 |163 |147
 |===
 
 == Wrong answers
+
+None are known at `5809d09e`.
 
 Solved:
 
@@ -157,7 +176,14 @@ notation, like `6.000001·10⁶`.
 
 == Ideas
 
-* `x^(1/3) + x^(2/3) = 6`: substitute `x^(1/3)`, and in `x^(3/2) - 5*x^(3/4) + 4 = 0` `x^(3/4)`.
+* `x^(1/3) + x^(2/3) = 6`: substitute `x^(1/3)`, in `x^(3/2) - 5*x^(3/4) + 4 = 0` `x^(3/4)`, and in
+`x^(2/5) - 3*x^(1/5) + 2 = 0` `x^(1/5)`.
+* `ln(x) * ln(x^2) = 8`: for real numbers `ln(x^2)` is `2 ln(x)` here, as `ln(x)` needs `x > 0`.
+* `4^x + 6^x = 2*9^x`: divide by `9^x`, and substitute `(2/3)^x`.
+* `ln(x) = 4 - x^2`: with `u = x^2` it is `u + ln(u)/2 = 4`, like `x + ln(x) = 2`. Then also `x^2 * y = 4; ln(x) + y = 1`,
+where it stops at `ln(-2 √(1 / y))`.
+* Systems with `sin`, `cos` and `tan` stop at the first equation that is not a polynomial. In `tan(x) = 1; x + y = 3` and
+`sin(x) = 1/2; y = 2*x` it has only one variable, so it could be solved first.
 * `x^10 = 3` takes 5 seconds in ℚ̄, half of the time limit. `x^7 = 2`, which gives `Root`, takes 20 ms.
 * In ℂ some solutions can be simplified: `2^(x^2) = 16` gives `-2 + 2 - √(4 - 2 i π n / ln(2))`.
 * `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`: multiply by the denominators that are left.
