@@ -135,12 +135,15 @@ linear factors:
 
 == Wrong answers
 
-Open:
-
-* In ℚ̄ `x^9 = 5` has the right 9 solutions, but 4 of them are written wrong, without the parentheses around the sum:
-`-¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i ∛(-¹⁄₂ - ¹⁄₂·√3i)`.
-
 Solved:
+
+* In ℚ̄ `x^9 = 5` had the right 9 solutions, but 4 of them were written wrong, without the parentheses around the sum:
+`-¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i ∛(-¹⁄₂ - ¹⁄₂·√3i)`, where it is `-(¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i) ∛(-¹⁄₂ - ¹⁄₂·√3i)`. So were those of
+cubics and quartics with cube roots of complex numbers, like `x^3 - 3*x + 1 = 0`.
+* In ℝ and ℂ the solutions of quartics were inexact, with numbers like `(7.96211785498 ± 0.00000000011)·10²¹`, as the
+formula was calculated with doubles: `x^4 - 20*x^3 = 56/3` (a new problem, but found as a bug, so not chosen before
+looking; SymPy gives radicals, exact, and Mathematica `Root`s). And in ℂ exact integers were written in scientific
+notation, like `6.000001·10⁶`.
 
 * Integrals like `x^2 / sqrt(4 - x^2)` were wrong for negative `x` (`6e754446`).
 * Integrals like `1 / (1 + cos(x)^2)` had the variable of the substitution in their `RootSum` (`a6ec7de3`).

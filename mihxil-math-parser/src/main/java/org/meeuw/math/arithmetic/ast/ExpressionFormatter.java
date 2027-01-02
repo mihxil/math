@@ -329,6 +329,27 @@ public final class ExpressionFormatter {
      * A number as it is written in a formula: an exact one by its decimal value ({@code 2}, {@code 0.5}), whatever the
      * configuration says how many digits to show of a number.
      */
+    /**
+     * How tightly a number binds, as it is written by itself: like a sum if it is one, like a complex or an algebraic
+     * number can be, as in {@code (1 + 2i) x}, like a product if it is negative, and else as an atom.
+     */
+    private static int precedence(String number) {
+        int depth = 0;
+        for (int i = 0; i < number.length(); i++) {
+            char c = number.charAt(i);
+            if (c == '(' || c == '[' || c == '{') {
+                depth++;
+            } else if (c == ')' || c == ']' || c == '}') {
+                depth--;
+            } else if (depth == 0 && i > 0 && (c == '+' || c == '-' || c == '−')
+                && Character.toLowerCase(number.charAt(i - 1)) != 'e') {
+                // not the sign of an exponent, like in 1.0E-5
+                return SUM;
+            }
+        }
+        return number.startsWith("-") || number.startsWith("−") ? PRODUCT : ATOM;
+    }
+
     private static String number(Object value) {
         if (value instanceof SizeableScalar<?, ?> scalar && !(value instanceof Uncertain uncertain && !uncertain.isExact())) {
             return scalar.bigDecimalValue().stripTrailingZeros().toPlainString();
@@ -360,7 +381,8 @@ public final class ExpressionFormatter {
                     String text = value.getValue() instanceof SizeableScalar<?, ?> scalar ?
                         scalar.bigDecimalValue().stripTrailingZeros().toPlainString() :
                         written.matches("-?\\d+(\\.\\d+)?") ? written : "\"" + written + "\"";
-                    return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
+                    // quoted, it is one, whatever is between the quotes
+                    return Written.of(text, text.startsWith("\"") ? ATOM : precedence(text));
                 }
                 String text = number(value.getValue());
                 if (style == Style.JAVA) {
@@ -374,9 +396,9 @@ public final class ExpressionFormatter {
                     boolean negative = text.startsWith("-");
                     String number = negative ? text.substring(1) : text;
                     String written = (number.matches("[\\d.]+") ? "<mn>" : "<mi>") + escape(number) + (number.matches("[\\d.]+") ? "</mn>" : "</mi>");
-                    return negative ? Written.of(row(mo("−") + written), PRODUCT) : Written.of(written, ATOM);
+                    return negative ? Written.of(row(mo("−") + written), Math.min(PRODUCT, precedence(text))) : Written.of(written, precedence(text));
                 }
-                return Written.of(text, text.startsWith("-") ? PRODUCT : ATOM);
+                return Written.of(text, precedence(text));
             }
             if (expression instanceof BinaryOperation<?> operation) {
                 Optional<Integer> root = operation.getOperator() == BasicAlgebraicBinaryOperator.POWER ? rootIndex(operation.getRight()) : Optional.empty();

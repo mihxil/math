@@ -420,7 +420,7 @@ final class ModularGcd {
     /**
      * The symmetric representation, from {@code -p / 2} to {@code p / 2}.
      */
-    private static Map<Exponents, BigInteger> symmetric(Map<Exponents, Long> image, long p) {
+    static Map<Exponents, BigInteger> symmetric(Map<Exponents, Long> image, long p) {
         Map<Exponents, BigInteger> result = new HashMap<>();
         image.forEach((e, c) -> result.put(e, BigInteger.valueOf(c > p / 2 ? c - p : c)));
         return result;
@@ -430,7 +430,7 @@ final class ModularGcd {
      * The coefficients that are {@code combined} modulo {@code modulus} and {@code image} modulo {@code p}, in the
      * symmetric representation modulo their product.
      */
-    private static Map<Exponents, BigInteger> chineseRemainder(Map<Exponents, BigInteger> combined, BigInteger modulus, Map<Exponents, Long> image, long p) {
+    static Map<Exponents, BigInteger> chineseRemainder(Map<Exponents, BigInteger> combined, BigInteger modulus, Map<Exponents, Long> image, long p) {
         BigInteger prime = BigInteger.valueOf(p);
         BigInteger product = modulus.multiply(prime);
         BigInteger half = product.shiftRight(1);
@@ -454,7 +454,7 @@ final class ModularGcd {
         return result;
     }
 
-    private static MultivariatePolynomial polynomial(int variables, Map<Exponents, BigInteger> coefficients) {
+    static MultivariatePolynomial polynomial(int variables, Map<Exponents, BigInteger> coefficients) {
         Map<Exponents, RationalNumber> terms = new HashMap<>();
         coefficients.forEach((e, c) -> terms.put(e, RationalNumber.of(c)));
         return new MultivariatePolynomial(variables, terms);
@@ -505,7 +505,10 @@ final class ModularGcd {
         return -1;
     }
 
-    private static long previousPrime(long n) {
+    /**
+     * The largest prime below the odd {@code n}.
+     */
+    static long previousPrime(long n) {
         long candidate = n - 2;
         while (!BigInteger.valueOf(candidate).isProbablePrime(30)) {
             candidate -= 2;
@@ -600,6 +603,47 @@ final class ModularGcd {
 
         static long[] quotient(long[] a, long[] b, long p) {
             return divided(a, b, p, true);
+        }
+
+        static long[] remainder(long[] a, long[] b, long p) {
+            return divided(a, b, p, false);
+        }
+
+        static long[] minus(long[] a, long[] b, long p) {
+            return plus(a, times(b, p - 1, p), p);
+        }
+
+        /**
+         * {@code s} and {@code t} with {@code s a + t b = 1}, by the extended Euclidean algorithm, or empty if
+         * {@code a} and {@code b} have a common factor.
+         *
+         * @see <a href="https://en.wikipedia.org/wiki/Polynomial_greatest_common_divisor#B%C3%A9zout's_identity_and_extended_GCD_algorithm">Wikipedia:
+         * Polynomial greatest common divisor, Bézout's identity and extended GCD algorithm</a>
+         */
+        static Optional<long[][]> extendedGcd(long[] a, long[] b, long p) {
+            long[] r0 = trimmed(a);
+            long[] r1 = trimmed(b);
+            long[] s0 = {1};
+            long[] s1 = {};
+            long[] t0 = {};
+            long[] t1 = {1};
+            while (r1.length > 0) {
+                long[] q = quotient(r0, r1, p);
+                long[] r2 = minus(r0, times(q, r1, p), p);
+                long[] s2 = minus(s0, times(q, s1, p), p);
+                long[] t2 = minus(t0, times(q, t1, p), p);
+                r0 = r1;
+                r1 = r2;
+                s0 = s1;
+                s1 = s2;
+                t0 = t1;
+                t1 = t2;
+            }
+            if (r0.length != 1) {
+                return Optional.empty();
+            }
+            long inverse = inverse(r0[0], p);
+            return Optional.of(new long[][] {times(s0, inverse, p), times(t0, inverse, p)});
         }
 
         /**

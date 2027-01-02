@@ -573,6 +573,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * Ferrari's solution</a>
      */
     private Optional<List<Expression<E>>> quartic(List<E> coefficients, Expression<E> x, String variable) {
+        Optional<List<RationalNumber>> rationals = rationals(coefficients);
+        if (rationals.isPresent()) {
+            return rationalQuartic(rationals.get(), x, variable);
+        }
         E leading = coefficients.get(4);
         E a = DIVISION.apply(coefficients.get(3), leading);
         E b = DIVISION.apply(coefficients.get(2), leading);
@@ -657,6 +661,103 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         return Optional.of(result);
+    }
+
+    /**
+     * {@link #quartic}, of rational coefficients, with rational numbers, which stay exact, also if the elements are
+     * doubles: the numbers {@code p}, {@code q} and {@code r} are written as quotients of integers, and the polynomials
+     * in {@code y} and the resolvent, of which the zeros are needed, get integer coefficients.
+     */
+    private Optional<List<Expression<E>>> rationalQuartic(List<RationalNumber> coefficients, Expression<E> x, String variable) {
+        RationalNumber leading = coefficients.get(4);
+        RationalNumber a = coefficients.get(3).dividedBy(leading);
+        RationalNumber b = coefficients.get(2).dividedBy(leading);
+        RationalNumber c = coefficients.get(1).dividedBy(leading);
+        RationalNumber d = coefficients.get(0).dividedBy(leading);
+        RationalNumber a2 = a.times(a);
+        RationalNumber p = b.minus(RationalNumber.of(3, 8).times(a2));
+        RationalNumber q = c.minus(RationalNumber.of(1, 2).times(a).times(b)).plus(RationalNumber.of(1, 8).times(a2).times(a));
+        RationalNumber r = d.minus(RationalNumber.of(1, 4).times(a).times(c)).minus(RationalNumber.of(3, 256).times(a2).times(a2))
+            .plus(RationalNumber.of(1, 16).times(a2).times(b));
+        Expression<E> shift = number(a.dividedBy(RationalNumber.of(4)));
+        if (q.isZero()) {
+            // y⁴ + p y² + r, with x for y
+            List<Expression<E>> ys;
+            try {
+                ys = zeros(integerPolynomial(x, List.of(r, RationalNumber.ZERO, p, RationalNumber.ZERO, RationalNumber.ONE)), variable);
+            } catch (UnsupportedOperationException e) {
+                return Optional.empty();
+            }
+            return Optional.of(ys.stream().map(y -> simplified(new BinaryOperation<>(SUBTRACTION, y, shift))).toList());
+        }
+        // 8 m³ + 8 p m² + (2 p² - 8 r) m - q²
+        RationalNumber eight = RationalNumber.of(8);
+        List<Expression<E>> ms;
+        try {
+            ms = zeros(integerPolynomial(x, List.of(q.times(q).negation(), RationalNumber.of(2).times(p).times(p).minus(eight.times(r)), eight.times(p), eight)), variable);
+        } catch (UnsupportedOperationException e) {
+            return Optional.empty();
+        }
+        Expression<E> m = null;
+        double largest = 0;
+        for (Expression<E> candidate : ms) {
+            OptionalDouble v = realValue(candidate);
+            if (v.isPresent() && v.getAsDouble() > largest) {
+                largest = v.getAsDouble();
+                m = candidate;
+            }
+        }
+        if (m == null) {
+            return Optional.empty();
+        }
+        boolean real = structure instanceof ScalarField<?, ?>;
+        Expression<E> rootTwoM = simplified(new UnaryOperation<>(SQRT, new BinaryOperation<>(MULTIPLICATION, number(2), m)));
+        List<Expression<E>> result = new ArrayList<>();
+        for (int sign : new int[]{1, -1}) {
+            // y² + s √(2 m) y + p / 2 + m - s q / (2 √(2 m)) = 0
+            Expression<E> discriminant = simplified(new BinaryOperation<>(ADDITION,
+                new BinaryOperation<>(SUBTRACTION, number(RationalNumber.of(-2).times(p)), new BinaryOperation<>(MULTIPLICATION, number(2), m)),
+                new BinaryOperation<>(DIVISION, number(RationalNumber.of(2L * sign).times(q)), rootTwoM)));
+            OptionalDouble realValue = realValue(discriminant);
+            if (realValue.isEmpty()) {
+                return Optional.empty();
+            }
+            double value = realValue.getAsDouble();
+            Expression<E> minusB = sign > 0 ? new UnaryOperation<>(NEGATION, rootTwoM) : rootTwoM;
+            if (Math.abs(value) < 1e-12) {
+                result.add(simplified(new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(DIVISION, minusB, number(2)), shift)));
+                continue;
+            }
+            if (value < 0 && real) {
+                continue;
+            }
+            Expression<E> root = new UnaryOperation<>(SQRT, discriminant);
+            for (Expression<E> y : List.of(new BinaryOperation<>(SUBTRACTION, minusB, root), new BinaryOperation<>(ADDITION, minusB, root))) {
+                result.add(simplified(new BinaryOperation<>(SUBTRACTION, new BinaryOperation<>(DIVISION, y, number(2)), shift)));
+            }
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * The polynomial in {@code x} with these rational coefficients, of {@code x⁰} first, times the least common multiple
+     * of their denominators, so that its coefficients are integers, which are exact, also if the elements are doubles.
+     */
+    private Map<Monomial<E>, E> integerPolynomial(Expression<E> x, List<RationalNumber> coefficients) {
+        BigInteger multiple = BigInteger.ONE;
+        for (RationalNumber coefficient : coefficients) {
+            BigInteger denominator = coefficient.getDenominator();
+            multiple = multiple.divide(multiple.gcd(denominator)).multiply(denominator);
+        }
+        Map<Monomial<E>, E> result = new LinkedHashMap<>();
+        for (int i = coefficients.size() - 1; i >= 0; i--) {
+            RationalNumber coefficient = coefficients.get(i);
+            if (!coefficient.isZero()) {
+                BigInteger integer = coefficient.getNumerator().multiply(multiple.divide(coefficient.getDenominator()));
+                result.put(i == 0 ? Monomial.one() : Monomial.of(x, i), integer(integer));
+            }
+        }
+        return result;
     }
 
     /**
@@ -1080,18 +1181,41 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Trigonometric_solution_for_three_real_roots">Wikipedia: Cubic equation, trigonometric solution for three real roots</a>
      */
     private List<Expression<E>> realCubic(List<E> coefficients) {
-        Expression<E> a = new Value<>(coefficients.get(3));
-        Expression<E> b = new Value<>(coefficients.get(2));
-        Expression<E> c = new Value<>(coefficients.get(1));
-        Expression<E> d = new Value<>(coefficients.get(0));
-        Expression<E> p = simplified(quotient(
-            difference(product(number(3), a, c), product(b, b)),
-            product(number(3), a, a)));
-        Expression<E> q = simplified(quotient(
-            sumOf(difference(product(number(2), b, b, b), product(number(9), a, b, c)), product(number(27), a, a, d)),
-            product(number(27), a, a, a)));
-        Expression<E> shift = quotient(b, product(number(3), a));
-        Expression<E> discriminant = simplified(sumOf(quotient(product(q, q), number(4)), quotient(product(p, p, p), number(27))));
+        Expression<E> p;
+        Expression<E> q;
+        Expression<E> shift;
+        Expression<E> discriminant;
+        Optional<List<RationalNumber>> rationals = rationals(coefficients);
+        if (rationals.isPresent()) {
+            // with rational numbers, which stay exact, also if the elements are doubles
+            RationalNumber a = rationals.get().get(3);
+            RationalNumber b = rationals.get().get(2);
+            RationalNumber c = rationals.get().get(1);
+            RationalNumber d = rationals.get().get(0);
+            RationalNumber three = RationalNumber.of(3);
+            RationalNumber rp = three.times(a).times(c).minus(b.times(b)).dividedBy(three.times(a).times(a));
+            RationalNumber rq = RationalNumber.of(2).times(b).times(b).times(b)
+                .minus(RationalNumber.of(9).times(a).times(b).times(c))
+                .plus(RationalNumber.of(27).times(a).times(a).times(d))
+                .dividedBy(RationalNumber.of(27).times(a).times(a).times(a));
+            p = number(rp);
+            q = number(rq);
+            shift = number(b.dividedBy(three.times(a)));
+            discriminant = number(rq.times(rq).dividedBy(RationalNumber.of(4)).plus(rp.times(rp).times(rp).dividedBy(RationalNumber.of(27))));
+        } else {
+            Expression<E> a = new Value<>(coefficients.get(3));
+            Expression<E> b = new Value<>(coefficients.get(2));
+            Expression<E> c = new Value<>(coefficients.get(1));
+            Expression<E> d = new Value<>(coefficients.get(0));
+            p = simplified(quotient(
+                difference(product(number(3), a, c), product(b, b)),
+                product(number(3), a, a)));
+            q = simplified(quotient(
+                sumOf(difference(product(number(2), b, b, b), product(number(9), a, b, c)), product(number(27), a, a, d)),
+                product(number(27), a, a, a)));
+            shift = quotient(b, product(number(3), a));
+            discriminant = simplified(sumOf(quotient(product(q, q), number(4)), quotient(product(p, p, p), number(27))));
+        }
         List<Expression<E>> result = new ArrayList<>();
         if (doubleValue(discriminant) >= 0) {
             Expression<E> minusHalfQ = new UnaryOperation<>(NEGATION, quotient(q, number(2)));
@@ -1214,6 +1338,31 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     private Expression<E> number(long value) {
         Expression<E> n = new Value<>(integer(BigInteger.valueOf(Math.abs(value))));
         return value < 0 ? new UnaryOperation<>(NEGATION, n) : n;
+    }
+
+    /**
+     * A rational number as a quotient of integers, so that it stays exact, also if the elements are doubles.
+     */
+    private Expression<E> number(RationalNumber value) {
+        Expression<E> numerator = new Value<>(integer(value.getNumerator().abs()));
+        Expression<E> result = value.getDenominator().equals(BigInteger.ONE) ? numerator
+            : new BinaryOperation<>(DIVISION, numerator, new Value<>(integer(value.getDenominator())));
+        return value.signum() < 0 ? new UnaryOperation<>(NEGATION, result) : result;
+    }
+
+    /**
+     * The numbers as rational numbers, if they all are one, exactly.
+     */
+    private Optional<List<RationalNumber>> rationals(List<E> values) {
+        List<RationalNumber> result = new ArrayList<>();
+        for (E value : values) {
+            Optional<BigInteger[]> rational = rational(value);
+            if (rational.isEmpty()) {
+                return Optional.empty();
+            }
+            result.add(RationalNumber.of(rational.get()[0], rational.get()[1]));
+        }
+        return Optional.of(result);
     }
 
     @SafeVarargs

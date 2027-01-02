@@ -19,6 +19,7 @@ import lombok.Getter;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 import org.meeuw.math.Symbol;
@@ -26,6 +27,8 @@ import org.meeuw.math.WithDoubleOperations;
 import org.meeuw.math.WithScalarOperations;
 import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.exceptions.DivisionByZeroException;
+import org.meeuw.math.numbers.SizeableScalar;
+import org.meeuw.math.uncertainnumbers.Uncertain;
 import org.meeuw.math.validation.NotZero;
 
 /**
@@ -183,13 +186,13 @@ public abstract class AbstractComplexNumber<
     @Override
     public String toString() {
         StringBuilder result = new StringBuilder();
-        String realString = real.toString();
+        String realString = part(real);
         boolean hasReal = ! "0".equals(realString);
         if (hasReal) {
-            result.append(real);
+            result.append(realString);
         }
         final E imAbs = imaginary.abs();
-        String imString = imAbs.toString();
+        String imString = part(imAbs);
         boolean hasImaginary =  ! "0".equals(imString);
         if (hasImaginary) {
             if (hasReal) {
@@ -220,6 +223,24 @@ public abstract class AbstractComplexNumber<
             result.append("0");
         }
         return result.toString();
+    }
+
+    /**
+     * A part as a string: if it is an integer exactly, as one, like {@code 6000001}, not in scientific notation, like
+     * {@code 6.000001·10⁶}, which would suggest that it is not exact.
+     */
+    private static String part(Object part) {
+        if (part instanceof SizeableScalar<?, ?> scalar && !(part instanceof Uncertain uncertain && !uncertain.isExact())) {
+            try {
+                BigDecimal value = scalar.bigDecimalValue();
+                if (value.signum() == 0 || value.stripTrailingZeros().scale() <= 0) {
+                    return value.toBigInteger().toString();
+                }
+            } catch (ArithmeticException | NumberFormatException e) {
+                // not a finite number
+            }
+        }
+        return part.toString();
     }
 
 }

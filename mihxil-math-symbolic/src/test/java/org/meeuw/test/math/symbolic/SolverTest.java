@@ -104,6 +104,19 @@ class SolverTest {
     }
 
     /**
+     * An algebraic number that is a sum, as a factor of a product, is written in parentheses: as it is, not as an
+     * expression, like the solutions of {@code x⁹ = 5} are.
+     */
+    @Test
+    void algebraicSumsAsFactors() {
+        ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
+        List<Equation<ComplexAlgebraicNumber>> solutions = Solver.solve(AST.equation("x^9 = 5", field), field).equations();
+        String written = ExpressionFormatter.format(solutions, List.of(), ExpressionFormatter.Style.UNICODE);
+        assertThat(written).contains("x = -(¹⁄₂·⁹√5 + ¹⁄₂·⁹√5·√3i) ∛(-¹⁄₂ - ¹⁄₂·√3i)");
+        assertThat(written).doesNotContain("√3i ∛");
+    }
+
+    /**
      * Cubics with three real zeros, that can't be written with real roots (the casus irreducibilis), and quartics of
      * which the resolvent cubic is such a cubic, with cube roots of complex numbers, checked numerically. And a power
      * with a fractional exponent, of which only the principal value counts. And square roots of complex numbers in a
@@ -126,6 +139,7 @@ class SolverTest {
         "x^6 = -3                      | 6 |",
         "x^7 = 3                       | 7 |",
         "x^7 = 3 * x^2                 | 6 |",
+        "x^9 = 5                       | 9 |",
     })
     void algebraicWithComplexCubeRoots(String equation, int count, String expected) {
         ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
@@ -252,6 +266,35 @@ class SolverTest {
             Expression<ComplexNumber> difference = Simplifier.substitute(
                 new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", solution.right());
             assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution.toString()).isCloseTo(0, within(1e-9));
+        }
+    }
+
+    /**
+     * Quartics and cubics with rational coefficients are solved with rational numbers, so that the numbers in the
+     * solutions are exact, quotients of integers, also of real and complex numbers, which are doubles: not like
+     * {@code (7.96211785498 ± 0.00000000011)·10²¹}. Checked numerically too.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^4 - 20 * x^3 = 56 / 3 | 2 | 4",
+        "x^4 - 20 * x^3 + 7 * x = 1 / 7 | 4 | 4",
+        "x^3 - 300 * x^2 = 1 / 3 | 1 | 3",
+    })
+    void exactQuartics(String equation, int real, int complex) {
+        exactSolutions(equation, RealField.INSTANCE, real);
+        exactSolutions(equation, ComplexNumbers.INSTANCE, complex);
+    }
+
+    private static <E extends AlgebraicElement<E>> void exactSolutions(String equation, AlgebraicStructure<E> field, int count) {
+        Equation<E> parsed = AST.equation(equation, field);
+        List<Equation<E>> solutions = Solver.solve(parsed, "x", field).equations();
+        assertThat(solutions).hasSize(count);
+        String written = ExpressionFormatter.format(solutions, ExpressionFormatter.Style.UNICODE);
+        assertThat(written).doesNotContain("·10", "±");
+        for (Equation<E> solution : solutions) {
+            Expression<E> difference = Simplifier.substitute(
+                new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", solution.right());
+            assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution.toString()).isCloseTo(0, within(1e-6));
         }
     }
 

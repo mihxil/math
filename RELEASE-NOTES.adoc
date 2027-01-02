@@ -85,6 +85,11 @@ A `Variable` is now equal to another with the same name, whatever supplies its v
 by another parse. `UnaryOperation` and `FunctionApplication` are equal if their operator or function and their operand
 are, and their `compareTo` orders them by how they are written, instead of always being `0`.
 
+==== Complex numbers with integer parts are written as integers
+
+`toString` of complex numbers (`AbstractComplexNumber`) writes a part that is exactly an integer as one, like
+`6000001 + 2i`, where it was in scientific notation, like `6.000001·10⁶ + 2i`, which suggests that it is not exact.
+
 ==== `ExpressionFormatter` writes quotients as fractions
 
 In MathML and LaTeX a value that is a `Quotient` of integers (a `RationalNumber` or a `Fraction`) that isn't an integer

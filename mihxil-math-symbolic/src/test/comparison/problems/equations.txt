@@ -214,3 +214,5 @@ solve|tanh(x) = 1/3
 solve|ln(x)^3 = 4*ln(x)
 solve|sin(x) * cos(x) = 1/5
 solve|3*sin(x) + 4*cos(x) = 2
+# new on 2027-01-02, found as a bug: inexact numbers in the quartic formula, so not chosen before looking
+solve|x^4 - 20*x^3 = 56/3

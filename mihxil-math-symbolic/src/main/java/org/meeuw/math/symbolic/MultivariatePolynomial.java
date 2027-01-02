@@ -1010,22 +1010,16 @@ final class MultivariatePolynomial {
         }
         List<Integer> others = new ArrayList<>(occurring);
         others.remove(Integer.valueOf(x));
-        // the point with the fewest factors, as the polynomial shifted to it, so that it is at 0
-        MultivariatePolynomial shifted = null;
+        // the point with the fewest factors
         int[] point = null;
         List<Polynomial<RationalNumber>> factors = null;
         int found = 0;
         for (int attempt = 0; attempt < MAX_HENSEL_ATTEMPTS && found < HENSEL_POINTS; attempt++) {
             int[] candidate = point(attempt, others.size());
-            MultivariatePolynomial f = this;
-            for (int i = 0; i < others.size(); i++) {
-                f = f.shifted(others.get(i), candidate[i]);
-            }
-            MultivariatePolynomial image = f.atZero(others);
-            if (image.degree(x) != degree(x)) {
+            Polynomial<RationalNumber> u = valueAt(x, others, candidate);
+            if (u.degree() != degree(x)) {
                 continue;
             }
-            Polynomial<RationalNumber> u = image.univariate(x);
             if (u.gcd(u.derivative()).degree() > 0) {
                 continue;
             }
@@ -1034,7 +1028,6 @@ final class MultivariatePolynomial {
                 org.meeuw.math.abstractalgebra.polynomial.Factorization.ofSquareFree(u).factors().keySet());
             if (factors == null || imageFactors.size() < factors.size()) {
                 factors = imageFactors;
-                shifted = f;
                 point = candidate;
             }
             if (factors.size() == 1) {
@@ -1050,6 +1043,9 @@ final class MultivariatePolynomial {
             return Hensel.UNKNOWN;
         }
         int tried = 0;
+        // modulo primes, and, if that is not known, with rational numbers, shifted to the point, so that it is at 0
+        Optional<ModularHensel> modular = ModularHensel.of(this, x, others, point);
+        MultivariatePolynomial shifted = null;
         for (int size = 1; size <= r / 2; size++) {
             for (int mask = 1; mask < (1 << r); mask++) {
                 if (Integer.bitCount(mask) != size || (2 * size == r && (mask & 1) == 0)) {
@@ -1065,6 +1061,19 @@ final class MultivariatePolynomial {
                         g = g.times(factors.get(i));
                     } else {
                         h = h.times(factors.get(i));
+                    }
+                }
+                ModularHensel.Lifted modularly = modular.isPresent() ? modular.get().lift(g, h) : ModularHensel.Lifted.UNKNOWN;
+                if (modularly.factor().isPresent()) {
+                    return new Hensel(modularly.factor(), false);
+                }
+                if (modularly.known()) {
+                    continue;
+                }
+                if (shifted == null) {
+                    shifted = this;
+                    for (int i = 0; i < others.size(); i++) {
+                        shifted = shifted.shifted(others.get(i), point[i]);
                     }
                 }
                 Optional<MultivariatePolynomial> lifted = shifted.lifted(x, others, g, h);
@@ -1227,6 +1236,26 @@ final class MultivariatePolynomial {
             tau = tau.plus(next.get()[1].times(power));
         }
         return Optional.of(new MultivariatePolynomial[]{sigma, tau});
+    }
+
+    /**
+     * The value for the {@code others} the numbers of {@code point}, a polynomial in {@code x}.
+     */
+    private Polynomial<RationalNumber> valueAt(int x, List<Integer> others, int[] point) {
+        RationalNumber[] coefficients = new RationalNumber[degree(x) + 1];
+        Arrays.fill(coefficients, RationalNumber.ZERO);
+        terms.forEach((exponents, coefficient) -> {
+            BigInteger value = BigInteger.ONE;
+            for (int i = 0; i < others.size(); i++) {
+                int e = exponents.exponents()[others.get(i)];
+                if (e > 0) {
+                    value = value.multiply(BigInteger.valueOf(point[i]).pow(e));
+                }
+            }
+            int power = exponents.exponents()[x];
+            coefficients[power] = coefficients[power].plus(coefficient.times(RationalNumber.of(value)));
+        });
+        return PolynomialRing.RATIONAL_POLYNOMIALS.newElement(coefficients);
     }
 
     /**

@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import org.meeuw.math.abstractalgebra.polynomial.Polynomial;
+import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.arithmetic.ast.AST;
@@ -112,6 +114,49 @@ class MultivariatePolynomialTest {
             assertThat(product).as(polynomial.toString()).isEqualTo(polynomial);
             assertThat(count).as(polynomial.toString()).isGreaterThanOrEqualTo((f.isConstant() ? 0 : 1) + (g.isConstant() ? 0 : 1));
         }
+    }
+
+    /**
+     * Lifting modulo primes finds a factor with coefficients larger than the primes, by combining them, and finds that
+     * a factorization of the value at a point is not one of the polynomial.
+     */
+    @Test
+    void modularHensel() {
+        MultivariatePolynomial factor = polynomial("3 * x^2 + 5000000000000 * y * z + 1");
+        MultivariatePolynomial other = polynomial("x^2 - 7000000000000 * y + z^2 + 3");
+        MultivariatePolynomial product = factor.times(other);
+        // at y = 1, z = 2
+        ModularHensel.Lifted lifted = ModularHensel.of(product, 0, List.of(1, 2), new int[] {1, 2}).orElseThrow()
+            .lift(univariate(10000000000001L, 0, 3), univariate(-6999999999993L, 0, 1));
+        assertThat(lifted.factor()).contains(factor);
+
+        MultivariatePolynomial irreducible = polynomial("x^2 - y - z");
+        // at y = 1, z = 3: x^2 - 4 = (x - 2) (x + 2)
+        ModularHensel.Lifted not = ModularHensel.of(irreducible, 0, List.of(1, 2), new int[] {1, 3}).orElseThrow()
+            .lift(univariate(-2, 1), univariate(2, 1));
+        assertThat(not).isEqualTo(ModularHensel.Lifted.NOT_A_FACTORIZATION);
+    }
+
+    /**
+     * Factors with coefficients larger than the primes modulo which they are lifted.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "3 * x^2 + 5000000000000 * y * z + 1 | x^2 * y - 7000000000000 * y + z^2 + 3",
+        "x^2 * y^2 + 123456789012345 * z     | x^2 * z - 98765432109876 * y^2 + 1",
+    })
+    void factorWithLargeCoefficients(String a, String b) {
+        MultivariatePolynomial pa = polynomial(a).normalized();
+        MultivariatePolynomial pb = polynomial(b).normalized();
+        assertThat(MultivariatePolynomial.factor(pa.times(pb)).factors()).containsOnlyKeys(pa, pb);
+    }
+
+    private static Polynomial<RationalNumber> univariate(long... coefficients) {
+        RationalNumber[] values = new RationalNumber[coefficients.length];
+        for (int i = 0; i < coefficients.length; i++) {
+            values[i] = RationalNumber.of(coefficients[i], 1);
+        }
+        return PolynomialRing.RATIONAL_POLYNOMIALS.newElement(values);
     }
 
     /**
