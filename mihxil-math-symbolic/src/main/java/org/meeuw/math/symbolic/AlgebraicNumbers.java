@@ -27,6 +27,7 @@ import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 
+import static org.meeuw.configuration.ConfigurationService.getConfigurationAspect;
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.NEGATION;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.SQRT;
@@ -48,21 +49,16 @@ public final class AlgebraicNumbers {
     private static final long MAX_PRIME = 10_000;
 
     /**
-     * How many of the {@link #exactRoot roots} that were calculated last are kept. Our choice.
-     */
-    private static final int CACHED_ROOTS = 64;
-
-    /**
      * The roots that were calculated last, also those that are not written with roots: while solving, the same ones
      * are asked for again and again (thousands of times, in a system like {@code x² + x + y = 5, y² + x + y = 7}), and
      * their calculation is slow. In the order in which they were asked for, so that the one that was not asked for the
      * longest is removed.
      */
     private static final Map<Root, Optional<ComplexAlgebraicNumber>> ROOTS = Collections.synchronizedMap(
-        new LinkedHashMap<>(CACHED_ROOTS, 0.75f, true) {
+        new LinkedHashMap<>(16, 0.75f, true) {
             @Override
             protected boolean removeEldestEntry(Map.Entry<Root, Optional<ComplexAlgebraicNumber>> eldest) {
-                return size() > CACHED_ROOTS;
+                return size() > getConfigurationAspect(SymbolicConfiguration.class).getCachedRoots();
             }
         });
 
@@ -77,7 +73,7 @@ public final class AlgebraicNumbers {
      * calculated quickly: always of non-negative real numbers, and else only of those of which the real and imaginary
      * parts are rational, or square roots of rational numbers, or sums of those, in fields of a degree of at most
      * {@code 2} (our choice: the {@link ComplexAlgebraicNumber#exactRoot(int) calculation} of the roots of others needs a
-     * field of a high degree, and is slow). The last ones are kept, see {@link #CACHED_ROOTS}.
+     * field of a high degree, and is slow). The last ones are kept, see {@link SymbolicConfiguration#getCachedRoots()}.
      * <p>
      * So {@code ∛-8} is {@code 1 + √3 i}, and {@code ∛(2 + 11 i)} is {@code 2 + i}, but the cube roots of
      * {@code ω = (-1 + √3 i) / 2} are not written with roots: their real parts are the roots of the irreducible

@@ -13,6 +13,8 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+import org.meeuw.configuration.ConfigurationAspect;
+import org.meeuw.math.symbolic.SymbolicConfiguration;
 
 /**
  * Simplifying, differentiating, expanding and factoring expressions, as parsed by {@code org.meeuw.math.parser}.
@@ -23,10 +25,14 @@
 module org.meeuw.math.symbolic {
 
     requires static lombok;
+    requires static org.checkerframework.checker.qual;
 
     requires transitive org.meeuw.math;
     requires transitive org.meeuw.math.parser;
     requires transitive org.meeuw.math.algebras;
+    requires org.meeuw.configuration;
 
     exports org.meeuw.math.symbolic;
+
+    provides ConfigurationAspect with SymbolicConfiguration;
 }

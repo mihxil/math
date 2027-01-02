@@ -324,7 +324,7 @@ substitutions that lead back to the same integral. Most of what is left is tryin
 * `∫ exp(x) ln(2 + exp(x))` has a superfluous constant, `- 2`.
 * `x^2 + x + y = 5; y^2 + x + y = 7` takes 1.1 s in ℝ, 2.4 s in ℂ (was 7 s), and 1.7 s in ℚ̄ (was not finished). In
 ℚ̄, 3535 cube roots of `6649/54 ± √16563 i / 18` were calculated, completely, and thrown away, as they can't be written
-with roots (casus irreducibilis): those are kept now, and cube roots are calculated from their real part directly,
+with roots (casus irreducibilis): those are kept now (as many as `SymbolicConfiguration` says), and cube roots are calculated from their real part directly,
 without a greatest common divisor of polynomials over the number field. In ℂ and ℝ 72% of the time was in
 `DoubleUtils.pow2`, of the uncertainty of every operation on doubles, which multiplied by 2 up to 1074 times: all of
 `complex.txt` takes half the time now (10.7 s instead of 21.3 s), and `real.txt` 5.3 s instead of 7.3 s. A `Root`

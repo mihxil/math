@@ -15,6 +15,7 @@
  */
 package org.meeuw.test.math.symbolic;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
@@ -22,8 +23,11 @@ import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.symbolic.AlgebraicNumbers;
 import org.meeuw.math.symbolic.Simplifier;
+import org.meeuw.math.symbolic.SymbolicConfiguration;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.meeuw.configuration.ConfigurationService.withAspect;
 
 class AlgebraicNumbersTest {
 
@@ -101,5 +105,27 @@ class AlgebraicNumbersTest {
     void factor(String formula, String expected) {
         Expression<ComplexAlgebraicNumber> parsed = Simplifier.substitute(AST.formula(formula, FIELD), "i", new Value<>(FIELD.i()));
         assertThat(ExpressionFormatter.unicode(AlgebraicNumbers.written(Simplifier.factor(parsed, FIELD)))).isEqualTo(expected);
+    }
+
+    @Test
+    void exactRootKept() {
+        ComplexAlgebraicNumber number = value("2 + 11 * i");
+        ComplexAlgebraicNumber omega = value("(-1 + sqrt(3) * i) / 2");
+        for (int i = 0; i < 2; i++) {
+            // calculated, and then kept
+            assertThat(AlgebraicNumbers.exactRoot(number, 3)).contains(value("2 + i"));
+            // casus irreducibilis: not written with roots
+            assertThat(AlgebraicNumbers.exactRoot(omega, 3)).isEmpty();
+        }
+        withAspect(SymbolicConfiguration.class, c -> c.withCachedRoots(0), () -> {
+            assertThat(AlgebraicNumbers.exactRoot(number, 3)).contains(value("2 + i"));
+            assertThat(AlgebraicNumbers.exactRoot(omega, 3)).isEmpty();
+        });
+        assertThat(new SymbolicConfiguration().getCachedRoots()).isEqualTo(64);
+        assertThatThrownBy(() -> new SymbolicConfiguration().withCachedRoots(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static ComplexAlgebraicNumber value(String formula) {
+        return Simplifier.substitute(AST.formula(formula, FIELD), "i", new Value<>(FIELD.i())).eval();
     }
 }

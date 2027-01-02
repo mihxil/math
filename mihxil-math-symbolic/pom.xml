@@ -22,6 +22,12 @@
       <artifactId>mihxil-algebra</artifactId>
     </dependency>
     <dependency>
+      <!-- for the null annotations that lombok adds -->
+      <groupId>org.checkerframework</groupId>
+      <artifactId>checker-qual</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <!-- for the real algebraic numbers, of which the square roots are approximated with it -->
       <groupId>ch.obermuhlner</groupId>
       <artifactId>big-math</artifactId>

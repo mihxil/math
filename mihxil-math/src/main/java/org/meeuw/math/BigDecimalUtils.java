@@ -52,7 +52,8 @@ public final class BigDecimalUtils {
      * The {@code n}th root, like {@link BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)}, but also of positive
      * numbers too small or too large for a {@code double}, like {@code 10⁻⁴⁰⁰}, of which that gives zero, or fails with
      * a division by zero. It is taken of the number shifted by a multiple of {@code n} powers of ten, so it falls within
-     * the range of a {@code double}, and then shifted back by that multiple.
+     * the range of a {@code double}, and then shifted back by that multiple. A radicand with more than {@code n} times
+     * the precision of the context (plus two) is rounded to that first.
      *
      * @throws ArithmeticException if the radicand is negative
      * @since 1.1
@@ -68,6 +69,13 @@ public final class BigDecimalUtils {
         long magnitude = (long) radicand.precision() - radicand.scale() - 1;
         long shift = magnitude - Math.floorMod(magnitude, n);
         BigDecimal shifted = radicand.scaleByPowerOfTen((int) -shift);
+        long digits = (long) n * context.getPrecision() + 2;
+        if (context.getPrecision() > 0 && shifted.precision() > digits) {
+            // more digits than the root needs: before java 25, BigDecimal#sqrt strips the trailing zeros one at a time,
+            // dividing the whole number by ten, which takes minutes for one with many digits. The n-th power of a root of
+            // that precision has at most n times its digits, so a root that is exact stays so
+            shifted = shifted.round(new MathContext((int) Math.min(digits, Integer.MAX_VALUE), RoundingMode.HALF_EVEN));
+        }
         BigDecimal root = n == 2
             ? shifted.sqrt(context)
             : BigDecimalMath.root(shifted, BigDecimal.valueOf(n), context);

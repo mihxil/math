@@ -348,3 +348,6 @@ is placed, in a `LocatedFigure` (location and `Angle`), or a `LocatedSolid` (loc
 * `BigDecimalElement#strictlyEquals`, which is its `equals` by default, compares the values as numbers, so `1.50` and
   `1.5` are equal, where they were not. `times` of a negative number no longer makes the uncertainty negative.
 * `BigDecimalUtils.sqrt` uses `BigDecimal#sqrt`, of which the value may be written without trailing zeros.
+  `BigDecimalUtils.sqrt` and `root` first round a radicand with more than `n` times the precision of the context (plus
+  two) to that, as `BigDecimal#sqrt` is very slow for numbers with many digits before java 25. A root that is exact in
+  that precision stays exact, but the last digit of another one may differ from that of the exact radicand.
