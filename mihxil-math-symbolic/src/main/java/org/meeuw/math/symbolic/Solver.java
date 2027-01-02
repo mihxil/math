@@ -1503,16 +1503,273 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 // x^x = 4 is exp(x ln(x)) = 4
                 Expression<E> l = exponentials(left, true);
                 Expression<E> r = exponentials(right, true);
-                if (l.equals(left) && r.equals(right)) {
-                    throw e;
+                if (!l.equals(left) || !r.equals(right)) {
+                    try {
+                        return solveOtherwise(l, r);
+                    } catch (RuntimeException other) {
+                        // not like this
+                    }
                 }
-                try {
-                    return solveOtherwise(l, r);
-                } catch (RuntimeException other) {
-                    throw e;
+                Optional<List<Expression<E>>> other = numerator(left, right)
+                    .or(() -> rootRaised(left, right))
+                    .or(() -> inPowerOfVariable(left, right));
+                if (other.isPresent()) {
+                    return other.get();
                 }
+                throw e;
             }
         }
+    }
+
+    /**
+     * Of a fraction, the zeros of its numerator, at which its denominator is not zero: {@code ln(x) / x = 1/5} is
+     * {@code x - 5 ln(x) = 0}.
+     */
+    private Optional<List<Expression<E>>> numerator(Expression<E> left, Expression<E> right) {
+        Equation<E> equation = new Equation<>(left, right);
+        try {
+            Expression<E> together = Simplifier.together(new BinaryOperation<>(SUBTRACTION, left, right), structure);
+            if (!(together instanceof BinaryOperation<E> fraction) || fraction.getOperator() != DIVISION || !hasVariable(fraction.getRight())) {
+                return Optional.empty();
+            }
+            return Optional.of(solveOtherwise(fraction.getLeft(), zero()).stream()
+                .filter(solution -> !isZero(simplified(Simplifier.substitute(fraction.getRight(), variable, solution))))
+                .filter(solution -> satisfies(equation, variable, solution))
+                .toList());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Of a root {@code u^(1 / n)} on one side, the solutions of {@code u = vⁿ}, of the other side {@code v}, that are
+     * solutions: {@code (x + 7)^(1/3) = x + 1} is {@code x + 7 = (x + 1)³}, of which only {@code x = 1} is one, as is done
+     * with square roots.
+     */
+    private Optional<List<Expression<E>>> rootRaised(Expression<E> left, Expression<E> right) {
+        for (Expression<E>[] sides : List.of(new Expression[] {left, right}, new Expression[] {right, left})) {
+            if (!(sides[0] instanceof BinaryOperation<E> power) || power.getOperator() != POWER || hasVariable(power.getRight())) {
+                continue;
+            }
+            Optional<Long> n = reciprocalInteger(power.getRight());
+            if (n.isEmpty() || n.get() < 2 || n.get() > MAX_RAISED) {
+                continue;
+            }
+            Equation<E> equation = new Equation<>(left, right);
+            try {
+                return Optional.of(solve(power.getLeft(), new IntPowerOperation<>(sides[1], number(n.get()))).stream()
+                    .filter(solution -> satisfies(equation, variable, solution))
+                    .toList());
+            } catch (RuntimeException e) {
+                return Optional.empty();
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * The largest power to which {@link #rootRaised} and {@link #inPowerOfVariable} raise: our choice.
+     */
+    private static final long MAX_RAISED = 12;
+
+    /**
+     * The {@code n} of a number {@code 1 / n}.
+     */
+    private Optional<Long> reciprocalInteger(Expression<E> exponent) {
+        try {
+            Optional<ComplexNumber> approximation = Simplifier.approximation(exponent);
+            if (approximation.isEmpty() || approximation.get().getImaginary().doubleValue() != 0 || approximation.get().getReal().doubleValue() <= 0) {
+                return Optional.empty();
+            }
+            long n = Math.round(1 / approximation.get().getReal().doubleValue());
+            if (n < 1 || !isZero(simplified(new BinaryOperation<>(SUBTRACTION, exponent, new BinaryOperation<>(DIVISION, number(1), number(n)))))) {
+                return Optional.empty();
+            }
+            return Optional.of(n);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * Of real numbers, with {@code u = xᵐ}, if the variable is only in powers {@code xᵏ} of which {@code k} is a multiple of
+     * {@code m ≥ 2}, and in {@code ln(x)}, which is {@code ln(u) / m} for {@code x > 0}: {@code x² ln(x) = 2 x² - 1} is
+     * {@code u ln(u) = 4 u - 2}. Or, if one side is a number {@code c}, and the other a product of {@code xᵃ} and such
+     * factors, raised to the power {@code m}: {@code x exp(x²) = 2} is {@code u exp(2 u) = 4}. Of the solutions
+     * {@code u}, the real {@code m}-th roots that are solutions. Not of complex numbers, of which {@code ln(x²)} is not
+     * always {@code 2 ln(x)}, so that solutions could be missing.
+     */
+    private Optional<List<Expression<E>>> inPowerOfVariable(Expression<E> left, Expression<E> right) {
+        if (!(structure instanceof ScalarField<?, ?>)) {
+            return Optional.empty();
+        }
+        Expression<E> difference = simplified(new BinaryOperation<>(SUBTRACTION, left, right));
+        SortedSet<Long> exponents = new TreeSet<>();
+        if (!powersOfVariable(difference, exponents, false)) {
+            return Optional.empty();
+        }
+        String u = "#u";
+        Variable<E> unknown = new Variable<>(u, () -> {
+            throw new IllegalStateException("No value for " + u);
+        });
+        long m = exponents.stream().reduce(0L, (a, b) -> BigInteger.valueOf(a).gcd(BigInteger.valueOf(b)).longValueExact());
+        Expression<E> inU = null;
+        if (m >= 2 && m <= MAX_RAISED) {
+            inU = inPower(difference, m, unknown);
+        } else {
+            // c = xᵃ f(xᵐ): cᵐ = uᵃ f(u)ᵐ
+            Expression<E> product = hasVariable(left) && !hasVariable(right) ? left : !hasVariable(left) && hasVariable(right) ? right : null;
+            Expression<E> c = product == left ? right : left;
+            if (product == null) {
+                return Optional.empty();
+            }
+            List<Expression<E>> factors = new ArrayList<>();
+            factors(simplified(product), factors);
+            long a = 0;
+            SortedSet<Long> inner = new TreeSet<>();
+            List<Expression<E>> rest = new ArrayList<>();
+            for (Expression<E> factor : factors) {
+                Optional<Long> k = powerOfVariable(factor);
+                if (k.isPresent()) {
+                    a += k.get();
+                } else if (!hasVariable(factor)) {
+                    rest.add(factor);
+                } else if (powersOfVariable(factor, inner, false)) {
+                    rest.add(factor);
+                } else {
+                    return Optional.empty();
+                }
+            }
+            m = inner.stream().reduce(0L, (x, y) -> BigInteger.valueOf(x).gcd(BigInteger.valueOf(y)).longValueExact());
+            if (m < 2 || m > MAX_RAISED || a == 0) {
+                return Optional.empty();
+            }
+            Expression<E> raised = new IntPowerOperation<>(unknown, number(a));
+            for (Expression<E> factor : rest) {
+                Expression<E> f = inPower(factor, m, unknown);
+                if (f == null) {
+                    return Optional.empty();
+                }
+                raised = new BinaryOperation<>(MULTIPLICATION, raised, f instanceof UnaryOperation<E> exp && exp.getOperator() == EXP
+                    ? new UnaryOperation<>(EXP, new BinaryOperation<>(MULTIPLICATION, number(m), exp.getOperand()))
+                    : new IntPowerOperation<>(f, number(m)));
+            }
+            inU = new BinaryOperation<>(SUBTRACTION, raised, new IntPowerOperation<>(c, number(m)));
+        }
+        if (inU == null) {
+            return Optional.empty();
+        }
+        Equation<E> equation = new Equation<>(left, right);
+        try {
+            List<Expression<E>> result = new ArrayList<>();
+            for (Equation<E> solution : solve(new Equation<>(simplified(inU), zero()), u, structure).equations()) {
+                Expression<E> value = solution.right();
+                Expression<E> root = m == 2 ? new UnaryOperation<>(SQRT, value) : new BinaryOperation<>(POWER, value, new BinaryOperation<>(DIVISION, number(1), number(m)));
+                List<Expression<E>> candidates = m % 2 == 0 ? List.of(root, new UnaryOperation<>(NEGATION, root)) : List.of(root);
+                for (Expression<E> candidate : candidates) {
+                    Expression<E> x = simplified(candidate);
+                    Optional<ComplexNumber> approximation = Simplifier.approximation(x);
+                    if (approximation.isPresent() && approximation.get().getImaginary().doubleValue() == 0
+                        && satisfies(equation, variable, x) && !result.contains(x)) {
+                        result.add(x);
+                    }
+                }
+            }
+            return Optional.of(result);
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+
+    private void factors(Expression<E> expression, List<Expression<E>> result) {
+        if (expression instanceof BinaryOperation<E> product && Simplifier.isMultiplication(product.getOperator(), structure)) {
+            factors(product.getLeft(), result);
+            factors(product.getRight(), result);
+        } else {
+            result.add(expression);
+        }
+    }
+
+    /**
+     * {@code k} of {@code xᵏ}, or {@code 1} of {@code x}.
+     */
+    private Optional<Long> powerOfVariable(Expression<E> expression) {
+        if (expression instanceof Variable<E> v && v.getName().equals(variable)) {
+            return Optional.of(1L);
+        }
+        if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
+            && power.getLeft() instanceof Variable<E> v && v.getName().equals(variable) && !hasVariable(power.getRight())) {
+            try {
+                Optional<ComplexNumber> approximation = Simplifier.approximation(power.getRight());
+                if (approximation.isPresent()) {
+                    double k = approximation.get().getReal().doubleValue();
+                    if (k == Math.rint(k) && k > 0 && approximation.get().getImaginary().doubleValue() == 0) {
+                        return Optional.of((long) k);
+                    }
+                }
+            } catch (RuntimeException e) {
+                return Optional.empty();
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Whether the variable is only in positive integer powers of it, of which the exponents are collected, and in
+     * {@code ln(x)}.
+     */
+    private boolean powersOfVariable(Expression<E> expression, Set<Long> exponents, boolean inLogarithm) {
+        if (!hasVariable(expression)) {
+            return true;
+        }
+        Optional<Long> k = powerOfVariable(expression);
+        if (k.isPresent()) {
+            exponents.add(k.get());
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN && unary.getOperand() instanceof Variable<E>) {
+                return true;
+            }
+            return powersOfVariable(unary.getOperand(), exponents, inLogarithm);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            if ((binary instanceof IntPowerOperation<E> || binary.getOperator() == POWER) && hasVariable(binary.getRight())) {
+                return false;
+            }
+            return powersOfVariable(binary.getLeft(), exponents, inLogarithm) && powersOfVariable(binary.getRight(), exponents, inLogarithm);
+        }
+        return false;
+    }
+
+    /**
+     * The expression with {@code xᵏ} replaced by {@code u^(k / m)}, and {@code ln(x)} by {@code ln(u) / m}, or
+     * {@code null} if a {@code k} is not a multiple of {@code m}.
+     */
+    private Expression<E> inPower(Expression<E> expression, long m, Variable<E> u) {
+        if (!hasVariable(expression)) {
+            return expression;
+        }
+        Optional<Long> k = powerOfVariable(expression);
+        if (k.isPresent()) {
+            return k.get() % m != 0 ? null : k.get() == m ? u : new IntPowerOperation<>(u, number(k.get() / m));
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN && unary.getOperand() instanceof Variable<E>) {
+                return new BinaryOperation<>(DIVISION, new UnaryOperation<>(LN, u), number(m));
+            }
+            Expression<E> operand = inPower(unary.getOperand(), m, u);
+            return operand == null ? null : new UnaryOperation<>(unary.getOperator(), operand);
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            Expression<E> l = inPower(binary.getLeft(), m, u);
+            Expression<E> r = inPower(binary.getRight(), m, u);
+            if (l == null || r == null) {
+                return null;
+            }
+            return binary instanceof IntPowerOperation<E> ? new IntPowerOperation<>(l, r) : new BinaryOperation<>(binary.getOperator(), l, r);
+        }
+        return null;
     }
 
     /**

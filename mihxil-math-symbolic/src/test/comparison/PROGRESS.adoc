@@ -280,12 +280,11 @@ notation, like `6.000001·10⁶`.
 
 == Ideas
 
+* In ℂ `x^2 * ln(x) = 2*x^2 - 1` and `x * exp(x^2) = 2` are not solved: with `u = x²`, `ln(x)` is `ln(u) / 2` only for
+some `x`, and `u exp(2 u) = 4` has a solution for every branch of the Lambert W function, of which the square roots must
+be checked.
 * In ℂ, `2^x * y = 12; x + ln(y) = 2 + ln(3)` and `2^x = y; x + ln(y) = 2` are not solved: `ln(2ˣ y)` is
 `x ln(2) + ln(y) + 2 π i k`, for an integer `k`.
-* `ln(x) / x = 1/5` is not solved, but `ln(x) = x/5` is. The former becomes `x - 5 ln(x) = 0`.
-* `x^2 * ln(x) = 2*x^2 - 1`: with `u = x^2` it is `u ln(u) = 4 u - 2`, like `x * ln(x) = 2*x + 1`.
-* `x * exp(x^2) = 2`: squared it is `2 x^2 exp(2 x^2) = 8`, so `x = √(W(8) / 2)`. In ℂ the sign must be checked.
-* `(x + 7)^(1/3) = x + 1`: raise to the third power, as is done with square roots, and check the solutions.
 * `∫ x^2 atan(x)^2`, which is not elementary, is not finished in 10 s, where it should fail. In `Integrator.power` a power
 of a function is integrated by parts, which makes an integral that is integrated by parts again, and so on, until
 `MAX_DEPTH`. Remembering integrals that could not be found, or are being calculated, would prevent it. (`∫ x asin(x)^2`
