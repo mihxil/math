@@ -879,61 +879,61 @@ If the cardinality is 'countable' (&lt; ℵ<sub>1</sub>), the structure can also
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(e^{a}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \Delta a\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L165"><code>expUncertainty(a, Δa, c)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L190"><code>BigDecimalElement.exp</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L428"><code>DoubleElement.exp</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L190"><code>BigDecimalElement.exp</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L430"><code>DoubleElement.exp</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\ln\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\left|a\right|}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L152"><code>lnUncertainty(a, Δa)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L200"><code>BigDecimalElement.ln</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L445"><code>DoubleElement.ln</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L200"><code>BigDecimalElement.ln</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L447"><code>DoubleElement.ln</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(a^{b}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|c\right| \sqrt{\left(\frac{b \Delta a}{a}\right)^{2} + \left(\ln\left(a\right) \Delta b\right)^{2}}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L124"><code>powerUncertainty(a, Δa, b, Δb, c)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L167"><code>BigDecimalElement.rootUncertainty</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L334"><code>DoubleElement.rootUncertainty</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L412"><code>DoubleElement.pow</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L120"><code>AbstractStatisticalDouble.pow</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L167"><code>BigDecimalElement.rootUncertainty</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L336"><code>DoubleElement.rootUncertainty</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L414"><code>DoubleElement.pow</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L120"><code>AbstractStatisticalDouble.pow</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(a b\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\sqrt{b^{2} \Delta a^{2} + a^{2} \Delta b^{2} + \Delta a^{2} \Delta b^{2}}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/UncertaintyNumberOperations.java#L67"><code>productUncertainty(a, Δa, b, Δb)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L147"><code>BigDecimalElement.dividedBy</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L263"><code>DoubleElement.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainDouble.java#L173"><code>UncertainDouble.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainNumber.java#L131"><code>UncertainNumber.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L237"><code>AbstractStatisticalDouble.times</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L147"><code>BigDecimalElement.dividedBy</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L265"><code>DoubleElement.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainDouble.java#L173"><code>UncertainDouble.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/uncertainnumbers/UncertainNumber.java#L131"><code>UncertainNumber.times</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-statistics/src/main/java/org/meeuw/math/statistics/AbstractStatisticalDouble.java#L237"><code>AbstractStatisticalDouble.times</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\arccos\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\sqrt{1 - a^{2}}}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L481"><code>acos(a, Δa)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L236"><code>BigDecimalElement.acos</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L373"><code>DoubleElement.acos</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L236"><code>BigDecimalElement.acos</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L375"><code>DoubleElement.acos</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\arcsin\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\sqrt{1 - a^{2}}}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L421"><code>asin(a, Δa)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L219"><code>BigDecimalElement.asin</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L358"><code>DoubleElement.asin</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L219"><code>BigDecimalElement.asin</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L360"><code>DoubleElement.asin</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\arctan\left(\frac{y}{x}\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\sqrt{\left(y \Delta x\right)^{2} + \left(x \Delta y\right)^{2}}}{x^{2} + y^{2}}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L516"><code>atan2(y, Δy, x, Δx)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L249"><code>BigDecimalElement.atan</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.java#L83"><code>BigDecimalField.atan2</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L383"><code>DoubleElement.atan</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L249"><code>BigDecimalElement.atan</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalField.java#L83"><code>BigDecimalField.atan2</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L385"><code>DoubleElement.atan</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\cos\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\sin\left(a\right)\right| \Delta a + \frac{\Delta a^{2}}{2}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L457"><code>cos(a, Δa)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L227"><code>BigDecimalElement.cos</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L364"><code>DoubleElement.cos</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L227"><code>BigDecimalElement.cos</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L366"><code>DoubleElement.cos</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\sin\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\left|\cos\left(a\right)\right| \Delta a + \frac{\Delta a^{2}}{2}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L407"><code>sin(a, Δa)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L210"><code>BigDecimalElement.sin</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L352"><code>DoubleElement.sin</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-algebra/src/main/java/org/meeuw/math/abstractalgebra/bigdecimals/BigDecimalElement.java#L210"><code>BigDecimalElement.sin</code></a>, <a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L354"><code>DoubleElement.sin</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\tan\left(a\right)\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">\(\frac{\Delta a}{\cos\left(a\right)^{2}}\)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/numbers/BigDecimalOperations.java#L498"><code>tan(a, Δa)</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L389"><code>DoubleElement.tan</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/mihxil/math/blob/main/mihxil-math/src/main/java/org/meeuw/math/abstractalgebra/reals/DoubleElement.java#L391"><code>DoubleElement.tan</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1707,13 +1707,13 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula(<span class="string"
 <div class="ulist">
 <ul>
 <li>
-<p>mihxil-math <code>1.1-SNAPSHOT</code> (commit <code>6fca035b</code>), java 25</p>
+<p>mihxil-math <code>1.1-SNAPSHOT</code> (commit <code>98e18c99</code>), java 25</p>
 </li>
 <li>
 <p><a href="https://github.com/axkr/symja_android_library">Symja</a> 3.2.0</p>
 </li>
 <li>
-<p><a href="https://www.sympy.org">SymPy</a> 1.14.0</p>
+<p><a href="https://www.sympy.org">SymPy</a> 1.15.0rc3, a release candidate</p>
 </li>
 <li>
 <p>Mathematica, as Wolfram Engine 15.0</p>
@@ -1722,18 +1722,23 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula(<span class="string"
 </div>
 <div class="sect3">
 <h4 id="_what_is_solved">7.1.1. What is solved</h4>
-<div class="sect4">
-<h5 id="_over_the_real_numbers">Over the real numbers</h5>
 <div class="paragraph">
-<p>The number of problems with a completely right answer.</p>
+<p>The number of problems with a completely right answer, so with all solutions.</p>
+</div>
+<div class="paragraph">
+<p>mihxil-math solves equations in a field, and which one is used makes a difference in two ways: whether complex numbers
+are solutions too, and whether numbers are exact. Algebraic numbers are, but they don&#8217;t have functions like <code>exp</code> and
+<code>sin</code>. So only the equations and systems with nothing but polynomials, fractions and roots are solved in those fields.
+The other systems only distinguish real and complex solutions (<code>Reals</code> and <code>Complexes</code> in Mathematica, the assumptions
+of the symbols in SymPy), and Symja always gives the complex ones.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
-<col style="width: 42.8571%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2858%;">
+<col style="width: 50%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
 </colgroup>
 <thead>
 <tr>
@@ -1746,21 +1751,72 @@ ExpressionFormatter.unicode(Integrator.integral(AST.formula(<span class="string"
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Equations (155)</p></td>
+<th class="tableblock halign-left valign-top" colspan="5"><p class="tableblock">Real solutions</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℝ, <code>RealField</code>: equations (155)</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">142</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">101</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">103</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">150</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">155</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Systems of equations (102)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℝ, <code>RealField</code>: systems (102)</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">100</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">71</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">99</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">100</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">102</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Integrals (124)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">𝔸ᵣ, <code>RealAlgebraicNumbers</code>: equations (61)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">54</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">53</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">𝔸ᵣ, <code>RealAlgebraicNumbers</code>: systems (84)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">84</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">66</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">82</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">84</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="5"><p class="tableblock">Complex solutions</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℂ, <code>ComplexNumbers</code>: equations (146)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">94</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">100</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">136</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">143</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℂ, <code>ComplexNumbers</code>: systems (99)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">94</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">70</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">97</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">98</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℚ̄, <code>ComplexAlgebraicNumbers</code>: equations (61)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">56</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">53</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℚ̄, <code>ComplexAlgebraicNumbers</code>: systems (84)</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">83</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">66</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">82</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">84</p></td>
+</tr>
+<tr>
+<th class="tableblock halign-left valign-top" colspan="5"><p class="tableblock">Integrals</p></th>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ℝ (124)</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">115</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">123</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">120</p></td>
@@ -1779,60 +1835,24 @@ to run them.</p>
 <p>mihxil-math was developed with the help of these problems, and the other systems were not, which is to its advantage.</p>
 </li>
 <li>
-<p>Solutions are checked by filling them in, integrals by differentiating them numerically, also at negative <code>x</code>.</p>
+<p>Solutions are checked by filling them in. They are complete if no system found another one. Integrals are checked by
+differentiating them numerically, also at negative <code>x</code>.</p>
+</li>
+<li>
+<p>Of periodic equations, like <code>sin(x) = 1/2</code>, the solutions in one period are enough. <code>solve</code> of SymPy gives only those,
+the others mostly have an integer <code>n</code> in their solutions.</p>
 </li>
 <li>
 <p>Exact objects for the roots of a polynomial (<code>Root</code> in mihxil-math and Mathematica, <code>CRootOf</code> in SymPy) count as a
-solution, numeric
-solutions (Symja) don&#8217;t.</p>
+solution, numeric solutions (Symja) don&#8217;t.</p>
 </li>
 <li>
-<p>Symja always solves over the complex numbers; extra complex solutions are not counted as errors here.</p>
+<p>Extra complex solutions of Symja are not counted as errors for the real numbers.</p>
+</li>
+<li>
+<p>Problems with <code>abs</code> are left out for the complex numbers, because their solutions are then curves.</p>
 </li>
 </ul>
-</div>
-</div>
-<div class="sect4">
-<h5 id="_over_the_complex_numbers">Over the complex numbers</h5>
-<div class="paragraph">
-<p>mihxil-math can also solve over the (complex) algebraic numbers, <code>ComplexAlgebraicNumbers</code>. These don&#8217;t have functions
-like <code>exp</code> and <code>sin</code>, so this is about the equations and systems above with nothing but polynomials, fractions and
-roots. An answer is only right if it has all complex solutions.</p>
-</div>
-<table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 42.8571%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2857%;">
-<col style="width: 14.2858%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top"></th>
-<th class="tableblock halign-right valign-top">mihxil-math</th>
-<th class="tableblock halign-right valign-top">Symja</th>
-<th class="tableblock halign-right valign-top">SymPy</th>
-<th class="tableblock halign-right valign-top">Mathematica</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Equations (61)</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">56</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">53</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Systems of equations (84)</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">82</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">66</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">82</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">84</p></td>
-</tr>
-</tbody>
-</table>
 </div>
 <div class="sect4">
 <h5 id="_not_solved_by_mihxil_math">Not solved by mihxil-math</h5>
@@ -1858,8 +1878,12 @@ roots. An answer is only right if it has all complex solutions.</p>
 <p>Systems with <code>sin</code> or <code>cos</code></p>
 </li>
 <li>
-<p>Over the complex numbers also some equations with two square roots, like <code>sqrt(x + 4) - sqrt(x - 1) = 1</code>, and the
-system <code>x^3 + y = 1; y^3 + x = 1</code> (not within 10 seconds)</p>
+<p>In ℂ also most equations with <code>exp</code>, <code>cosh</code>, or the variable in an exponent, like <code>exp(2*x) - 3*exp(x) + 2 = 0</code> and
+<code>2^x = 3^(x - 1)</code></p>
+</li>
+<li>
+<p>In 𝔸ᵣ and ℚ̄ also equations with two square roots, like <code>sqrt(x + 4) - sqrt(x - 1) = 1</code>, in 𝔸ᵣ powers that are
+fractions, like <code>x^(2/3) = 4</code>, and in ℚ̄ the system <code>x^3 + y = 1; y^3 + x = 1</code> (not within 10 seconds)</p>
 </li>
 <li>
 <p>Integrals</p>
@@ -1877,12 +1901,19 @@ system <code>x^3 + y = 1; y^3 + x = 1</code> (not within 10 seconds)</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>Known error:</p>
+<p>Known errors, all in ℂ:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p>Over the complex numbers <code>x^2 + y = 3; y^2 + x = 5</code> only gives <code>x = 1, y = 2</code>, and not the other three solutions.</p>
+<p>The solution <code>0</code> is left out: <code>x^2 = x</code> only gives <code>x = 1</code>, and <code>ln(x)^3 = ln(x)</code> not <code>x = 1</code>.</p>
+</li>
+<li>
+<p><code>ln(x) + ln(x + 3) = ln(10)</code> gives <code>x = -5</code> besides <code>x = 2</code>, but then the left side is <code>ln(10) + 2 π i</code>.</p>
+</li>
+<li>
+<p>Without an integer <code>n</code>, solutions are missing: <code>exp(x^2 - 1) = 1</code> only gives <code>x = -1</code> and <code>x = 1</code>, and <code>exp(x) = 2</code>
+only <code>x = ln(2)</code>.</p>
 </li>
 </ul>
 </div>
@@ -1937,42 +1968,42 @@ objects.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>x^105 - 1</code></p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.5</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">1.5</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">2.4</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">2.6</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.1</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2 random factors of degree 100</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">266</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">&gt;10 s</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">3732</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">3597</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">15</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>x^20 - y^20</code></p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">16</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">280</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">118</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">104</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.8</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>(x + y + z + t)^6 - 1</code></p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">115</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">63</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">20</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">19</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.8</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">2 random factors in <code>x, y</code>, of degree 10</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">624</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">&gt;10 s</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">34</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">32</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">2.3</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3 random factors in <code>x, y, z</code>, of degree 6</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">2525</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">not factored</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">69</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">61</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">3.0</p></td>
 </tr>
 <tr>
@@ -1982,21 +2013,21 @@ objects.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">1 variable, degree 400</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">133</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">&gt;10 s</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">16</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">7.5</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">1.5</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3 variables, degree 20</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">27</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">&gt;10 s</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">19</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">10</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">4.1</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">3 variables, degree 30</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">911</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">&gt;10 s</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">233</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">110</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">8.8</p></td>
 </tr>
 <tr>
@@ -2006,21 +2037,21 @@ objects.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">cyclic-4</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.1</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.6</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">2.5</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">2.1</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">0.7</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">cyclic-5</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">340</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">797</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">&gt;10 s</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">7804</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">32</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">katsura-3</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">2.3</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">16</p></td>
-<td class="tableblock halign-right valign-top"><p class="tableblock">17</p></td>
+<td class="tableblock halign-right valign-top"><p class="tableblock">9.4</p></td>
 <td class="tableblock halign-right valign-top"><p class="tableblock">1.9</p></td>
 </tr>
 <tr>
