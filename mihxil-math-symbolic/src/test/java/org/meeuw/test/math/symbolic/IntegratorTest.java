@@ -225,6 +225,7 @@ class IntegratorTest {
         "x * sqrt(x^2 + 1)                | (x² + 1) √(x² + 1) / 3",
         "1 / (x * (1 + ln(x)^2))          | atan(ln(x))",
         "1 / (1 + exp(x))                 | x - ln(exp(x) + 1)",
+        "exp(3 * x) / (2 + exp(x))        | exp(2 x) / 2 - 2 exp(x) + 4 ln(exp(x) + 2)",
         "exp(x) / (exp(2 * x) + 1)        | atan(exp(x))",
         "1 / sin(x)                       | 'ln(|tan(x / 2)|)'",
         "1 / cos(x)                       | 'ln(|tan(x / 2) + 1|) - ln(|tan(x / 2) - 1|)'",

@@ -132,6 +132,14 @@ where it was `#demo_solver`, and the parameters of a link to it are `expressionf
 `Angle.radians(RealNumber)` made an exact fraction of a turn of it, so that the angle was shown with a hundred digits.
 It now keeps the uncertainty (`Angle#uncertainty()`), shows only the significant digits, and `Angle#radians()` has it.
 
+==== Powers with a fraction as exponent are evaluated exactly
+
+`IntPowerOperation#eval` threw an `IllegalPowerException` if the exponent was not an integer. If it is a fraction
+`p / q`, and the base an `ExactRootElement`, like the algebraic numbers, it is now the power `(ᵠ√a)ᵖ` of the exact root,
+the principal value: `8^(2/3)` of algebraic numbers is `4`. If that root can't be taken exactly, or `q` is larger than
+`EvaluationConfiguration#getMaxRootIndex()` (100), it still throws. Of complex numbers, the simplifier no longer takes
+`ln(exp(u))` as `u`, unless the imaginary part of `u` is known to be between `-π` and `π`.
+
 ==== Units moved to `mihxil-extra`
 
 `AmsterdamUnits`, `DutchMetricUnits`, `SevenCUnits` and `SevenCDimension` moved from `mihxil-physics` to the new

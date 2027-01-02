@@ -393,7 +393,12 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (result.isEmpty() && depth < MAX_DEPTH) {
             depth++;
             try {
-                result = substituted(expression);
+                // first, as it only applies to functions of exponentials only, and gives a rational function, which
+                // the others may take long to find, if they find it: exp(3 x) / (2 + exp(x))
+                result = exponential(expression);
+                if (result.isEmpty()) {
+                    result = substituted(expression);
+                }
                 if (result.isEmpty()) {
                     result = rootsSubstituted(expression);
                 }
@@ -439,7 +444,7 @@ public final class Integrator<E extends AlgebraicElement<E>> {
         if (result.isEmpty() && depth < MAX_DEPTH) {
             depth++;
             try {
-                result = exponential(expression).or(() -> weierstrass(expression)).or(() -> reciprocalSubstitution(expression));
+                result = weierstrass(expression).or(() -> reciprocalSubstitution(expression));
             } finally {
                 depth--;
             }

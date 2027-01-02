@@ -1,6 +1,11 @@
 [#demo_notebook]
 = Notebook
 
+ifdef::myleveloffset[]
+[.demo_page]
+link:{site}DEMO.html#demo_notebook[On its own page,window=_blank]
+endif::[]
+
 A notebook, a bit like Mathematica's, in which expressions can be simplified, differentiated, integrated, multiplied out, factored and put together as one fraction, see link:{site}#_math_symbolic[`mihxil-math-symbolic`,window=_blank]. Enter one, and it is simplified, or ask for something else:
 
 [#notebook_tips.tips%collapsible]
@@ -28,13 +33,20 @@ The tips are filled in by `notebook.js`, with `Notebook.tips()`: the command lin
     <!-- the examples of Notebook.EXAMPLES, filled by notebook.js -->
   </datalist>
   <button name="submit" class="cheerpjprogress">evaluate</button>
+  <button type="button" id="notebook_save" title="download the inputs and outputs as a text file, that can be loaded again">save</button>
+  <button type="button" id="notebook_load" title="replace the cells by those of a saved notebook, evaluated again">load</button>
+  <input type="file" id="notebook_file" accept=".txt,text/plain" hidden />
   <br />
   <output id="notebook_output" for="notebook_input"></output>
 </form>
 ++++
 
+A notebook can be saved, as a text file with the inputs, and the outputs as comments, and loaded again: then the inputs are evaluated again.
+
 It can also be used on the command line, with the jar of the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server#notebook[demo server,window=_blank]. That performs better.
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=java source code]
 ====
 This is the java the demo calls, in the browser, or on the server.
@@ -43,7 +55,10 @@ This is the java the demo calls, in the browser, or on the server.
 include::src/main/java/org/meeuw/math/demo/Notebook.java[indent=-,tag=evaluate]
 ----
 ====
+endif::[]
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=javascript]
 ====
 [source,javascript]
@@ -51,3 +66,4 @@ include::src/main/java/org/meeuw/math/demo/Notebook.java[indent=-,tag=evaluate]
 include::resources/js/notebook.js[indent=-,tag=notebook]
 ----
 ====
+endif::[]

@@ -97,7 +97,11 @@ button.cheerpjprogress {
   }
 }
 
-#demo_section {
+// the demos: on their dedicated page the body, and in the full documentation the section of which the heading has
+// that id
+$demos: ':is(body#demo_section, div.sect1:has(> h2#demo_section))';
+
+#{$demos} {
   div:is(.sect1, .sect2) {
 
     form.demo {
@@ -269,7 +273,7 @@ $hover: rgba(0, 153, 153, 0.12);
 // solid, so that the open tab can cover the line below the tabs
 $panel: #f5f5f5;
 
-#demo_section div:is(.sect1, .sect2) form#unitconverter.demo {
+#{$demos} div:is(.sect1, .sect2) form#unitconverter.demo {
   gap: 0.7em;
 
   // value and system next to each other, if there is room for it
@@ -675,7 +679,7 @@ form#unitconverter output.outdated {
 }
 
 // The solids. Like the unit converter, only #shapes.
-#demo_section div:is(.sect1, .sect2) form#shapes.demo {
+#{$demos} div:is(.sect1, .sect2) form#shapes.demo {
   // the fields in groups: what the shape is, how it is turned, how it is drawn, how it is animated, and the light
   .fields {
     display: flex;
@@ -1058,14 +1062,14 @@ form#notebook {
 }
 
 // only for errors
-#demo_section div:is(.sect1, .sect2) form#notebook.demo output:empty {
+#{$demos} div:is(.sect1, .sect2) form#notebook.demo output:empty {
   display: none;
 }
 
 // Tips: a quiet box with an edge of the color of the demos, without the column with the word 'Tip' that asciidoctor
 // makes. Long ones are collapsible (a [%collapsible] block with the role 'tips', which is a <details>), and examples in
 // them with the role 'try' can be clicked to enter them, see notebook.js.
-#demo_section {
+#{$demos} {
   .admonitionblock.tip > table,
   details.tips {
     border: none;
@@ -1131,4 +1135,26 @@ form#notebook {
       background-color: $hover;
     }
   }
+}
+
+// in the full documentation: a link to the demo on its dedicated page
+.demo_page {
+  font-size: 0.9em;
+
+  a::after {
+    content: " ↗";
+  }
+}
+
+// in the full documentation the examples are not listed under the inputs: the completion of the input offers them. The
+// lists in the tabs of the unit converter stay
+div.sect1:has(> h2#demo_section) div.sect2 form.demo datalist:not(details *) {
+  display: none;
+}
+
+// in the full documentation the shape is an illustration, not the whole width: its own page has that
+div.sect1:has(> h2#demo_section) div.sect2 form#shapes.demo .shapes_svg {
+  max-width: 28em;
+  margin-left: auto;
+  margin-right: auto;
 }

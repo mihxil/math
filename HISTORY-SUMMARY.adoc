@@ -9,7 +9,7 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
 | 1.1
 | ?
-| A new module `mihxil-extra` with historical and other units and numerals, the constants of CODATA 2022, and more ways to write and parse units and numbers. `mihxil-shapes` draws figures and solids as SVG, also turning, with what is around them, in a new demo, which can also run with a server.
+| A new module `mihxil-math-symbolic`, a computer algebra system: expressions are simplified, differentiated, integrated and factored, and equations and systems of equations (also with roots, exponentials, logarithms and trigonometric functions, and with all their periodic solutions) are solved exactly, over the real, complex and algebraic numbers, as compared with Symja, SymPy and Mathematica; it can be tried in the notebook of the demo. For it, `mihxil-algebra` got fields of algebraic numbers, exact roots of complex algebraic numbers, and polynomials, with greatest common divisors, resultants and factoring. A new module `mihxil-extra` with historical and other units and numerals, the constants of CODATA 2022, and more ways to write and parse units and numbers. `mihxil-shapes` draws figures and solids as SVG, also turning, with what is around them, in a new demo, which can also run with a server.
 
 | 1.0
 | ?

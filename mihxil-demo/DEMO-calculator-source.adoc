@@ -2,6 +2,11 @@
 [.tips-aside]
 = Calculator
 
+ifdef::myleveloffset[]
+[.demo_page]
+link:{site}DEMO.html#demo_calculator[On its own page,window=_blank]
+endif::[]
+
 
 ++++
 <form id="calculator" class="demo">
@@ -72,6 +77,8 @@ Operators applied to a selection (e.g. the previous result) take that as operand
 </form>
 ++++
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=java]
 ====
 This is the source code for the above.
@@ -80,6 +87,9 @@ This is the source code for the above.
 include::src/main/java/org/meeuw/math/demo/Calculator.java[indent=-,tag=eval]
 ----
 ====
+endif::[]
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -88,3 +98,4 @@ This is the source code for the above.
 include::resources/js/calculator.js[indent=-,tag=calculator]
 ----
 ====
+endif::[]

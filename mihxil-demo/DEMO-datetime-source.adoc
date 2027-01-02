@@ -1,6 +1,11 @@
 [#demo_dynamicdate]
 = Dynamic date parsing
 
+ifdef::myleveloffset[]
+[.demo_page]
+link:{site}DEMO.html#demo_dynamicdate[On its own page,window=_blank]
+endif::[]
+
 The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module contains a 'dynamic' date parser. I dusted this off from old link:https://www.mmbase.org[mmbase,window=_blank] code.
 
 ++++
@@ -92,6 +97,8 @@ The link:{site}#_dynamic_date_time_parsing[`mihxil-time`,window=_blank] module c
 </form>
 ++++
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=java source code]
 ====
 This is the java the demo calls, in the browser, or on the server.
@@ -100,7 +107,10 @@ This is the java the demo calls, in the browser, or on the server.
 include::src/main/java/org/meeuw/math/demo/DateParser.java[indent=-,lines=17..-1]
 ----
 ====
+endif::[]
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -109,3 +119,4 @@ This is the source code for the above.
 include::resources/js/dynamicdate.js[indent=-,tag=dynamicdate]
 ----
 ====
+endif::[]

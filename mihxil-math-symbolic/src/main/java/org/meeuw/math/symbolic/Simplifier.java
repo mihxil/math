@@ -1625,12 +1625,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                     return logarithm.get();
                 }
             }
-            if (operator == LN && argument instanceof BinaryOperation<E> power && power.getOperator() == POWER && isE(power.getLeft())) {
+            if (operator == LN && argument instanceof BinaryOperation<E> power && power.getOperator() == POWER && isE(power.getLeft())
+                && principalExponent(power.getRight())) {
                 // ln(eⁿ) = n
                 return sum(power.getRight());
             }
-            if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP) {
-                // ln(e^x) = x, for every x for which e^x is in the structure
+            if (operator == LN && argument instanceof UnaryOperation<E> inner && inner.getOperator() == EXP && principalExponent(inner.getOperand())) {
+                // ln(e^x) = x
                 return sum(inner.getOperand());
             }
             return atom(new UnaryOperation<>(operator, argument));
@@ -5432,9 +5433,36 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * Whether {@code ln(eˣ) = x}: of real numbers for every {@code x} for which {@code eˣ} is one, but of complex numbers
+     * only if the imaginary part of {@code x} is in {@code (-π, π]}, as that of the principal logarithm is: else they
+     * differ by a multiple of {@code 2 π i}, like {@code ln(e^(1 - π i)) = ln(-e) = 1 + π i}. So only if it has no
+     * variables, and its value is known.
+     */
+    private boolean principalExponent(Expression<E> x) {
+        if (structure instanceof ScalarField<?, ?>) {
+            return true;
+        }
+        if (contains(x, v -> true)) {
+            return false;
+        }
+        try {
+            Optional<ComplexNumber> value = approximation(x);
+            if (value.isEmpty()) {
+                return false;
+            }
+            double imaginary = value.get().getImaginary().doubleValue();
+            // not at the bound itself, of which the approximation can't tell the side
+            return Math.abs(imaginary) < Math.PI - 1e-9;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
      * Whether an expression without variables has a root of an algebraic number of a field of a degree larger than
      * {@link #MAX_ROOT_DEGREE}, the exact calculation of which is slow (as it needs a field of a higher degree still), so
-     * that it is not {@link #fold folded}, but stays written as a root.
+     * that it is not {@link #fold folded}, but stays written as a root. Nor a {@link IntPowerOperation} with an exponent
+     * that is not an integer.
      */
     private boolean slowRoot(Expression<E> expression) {
         if (expression instanceof UnaryOperation<E> unary) {
@@ -5444,8 +5472,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             if (slowRoot(binary.getLeft()) || slowRoot(binary.getRight())) {
                 return true;
             }
-            return binary.getOperator() == POWER && !(binary.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(RationalNumber::isInteger).isPresent())
-                && largeDegree(binary.getLeft());
+            boolean integerExponent = binary.getRight() instanceof Value<E> exponent && rational(exponent.getValue()).filter(RationalNumber::isInteger).isPresent();
+            if (binary instanceof IntPowerOperation<E> && !integerExponent) {
+                // its value may be a root that is not written with roots, like ∛(1 + i): the roots are taken by
+                // numberRoot, which leaves those as they are
+                return true;
+            }
+            return binary.getOperator() == POWER && !integerExponent && largeDegree(binary.getLeft());
         }
         return false;
     }

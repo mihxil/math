@@ -1,6 +1,11 @@
 [#demo_unitconverter]
 = Physical value converter
 
+ifdef::myleveloffset[]
+[.demo_page]
+link:{site}DEMO.html#demo_unitconverter[On its own page,window=_blank]
+endif::[]
+
 Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to the units of all kinds of link:{site}#_systems_of_measurements[systems of measurements,window=_blank].
 
 ++++
@@ -144,6 +149,8 @@ Converts a physical value, like `3 ± 0.1 km/h` or `6.5·10⁻³ J/(kg K)`, to t
 </form>
 ++++
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=java source code]
 ====
 This is the source code for the above.
@@ -152,6 +159,9 @@ This is the source code for the above.
 include::src/main/java/org/meeuw/math/demo/UnitConverter.java[indent=-]
 ----
 ====
+endif::[]
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -160,3 +170,4 @@ This is the source code for the above.
 include::resources/js/unitconverter.js[indent=-,tag=unitconverter]
 ----
 ====
+endif::[]

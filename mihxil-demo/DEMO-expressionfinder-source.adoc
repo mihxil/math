@@ -1,10 +1,17 @@
 [#demo_expressionfinder]
 = Expression finder
 
+ifdef::myleveloffset[]
+[.demo_page]
+link:{site}DEMO.html#demo_expressionfinder[On its own page,window=_blank]
+endif::[]
+
 The same idea as my link:https://meeuw.org/flippo/flippo.html[very first applet,window=_blank]. Solving the '24 flippo game'.
 
 Give the desired outcome number, and a few input numbers, and it will find the possible ways to get it using those input numbers.
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [NOTE]
 ====
 This combines several aspects of this project:
@@ -16,13 +23,17 @@ This combines several aspects of this project:
 - It will currently use the field of `RationalNumbers` _or_ `GaussianRationals` if the input contains a complex number.
 - Besides addition, subtraction, multiplication and division it uses powers, with an integer exponent of at most 100, like `2 ^ 3`.
 ====
+endif::[]
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [NOTE]
 ====
 This runs webassembly, so it is considerably slower than a pure java version. It is still fast enough for demo purposes. But e.g. the 175000 considerations to be made for 5 numbers '4 7 7 7 8' will cost several minutes in the browser. It runs in under 2 seconds in pure java.
 
 Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[demo server,window=_blank], the server finds the expressions, and sends what it finds, and how far it is, as server-sent events.
 ====
+endif::[]
 
 ++++
 <form id="expressionfinder" class="demo">
@@ -66,6 +77,8 @@ Served by the link:https://github.com/mihxil/math/tree/main/mihxil-demo-server[d
 </form>
 ++++
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=java source code]
 ====
 This is the source code for the above.
@@ -74,6 +87,9 @@ This is the source code for the above.
 include::src/main/java/org/meeuw/math/demo/ExpressionFinder.java[indent=-]
 ----
 ====
+endif::[]
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=javascript]
 ====
 This is the source code for the above.
@@ -87,3 +103,4 @@ Run by the server, it receives the events instead:
 include::resources/js/expressionfinder.js[indent=-,tag=events]
 ----
 ====
+endif::[]

@@ -88,6 +88,9 @@ class SolverTest {
         "x^2 + 1 = 0  | {x = -i, x = i}",
         "x^4 = 16     | {x = -2, x = -2i, x = 2i, x = 2}",
         "x^4 + 4 * x^3 + 6 * x^2 + 4 * x + 5 = 0 | {x = -2 - i, x = -2 + i, x = -i, x = i}",
+        // the exponents 1/3 are evaluated with exact cube roots
+        "(x + 7)^(1/3) = x + 1        | {x = 1}",
+        "(x - 1)^(1/3) = x - 1        | {x = 1, x = 2}",
     })
     void algebraic(String equation, String expected) {
         ComplexAlgebraicNumbers field = ComplexAlgebraicNumbers.INSTANCE;
@@ -211,6 +214,8 @@ class SolverTest {
         "exp(2 * x) - 3 * exp(x) + 2 = 0 | {x = ln(2) + 2i π n, x = 2i π n}",
         "x^2 * exp(x) = exp(x)           | {x = -1, x = 1}",
         "2^x = 8                         | {x = 3 + 2i π n / ln(2)}",
+        "exp(x) = 25                     | {x = ln(25) + 2i π n}",
+        "5^(x^2 - 3*x) = 1/25            | {x = 3 / 2 + √(8i π n ln(5) + ln(5)²) / (2 ln(5)), x = 3 / 2 - √(8i π n ln(5) + ln(5)²) / (2 ln(5))}",
         "4^x - 2^x = 2                   | {x = 1 + 2i π n / ln(2), x = i π / ln(2) + 2i π n / ln(2)}",
         "2^x = 3^(x - 1)                 | {x = ln(3) / ln(3 / 2) + 2i π n / ln(3 / 2)}",
         "cosh(x) = 2                     | {x = -ln(2 - √3) + 2i π n, x = -ln(√3 + 2) + 2i π n}",
@@ -300,13 +305,32 @@ class SolverTest {
     }
 
     /**
-     * Of complex numbers, {@code x^x = 4} is {@code x ln(x) = ln(4) + 2 π i n}, of which it can't be told which branches
-     * of the Lambert W function are solutions, for every {@code n}: it is not solved, rather than without solutions.
+     * Of complex numbers, {@code x^x = 4} is {@code x ln(x) = ln(4) + 2 π i n}, of which {@code W₀} gives a solution for
+     * every {@code n}, and another branch only for some: {@code W₋₁} for {@code n = 0} of {@code x^x = 4/5}, which has two
+     * real solutions. And {@code ln(eˣ)} is not always {@code x}: {@code x = 1 - π i} is a solution too of
+     * {@code x + ln(exp(x)) = 2}. Checked numerically, for some integers.
      */
-    @Test
-    void complexPowerOfItself() {
-        assertThatThrownBy(() -> Solver.solve(AST.equation("x^x = 4", ComplexNumbers.INSTANCE), "x", ComplexNumbers.INSTANCE))
-            .isInstanceOf(RuntimeException.class);
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^x = 4               | {x = (2i π n + ln(4)) / W₀(2i π n + ln(4))}",
+        "x^x = 4/5             | {x = ln(4 / 5) / W₋₁(ln(4 / 5)), x = (2i π n + ln(4 / 5)) / W₀(2i π n + ln(4 / 5))}",
+        "x + ln(exp(x)) = 2    | {x = 1 - i π, x = 1}",
+    })
+    void complexPowerOfItself(String equation, String expected) {
+        Equation<ComplexNumber> parsed = AST.equation(equation, ComplexNumbers.INSTANCE);
+        Solver.Solutions<ComplexNumber> solutions = Solver.solve(parsed, "x", ComplexNumbers.INSTANCE);
+        assertThat(ExpressionFormatter.format(solutions.equations(), ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+        for (Equation<ComplexNumber> solution : solutions.equations()) {
+            for (int n = -3; n <= 3; n++) {
+                Expression<ComplexNumber> value = solution.right();
+                for (String integer : solutions.integers()) {
+                    value = Simplifier.substitute(value, integer, AST.parse(Integer.toString(n), ComplexNumbers.INSTANCE));
+                }
+                Expression<ComplexNumber> difference = Simplifier.substitute(
+                    new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, parsed.left(), parsed.right()), "x", value);
+                assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution + " " + n).isCloseTo(0, within(1e-9));
+            }
+        }
     }
 
     /**
@@ -651,7 +675,7 @@ class SolverTest {
         "exp(x) * exp(y) = 8; x - y = 1       | {{x = i π n + ln(8) / 2 + 1 / 2, y = i π n + ln(8) / 2 - 1 / 2}}, n ∈ ℤ",
         "exp(x) = 2; exp(y) = 3               | {{x = ln(2) + 2i π n, y = ln(3) + 2i π m}}, n, m ∈ ℤ",
         "exp(x) + exp(y) = 3; exp(x) - exp(y) = 1 | {{x = 2i π n + ln(2), y = 2i π m}}, n, m ∈ ℤ",
-        "exp(x) * exp(y) = 6; exp(x) + exp(y) = 5 | {{x = 2i π n - 2i π k + ln(2), y = ln(3) + 2i π k}, {x = 2i π n - 2i π k + ln(3), y = ln(2) + 2i π k}}, n, k ∈ ℤ",
+        "exp(x) * exp(y) = 6; exp(x) + exp(y) = 5 | {{x = 2i π n + ln(2), y = ln(3) + 2i π k}, {x = 2i π n + ln(3), y = ln(2) + 2i π k}}, n, k ∈ ℤ",
         "ln(x) + ln(y) = 1; x = y             | {{x = exp(1 / 2), y = exp(1 / 2)}}",
         "sin(x) = 1/2; y = 2*x                | {{x = π / 6 + 2 π n, y = 4 π n + π / 3}, {x = 5 π / 6 + 2 π n, y = 4 π n + 5 π / 3}}, n ∈ ℤ",
         "cos(x) = 0; y = sin(x)               | {{x = π / 2 + 2 π n, y = 1}, {x = -π / 2 + 2 π n, y = -1}}, n ∈ ℤ",

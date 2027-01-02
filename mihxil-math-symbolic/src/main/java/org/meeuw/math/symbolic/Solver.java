@@ -174,6 +174,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                         return value.equals(e.right()) ? e : new Equation<>(e.left(), value);
                     })
                     .toList())
+                .map(solution -> integersMerged(solution, integers, structure))
                 .toList();
             // only the integers that are in the solutions
             List<String> used = integers.stream()
@@ -1272,7 +1273,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
         Solver<F> solver = new Solver<>(structure, variable, names);
         List<Expression<F>> zeros = new ArrayList<>();
         for (Expression<F> found : solver.solve(equation.left(), equation.right())) {
-            Expression<F> zero = solver.periodLast(found);
+            // like the systems: ln(25) ln(5) is 2 ln(5)², which may be added to other terms with ln(5)²
+            Expression<F> zero = solver.periodLast(Simplifier.withSmallestBases(found, structure));
             if (!zeros.contains(zero) && defined(equation, variable, zero, structure) && satisfies(equation, variable, zero)) {
                 zeros.add(zero);
             }
@@ -1290,6 +1292,58 @@ public final class Solver<E extends AlgebraicElement<E>> {
             .filter(n -> zeros.stream().anyMatch(zero -> Simplifier.contains(zero, v -> v.getName().equals(n))))
             .toList();
         return new Solutions<>(List.copyOf(result), integers);
+    }
+
+    /**
+     * The solution of a system with fewer integers where they are not needed: if an integer {@code n} is in one equation
+     * only, as {@code a n}, then another integer {@code k} in it as {@code b k}, with {@code b / a} an integer, is not
+     * needed there, as {@code n + (b / a) k} is any integer too: {@code x = 2 π i n - 2 π i k + ln(2)} and
+     * {@code y = ln(3) + 2 π i k} is {@code x = 2 π i n + ln(2)} and {@code y = ln(3) + 2 π i k}.
+     */
+    private static <F extends AlgebraicElement<F>> List<Equation<F>> integersMerged(List<Equation<F>> solution, List<String> integers, AlgebraicStructure<F> structure) {
+        List<Equation<F>> result = new ArrayList<>(solution);
+        Simplifier<F> simplifier = new Simplifier<>(structure);
+        for (String n : integers) {
+            List<Integer> in = new ArrayList<>();
+            for (int i = 0; i < result.size(); i++) {
+                if (Simplifier.contains(result.get(i).right(), v -> v.getName().equals(n))) {
+                    in.add(i);
+                }
+            }
+            if (in.size() != 1) {
+                continue;
+            }
+            int i = in.get(0);
+            Expression<F> value = result.get(i).right();
+            Expression<F> a = Simplifier.simplify(Differentiator.derivative(value, n, structure), structure);
+            if ((a instanceof Value<F> zero && simplifier.rational(zero.getValue()).filter(RationalNumber::isZero).isPresent()) || hasInteger(a, integers)) {
+                continue;
+            }
+            for (String k : integers) {
+                if (k.equals(n) || !Simplifier.contains(value, v -> v.getName().equals(k))) {
+                    continue;
+                }
+                Expression<F> b = Simplifier.simplify(Differentiator.derivative(value, k, structure), structure);
+                if (hasInteger(b, integers)) {
+                    continue;
+                }
+                Expression<F> ratio = Simplifier.simplify(new BinaryOperation<>(DIVISION, b, a), structure);
+                if (ratio instanceof Value<F> number && simplifier.rational(number.getValue()).filter(RationalNumber::isInteger).isPresent()) {
+                    Variable<F> integer = new Variable<>(k, () -> {
+                        throw new IllegalStateException("No value for " + k);
+                    });
+                    value = Simplifier.simplify(new BinaryOperation<>(SUBTRACTION, value, new BinaryOperation<>(MULTIPLICATION, b, integer)), structure);
+                }
+            }
+            if (!value.equals(result.get(i).right())) {
+                result.set(i, new Equation<>(result.get(i).left(), value));
+            }
+        }
+        return result;
+    }
+
+    private static <F extends AlgebraicElement<F>> boolean hasInteger(Expression<F> expression, List<String> integers) {
+        return Simplifier.contains(expression, v -> integers.contains(v.getName()));
     }
 
     /**
@@ -1474,6 +1528,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
             Optional<List<Expression<E>>> branches = logarithmBranches(new BinaryOperation<>(SUBTRACTION, left, right));
             if (branches.isPresent()) {
                 return branches.get();
+            }
+            Optional<List<Expression<E>>> ofExponentials = logarithmsOfExponentials(new BinaryOperation<>(SUBTRACTION, left, right));
+            if (ofExponentials.isPresent()) {
+                return ofExponentials.get();
             }
             if (structure instanceof ScalarField<?, ?>) {
                 // of real numbers the logarithms written out, like ln(x) ln(x²) = 2 ln(x)²
@@ -2065,13 +2123,28 @@ public final class Solver<E extends AlgebraicElement<E>> {
     }
 
     /**
+     * The integers of a period, like the {@code n} of {@code x ln(x) = ln(4) + 2 π i n}, with which {@link #branches}
+     * checks which branches are solutions: from minus this to this. Our choice: the imaginary part of
+     * {@code W₀} is always in {@code (-π, π)}, so that {@code exp(W₀(u))} is {@code u / W₀(u)} with the principal
+     * logarithm for every {@code n}, but of the other branches it is outside that, but for a few {@code n} close to
+     * {@code 0}: those of {@code W₋₁} and {@code W₁} tend to {@code ∓3 π / 2} as {@code n} grows.
+     */
+    private static final int MAX_PERIOD = 10;
+
+    /**
      * Of the solutions with the branches {@code -max} to {@code max} of the Lambert W function, those for which the
-     * expression is zero, see {@link #MAX_BRANCH}.
+     * expression is zero, see {@link #MAX_BRANCH}. If it has the integer of a period, a branch is a solution for any
+     * integer if it is one for all of {@code -MAX_PERIOD} to {@code MAX_PERIOD}, and else only for those of these for
+     * which it is one: {@code x^x = 4} has {@code x = (ln(4) + 2 π i n) / W₀(ln(4) + 2 π i n)}.
      *
      * @throws UnsupportedOperationException if that can't be calculated of any of them, like if it has another variable,
-     * such as the integer of a period, as then it isn't known which are solutions
+     * as then it isn't known which are solutions
      */
     private List<Expression<E>> branches(Expression<E> difference, long max, LongFunction<Expression<E>> solutionOfBranch) {
+        Optional<String> period = integers.stream().filter(n -> Simplifier.contains(difference, v -> v.getName().equals(n))).findFirst();
+        if (period.isPresent()) {
+            return periodicBranches(difference, max, solutionOfBranch, period.get());
+        }
         List<Expression<E>> result = new ArrayList<>();
         int calculated = 0;
         for (long branch = -max; branch <= max; branch++) {
@@ -2090,6 +2163,44 @@ public final class Solver<E extends AlgebraicElement<E>> {
         }
         if (calculated == 0) {
             throw new UnsupportedOperationException("Can't tell which branches of the Lambert W function solve " + ExpressionFormatter.unicode(difference) + " = 0");
+        }
+        return result;
+    }
+
+    /**
+     * See {@link #branches}: with the integer {@code n} of a period in the expression.
+     */
+    private List<Expression<E>> periodicBranches(Expression<E> difference, long max, LongFunction<Expression<E>> solutionOfBranch, String n) {
+        List<Expression<E>> result = new ArrayList<>();
+        for (long branch = -max; branch <= max; branch++) {
+            Expression<E> solution = simplified(solutionOfBranch.apply(branch));
+            List<Expression<E>> some = new ArrayList<>();
+            boolean all = true;
+            for (long value = -MAX_PERIOD; value <= MAX_PERIOD; value++) {
+                Expression<E> integer = number(value);
+                Expression<E> solutionOfValue = Simplifier.substitute(solution, n, integer);
+                boolean zero;
+                try {
+                    Optional<ComplexNumber> zeroValue = Simplifier.approximation(Simplifier.substitute(Simplifier.substitute(difference, n, integer), variable, solutionOfValue));
+                    if (zeroValue.isEmpty()) {
+                        throw new UnsupportedOperationException("Can't tell which branches of the Lambert W function solve " + ExpressionFormatter.unicode(difference) + " = 0");
+                    }
+                    zero = zeroValue.get().abs().doubleValue() < 1e-9;
+                } catch (ArithmeticException | IllegalArgumentException e) {
+                    // no value of this branch
+                    zero = false;
+                }
+                if (zero) {
+                    some.add(simplified(solutionOfValue));
+                } else {
+                    all = false;
+                }
+            }
+            if (all) {
+                result.add(solution);
+            } else {
+                result.addAll(some);
+            }
         }
         return result;
     }
@@ -2239,6 +2350,75 @@ public final class Solver<E extends AlgebraicElement<E>> {
                 return Optional.empty();
             }
             return Optional.of(result);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Of complex numbers, the solutions if the expression has the logarithm of an exponential {@code ln(eᵘ)}, which is
+     * {@code u + 2 π i m}, for the integer {@code m} with which its imaginary part is in {@code (-π, π]}. The equation is
+     * solved for each {@code m} from {@code -MAX_PERIOD} to {@code MAX_PERIOD}, and its solutions are those that are
+     * solutions of the equation itself. So {@code x + ln(eˣ) = 2} has {@code x = 1} and, with {@code m = 1},
+     * {@code x = 1 - π i}, as {@code ln(e^(1 - π i)) = ln(-e) = 1 + π i}. If {@code m = ±MAX_PERIOD} still gives a
+     * solution, there may be more, and it is not solved like this.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm">Wikipedia: Complex logarithm</a>
+     */
+    private Optional<List<Expression<E>>> logarithmsOfExponentials(Expression<E> difference) {
+        Optional<Expression<E>> i = imaginaryUnit();
+        Optional<Expression<E>> pi = pi();
+        if (structure instanceof ScalarField<?, ?> || i.isEmpty() || pi.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> simplified = simplified(difference);
+        Optional<UnaryOperation<E>> kernel = logarithmOfExponential(simplified);
+        if (kernel.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<E> u = ((UnaryOperation<E>) kernel.get().getOperand()).getOperand();
+        List<Expression<E>> result = new ArrayList<>();
+        try {
+            for (long m = -MAX_PERIOD; m <= MAX_PERIOD; m++) {
+                Expression<E> branch = new BinaryOperation<>(ADDITION, u,
+                    new BinaryOperation<>(MULTIPLICATION, new BinaryOperation<>(MULTIPLICATION, number(2 * m), pi.get()), i.get()));
+                Expression<E> replaced = simplified(Integrator.replace(simplified, kernel.get(), branch));
+                for (Expression<E> candidate : solveOtherwise(replaced, zero())) {
+                    if (Simplifier.contains(candidate, v -> integers.contains(v.getName()))) {
+                        // a period of its own, of which it is not known for which integers it is a solution
+                        return Optional.empty();
+                    }
+                    // numerically, as simplifying may take ln(eᵘ) as u again
+                    if (satisfies(new Equation<>(difference, zero()), variable, candidate)) {
+                        if (Math.abs(m) == MAX_PERIOD) {
+                            return Optional.empty();
+                        }
+                        if (!result.contains(candidate)) {
+                            result.add(candidate);
+                        }
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * A logarithm {@code ln(eᵘ)} in the expression, of which {@code u} has the variable.
+     */
+    private Optional<UnaryOperation<E>> logarithmOfExponential(Expression<E> expression) {
+        if (expression instanceof UnaryOperation<E> unary) {
+            if (unary.getOperator() == LN && unary.getOperand() instanceof UnaryOperation<E> exp && exp.getOperator() == EXP && hasVariable(exp.getOperand())) {
+                return Optional.of(unary);
+            }
+            return logarithmOfExponential(unary.getOperand());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return logarithmOfExponential(binary.getLeft()).or(() -> logarithmOfExponential(binary.getRight()));
+        }
+        if (expression instanceof FunctionApplication<E> application) {
+            return logarithmOfExponential(application.getArgument());
         }
         return Optional.empty();
     }

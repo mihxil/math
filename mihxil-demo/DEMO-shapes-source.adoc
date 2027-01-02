@@ -1,6 +1,11 @@
 [#demo_shapes]
 = Shapes
 
+ifdef::myleveloffset[]
+[.demo_page]
+link:{site}DEMO.html#demo_shapes[On its own page,window=_blank]
+endif::[]
+
 Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_blank] itself, running in your browser. Drag a turning shape to turn it, click it (or press space) to pause it.
 
 ++++
@@ -143,6 +148,8 @@ Figures and solids drawn as SVG by link:{site}#shapes[`mihxil-shapes`,window=_bl
 </form>
 ++++
 
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=java]
 ====
 The link:https://github.com/mihxil/math/blob/main/mihxil-demo/src/main/java/org/meeuw/math/demo/Shapes.java[java,window=_blank] that draws the shapes is mostly about the settings of the form. This is where it has `mihxil-shapes` draw a solid, after it worked out how large and where, so that it fills the drawing:
@@ -156,6 +163,9 @@ And a figure in the plane:
 include::src/main/java/org/meeuw/math/demo/Shapes.java[indent=-,tag=figure]
 ----
 ====
+endif::[]
+// only on the dedicated page
+ifndef::myleveloffset[]
 [%collapsible, title=javascript]
 ====
 Most of the link:https://github.com/mihxil/math/blob/main/mihxil-demo/resources/js/shapes.js[javascript,window=_blank] is about the form, and about showing the drawing: turning, pausing, colors. This is where it has java draw the shape:
@@ -169,3 +179,4 @@ The parameters go by name, as one query, like `type=CUBE&period=10&info=true`, w
 include::resources/js/shapes.js[indent=-,tag=service]
 ----
 ====
+endif::[]

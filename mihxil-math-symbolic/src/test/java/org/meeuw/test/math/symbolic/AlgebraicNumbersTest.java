@@ -21,6 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.exceptions.IllegalPowerException;
 import org.meeuw.math.symbolic.AlgebraicNumbers;
 import org.meeuw.math.symbolic.Simplifier;
 import org.meeuw.math.symbolic.SymbolicConfiguration;
@@ -123,6 +124,17 @@ class AlgebraicNumbersTest {
         });
         assertThat(new SymbolicConfiguration().getCachedRoots()).isEqualTo(64);
         assertThatThrownBy(() -> new SymbolicConfiguration().withCachedRoots(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void rationalExponents() {
+        assertThat(value("8^(2/3)")).isEqualTo(value("4"));
+        // the principal value
+        assertThat(value("(-8)^(1/3)")).isEqualTo(value("1 + sqrt(3) * i"));
+        assertThat(value("2^(-1/2)")).isEqualTo(value("sqrt(2) / 2"));
+        assertThat(value("(2 + 11 * i)^(4/3)")).isEqualTo(value("(2 + i)^4"));
+        withAspect(EvaluationConfiguration.class, c -> c.withMaxRootIndex(2), () ->
+            assertThatThrownBy(() -> value("8^(1/3)")).isInstanceOf(IllegalPowerException.class));
     }
 
     private static ComplexAlgebraicNumber value(String formula) {

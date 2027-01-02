@@ -301,15 +301,17 @@ notation, like `6.000001·10⁶`.
 
 == Ideas
 
-* `∫ exp(3 x) / (c + exp(x))` is not finished in 10 s, while `exp(2 x) / (c + exp(x))` takes 20 ms: substitute
-`u = exp(x)` first, which gives `u^2 / (c + u)`.
+* `∫ exp(3 x) / (2 + exp(x))` is integrated in 0.1 s now, as the substitution `u = exp(x)` is tried first (it was last,
+after the others, which took more than 10 s).
 * `(2*x + 1)^(1/3) + 1 = x` is solved now, as the root is isolated before raising to a power. In ℚ̄ the equations with
 cube roots are solved too, which weren't: the parser makes `(x + 7)^(1/3)` an `IntPowerOperation` there. Its `eval`
 fails for the exponent `1/3`, though the field has exact roots.
 * In ℂ `exp(x) * exp(y) = 6; exp(x) + exp(y) = 5` is solved now, as the periods are taken out of the equations in which
-values are substituted. It gives `x = 2i π n - 2i π k + ln(2)`, where one integer would do.
+values are substituted. It gives `x = 2i π n + ln(2)` now: an integer in one equation only takes up the other ones
+of which the coefficient is an integer multiple of its own.
 * In ℝ `sinh(x) = 12/5` gives `ln(5)` now: sums of fractions are reduced.
-* `5^(x^2 - 3*x) = 1/25` in ℂ has `ln(25)` next to `ln(5)`: `ln(25)` could be `2 ln(5)`.
+* `5^(x^2 - 3*x) = 1/25` in ℂ had `ln(25)` next to `ln(5)`: the solutions of one equation are written with the
+smallest bases too, where that is shorter, like those of systems, so it is `√(8i π n ln(5) + ln(5)²)` now.
 * In ℂ `x^2 * ln(x) = 2*x^2 - 1` and `x * exp(x^2) = 2` are not solved: with `u = x²`, `ln(x)` is `ln(u) / 2` only for
 some `x`, and `u exp(2 u) = 4` has a solution for every branch of the Lambert W function, of which the square roots must
 be checked.
@@ -343,4 +345,8 @@ were calculated to sort the solutions, products were calculated with fractions, 
 part of a complex number is an integer. What's left is mostly the basis of the field of degree 40 of `¹⁰√3` and
 `√(5/2 - √5/2)`, twice, for two of its conjugates, with the inverse of a 40×40 matrix of fractions.
 * In ℂ `x^x = 4` is `x ln(x) = ln(4) + 2 π i n`: which branch of the Lambert W function is a solution depends on
-`n`, so it is not solved.
+`n`, so it was not solved. Solved: each branch is checked for `n` from -10 to 10, and is a family if it is a solution
+for all of them, else only those `n` are: `{x = (2i π n + ln(4)) / W₀(2i π n + ln(4))}`, and `x^x = 4/5` has
+`W₋₁(ln(4/5))` too. Checked with an independent calculation for `n` up to 40: only `W₀` for every `n` (its imaginary part
+stays in `(-π, π)`, those of `W₋₁` and `W₁` tend to `∓3π/2`). Found on the way: in ℂ `ln(exp(x))` was simplified to `x`,
+so `x + ln(exp(x)) = 2` missed `x = 1 - i π`: a wrong (incomplete) answer, now solved with `ln(eᵘ) = u + 2 π i m`.
