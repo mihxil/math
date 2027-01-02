@@ -20,7 +20,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`6fca035b` |142 of 155 (14 of 16) |100 of 102 (9 of 10) |115 of 124 (11 of 14)
 |===
 
-Over the complex numbers:
+Over the (complex) algebraic numbers, ℚ̄:
 
 [cols="2,2,2,2"]
 |===
@@ -28,6 +28,18 @@ Over the complex numbers:
 
 |2027-01-02 |`b7ce8894` |45 of 53 |75 of 77
 |2027-01-02 |`6fca035b` |56 of 61 |82 of 84
+|===
+
+Since `98e18c99` there are four fields, and all of them are counted by `compare.py`. No new problems in that round.
+
+[cols="2,2,2,2,2"]
+|===
+|Date |Commit |Field |Equations |Systems
+
+|2027-01-02 |`98e18c99` |ℝ |142 of 155 |100 of 102
+|2027-01-02 |`98e18c99` |𝔸ᵣ |54 of 61 |84 of 84
+|2027-01-02 |`98e18c99` |ℂ |94 of 146 |94 of 99
+|2027-01-02 |`98e18c99` |ℚ̄ |56 of 61 |83 of 84
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -59,9 +71,12 @@ same in `6fca035b`, and it was not measurably different.
 
 Open:
 
-* Over the complex numbers `x^2 + y = 3; y^2 + x = 5` gives 1 of its 4 solutions, without saying that it is not
-complete.
-It does give all 4 over the real numbers.
+* In ℂ the solution 0 of a polynomial is left out: `x^2 = x` gives `x = 1`, `x^3 = x` gives `x = -1` and `x = 1`, and
+`(x^2 - 1) / (x^2 + x - 2) = 1/2` nothing. It is right in ℝ, 𝔸ᵣ and ℚ̄.
+* In ℂ `ln(x) + ln(x + 3) = ln(10)` gives `x = -5`, and `ln(x) + ln(x + 1) = 0` a negative solution too. Those are off
+by `2 π i`.
+* In ℂ solutions with `2 π i n` are missing, without saying so: `exp(x) = 2`, `exp(x^2 - 1) = 1`, `2^(x^2) = 16`,
+`5^(x^2 - 3*x) = 1/25`, `2^x * 2^y = 8; x - y = 1`, and for `sinh(x) = 1` also `-ln(1 + √2) + π i`.
 
 Solved:
 
@@ -69,9 +84,15 @@ Solved:
 * Integrals like `1 / (1 + cos(x)^2)` had the variable of the substitution in their `RootSum` (`a6ec7de3`).
 * `ln(x) * ln(x - 1) = 0` gave `x = 1` too, where `ln(x - 1)` doesn't exist (`6fca035b`).
 * `2^x * 2^y = 8; x - y = 1`, and over the complex numbers `2^x = y; y^2 = 16`, gave no solutions (`6fca035b`).
+* Over the complex numbers `x^2 + y = 3; y^2 + x = 5` gave 1 of its 4 solutions (`98e18c99`).
 
 == Ideas
 
+* Most of what is missing in ℂ are equations with `exp(x)`, `a^x` or `cosh(x)`, about 20, that are solved in ℝ already,
+with the same substitution. They need `+ 2 π i n`.
+* `x^(2/3) = 4` and `x^(3/2) = 8` give a `ClassCastException` in 𝔸ᵣ.
+* 𝔸ᵣ needs `big-math` for square roots, which is an optional dependency of `mihxil-math`. Without it there is a
+`NoClassDefFoundError`.
 * Equations like `sqrt(x + 4) - sqrt(x - 1) = 1` are solved over the real numbers, but not over the complex numbers.
 * `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`: multiply by the denominators that are left.
 * `sqrt(x) + x^(1/4) = 6`: substitute the smallest root, `x^(1/4)`, and not `sqrt(x)`.

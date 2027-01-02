@@ -77,50 +77,31 @@ def integral(problem):
     return f'{result}   [{limited(lambda: check_integral(result, expression, x))}]'
 
 
-def equation(problem):
-    real, general = names(True), names(False)
-    solutions = limited(lambda: sp.solve(parse_equation(problem, real), real['x']))
-    return (f'solve: {solutions}\n      solveset: '
-            f'{limited(lambda: sp.solveset(parse_equation(problem, general), general["x"], sp.S.Reals))}')
-
-
-def holds(equations, solution, known):
-    values = {known[n]: sp.Float(v) for n, v in VALUES.items()}
-    for _ in range(3):  # solutions may be expressed in each other
-        for variable, value in solution.items():
-            values[variable] = sp.N(sp.sympify(value).subs(values))
-    return all(abs(sp.N(e.subs(values))) < 1e-6 for e in equations)
-
-
-def system(problem):
-    known = names(True)
-    equations, variables = problem.split('#')
-    equations = [parse_equation(e, known) for e in equations.split(';')]
-    solutions = limited(lambda: sp.solve(equations, [known[v] for v in variables.split(',')], dict=True))
-    if isinstance(solutions, str):
-        return solutions
-    check = limited(lambda: ', '.join('ok' if holds(equations, s, known) else 'WRONG' for s in solutions))
-    return f'{solutions}   [{check}]'
-
-
-def complex_solutions(problem):
-    """Equations and systems over the complex numbers. These are checked by compare_complex.py"""
-    known = names(False)
+def solutions(problem, real):
+    """Equations and systems. These are checked by compare.py"""
+    known = names(real)
     equations, variables = problem.split('#') if '#' in problem else (problem, 'x')
     equations = [parse_equation(e, known) for e in equations.split(';')]
     variables = [known[v] for v in variables.split(',')]
     # one equation must not be given as a system, because then it finds no CRootOfs
     system_or_equation = equations if len(equations) > 1 else equations[0]
-    solutions = limited(lambda: sp.solve(system_or_equation, *variables, dict=True))
-    if isinstance(solutions, str):
-        return solutions
-    numbers = []
-    for solution in solutions:
-        values = {known[n]: sp.Float(v) for n, v in VALUES.items()}
-        for _ in variables:
-            values.update({v: sp.N(e.subs(values)) for v, e in solution.items()})
-        numbers.append([[complex(values[v]).real, complex(values[v]).imag] for v in variables])
-    return f'{solutions}\n      numbers: {numbers}'
+    result = limited(lambda: sp.solve(system_or_equation, *variables, dict=True))
+    if isinstance(result, str):
+        if len(equations) > 1:
+            return result
+        general = names(False)
+        other = limited(lambda: sp.solveset(
+            parse_equation(problem, general), general['x'], sp.S.Reals if real else sp.S.Complexes))
+        return f'{result}\n      solveset {other}'
+    numbers = limited(lambda: [numeric(s, variables, known) for s in result])
+    return f'{result}\n      numbers: {numbers}' if isinstance(numbers, list) else f'{result} {numbers}'
+
+
+def numeric(solution, variables, known):
+    values = {known[n]: sp.Float(v) for n, v in VALUES.items()}
+    for _ in variables:  # solutions may be expressed in each other
+        values.update({v: sp.N(sp.sympify(e).subs(values)) for v, e in solution.items()})
+    return [[complex(values[v]).real, complex(values[v]).imag] for v in variables]
 
 
 def polynomial(count, string):
@@ -145,10 +126,10 @@ def main(files):
         'simplify': lambda p: limited(lambda: sp.simplify(parse(p, names(True)))),
         'factor': lambda p: limited(lambda: sp.factor(parse(p, names(True)))),
         'diff': lambda p: limited(lambda: sp.diff(parse(p, names(True)), sp.Symbol('x', real=True))),
-        'int': integral, 'solve': equation, 'sys': system}
-    if files[0] == '--complex':
-        files = files[1:]
-        solvers.update(solve=complex_solutions, sys=complex_solutions)
+        'int': integral}
+    if files[0] == '--field':
+        is_real, files = files[1] == 'real', files[2:]
+        solvers.update(dict.fromkeys(('solve', 'sys'), lambda p: solutions(p, is_real)))
     for file in files:
         with open(file, encoding='utf-8') as lines:
             for line in lines:

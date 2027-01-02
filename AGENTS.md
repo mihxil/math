@@ -87,6 +87,6 @@
   `PERFORMANCE.adoc`.
 - Every time, add new problems that mihxil-math was not improved with, check that they are not in the files already, and
   report their score separately, in `PROGRESS.adoc`.
-- Read the answers, don't only count `ok` and `WRONG`: missing solutions are not detected. Report wrong answers of
-  mihxil-math explicitly, they are worse than unsolved problems.
+- Compare all four fields (`real`, `real-algebraic`, `complex`, `algebraic`) with `make compare`, but read the answers
+  too, don't only count. Report wrong and incomplete answers of mihxil-math explicitly, they are worse than unsolved problems.
 - Times are CPU times, but still differ if the computer is busy. Repeat a surprising one on its own, before reporting it.

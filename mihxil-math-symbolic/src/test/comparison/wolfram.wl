@@ -14,30 +14,17 @@ report[kind_, name_, ms_, answer_] := Print[
 limited[f_] := Module[{t, r},
   {t, r} = Timing[TimeConstrained[f[], limit, "TIMEOUT"]]; {1000 t, r}];
 
-(* solutions are checked by filling them in, for one of the values of the integers C[1].. in them *)
-holds[equations_, solution_] := AnyTrue[{0, 1, -1}, Function[n, Module[{s = Normal[solution] /. C[_] -> n},
-  s = (First[#] -> (Last[#] /. parameters /. variables)) & /@ s;
-  TrueQ[Max[Abs[N[(equations /. Equal -> Subtract) /. s /. parameters /. variables, 20]]] < 10^-6]]]];
-check[equations_, solutions_] := If[ListQ[solutions],
-  TimeConstrained[If[AllTrue[solutions, holds[equations, #] &],
-    If[solutions === {}, "NO SOLUTIONS", ToString[Length[solutions]] <> " ok"], "WRONG"],
-    limit, "UNCHECKED"],
-  "FAIL"];
-
-solve[name_, equation_] := Module[{t, s}, {t, s} = limited[Solve[equation, x, Reals] &];
-  report["solve", name, t, show[s] <> "   [" <> check[{equation}, s] <> "]"]];
-system[name_, equations_, vars_] := Module[{t, s}, {t, s} = limited[Solve[equations, vars, Reals] &];
-  report["sys", name, t, show[s] <> "   [" <> check[equations, s] <> "]" <>
-    If[FreeQ[equations, a | b | c | d | p | q | r | m], "",
-      "\n      Reduce: " <> show[limited[Reduce[equations, vars] &][[2]]]]]];
-
-(* over the complex numbers. These are checked by compare_complex.py *)
+(* equations and systems. The solutions are checked by compare.py, also those with C[1].. in them, for some integers *)
 json[number_] := "[" <> StringRiffle[ToString[#, CForm] & /@ {Re[number], Im[number]}, ", "] <> "]";
-complex[kind_, name_, equations_, vars_] := Module[{t, s}, {t, s} = limited[Solve[equations, vars] &];
-  report[kind, name, t, show[s] <> If[ListQ[s], "\n      numbers: [" <> StringRiffle[
-    Function[solution,
-      "[" <> StringRiffle[json /@ N[vars //. solution /. parameters /. variables], ", "] <> "]"] /@ s,
-    ", "] <> "]", ""]]];
+numbers[solutions_, vars_] := "[" <> StringRiffle[Function[solution,
+    "[" <> StringRiffle[json /@ N[vars //. Normal[solution] /. parameters /. variables], ", "] <> "]"] /@
+  Select[solutions, FreeQ[#, Undefined] &], ", "] <> "]";
+solve[kind_, name_, equations_, vars_, field_] := Module[{t, s},
+  {t, s} = limited[Solve[equations, vars, field] &];
+  report[kind, name, t, show[s] <> If[! ListQ[s], "",
+    "\n      numbers: " <> numbers[Select[s, FreeQ[#, C] &], vars] <>
+    "\n      families: " <> numbers[Join @@ Table[
+      Select[s, ! FreeQ[#, C] &] /. C[_] -> n, {n, -6, 6}], vars]]]];
 
 integral[name_, f_] := Module[{t, i}, {t, i} = limited[Integrate[f, x] &];
   report["int", name, t, show[i] <> "   [" <> If[i === "TIMEOUT" || ! FreeQ[i, Integrate], "FAIL",

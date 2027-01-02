@@ -14,10 +14,11 @@ make -j3 mihxil
 make -j3 sympy PYTHON=/path/to/venv/bin/python   # a virtual environment with sympy
 make -j3 symja                                   # needs jbang
 make wolfram                                     # needs an activated Wolfram Engine (wolframscript -activate)
-make compare                                     # compares the complex solutions, when the others are finished
+make compare                                     # compares the solutions, when the others are finished
 ----
 
-The answers are written to `target/comparison/<system>/<problems>.txt` of the module. `mihxil` always runs again, the
+The answers are written to `target/comparison/<system>/` of the module: equations and systems to `<field>.txt`, and the
+others to `<problems>.txt`. `mihxil` always runs again, the
 others only if their script or the problems changed (or after `rm -r` of their directory). Every problem is stopped
 after 10 seconds of CPU time.
 
@@ -29,7 +30,7 @@ after 10 seconds of CPU time.
 |`problems/equations.txt`, `systems.txt`, `integrals.txt` |What is counted in `PERFORMANCE.adoc`
 |`problems/other.txt` |Simplifying, factoring and differentiating, and some more integrals and equations. Not counted.
 |`problems/polynomials.txt`, `groebner.txt` |What the speed is measured with
-|`compare_complex.py` |Compares the complex solutions of the systems with each other
+|`compare.py` |Compares the solutions of equations and systems that they all found, and counts them
 |`MihxilComparison.java` |Solves them with mihxil-math
 |`sympy_comparison.py` |Solves them with SymPy
 |`SymjaComparison.java` |Solves them with Symja
@@ -38,33 +39,33 @@ after 10 seconds of CPU time.
 
 The first lines of the files with problems describe their format.
 
+== Fields
+
+mihxil-math solves equations in four fields: `real` and `complex`, and, exactly but without functions like `exp`,
+`real-algebraic` and `algebraic`. The latter two only get the problems without such functions (`TRANSCENDENTAL` in the
+`Makefile`). The other systems only distinguish real and complex, and Symja not even that, so their answers are used for
+two fields, or for all of them.
+
 == Counting
 
-The counts in `PERFORMANCE.adoc` are the number of problems with a completely right answer over the real numbers. The
-scripts help with that, but can't decide it:
+`make compare` counts the equations and systems with a completely right answer, for every field, and lists the others.
+It can be limited to fields: `python3 compare.py ../../../target/comparison real`.
 
-* `ok` and `WRONG` are about the solutions that were given. Solutions that are *missing* are not detected, so compare
-the answers of the systems with each other. Solutions of periodic equations can be written in many ways.
-* `NO SOLUTIONS` is wrong if another system did find some.
-* `UNCHECKED, or no solution` has to be looked at: `x = 1` is no solution of `ln(x) * ln(x - 1) = 0`, because there is
-no `ln(0)`.
-* `WRONG` for an integral only counts at points where the function itself is real. `1 / sqrt(1 - x^2)` has no real
-value for `x = 2`, and systems may choose another branch there.
-* The answers of SymPy may be right in `solve` or in `solveset`; one of them is enough.
-* Symja solves over the complex numbers. Extra complex solutions are fine. Its solutions are not checked by the
-script.
-* Exact objects for the roots of a polynomial (`Root`, `CRootOf`) count, numeric solutions don't.
+It fills in all solutions itself, and takes those that are right, of all systems together, as the reference. So it
+detects missing solutions, unless they are missing in all systems. Look at what it reports before using it:
 
-== Complex numbers
+* `WRONG`: a solution is not right, or the equation has no value there, like `ln(x) * ln(x - 1) = 0` for `x = 1`.
+* `MISSING`: another system found more. Only solutions smaller than 6 are compared if there are infinitely many.
+* `ok, one period`: together with those a period further, it is complete. This counts as right.
+* `numeric`: with decimals. This doesn't count as right. `Root` and `CRootOf` do.
+* Parameters, and variables that are left free, get a fixed value. Solutions that are only for certain values of the
+parameters are ignored, and solutions that are not real are ignored for the real numbers.
 
-The equations and systems with nothing but polynomials, fractions and roots are also solved over the complex numbers
-(`complex.txt` in the results). The others are not, because mihxil-math solves over the algebraic numbers, which don't
-have functions like `exp`, and because they often have infinitely many complex solutions.
+The integrals have to be counted by hand:
 
-This is counted by `make compare`. It fills in all solutions itself, and takes those that are right, of all systems
-together, as the reference. So it does detect missing solutions, unless they are missing in all systems. Solutions that
-are only valid for certain values of the parameters are ignored. Look at what it reports before using it: an answer that
-still contains another variable of the system may be evaluated wrongly.
+* `WRONG` only counts at points where the function itself is real. `1 / sqrt(1 - x^2)` has no real value for `x = 2`, and
+systems may choose another branch there.
+* Symja shows the differences at a few points.
 
 == Adding problems
 
