@@ -951,7 +951,7 @@ How `mihxil-math-symbolic` compares with other computer algebra systems, in what
 
 Measured on 2027-01-02, on an Apple M1 Pro:
 
-* mihxil-math `1.1-SNAPSHOT` (commit `9fd9b3cd`), java 25
+* mihxil-math `1.1-SNAPSHOT` (commit `54f8919b`), java 25
 * https://github.com/axkr/symja_android_library[Symja] 3.2.0
 * https://www.sympy.org[SymPy] 1.15.0rc3, a release candidate
 * Mathematica, as Wolfram Engine 15.0
@@ -971,19 +971,19 @@ of the symbols in SymPy), and Symja always gives the complex ones.
 | |mihxil-math |Symja |SymPy |Mathematica
 
 5+h|Real solutions
-|ℝ, `RealField`: equations (191) |175 |132 |186 |191
-|ℝ, `RealField`: systems (122) |117 |89 |120 |122
-|𝔸ᵣ, `RealAlgebraicNumbers`: equations (78) |75 |69 |78 |78
-|𝔸ᵣ, `RealAlgebraicNumbers`: systems (99) |99 |80 |97 |99
+|ℝ, `RealField`: equations (209) |194 |146 |204 |209
+|ℝ, `RealField`: systems (132) |126 |92 |130 |132
+|𝔸ᵣ, `RealAlgebraicNumbers`: equations (87) |83 |78 |87 |87
+|𝔸ᵣ, `RealAlgebraicNumbers`: systems (105) |105 |82 |103 |105
 
 5+h|Complex solutions
-|ℂ, `ComplexNumbers`: equations (182) |166 |124 |165 |173
-|ℂ, `ComplexNumbers`: systems (119) |113 |88 |117 |118
-|ℚ̄, `ComplexAlgebraicNumbers`: equations (78) |74 |69 |78 |78
-|ℚ̄, `ComplexAlgebraicNumbers`: systems (99) |98 |80 |97 |99
+|ℂ, `ComplexNumbers`: equations (200) |185 |136 |180 |188
+|ℂ, `ComplexNumbers`: systems (129) |123 |91 |127 |128
+|ℚ̄, `ComplexAlgebraicNumbers`: equations (87) |83 |78 |87 |87
+|ℚ̄, `ComplexAlgebraicNumbers`: systems (105) |104 |82 |103 |105
 
 5+h|Integrals
-|ℝ (156) |149 |155 |152 |156
+|ℝ (172) |165 |171 |167 |172
 |===
 
 * The problems were written for this comparison, and are not a standard benchmark. They are in
@@ -1005,25 +1005,23 @@ solutions, like those of `x * 2^x = 8`, the answer counts as complete.
 === Not solved by mihxil-math
 
 * Equations
-** that need the Lambert W function after rewriting them, like `x * ln(x) = 1`, `x^2 * exp(x) = 1`, `x * 2^x = 8` and
-`x^x = 4`
+** that need the Lambert W function, but have a power of another number than `e`, like `x * 2^x = 8`, `x + 2^x = 5`,
+`x^2 = 2^x` and `x^x = 4`
 ** that mix a variable with a function of it, like `cos(x) = x`, or different functions, like `asin(x) = acos(x)`
-** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6`, `x^(1/3) + x^(2/3) = 6` and
-`(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`
-* Systems with `sin` or `cos`
+** some that only need a better substitution: `sqrt(x) + x^(1/4) = 6`, `x^(1/3) + x^(2/3) = 6`,
+`x^(3/2) - 5*x^(3/4) + 4 = 0` and `(x + 1/x)^2 = 9/2 * (x + 1/x) - 5`
+* Systems with `sin` or `cos`, and `2^x = 4*y; x + y = 3`, which needs the Lambert W function
 * In ℚ̄ the system `x^3 + y = 1; y^3 + x = 1` (not within 10 seconds)
 * Integrals
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
 ** `x / cos(x)^2`, `x * tan(x)^2`, `1 / cosh(x)`, `1 / (x^2 + 4)^(3/2)`
 
-Known errors, where solutions are missing:
-
-* In ℂ `2^x * 2^y = 8; x - y = 1` only gives `x = 2, y = 1`, and not the other solutions, `2 π i n / ln(2)` further.
-* In ℚ̄ equations like `x^5 = 3` and `x^6 = 3` only give the real solutions.
+Known error: in ℚ̄ the solutions of `x^9 = 5` are right, but some are written without the parentheses they need.
 
 === Where mihxil-math does well
 
 * Over ℂ it gives all solutions with the Lambert W function: `x * exp(x) = 1` has `x = Wₙ(1)`, for every integer `n`.
+* Polynomials are mostly factored faster than by SymPy and Symja, see below.
 * Nested roots: `sqrt(5 - 2*sqrt(6))` is simplified to `√3 - √2`. `FullSimplify` of Mathematica and `simplify` of SymPy
 leave it as it is (SymPy has `sqrtdenest` for it).
 * Cubic and quartic equations are solved with roots and cosines, where `Solve` of Mathematica mostly gives `Root`
@@ -1040,27 +1038,31 @@ Milliseconds of CPU time, the median of repeated runs after warming up. `>10 s` 
 | |mihxil-math |Symja |SymPy |Mathematica
 
 5+h|Factoring
-|`x^105 - 1` |0.5 |1.5 |2.6 |0.1
-|2 random factors of degree 100 |266 |>10 s |3597 |15
-|`x^20 - y^20` |16 |280 |104 |0.8
-|`(x + y + z + t)^6 - 1` |115 |63 |19 |0.8
-|2 random factors in `x, y`, of degree 10 |624 |>10 s |32 |2.3
-|3 random factors in `x, y, z`, of degree 6 |2525 |not factored |61 |3.0
+|`x^105 - 1` |0.6 |0.8 |2.6 |0.1
+|2 random factors of degree 100 |192 |>10 s |3516 |14
+|`x^20 - y^20` |0.1 |669 |108 |0.8
+|`(x + y + z + t)^6 - 1` |9.1 |76 |20 |0.8
+|2 random factors in `x, y`, of degree 10 |11 |>10 s |42 |2.3
+|3 random factors in `x, y, z`, of degree 6 |13 |not factored |78 |3.1
 
 5+h|Greatest common divisor
-|1 variable, degree 400 |133 |>10 s |7.5 |1.5
-|3 variables, degree 20 |27 |>10 s |10 |4.1
-|3 variables, degree 30 |911 |>10 s |110 |8.8
+|1 variable, degree 400 |7.3 |>10 s |7.5 |0.8
+|3 variables, degree 20 |4.1 |>10 s |11 |3.4
+|3 variables, degree 30 |20 |>10 s |109 |8.1
+|4 variables, degree 16 |15 |>10 s |15 |2.8
 
 5+h|Gröbner basis (lexicographic)
-|cyclic-4 |0.1 |0.6 |2.1 |0.7
-|cyclic-5 |340 |797 |7804 |32
-|katsura-3 |2.3 |16 |9.4 |1.9
-|katsura-4 |>10 s |>10 s |>10 s |12
+|cyclic-4 |0.2 |0.6 |2.0 |0.8
+|cyclic-5 |163 |598 |7561 |32
+|katsura-3 |2.1 |14 |9.5 |2.0
+|katsura-4 |>10 s |>10 s |>10 s |13
 |===
 
-Polynomials in one variable are factored faster than by SymPy and Symja. Factoring random polynomials in more variables
-is the largest gap: about 20 to 40 times slower than SymPy, and hundreds of times slower than Mathematica.
+mihxil-math is faster than Symja on all of these, and as fast as SymPy or faster: 2 to 8 times for factoring random
+polynomials in more variables. Mathematica is mostly still faster, up to 14 times. The largest gap is in Gröbner bases: katsura-4 takes
+Mathematica 13 ms, and none of the others finishes it.
+
+Symja is measured in elapsed time, because it calculates in threads of its own.
 
 The computer was not idle during the measurements, so small differences mean little.
 
