@@ -59,8 +59,8 @@ has more right answers there than Mathematica. If no system gives the other solu
 
 * Equations
 ** that mix a variable with a function of it, like `cos(x) = x`, or different powers, like `2^x + 3^x = 5`
-** some that need the Lambert W function: `ln(x) / x = 1/5`, `x * exp(x^2) = 2` and `x^2 * ln(x) = 2*x^2 - 1`, and over ℂ
-`x^x = 4`
+** some that need the Lambert W function: `ln(x) / x = 1/5`, `x * exp(x^2) = 2` and `x^2 * ln(x) = 2*x^2 - 1`, and
+over ℂ `x^x = 4`
 ** with a cube root of a sum: `(x + 7)^(1/3) = x + 1`
 * Over ℂ some systems with a logarithm: `x^2 * y = 4; ln(x) + y = 1`, `2^x = y; x + ln(y) = 2`,
 `exp(x) * y = 2; x + ln(y) = 1` and `2^x * y = 12; x + ln(y) = 2 + ln(3)`

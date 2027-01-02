@@ -191,8 +191,8 @@ The new problems of `ae7420b04`, for all systems:
 |Integrals (16), over ℝ |12 |15 |16 |16
 |===
 
-The new problems of `1252ac12b`, for all systems. The two systems that were found as a bug are not among them, but are in
-the totals:
+The new problems of `1252ac12b`, for all systems. The two systems that were found as a bug are not among them, but are
+in the totals:
 
 [cols="3,>1,>1,>1,>1"]
 |===
@@ -205,11 +205,11 @@ the totals:
 |Integrals (16), over ℝ |15 |16 |15 |16
 |===
 
-Over ℂ Mathematica gives `y = 1 - x` for `sin(x) = cos(y); x + y = 1`, which is wrong, with a warning that solutions may be
-missing.
+Over ℂ Mathematica gives `y = 1 - x` for `sin(x) = cos(y); x + y = 1`, which is wrong, with a warning that solutions
+may be missing.
 
-`∫ x exp(x^2)` became slower in `2d73f990a`, from 95 to 1200 ms, `∫ x^2 exp(x^3)` from 13 to 1900 ms, and `∫ x ln(x)^3` from
-40 to 400 ms, and `∫ x cos(ln(x))` was not found in time in `ae7420b04`. In `1252ac12b` they are as fast as before. Other
+`∫ x exp(x^2)` became slower in `2d73f990a`, from 95 to 1200 ms, `∫ x^2 exp(x^3)` from 13 to 1900 ms, and `∫ x ln(x)^3`
+from 40 to 400 ms, and `∫ x cos(ln(x))` was not found in time in `ae7420b04`. In `1252ac12b` they are as fast as before. Other
 speeds are the same.
 
 In `ae7420b04` Gröbner bases are calculated in the graded reverse lexicographic order, and converted by FGLM: cyclic-5
