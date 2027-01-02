@@ -25,9 +25,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.RealAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
@@ -416,6 +418,46 @@ class SolverTest {
             assertThat(x.plus(y)).isEqualTo(ComplexAlgebraicNumbers.INSTANCE.one().times(3));
             assertThat(x.sqr().plus(y.sqr()).isOne()).isTrue();
         }
+    }
+
+    /**
+     * The number of solutions of equations and systems in every field, with real and complex ones, each checked
+     * numerically: none may be left out, like the zeros of a cubic with three real zeros were, of which the exact
+     * value can't be calculated in {@code ℚ̄}, and which are of complex numbers zero only within their uncertainty.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "x^2 + y = 3; y^2 + x = 5     | 4 | 4 | 4 | 4",
+        "x^3 + x^2 - 5 * x - 4 = 0    | 3 | 3 | 3 | 3",
+        "x^3 + x + 1 = 0              | 1 | 3 | 1 | 3",
+        "x^2 + y^2 = 1; x^3 = y       | 2 | 6 | 2 | 6",
+    })
+    void solutionsInEveryField(String equations, int real, int complex, int realAlgebraic, int algebraic) {
+        assertThat(checkedSolutions(equations, RealField.INSTANCE)).as("ℝ").isEqualTo(real);
+        assertThat(checkedSolutions(equations, ComplexNumbers.INSTANCE)).as("ℂ").isEqualTo(complex);
+        assertThat(checkedSolutions(equations, RealAlgebraicNumbers.INSTANCE)).as("𝔸ᵣ").isEqualTo(realAlgebraic);
+        assertThat(checkedSolutions(equations, ComplexAlgebraicNumbers.INSTANCE)).as("ℚ̄").isEqualTo(algebraic);
+    }
+
+    /**
+     * The number of solutions, after checking that every equation is approximately zero for each.
+     */
+    private static <E extends AlgebraicElement<E>> int checkedSolutions(String equations, AlgebraicStructure<E> structure) {
+        List<Equation<E>> parsed = Arrays.stream(equations.split(";"))
+            .map(e -> AST.equation(e, structure))
+            .toList();
+        Solver.SystemSolutions<E> solutions = Solver.solve(parsed, structure);
+        for (List<Equation<E>> solution : solutions.solutions()) {
+            for (Equation<E> equation : parsed) {
+                Expression<E> difference = new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, equation.left(), equation.right());
+                for (Equation<E> value : solution) {
+                    difference = Simplifier.substitute(difference, ((Variable<E>) value.left()).getName(), value.right());
+                }
+                ComplexNumber approximation = Simplifier.approximation(difference).orElseThrow();
+                assertThat(approximation.abs().doubleValue()).as(structure + " " + solution + " in " + equation).isCloseTo(0, within(1e-9));
+            }
+        }
+        return solutions.solutions().size();
     }
 
     @ParameterizedTest

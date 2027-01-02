@@ -515,7 +515,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             return degree % 2 == 0 ? List.of(simplified(new UnaryOperation<>(NEGATION, root)), root) : List.of(root);
         }
-        if (degree == 3 && structure.getSupportedUnaryOperators().containsAll(List.of(COS, ACOS)) && pi().isPresent()) {
+        if (degree == 3 && structure.getSupportedUnaryOperators().containsAll(List.of(COS, ACOS)) && pi().isPresent()
+            && (structure instanceof ScalarField<?, ?> || (imaginaryUnit().isPresent() && c.stream().allMatch(this::real)))) {
             return realCubic(c);
         }
         if (degree == 3 && c.stream().allMatch(e -> e instanceof AbstractComplexNumber<?, ?, ?, ?>)) {
@@ -531,7 +532,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         if (g > 1) {
-            return zerosOfPower(c, g, x.get(), variable);
+            Optional<List<Expression<E>>> power = zerosOfPower(c, g, x.get(), variable);
+            if (power.isPresent()) {
+                return power.get();
+            }
         }
         if (degree == 4) {
             Optional<List<Expression<E>>> quartic = quartic(c, x.get(), variable);
@@ -740,9 +744,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      * The zeros of a polynomial in {@code x} that is one in {@code y = xᵍ}, like {@code x⁴ - 10 x² + 1}: the
      * {@code g}-th roots of its zeros in {@code y}, both of them if {@code g} is even, and only of those that are not
      * negative, if it is of real numbers. So {@code x⁴ - 10 x² + 1} has the zeros {@code ±√(5 ± 2 √6)}, which are
-     * {@code ±√3 ± √2}.
+     * {@code ±√3 ± √2}. Empty if its zeros in {@code y} can only be written as {@link Root}s, like those of
+     * {@code y³ + y - 1} for {@code x⁶ + x² - 1}: those of {@code x} are then {@code Root}s of their own, of the
+     * polynomial in {@code x}.
      */
-    private List<Expression<E>> zerosOfPower(List<E> c, int g, Expression<E> x, String variable) {
+    private Optional<List<Expression<E>>> zerosOfPower(List<E> c, int g, Expression<E> x, String variable) {
         Map<Monomial<E>, E> reduced = new LinkedHashMap<>();
         for (int i = 0; i < c.size(); i += g) {
             if (!isZero(c.get(i))) {
@@ -752,7 +758,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         Expression<E> exponent = new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(g))));
         boolean real = structure instanceof ScalarField<?, ?>;
         List<Expression<E>> result = new ArrayList<>();
-        for (Expression<E> zero : zerosOfFactor(reduced, variable)) {
+        List<Expression<E>> zeros = zerosOfFactor(reduced, variable);
+        if (zeros.stream().anyMatch(zero -> zero instanceof Root<E>)) {
+            return Optional.empty();
+        }
+        for (Expression<E> zero : zeros) {
             boolean negative = real && isNegative(zero.eval());
             if (negative && g % 2 == 0) {
                 continue;
@@ -772,7 +782,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 result.add(negative ? simplified(new UnaryOperation<>(NEGATION, root)) : root);
             }
         }
-        return result;
+        return Optional.of(result);
     }
 
     /**
@@ -986,11 +996,13 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * The real zeros of {@code a x³ + b x² + c x + d}, of real numbers, as {@code x = t - b / (3 a)}, where
+     * The real zeros of {@code a x³ + b x² + c x + d}, with real coefficients, as {@code x = t - b / (3 a)}, where
      * {@code t³ + p t + q = 0}: if that has one real zero, by Cardano's formula with real cube roots,
-     * {@code t = ∛(-q / 2 + √D) + ∛(-q / 2 - √D)}, with {@code D = q² / 4 + p³ / 27}, and if it has three, which can't be
-     * written with real roots (the casus irreducibilis), by the trigonometric formula of Viète:
-     * {@code tₖ = 2 √(-p / 3) cos(acos(3 q / (2 p) √(-3 / p)) / 3 - 2 π k / 3)}, for {@code k = 0, 1, 2}.
+     * {@code t = u + v}, with {@code u = ∛(-q / 2 + √D)}, {@code v = ∛(-q / 2 - √D)}, and {@code D = q² / 4 + p³ / 27},
+     * and if it has three, which can't be written with real roots (the casus irreducibilis), by the trigonometric
+     * formula of Viète: {@code tₖ = 2 √(-p / 3) cos(acos(3 q / (2 p) √(-3 / p)) / 3 - 2 π k / 3)}, for
+     * {@code k = 0, 1, 2}. Of complex numbers, with one real zero, also the two others, {@code ω u + ω² v} and
+     * {@code ω² u + ω v}, for {@code ω = (-1 + √3 i) / 2}: {@code -(u + v) / 2 ± √3 i (u - v) / 2}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Cardano's_formula">Wikipedia: Cubic equation, Cardano's formula</a>
      * @see <a href="https://en.wikipedia.org/wiki/Cubic_equation#Trigonometric_solution_for_three_real_roots">Wikipedia: Cubic equation, trigonometric solution for three real roots</a>
@@ -1012,8 +1024,17 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (doubleValue(discriminant) >= 0) {
             Expression<E> minusHalfQ = new UnaryOperation<>(NEGATION, quotient(q, number(2)));
             Expression<E> root = new UnaryOperation<>(SQRT, discriminant);
-            Expression<E> t = sumOf(realCubeRoot(sumOf(minusHalfQ, root)), realCubeRoot(difference(minusHalfQ, root)));
+            Expression<E> u = realCubeRoot(sumOf(minusHalfQ, root));
+            Expression<E> v = realCubeRoot(difference(minusHalfQ, root));
+            Expression<E> t = sumOf(u, v);
             result.add(simplified(difference(t, shift)));
+            if (imaginaryUnit().isPresent() && doubleValue(discriminant) > 0) {
+                Expression<E> realPart = new UnaryOperation<>(NEGATION, quotient(t, number(2)));
+                Expression<E> imaginaryPart = product(quotient(new UnaryOperation<>(SQRT, number(3)), number(2)),
+                    new Value<>(imaginaryUnit().get()), difference(u, v));
+                result.add(simplified(difference(difference(realPart, imaginaryPart), shift)));
+                result.add(simplified(difference(sumOf(realPart, imaginaryPart), shift)));
+            }
         } else {
             Expression<E> amplitude = product(number(2), new UnaryOperation<>(SQRT, new UnaryOperation<>(NEGATION, quotient(p, number(3)))));
             Expression<E> angle = quotient(new UnaryOperation<>(ACOS, product(quotient(product(number(3), q), product(number(2), p)),
@@ -1108,8 +1129,12 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     private double doubleValue(Expression<E> expression) {
-        if (simplified(expression).eval() instanceof Scalar<?> scalar) {
+        E value = simplified(expression).eval();
+        if (value instanceof Scalar<?> scalar) {
             return scalar.doubleValue();
+        }
+        if (value instanceof AbstractComplexNumber<?, ?, ?, ?> complex && complex.getImaginary().isZero()) {
+            return complex.getReal().doubleValue();
         }
         throw new UnsupportedOperationException("Not a real number: " + ExpressionFormatter.unicode(expression));
     }

@@ -21,6 +21,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import org.meeuw.math.abstractalgebra.AdditiveMonoidElement;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
 import org.meeuw.math.abstractalgebra.ScalarField;
@@ -28,12 +29,14 @@ import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.arithmetic.ast.*;
 import org.meeuw.math.exceptions.MathException;
+import org.meeuw.math.exceptions.NoSuchOperatorException;
 import org.meeuw.math.numbers.Scalar;
 import org.meeuw.math.operators.AlgebraicBinaryOperator;
 import org.meeuw.math.operators.AlgebraicUnaryOperator;
 import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.operators.BasicFunction;
 import org.meeuw.math.operators.SpecialFunction;
+import org.meeuw.math.uncertainnumbers.Uncertain;
 
 import static org.meeuw.math.operators.BasicAlgebraicBinaryOperator.*;
 import static org.meeuw.math.operators.BasicAlgebraicUnaryOperator.*;
@@ -840,7 +843,10 @@ public final class Solver<E extends AlgebraicElement<E>> {
 
     /**
      * Whether the expression is zero: exactly, or, if it is a number that is not exact, close to it, or, if it has
-     * other variables, generically. Not if it has no value, like when a denominator is zero.
+     * other variables, generically, or, if it is not exact, like a complex number of doubles, zero within its
+     * uncertainty. Not if it has no value, like when a denominator is zero. If it can't be calculated
+     * exactly, like a cube root of a complex algebraic number that can't be written with roots, it is if its
+     * approximation is close to zero.
      */
     private static <F extends AlgebraicElement<F>> boolean vanishes(Expression<F> expression, AlgebraicStructure<F> structure) {
         Expression<F> simplified;
@@ -864,7 +870,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
             if (value instanceof Scalar<?> scalar) {
                 return Math.abs(scalar.doubleValue()) < 1e-9;
             }
+            if (value instanceof Uncertain uncertain && !uncertain.isExact() && value instanceof AdditiveMonoidElement<?> element) {
+                // like a complex number of doubles: zero within its uncertainty
+                return element.isZero();
+            }
             return Simplifier.isZero(value, structure);
+        } catch (NoSuchOperatorException notExactly) {
+            return approximation.isPresent();
         } catch (ArithmeticException e) {
             return false;
         } catch (RuntimeException noValue) {

@@ -21,5 +21,11 @@
       <groupId>org.meeuw.math</groupId>
       <artifactId>mihxil-algebra</artifactId>
     </dependency>
+    <dependency>
+      <!-- for the real algebraic numbers, of which the square roots are approximated with it -->
+      <groupId>ch.obermuhlner</groupId>
+      <artifactId>big-math</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 </project>
