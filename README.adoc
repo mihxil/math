@@ -905,7 +905,8 @@ There is also a representation in reverse Polish notation, in `org.meeuw.math.ar
 :leveloffset: 1
 
 [#_math_symbolic]
-= math symbolic <<_math_symbolic,math symbolic>>
+= math symbolic
+<<_math_symbolic,math symbolic>>
 :toc:
 
 
