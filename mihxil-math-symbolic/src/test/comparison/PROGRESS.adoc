@@ -182,7 +182,10 @@ notation, like `6.000001·10⁶`.
 * `ln(x) = 4 - x^2`: with `u = x^2` it is `u + ln(u)/2 = 4`, like `x + ln(x) = 2`. Then also `x^2 * y = 4; ln(x) + y = 1`,
 where it stops at `ln(-2 √(1 / y))`.
 * `sin(x) = y; y^2 = 1/4` uses another integer for each value of `y`, `n` and `m`, where one would do.
-* `x^10 = 3` takes 5 seconds in ℚ̄, half of the time limit. `x^7 = 2`, which gives `Root`, takes 20 ms.
+* `x^10 = 3` in ℚ̄ took 6.4 s, and now 1.1 s: the hash codes of algebraic numbers, with their minimal polynomials,
+were calculated to sort the solutions, products were calculated with fractions, and decimal values to tell whether a
+part of a complex number is an integer. What's left is mostly the basis of the field of degree 40 of `¹⁰√3` and
+`√(5/2 - √5/2)`, twice, for two of its conjugates, with the inverse of a 40×40 matrix of fractions.
 * In ℂ some solutions can be simplified: `2^(x^2) = 16` gives `-2 + 2 - √(4 - 2 i π n / ln(2))`.
 * `1 / (x^2 + 4)^(3/2)` is `x / (4 * sqrt(x^2 + 4))`.
 * `3^x * 2^y = 12; x + y = 3` gives `x = 3 - ln(9/4) / ln(3/2)`, which is 1. `ln(x * y) = 3; ln(x / y) = 1` gives `|e|`.

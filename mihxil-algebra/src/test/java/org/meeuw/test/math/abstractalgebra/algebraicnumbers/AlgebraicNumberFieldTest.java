@@ -56,6 +56,30 @@ class AlgebraicNumberFieldTest implements
     }
 
     /**
+     * Products of numbers with fractions as coefficients, calculated with integers if the minimal polynomial has integer
+     * coefficients, like {@code x³ - 2}, and with fractions if not, like {@code x³ - 3/2}:
+     * {@code (1/2 + α/3) (2/5 - α²/7) = 1/5 + 2 α / 15 - α² / 14 - α³ / 21}.
+     */
+    @Test
+    void productsWithFractions() {
+        AlgebraicNumber alpha = CUBE_ROOT;
+        AlgebraicNumber a = CUBE_ROOT_OF_TWO.element(RationalNumber.of(1, 2)).plus(alpha.times(RationalNumber.of(1, 3)));
+        AlgebraicNumber b = CUBE_ROOT_OF_TWO.element(RationalNumber.of(2, 5)).minus(alpha.times(alpha).times(RationalNumber.of(1, 7)));
+        // α³ = 2: 1/5 - 2/21 = 11/105
+        assertThat(a.times(b)).isEqualTo(CUBE_ROOT_OF_TWO.element(RationalNumber.of(11, 105))
+            .plus(alpha.times(RationalNumber.of(2, 15))).minus(alpha.times(alpha).times(RationalNumber.of(1, 14))));
+
+        AlgebraicNumberField field = AlgebraicNumberField.of(RATIONAL_POLYNOMIALS.newElement(RationalNumber.of(-3), RationalNumber.ZERO, RationalNumber.ZERO, RationalNumber.of(2)), 0);
+        AlgebraicNumber beta = field.generator();
+        AlgebraicNumber c = field.element(RationalNumber.of(1, 2)).plus(beta.times(RationalNumber.of(1, 3)));
+        AlgebraicNumber d = field.element(RationalNumber.of(2, 5)).minus(beta.times(beta).times(RationalNumber.of(1, 7)));
+        // β³ = 3/2: 1/5 - 1/14 = 9/70
+        assertThat(c.times(d)).isEqualTo(field.element(RationalNumber.of(9, 70))
+            .plus(beta.times(RationalNumber.of(2, 15))).minus(beta.times(beta).times(RationalNumber.of(1, 14))));
+        assertThat(c.times(d).doubleValue()).isCloseTo(c.doubleValue() * d.doubleValue(), within(1e-12));
+    }
+
+    /**
      * The golden ratio is a root of {@code x² - x - 1}, and {@code 1/φ = φ - 1}.
      */
     @Test

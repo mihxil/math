@@ -3179,11 +3179,12 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * From small to large, if their values can be compared, like those of real numbers, and complex numbers by their
      * real parts first, and then by their imaginary parts, like {@code Sort} of Mathematica does. By their
      * {@link Simplifier#approximation approximations}, if all have one, which, unlike their exact values, are calculated
-     * quickly, also of roots of algebraic numbers of a high degree.
+     * quickly, also of roots of algebraic numbers of a high degree. The maps are by identity, as the hash codes of
+     * algebraic numbers are those of their minimal polynomials, which take long to calculate.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     static <F extends AlgebraicElement<F>> void sort(List<Expression<F>> zeros) {
-        Map<Expression<F>, ComplexNumber> approximations = new HashMap<>();
+        Map<Expression<F>, ComplexNumber> approximations = new IdentityHashMap<>();
         for (Expression<F> zero : zeros) {
             Simplifier.approximation(zero).ifPresent(a -> approximations.put(zero, a));
         }
@@ -3193,8 +3194,8 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return;
         }
         try {
-            Map<Expression<F>, Comparable> values = new HashMap<>();
-            Map<Expression<F>, double[]> complex = new HashMap<>();
+            Map<Expression<F>, Comparable> values = new IdentityHashMap<>();
+            Map<Expression<F>, double[]> complex = new IdentityHashMap<>();
             for (Expression<F> zero : zeros) {
                 F value = zero.eval();
                 if (value instanceof Comparable comparable) {

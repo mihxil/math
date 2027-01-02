@@ -854,10 +854,41 @@ public class Polynomial<E extends AbelianRingElement<E>> implements AbelianRingE
         return (sum.bitLength() + 1) / 2.0;
     }
 
-    private static long previousPrime(long n) {
+    /**
+     * The primes below {@code 2³¹}, from large to small, as far as {@link #previousPrime} found them, so that each is
+     * tested only once, and not again for every resultant. Our choice.
+     */
+    private static long[] primes = new long[0];
+    private static int primeCount = 0;
+
+    private static synchronized long previousPrime(long n) {
+        // the primes are descending: the index of n, if it is one of them
+        int i = -1;
+        int low = 0;
+        int high = primeCount - 1;
+        while (low <= high) {
+            int mid = (low + high) >>> 1;
+            if (primes[mid] > n) {
+                low = mid + 1;
+            } else if (primes[mid] < n) {
+                high = mid - 1;
+            } else {
+                i = mid;
+                break;
+            }
+        }
+        if (i >= 0 && i + 1 < primeCount) {
+            return primes[i + 1];
+        }
         long candidate = n - 1;
         while (!BigInteger.valueOf(candidate).isProbablePrime(30)) {
             candidate--;
+        }
+        if ((primeCount == 0 && n == (1L << 31) - 1) || (i >= 0 && i == primeCount - 1)) {
+            if (primeCount == primes.length) {
+                primes = Arrays.copyOf(primes, Math.max(16, 2 * primes.length));
+            }
+            primes[primeCount++] = candidate;
         }
         return candidate;
     }

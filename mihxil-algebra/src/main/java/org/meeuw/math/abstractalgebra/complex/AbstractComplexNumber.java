@@ -227,9 +227,15 @@ public abstract class AbstractComplexNumber<
 
     /**
      * A part as a string: if it is an integer exactly, as one, like {@code 6000001}, not in scientific notation, like
-     * {@code 6.000001·10⁶}, which would suggest that it is not exact.
+     * {@code 6.000001·10⁶}, which would suggest that it is not exact. Only if it is written in scientific notation, as
+     * its value as a decimal, which is calculated for that, can take long, like that of an algebraic number of a high
+     * degree.
      */
     private static String part(Object part) {
+        String string = part.toString();
+        if (!string.contains("·10")) {
+            return string;
+        }
         if (part instanceof SizeableScalar<?, ?> scalar && !(part instanceof Uncertain uncertain && !uncertain.isExact())) {
             try {
                 BigDecimal value = scalar.bigDecimalValue();
@@ -240,7 +246,7 @@ public abstract class AbstractComplexNumber<
                 // not a finite number
             }
         }
-        return part.toString();
+        return string;
     }
 
 }

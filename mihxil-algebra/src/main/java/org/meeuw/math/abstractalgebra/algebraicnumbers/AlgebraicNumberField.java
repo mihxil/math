@@ -411,6 +411,95 @@ public class AlgebraicNumberField extends AbstractAlgebraicStructure<AlgebraicNu
         return ring(polynomial).dividedWithRemainder(ring(minimal)).remainder();
     }
 
+    /**
+     * The coefficients of the minimal polynomial, if they are all integers, lowest first; {@code null} if not, or if not
+     * calculated yet, see {@link #product}.
+     */
+    private volatile BigInteger[] integralMinimal;
+    private volatile boolean integral = true;
+
+    /**
+     * The product of two polynomials, reduced modulo the minimal polynomial, as {@link #reduce} of it. If the minimal
+     * polynomial, which is monic, has integer coefficients, with integers: both are integer polynomials divided by the
+     * least common multiple of the denominators of their coefficients, of which the integer polynomials are multiplied
+     * and reduced, which stays an integer polynomial, and then divided by the product of those, once. That is much
+     * faster than with the fractions themselves, of which each sum and product is reduced by a gcd. Our choice.
+     */
+    Polynomial<RationalNumber> product(Polynomial<RationalNumber> a, Polynomial<RationalNumber> b) {
+        BigInteger[] m = integralMinimal();
+        if (m == null || a.degree() < 0 || b.degree() < 0) {
+            return reduce(a.times(b));
+        }
+        BigInteger[] da = new BigInteger[1];
+        BigInteger[] db = new BigInteger[1];
+        BigInteger[] x = scaled(a, da);
+        BigInteger[] y = scaled(b, db);
+        BigInteger[] c = new BigInteger[x.length + y.length - 1];
+        Arrays.fill(c, BigInteger.ZERO);
+        for (int i = 0; i < x.length; i++) {
+            if (x[i].signum() == 0) {
+                continue;
+            }
+            for (int j = 0; j < y.length; j++) {
+                c[i + j] = c[i + j].add(x[i].multiply(y[j]));
+            }
+        }
+        int d = m.length - 1;
+        for (int k = c.length - 1; k >= d; k--) {
+            BigInteger top = c[k];
+            if (top.signum() == 0) {
+                continue;
+            }
+            for (int i = 0; i < d; i++) {
+                if (m[i].signum() != 0) {
+                    c[k - d + i] = c[k - d + i].subtract(top.multiply(m[i]));
+                }
+            }
+            c[k] = BigInteger.ZERO;
+        }
+        BigInteger denominator = da[0].multiply(db[0]);
+        RationalNumber[] result = new RationalNumber[Math.min(d, c.length)];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = RationalNumber.of(c[i], denominator);
+        }
+        return ring.newElement(result);
+    }
+
+    private BigInteger[] integralMinimal() {
+        if (integralMinimal == null && integral) {
+            BigInteger[] result = new BigInteger[minimal.degree() + 1];
+            for (int i = 0; i < result.length; i++) {
+                RationalNumber c = minimal.getCoefficient(i);
+                if (!c.getDenominator().equals(BigInteger.ONE)) {
+                    integral = false;
+                    return null;
+                }
+                result[i] = c.getNumerator();
+            }
+            integralMinimal = result;
+        }
+        return integralMinimal;
+    }
+
+    /**
+     * The coefficients of the polynomial times the least common multiple of their denominators, which is put in
+     * {@code denominator[0]}.
+     */
+    private static BigInteger[] scaled(Polynomial<RationalNumber> polynomial, BigInteger[] denominator) {
+        BigInteger lcm = BigInteger.ONE;
+        for (int i = 0; i <= polynomial.degree(); i++) {
+            BigInteger q = polynomial.getCoefficient(i).getDenominator();
+            lcm = lcm.divide(lcm.gcd(q)).multiply(q);
+        }
+        BigInteger[] result = new BigInteger[polynomial.degree() + 1];
+        for (int i = 0; i < result.length; i++) {
+            RationalNumber c = polynomial.getCoefficient(i);
+            result[i] = c.getNumerator().multiply(lcm.divide(c.getDenominator()));
+        }
+        denominator[0] = lcm;
+        return result;
+    }
+
     Polynomial<RationalNumber> ring(Polynomial<RationalNumber> polynomial) {
         return polynomial.getStructure().equals(ring) ? polynomial : ring.newElement(coefficients(polynomial));
     }

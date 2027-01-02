@@ -342,7 +342,7 @@ public class AlgebraicNumber extends Number implements
     @Override
     public AlgebraicNumber times(AlgebraicNumber multiplier) {
         AlgebraicNumberField f = common(multiplier);
-        return new AlgebraicNumber(f, f.reduce(in(f).polynomial.times(multiplier.in(f).polynomial)));
+        return new AlgebraicNumber(f, f.product(in(f).polynomial, multiplier.in(f).polynomial));
     }
 
     /**
