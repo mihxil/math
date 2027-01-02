@@ -1614,11 +1614,27 @@ public final class Solver<E extends AlgebraicElement<E>> {
             forms.add(squares(expanded, COS, SIN));
             forms.add(squares(expanded, SIN, COS));
         }
+        RuntimeException failed = null;
         for (Expression<E> form : forms) {
-            Optional<List<Expression<E>>> result = substitutedIn(form, unsolvable);
+            try {
+                Optional<List<Expression<E>>> result = substitutedIn(form, unsolvable);
+                if (result.isPresent()) {
+                    return result;
+                }
+            } catch (RuntimeException e) {
+                // like √x + x^(1 / 4) = 6, with the kernel √x: maybe with all powers of x
+                failed = e;
+                break;
+            }
+        }
+        for (Expression<E> form : List.of(expression, simplified(expression))) {
+            Optional<List<Expression<E>>> result = fractionalPowers(form, unsolvable);
             if (result.isPresent()) {
                 return result;
             }
+        }
+        if (failed != null) {
+            throw failed;
         }
         if (structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS, TAN, ATAN))) {
             Optional<List<Expression<E>>> tangent = tangent(Simplifier.trigExpand(expression, structure), unsolvable);
@@ -2675,22 +2691,146 @@ public final class Solver<E extends AlgebraicElement<E>> {
             : new IntPowerOperation<>(unknown, number(p));
         List<Expression<E>> result = new ArrayList<>();
         for (Expression<E> w : Simplifier.zeros(new BinaryOperation<>(SUBTRACTION, power, value), y, structure)) {
-            Optional<ComplexNumber> approximation = Simplifier.approximation(w);
-            if (approximation.isEmpty()) {
-                throw unsolvable;
-            }
-            double re = approximation.get().getReal().doubleValue();
-            double im = approximation.get().getImaginary().doubleValue();
-            double argument = Math.atan2(im, re);
-            double limit = Math.PI / q;
-            boolean principal = structure instanceof ScalarField<?, ?>
-                ? re >= 0
-                : argument > -limit + 1e-12 && argument <= limit + 1e-12;
-            if (principal) {
+            if (principal(w, q).orElseThrow(() -> unsolvable)) {
                 result.addAll(isolated(u, new IntPowerOperation<>(w, number(q)), unsolvable));
             }
         }
         return result;
+    }
+
+    /**
+     * Whether {@code w} is a principal {@code q}-th root, {@code u^(1 / q)} of some {@code u}: of real numbers, if it is
+     * not negative (a negative number has no such power), and of complex numbers, if its argument is larger than
+     * {@code -π / q}, and not larger than {@code π / q}. Empty if it has no value.
+     */
+    private Optional<Boolean> principal(Expression<E> w, long q) {
+        Optional<ComplexNumber> approximation = Simplifier.approximation(w);
+        if (approximation.isEmpty()) {
+            return Optional.empty();
+        }
+        double re = approximation.get().getReal().doubleValue();
+        double im = approximation.get().getImaginary().doubleValue();
+        double argument = Math.atan2(im, re);
+        double limit = Math.PI / q;
+        return Optional.of(structure instanceof ScalarField<?, ?>
+            ? re >= -1e-12
+            : argument > -limit + 1e-12 && argument <= limit + 1e-12);
+    }
+
+    /**
+     * The values of the variable for which the expression is zero, if it has the variable only in powers
+     * {@code x^(p / q)} of it, and in {@code √x}: with {@code t = x^(1 / L)}, for {@code L} the least common multiple of
+     * the denominators {@code q}, they are {@code t^(p L / q)}, integer powers, as {@code t} is the principal root. So
+     * it is a rational function of {@code t}, and of its zeros those that are principal roots, see {@link #principal},
+     * give {@code x = t^L}: {@code x^(1 / 3) + x^(2 / 3) = 6} is {@code t + t² = 6}, so {@code t = 2}, as {@code -3}
+     * is negative, and {@code x = 8}.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>, the same idea
+     */
+    private Optional<List<Expression<E>>> fractionalPowers(Expression<E> expression, RuntimeException unsolvable) {
+        List<long[]> exponents = new ArrayList<>();
+        if (!exponents(expression, exponents) || exponents.stream().allMatch(e -> e[1] == 1)) {
+            return Optional.empty();
+        }
+        long l = 1;
+        for (long[] exponent : exponents) {
+            l = l / BigInteger.valueOf(l).gcd(BigInteger.valueOf(exponent[1])).longValue() * exponent[1];
+        }
+        if (l > MAX_DENOMINATOR) {
+            return Optional.empty();
+        }
+        String t = fresh("t");
+        Variable<E> unknown = new Variable<>(t, () -> {
+            throw new IllegalStateException("No value for " + t);
+        });
+        Expression<E> rational = withPowers(expression, unknown, l);
+        if (hasDivision(rational)) {
+            rational = Simplifier.together(rational, structure);
+        }
+        List<Expression<E>> result = new ArrayList<>();
+        for (Expression<E> root : Simplifier.zeros(rational, t, structure)) {
+            Optional<Boolean> principal = principal(root, l);
+            if (principal.isEmpty()) {
+                return Optional.empty();
+            }
+            if (principal.get()) {
+                Expression<E> x = simplified(new IntPowerOperation<>(root, number(l)));
+                if (!result.contains(x)) {
+                    result.add(x);
+                }
+            }
+        }
+        return Optional.of(result);
+    }
+
+    /**
+     * The exponents {@code p / q} of the powers of the variable in the expression, as {@code {p, q}}: false if it has the
+     * variable in something else.
+     */
+    private boolean exponents(Expression<E> expression, List<long[]> exponents) {
+        if (isVariable(expression)) {
+            exponents.add(new long[] {1, 1});
+            return true;
+        }
+        if (!hasVariable(expression)) {
+            return true;
+        }
+        if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == SQRT && isVariable(unary.getOperand())) {
+            exponents.add(new long[] {1, 2});
+            return true;
+        }
+        if (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER)
+            && isVariable(power.getLeft()) && !hasVariable(power.getRight())) {
+            Optional<long[]> fraction = fraction(power.getRight());
+            if (fraction.isPresent()) {
+                exponents.add(fraction.get());
+                return true;
+            }
+            OptionalDouble k = realValue(power.getRight());
+            if (k.isPresent() && k.getAsDouble() == Math.rint(k.getAsDouble()) && Math.abs(k.getAsDouble()) <= 1000) {
+                exponents.add(new long[] {(long) k.getAsDouble(), 1});
+                return true;
+            }
+            return false;
+        }
+        if (expression instanceof UnaryOperation<E> unary && unary.getOperator() == NEGATION) {
+            return exponents(unary.getOperand(), exponents);
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return exponents(power.getLeft(), exponents);
+        }
+        if (expression instanceof BinaryOperation<E> binary && binary.getOperator() != POWER) {
+            return exponents(binary.getLeft(), exponents) && exponents(binary.getRight(), exponents);
+        }
+        return false;
+    }
+
+    /**
+     * The expression with its powers {@code x^(p / q)} of the variable written as {@code t^(p l / q)}.
+     */
+    private Expression<E> withPowers(Expression<E> expression, Variable<E> t, long l) {
+        if (!hasVariable(expression)) {
+            return expression;
+        }
+        List<long[]> exponent = new ArrayList<>();
+        if (isVariable(expression) || (expression instanceof UnaryOperation<E> unary && unary.getOperator() == SQRT && isVariable(unary.getOperand()))
+            || (expression instanceof BinaryOperation<E> power && (power instanceof IntPowerOperation<E> || power.getOperator() == POWER) && isVariable(power.getLeft()))) {
+            exponents(expression, exponent);
+            long k = exponent.get(0)[0] * (l / exponent.get(0)[1]);
+            return k < 0
+                ? new BinaryOperation<>(DIVISION, number(1), new IntPowerOperation<>(t, number(-k)))
+                : new IntPowerOperation<>(t, number(k));
+        }
+        if (expression instanceof UnaryOperation<E> unary) {
+            return new UnaryOperation<>(unary.getOperator(), withPowers(unary.getOperand(), t, l));
+        }
+        if (expression instanceof IntPowerOperation<E> power) {
+            return new IntPowerOperation<>(withPowers(power.getLeft(), t, l), power.getRight());
+        }
+        if (expression instanceof BinaryOperation<E> binary) {
+            return new BinaryOperation<>(binary.getOperator(), withPowers(binary.getLeft(), t, l), withPowers(binary.getRight(), t, l));
+        }
+        return expression;
     }
 
     /**

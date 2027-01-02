@@ -434,8 +434,25 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
                 poles.addAll(zerosOfFactor(factor.polynomial(), variable));
             }
         }
+        Map<Monomial<E>, E> numerator = fraction.numerator();
+        // negative powers of the variable, like x² - 3 + 1 / x², times the power of it that makes it a polynomial, of
+        // which 0 is a pole
+        Optional<Expression<E>> x = numerator.keySet().stream()
+            .flatMap(m -> m.factors().keySet().stream())
+            .filter(f -> f instanceof Variable<E> v && v.getName().equals(variable))
+            .findFirst();
+        if (x.isPresent()) {
+            long lowest = numerator.keySet().stream().mapToLong(m -> m.factors().getOrDefault(x.get(), 0L)).min().orElse(0);
+            if (lowest < 0) {
+                Monomial<E> times = Monomial.of(x.get(), -lowest);
+                Map<Monomial<E>, E> polynomial = new LinkedHashMap<>();
+                numerator.forEach((m, c) -> polynomial.put(m.times(times), c));
+                numerator = polynomial;
+                poles.add(new Value<>(zero));
+            }
+        }
         List<Expression<E>> result = new ArrayList<>();
-        for (Denominator<E> factor : split(factored(fraction.numerator())).factors()) {
+        for (Denominator<E> factor : split(factored(numerator)).factors()) {
             for (Expression<E> zero : zerosOfFactor(factor.polynomial(), variable)) {
                 if (!result.contains(zero) && !poles.contains(zero)) {
                     result.add(zero);
