@@ -79,13 +79,18 @@ of the symbols in SymPy), and Symja always gives the complex ones.
 |ℚ̄, `ComplexAlgebraicNumbers`: systems (142) |141 |117 |140 |142
 
 5+h|Integrals
-|ℝ (268) |264 |265 |261 |268
+|ℝ, written for this comparison (268) |264 |265 |261 |268
+|ℝ, independent sample (200) |128 |178 |149 |197
 |===
 
-* The problems were written for this comparison, and are not a standard benchmark. They are in
-https://github.com/mihxil/math/tree/main/mihxil-math-symbolic/src/test/comparison[src/test/comparison], with the scripts
-to run them.
+* The problems were written for this comparison, except the independent sample, and are not a standard benchmark. They
+are in https://github.com/mihxil/math/tree/main/mihxil-math-symbolic/src/test/comparison[src/test/comparison], with the
+scripts to run them.
 * mihxil-math was developed with the help of these problems, and the other systems were not, which is to its advantage.
+* The independent sample shows how much: it was drawn at random from about 1300 integrals of textbooks and articles,
+which the https://github.com/RuleBasedIntegration/MathematicaSyntaxTestSuite[Rubi] project collected, and mihxil-math is
+not improved with it. There it finds 64%, Symja 89%, SymPy 75% and Mathematica 99%. Symja has an advantage, because its
+integration is based on the rules of Rubi. For equations there is no such sample.
 * Solutions are checked by filling them in. They are complete if no system found another one. Integrals are checked by
 differentiating them numerically, also at negative `x`.
 * Of periodic equations, like `sin(x) = 1/2`, the solutions in one period are enough. `solve` of SymPy gives only those,
@@ -107,7 +112,7 @@ has more right answers there than Mathematica. If no system gives the other solu
 * Over ℂ some systems with exponentials and logarithms: `x^2 * y = 4; ln(x) + y = 1`, `2^x = y; x + ln(y) = 2`,
 `exp(x) * y = 2; x + ln(y) = 1`, `2^x * y = 12; x + ln(y) = 2 + ln(3)` and `exp(x) * exp(y) = 6; exp(x) + exp(y) = 5`
 * In ℚ̄ the system `x^2 + x + y = 5; y^2 + x + y = 7` (not within 10 seconds)
-* Integrals
+* Many integrals of others, see the independent sample above, and of those written for this comparison
 ** that need special functions: `exp(-x^2)`, `sin(x) / x`, `exp(x) / x`
 ** `exp(3*x) / (2 + exp(x))` (not within 10 seconds)
 
