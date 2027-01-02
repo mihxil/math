@@ -52,6 +52,30 @@ final class Zassenhaus {
     private static final int GOOD_PRIMES = 5;
 
     /**
+     * The first {@link #MAX_PRIMES} odd primes, {@code 3, 5, 7, ...}, by the sieve of Eratosthenes, once, rather than
+     * finding them for every polynomial again.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes">Wikipedia: Sieve of Eratosthenes</a>
+     */
+    private static final long[] ODD_PRIMES = oddPrimes(MAX_PRIMES);
+
+    private static long[] oddPrimes(int count) {
+        long[] result = new long[count];
+        // the 60th odd prime is 283, so this is large enough
+        boolean[] composite = new boolean[Math.max(64, count * 16)];
+        int found = 0;
+        for (int i = 3; found < count; i += 2) {
+            if (!composite[i]) {
+                result[found++] = i;
+                for (int j = i * i; j < composite.length; j += 2 * i) {
+                    composite[j] = true;
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
      * The largest number of products of factors that are tried. Our choice, to keep that cheap: beyond it, what
      * remains is taken as one factor.
      */
@@ -154,11 +178,9 @@ final class Zassenhaus {
         long bestPrime = 0;
         List<long[]> best = null;
         int good = 0;
-        BigInteger prime = BigInteger.TWO;
         for (int tried = 0; tried < MAX_PRIMES && good < GOOD_PRIMES; tried++) {
-            prime = prime.nextProbablePrime();
-            long p = prime.longValueExact();
-            if (lc.mod(prime).signum() == 0) {
+            long p = ODD_PRIMES[tried];
+            if (lc.mod(BigInteger.valueOf(p)).signum() == 0) {
                 continue;
             }
             long[] fp = monic(reduce(f, p), p);

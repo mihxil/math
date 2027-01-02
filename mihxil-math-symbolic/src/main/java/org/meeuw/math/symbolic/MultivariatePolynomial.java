@@ -51,6 +51,12 @@ final class MultivariatePolynomial {
     private static final int MAX_HENSEL_ATTEMPTS = 50;
 
     /**
+     * The values of the variables at which candidate factors {@code a v + b} are tried first, see {@link #factor()}:
+     * primes, so different for each variable (our choice). A variable that is not in the polynomial has no effect.
+     */
+    private static final long[] POINT = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53};
+
+    /**
      * The polynomial in one variable.
      */
     static MultivariatePolynomial of(Polynomial<RationalNumber> polynomial) {
@@ -77,12 +83,28 @@ final class MultivariatePolynomial {
     }
 
     /**
-     * The exponents of the variables of a term.
+     * The exponents of the variables of a term, with their sum, the degree of the term, which is calculated once, as
+     * the terms are compared by it very often.
      */
-    record Exponents(int[] exponents) implements Comparable<Exponents> {
+    static final class Exponents implements Comparable<Exponents> {
+        private final int[] exponents;
+        private final int degree;
+
+        Exponents(int[] exponents) {
+            this.exponents = exponents;
+            int sum = 0;
+            for (int e : exponents) {
+                sum += e;
+            }
+            this.degree = sum;
+        }
+
+        int[] exponents() {
+            return exponents;
+        }
 
         int degree() {
-            return Arrays.stream(exponents).sum();
+            return degree;
         }
 
         Exponents times(Exponents other) {
@@ -112,7 +134,7 @@ final class MultivariatePolynomial {
          */
         @Override
         public int compareTo(Exponents other) {
-            int compared = Integer.compare(other.degree(), degree());
+            int compared = Integer.compare(other.degree, degree);
             if (compared != 0) {
                 return compared;
             }
@@ -231,19 +253,64 @@ final class MultivariatePolynomial {
             }
         }
         Map.Entry<Exponents, RationalNumber> leading = divisor.leading();
-        MultivariatePolynomial remainder = this;
+        // the remainder, of which the terms are subtracted from, in the order of the terms, so its first is the leading one
+        TreeMap<Exponents, RationalNumber> remainder = new TreeMap<>(terms);
         Map<Exponents, RationalNumber> quotient = new HashMap<>();
-        while (!remainder.isZero()) {
-            Map.Entry<Exponents, RationalNumber> term = remainder.leading();
+        while (!remainder.isEmpty()) {
+            Map.Entry<Exponents, RationalNumber> term = remainder.firstEntry();
             Optional<Exponents> exponents = term.getKey().dividedBy(leading.getKey());
             if (exponents.isEmpty()) {
                 return Optional.empty();
             }
             RationalNumber coefficient = term.getValue().dividedBy(leading.getValue());
             quotient.put(exponents.get(), coefficient);
-            remainder = remainder.plus(divisor.times(new MultivariatePolynomial(variables, Map.of(exponents.get(), coefficient.negation()))));
+            for (Map.Entry<Exponents, RationalNumber> d : divisor.terms.entrySet()) {
+                Exponents product = d.getKey().times(exponents.get());
+                RationalNumber difference = remainder.getOrDefault(product, RationalNumber.ZERO).minus(d.getValue().times(coefficient));
+                if (difference.signum() == 0) {
+                    remainder.remove(product);
+                } else {
+                    remainder.put(product, difference);
+                }
+            }
         }
         return Optional.of(new MultivariatePolynomial(variables, quotient));
+    }
+
+    /**
+     * The value for these values of the variables, of which there are at least as many as variables.
+     */
+    private RationalNumber value(long[] point) {
+        if (point.length < variables) {
+            throw new IllegalArgumentException("No values for all " + variables + " variables");
+        }
+        BigInteger numerator = BigInteger.ZERO;
+        BigInteger denominator = BigInteger.ONE;
+        for (Map.Entry<Exponents, RationalNumber> term : terms.entrySet()) {
+            BigInteger product = BigInteger.ONE;
+            int[] exponents = term.getKey().exponents();
+            for (int v = 0; v < exponents.length; v++) {
+                if (exponents[v] != 0) {
+                    product = product.multiply(BigInteger.valueOf(point[v]).pow(exponents[v]));
+                }
+            }
+            RationalNumber c = term.getValue();
+            // numerator / denominator + product c
+            numerator = numerator.multiply(c.getDenominator()).add(product.multiply(c.getNumerator()).multiply(denominator));
+            denominator = denominator.multiply(c.getDenominator());
+        }
+        return RationalNumber.of(numerator, denominator);
+    }
+
+    /**
+     * The value of the polynomial with these coefficients (of {@code x⁰} first) at {@code x}, by Horner's method.
+     */
+    private static RationalNumber valueOf(List<RationalNumber> coefficients, RationalNumber x) {
+        RationalNumber result = RationalNumber.ZERO;
+        for (int i = coefficients.size() - 1; i >= 0; i--) {
+            result = result.times(x).plus(coefficients.get(i));
+        }
+        return result;
     }
 
     /**
@@ -751,10 +818,23 @@ final class MultivariatePolynomial {
             if (as.isEmpty() || bs.isEmpty() || (long) as.get().size() * bs.get().size() > MAX_CANDIDATES) {
                 continue;
             }
+            // this as a polynomial in v, with the other variables the numbers of the point
+            List<RationalNumber> image = new ArrayList<>();
+            for (MultivariatePolynomial c : coefficients) {
+                image.add(c.value(POINT));
+            }
             for (MultivariatePolynomial a : as.get()) {
                 MultivariatePolynomial av = a.times(variable(variables, v, 1));
+                RationalNumber a0 = a.value(POINT);
                 for (MultivariatePolynomial b : bs.get()) {
-                    for (MultivariatePolynomial candidate : List.of(av.plus(b), av.plus(b.times(RationalNumber.ONE.negation())))) {
+                    RationalNumber b0 = b.value(POINT);
+                    for (int sign : new int[] {1, -1}) {
+                        // if a v ± b divides it, it is 0 where a v ± b is, so also at the point, with v = ∓b / a: that is
+                        // fast, and most candidates are not divisors
+                        if (a0.signum() != 0 && valueOf(image, b0.times(RationalNumber.of(-sign)).dividedBy(a0)).signum() != 0) {
+                            continue;
+                        }
+                        MultivariatePolynomial candidate = sign > 0 ? av.plus(b) : av.plus(b.times(RationalNumber.ONE.negation()));
                         if (dividedBy(candidate).isPresent()) {
                             return Optional.of(candidate);
                         }

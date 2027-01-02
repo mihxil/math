@@ -216,18 +216,23 @@ public final class ExpressionFormatter {
     public static String format(List<? extends Equation<?>> equations, List<String> integers, Style style) {
         Writer writer = new Writer(style);
         String set = set(writer, equations.stream().map(e -> equation(writer, e)).toList());
-        if (!integers.isEmpty()) {
-            List<String> names = integers.stream().map(writer::name).toList();
-            set += switch (style) {
-                case MATHML -> Writer.mo(",") + String.join(Writer.mo(","), names) + Writer.mo("∈") + "<mi mathvariant=\"double-struck\">Z</mi>";
-                case LATEX -> ", " + String.join(", ", names) + " \\in \\mathbb{Z}";
-                default -> ", " + String.join(", ", names) + " ∈ ℤ";
-            };
-            if (style == Style.MATHML) {
-                set = Writer.row(set);
-            }
+        return math(withIntegers(writer, set, integers), style);
+    }
+
+    /**
+     * The set, followed by the integers, if there are any: {@code , n ∈ ℤ}.
+     */
+    private static String withIntegers(Writer writer, String set, List<String> integers) {
+        if (integers.isEmpty()) {
+            return set;
         }
-        return math(set, style);
+        List<String> names = integers.stream().map(writer::name).toList();
+        String result = set + switch (writer.style) {
+            case MATHML -> Writer.mo(",") + String.join(Writer.mo(","), names) + Writer.mo("∈") + "<mi mathvariant=\"double-struck\">Z</mi>";
+            case LATEX -> ", " + String.join(", ", names) + " \\in \\mathbb{Z}";
+            default -> ", " + String.join(", ", names) + " ∈ ℤ";
+        };
+        return writer.style == Style.MATHML ? Writer.row(result) : result;
     }
 
     /**
@@ -237,11 +242,22 @@ public final class ExpressionFormatter {
      * @since 1.1
      */
     public static String formatSolutions(List<? extends List<? extends Equation<?>>> solutions, Style style) {
+        return formatSolutions(solutions, List.of(), style);
+    }
+
+    /**
+     * The solutions of a system of equations, with the variables in them that are any integer, like
+     * {@code {{x = 2 + i π n / ln(2), y = 1 + i π n / ln(2)}}, n ∈ ℤ}.
+     *
+     * @param integers the names of the variables that are any integer
+     * @since 1.1
+     */
+    public static String formatSolutions(List<? extends List<? extends Equation<?>>> solutions, List<String> integers, Style style) {
         Writer writer = new Writer(style);
         List<String> sets = solutions.stream()
             .map(solution -> set(writer, solution.stream().map(e -> equation(writer, e)).toList()))
             .toList();
-        return math(set(writer, sets), style);
+        return math(withIntegers(writer, set(writer, sets), integers), style);
     }
 
     private static String set(Writer writer, List<String> elements) {

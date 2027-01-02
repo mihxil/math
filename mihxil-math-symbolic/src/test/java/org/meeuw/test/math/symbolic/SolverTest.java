@@ -490,6 +490,42 @@ class SolverTest {
         assertThat(ExpressionFormatter.formatSolutions(solutions.solutions(), ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
     }
 
+    /**
+     * Of complex numbers, systems with exponentials have the period {@code 2 π i n} in their solutions, with an integer of
+     * their own for each independent one, checked numerically for a few values of them.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "2^x * 2^y = 8; x - y = 1             | {{x = i π n / ln(2) + 2, y = i π n / ln(2) + 1}}, n ∈ ℤ",
+        "exp(x) * exp(y) = 8; x - y = 1       | {{x = i π n + ln(8) / 2 + 1 / 2, y = i π n + ln(8) / 2 - 1 / 2}}, n ∈ ℤ",
+        "exp(x) = 2; exp(y) = 3               | {{x = 2i π n + ln(2), y = 2i π m + ln(3)}}, n, m ∈ ℤ",
+        "exp(x) + exp(y) = 3; exp(x) - exp(y) = 1 | {{x = 2i π n + ln(2), y = 2i π m}}, n, m ∈ ℤ",
+        "ln(x) + ln(y) = 1; x = y             | {{x = exp(1 / 2), y = exp(1 / 2)}}",
+    })
+    void complexPeriodicSystems(String equations, String expected) {
+        List<Equation<ComplexNumber>> parsed = Arrays.stream(equations.split(";"))
+            .map(e -> AST.equation(e, ComplexNumbers.INSTANCE))
+            .toList();
+        Solver.SystemSolutions<ComplexNumber> solutions = Solver.solve(parsed, List.of("x", "y"), ComplexNumbers.INSTANCE);
+        assertThat(ExpressionFormatter.formatSolutions(solutions.solutions(), solutions.integers(), ExpressionFormatter.Style.UNICODE)).isEqualTo(expected);
+        for (List<Equation<ComplexNumber>> solution : solutions.solutions()) {
+            for (long k = -2; k <= 2; k++) {
+                for (Equation<ComplexNumber> equation : parsed) {
+                    Expression<ComplexNumber> difference = new BinaryOperation<>(BasicAlgebraicBinaryOperator.SUBTRACTION, equation.left(), equation.right());
+                    for (Equation<ComplexNumber> value : solution) {
+                        Expression<ComplexNumber> right = value.right();
+                        for (String integer : solutions.integers()) {
+                            // another value for each integer
+                            right = Simplifier.substitute(right, integer, new Value<>(ComplexNumber.real(k * (integer.equals("n") ? 1 : -1))));
+                        }
+                        difference = Simplifier.substitute(difference, ((Variable<ComplexNumber>) value.left()).getName(), right);
+                    }
+                    assertThat(Simplifier.approximation(difference).orElseThrow().abs().doubleValue()).as(solution + " for " + k + " in " + equation).isCloseTo(0, within(1e-9));
+                }
+            }
+        }
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "x + y = a; x - y = b         | {{x = a / 2 + b / 2, y = a / 2 - b / 2}}",

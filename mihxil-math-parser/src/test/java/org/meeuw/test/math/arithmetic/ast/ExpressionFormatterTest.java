@@ -524,5 +524,9 @@ class ExpressionFormatterTest {
         assertThat(ExpressionFormatter.formatSolutions(solutions, ExpressionFormatter.Style.MATHML))
             .startsWith("<math xmlns=\"" + ExpressionFormatter.MATHML_NAMESPACE + "\"><mrow><mo>{</mo><mrow><mo>{</mo>");
         assertThat(ExpressionFormatter.formatSolutions(List.<List<Equation<RealNumber>>>of(), ExpressionFormatter.Style.UNICODE)).isEqualTo("{}");
+        List<List<Equation<RealNumber>>> periodic = List.of(
+            List.of(AST.equation("x = 2 * pi * n", RealField.INSTANCE), AST.equation("y = 2 * pi * m", RealField.INSTANCE)));
+        assertThat(ExpressionFormatter.formatSolutions(periodic, List.of("n", "m"), ExpressionFormatter.Style.UNICODE)).isEqualTo("{{x = 2 π n, y = 2 π m}}, n, m ∈ ℤ");
+        assertThat(ExpressionFormatter.formatSolutions(periodic, List.of("n", "m"), ExpressionFormatter.Style.LATEX)).endsWith("\\}\\}, n, m \\in \\mathbb{Z}");
     }
 }

@@ -162,13 +162,15 @@ public class Notebook {
                 ExpressionFormatter.mathml(numeric.get()),
                 null);
         }
-        Optional<List<List<Equation<?>>>> system = system(input, structure);
+        Optional<Systems> system = system(input, structure);
         if (system.isPresent()) {
+            List<List<Equation<?>>> solutions = system.get().solutions();
+            List<String> integers = system.get().integers();
             return new Result(
-                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.UNICODE),
-                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.FORMULA),
-                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.LATEX),
-                ExpressionFormatter.formatSolutions(system.get(), ExpressionFormatter.Style.MATHML),
+                ExpressionFormatter.formatSolutions(solutions, integers, ExpressionFormatter.Style.UNICODE),
+                ExpressionFormatter.formatSolutions(solutions, integers, ExpressionFormatter.Style.FORMULA),
+                ExpressionFormatter.formatSolutions(solutions, integers, ExpressionFormatter.Style.LATEX),
+                ExpressionFormatter.formatSolutions(solutions, integers, ExpressionFormatter.Style.MATHML),
                 null);
         }
         Optional<Equations> equations = equations(input, structure);
@@ -241,7 +243,7 @@ public class Notebook {
      * {@link org.meeuw.math.symbolic.Solver#solve(List, List, AlgebraicStructure)}, written like the expressions.
      */
     @SuppressWarnings("unchecked")
-    static <E extends AlgebraicElement<E>> Optional<List<List<Equation<?>>>> system(String input, AlgebraicStructure<E> field) {
+    static <E extends AlgebraicElement<E>> Optional<Systems> system(String input, AlgebraicStructure<E> field) {
         String trimmed = input.strip();
         if (!solve(trimmed)) {
             return Optional.empty();
@@ -279,7 +281,7 @@ public class Notebook {
                 }
                 result.add(written);
             }
-            return Optional.of(result);
+            return Optional.of(new Systems(result, solutions.integers()));
         } catch (UnsupportedOperationException e) {
             throw new IllegalArgumentException(e.getMessage(), e);
         }
@@ -300,6 +302,13 @@ public class Notebook {
      * Equations, if that is what is entered: an equation, with both sides evaluated, like {@code x^2 = 5}, or its
      * solutions, {@code Solve[x^2 = 5]}, or {@code Solve[x^2 = 5, x]}, see {@link org.meeuw.math.symbolic.Solver}, written like the expressions.
      */
+    /**
+     * The solutions of a system, with the names of the variables in them that are any integer, like the {@code n} of
+     * {@code {{x = 2 + i π n / ln(2), y = 1 + i π n / ln(2)}}}.
+     */
+    record Systems(List<List<Equation<?>>> solutions, List<String> integers) {
+    }
+
     /**
      * Equations, with the names of the variables in them that are any integer, like the {@code n} of
      * {@code x = 2 π n}.

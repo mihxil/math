@@ -99,9 +99,18 @@ public final class Solver<E extends AlgebraicElement<E>> {
      *                  expressions; with an equation of a variable, if it could not be solved exactly, like
      *                  {@code x⁵ - x - 1 = 0}, and with the values of the parameters, if the solution is for those
      * @param variables the variables it is solved for
+     * @param integers  the names of the variables in them that can be any integer, like the {@code n} of
+     *                  {@code {x = 2 + i π n / ln(2), y = 1 + i π n / ln(2)}}
      * @since 1.1
      */
-    public record SystemSolutions<E extends AlgebraicElement<E>>(List<List<Equation<E>>> solutions, List<String> variables) {
+    public record SystemSolutions<E extends AlgebraicElement<E>>(List<List<Equation<E>>> solutions, List<String> variables, List<String> integers) {
+
+        /**
+         * Solutions without integers.
+         */
+        public SystemSolutions(List<List<Equation<E>>> solutions, List<String> variables) {
+            this(solutions, variables, List.of());
+        }
     }
 
     /**
@@ -153,7 +162,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
      */
     public static <F extends AlgebraicElement<F>> SystemSolutions<F> solve(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure) {
         if (equations.stream().anyMatch(e -> hasKernel(e.left(), variables, structure) || hasKernel(e.right(), variables, structure))) {
-            return new SystemSolutions<>(transcendental(equations, variables, structure, 0), variables);
+            List<String> integers = new ArrayList<>();
+            List<List<Equation<F>>> solutions = transcendental(equations, variables, structure, 0, integers);
+            // only the integers that are in the solutions
+            List<String> used = integers.stream()
+                .filter(n -> solutions.stream().flatMap(List::stream).anyMatch(e -> Simplifier.contains(e.right(), v -> v.getName().equals(n))))
+                .toList();
+            return new SystemSolutions<>(solutions, variables, used);
         }
         // the other names are parameters, after the variables, so lowest in the order
         List<String> names = new ArrayList<>(variables);
@@ -299,12 +314,14 @@ public final class Solver<E extends AlgebraicElement<E>> {
      * {@code 2^x + 2^y = 6} and {@code x + y = 3}, with {@code x = 3 - y}, are {@code 2^(3 - y) + 2^y = 6}, so
      * {@code {x = 1, y = 2}} and {@code {x = 2, y = 1}}. Every solution is checked in the equations themselves, so that,
      * of real numbers, there are none with a logarithm of a negative number, and none with the wrong sign in an absolute
-     * value. The unknowns and how it solves again are our choice.
+     * value. The unknowns and how it solves again are our choice. Of complex numbers, {@code exp(u) = c} is
+     * {@code u = ln(c) + 2 π i n}, for any integer {@code n}, and each time it is inverted with another integer, which is
+     * added to the integers; the integers of equations in one variable are too.
      *
      * @see <a href="https://en.wikipedia.org/wiki/System_of_polynomial_equations">Wikipedia: System of polynomial equations</a>
      * @see <a href="https://en.wikipedia.org/wiki/Integration_by_substitution">Wikipedia: Integration by substitution</a>, the same idea
      */
-    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> transcendental(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure, int depth) {
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> transcendental(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure, int depth, List<String> integers) {
         if (depth > MAX_TRANSCENDENTAL_DEPTH) {
             throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
         }
@@ -313,9 +330,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
             .toList();
         List<List<Equation<F>>> result = new ArrayList<>();
         if (variables.size() == 1) {
-            result.addAll(inOneVariable(relevant, variables.get(0), structure));
+            result.addAll(inOneVariable(relevant, variables.get(0), structure, integers));
         } else {
-            result.addAll(bySubstitution(relevant, variables, structure, depth));
+            result.addAll(bySubstitution(relevant, variables, structure, depth, integers));
         }
         // checked in the equations themselves
         List<List<Equation<F>>> checked = new ArrayList<>();
@@ -356,9 +373,9 @@ public final class Solver<E extends AlgebraicElement<E>> {
 
     /**
      * The solutions of equations in one variable: those of the first that can be solved, that are solutions of the
-     * others too.
+     * others too. Their integers are renamed to ones that are not in the integers yet, and added to them.
      */
-    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> inOneVariable(List<Equation<F>> equations, String variable, AlgebraicStructure<F> structure) {
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> inOneVariable(List<Equation<F>> equations, String variable, AlgebraicStructure<F> structure, List<String> integers) {
         RuntimeException unsolvable = null;
         for (Equation<F> equation : equations) {
             Set<String> names = new HashSet<>();
@@ -369,9 +386,13 @@ public final class Solver<E extends AlgebraicElement<E>> {
             }
             try {
                 Solutions<F> solutions = solve(equation, variable, structure);
+                Map<String, Expression<F>> renamed = new LinkedHashMap<>();
+                for (String n : solutions.integers()) {
+                    renamed.put(n, newInteger(integers, names));
+                }
                 List<List<Equation<F>>> result = new ArrayList<>();
                 for (Equation<F> solution : solutions.equations()) {
-                    result.add(List.of(solution));
+                    result.add(List.of(new Equation<>(solution.left(), substitute(solution.right(), renamed))));
                 }
                 return result;
             } catch (RuntimeException e) {
@@ -385,7 +406,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
         return List.of(List.of());
     }
 
-    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> bySubstitution(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure, int depth) {
+    private static <F extends AlgebraicElement<F>> List<List<Equation<F>>> bySubstitution(List<Equation<F>> equations, List<String> variables, AlgebraicStructure<F> structure, int depth, List<String> integers) {
         Map<Expression<F>, Variable<F>> kernels = new LinkedHashMap<>();
         Map<Expression<F>, Variable<F>> constants = new LinkedHashMap<>();
         List<Equation<F>> replaced = new ArrayList<>();
@@ -418,7 +439,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
                     // like x = 4 - |x|: an equation of it
                     rest.add(new Equation<>(e.left(), value));
                 } else if (e.left() instanceof Variable<F> v && back.containsKey(v.getName())) {
-                    rest.add(inverted(back.get(v.getName()), value, variables, structure));
+                    rest.add(inverted(back.get(v.getName()), value, variables, structure, integers));
                 } else {
                     // a polynomial that could not be solved exactly
                     rest.add(new Equation<>(substitute(e.left(), back), substitute(e.right(), back)));
@@ -444,7 +465,7 @@ public final class Solver<E extends AlgebraicElement<E>> {
             } else if (remaining.size() == variables.size() && remainingEquations.stream().allMatch(e -> equations.stream().anyMatch(o -> same(o, e, structure)))) {
                 throw new UnsupportedOperationException("Can't solve " + equations + " exactly");
             } else {
-                further = transcendental(remainingEquations, remaining, structure, depth + 1);
+                further = transcendental(remainingEquations, remaining, structure, depth + 1, integers);
             }
             for (List<Equation<F>> f : further) {
                 Map<String, Expression<F>> values = new LinkedHashMap<>();
@@ -478,19 +499,31 @@ public final class Solver<E extends AlgebraicElement<E>> {
     /**
      * {@code f(u) = value}, with the inverse of {@code f} if the value is a number: {@code u = ln(c)} for {@code exp(u)},
      * {@code u = exp(c)} for {@code ln(u)}, {@code u = ln(c) / ln(a)} for {@code aᵘ}, and {@code u² = c²} for {@code |u|}.
+     * Of complex numbers, {@code ln(c)} is {@code ln(c) + 2 π i n}, with a new integer {@code n}, which is added to the
+     * integers.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Complex_logarithm">Wikipedia: Complex logarithm</a>
      */
-    private static <F extends AlgebraicElement<F>> Equation<F> inverted(Expression<F> kernel, Expression<F> value, List<String> variables, AlgebraicStructure<F> structure) {
+    private static <F extends AlgebraicElement<F>> Equation<F> inverted(Expression<F> kernel, Expression<F> value, List<String> variables, AlgebraicStructure<F> structure, List<String> integers) {
         if (Simplifier.contains(value, v -> variables.contains(v.getName()))) {
             return new Equation<>(kernel, value);
         }
+        Set<String> names = new HashSet<>(variables);
+        variables(kernel, structure, names);
+        variables(value, structure, names);
+        Supplier<Expression<F>> logarithm = () -> {
+            Expression<F> ln = new UnaryOperation<>(LN, value);
+            Optional<Expression<F>> period = period(structure, () -> newInteger(integers, names));
+            return period.<Expression<F>>map(p -> new BinaryOperation<>(ADDITION, ln, p)).orElse(ln);
+        };
         if (kernel instanceof UnaryOperation<F> unary && unary.getOperator() == EXP) {
-            return new Equation<>(unary.getOperand(), new UnaryOperation<>(LN, value));
+            return new Equation<>(unary.getOperand(), logarithm.get());
         }
         if (kernel instanceof UnaryOperation<F> unary && unary.getOperator() == LN) {
             return new Equation<>(unary.getOperand(), new UnaryOperation<>(EXP, value));
         }
         if (kernel instanceof BinaryOperation<F> power && (power instanceof IntPowerOperation<F> || power.getOperator() == POWER)) {
-            return new Equation<>(power.getRight(), new BinaryOperation<>(DIVISION, new UnaryOperation<>(LN, value), new UnaryOperation<>(LN, power.getLeft())));
+            return new Equation<>(power.getRight(), new BinaryOperation<>(DIVISION, logarithm.get(), new UnaryOperation<>(LN, power.getLeft())));
         }
         if (kernel instanceof FunctionApplication<F> application && application.getFunction() == BasicFunction.ABS) {
             Expression<F> two = new Value<>(Simplifier.integer(2, structure));
@@ -530,6 +563,46 @@ public final class Solver<E extends AlgebraicElement<E>> {
             return new FunctionApplication<>(application.getFunction(), kernelsReplaced(application.getArgument(), variables, kernels, constants, structure));
         }
         return expression;
+    }
+
+    /**
+     * Of complex numbers, {@code 2 π i n}, the period of the exponential function, with {@code n} the integer that is
+     * supplied; empty of other numbers.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Exponential_function#Complex_plane">Wikipedia: Exponential function, complex plane</a>
+     */
+    @SuppressWarnings("unchecked")
+    private static <F extends AlgebraicElement<F>> Optional<Expression<F>> period(AlgebraicStructure<F> structure, Supplier<Expression<F>> integer) {
+        if (structure instanceof ScalarField<?, ?> || !(structure instanceof AbstractComplexNumbers<?, ?, ?, ?> complexNumbers)) {
+            return Optional.empty();
+        }
+        Optional<F> pi = structure.getConstant("pi");
+        if (pi.isEmpty()) {
+            return Optional.empty();
+        }
+        Expression<F> twoPiI = new BinaryOperation<>(MULTIPLICATION, new Value<>(Simplifier.integer(2, structure)),
+            new BinaryOperation<>(MULTIPLICATION, new Variable<>("pi", pi::get), new Value<>((F) complexNumbers.i())));
+        return Optional.of(new BinaryOperation<>(MULTIPLICATION, twoPiI, integer.get()));
+    }
+
+    /**
+     * An integer with a name that is not one of the integers yet, nor one of the names, which is added to the integers.
+     */
+    private static <F extends AlgebraicElement<F>> Expression<F> newInteger(List<String> integers, Set<String> names) {
+        String name = INTEGERS.stream()
+            .filter(n -> !integers.contains(n) && !names.contains(n))
+            .findFirst()
+            .orElseGet(() -> {
+                for (int i = 1; ; i++) {
+                    if (!integers.contains("n" + i) && !names.contains("n" + i)) {
+                        return "n" + i;
+                    }
+                }
+            });
+        integers.add(name);
+        return new Variable<>(name, () -> {
+            throw new IllegalStateException(name + " is any integer");
+        });
     }
 
     private static <F extends AlgebraicElement<F>> Variable<F> unknown(String name) {
