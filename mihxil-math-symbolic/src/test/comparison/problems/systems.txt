@@ -197,3 +197,14 @@ sys|2^x + y = 10; y = 2^(x + 1) - 2#x,y
 sys|exp(x) = 2*y; x + y = 3#x,y
 sys|ln(x + y) = 1; x - y = 2#x,y
 sys|sin(x) = cos(y); x + y = 1#x,y
+# new on 2027-01-02, tenth time
+sys|x^2 + y^2 = 20; x - y = 2#x,y
+sys|x^3 - y^3 = 56; x - y = 2#x,y
+sys|x*y = 10; y*z = 15; x*z = 6#x,y,z
+sys|x^2 + y = 3; y^2 - x^2 = 3#x,y
+sys|1 / x + 1 / y = 5; 1 / x - 1 / y = 1#x,y
+sys|sqrt(x) + sqrt(y) = 7; x - y = 7#x,y
+sys|exp(x) * exp(y) = 6; exp(x) + exp(y) = 5#x,y
+sys|ln(x) + 2*ln(y) = 4; ln(x) - ln(y) = 1#x,y
+sys|y = x * exp(x); y = 2*x#x,y
+sys|tan(x) = 1; x + y = 2#x,y

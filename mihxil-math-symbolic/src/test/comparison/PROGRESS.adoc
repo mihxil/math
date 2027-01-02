@@ -26,6 +26,7 @@ problems that were new in that round, which say more about how good it is at pro
 |2027-01-02 |`07df3389c` |258 of 264 (17 of 18) |163 of 163 (10 of 10) |210 of 220 (13 of 16)
 |2027-01-02 |`ae7420b04` |277 of 282 (16 of 18) |172 of 173 (9 of 10) |226 of 236 (12 of 16)
 |2027-01-02 |`1252ac12b` |293 of 300 (16 of 18) |185 of 185 (10 of 10) |242 of 252 (15 of 16)
+|2027-01-02 |`a1801fc3d` |314 of 318 (17 of 18) |195 of 195 (10 of 10) |264 of 268 (15 of 16)
 |===
 
 Over the (complex) algebraic numbers, ℚ̄:
@@ -81,6 +82,10 @@ problems of that round, if there were any.
 |2027-01-02 |`1252ac12b` |𝔸ᵣ |134 of 135 (8 of 9) |136 of 136 (6 of 6)
 |2027-01-02 |`1252ac12b` |ℂ |283 of 291 (16 of 18) |178 of 182 (10 of 10)
 |2027-01-02 |`1252ac12b` |ℚ̄ |134 of 135 (8 of 9) |135 of 136 (6 of 6)
+|2027-01-02 |`a1801fc3d` |ℝ |314 of 318 (17 of 18) |195 of 195 (10 of 10)
+|2027-01-02 |`a1801fc3d` |𝔸ᵣ |143 of 144 (8 of 9) |142 of 142 (6 of 6)
+|2027-01-02 |`a1801fc3d` |ℂ |302 of 309 (17 of 18) |187 of 192 (9 of 10)
+|2027-01-02 |`a1801fc3d` |ℚ̄ |143 of 144 (8 of 9) |141 of 142 (6 of 6)
 |===
 
 The new problems of `a6ec7de3`, for all systems:
@@ -208,6 +213,22 @@ in the totals:
 Over ℂ Mathematica gives `y = 1 - x` for `sin(x) = cos(y); x + y = 1`, which is wrong, with a warning that solutions
 may be missing.
 
+The new problems of `a1801fc3d`, for all systems:
+
+[cols="3,>1,>1,>1,>1"]
+|===
+| |mihxil-math |Symja |SymPy |Mathematica
+
+|Equations (18), over ℝ |17 |14 |17 |18
+|Equations (18), over ℂ |17 |13 |16 |17
+|Systems of equations (10), over ℝ |10 |9 |10 |10
+|Systems of equations (10), over ℂ |9 |9 |10 |9
+|Integrals (16), over ℝ |15 |15 |16 |16
+|===
+
+In `a1801fc3d`, after the helpers for polynomials were shared, greatest common divisors are 10 to 25% faster (in 3
+variables, of degree 30: 16 ms instead of 21 ms), and factoring is 5 to 10% faster. Gröbner bases are as fast as before.
+
 `∫ x exp(x^2)` became slower in `2d73f990a`, from 95 to 1200 ms, `∫ x^2 exp(x^3)` from 13 to 1900 ms, and `∫ x ln(x)^3`
 from 40 to 400 ms, and `∫ x cos(ln(x))` was not found in time in `ae7420b04`. In `1252ac12b` they are as fast as before. Other
 speeds are the same.
@@ -280,6 +301,12 @@ notation, like `6.000001·10⁶`.
 
 == Ideas
 
+* `∫ exp(3 x) / (c + exp(x))` is not finished in 10 s, while `exp(2 x) / (c + exp(x))` takes 20 ms: substitute
+`u = exp(x)` first, which gives `u^2 / (c + u)`.
+* `(2*x + 1)^(1/3) + 1 = x` is not solved, but `(2*x + 1)^(1/3) = x - 1` is: isolate the root before raising to a power.
+* In ℂ `exp(x) * exp(y) = 6; exp(x) + exp(y) = 5` is not solved: `6 exp(2 π i n - y) + exp(y) = 5` is left, where
+`exp(2 π i n - y)` is `exp(-y)`.
+* In ℝ `sinh(x) = 12/5` gives `ln(25 / 5)`, which is `ln(5)`, as it is in ℂ.
 * `5^(x^2 - 3*x) = 1/25` in ℂ has `ln(25)` next to `ln(5)`: `ln(25)` could be `2 ln(5)`.
 * In ℂ `x^2 * ln(x) = 2*x^2 - 1` and `x * exp(x^2) = 2` are not solved: with `u = x²`, `ln(x)` is `ln(u) / 2` only for
 some `x`, and `u exp(2 u) = 4` has a solution for every branch of the Lambert W function, of which the square roots must
@@ -294,7 +321,7 @@ substitutions that lead back to the same integral. Most of what is left is tryin
 `GaloisField`, and the fractions of `Simplifier` are `RationalNumber`s, instead of `BigInteger[]{numerator, denominator}`.
 * `∫ exp(x) ln(2 + exp(x))` has a superfluous constant, `- 2`.
 * `x^2 + x + y = 5; y^2 + x + y = 7` takes 2 s in ℝ, 7 s in ℂ, and is not finished in ℚ̄. A `Root` would be shorter.
-* `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 4 s.
+* `sqrt(x + 1) + sqrt(x + 6) = sqrt(7*x + 4)` takes 3 s.
 * cyclic-6 is not finished in 10 s, and takes Mathematica 0.6 s. katsura-5 takes 0.7 s, and Mathematica 0.1 s.
 * `sin(x)^2 = y; cos(x)^2 = 3*y` gives every solution twice, with `n` and with `m`. And `y` is not simplified: it is
 `cos(2 π n + π / 6)² / 3`, which is `1/4`.
