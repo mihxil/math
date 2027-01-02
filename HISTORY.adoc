@@ -62,6 +62,8 @@ link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc[release notes].
 
  The real branches of the Lambert W function, `SpecialFunction.LAMBERTW` and `SpecialFunction.LAMBERTWM1` (`lambertw(x)` and `lambertwm1(x)` in expressions of real numbers, written as `W(x)` and `W₋₁(x)`), and, in `mihxil-math-parser`, `Root[α^5 - α - 1, 1]`, a root of a polynomial by its number (`Root`), like `Root` of Mathematica.
 
+ The notebook of the demo, and `NotebookCli`, can also calculate with complex numbers (`complex`), in which `i` is the imaginary unit, numbers are folded (`(1 + 2 i)^2` is `-3 + 4 i`), and written as `a + b i`, with simple fractions (`i / 2`), and with the real algebraic numbers (`real-algebraic`), which are exact, but without `i`. Of complex numbers, `Solve` gives all `n` roots of `xⁿ = c`, with the sines and cosines of the roots of unity (so `x^3 = 2` has three), and the complex roots of quadratics (`x^2 + 2 x + 5 = 0` has `x = -1 ± 2 i`); the square root of a negative number is `i` times a real one (`sqrt(-8)` is `2 i √2`), and other roots of positive numbers are simplified like those of real numbers (`16^(1 / 4)` is `2`). `N` gives the values of complex numbers, also of a `Root`. `RealAlgebraicNumbers` has the operator `SQRT`, of which the value is exact (`AlgebraicNumber` is an `ExactSquareRootElement`, so `sqrt(8)` is `2 √2`).
+
  See the link:https://github.com/mihxil/math/blob/main/RELEASE-NOTES.adoc#_1_1[release notes] for upgrading.
 
 | 1.0

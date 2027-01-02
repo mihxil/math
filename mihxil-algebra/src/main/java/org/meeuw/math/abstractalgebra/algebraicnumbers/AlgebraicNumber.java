@@ -23,6 +23,7 @@ import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.NonAlgebraic;
 import org.meeuw.math.NonExact;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
+import org.meeuw.math.abstractalgebra.ExactSquareRootElement;
 import org.meeuw.math.abstractalgebra.Ordered;
 import org.meeuw.math.abstractalgebra.ScalarFieldElement;
 import org.meeuw.math.abstractalgebra.bigdecimals.BigDecimalElement;
@@ -50,7 +51,8 @@ import static org.meeuw.math.abstractalgebra.polynomial.PolynomialRing.RATIONAL_
 public class AlgebraicNumber extends Number implements
     ScalarFieldElement<AlgebraicNumber, BigDecimalElement>,
     SignedNumber<AlgebraicNumber>,
-    Ordered<AlgebraicNumber> {
+    Ordered<AlgebraicNumber>,
+    ExactSquareRootElement<AlgebraicNumber> {
 
     private final AlgebraicNumberField field;
     private final Polynomial<RationalNumber> polynomial;
@@ -171,6 +173,18 @@ public class AlgebraicNumber extends Number implements
      */
     public AlgebraicNumber squareRoot() {
         return realRoot(2);
+    }
+
+    /**
+     * The same as {@link #squareRoot()}, so that {@code sqrt} of the {@link RealAlgebraicNumbers real algebraic numbers}
+     * is exact: {@code √8} is {@code 2 √2}.
+     *
+     * @throws IllegalSqrtException if it is negative
+     * @since 1.1
+     */
+    @Override
+    public AlgebraicNumber exactSqrt() {
+        return squareRoot();
     }
 
     /**

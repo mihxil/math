@@ -25,6 +25,7 @@ import org.meeuw.math.abstractalgebra.*;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
 import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumberField;
 import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
@@ -478,7 +479,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         if (degree == 2) {
             E discriminant = SUBTRACTION.apply(MULTIPLICATION.apply(c.get(1), c.get(1)),
                 MULTIPLICATION.apply(integer(BigInteger.valueOf(4)), MULTIPLICATION.apply(c.get(0), c.get(2))));
-            if (isNegative(discriminant)) {
+            if (structure instanceof ScalarField<?, ?> && isNegative(discriminant)) {
+                // of real numbers none, of complex numbers two, with the square root of a negative number
                 return List.of();
             }
             Expression<E> minusB = new Value<>(NEGATION.apply(c.get(1)));
@@ -496,6 +498,10 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             binomial &= isZero(c.get(i));
         }
         if (binomial) {
+            Optional<List<Expression<E>>> complex = complexBinomial(c);
+            if (complex.isPresent()) {
+                return complex.get();
+            }
             // x = ⁿ√(-c₀ / cₙ)
             boolean negative = isNegative(c.get(0)) == isNegative(c.get(degree));
             if (negative && degree % 2 == 0) {
@@ -829,6 +835,45 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
         }
         return rootObjects(polynomial, variable)
             .orElseThrow(() -> new UnsupportedOperationException("Can't solve " + ExpressionFormatter.unicode(expression(polynomial)) + " = 0 for " + variable + " exactly"));
+    }
+
+    /**
+     * Of complex numbers with sines and cosines, the {@code n} zeros of {@code cₙ xⁿ + c₀}, with real coefficients:
+     * {@code ⁿ√|c₀ / cₙ|} times the {@code n}-th roots of {@code ±1}, {@code cos(2 π k / n) + i sin(2 π k / n)}, or
+     * {@code cos((2 k + 1) π / n) + i sin((2 k + 1) π / n)}, of which the sines and cosines are calculated if they can
+     * be. Empty otherwise, like of real numbers, or of the algebraic numbers, in which they are found otherwise.
+     *
+     * @see <a href="https://en.wikipedia.org/wiki/Root_of_unity">Wikipedia: Root of unity</a>
+     */
+    private Optional<List<Expression<E>>> complexBinomial(List<E> c) {
+        int n = c.size() - 1;
+        if (imaginaryUnit().isEmpty() || !structure.getSupportedUnaryOperators().containsAll(List.of(SIN, COS)) || pi().isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<BigInteger[]> c0 = rational(c.get(0));
+        Optional<BigInteger[]> cn = rational(c.get(n));
+        if (c0.isEmpty() || cn.isEmpty()) {
+            return Optional.empty();
+        }
+        // xⁿ = r, with r = -c₀ / cₙ
+        boolean negative = (c0.get()[0].signum() * cn.get()[0].signum()) > 0;
+        Expression<E> r = new BinaryOperation<>(DIVISION, new Value<>(c.get(0)), new Value<>(c.get(n)));
+        Expression<E> absolute = negative ? r : new UnaryOperation<>(NEGATION, r);
+        Expression<E> root = simplified(new BinaryOperation<>(POWER, absolute,
+            new BinaryOperation<>(DIVISION, new Value<>(one), new Value<>(integer(BigInteger.valueOf(n))))));
+        Expression<E> i = new Value<>(imaginaryUnit().orElseThrow());
+        List<Expression<E>> result = new ArrayList<>();
+        for (int k = 0; k < n; k++) {
+            // the angle, as a multiple of π: 2 k / n, or (2 k + 1) / n
+            Expression<E> angle = new BinaryOperation<>(MULTIPLICATION,
+                new BinaryOperation<>(DIVISION, new Value<>(integer(BigInteger.valueOf(negative ? 2L * k + 1 : 2L * k))), new Value<>(integer(BigInteger.valueOf(n)))),
+                pi().get());
+            Expression<E> unity = new BinaryOperation<>(ADDITION, new UnaryOperation<>(COS, angle),
+                new BinaryOperation<>(MULTIPLICATION, i, new UnaryOperation<>(SIN, angle)));
+            result.add(simplified(new BinaryOperation<>(MULTIPLICATION, root, unity)));
+        }
+        Solver.sort(result);
+        return Optional.of(result);
     }
 
     /**
@@ -2279,14 +2324,16 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     }
 
     /**
-     * Whether square roots, also of negative numbers, can be calculated exactly, like those of the algebraic numbers.
+     * Whether square roots, also of negative numbers, can be calculated exactly, like those of the algebraic numbers:
+     * in the structure, and not, like of the real algebraic numbers, in its completion.
      */
     private boolean exactRoots() {
         if (!structure.getSupportedUnaryOperators().contains(SQRT) || !negatable) {
             return false;
         }
         try {
-            return acceptable(SQRT.apply(NEGATION.apply(one)));
+            E root = SQRT.apply(NEGATION.apply(one));
+            return structure.getElementClass().isInstance(root) && acceptable(root);
         } catch (RuntimeException e) {
             return false;
         }
@@ -3216,7 +3263,8 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      *     {@code √(x³) = |x| √x}; the absolute value is left out if {@code k} is even, or the factor can't be negative,
      *     like {@code √(x⁴) = x²}. That is not so for complex numbers: {@code √((-1)²)} is not {@code -1}.</li>
      * </ul>
-     * Of complex numbers, the root of a negative number is the principal one: {@code √(-8) = 2 √(-2)}.
+     * Of complex numbers, the root of a negative number is the principal one: {@code √(-8) = 2 i √2}, or, if there is
+     * no {@code i}, {@code 2 √(-2)}.
      *
      * @see <a href="https://en.wikipedia.org/wiki/Nth_root#Simplified_form_of_a_radical_expression">Wikipedia: Nth root, Simplified form of a radical expression</a>
      */
@@ -3249,6 +3297,11 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
             BigInteger[] square = squareFactor(numerator.abs().multiply(denominator));
             outside = fraction(square[0], denominator);
+            if (numerator.signum() < 0 && imaginaryUnit().isPresent()) {
+                // √(-r) = i √r, the principal root
+                outside = times(outside, constant(imaginaryUnit().get()));
+                numerator = numerator.negate();
+            }
             inside = constant(integer(numerator.signum() < 0 ? square[1].negate() : square[1]));
         } else {
             inside = constant(coefficient);
@@ -3322,7 +3375,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
      *     {@code cᵏ ᵠ√(cʳ)}, for {@code p = k q + r}, with the {@code q}-th powers taken out of the root, see
      *     {@link #rootOf(BigInteger, BigInteger, int)}: {@code 16^(1 / 3) = 2 ∛2}, and {@code 2^(4 / 3) = 2 ∛2}. Not
      *     of a negative number, of which such a power is not a real number, as it is calculated: {@code (-8)^(1 / 3)}
-     *     stays what it is.</li>
+     *     stays what it is. The same of complex numbers, of which it is then the principal root.</li>
      * </ul>
      * A power {@code 1 / 2} of other numbers is a {@link #root(Map) square root}.
      *
@@ -3343,7 +3396,7 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
             }
         }
         Optional<BigInteger[]> rational = fractionOf(base);
-        if (n == 2 || !divisible || !(structure instanceof ScalarField<?, ?>) || rational.isEmpty()) {
+        if (n == 2 || !divisible || !(structure instanceof ScalarField<?, ?> || imaginaryUnit().isPresent()) || rational.isEmpty()) {
             return Optional.empty();
         }
         BigInteger a = rational.get()[0];
@@ -3729,6 +3782,15 @@ public final class Simplifier<E extends AlgebraicElement<E>> {
     /**
      * The constant {@code π} of the structure, if it has one.
      */
+    /**
+     * The imaginary unit {@code i}, if the structure is one of complex numbers (that are not real ones).
+     */
+    @SuppressWarnings("unchecked")
+    private Optional<E> imaginaryUnit() {
+        return structure instanceof AbstractComplexNumbers<?, ?, ?, ?> complexNumbers && !(structure instanceof ScalarField<?, ?>)
+            ? Optional.of((E) complexNumbers.i()) : Optional.empty();
+    }
+
     private Optional<Expression<E>> pi() {
         return structure.getConstant("pi").map(value -> new Variable<>("pi", () -> value));
     }

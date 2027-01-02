@@ -19,19 +19,26 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.meeuw.configuration.ConfigurationService;
 import org.meeuw.math.abstractalgebra.AlgebraicElement;
 import org.meeuw.math.abstractalgebra.AlgebraicStructure;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.AlgebraicNumber;
+import org.meeuw.math.abstractalgebra.algebraicnumbers.RealAlgebraicNumbers;
+import org.meeuw.math.abstractalgebra.complex.AbstractComplexNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumber;
 import org.meeuw.math.abstractalgebra.complex.ComplexAlgebraicNumbers;
 import org.meeuw.math.abstractalgebra.complex.ComplexNumber;
+import org.meeuw.math.abstractalgebra.complex.ComplexNumbers;
 import org.meeuw.math.abstractalgebra.reals.DoubleElement;
 import org.meeuw.math.abstractalgebra.reals.RealField;
 import org.meeuw.math.abstractalgebra.reals.RealNumber;
 import org.meeuw.math.arithmetic.ast.*;
+import org.meeuw.math.operators.BasicAlgebraicBinaryOperator;
+import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.symbolic.*;
 import org.meeuw.math.text.configuration.UncertaintyConfiguration;
 
@@ -77,6 +84,8 @@ public class Notebook {
      */
     public static final Map<String, AlgebraicStructure<?>> FIELDS = Map.of(
         "real", RealField.INSTANCE,
+        "complex", ComplexNumbers.INSTANCE,
+        "real-algebraic", RealAlgebraicNumbers.INSTANCE,
         "algebraic", ComplexAlgebraicNumbers.INSTANCE
     );
 
@@ -90,7 +99,8 @@ public class Notebook {
 
     /**
      * @param input what is entered, like {@code D[x^2 * sin(x), x]}
-     * @param field the field of the expressions: {@code real} (the default), or {@code algebraic}, see {@link #FIELDS}
+     * @param field the field of the expressions: {@code real} (the default), {@code complex}, {@code real-algebraic},
+     *              or {@code algebraic}, see {@link #FIELDS}
      * @return a JSON object with the result as MathML ({@code mathml}), in unicode ({@code text}), and as a formula that can be
      * entered again ({@code formula}), see {@link ExpressionFormatter}; or, of {@code Plot[...]}, with the plot as SVG
      * ({@code svg}), and what it is of ({@code text}), see {@link #plot(String, AlgebraicStructure)}
@@ -191,14 +201,15 @@ public class Notebook {
     }
 
     /**
-     * Of the algebraic numbers, if {@code N[expression]} is entered on its own: the value of the expression as a complex
-     * number of doubles, see {@link Simplifier#approximation}, as it can't be an algebraic number.
+     * Of other numbers than the real ones, if {@code N[expression]} is entered on its own: the value of the expression
+     * as a complex number of doubles, see {@link Simplifier#approximation}, as it can't be an algebraic number, and may
+     * be a root of a polynomial, like {@code Root[α⁵ - α - 1, 2]}.
      *
      * @throws IllegalArgumentException if it has no such value, like if it has a variable
      */
     static Optional<Expression<ComplexNumber>> numeric(String input, AlgebraicStructure<?> field) {
         Matcher function = FUNCTION.matcher(input.strip());
-        if (field != ComplexAlgebraicNumbers.INSTANCE || !function.matches() || !function.group(1).equals("N")) {
+        if (field == RealField.INSTANCE || !function.matches() || !function.group(1).equals("N")) {
             return Optional.empty();
         }
         List<String> arguments = arguments(function.group(2));
@@ -396,8 +407,94 @@ public class Notebook {
         if (field == ComplexAlgebraicNumbers.INSTANCE) {
             return AlgebraicNumbers.written((Expression<ComplexAlgebraicNumber>) expression);
         }
+        if (field == RealAlgebraicNumbers.INSTANCE) {
+            // with roots, like 2 √2, and not as decimals
+            return valuesWritten(expression, number -> AlgebraicNumbers.written((AlgebraicNumber) number));
+        }
+        if (field == ComplexNumbers.INSTANCE) {
+            return valuesWritten(expression, number -> complexWritten((ComplexNumber) number));
+        }
         return expression;
     }
+
+    /**
+     * The expression, with every number in it written as the expression that {@code written} makes of it. Only to be
+     * formatted, as the numbers of those expressions can be of another structure.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Expression<?> valuesWritten(Expression<?> expression, Function<Object, Expression<?>> written) {
+        if (expression instanceof Value<?> value) {
+            return written.apply(value.getValue());
+        }
+        if (expression instanceof IntPowerOperation power) {
+            return new IntPowerOperation(valuesWritten(power.getLeft(), written), power.getRight(), power.getMaxExponent());
+        }
+        if (expression instanceof BinaryOperation binary) {
+            return new BinaryOperation(binary.getOperator(), valuesWritten(binary.getLeft(), written), valuesWritten(binary.getRight(), written));
+        }
+        if (expression instanceof UnaryOperation unary) {
+            return new UnaryOperation(unary.getOperator(), valuesWritten(unary.getOperand(), written));
+        }
+        if (expression instanceof FunctionApplication application) {
+            return new FunctionApplication(application.getFunction(), valuesWritten(application.getArgument(), written));
+        }
+        return expression;
+    }
+
+    /**
+     * A complex number as it is usually written: {@code a + b i}, with {@code a} and {@code b} as fractions, if they
+     * are simple ones, like {@code i / 2}, not {@code 0.5i}, and without a zero part, or a {@code -0}.
+     */
+    static Expression<ComplexNumber> complexWritten(ComplexNumber number) {
+        double re = number.getReal().doubleValue();
+        double im = number.getImaginary().doubleValue();
+        Expression<ComplexNumber> real = realWritten(re);
+        if (im == 0) {
+            return real;
+        }
+        Expression<ComplexNumber> i = new Value<>(ComplexNumbers.INSTANCE.i());
+        Expression<ComplexNumber> imaginary;
+        if (Math.abs(im) == 1) {
+            imaginary = i;
+        } else {
+            Expression<ComplexNumber> factor = realWritten(Math.abs(im));
+            imaginary = factor instanceof BinaryOperation<ComplexNumber> fraction && fraction.getOperator() == BasicAlgebraicBinaryOperator.DIVISION
+                // i / 2, not 1 / 2 i
+                ? new BinaryOperation<>(BasicAlgebraicBinaryOperator.DIVISION,
+                    isOne(fraction.getLeft()) ? i : new BinaryOperation<>(BasicAlgebraicBinaryOperator.MULTIPLICATION, fraction.getLeft(), i), fraction.getRight())
+                : new BinaryOperation<>(BasicAlgebraicBinaryOperator.MULTIPLICATION, factor, i);
+        }
+        if (re == 0) {
+            return im < 0 ? new UnaryOperation<>(BasicAlgebraicUnaryOperator.NEGATION, imaginary) : imaginary;
+        }
+        return new BinaryOperation<>(im < 0 ? BasicAlgebraicBinaryOperator.SUBTRACTION : BasicAlgebraicBinaryOperator.ADDITION, real, imaginary);
+    }
+
+    private static boolean isOne(Expression<ComplexNumber> expression) {
+        return expression instanceof Value<ComplexNumber> value && value.getValue().isOne();
+    }
+
+    /**
+     * A real number, as a fraction if it is one with a denominator up to {@link #MAX_WRITTEN_DENOMINATOR}, like
+     * {@code 1 / 2}, and else as the double. Our choice, so that results like {@code cos(π / 3)} look exact.
+     */
+    private static Expression<ComplexNumber> realWritten(double value) {
+        if (value == 0) {
+            return new Value<>(ComplexNumbers.INSTANCE.zero());
+        }
+        for (long denominator = 1; denominator <= MAX_WRITTEN_DENOMINATOR; denominator++) {
+            double numerator = value * denominator;
+            if (numerator == Math.rint(numerator) && Math.abs(numerator) < 1e15) {
+                Expression<ComplexNumber> n = new Value<>(ComplexNumber.of(DoubleElement.exactly(Math.abs(numerator)), DoubleElement.ZERO));
+                Expression<ComplexNumber> written = denominator == 1 ? n
+                    : new BinaryOperation<>(BasicAlgebraicBinaryOperator.DIVISION, n, new Value<>(ComplexNumber.of(DoubleElement.exactly(denominator), DoubleElement.ZERO)));
+                return value < 0 ? new UnaryOperation<>(BasicAlgebraicUnaryOperator.NEGATION, written) : written;
+            }
+        }
+        return new Value<>(ComplexNumber.of(DoubleElement.of(value), DoubleElement.ZERO));
+    }
+
+    private static final int MAX_WRITTEN_DENOMINATOR = 12;
 
     /**
      * A plot, if that is what is asked, like in Mathematica: {@code Plot[f, {x, a, b}]}, of {@code f} for {@code x} from
@@ -523,9 +620,9 @@ public class Notebook {
                 c -> c.withNotation(UncertaintyConfiguration.Notation.PLUS_MINUS),
                 () -> AST.formula(formula, field)
             );
-            if (field instanceof ComplexAlgebraicNumbers algebraic) {
+            if (field instanceof AbstractComplexNumbers<?, ?, ?, ?> complex) {
                 // i is the imaginary unit, not a variable
-                parsed = Simplifier.substitute(parsed, "i", new Value<>((E) algebraic.i()));
+                parsed = Simplifier.substitute(parsed, "i", new Value<>((E) complex.i()));
             }
             return parsed;
         } catch (IllegalArgumentException e) {

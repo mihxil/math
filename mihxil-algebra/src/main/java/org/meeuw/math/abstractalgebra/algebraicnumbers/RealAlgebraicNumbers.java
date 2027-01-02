@@ -33,6 +33,8 @@ import org.meeuw.math.abstractalgebra.polynomial.PolynomialRing;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumber;
 import org.meeuw.math.abstractalgebra.rationalnumbers.RationalNumbers;
 import org.meeuw.math.abstractalgebra.reals.RealField;
+import org.meeuw.math.operators.AlgebraicUnaryOperator;
+import org.meeuw.math.operators.BasicAlgebraicUnaryOperator;
 import org.meeuw.math.text.JavadocLinks;
 import org.meeuw.math.text.TextUtils;
 
@@ -63,6 +65,21 @@ public class RealAlgebraicNumbers extends AbstractAlgebraicStructure<AlgebraicNu
 
     private RealAlgebraicNumbers() {
         super(AlgebraicNumber.class);
+    }
+
+    /**
+     * Those of {@link ScalarField}, and {@link BasicAlgebraicUnaryOperator#SQRT}: the square root of a number that is not
+     * negative is a real algebraic number, see {@link AlgebraicNumber#exactSqrt()}. Not of an
+     * {@link AlgebraicNumberField}, as it is often in another one.
+     */
+    static final NavigableSet<AlgebraicUnaryOperator> UNARY_OPERATORS = CollectionUtils.navigableSet(ScalarField.UNARY_OPERATORS, BasicAlgebraicUnaryOperator.SQRT);
+
+    /**
+     * @since 1.1
+     */
+    @Override
+    public NavigableSet<AlgebraicUnaryOperator> getSupportedUnaryOperators() {
+        return UNARY_OPERATORS;
     }
 
     @Override

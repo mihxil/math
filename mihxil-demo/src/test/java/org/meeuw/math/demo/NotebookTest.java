@@ -153,6 +153,49 @@ class NotebookTest {
         assertThat(Notebook.result(input, "algebraic").text()).isEqualTo(expected);
     }
 
+    /**
+     * Of complex numbers {@code i} is the imaginary unit, numbers are written as {@code a + b i}, and equations have all
+     * their complex solutions.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "(1 + 2 i)^2                  | -3 + 4 i",
+        "(1 + i) / 2                  | 1 / 2 + i / 2",
+        "sqrt(-8)                     | 2 i √2",
+        "16^(1 / 4)                   | 2",
+        "Factor[x^2 + 1]              | (x + i) (x - i)",
+        "Solve[x^2 + 2 x + 5 = 0]     | {x = -1 - 2 i, x = -1 + 2 i}",
+        "Solve[x^4 = 16]              | {x = -2, x = -2 i, x = 2 i, x = 2}",
+        "Solve[x^3 = 1]               | {x = -(i / 2) √3 - 1 / 2, x = (i / 2) √3 - 1 / 2, x = 1}",
+        "N[Root[α^5 - α - 1, 2]]      | -0.764884433600585 - 0.352471546031726i",
+    })
+    void complex(String input, String expected) {
+        assertThat(Notebook.result(input, "complex").text()).isEqualTo(expected);
+    }
+
+    /**
+     * The real algebraic numbers are exact, also their square roots, but have no {@code i}.
+     */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "sqrt(2) * sqrt(8)            | 4",
+        "1 / (sqrt(2) + sqrt(3))      | √3 - √2",
+        "Solve[x^2 + 1 = 0]           | {}",
+        "Solve[x^4 = 16]              | {x = -2, x = 2}",
+        "Solve[x^5 = x + 1]           | {x = Root[α⁵ - α - 1, 1]}",
+        "N[Root[α^5 - α - 1, 1]]      | 1.167303978261419",
+        "N[sqrt(2)]                   | 1.414213562373095",
+    })
+    void realAlgebraic(String input, String expected) {
+        assertThat(Notebook.result(input, "real-algebraic").text()).isEqualTo(expected);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sin(x)", "exp(x)", "N[x]"})
+    void realAlgebraicWrong(String input) {
+        assertThatThrownBy(() -> Notebook.evaluate(input, "real-algebraic")).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"sin(x)", "N[x]", "x +", "exp(x)"})
     void algebraicWrong(String input) {

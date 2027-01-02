@@ -27,22 +27,32 @@ export class Notebook extends BaseClass {
     }
 
     /**
-     * The examples in the list that only make sense with real numbers (marked 'real', like those with sin or exp) are
-     * hidden when the algebraic numbers are chosen, and choosing one about the algebraic numbers (marked 'algebraic')
-     * chooses that field. A datalist ignores hidden options, so they are taken out of it, and put back.
+     * The field an example is about: the one of the fields other than the real numbers that it is marked with, like
+     * 'complex' or 'algebraic'.
+     */
+    fieldOf(element) {
+        return [...this.field.options].map(option => option.value)
+            .find(field => field !== 'real' && element.classList.contains(field));
+    }
+
+    /**
+     * The examples in the list that only make sense with functions like sin or exp (marked 'real') are hidden when
+     * algebraic numbers are chosen, and choosing one about another field (marked with its name) chooses that field.
+     * A datalist ignores hidden options, so they are taken out of it, and put back.
      */
     fieldExamples() {
         const list = this.form.querySelector('#notebook_input-examples');
         const options = [...list.querySelectorAll('option')];
         const show = () => {
-            const algebraic = this.field.value === 'algebraic';
+            const algebraic = this.field.value.includes('algebraic');
             list.replaceChildren(...options.filter(option => !(algebraic && option.classList.contains('real'))));
         };
         this.field.addEventListener('change', show);
         this.input.addEventListener('input', () => {
             const chosen = options.find(option => option.value === this.input.value);
-            if (chosen && chosen.classList.contains('algebraic') && this.field.value !== 'algebraic') {
-                this.field.value = 'algebraic';
+            const field = chosen && this.fieldOf(chosen);
+            if (field && this.field.value !== field) {
+                this.field.value = field;
                 show();
             }
         });
@@ -50,15 +60,16 @@ export class Notebook extends BaseClass {
     }
 
     /**
-     * The examples in the tips (marked 'try') are entered when clicked, and, if they are about the algebraic numbers
-     * (marked 'algebraic' too), that field is chosen.
+     * The examples in the tips (marked 'try') are entered when clicked, and, if they are about another field than the
+     * real numbers (marked with its name too), that field is chosen.
      */
     examples() {
         for (const example of document.querySelectorAll('#notebook_tips code.try')) {
             example.title = 'click to enter it';
             example.addEventListener('click', () => {
-                if (example.classList.contains('algebraic')) {
-                    this.field.value = 'algebraic';
+                const field = this.fieldOf(example);
+                if (field) {
+                    this.field.value = field;
                     this.field.dispatchEvent(new Event('change'));
                 }
                 this.input.value = example.textContent;

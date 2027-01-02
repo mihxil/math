@@ -31,8 +31,8 @@ import org.meeuw.math.demo.Notebook;
  * the last output, {@code %%} the one before, and {@code %n} {@code Out[n]}. A plot is written to a file,
  * {@code plot-n.svg}.
  * <p>
- * Lines that start with a colon are commands: {@code :field real} or {@code :field algebraic} chooses the field,
- * {@code :format unicode}, {@code formula}, {@code latex} or {@code mathml} how the outputs are written, {@code :help}
+ * Lines that start with a colon are commands: {@code :field real}, {@code :field complex},
+ * {@code :field real-algebraic} or {@code :field algebraic} chooses the field, {@code :format unicode}, {@code formula}, {@code latex} or {@code mathml} how the outputs are written, {@code :help}
  * says this, and {@code :quit} stops, like the end of the input.
  * <p>
  * With {@code --field} and {@code --format} the field and format can be chosen at the start, and the other arguments
@@ -67,7 +67,7 @@ public class NotebookCli {
     }
 
     /**
-     * @param arguments {@code --field real|algebraic}, {@code --format unicode|formula|latex|mathml}, and inputs to
+     * @param arguments {@code --field real|complex|real-algebraic|algebraic}, {@code --format unicode|formula|latex|mathml}, and inputs to
      *                  evaluate, instead of the lines of the standard input
      */
     public static void main(String[] arguments) throws IOException {
@@ -241,7 +241,9 @@ public class NotebookCli {
               Plot[sin(x), {x, 0, 2 pi}]  a plot, written to plot-n.svg
             % is the last output, %% the one before, %n Out[n].
             Commands:
-              :field real|algebraic       the numbers, where algebraic is ℚ̄, with i, and exact roots
+              :field real|complex|real-algebraic|algebraic
+                                          the numbers: ℝ, ℂ, the real algebraic numbers, or ℚ̄,
+                                          with i; those algebraic ones with exact roots
               :format unicode|formula|latex|mathml
               :help                       this
               :quit                       stop (or the end of the input)
